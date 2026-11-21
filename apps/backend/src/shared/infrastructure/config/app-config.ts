@@ -2,7 +2,7 @@ import { createPrivateKey, createPublicKey } from 'node:crypto';
 import { z } from 'zod';
 
 /** Endpoints limited per signed-in user, each with its own window (API.md §7). */
-export type PerUserRateLimitName = 'userSearch' | 'friendRequests';
+export type PerUserRateLimitName = 'userSearch' | 'friendRequests' | 'roomJoins' | 'roomCreates';
 
 // .env files hold the PEM on one line with literal \n.
 const list = z.string().transform((value) =>
@@ -87,6 +87,9 @@ const configSchema = z
     RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(20),
     RATE_LIMIT_USER_SEARCH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
     RATE_LIMIT_FRIEND_REQUESTS_PER_HOUR: z.coerce.number().int().min(1).default(30),
+    // Room codes can be guessed: joins are limited per user (API.md §7).
+    RATE_LIMIT_ROOM_JOINS_PER_MINUTE: z.coerce.number().int().min(1).default(10),
+    RATE_LIMIT_ROOM_CREATES_PER_HOUR: z.coerce.number().int().min(1).default(20),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 
     USERNAME_PATTERN: regex.default('^[A-Za-z0-9_]{3,20}$'),
@@ -203,6 +206,8 @@ export class AppConfig {
       perUser: {
         userSearch: { limit: env.RATE_LIMIT_USER_SEARCH_PER_MINUTE, windowMs: 60_000 },
         friendRequests: { limit: env.RATE_LIMIT_FRIEND_REQUESTS_PER_HOUR, windowMs: 60 * 60_000 },
+        roomJoins: { limit: env.RATE_LIMIT_ROOM_JOINS_PER_MINUTE, windowMs: 60_000 },
+        roomCreates: { limit: env.RATE_LIMIT_ROOM_CREATES_PER_HOUR, windowMs: 60 * 60_000 },
       },
     };
     this.trustProxyHops = env.TRUST_PROXY_HOPS;

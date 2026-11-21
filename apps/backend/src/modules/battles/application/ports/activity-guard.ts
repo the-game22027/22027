@@ -1,7 +1,7 @@
 export const ACTIVITY_GUARD = Symbol('ACTIVITY_GUARD');
 
 /** What a user is doing right now: at most one at a time (WEBSOCKET.md §7). */
-export type Activity = `QUEUE:${string}` | `BATTLE:${string}`;
+export type Activity = `QUEUE:${string}` | `BATTLE:${string}` | `ROOM:${string}`;
 
 /** "One activity per user", shared by every API instance (Redis `act:{userId}`, 02 §4.8). */
 export interface ActivityGuard {

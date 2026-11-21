@@ -67,4 +67,5 @@ export const minesTextCommand = z.object({
 });
 export const resyncCommand = z.object({ clientMsgId, battleId, lastSeq: z.number().int().nonnegative().optional() });
 export const forfeitCommand = z.object({ clientMsgId, battleId });
+export const roomResyncCommand = z.object({ clientMsgId, roomId: z.uuid() });
 export const timeSyncCommand = z.object({ t0: z.number() });
