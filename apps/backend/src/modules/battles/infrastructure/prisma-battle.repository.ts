@@ -25,6 +25,7 @@ export class PrismaBattleRepository implements BattleRepository {
           id: battle.id,
           status: 'WAITING_READY',
           mode: battle.mode,
+          roomId: battle.roomId,
           gameType: battle.gameType,
           hasBot: battle.hasBot,
           config: battle.config as unknown as Prisma.InputJsonValue,

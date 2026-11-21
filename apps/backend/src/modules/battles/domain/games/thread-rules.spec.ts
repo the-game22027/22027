@@ -186,6 +186,17 @@ describe('ThreadRules', () => {
     expect(endOf(drawing.handleTimer(ahead, ROUND_TIMER))).toMatchObject({ winnerParticipantId: null });
   });
 
+  it('with 3 players, one leaving drops out and the race goes on; the further player still wins at time up', () => {
+    const three = rules.startRound(1, ['a', 'b', 'c'], 5, T0).state;
+    const left = rules.participantLeft(advance(three, 'c', 4), 'c');
+    expect(endOf(left)).toBeNull();
+    expect(left.state.participants).toEqual(['a', 'b']);
+    expect(left.effects).toEqual([{ type: 'CANCEL', timer: hintTimerOf('c') }]);
+    const ahead = advance(left.state, 'b', 2);
+    expect(endOf(rules.handleTimer(ahead, ROUND_TIMER))).toMatchObject({ winnerParticipantId: 'b' });
+    expect(endOf(rules.participantLeft(ahead, 'a'))).toMatchObject({ winnerParticipantId: 'b', endReason: 'FORFEIT' });
+  });
+
   it('gives the thread to the one who stays when the other leaves, without points', () => {
     const step = rules.participantLeft(advance(start(), 'a', 2), 'a');
     expect(endOf(step)).toMatchObject({ winnerParticipantId: 'b', endReason: 'FORFEIT', points: {} });

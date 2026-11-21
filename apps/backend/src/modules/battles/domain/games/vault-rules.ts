@@ -133,11 +133,15 @@ export class VaultRules {
     };
   }
 
-  /** The other participant gets the round without points; the battle then ends on the forfeit. */
+  /**
+   * With 3 or more players the leaver is out and the race goes on (08 §18.1); when one player is left, they get
+   * the round without points and the battle then ends on the forfeit.
+   */
   participantLeft(state: VaultRoundState, who: ParticipantId): Step {
     if (state.phase === 'CLOSED' || !state.participants.includes(who)) return { state, effects: [] };
-    const winner = state.participants.find((id) => id !== who) ?? null;
-    return this.closeRound(state, winner, 'FORFEIT');
+    const remaining = state.participants.filter((id) => id !== who);
+    if (remaining.length >= 2) return { state: { ...state, participants: remaining }, effects: [] };
+    return this.closeRound(state, remaining[0] ?? null, 'FORFEIT');
   }
 
   /** When this player may try again, or null; for the ack and the snapshot. */
