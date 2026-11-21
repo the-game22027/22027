@@ -22,6 +22,8 @@ model User {
   sessions               Session[]
   predictions            Prediction[]
   battleSeats            BattleParticipant[]
+  hostedRooms            BattleRoom[]        @relation("BattleRoomHost")
+  roomMemberships        BattleRoomMember[]  @relation("BattleRoomMembership")
   pointEntries           PointEntry[]
   leaderboardRows        LeaderboardEntry[]
   questionReports        QuestionReport[]
