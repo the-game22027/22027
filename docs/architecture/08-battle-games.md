@@ -286,6 +286,16 @@ The in-game `score` (`points.*` above) decides placements inside one battle. **L
 - **Availability:** `GET /v1/battle-topics?gameType=` lists topics with published content in the caller's locale and counts per level, so the app only offers choices that can fill a battle. A room start that cannot fill `roundCount` rounds fails with `409 NOT_ENOUGH_CONTENT` and changes nothing.
 - **Random matchmaking** stays unfiltered (DEC-65).
 
+### 8.1 P8c build (design 2026-11-24)
+
+- **Storage (question-bank):** `questions.topics text[]` with a GIN index (02 §4), and a `question_topics` table (slug, en/ar names) filled from the manifest like `question_categories`. Re-importing a bundle updates its rounds' topics.
+- **Selection:** the content filter gets `topics` next to `difficulties`; SQL `q.topics && $topics` (any of them, DEC-64 b) on the GIN index. Empty topics = no filter.
+- **Several topics per room,** at most `rooms.maxTopics` (config, default 5). `PATCH /v1/battle-rooms/{id}` refuses an unknown slug or too many with `400 INVALID_TOPICS`; the slugs are checked against `question_topics`.
+- **Room level and topics together:** both filters apply. A game with `selection.followsRoomLevel: false` (IMPOSTER, §18.7) still follows the room's topics: an IMPOSTER room on `la-liga` plays La Liga players.
+- **Counts:** `GET /v1/battle-topics?gameType=` counts PUBLISHED, enabled rounds of that game type in the caller's locale per topic and per level (`MIXED` = all). Topics with no round are left out. Seen questions are not subtracted: the count says what exists, and a start still fails with `NOT_ENOUGH_CONTENT` when nothing can be picked. For a game that ignores the room level, every level shows the `MIXED` count.
+- **The battle snapshot** already stores the room's filters (`battles.config.selection`); `play-state` and the room view show `topics`.
+- **Not in P8c:** topics in random matchmaking (DEC-65), topic leaderboards, screens.
+
 ## 9. New game types: shared pieces (N0, DEC-68, ADR-0023)
 
 Each new game gets its own section after this one when its N phase starts (rules, state diagram, content shape, bot, config, open rules as DECs; `MINES` is §10, `AUCTION` §11). This section holds only what several of them share.
