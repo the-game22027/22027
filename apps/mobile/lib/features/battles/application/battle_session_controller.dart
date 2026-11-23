@@ -358,9 +358,27 @@ class BattleSessionController extends Notifier<BattleSessionState> {
   Future<BattleCommandResult> giveImposterClue(String text) =>
       _sendRoundCommand('imposter:clue', {'text': text});
 
-  /// `imposter:vote`: whom you think the imposter is; changeable until the vote closes.
-  Future<BattleCommandResult> voteForImposter(String participantId) =>
-      _sendRoundCommand('imposter:vote', {'participantId': participantId});
+  /// `imposter:vote`: whom you think the imposter is; changeable until the vote closes. An accepted
+  /// vote becomes the round's `yourVote`, since `imposter:voted` tells everyone only that you voted.
+  Future<BattleCommandResult> voteForImposter(String participantId) async {
+    final result = await _sendRoundCommand('imposter:vote', {
+      'participantId': participantId,
+    });
+    final battle = state.battle;
+    final round = battle?.currentRound;
+    if (!ref.mounted ||
+        battle == null ||
+        round is! ImposterRound ||
+        result is! BattleCommandAccepted) {
+      return result;
+    }
+    state = state.copyWith(
+      battle: () => battle.copyWith(
+        currentRound: () => round.copyWith(yourVote: () => participantId),
+      ),
+    );
+    return result;
+  }
 
   /// `imposter:guess`: a caught imposter's one last guess at the secret. The ack's `data.result` is
   /// `RIGHT` or `WRONG`.

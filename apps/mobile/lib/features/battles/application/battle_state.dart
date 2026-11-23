@@ -499,7 +499,8 @@ class ImposterRound extends CurrentRound {
   /// Who has voted, not for whom: that stays hidden until the reveal.
   final List<String> votedParticipantIds;
 
-  /// Your own vote, only from a snapshot: the server tells nobody else's.
+  /// Your own vote: set when the server accepts your `imposter:vote`, and from a snapshot after a
+  /// reconnect. The server tells nobody else's before the reveal.
   final String? yourVote;
   final DateTime? voteDeadlineAt;
 
@@ -518,6 +519,7 @@ class ImposterRound extends CurrentRound {
     ImposterTurnView? Function()? turn,
     List<ImposterClue>? clues,
     List<String>? votedParticipantIds,
+    String? Function()? yourVote,
     DateTime? voteDeadlineAt,
     String? imposterId,
     Map<String, String?>? votes,
@@ -534,7 +536,7 @@ class ImposterRound extends CurrentRound {
     turn: turn != null ? turn() : this.turn,
     clues: clues ?? this.clues,
     votedParticipantIds: votedParticipantIds ?? this.votedParticipantIds,
-    yourVote: yourVote,
+    yourVote: yourVote != null ? yourVote() : this.yourVote,
     voteDeadlineAt: voteDeadlineAt ?? this.voteDeadlineAt,
     imposterId: imposterId ?? this.imposterId,
     votes: votes ?? this.votes,
