@@ -1,0 +1,298 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
+import type { AddressInfo } from 'node:net';
+import { io, type Socket } from 'socket.io-client';
+import request from 'supertest';
+import { ImportQuestionBundle } from '../../src/modules/question-bank/application/import-question-bundle';
+import { QuestionBankFacade } from '../../src/modules/question-bank/application/question-bank.facade';
+import { QuestionBankCliModule } from '../../src/modules/question-bank/question-bank-cli.module';
+import { CoreModule } from '../../src/shared/infrastructure/core.module';
+import { writeBattleConfigFile } from '../support/battle-config';
+import { bundle, vaultLine } from '../support/question-bundles';
+import { devSignIn } from '../support/sign-in';
+import { createApiTestApp, testConfig } from '../support/test-app';
+
+interface ServerEvent {
+  type: string;
+  roomId?: string;
+  battleId?: string;
+  version?: number;
+  data: Record<string, unknown>;
+}
+
+interface RoomBody {
+  id: string;
+  code: string;
+  status: string;
+  host: { id: string };
+  members: { user: { id: string } }[];
+  maxPlayers: number;
+  gameType: string;
+  difficultyLevel: string;
+  currentBattleId: string | null;
+}
+
+/** Rooms of at most 3, a fast single-round VAULT, and an idle timeout this test chooses. */
+function writeRoomBattleConfig(idleMs: number): string {
+  return writeBattleConfigFile((json) => {
+    const config = json as {
+      engine: Record<string, number>;
+      rooms: Record<string, unknown>;
+      gameTypes: Record<string, Record<string, unknown>>;
+    };
+    config.engine = { readyTimeoutMs: 2_000, latencyGraceMs: 50, betweenRoundsMs: 50, reconnectGraceMs: 500 };
+    config.rooms = { ...config.rooms, maxPlayers: 3, idleMs };
+    Object.assign(config.gameTypes['VAULT'] ?? {}, { roundCount: 1, targetScore: 1, roundMs: 5_000 });
+  });
+}
+
+describe('private rooms (e2e)', () => {
+  let app: NestExpressApplication;
+  let url: string;
+  const sockets: Socket[] = [];
+
+  /** Four published vaults (code 7653), enough for a battle and its rematch with nobody seeing one twice. */
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [CoreModule.register(testConfig()), QuestionBankCliModule],
+    }).compile();
+    await moduleRef.init();
+    const version = `rooms-e2e-${randomUUID()}`;
+    await moduleRef.get(ImportQuestionBundle).importBundle(
+      bundle(
+        version,
+        [1, 2, 3, 4].map(() => vaultLine(`test:${randomUUID()}`)),
+      ),
+    );
+    await moduleRef.get(QuestionBankFacade).publishQuestionsOfBundle(version);
+    await moduleRef.close();
+  });
+
+  const startApp = async (idleMs: number) => {
+    app = await createApiTestApp(testConfig({ BATTLE_CONFIG_PATH: writeRoomBattleConfig(idleMs) }));
+    await app.listen(0);
+    url = `http://127.0.0.1:${String((app.getHttpServer().address() as AddressInfo).port)}`;
+  };
+  afterEach(() => sockets.splice(0).forEach((socket) => socket.close()));
+
+  /** A signed-in player with a socket that records every server event, and REST helpers for rooms. */
+  const connectPlayer = async () => {
+    const session = await devSignIn(app);
+    const socket = io(`${url}/battles`, {
+      auth: { token: session.accessToken },
+      transports: ['websocket'],
+      reconnection: false,
+    });
+    sockets.push(socket);
+    const events: ServerEvent[] = [];
+    socket.onAny((_name: string, payload: ServerEvent) => events.push(payload));
+    await new Promise<void>((resolve) => socket.once('connect', resolve));
+    const http = () => request(app.getHttpServer());
+    const auth = (test: request.Test) => test.set('Authorization', `Bearer ${session.accessToken}`);
+    const waitFor = async (type: string, match: (event: ServerEvent) => boolean = () => true, ms = 8_000) => {
+      const deadline = Date.now() + ms;
+      for (;;) {
+        const found = events.find((event) => event.type === type && match(event));
+        if (found) return found;
+        if (Date.now() > deadline) throw new Error(`no ${type}; got ${events.map((ev) => ev.type).join(', ')}`);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+    };
+    return {
+      userId: session.userId,
+      events,
+      waitFor,
+      send: (event: string, payload: Record<string, unknown>) =>
+        socket.emitWithAck(event, { clientMsgId: randomUUID(), ...payload }) as Promise<{
+          accepted: boolean;
+          code?: string;
+          data?: Record<string, unknown>;
+        }>,
+      create: (gameType = 'VAULT') => auth(http().post('/v1/battle-rooms')).send({ gameType }),
+      join: (code: string) => auth(http().post('/v1/battle-rooms/join')).send({ code }),
+      get: (roomId: string) => auth(http().get(`/v1/battle-rooms/${roomId}`)),
+      update: (roomId: string, body: object) => auth(http().patch(`/v1/battle-rooms/${roomId}`)).send(body),
+      start: (roomId: string) => auth(http().post(`/v1/battle-rooms/${roomId}/start`)),
+      leave: (roomId: string, userId: string) => auth(http().delete(`/v1/battle-rooms/${roomId}/members/${userId}`)),
+      close: (roomId: string) => auth(http().delete(`/v1/battle-rooms/${roomId}`)),
+      playState: () => auth(http().get('/v1/me/play-state')),
+      block: (userId: string) => auth(http().put(`/v1/me/blocks/${userId}`)),
+      queue: () => auth(http().post('/v1/battles/matchmaking')).send({ gameType: 'VAULT' }),
+    };
+  };
+  type Player = Awaited<ReturnType<typeof connectPlayer>>;
+
+  /** A host's room with these players joined. */
+  const roomWith = async (host: Player, ...others: Player[]) => {
+    const created = await host.create().expect(201);
+    const room = created.body as RoomBody;
+    for (const other of others) await other.join(room.code).expect(200);
+    return room;
+  };
+
+  describe('with a long idle timeout', () => {
+    beforeAll(() => startApp(60_000));
+    afterAll(() => app.close());
+
+    it('creates a room with a code, lets a friend in with it (any case), and tells the host', async () => {
+      const host = await connectPlayer();
+      const friend = await connectPlayer();
+      const room = (await host.create().expect(201)).body as RoomBody;
+      expect(room).toMatchObject({ status: 'LOBBY', maxPlayers: 3, gameType: 'VAULT', difficultyLevel: 'MIXED' });
+      expect(room.code).toMatch(/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/);
+      expect(room.host.id).toBe(host.userId);
+
+      const joined = (await friend.join(` ${room.code.toLowerCase()} `).expect(200)).body as RoomBody;
+      expect(joined.members.map((member) => member.user.id)).toEqual([host.userId, friend.userId]);
+      expect(await friend.join(room.code).expect(200)).toBeTruthy();
+      const update = await host.waitFor('room:updated', (event) => event.roomId === room.id);
+      expect((update.data['room'] as RoomBody).members).toHaveLength(2);
+      expect(update.version).toBeGreaterThan(0);
+      expect(((await friend.playState().expect(200)).body as { room: RoomBody }).room.id).toBe(room.id);
+      const resync = await friend.send('room:resync', { roomId: room.id });
+      expect(resync).toMatchObject({ accepted: true, data: { room: { id: room.id } } });
+    });
+
+    it('refuses a wrong code, a second activity, a blocked player, a non-host start and a duel with 3', async () => {
+      const host = await connectPlayer();
+      const friend = await connectPlayer();
+      const stranger = await connectPlayer();
+      await friend
+        .join('ZZZZZZ')
+        .expect(404)
+        .expect((res) => expect(res.body.code).toBe('ROOM_NOT_FOUND'));
+      const room = await roomWith(host, friend);
+      await friend
+        .create()
+        .expect(409)
+        .expect((res) => expect(res.body.code).toBe('PLAYER_BUSY'));
+      await friend.queue().expect(409);
+      await host.block(stranger.userId).expect(204);
+      await stranger
+        .join(room.code)
+        .expect(404)
+        .expect((res) => expect(res.body.code).toBe('ROOM_NOT_FOUND'));
+      await friend
+        .start(room.id)
+        .expect(403)
+        .expect((res) => expect(res.body.code).toBe('ROOM_NOT_HOST'));
+      await stranger.get(room.id).expect(404);
+
+      const third = await connectPlayer();
+      await third.join(room.code).expect(200);
+      await host.update(room.id, { gameType: 'GRID' }).expect(200);
+      await host
+        .start(room.id)
+        .expect(409)
+        .expect((res) => expect(res.body.code).toBe('GAME_TYPE_PLAYER_COUNT'));
+      await friend.update(room.id, { difficultyLevel: 'HARD' }).expect(403);
+      const updated = (await host.update(room.id, { gameType: 'VAULT', difficultyLevel: 'EASY' }).expect(200))
+        .body as RoomBody;
+      expect(updated).toMatchObject({ gameType: 'VAULT', difficultyLevel: 'EASY' });
+    });
+
+    it('plays a 3-player VAULT battle, goes back to the lobby, and plays a rematch', async () => {
+      const host = await connectPlayer();
+      const friend = await connectPlayer();
+      const third = await connectPlayer();
+      const room = await roomWith(host, friend, third);
+
+      for (const round of [1, 2]) {
+        const battleId = ((await host.start(room.id).expect(202)).body as { battleId: string }).battleId;
+        for (const player of [host, friend, third]) {
+          const found = await player.waitFor('battle:found', (event) => event.battleId === battleId);
+          expect(found.data).toMatchObject({ mode: 'ROOM', roomId: room.id });
+          expect(found.data['players']).toHaveLength(3);
+          await player.send('battle:ready', { battleId });
+        }
+        await friend.waitFor('round:start', (event) => event.battleId === battleId);
+        expect(await friend.send('vault:try', { battleId, roundNo: 1, code: '7653' })).toMatchObject({
+          accepted: true,
+        });
+        const completed = await friend.waitFor('battle:completed', (event) => event.battleId === battleId);
+        expect(completed.data).toMatchObject({ endReason: 'COMPLETED', you: { outcome: 'WIN' }, pointsPending: false });
+        // Back in the lobby: the next start is a rematch.
+        await host.waitFor(
+          'room:updated',
+          (event) => (event.data['room'] as RoomBody).status === 'LOBBY' && event.version !== undefined && round > 0,
+        );
+        const lobby = (await host.get(room.id).expect(200)).body as RoomBody;
+        expect(lobby).toMatchObject({ status: 'LOBBY', currentBattleId: null });
+        expect(lobby.members).toHaveLength(3);
+        host.events.splice(0);
+      }
+    });
+
+    it('decides the last seat, a join during a start, and a double start one at a time', async () => {
+      const host = await connectPlayer();
+      const friend = await connectPlayer();
+      const [first, second] = [await connectPlayer(), await connectPlayer()];
+      const room = await roomWith(host, friend);
+      const seats = await Promise.all([first.join(room.code), second.join(room.code)]);
+      expect(seats.map((res) => res.status).sort()).toEqual([200, 409]);
+      expect(seats.find((res) => res.status === 409)?.body.code).toBe('ROOM_FULL');
+
+      const starts = await Promise.all([host.start(room.id), host.start(room.id)]);
+      expect(starts.map((res) => res.status)).toEqual([202, 202]);
+      expect(starts[0].body.battleId).toBe(starts[1].body.battleId);
+
+      const other = await connectPlayer();
+      const host2 = await connectPlayer();
+      const room2 = await roomWith(host2, other);
+      const late = await connectPlayer();
+      const [started, joined] = await Promise.all([host2.start(room2.id), late.join(room2.code)]);
+      expect(started.status).toBe(202);
+      if (joined.status === 200) {
+        const found = await late.waitFor('battle:found');
+        expect(found.data['players']).toHaveLength(3);
+      } else {
+        expect(joined.body.code).toBe('ROOM_NOT_IN_LOBBY');
+      }
+    });
+
+    it('passes the host on when the host leaves, removes a member, and closes when the last one leaves', async () => {
+      const host = await connectPlayer();
+      const friend = await connectPlayer();
+      const third = await connectPlayer();
+      const room = await roomWith(host, friend, third);
+      await host.leave(room.id, host.userId).expect(204);
+      const afterHost = (await friend.get(room.id).expect(200)).body as RoomBody;
+      expect(afterHost.host.id).toBe(friend.userId);
+      await host.create().expect(201);
+
+      await friend.leave(room.id, third.userId).expect(204);
+      await third.waitFor('room:removed', (event) => event.roomId === room.id);
+      await third.get(room.id).expect(404);
+      await friend.leave(room.id, friend.userId).expect(204);
+      await friend.get(room.id).expect(404);
+      await friend.join(room.code).expect(404);
+    });
+
+    it('lets the host close the room for everyone', async () => {
+      const host = await connectPlayer();
+      const friend = await connectPlayer();
+      const room = await roomWith(host, friend);
+      await friend.close(room.id).expect(403);
+      await host.close(room.id).expect(204);
+      const closed = await friend.waitFor('room:closed', (event) => event.roomId === room.id);
+      expect(closed.data).toMatchObject({ reason: 'HOST_CLOSED' });
+      await friend.create().expect(201);
+    });
+  });
+
+  describe('with a short idle timeout', () => {
+    beforeAll(() => startApp(800));
+    afterAll(() => app.close());
+
+    it('closes a room nobody touches and frees its members', async () => {
+      const host = await connectPlayer();
+      const friend = await connectPlayer();
+      const room = await roomWith(host, friend);
+      const closed = await host.waitFor('room:closed', (event) => event.roomId === room.id, 5_000);
+      expect(closed.data).toMatchObject({ reason: 'IDLE' });
+      await friend.get(room.id).expect(404);
+      await friend.create().expect(201);
+    });
+  });
+});

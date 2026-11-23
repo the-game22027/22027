@@ -21,7 +21,9 @@ export interface NewParticipant {
 
 export interface NewBattle {
   id: string;
-  mode: 'MATCHMAKING';
+  mode: 'MATCHMAKING' | 'ROOM';
+  /** The room that plays it, for a room battle. */
+  roomId: string | null;
   gameType: GameType;
   hasBot: boolean;
   config: BattleConfigSnapshot;

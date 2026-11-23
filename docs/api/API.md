@@ -100,6 +100,7 @@ Content-Type: application/problem+json
 | `ROOM_NOT_IN_LOBBY` | 409 | Room is playing a battle |
 | `ROOM_NOT_HOST` | 403 | Host-only action |
 | `ROOM_NOT_ENOUGH_PLAYERS` | 409 | Start with fewer than 2 members |
+| `NOT_ENOUGH_CONTENT` | 409 | Start with a game and level that has no playable questions left in the members' languages |
 | `GAME_TYPE_UNAVAILABLE` | 409 | The game type is switched off in config (matchmaking join, room create or update) |
 | `GAME_TYPE_PLAYER_COUNT` | 409 | The room's member count does not fit the game type (08 §18.1: the duels need exactly 2, `IMPOSTER` at least 4) |
 | `FRIEND_REQUEST_EXISTS` / `ALREADY_FRIENDS` | 409 | Social; `FRIEND_REQUEST_EXISTS` carries the existing `requestId` (03 §7.1) |
@@ -354,7 +355,7 @@ Mock match control and question import are **CLI commands**, not HTTP endpoints,
 | User search | 30/min per user |
 | Friend requests / league joins | 30/hour per user |
 | Prediction PUT | 60/min per user |
-| `POST /battle-rooms/join` | 10/min and 60/hour per user; 30/min per IP (code guessing) |
+| `POST /battle-rooms/join` | 10/min and 60/hour per user; 30/min per IP (code guessing). **Built (P8a):** 10/min per user (`RATE_LIMIT_ROOM_JOINS_PER_MINUTE`); the hourly and per-IP limits are not built yet |
 | `POST /battle-rooms` | 20/hour per user |
 | Matchmaking join (REST + WS) | 30/min per user |
 

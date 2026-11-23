@@ -83,7 +83,7 @@ interface GridCriterion { kind: 'CLUB' | 'NATIONALITY' | 'COMPETITION_WON'; enti
 | `time:sync` | `{ t0 }` (client ms) | Any time | — (ack carries `{ t0, serverTime }`) |
 | `matchmaking:join` | `{ clientMsgId, gameType }` | Caller has no other activity (queue, room, battle). One queue per game type (DEC-59) | `PLAYER_BUSY`, `RATE_LIMITED`, `GAME_TYPE_UNAVAILABLE` |
 | `matchmaking:leave` | `{ clientMsgId }` | — (no-op if not queued) | — |
-| `room:resync` | `{ clientMsgId, roomId }` | Caller is a member | `ROOM_NOT_FOUND` (ack carries `BattleRoomSnapshot`) |
+| `room:resync` | `{ clientMsgId, roomId }` | Caller is a member | `ROOM_NOT_FOUND` (the ack carries `data: { room: BattleRoomSnapshot }`) |
 | `battle:ready` | `{ clientMsgId, battleId }` | Participant; battle `WAITING_READY`; sets the active socket | `NOT_PARTICIPANT`, `INVALID_STATE` |
 | `battle:rps-pick` | `{ clientMsgId, battleId, attempt, choice: "ROCK" \| "PAPER" \| "SCISSORS" }` | Game types with `firstMover: "RPS"` (08 §9.1, ADR-0023). Active socket; battle `PICKING_FIRST`; once per attempt, received ≤ `pickDeadlineAt + latencyGrace` | `ALREADY_PICKED`, `ATTEMPT_NOT_CURRENT`, `PICK_WINDOW_CLOSED`, `INVALID_STATE`, `NOT_ACTIVE_SOCKET` |
 | `round:buzz` | `{ clientMsgId, battleId, roundNo }` | Reveal-and-buzz games. Active socket; round `REVEALING` or `FINAL_WINDOW`; sender not locked out; nobody holds the buzz. The first accepted buzz wins (server arrival order) | `BUZZ_TAKEN`, `LOCKED_OUT`, `ROUND_CLOSED`, `ROUND_NOT_CURRENT`, `WRONG_GAME_TYPE`, `NOT_ACTIVE_SOCKET`, `PARTICIPANT_FORFEITED` |

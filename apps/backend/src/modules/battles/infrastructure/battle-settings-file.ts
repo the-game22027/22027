@@ -35,6 +35,11 @@ const firstMoverFields = {
       botPickDelayMs: delayRange,
     })
     .optional(),
+  // Players in a room (08 §18.1); `max: null` is the room's `maxPlayers`. Missing: a duel, exactly 2.
+  players: z
+    .strictObject({ min: z.number().int().min(2), max: z.number().int().min(2).nullable() })
+    .refine((count) => count.max === null || count.min <= count.max, 'min > max')
+    .optional(),
 };
 
 const revealGame = z.strictObject({
@@ -245,6 +250,15 @@ const settingsSchema = z
       profiles: z.record(z.string(), botProfile).refine((p) => Object.keys(p).length > 0, 'at least one'),
     }),
     answers,
+    rooms: z.strictObject({
+      maxPlayers: z.number().int().min(2),
+      idleMs: positiveMs,
+      difficultyLevels: z.strictObject({
+        EASY: z.array(z.number().int().min(1).max(5)).min(1),
+        MEDIUM: z.array(z.number().int().min(1).max(5)).min(1),
+        HARD: z.array(z.number().int().min(1).max(5)).min(1),
+      }),
+    }),
     gameTypes: z.strictObject({
       BUZZER: revealGame.optional(),
       CAREER: revealGame.extend({ showYears: z.boolean() }).optional(),

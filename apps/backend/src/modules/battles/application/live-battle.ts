@@ -121,6 +121,9 @@ export class LiveBattle {
   constructor(
     readonly id: string,
     readonly gameType: GameType,
+    readonly mode: 'MATCHMAKING' | 'ROOM',
+    /** The room that plays this battle, for a room battle. */
+    readonly roomId: string | null,
     readonly participants: LiveParticipant[],
     private readonly questionIds: string[],
     private readonly config: BattleConfigSnapshot,
@@ -144,7 +147,8 @@ export class LiveBattle {
       this.schedule('ready', this.readyDeadlineAt, () => this.onReadyDeadline());
       await this.emit('battle:found', (viewer) => ({
         gameType: this.gameType,
-        mode: 'MATCHMAKING',
+        mode: this.mode,
+        ...(this.roomId ? { roomId: this.roomId } : {}),
         players: this.playersFor(viewer),
         youParticipantId: viewer.id,
         config: this.publicConfig(),
@@ -765,7 +769,8 @@ export class LiveBattle {
     return {
       status: this.status,
       gameType: this.gameType,
-      mode: 'MATCHMAKING',
+      mode: this.mode,
+      ...(this.roomId ? { roomId: this.roomId } : {}),
       players: this.playersFor(viewer),
       ...this.firstMoverSnapshotFor(viewer),
       ...(this.runner ? { currentRound: this.runner.snapshotFor(viewer) } : {}),

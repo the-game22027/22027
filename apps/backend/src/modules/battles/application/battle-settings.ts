@@ -1,4 +1,5 @@
 import type { TypedAnswerRules } from '@modules/question-bank';
+import type { PlayerCount } from '../domain/rooms/room-rules';
 import type { LeaderboardPointsRule } from '../domain/leaderboard-points';
 import type { BotProfile } from '../domain/bots/reveal-and-buzz-bot';
 import type { FirstMoverAfterRound1, FirstMoverMethod } from '../domain/first-mover/next-first-mover';
@@ -29,6 +30,21 @@ interface CommonGameSettings extends FirstMoverSettings {
   selection: { difficulties: number[] | null };
   /** The battle ends as soon as a score reaches this (08 §11.7); `roundCount` is then only the most rounds. */
   targetScore?: number | null;
+  /** Players in a room (08 §18.1). Missing: a duel, exactly 2. */
+  players?: PlayerCount;
+}
+
+/** Difficulty levels a room's host picks from (ADR-0020); `MIXED` is no filter. */
+export const ROOM_DIFFICULTY_LEVELS = ['MIXED', 'EASY', 'MEDIUM', 'HARD'] as const;
+export type RoomDifficultyLevel = (typeof ROOM_DIFFICULTY_LEVELS)[number];
+
+/** Private rooms (03 §3.4). Every value is configuration (DEC-38, DEC-42, DEC-64). */
+export interface RoomSettings {
+  maxPlayers: number;
+  /** A room with no activity for this long closes. */
+  idleMs: number;
+  /** Which question difficulties each level plays. */
+  difficultyLevels: Record<Exclude<RoomDifficultyLevel, 'MIXED'>, number[]>;
 }
 
 /** The `GRID` section of the battle config (08 §6). */
@@ -155,6 +171,7 @@ export interface BattleSettings {
   bots: { profiles: Record<string, BotProfile> };
   /** How typed text is judged, for every game type (08 §5.3, DEC-55). */
   answers: TypedAnswerRules;
+  rooms: RoomSettings;
   gameTypes: Partial<Record<RevealGameType, RevealGameSettings>> & {
     GRID?: GridGameSettings;
     MINES?: MinesGameSettings;
@@ -179,6 +196,11 @@ export type GameSettings =
   | OneTwoGameSettings
   | BridgeGameSettings
   | ThreadGameSettings;
+
+/** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */
+export function findPlayerCount(game: GameSettings): PlayerCount {
+  return game.players ?? { min: 2, max: 2 };
+}
 
 /** The config of a game type, or undefined when it has none. */
 export function findGameSettings(settings: BattleSettings, gameType: string): GameSettings | undefined {

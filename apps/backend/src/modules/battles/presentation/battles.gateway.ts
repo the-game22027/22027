@@ -13,6 +13,8 @@ import { CLOCK, type Clock } from '@shared/kernel';
 import { BattleEngine } from '../application/battle-engine';
 import type { Ack } from '../application/live-battle';
 import { MatchmakingService } from '../application/matchmaking.service';
+import { RoomService } from '../application/room.service';
+import { RoomActionRefusedError } from '../domain/battle-errors';
 import {
   answerCommand,
   auctionBidCommand,
@@ -31,6 +33,7 @@ import {
   oneTwoPassCommand,
   readyCommand,
   resyncCommand,
+  roomResyncCommand,
   vaultTryCommand,
   hexPickCommand,
   rockPaperScissorsPickCommand,
@@ -57,6 +60,7 @@ export class BattlesGateway
     private readonly notifier: SocketBattleNotifier,
     private readonly engine: BattleEngine,
     private readonly matchmaking: MatchmakingService,
+    private readonly rooms: RoomService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -384,6 +388,22 @@ export class BattlesGateway
     return this.withPayload(resyncCommand, body, (command) =>
       this.engine.resync(command.battleId, userIdOf(socket), socket.id, command.clientMsgId),
     );
+  }
+
+  /** The room as it is now (WEBSOCKET.md §3), for a lobby screen after a reconnect. */
+  @SubscribeMessage('room:resync')
+  resyncRoom(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(roomResyncCommand, body, async (command) => {
+      try {
+        const room = await this.rooms.getRoom(userIdOf(socket), command.roomId);
+        return { clientMsgId: command.clientMsgId, accepted: true, data: { room } };
+      } catch (error) {
+        if (error instanceof RoomActionRefusedError) {
+          return { clientMsgId: command.clientMsgId, accepted: false, code: error.code };
+        }
+        throw error;
+      }
+    });
   }
 
   @SubscribeMessage('battle:forfeit')

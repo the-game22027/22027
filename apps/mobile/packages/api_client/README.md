@@ -71,6 +71,13 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerListV1**](doc/AuthApi.md#sessionscontrollerlistv1) | **GET** /v1/auth/sessions | 
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerLogoutV1**](doc/AuthApi.md#sessionscontrollerlogoutv1) | **POST** /v1/auth/logout | 
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerRevokeV1**](doc/AuthApi.md#sessionscontrollerrevokev1) | **DELETE** /v1/auth/sessions/{sessionId} | 
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerCloseV1**](doc/BattleRoomsApi.md#roomscontrollerclosev1) | **DELETE** /v1/battle-rooms/{roomId} | Host only, in the lobby.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerCreateV1**](doc/BattleRoomsApi.md#roomscontrollercreatev1) | **POST** /v1/battle-rooms | The caller is the host; share the &#x60;code&#x60; with friends.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerGetV1**](doc/BattleRoomsApi.md#roomscontrollergetv1) | **GET** /v1/battle-rooms/{roomId} | 
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerJoinV1**](doc/BattleRoomsApi.md#roomscontrollerjoinv1) | **POST** /v1/battle-rooms/join | 200 also when already a member. A block with any member answers ROOM_NOT_FOUND, like a wrong code.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerLeaveV1**](doc/BattleRoomsApi.md#roomscontrollerleavev1) | **DELETE** /v1/battle-rooms/{roomId}/members/{userId} | Leave (your own id), or the host removes a member in the lobby. The host leaving passes the host on.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerStartV1**](doc/BattleRoomsApi.md#roomscontrollerstartv1) | **POST** /v1/battle-rooms/{roomId}/start | Host only: a battle with every member; the game itself arrives on the socket as &#x60;battle:found&#x60;.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerUpdateV1**](doc/BattleRoomsApi.md#roomscontrollerupdatev1) | **PATCH** /v1/battle-rooms/{roomId} | Host only, in the lobby.
 [*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerJoinV1**](doc/BattlesApi.md#battlescontrollerjoinv1) | **POST** /v1/battles/matchmaking | Same as WS &#x60;matchmaking:join&#x60;; the match itself still arrives on the socket as &#x60;battle:found&#x60;.
 [*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerLeaveV1**](doc/BattlesApi.md#battlescontrollerleavev1) | **DELETE** /v1/battles/matchmaking | 
 [*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerPlayStateV1**](doc/BattlesApi.md#battlescontrollerplaystatev1) | **GET** /v1/me/play-state | 
@@ -111,10 +118,13 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AuthTokensDto](doc/AuthTokensDto.md)
+ - [BattleRoomDto](doc/BattleRoomDto.md)
+ - [BattleRoomMemberDto](doc/BattleRoomMemberDto.md)
  - [CompetitionDto](doc/CompetitionDto.md)
  - [CompetitionListDto](doc/CompetitionListDto.md)
  - [ConnectedUserDto](doc/ConnectedUserDto.md)
  - [ConnectedUserPageDto](doc/ConnectedUserPageDto.md)
+ - [CreateBattleRoomDto](doc/CreateBattleRoomDto.md)
  - [DevSignInDto](doc/DevSignInDto.md)
  - [DeviceDto](doc/DeviceDto.md)
  - [FriendPredictionDto](doc/FriendPredictionDto.md)
@@ -123,6 +133,7 @@ Class | Method | HTTP request | Description
  - [FriendRequestPageDto](doc/FriendRequestPageDto.md)
  - [GoogleSignInDto](doc/GoogleSignInDto.md)
  - [IdentityDto](doc/IdentityDto.md)
+ - [JoinBattleRoomDto](doc/JoinBattleRoomDto.md)
  - [JoinMatchmakingDto](doc/JoinMatchmakingDto.md)
  - [LeaderboardPageDto](doc/LeaderboardPageDto.md)
  - [LeaderboardPeriodDto](doc/LeaderboardPeriodDto.md)
@@ -145,6 +156,7 @@ Class | Method | HTTP request | Description
  - [PublicUserDto](doc/PublicUserDto.md)
  - [RefreshDto](doc/RefreshDto.md)
  - [ReportQuestionDto](doc/ReportQuestionDto.md)
+ - [RoomBattleStartedDto](doc/RoomBattleStartedDto.md)
  - [ScoreDto](doc/ScoreDto.md)
  - [SendFriendRequestDto](doc/SendFriendRequestDto.md)
  - [SessionInfoDto](doc/SessionInfoDto.md)
@@ -153,6 +165,7 @@ Class | Method | HTTP request | Description
  - [SubmitPredictionDto](doc/SubmitPredictionDto.md)
  - [SubmittedPickDto](doc/SubmittedPickDto.md)
  - [TeamDto](doc/TeamDto.md)
+ - [UpdateBattleRoomDto](doc/UpdateBattleRoomDto.md)
  - [UpdateMeDto](doc/UpdateMeDto.md)
  - [UserProfileDto](doc/UserProfileDto.md)
  - [UserSearchPageDto](doc/UserSearchPageDto.md)

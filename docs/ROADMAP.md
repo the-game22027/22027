@@ -155,7 +155,7 @@ Changes vs the original proposed order, and why:
 ### P8 — Private battle rooms
 
 Split in three PRs (2026-11-21), in this order:
-- **P8a rooms:** the lobby below, players per game type (08 §18.1, with `VAULT` and `THREAD` open to 2..`maxPlayers`), and the host's difficulty filter.
+- **P8a rooms (built 2026-11-21):** the lobby below, players per game type (08 §18.1, with `VAULT` and `THREAD` open to 2..`maxPlayers`), and the host's difficulty filter.
 - **P8b `IMPOSTER`:** 08 §18 (DEC-58 rules chosen 2026-11-21), its generator and the clue check.
 - **P8c topics:** topic tags in the generator and the bundle, `GET /v1/battle-topics`, the topic filter (ADR-0020, DEC-64).
 

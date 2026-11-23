@@ -10,6 +10,7 @@ import 'package:the_game/features/battles/application/battle_state.dart';
 import 'package:the_game/features/battles/data/battle_events.dart';
 import 'package:the_game/features/battles/data/battle_socket_connection.dart';
 import 'package:the_game/features/battles/data/play_state_repository.dart';
+import 'package:the_game/features/rooms/data/battle_room.dart';
 
 import '../../helpers/fake_http_adapter.dart';
 import '../../helpers/test_overrides.dart';
@@ -107,6 +108,134 @@ void main() {
     );
     await pumpEventQueue();
   }
+
+  Map<String, Object?> roomJson({
+    List<String> memberIds = const ['u-1'],
+    String status = 'LOBBY',
+  }) => {
+    'id': 'r-1',
+    'code': 'K7M2QX',
+    'status': status,
+    'host': {
+      'id': 'u-1',
+      'displayName': 'Alice',
+      'username': null,
+      'avatarUrl': null,
+    },
+    'members': [
+      for (final id in memberIds)
+        {
+          'user': {
+            'id': id,
+            'displayName': 'Player $id',
+            'username': null,
+            'avatarUrl': null,
+          },
+          'joinedAt': serverTime,
+        },
+    ],
+    'maxPlayers': 8,
+    'gameType': 'VAULT',
+    'expiresAt': '2026-11-12T10:15:00.000Z',
+    'currentBattleId': null,
+    'createdAt': serverTime,
+    'topics': <String>[],
+    'difficultyLevel': 'MIXED',
+  };
+
+  Map<String, Object?> roomEnvelope(
+    String type,
+    int version,
+    Map<String, Object?> data,
+  ) => {
+    'roomId': 'r-1',
+    'version': version,
+    'serverTime': serverTime,
+    'type': type,
+    'data': data,
+  };
+
+  test(
+    'a room created over REST, then kept up to date by room events; old ones are dropped',
+    () async {
+      adapter = FakeHttpAdapter(
+        (request) => request.path.contains('/battle-rooms')
+            ? jsonResponse(roomJson(), status: 201)
+            : jsonResponse(meJson),
+      );
+      final container = await createContainer();
+      final controller = controllerOf(container);
+
+      final created = await controller.createRoom(GameType.vault);
+      expect(created.code, 'K7M2QX');
+      expect(container.read(battleSessionProvider).room?.id, 'r-1');
+
+      socket.receive(
+        'room:updated',
+        roomEnvelope('room:updated', 3, {
+          'room': roomJson(memberIds: ['u-1', 'u-2', 'u-3']),
+        }),
+      );
+      await pumpEventQueue();
+      expect(container.read(battleSessionProvider).room?.members, hasLength(3));
+
+      socket.receive(
+        'room:updated',
+        roomEnvelope('room:updated', 2, {
+          'room': roomJson(memberIds: ['u-1', 'u-2']),
+        }),
+      );
+      await pumpEventQueue();
+      expect(container.read(battleSessionProvider).room?.members, hasLength(3));
+
+      socket.receive(
+        'room:closed',
+        roomEnvelope('room:closed', 4, {'roomId': 'r-1', 'reason': 'IDLE'}),
+      );
+      await pumpEventQueue();
+      final session = container.read(battleSessionProvider);
+      expect(session.room, isNull);
+      expect(session.roomEndReason, 'IDLE');
+    },
+  );
+
+  test(
+    'room:resync brings back the room as it is now, and a removal clears it',
+    () async {
+      adapter = FakeHttpAdapter(
+        (request) => request.path.contains('/battle-rooms')
+            ? jsonResponse(roomJson())
+            : jsonResponse(meJson),
+      );
+      final container = await createContainer();
+      final controller = controllerOf(container);
+      await controller.joinRoom('k7m2qx');
+
+      socket.answerCommand = (_, payload) => BattleCommandAccepted({
+        ...payload,
+        'accepted': true,
+        'data': {
+          'room': roomJson(memberIds: ['u-1', 'u-2'], status: 'IN_BATTLE'),
+        },
+      });
+      await controller.resynchronizeRoom();
+      final (event, payload) = socket.sentCommands.last;
+      expect(event, 'room:resync');
+      expect(payload['roomId'], 'r-1');
+      expect(
+        container.read(battleSessionProvider).room?.status,
+        RoomStatus.inBattle,
+      );
+
+      socket.receive(
+        'room:removed',
+        roomEnvelope('room:removed', 5, {'roomId': 'r-1'}),
+      );
+      await pumpEventQueue();
+      expect(container.read(battleSessionProvider).room, isNull);
+      expect(container.read(battleSessionProvider).roomEndReason, 'REMOVED');
+    },
+  );
 
   test('matchmaking: join, queued, then found', () async {
     final container = await createContainer();

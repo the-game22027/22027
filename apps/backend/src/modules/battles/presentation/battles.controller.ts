@@ -5,6 +5,7 @@ import { CLOCK, type Clock } from '@shared/kernel';
 import { BattleEngine } from '../application/battle-engine';
 import { BATTLE_SETTINGS, type BattleSettings } from '../application/battle-settings';
 import { MatchmakingService } from '../application/matchmaking.service';
+import { RoomService } from '../application/room.service';
 import type { QueueTicket } from '../application/ports/matchmaking-queue';
 import { MatchmakingJoinRefusedError } from '../domain/battle-errors';
 import { JoinMatchmakingDto, MatchmakingTicketDto, PlayStateDto } from './dto/play-state.dto';
@@ -16,6 +17,7 @@ export class BattlesController {
   constructor(
     private readonly matchmaking: MatchmakingService,
     private readonly engine: BattleEngine,
+    private readonly rooms: RoomService,
     @Inject(BATTLE_SETTINGS) private readonly settings: BattleSettings,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
@@ -25,7 +27,7 @@ export class BattlesController {
     const ticket = await this.matchmaking.findQueuedTicket(auth.userId);
     return {
       queue: ticket ? this.ticketDto(ticket) : null,
-      room: null,
+      room: await this.rooms.findRoomOfUser(auth.userId),
       battle: this.engine.findLiveBattleIdOfUser(auth.userId),
       serverTime: this.clock.now().toISOString(),
     };

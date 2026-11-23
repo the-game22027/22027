@@ -178,10 +178,17 @@ export class ThreadRules {
     };
   }
 
-  /** The other participant wins the thread without points; the battle then ends on the forfeit. */
+  /**
+   * With 3 or more players the leaver is out and the race goes on (08 §18.1); when one player is left, they win
+   * the thread without points and the battle then ends on the forfeit.
+   */
   participantLeft(state: ThreadRoundState, who: ParticipantId): Step {
     if (state.phase === 'CLOSED' || !state.participants.includes(who)) return { state, effects: [] };
-    return this.closeRound(state, state.participants.find((id) => id !== who) ?? null, 'FORFEIT');
+    const remaining = state.participants.filter((id) => id !== who);
+    if (remaining.length >= 2) {
+      return { state: { ...state, participants: remaining }, effects: [{ type: 'CANCEL', timer: hintTimerOf(who) }] };
+    }
+    return this.closeRound(state, remaining[0] ?? null, 'FORFEIT');
   }
 
   /** When this player may answer again, or null; for the ack and the snapshot. */

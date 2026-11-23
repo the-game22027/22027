@@ -109,6 +109,14 @@ describe('VaultRules', () => {
     expect(events(leak)[0]).toMatchObject({ type: 'LEAKED', nextLeakAt: null });
   });
 
+  it('with 3 players, one leaving drops out and the others still race for the code', () => {
+    const three = rules.startRound(1, ['a', 'b', 'c'], [7, 6, 5, 3], T0).state;
+    const left = rules.participantLeft(three, 'c');
+    expect(endOf(left)).toBeUndefined();
+    expect(left.state.participants).toEqual(['a', 'b']);
+    expect(left.state.phase).toBe('OPEN');
+  });
+
   it('a forfeit gives the round to the other player without points', () => {
     expect(endOf(rules.participantLeft(start().state, 'a'))).toMatchObject({
       result: { winnerParticipantId: 'b', endReason: 'FORFEIT', points: {} },

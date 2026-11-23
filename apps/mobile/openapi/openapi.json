@@ -28,6 +28,109 @@
         ],
         "type": "object"
       },
+      "BattleRoomDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "currentBattleId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "difficultyLevel": {
+            "enum": [
+              "MIXED",
+              "EASY",
+              "MEDIUM",
+              "HARD"
+            ],
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "gameType": {
+            "enum": [
+              "BUZZER",
+              "CAREER",
+              "WHO_IS_PLAYER",
+              "GRID",
+              "MINES",
+              "AUCTION",
+              "VAULT",
+              "HEX",
+              "LINEUP",
+              "ONE_TWO",
+              "BRIDGE",
+              "THREAD"
+            ],
+            "type": "string"
+          },
+          "host": {
+            "$ref": "#/components/schemas/PublicUserDto"
+          },
+          "id": {
+            "type": "string"
+          },
+          "maxPlayers": {
+            "type": "number"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/BattleRoomMemberDto"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "LOBBY",
+              "IN_BATTLE",
+              "CLOSED"
+            ],
+            "type": "string"
+          },
+          "topics": {
+            "description": "Empty = General.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "status",
+          "host",
+          "members",
+          "maxPlayers",
+          "gameType",
+          "expiresAt",
+          "currentBattleId",
+          "createdAt",
+          "topics",
+          "difficultyLevel"
+        ],
+        "type": "object"
+      },
+      "BattleRoomMemberDto": {
+        "properties": {
+          "joinedAt": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/PublicUserDto"
+          }
+        },
+        "required": [
+          "user",
+          "joinedAt"
+        ],
+        "type": "object"
+      },
       "CompetitionDto": {
         "properties": {
           "code": {
@@ -105,6 +208,31 @@
         "required": [
           "items",
           "nextCursor"
+        ],
+        "type": "object"
+      },
+      "CreateBattleRoomDto": {
+        "properties": {
+          "gameType": {
+            "enum": [
+              "BUZZER",
+              "CAREER",
+              "WHO_IS_PLAYER",
+              "GRID",
+              "MINES",
+              "AUCTION",
+              "VAULT",
+              "HEX",
+              "LINEUP",
+              "ONE_TWO",
+              "BRIDGE",
+              "THREAD"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "gameType"
         ],
         "type": "object"
       },
@@ -296,6 +424,20 @@
           "id",
           "provider",
           "label"
+        ],
+        "type": "object"
+      },
+      "JoinBattleRoomDto": {
+        "properties": {
+          "code": {
+            "description": "Spaces and case are ignored.",
+            "maxLength": 16,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
         ],
         "type": "object"
       },
@@ -758,8 +900,12 @@
             "type": "object"
           },
           "room": {
-            "additionalProperties": true,
-            "description": "Rooms come with P8: always null for now.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BattleRoomDto"
+              }
+            ],
+            "description": "The private room the player is in (03 §3.4), also while it plays a battle.",
             "nullable": true,
             "type": "object"
           },
@@ -768,8 +914,8 @@
           }
         },
         "required": [
-          "room",
           "queue",
+          "room",
           "battle",
           "serverTime"
         ],
@@ -918,6 +1064,17 @@
         },
         "required": [
           "reason"
+        ],
+        "type": "object"
+      },
+      "RoomBattleStartedDto": {
+        "properties": {
+          "battleId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "battleId"
         ],
         "type": "object"
       },
@@ -1082,6 +1239,37 @@
           "crestUrl",
           "type"
         ],
+        "type": "object"
+      },
+      "UpdateBattleRoomDto": {
+        "properties": {
+          "difficultyLevel": {
+            "enum": [
+              "MIXED",
+              "EASY",
+              "MEDIUM",
+              "HARD"
+            ],
+            "type": "string"
+          },
+          "gameType": {
+            "enum": [
+              "BUZZER",
+              "CAREER",
+              "WHO_IS_PLAYER",
+              "GRID",
+              "MINES",
+              "AUCTION",
+              "VAULT",
+              "HEX",
+              "LINEUP",
+              "ONE_TWO",
+              "BRIDGE",
+              "THREAD"
+            ],
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "UpdateMeDto": {
@@ -1503,6 +1691,259 @@
         ],
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/v1/battle-rooms": {
+      "post": {
+        "operationId": "RoomsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBattleRoomDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleRoomDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The caller is the host; share the `code` with friends.",
+        "tags": [
+          "battle-rooms"
+        ]
+      }
+    },
+    "/v1/battle-rooms/join": {
+      "post": {
+        "operationId": "RoomsController_join_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinBattleRoomDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleRoomDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "200 also when already a member. A block with any member answers ROOM_NOT_FOUND, like a wrong code.",
+        "tags": [
+          "battle-rooms"
+        ]
+      }
+    },
+    "/v1/battle-rooms/{roomId}": {
+      "delete": {
+        "operationId": "RoomsController_close_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roomId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Host only, in the lobby.",
+        "tags": [
+          "battle-rooms"
+        ]
+      },
+      "get": {
+        "operationId": "RoomsController_get_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roomId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleRoomDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "battle-rooms"
+        ]
+      },
+      "patch": {
+        "operationId": "RoomsController_update_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roomId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBattleRoomDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleRoomDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Host only, in the lobby.",
+        "tags": [
+          "battle-rooms"
+        ]
+      }
+    },
+    "/v1/battle-rooms/{roomId}/members/{userId}": {
+      "delete": {
+        "operationId": "RoomsController_leave_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roomId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave (your own id), or the host removes a member in the lobby. The host leaving passes the host on.",
+        "tags": [
+          "battle-rooms"
+        ]
+      }
+    },
+    "/v1/battle-rooms/{roomId}/start": {
+      "post": {
+        "operationId": "RoomsController_start_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roomId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomBattleStartedDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Host only: a battle with every member; the game itself arrives on the socket as `battle:found`.",
+        "tags": [
+          "battle-rooms"
         ]
       }
     },

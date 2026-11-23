@@ -73,6 +73,15 @@
     ],
     "singleWordMaxSharedBy": 15
   },
+  "rooms": {
+    "maxPlayers": 8,
+    "idleMs": 900000,
+    "difficultyLevels": {
+      "EASY": [1, 2],
+      "MEDIUM": [3],
+      "HARD": [4, 5]
+    }
+  },
   "gameTypes": {
     "BUZZER": {
       "firstMover": "NONE",
@@ -91,6 +100,10 @@
       },
       "selection": {
         "difficulties": null
+      },
+      "players": {
+        "min": 2,
+        "max": null
       }
     },
     "CAREER": {
@@ -111,7 +124,11 @@
       "selection": {
         "difficulties": null
       },
-      "showYears": true
+      "showYears": true,
+      "players": {
+        "min": 2,
+        "max": null
+      }
     },
     "WHO_IS_PLAYER": {
       "firstMover": "NONE",
@@ -130,6 +147,10 @@
       },
       "selection": {
         "difficulties": null
+      },
+      "players": {
+        "min": 2,
+        "max": null
       }
     },
     "GRID": {
@@ -257,6 +278,10 @@
       },
       "selection": {
         "difficulties": null
+      },
+      "players": {
+        "min": 2,
+        "max": null
       }
     },
     "HEX": {
@@ -398,6 +423,10 @@
       },
       "selection": {
         "difficulties": null
+      },
+      "players": {
+        "min": 2,
+        "max": null
       }
     }
   }
