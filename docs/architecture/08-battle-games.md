@@ -1308,3 +1308,51 @@ Refusals: `NOT_YOUR_TURN` (also a clue after its deadline), `CLUE_NAMES_A_PLAYER
 - **Leaving (TODO(DEC-58)):** the imposter leaving ends the round with no winner and no points (`IMPOSTER_LEFT`); anyone else leaving is skipped in the clue order and loses their vote; one player left ends the round as a `FORFEIT` and the battle ends on the forfeit rule (03 §4.3).
 - **Known trade-off:** a clue word that is also a distinctive surname (for example "best") is refused, because the check is the same name matching as typed answers; the player rephrases within their turn. Tune with `answers.singleWordMaxSharedBy`.
 - **Not built:** report and mute tools for clues (needed before strangers; 08 §18.3), a bot, and screens.
+
+## 19. Segments (الفقرات): one battle, several games (ADR-0025, DEC-59, DEC-87)
+
+Owner, 2026-11-24: a random online match is made of segments that change from match to match; in a room the host picks the games and how many questions each gets. Leaderboard points come from random matches only (DEC-41).
+
+### 19.1 The model
+
+- A battle has `segments: [{ segmentNo, gameType, roundCount }]`, at least one. Rounds run in order; `roundNo` counts across the battle (1, 2, 3 … to the total), and every round knows its `segmentNo` and `gameType`.
+- **Each segment plays as its game does today.** Its game config is snapshotted per segment (`battles.config.segments[].game`). First mover: a segment whose game uses rock-paper-scissors starts with a duel; `ALTERNATE` restarts inside each segment. `targetScore` ends the segment early. `oneRoundPerPlayer` (IMPOSTER) caps the segment's rounds at the member count.
+- **Between segments:** `segment:end` (each player's raw points in the segment, places and place points), a pause of `engine.betweenSegmentsMs`, then `segment:start` for the next one.
+- **Leaving:** a player who leaves is out of the rest of the battle, in every segment. Each game's own leaver rule applies inside the segment it happens in; a duel segment with one player left ends, and so does the battle (the one left wins, as today).
+- **Seen questions and content** (DEC-44) are picked per segment, from that segment's game.
+
+### 19.2 The result: place points (DEC-87)
+
+- Raw points are not comparable across games, so each segment ranks its players by their raw points in it and gives **place points** from config (`segments.placePoints`, defaults below). Players tied in a segment share the higher place.
+- The battle ranks players by total place points. Ties are broken by segments won, then by the raw points of the last segment; still tied is a draw (1v1) or a shared place (room).
+- A one-segment battle gives exactly today's result.
+- The leaderboard (random matches only) is unchanged: it reads the battle's outcome (`WIN` / `DRAW` / `LOSS`).
+- **Recommended default (DEC-87 b):** 1v1: the segment winner gets 1, the loser 0, a tied segment 0 each, so a random match of 3 segments is "best of 3". Rooms of 3+: `placePoints` by place, first gets players − 1 down to 0 for last.
+
+### 19.3 Random matchmaking
+
+- **One queue** for everyone. `POST /v1/battles/matchmaking` takes no `gameType` any more.
+- At match time the server draws `matchmaking.segments.count` segments (default 3) from `matchmaking.segments.pool` with the battle's seeded random, without repeating a game in one match (`allowRepeats: false`, config).
+- The pool lists each game with its rounds in a random match: `[{ gameType, roundCount }]`. A pool entry's game must be enabled, played by 2 and have a bot; config validation refuses anything else at boot.
+- A drawn game with no content left for these players (all seen, or none in their languages) is replaced by another draw from the pool; with no game left the join fails with `NO_CONTENT` (as today).
+- The bot fallback (DEC-39) is unchanged; the bot plays every segment with that game's bot.
+- **Recommended default pool (DEC-87 a):** BUZZER 3, CAREER 2, WHO_IS_PLAYER 2, GRID 1, MINES 1, AUCTION 1, HEX 1, LINEUP 1, VAULT 1, ONE_TWO 1, BRIDGE 1, THREAD 1, so a match lasts about 6 to 9 minutes. Tuned at playtesting.
+
+### 19.4 Rooms
+
+- The host sets `segments: [{ gameType, roundCount? }]` in `LOBBY` (replaces the room's single `gameType`). A missing `roundCount` is that game's official `roundCount`.
+- Limits (config `rooms.segments`): 1 to `maxSegments` (default 5) segments; each `roundCount` from 1 to that game's `maxRoundsInRoom` (default 2 × its `roundCount`); the same game twice is allowed (`allowRepeats: true`).
+- At start every segment must fit the member count (`players.min`/`max`, §18.1), or the start fails with `GAME_TYPE_PLAYER_COUNT` naming the segment. A segment whose game and filters cannot fill its rounds fails the start with `NOT_ENOUGH_CONTENT` naming the segment; nothing is played.
+- The room's topics and level (§8) apply to every segment; a game with `followsRoomLevel: false` still ignores the level.
+- A rematch replays the same segment list.
+
+### 19.5 Storage, events and state
+
+- `battles.config.segments` holds each segment's game config; `battles.game_type` keeps the game of a one-segment battle and becomes `NULL` for a multi-game one (migration: nullable). Each round row stores its `segment_no`. Question stats and seen questions are per question and do not change.
+- **Events:** `segment:start { segmentNo, gameType, roundCount, firstRoundNo }`, `segment:end { segmentNo, results: [{ participantId, points, place, placePoints }] }`. `round:start` keeps `gameType` and adds `segmentNo`. `battle:found` and the snapshot carry the whole `segments` list (game types and round counts are public; content is not).
+- **Play-state and history:** `segments` with each one's status and results; `BattleSummary.gameType` becomes `gameTypes: GameType[]`.
+- **Mobile:** the round state already switches on each round's `gameType`; the session adds the segment list, the current segment and place points.
+
+### 19.6 Not in this phase
+
+Topic filters in random matchmaking (DEC-65), a player choosing games in random play, segment-specific leaderboards, screens.

@@ -174,6 +174,7 @@ interface BattleRoom { id: string; code: string; status: 'LOBBY' | 'IN_BATTLE' |
   host: PublicUser; members: { user: PublicUser; joinedAt: string }[];
   maxPlayers: number; gameType: GameType; expiresAt: string; currentBattleId?: string | null; createdAt: string;
   topics: string[]; difficultyLevel: 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' }   // ADR-0020; topics [] = General; IMPOSTER ignores the level (08 §18.7)
+// Segments phase (08 §19.4): gameType is replaced by segments: { gameType: GameType; roundCount: number }[]; PATCH takes segments: { gameType, roundCount? }[]
 interface BattleTopic { slug: string; name: string; counts: { MIXED: number; EASY: number; MEDIUM: number; HARD: number } }   // name in the caller's locale
 interface BattleSummary { id: string; gameType: GameType; mode: 'MATCHMAKING' | 'ROOM'; hasBot: boolean; status: string;
   players: BattlePlayer[]; myScore: number; myPlacement?: number | null;
@@ -277,7 +278,7 @@ Matchmaking can also be joined over WS (`matchmaking:join`). Room lifecycle is R
 | | Method | Path | Auth | Purpose / notes |
 |---|---|---|---|---|
 | ✅ | GET | `/v1/me/play-state` | U | `PlayState`: current queue ticket, room, or battle (app resume after restart) |
-| ✅ | POST | `/v1/battles/matchmaking` | U | `{gameType}` → join that game's 1v1 queue (DEC-59) → `MatchmakingTicket` (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`). Bot fallback after `botFallbackAt` (DEC-39) |
+| ✅ | POST | `/v1/battles/matchmaking` | U | `{gameType}` → join that game's 1v1 queue (DEC-59) → `MatchmakingTicket` (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`). Bot fallback after `botFallbackAt` (DEC-39). **Segments phase (08 §19.3):** no body, one queue; the battle draws its segments |
 | ✅ | DELETE | `/v1/battles/matchmaking` | U | Leave the queue (`204`; no-op if not queued) |
 | ✅ | POST | `/v1/battle-rooms` | U | `{gameType}` → create a private room (`Idempotency-Key`) → `201 BattleRoom` with its `code`; caller is host (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`) |
 | ✅ | GET | `/v1/battle-topics?gameType=` | U | `{ items: BattleTopic[] }`: topics with published content of that game type in the caller's locale, with counts per difficulty level, so the app only offers choices that can fill a battle (ADR-0020) |
