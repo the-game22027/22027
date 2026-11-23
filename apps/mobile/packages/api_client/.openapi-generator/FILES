@@ -4,11 +4,15 @@ analysis_options.yaml
 build.yaml
 doc/AuthApi.md
 doc/AuthTokensDto.md
+doc/BattleRoomDto.md
+doc/BattleRoomMemberDto.md
+doc/BattleRoomsApi.md
 doc/BattlesApi.md
 doc/CompetitionDto.md
 doc/CompetitionListDto.md
 doc/ConnectedUserDto.md
 doc/ConnectedUserPageDto.md
+doc/CreateBattleRoomDto.md
 doc/DevApi.md
 doc/DevSignInDto.md
 doc/DeviceDto.md
@@ -19,6 +23,7 @@ doc/FriendRequestDto.md
 doc/FriendRequestPageDto.md
 doc/GoogleSignInDto.md
 doc/IdentityDto.md
+doc/JoinBattleRoomDto.md
 doc/JoinMatchmakingDto.md
 doc/LeaderboardPageDto.md
 doc/LeaderboardPeriodDto.md
@@ -46,6 +51,7 @@ doc/PublicUserDto.md
 doc/QuestionsApi.md
 doc/RefreshDto.md
 doc/ReportQuestionDto.md
+doc/RoomBattleStartedDto.md
 doc/ScoreDto.md
 doc/SendFriendRequestDto.md
 doc/SessionInfoDto.md
@@ -55,6 +61,7 @@ doc/SquadPlayerDto.md
 doc/SubmitPredictionDto.md
 doc/SubmittedPickDto.md
 doc/TeamDto.md
+doc/UpdateBattleRoomDto.md
 doc/UpdateMeDto.md
 doc/UserProfileDto.md
 doc/UserSearchPageDto.md
@@ -63,6 +70,7 @@ doc/VisiblePredictionPageDto.md
 lib/api_client.dart
 lib/src/api.dart
 lib/src/api/auth_api.dart
+lib/src/api/battle_rooms_api.dart
 lib/src/api/battles_api.dart
 lib/src/api/dev_api.dart
 lib/src/api/football_api.dart
@@ -79,10 +87,13 @@ lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/auth_tokens_dto.dart
+lib/src/model/battle_room_dto.dart
+lib/src/model/battle_room_member_dto.dart
 lib/src/model/competition_dto.dart
 lib/src/model/competition_list_dto.dart
 lib/src/model/connected_user_dto.dart
 lib/src/model/connected_user_page_dto.dart
+lib/src/model/create_battle_room_dto.dart
 lib/src/model/dev_sign_in_dto.dart
 lib/src/model/device_dto.dart
 lib/src/model/friend_prediction_dto.dart
@@ -91,6 +102,7 @@ lib/src/model/friend_request_dto.dart
 lib/src/model/friend_request_page_dto.dart
 lib/src/model/google_sign_in_dto.dart
 lib/src/model/identity_dto.dart
+lib/src/model/join_battle_room_dto.dart
 lib/src/model/join_matchmaking_dto.dart
 lib/src/model/leaderboard_page_dto.dart
 lib/src/model/leaderboard_period_dto.dart
@@ -113,6 +125,7 @@ lib/src/model/privacy_dto.dart
 lib/src/model/public_user_dto.dart
 lib/src/model/refresh_dto.dart
 lib/src/model/report_question_dto.dart
+lib/src/model/room_battle_started_dto.dart
 lib/src/model/score_dto.dart
 lib/src/model/send_friend_request_dto.dart
 lib/src/model/session_info_dto.dart
@@ -121,6 +134,7 @@ lib/src/model/squad_player_dto.dart
 lib/src/model/submit_prediction_dto.dart
 lib/src/model/submitted_pick_dto.dart
 lib/src/model/team_dto.dart
+lib/src/model/update_battle_room_dto.dart
 lib/src/model/update_me_dto.dart
 lib/src/model/user_profile_dto.dart
 lib/src/model/user_search_page_dto.dart

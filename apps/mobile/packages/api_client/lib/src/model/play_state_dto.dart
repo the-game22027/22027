@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:api_client/src/model/matchmaking_ticket_dto.dart';
+import 'package:api_client/src/model/battle_room_dto.dart';
 import 'package:api_client/src/model/play_state_battle_dto.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -35,9 +36,9 @@ class PlayStateDto {
   @JsonKey(name: r'queue', required: true, includeIfNull: true)
   final MatchmakingTicketDto? queue;
 
-  /// Rooms come with P8: always null for now.
+  /// The private room the player is in (03 §3.4), also while it plays a battle.
   @JsonKey(name: r'room', required: true, includeIfNull: true)
-  final Map<String, Object>? room;
+  final BattleRoomDto? room;
 
   @JsonKey(name: r'serverTime', required: true, includeIfNull: false)
   final String serverTime;

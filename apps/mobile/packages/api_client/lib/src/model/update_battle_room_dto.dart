@@ -1,0 +1,114 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:copy_with_extension/copy_with_extension.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'update_battle_room_dto.g.dart';
+
+@CopyWith()
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class UpdateBattleRoomDto {
+  /// Returns a new [UpdateBattleRoomDto] instance.
+  UpdateBattleRoomDto({this.difficultyLevel, this.gameType});
+
+  @JsonKey(
+    name: r'difficultyLevel',
+    required: false,
+    includeIfNull: false,
+    unknownEnumValue:
+        UpdateBattleRoomDtoDifficultyLevelEnum.unknownDefaultOpenApi,
+  )
+  final UpdateBattleRoomDtoDifficultyLevelEnum? difficultyLevel;
+
+  @JsonKey(
+    name: r'gameType',
+    required: false,
+    includeIfNull: false,
+    unknownEnumValue: UpdateBattleRoomDtoGameTypeEnum.unknownDefaultOpenApi,
+  )
+  final UpdateBattleRoomDtoGameTypeEnum? gameType;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UpdateBattleRoomDto &&
+          other.difficultyLevel == difficultyLevel &&
+          other.gameType == gameType;
+
+  @override
+  int get hashCode => difficultyLevel.hashCode + gameType.hashCode;
+
+  factory UpdateBattleRoomDto.fromJson(Map<String, dynamic> json) =>
+      _$UpdateBattleRoomDtoFromJson(json);
+
+  Map<String, dynamic> toJson() => _$UpdateBattleRoomDtoToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+}
+
+enum UpdateBattleRoomDtoDifficultyLevelEnum {
+  @JsonValue(r'MIXED')
+  MIXED(r'MIXED'),
+  @JsonValue(r'EASY')
+  EASY(r'EASY'),
+  @JsonValue(r'MEDIUM')
+  MEDIUM(r'MEDIUM'),
+  @JsonValue(r'HARD')
+  HARD(r'HARD'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const UpdateBattleRoomDtoDifficultyLevelEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+enum UpdateBattleRoomDtoGameTypeEnum {
+  @JsonValue(r'BUZZER')
+  BUZZER(r'BUZZER'),
+  @JsonValue(r'CAREER')
+  CAREER(r'CAREER'),
+  @JsonValue(r'WHO_IS_PLAYER')
+  WHO_IS_PLAYER(r'WHO_IS_PLAYER'),
+  @JsonValue(r'GRID')
+  GRID(r'GRID'),
+  @JsonValue(r'MINES')
+  MINES(r'MINES'),
+  @JsonValue(r'AUCTION')
+  AUCTION(r'AUCTION'),
+  @JsonValue(r'VAULT')
+  VAULT(r'VAULT'),
+  @JsonValue(r'HEX')
+  HEX(r'HEX'),
+  @JsonValue(r'LINEUP')
+  LINEUP(r'LINEUP'),
+  @JsonValue(r'ONE_TWO')
+  ONE_TWO(r'ONE_TWO'),
+  @JsonValue(r'BRIDGE')
+  BRIDGE(r'BRIDGE'),
+  @JsonValue(r'THREAD')
+  THREAD(r'THREAD'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const UpdateBattleRoomDtoGameTypeEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}

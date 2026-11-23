@@ -2,6 +2,9 @@
 /// their envelope. Screens and the battle state reducer use these, never raw maps.
 library;
 
+import 'package:the_game/features/rooms/data/battle_room.dart';
+import 'package:the_game/features/social/data/social_models.dart';
+
 enum GameType {
   buzzer,
   career,
@@ -257,6 +260,40 @@ sealed class BattleServerEvent {
   final DateTime serverTime;
   final String? battleId;
   final int? seq;
+}
+
+/// `room:updated`: any lobby change (join, leave, host change, back to the lobby after a battle).
+/// [version] grows with every change, so an older one can be dropped.
+class RoomUpdated extends BattleServerEvent {
+  const RoomUpdated({
+    required super.serverTime,
+    required this.roomId,
+    required this.version,
+    required this.room,
+  });
+
+  final String roomId;
+  final int version;
+  final BattleRoom room;
+}
+
+/// `room:removed`: the host removed you from the room.
+class RoomRemoved extends BattleServerEvent {
+  const RoomRemoved({required super.serverTime, required this.roomId});
+
+  final String roomId;
+}
+
+/// `room:closed`: [reason] is `HOST_CLOSED`, `EMPTY` or `IDLE`.
+class RoomClosed extends BattleServerEvent {
+  const RoomClosed({
+    required super.serverTime,
+    required this.roomId,
+    required this.reason,
+  });
+
+  final String roomId;
+  final String reason;
 }
 
 class MatchmakingQueued extends BattleServerEvent {
@@ -1597,6 +1634,24 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
       );
     case 'matchmaking:timeout':
       return MatchmakingTimedOut(serverTime: serverTime);
+    case 'room:updated':
+      return RoomUpdated(
+        serverTime: serverTime,
+        roomId: envelope.readString('roomId'),
+        version: envelope.readInt('version'),
+        room: readBattleRoom(data.readObject('room')),
+      );
+    case 'room:removed':
+      return RoomRemoved(
+        serverTime: serverTime,
+        roomId: data.readString('roomId'),
+      );
+    case 'room:closed':
+      return RoomClosed(
+        serverTime: serverTime,
+        roomId: data.readString('roomId'),
+        reason: data.readString('reason'),
+      );
     case 'error':
       return BattleServerError(
         serverTime: serverTime,
@@ -2375,6 +2430,39 @@ Map<String, HexSide> readHexSides(JsonObjectReader sides) => {
       sides.readString(participantId.toString()),
     ),
 };
+
+/// A room as the socket sends it (`room:updated`, the `room:resync` ack).
+BattleRoom readBattleRoom(JsonObjectReader room) => BattleRoom(
+  id: room.readString('id'),
+  code: room.readString('code'),
+  status: findRoomStatusByCode(room.readString('status')),
+  host: _readPublicUser(room.readObject('host')),
+  members: [
+    for (final member in room.readObjectList('members'))
+      BattleRoomMember(
+        user: _readPublicUser(member.readObject('user')),
+        joinedAt: member.readTimestamp('joinedAt'),
+      ),
+  ],
+  maxPlayers: room.readInt('maxPlayers'),
+  gameType: findGameTypeByCode(room.readString('gameType')),
+  expiresAt: room.readTimestamp('expiresAt'),
+  createdAt: room.readTimestamp('createdAt'),
+  difficultyLevel: findRoomDifficultyLevelByCode(
+    room.readOptionalString('difficultyLevel') ?? 'MIXED',
+  ),
+  topics: room.json.containsKey('topics')
+      ? room.readStringList('topics')
+      : const [],
+  currentBattleId: room.readOptionalString('currentBattleId'),
+);
+
+PublicUser _readPublicUser(JsonObjectReader user) => PublicUser(
+  id: user.readString('id'),
+  displayName: user.readString('displayName'),
+  username: user.readOptionalString('username'),
+  avatarUrl: user.readOptionalString('avatarUrl'),
+);
 
 List<BridgeLine> readBridgeLines(List<JsonObjectReader> lines) => [
   for (final line in lines)

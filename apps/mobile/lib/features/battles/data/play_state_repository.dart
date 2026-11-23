@@ -5,6 +5,8 @@ import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
 import 'package:the_game/core/time/parse_server_timestamp.dart';
 import 'package:the_game/features/battles/data/battle_events.dart';
+import 'package:the_game/features/rooms/data/battle_room.dart';
+import 'package:the_game/features/rooms/data/rooms_repository.dart';
 
 /// A matchmaking ticket as REST returns it (`MatchmakingTicket`, API §5).
 class MatchmakingTicket {
@@ -28,6 +30,7 @@ class PlayState {
     this.queuedTicket,
     this.battleId,
     this.battleStatus,
+    this.room,
   });
 
   final DateTime serverTime;
@@ -37,7 +40,10 @@ class PlayState {
   /// For example `WAITING_READY` or `IN_PROGRESS`.
   final String? battleStatus;
 
-  bool get isIdle => queuedTicket == null && battleId == null;
+  /// The private room the player is in, also while it plays a battle.
+  final BattleRoom? room;
+
+  bool get isIdle => queuedTicket == null && battleId == null && room == null;
 }
 
 /// The REST side of battles (API §6.7). Live play stays on the socket; these calls work
@@ -56,7 +62,9 @@ class PlayStateRepository {
       _battlesApi.battlesControllerPlayStateV1,
     );
     final queue = playState.queue;
+    final room = playState.room;
     return PlayState(
+      room: room == null ? null : convertBattleRoom(room),
       serverTime: parseServerTimestamp(playState.serverTime),
       queuedTicket: queue == null ? null : _convertTicket(queue),
       battleId: playState.battle?.battleId,

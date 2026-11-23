@@ -8,6 +8,8 @@ import 'package:the_game/features/battles/application/server_clock.dart';
 import 'package:the_game/features/battles/data/battle_events.dart';
 import 'package:the_game/features/battles/data/battle_socket_connection.dart';
 import 'package:the_game/features/battles/data/play_state_repository.dart';
+import 'package:the_game/features/rooms/data/battle_room.dart';
+import 'package:the_game/features/rooms/data/rooms_repository.dart';
 import 'package:uuid/uuid.dart';
 
 /// Everything about live play for the signed-in player: the socket, matchmaking, the
@@ -19,6 +21,9 @@ class BattleSessionState {
     this.battle,
     this.clock = ServerClock.unsynchronized,
     this.lastServerError,
+    this.room,
+    this.roomVersion = -1,
+    this.roomEndReason,
   });
 
   final BattleSocketStatus connection;
@@ -31,6 +36,15 @@ class BattleSessionState {
   /// The last `error` event, for example `NO_CONTENT` (no battle could start).
   final BattleServerError? lastServerError;
 
+  /// The private room you are in (also while it plays a battle); null outside rooms.
+  final BattleRoom? room;
+
+  /// The [room]'s version from the last `room:updated`; older updates are dropped.
+  final int roomVersion;
+
+  /// Why you are no longer in a room: `REMOVED`, or the `room:closed` reason.
+  final String? roomEndReason;
+
   bool get isQueued => queuedTicket != null;
 
   BattleSessionState copyWith({
@@ -39,6 +53,9 @@ class BattleSessionState {
     BattleState? Function()? battle,
     ServerClock? clock,
     BattleServerError? Function()? lastServerError,
+    BattleRoom? Function()? room,
+    int? roomVersion,
+    String? Function()? roomEndReason,
   }) => BattleSessionState(
     connection: connection ?? this.connection,
     queuedTicket: queuedTicket == null ? this.queuedTicket : queuedTicket(),
@@ -47,6 +64,9 @@ class BattleSessionState {
     lastServerError: lastServerError == null
         ? this.lastServerError
         : lastServerError(),
+    room: room == null ? this.room : room(),
+    roomVersion: roomVersion ?? this.roomVersion,
+    roomEndReason: roomEndReason == null ? this.roomEndReason : roomEndReason(),
   );
 }
 
@@ -100,6 +120,95 @@ class BattleSessionController extends Notifier<BattleSessionState> {
       state = state.copyWith(queuedTicket: () => null);
     }
     return result;
+  }
+
+  // ---- private rooms (03 §3.4): REST for the lobby, the socket for its events ----
+
+  /// Creates a room you host. Refusals (`PLAYER_BUSY`, `GAME_TYPE_UNAVAILABLE`) throw an
+  /// [AppError] with the server's code.
+  Future<BattleRoom> createRoom(GameType gameType) async =>
+      _enterRoom(await ref.read(roomsRepositoryProvider).createRoom(gameType));
+
+  /// Joins a friend's room with its [code] (`ROOM_NOT_FOUND`, `ROOM_FULL`, `PLAYER_BUSY`, …).
+  Future<BattleRoom> joinRoom(String code) async =>
+      _enterRoom(await ref.read(roomsRepositoryProvider).joinRoom(code));
+
+  /// The host changes the room's game or level; members learn it from `room:updated`.
+  Future<BattleRoom> updateRoom({
+    GameType? gameType,
+    RoomDifficultyLevel? difficultyLevel,
+  }) async {
+    final room = _requireRoom();
+    return _enterRoom(
+      await ref
+          .read(roomsRepositoryProvider)
+          .updateRoom(
+            room.id,
+            gameType: gameType,
+            difficultyLevel: difficultyLevel,
+          ),
+    );
+  }
+
+  /// The host starts a battle with every member; `battle:found` follows for everyone.
+  Future<String> startRoomBattle() =>
+      ref.read(roomsRepositoryProvider).startBattle(_requireRoom().id);
+
+  /// Leaves the room (and forfeits its battle if one is running).
+  Future<void> leaveRoom(String yourUserId) async {
+    final room = _requireRoom();
+    await ref.read(roomsRepositoryProvider).leaveRoom(room.id, yourUserId);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      room: () => null,
+      roomVersion: -1,
+      roomEndReason: () => 'LEFT',
+    );
+  }
+
+  /// The host removes a member while in the lobby; they get `room:removed`.
+  Future<void> removeRoomMember(String userId) =>
+      ref.read(roomsRepositoryProvider).leaveRoom(_requireRoom().id, userId);
+
+  /// The host closes the room for everyone (`room:closed` with `HOST_CLOSED`).
+  Future<void> closeRoom() =>
+      ref.read(roomsRepositoryProvider).closeRoom(_requireRoom().id);
+
+  /// `room:resync`: the room as it is now, after a reconnect.
+  Future<BattleCommandResult> resynchronizeRoom() async {
+    final room = state.room;
+    if (room == null) return const BattleCommandRejected('NOT_IN_ROOM');
+    final result = await _sendCommand('room:resync', {'roomId': room.id});
+    if (!ref.mounted) return result;
+    switch (result) {
+      case BattleCommandAccepted(:final ack):
+        final data = JsonObjectReader(ack, 'room:resync').readObject('data');
+        state = state.copyWith(
+          room: () => readBattleRoom(data.readObject('room')),
+        );
+      case BattleCommandRejected(code: 'ROOM_NOT_FOUND'):
+        state = state.copyWith(
+          room: () => null,
+          roomVersion: -1,
+          roomEndReason: () => 'CLOSED',
+        );
+      case BattleCommandRejected():
+        break;
+    }
+    return result;
+  }
+
+  BattleRoom _enterRoom(BattleRoom room) {
+    if (ref.mounted) {
+      state = state.copyWith(room: () => room, roomEndReason: () => null);
+    }
+    return room;
+  }
+
+  BattleRoom _requireRoom() {
+    final room = state.room;
+    if (room == null) throw StateError('Not in a room');
+    return room;
   }
 
   /// `battle:ready`: this device becomes the one that plays (the active socket).
@@ -398,6 +507,8 @@ class BattleSessionController extends Notifier<BattleSessionState> {
             ),
     );
 
+    state = state.copyWith(room: () => playState.room);
+
     final battleId = playState.battleId;
     if (battleId != null && state.battle?.battleId != battleId) {
       _viewerUserId = await repository.fetchSignedInUserId();
@@ -489,6 +600,30 @@ class BattleSessionController extends Notifier<BattleSessionState> {
           queuedTicket: () => null,
           lastServerError: () => event,
         );
+      case RoomUpdated():
+        if (state.room?.id == event.roomId &&
+            event.version <= state.roomVersion) {
+          return;
+        }
+        state = state.copyWith(
+          room: () => event.room,
+          roomVersion: event.version,
+          roomEndReason: () => null,
+        );
+      case RoomRemoved() when state.room?.id == event.roomId:
+        state = state.copyWith(
+          room: () => null,
+          roomVersion: -1,
+          roomEndReason: () => 'REMOVED',
+        );
+      case RoomClosed() when state.room?.id == event.roomId:
+        state = state.copyWith(
+          room: () => null,
+          roomVersion: -1,
+          roomEndReason: () => event.reason,
+        );
+      case RoomRemoved() || RoomClosed():
+        return;
       case BattleFound():
         state = state.copyWith(
           queuedTicket: () => null,
