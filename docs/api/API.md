@@ -173,7 +173,7 @@ interface BattlePlayer { participantId: string; kind: 'HUMAN' | 'BOT'; user?: Pu
 interface BattleRoom { id: string; code: string; status: 'LOBBY' | 'IN_BATTLE' | 'CLOSED';
   host: PublicUser; members: { user: PublicUser; joinedAt: string }[];
   maxPlayers: number; gameType: GameType; expiresAt: string; currentBattleId?: string | null; createdAt: string;
-  topics: string[]; difficultyLevel: 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' }   // ADR-0020; topics [] = General
+  topics: string[]; difficultyLevel: 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' }   // ADR-0020; topics [] = General; IMPOSTER ignores the level (08 §18.7)
 interface BattleTopic { slug: string; name: string; counts: { MIXED: number; EASY: number; MEDIUM: number; HARD: number } }   // name in the caller's locale
 interface BattleSummary { id: string; gameType: GameType; mode: 'MATCHMAKING' | 'ROOM'; hasBot: boolean; status: string;
   players: BattlePlayer[]; myScore: number; myPlacement?: number | null;

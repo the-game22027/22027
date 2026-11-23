@@ -1293,7 +1293,8 @@ Refusals: `NOT_YOUR_TURN` (also a clue after its deadline), `CLUE_NAMES_A_PLAYER
 
 - **Rules:** pure `battles/domain/games/imposter-rules.ts`: the order, the clue turns, the votes, the catch, the last guess, points. `ImposterRoundRunner` wraps them (§2.4).
 - **First mover:** `NONE` (the order is part of the round). **Bots:** none (rooms only, 03 §3.5).
-- **Clue check:** a new `AnswerCatalogQuery.findPlayerNamedInText(text)` (question-bank): every one- to three-word run of the normalized clue against player search forms and distinctive name words.
+- **Clue check:** a new `AnswerCatalogQuery.findPlayerNamedInText(text)` (question-bank): every one- to three-word run of the normalized clue against player search forms and distinctive name words. The words are read twice, with punctuation cut from their edges ("Messi.", «ميسي»، keep `alexander-arnold` whole) and split at every mark ("Messi/Neymar"), so punctuation hides no name.
+- **Room level:** ignored (`selection.followsRoomLevel: false`, default). Every secret is a famous player (60+ sitelinks, difficulty 1-2), because an honest player who does not know the secret cannot give a clue and looks like the imposter; the game is hard through the clues, not the secret. A MEDIUM or HARD room plays the same secrets instead of failing with `NOT_ENOUGH_CONTENT`. Revisit at playtesting (DEC-58).
 - **Judging the guess:** slot 0 with `AnswerChecker.judgeTypedText`.
 - **Actions:** `IMPOSTER_CLUE`, `IMPOSTER_VOTE`, `IMPOSTER_GUESS` (answering). Question stats count a caught imposter's wrong or missing guess as wrong.
 

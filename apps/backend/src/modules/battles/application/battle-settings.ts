@@ -26,8 +26,11 @@ export interface FirstMoverSettings {
 interface CommonGameSettings extends FirstMoverSettings {
   enabled: boolean;
   roundCount: number;
-  /** null = any difficulty. Seen questions are skipped by the engine, not by config (DEC-44). */
-  selection: { difficulties: number[] | null };
+  /**
+   * null = any difficulty. Seen questions are skipped by the engine, not by config (DEC-44). `followsRoomLevel`
+   * false: a room's level is ignored and these difficulties always apply (IMPOSTER, 08 §18.7); missing = true.
+   */
+  selection: { difficulties: number[] | null; followsRoomLevel?: boolean };
   /** The battle ends as soon as a score reaches this (08 §11.7); `roundCount` is then only the most rounds. */
   targetScore?: number | null;
   /** Players in a room (08 §18.1). Missing: a duel, exactly 2. */

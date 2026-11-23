@@ -448,7 +448,8 @@
         "rightGuess": 2
       },
       "selection": {
-        "difficulties": null
+        "difficulties": null,
+        "followsRoomLevel": false
       },
       "players": {
         "min": 4,

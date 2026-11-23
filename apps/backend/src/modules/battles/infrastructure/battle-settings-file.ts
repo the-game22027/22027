@@ -240,6 +240,7 @@ const imposterGame = z.strictObject({
   }),
   selection: z.strictObject({
     difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+    followsRoomLevel: z.boolean(),
   }),
 });
 

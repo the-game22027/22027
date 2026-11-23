@@ -550,8 +550,9 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     roomDifficulties: number[] | null = null,
   ): Promise<string[]> {
     const game = findGameSettings(this.settings, gameType);
-    // A room's level (ADR-0020) replaces the game type's own selection.
-    const difficulties = roomDifficulties ?? game?.selection.difficulties ?? null;
+    // A room's level (ADR-0020) replaces the game type's own selection, unless the game type keeps its own.
+    const levelDifficulties = game?.selection.followsRoomLevel === false ? null : roomDifficulties;
+    const difficulties = levelDifficulties ?? game?.selection.difficulties ?? null;
     const filter = {
       gameType,
       count: roundCount,

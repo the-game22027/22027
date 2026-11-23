@@ -315,6 +315,8 @@ describe('private rooms (e2e)', () => {
         .expect(409)
         .expect((res) => expect(res.body.code).toBe('GAME_TYPE_PLAYER_COUNT'));
       await fourth.join(room.code).expect(200);
+      // The secret is difficulty 2: IMPOSTER keeps its own selection, so a HARD room still starts (08 §18.7).
+      await host.update(room.id, { difficultyLevel: 'HARD' }).expect(200);
 
       const battleId = ((await host.start(room.id).expect(202)).body as { battleId: string }).battleId;
       const players = [host, second, third, fourth];
