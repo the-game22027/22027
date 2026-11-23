@@ -100,7 +100,8 @@ Content-Type: application/problem+json
 | `ROOM_NOT_IN_LOBBY` | 409 | Room is playing a battle |
 | `ROOM_NOT_HOST` | 403 | Host-only action |
 | `ROOM_NOT_ENOUGH_PLAYERS` | 409 | Start with fewer than 2 members |
-| `NOT_ENOUGH_CONTENT` | 409 | Start with a game and level that has no playable questions left in the members' languages |
+| `NOT_ENOUGH_CONTENT` | 409 | Start with a game, topics and level that have no playable questions left in the members' languages |
+| `INVALID_TOPICS` | 400 | Room update with a topic slug the bank does not know, or more than `rooms.maxTopics` topics (P8c, 08 §8.1) |
 | `GAME_TYPE_UNAVAILABLE` | 409 | The game type is switched off in config (matchmaking join, room create or update), or is played in rooms only (`IMPOSTER`, 4+ players) on a matchmaking join |
 | `GAME_TYPE_PLAYER_COUNT` | 409 | The room's member count does not fit the game type (08 §18.1: the duels need exactly 2, `IMPOSTER` at least 4) |
 | `FRIEND_REQUEST_EXISTS` / `ALREADY_FRIENDS` | 409 | Social; `FRIEND_REQUEST_EXISTS` carries the existing `requestId` (03 §7.1) |
@@ -282,7 +283,7 @@ Matchmaking can also be joined over WS (`matchmaking:join`). Room lifecycle is R
 | ✅ | DELETE | `/v1/battles/matchmaking` | U | Leave the queue (`204`; no-op if not queued) |
 | ✅ | POST | `/v1/battle-rooms` | U | `{gameType}` → create a private room (`Idempotency-Key`) → `201 BattleRoom` with its `code`; caller is host (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`) |
 | ✅ | GET | `/v1/battle-topics?gameType=` | U | `{ items: BattleTopic[] }`: topics with published content of that game type in the caller's locale, with counts per difficulty level, so the app only offers choices that can fill a battle (ADR-0020) |
-| ✅ | PATCH | `/v1/battle-rooms/{roomId}` | U (host) | `{gameType?, topics?, difficultyLevel?}` while in `LOBBY` → `BattleRoom` (`409 ROOM_NOT_IN_LOBBY` / `GAME_TYPE_UNAVAILABLE`); members get `room:updated` |
+| ✅ | PATCH | `/v1/battle-rooms/{roomId}` | U (host) | `{gameType?, topics?, difficultyLevel?}` while in `LOBBY` → `BattleRoom` (`409 ROOM_NOT_IN_LOBBY` / `GAME_TYPE_UNAVAILABLE`; `400 INVALID_TOPICS` for an unknown slug or more than `rooms.maxTopics`, P8c); members get `room:updated` |
 | ✅ | POST | `/v1/battle-rooms/join` | U | `{code}` → `200 BattleRoom` (`404 ROOM_NOT_FOUND`, `409 ROOM_FULL` / `ROOM_NOT_IN_LOBBY` / `PLAYER_BUSY`); strict rate limit |
 | ✅ | GET | `/v1/battle-rooms/{roomId}` | U (member) | `BattleRoom` |
 | ✅ | POST | `/v1/battle-rooms/{roomId}/start` | U (host) | Start a battle of the room's game type with all current members → `202 {battleId}` (`409 ROOM_NOT_ENOUGH_PLAYERS` / `GAME_TYPE_PLAYER_COUNT` / `NOT_ENOUGH_CONTENT` when the room's topics and level cannot fill `roundCount` rounds); repeat call returns the same battle |
