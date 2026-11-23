@@ -75,6 +75,8 @@ const factsOf = (room: StoredRoom): RoomFacts => ({
 export class RoomService implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly logger = new Logger(RoomService.name);
   private readonly idleTimers = new Map<string, ScheduledTimer>();
+  /** Set at shutdown: the boot scan and late timers must not schedule or run anything after it. */
+  private stopped = false;
 
   constructor(
     @Inject(ROOM_REPOSITORY) private readonly rooms: RoomRepository,
@@ -98,6 +100,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     this.engine.whenRoomBattleEnds((roomId, battleId) => this.returnToLobby(roomId, battleId));
     void (async () => {
       for (const room of await this.rooms.findLiveRooms()) {
+        if (this.stopped) return;
         if (room.status === 'IN_BATTLE') await this.returnToLobby(room.id, null);
         else this.scheduleIdleClose(room.id, room.expiresAt);
       }
@@ -107,6 +110,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
   }
 
   beforeApplicationShutdown(): void {
+    this.stopped = true;
     for (const timer of this.idleTimers.values()) timer.cancel();
     this.idleTimers.clear();
   }
@@ -374,6 +378,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
 
   private async closeIfIdle(roomId: string): Promise<void> {
     this.idleTimers.delete(roomId);
+    if (this.stopped) return;
     const room = await this.closeLockedRoomIfIdle(roomId);
     if (room) {
       await this.releaseMembersAndAnnounceClosed(room, 'IDLE');
@@ -394,6 +399,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
   }
 
   private scheduleIdleClose(roomId: string, at: Date): void {
+    if (this.stopped) return;
     this.idleTimers.get(roomId)?.cancel();
     this.idleTimers.set(
       roomId,
