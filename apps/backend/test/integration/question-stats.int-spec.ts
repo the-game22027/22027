@@ -120,38 +120,42 @@ describe('question reports listing', () => {
       imports: [CoreModule.register(testConfig()), QuestionBankCliModule],
     }).compile();
     await moduleRef.init();
-    const prisma = moduleRef.get(PrismaService);
-    const reports = moduleRef.get(QuestionReports);
-    const e = entitySet();
-    const keys = [`test:${randomUUID()}`, `test:${randomUUID()}`];
-    await moduleRef.get(ImportQuestionBundle).importBundle(
-      bundle(
-        `reports-${randomUUID()}`,
-        keys.map((key) => buzzerLine(key, e)),
-        Object.values(e),
-      ),
-    );
-    const [often, once] = await Promise.all(
-      keys.map(async (externalKey) => (await prisma.question.findFirstOrThrow({ where: { externalKey } })).id),
-    );
-    const players = await Promise.all(
-      [1, 2, 3, 4].map(async () => (await prisma.user.create({ data: { id: ids.next() } })).id),
-    );
-    for (const [index, player] of players.entries()) {
-      await reports.reportQuestion(often ?? '', player, `reason ${String(index + 1)}`);
-    }
-    await reports.reportQuestion(once ?? '', players[0] ?? '', 'only one');
+    // Closed in finally: an app left open by a failed expect keeps Jest from exiting.
+    try {
+      const prisma = moduleRef.get(PrismaService);
+      const reports = moduleRef.get(QuestionReports);
+      const e = entitySet();
+      const keys = [`test:${randomUUID()}`, `test:${randomUUID()}`];
+      await moduleRef.get(ImportQuestionBundle).importBundle(
+        bundle(
+          `reports-${randomUUID()}`,
+          keys.map((key) => buzzerLine(key, e)),
+          Object.values(e),
+        ),
+      );
+      const [often, once] = await Promise.all(
+        keys.map(async (externalKey) => (await prisma.question.findFirstOrThrow({ where: { externalKey } })).id),
+      );
+      const players = await Promise.all(
+        [1, 2, 3, 4].map(async () => (await prisma.user.create({ data: { id: ids.next() } })).id),
+      );
+      for (const [index, player] of players.entries()) {
+        await reports.reportQuestion(often ?? '', player, `reason ${String(index + 1)}`);
+      }
+      await reports.reportQuestion(once ?? '', players[0] ?? '', 'only one');
 
-    const listed = await reports.listMostReportedQuestions(1000);
-    const mine = listed.filter((question) => question.questionId === often || question.questionId === once);
-    expect(mine).toEqual([
-      expect.objectContaining({
-        questionId: often,
-        reportCount: 4,
-        latestReasons: ['reason 4', 'reason 3', 'reason 2'],
-      }),
-      expect.objectContaining({ questionId: once, reportCount: 1, latestReasons: ['only one'], status: 'DRAFT' }),
-    ]);
-    await moduleRef.close();
+      const listed = await reports.listMostReportedQuestions(1000);
+      const mine = listed.filter((question) => question.questionId === often || question.questionId === once);
+      expect(mine).toEqual([
+        expect.objectContaining({
+          questionId: often,
+          reportCount: 4,
+          latestReasons: ['reason 4', 'reason 3', 'reason 2'],
+        }),
+        expect.objectContaining({ questionId: once, reportCount: 1, latestReasons: ['only one'], status: 'DRAFT' }),
+      ]);
+    } finally {
+      await moduleRef.close();
+    }
   });
 });
