@@ -204,6 +204,14 @@ stateDiagram-v2
 7. **After the battle:** the room returns to `LOBBY` (rematch, DEC-42 default) with `current_battle_id = NULL`. Members who left during the battle are removed. If no members remain, the room becomes `CLOSED`.
 8. **Idle expiry:** in the MVP the API process owns room timers (in-memory, rebuilt on boot from `IX (status, expires_at)`), so it can close the room and emit `room:closed { reason: "IDLE" }` to connected members. A worker sweeper closes overdue rooms in the database as a backstop; clients see the closed state on their next request or resync. With several API instances, the worker can emit through `@socket.io/redis-emitter`.
 
+**Built 2026-11-21 (P8a), and where it differs from the steps above:**
+- **The guard comes first:** create and join claim `act:{userId}` = `ROOM:<roomId>` before the transaction, and release it when the transaction refuses (learn/backend/undo-a-step-that-already-happened.md). Room members keep `ROOM` while they play; matchmaking players move from `QUEUE` to `BATTLE`.
+- **Start:** the locked transaction marks the room `IN_BATTLE` with the new battle id and commits; then the engine creates the battle with every member (no bot, the room's level, `mode: ROOM`). If that fails (`NOT_ENOUGH_CONTENT`), the room goes back to `LOBBY`.
+- **Leaving during a battle** also forfeits it; the last member out of a battle closes the room when the battle ends.
+- **Idle close:** the API's in-memory timers, rebuilt at boot; rooms left `IN_BATTLE` by a previous process go back to `LOBBY`. The worker backstop sweeper is not built (single instance).
+- **Not built yet:** `Idempotency-Key` on create (a second create answers `PLAYER_BUSY`), the per-IP and hourly join limits, `topics` (P8c).
+- **Events** go to each member's sockets with the envelope `{ roomId, version, serverTime, type, data }`; `version` grows with every change.
+
 Race conditions:
 
 | Race | Handling |

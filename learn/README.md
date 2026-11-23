@@ -181,6 +181,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [database/trigram-search](database/trigram-search.md) | P7 | `pg_trgm` makes `ILIKE '%text%'` indexable; escape `%` and `_` |
 | [redis/peek-then-take](redis/peek-then-take.md) | P7 | Read, decide with outside data, then take atomically only if unchanged |
 | [backend/graceful-shutdown](backend/graceful-shutdown.md) | P7 | Refuse new work, finish queued work, then close the database |
+| [backend/undo-a-step-that-already-happened](backend/undo-a-step-that-already-happened.md) | P8a | Claim the Redis guard first, release it if the locked transaction refuses: one action over two systems |
 | [mobile/api-error-codes-as-typed-failures](mobile/api-error-codes-as-typed-failures.md) | M1.5 | Map problem+json codes to a feature enum so screens switch on typed reasons |
 | [mobile/live-check-against-real-server](mobile/live-check-against-real-server.md) | M1.5 | Run the data layer against the real backend to test what the fakes assume |
 | [database/raw-landing-zone](database/raw-landing-zone.md) | D.3a | Keep outside files exactly as they arrived, with a checksum; clean in a later step |
