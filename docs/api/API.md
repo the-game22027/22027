@@ -101,6 +101,7 @@ Content-Type: application/problem+json
 | `ROOM_NOT_HOST` | 403 | Host-only action |
 | `ROOM_NOT_ENOUGH_PLAYERS` | 409 | Start with fewer than 2 members |
 | `NOT_ENOUGH_CONTENT` | 409 | Start with a game, topics and level that have no playable questions left in the members' languages |
+| `INVALID_SEGMENTS` | 400 | Room update with an empty list of games, more than `rooms.segments.maxSegments`, a question count below 1 or above `maxRoundsMultiplier` × the game's official count, or a game twice when repeats are off (08 §19.4) |
 | `INVALID_TOPICS` | 400 | Room update with a topic slug the bank does not know, or more than `rooms.maxTopics` topics (P8c, 08 §8.1) |
 | `GAME_TYPE_UNAVAILABLE` | 409 | The game type is switched off in config (matchmaking join, room create or update), or is played in rooms only (`IMPOSTER`, 4+ players) on a matchmaking join |
 | `GAME_TYPE_PLAYER_COUNT` | 409 | The room's member count does not fit the game type (08 §18.1: the duels need exactly 2, `IMPOSTER` at least 4) |
@@ -175,7 +176,7 @@ interface BattleRoom { id: string; code: string; status: 'LOBBY' | 'IN_BATTLE' |
   host: PublicUser; members: { user: PublicUser; joinedAt: string }[];
   maxPlayers: number; gameType: GameType; expiresAt: string; currentBattleId?: string | null; createdAt: string;
   topics: string[]; difficultyLevel: 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' }   // ADR-0020; topics [] = General; IMPOSTER ignores the level (08 §18.7)
-// Segments phase (08 §19.4): gameType is replaced by segments: { gameType: GameType; roundCount: number }[]; PATCH takes segments: { gameType, roundCount? }[]
+// P8d (08 §19.7): segments: { gameType: GameType; roundCount: number }[] is the host's list of games; gameType stays as the first segment's game. PATCH takes segments: { gameType, roundCount? }[]
 interface BattleTopic { slug: string; name: string; counts: { MIXED: number; EASY: number; MEDIUM: number; HARD: number } }   // name in the caller's locale
 interface BattleSummary { id: string; gameType: GameType; mode: 'MATCHMAKING' | 'ROOM'; hasBot: boolean; status: string;
   players: BattlePlayer[]; myScore: number; myPlacement?: number | null;
@@ -279,11 +280,11 @@ Matchmaking can also be joined over WS (`matchmaking:join`). Room lifecycle is R
 | | Method | Path | Auth | Purpose / notes |
 |---|---|---|---|---|
 | ✅ | GET | `/v1/me/play-state` | U | `PlayState`: current queue ticket, room, or battle (app resume after restart) |
-| ✅ | POST | `/v1/battles/matchmaking` | U | `{gameType}` → join that game's 1v1 queue (DEC-59) → `MatchmakingTicket` (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`). Bot fallback after `botFallbackAt` (DEC-39). **Segments phase (08 §19.3):** no body, one queue; the battle draws its segments |
+| ✅ | POST | `/v1/battles/matchmaking` | U | `{gameType}` → join that game's 1v1 queue (DEC-59) → `MatchmakingTicket` (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`). Bot fallback after `botFallbackAt` (DEC-39). **Built (P8d, 08 §19.7):** no `gameType` joins the one random queue, the battle draws its segments; a `gameType` only where `matchmaking.singleGameQueues` is on (development), otherwise `GAME_TYPE_UNAVAILABLE`. `MatchmakingTicket.gameType` is null for the random queue |
 | ✅ | DELETE | `/v1/battles/matchmaking` | U | Leave the queue (`204`; no-op if not queued) |
 | ✅ | POST | `/v1/battle-rooms` | U | `{gameType}` → create a private room (`Idempotency-Key`) → `201 BattleRoom` with its `code`; caller is host (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`) |
 | ✅ | GET | `/v1/battle-topics?gameType=` | U | `{ items: BattleTopic[] }`: topics with published content of that game type in the caller's locale, with counts per difficulty level, so the app only offers choices that can fill a battle (ADR-0020) |
-| ✅ | PATCH | `/v1/battle-rooms/{roomId}` | U (host) | `{gameType?, topics?, difficultyLevel?}` while in `LOBBY` → `BattleRoom` (`409 ROOM_NOT_IN_LOBBY` / `GAME_TYPE_UNAVAILABLE`; `400 INVALID_TOPICS` for an unknown slug or more than `rooms.maxTopics`, P8c); members get `room:updated` |
+| ✅ | PATCH | `/v1/battle-rooms/{roomId}` | U (host) | `{gameType?, segments?, topics?, difficultyLevel?}` while in `LOBBY` → `BattleRoom` (`409 ROOM_NOT_IN_LOBBY` / `GAME_TYPE_UNAVAILABLE`; `400 INVALID_SEGMENTS`; `400 INVALID_TOPICS` for an unknown slug or more than `rooms.maxTopics`, P8c); members get `room:updated` |
 | ✅ | POST | `/v1/battle-rooms/join` | U | `{code}` → `200 BattleRoom` (`404 ROOM_NOT_FOUND`, `409 ROOM_FULL` / `ROOM_NOT_IN_LOBBY` / `PLAYER_BUSY`); strict rate limit |
 | ✅ | GET | `/v1/battle-rooms/{roomId}` | U (member) | `BattleRoom` |
 | ✅ | POST | `/v1/battle-rooms/{roomId}/start` | U (host) | Start a battle of the room's game type with all current members → `202 {battleId}` (`409 ROOM_NOT_ENOUGH_PLAYERS` / `GAME_TYPE_PLAYER_COUNT` / `NOT_ENOUGH_CONTENT` when the room's topics and level cannot fill `roundCount` rounds); repeat call returns the same battle |
