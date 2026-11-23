@@ -23,6 +23,7 @@ from kb.generate import (
 )
 from kb.grids import grid_rounds
 from kb.hexes import hex_rounds, letter_lists
+from kb.imposters import imposter_rounds
 from kb.lineup_rounds import LineupPlayer, SourcedLineup, lineup_rounds, without_sort_fields
 from kb.links import LinkGraph, LinkMatch, build_link_graph, one_two_rounds
 from kb.mines import mines_rounds
@@ -94,6 +95,8 @@ def build_bundle(
     thread_count: int = 0,
     thread_min_player_sitelinks: int = 30,
     threads_per_final: int = 3,
+    imposter_count: int = 0,
+    imposter_min_sitelinks: int = 60,
 ) -> BundleSummary:
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
     kb_version = _kb_version(connection)
@@ -123,6 +126,10 @@ def build_bundle(
         pick_spread_over_difficulties(careers, career_count)
         + buzzers
         + pick_spread_over_difficulties(whos, who_count)
+        + pick_spread_over_difficulties(
+            imposter_rounds(players, club_names_of, kb_version, min_sitelinks=imposter_min_sitelinks),
+            imposter_count,
+        )
         + grid_rounds(
             players,
             club_names_of,

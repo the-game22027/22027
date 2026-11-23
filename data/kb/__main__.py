@@ -110,6 +110,10 @@ def main(argv: list[str] | None = None) -> int:
     bundle.add_argument(
         "--threads-per-final", type=int, default=3, help="most THREAD chains that start from one final"
     )
+    bundle.add_argument("--imposters", type=int, default=0, help="IMPOSTER (المندس) secrets, one player each")
+    bundle.add_argument(
+        "--imposter-min-sitelinks", type=int, default=60, help="how known every IMPOSTER secret must be"
+    )
     bundle.add_argument(
         "--links-min-player-sitelinks",
         type=int,
@@ -207,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
                 thread_count=args.threads,
                 thread_min_player_sitelinks=args.thread_min_player_sitelinks,
                 threads_per_final=args.threads_per_final,
+                imposter_count=args.imposters,
+                imposter_min_sitelinks=args.imposter_min_sitelinks,
             )
             print(
                 f"{args.version}: {summary.question_count} rounds {summary.by_game_type}, "
