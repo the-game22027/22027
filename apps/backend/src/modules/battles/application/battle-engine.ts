@@ -24,6 +24,7 @@ import { parseBattlePointsRuleSet } from './battle-points-rule-set';
 import {
   BATTLE_SETTINGS,
   type BattleConfigSnapshot,
+  type BattleSegmentSnapshot,
   type BattleSettings,
   findGameSettings,
   findRoundCountForPlayers,
@@ -126,7 +127,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       battleId,
       mode: 'MATCHMAKING',
       roomId: null,
-      gameType,
+      segments: [{ gameType, roundCount: null }],
       userIds: players.map((player) => player.userId),
       withBot,
       difficulties: null,
@@ -154,7 +155,14 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     userIds: string[];
     difficulties: number[] | null;
   }): Promise<void> {
-    await this.openBattle({ ...battle, mode: 'ROOM', withBot: false, moveActivities: null });
+    const { gameType, ...rest } = battle;
+    await this.openBattle({
+      ...rest,
+      segments: [{ gameType, roundCount: null }],
+      mode: 'ROOM',
+      withBot: false,
+      moveActivities: null,
+    });
   }
 
   /** Called with the room and battle when a room battle ends for any reason (the room goes back to its lobby). */
@@ -166,17 +174,16 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     battleId: string;
     mode: 'MATCHMAKING' | 'ROOM';
     roomId: string | null;
-    gameType: GameType;
+    /** In order; a null `roundCount` is the game's official count for this many players (08 §19.4). */
+    segments: { gameType: GameType; roundCount: number | null }[];
     userIds: string[];
     withBot: boolean;
     difficulties: number[] | null;
     /** Matchmaking: moves each player to the battle, returning those it moved; null keeps activities as they are. */
     moveActivities: (() => Promise<string[]>) | null;
   }): Promise<void> {
-    const { battleId, mode, roomId, gameType, withBot } = request;
+    const { battleId, mode, roomId, withBot } = request;
     if (this.shuttingDown) throw new Error('The API is shutting down');
-    const game = findGameSettings(this.settings, gameType);
-    if (!game) throw new Error(`${gameType} has no battle config`);
     const accounts = await Promise.all(
       request.userIds.map(async (userId) => {
         const account = await this.users.getAccount(userId);
@@ -185,13 +192,22 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       }),
     );
     const locales = [...new Set(accounts.map((account) => account.locale))];
-    const questionIds = await this.pickContent(
-      accounts.map((account) => account.id),
-      gameType,
-      locales,
-      findRoundCountForPlayers(game, request.userIds.length),
-      request.difficulties,
-    );
+    const questionIds: string[] = [];
+    const segments: BattleSegmentSnapshot[] = [];
+    for (const [index, plan] of request.segments.entries()) {
+      const game = findGameSettings(this.settings, plan.gameType);
+      if (!game) throw new Error(`${plan.gameType} has no battle config`);
+      const picked = await this.pickContent(
+        accounts.map((account) => account.id),
+        plan.gameType,
+        locales,
+        plan.roundCount ?? findRoundCountForPlayers(game, request.userIds.length),
+        request.difficulties,
+        questionIds,
+      );
+      questionIds.push(...picked);
+      segments.push({ segmentNo: index + 1, gameType: plan.gameType, roundCount: picked.length, game });
+    }
     const seed = randomInt(2 ** 31);
     const random = new SeededRandom(seed);
     const profileKeys = Object.keys(this.settings.bots.profiles).sort();
@@ -199,8 +215,9 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     const now = this.clock.now();
     const readyDeadlineAt = new Date(now.getTime() + this.settings.engine.readyTimeoutMs);
     const config: BattleConfigSnapshot = {
-      game,
+      segments,
       engine: this.settings.engine,
+      pointsPerPlayerBeaten: this.settings.segments.pointsPerPlayerBeaten,
       answers: this.settings.answers,
       botProfile: botProfileKey,
       seed,
@@ -245,7 +262,8 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       id: battleId,
       mode,
       roomId,
-      gameType,
+      // A battle of several games has no single game type (08 §19.5).
+      gameType: segments.length === 1 ? segments[0].gameType : null,
       hasBot: botProfileKey !== null,
       config,
       ruleSetId: config.leaderboardPoints?.ruleSetId ?? null,
@@ -271,29 +289,19 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       throw new Error(`A player left the queue before battle ${battleId} started`);
     }
 
-    const battle = new LiveBattle(
-      battleId,
-      gameType,
-      mode,
-      roomId,
-      participants,
-      questionIds,
-      config,
-      readyDeadlineAt,
-      {
-        repository: this.battles,
-        notifier: this.notifier,
-        timers: this.timers,
-        clock: this.clock,
-        rounds: this.rounds,
-        checker: this.checker,
-        catalog: this.catalog,
-        linkGraph: this.linkGraph,
-        logger: this.logger,
-        random,
-        onFinished: (finished) => this.forgetBattle(finished),
-      },
-    );
+    const battle = new LiveBattle(battleId, mode, roomId, participants, questionIds, config, readyDeadlineAt, {
+      repository: this.battles,
+      notifier: this.notifier,
+      timers: this.timers,
+      clock: this.clock,
+      rounds: this.rounds,
+      checker: this.checker,
+      catalog: this.catalog,
+      linkGraph: this.linkGraph,
+      logger: this.logger,
+      random,
+      onFinished: (finished) => this.forgetBattle(finished),
+    });
     this.live.set(battleId, battle);
     for (const userId of request.userIds) this.battleOfUser.set(userId, battleId);
     await battle.open();
@@ -547,7 +555,8 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     gameType: GameType,
     locales: Locale[],
     roundCount: number,
-    roomDifficulties: number[] | null = null,
+    roomDifficulties: number[] | null,
+    pickedAlready: readonly string[],
   ): Promise<string[]> {
     const game = findGameSettings(this.settings, gameType);
     // A room's level (ADR-0020) replaces the game type's own selection, unless the game type keeps its own.
@@ -562,7 +571,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       ...(game && 'minAnswersPerCell' in game ? { minAnswersPerSlot: game.minAnswersPerCell } : {}),
     };
     const seen = await this.battles.findSeenQuestionIdsMostRecentFirst(userIds);
-    const { contentIds, repeatedCount } = await pickContentSkippingSeen(this.selector, filter, seen);
+    const { contentIds, repeatedCount } = await pickContentSkippingSeen(this.selector, filter, seen, pickedAlready);
     if (contentIds.length === 0) throw new NoPlayableContentError(gameType, locales);
     if (repeatedCount > 0) {
       this.logger.warn(

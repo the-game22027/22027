@@ -24,14 +24,15 @@ export interface NewBattle {
   mode: 'MATCHMAKING' | 'ROOM';
   /** The room that plays it, for a room battle. */
   roomId: string | null;
-  gameType: GameType;
+  /** Null for a battle of several games (08 §19.5). */
+  gameType: GameType | null;
   hasBot: boolean;
   config: BattleConfigSnapshot;
   ruleSetId: string | null;
   createdAt: Date;
   readyDeadlineAt: Date;
   participants: NewParticipant[];
-  /** One content id per round, in play order. */
+  /** One content id per round, in play order: the segments' rounds one after the other (`config.segments`). */
   questionIds: string[];
 }
 

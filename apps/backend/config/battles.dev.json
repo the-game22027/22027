@@ -4,7 +4,11 @@
     "readyTimeoutMs": 15000,
     "latencyGraceMs": 300,
     "betweenRoundsMs": 3000,
+    "betweenSegmentsMs": 5000,
     "reconnectGraceMs": 20000
+  },
+  "segments": {
+    "pointsPerPlayerBeaten": 1
   },
   "matchmaking": {
     "botFallbackAfterMs": 3000,

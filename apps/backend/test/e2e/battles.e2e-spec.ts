@@ -47,7 +47,13 @@ function writeBattleConfig(bot: { knows: number; guess: number }, botFallbackAft
       bots: { profiles: Record<string, Record<string, unknown>> };
       gameTypes: Record<string, Record<string, unknown>>;
     };
-    config.engine = { readyTimeoutMs: 1_500, latencyGraceMs: 50, betweenRoundsMs: 50, reconnectGraceMs: 500 };
+    config.engine = {
+      readyTimeoutMs: 1_500,
+      latencyGraceMs: 50,
+      betweenRoundsMs: 50,
+      betweenSegmentsMs: 50,
+      reconnectGraceMs: 500,
+    };
     config.matchmaking = { botFallbackAfterMs, tickMs: 20, queueDisconnectGraceMs: 100 };
     config.bots.profiles = {
       only: {

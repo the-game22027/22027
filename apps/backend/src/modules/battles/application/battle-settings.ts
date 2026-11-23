@@ -1,4 +1,4 @@
-import type { TypedAnswerRules } from '@modules/question-bank';
+import type { GameType, TypedAnswerRules } from '@modules/question-bank';
 import type { PlayerCount } from '../domain/rooms/room-rules';
 import type { LeaderboardPointsRule } from '../domain/leaderboard-points';
 import type { BotProfile } from '../domain/bots/reveal-and-buzz-bot';
@@ -181,7 +181,16 @@ export interface RevealGameSettings extends CommonGameSettings, Omit<RevealAndBu
 export interface BattleSettings {
   /** True for placeholder values; production refuses to start with them. */
   devOnly: boolean;
-  engine: { readyTimeoutMs: number; latencyGraceMs: number; betweenRoundsMs: number; reconnectGraceMs: number };
+  engine: {
+    readyTimeoutMs: number;
+    latencyGraceMs: number;
+    betweenRoundsMs: number;
+    /** The pause after `segment:end` before the next segment starts (08 §19.1). */
+    betweenSegmentsMs: number;
+    reconnectGraceMs: number;
+  };
+  /** How a segment's places become place points (08 §19.2, DEC-87 b). */
+  segments: { pointsPerPlayerBeaten: number };
   /** How often the matcher pairs tickets, and how long a disconnected player keeps their ticket (03 §3.3). */
   matchmaking: { botFallbackAfterMs: number; tickMs: number; queueDisconnectGraceMs: number };
   bots: { profiles: Record<string, BotProfile> };
@@ -237,10 +246,20 @@ export function findGameSettings(settings: BattleSettings, gameType: string): Ga
   return (settings.gameTypes as Partial<Record<string, GameSettings>>)[gameType];
 }
 
+/** One segment of a battle as it was created: its game, how many rounds it plays, its game config (08 §19.1). */
+export interface BattleSegmentSnapshot {
+  segmentNo: number;
+  gameType: GameType;
+  roundCount: number;
+  game: GameSettings;
+}
+
 /** The part of the settings a battle keeps for its whole life (battles.config). */
 export interface BattleConfigSnapshot {
-  game: GameSettings;
+  /** At least one; a one-game battle has one segment. */
+  segments: BattleSegmentSnapshot[];
   engine: BattleSettings['engine'];
+  pointsPerPlayerBeaten: number;
   answers: TypedAnswerRules;
   botProfile: string | null;
   /** Seeds the bot's random source, so a bot battle replays identically. */

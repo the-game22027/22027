@@ -41,7 +41,13 @@ function writeRoomBattleConfig(idleMs: number, maxPlayers = 3): string {
       rooms: Record<string, unknown>;
       gameTypes: Record<string, Record<string, unknown>>;
     };
-    config.engine = { readyTimeoutMs: 2_000, latencyGraceMs: 50, betweenRoundsMs: 50, reconnectGraceMs: 500 };
+    config.engine = {
+      readyTimeoutMs: 2_000,
+      latencyGraceMs: 50,
+      betweenRoundsMs: 50,
+      betweenSegmentsMs: 50,
+      reconnectGraceMs: 500,
+    };
     config.rooms = { ...config.rooms, maxPlayers, idleMs };
     Object.assign(config.gameTypes['VAULT'] ?? {}, { roundCount: 1, targetScore: 1, roundMs: 5_000 });
     Object.assign(config.gameTypes['IMPOSTER'] ?? {}, {

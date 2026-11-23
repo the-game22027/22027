@@ -10,7 +10,8 @@ export const POINTS_QUEUE = 'points';
 const battleCompletedPayload = z.object({
   battleId: z.uuid(),
   mode: z.enum(['MATCHMAKING', 'ROOM']),
-  gameType: z.string(),
+  /** Null for a battle of several games (battles 08 §19.5). */
+  gameType: z.string().nullable(),
   hasBot: z.boolean(),
   roomId: z.uuid().nullable(),
   endedAt: z.iso.datetime(),

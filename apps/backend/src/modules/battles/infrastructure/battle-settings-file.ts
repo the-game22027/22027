@@ -263,7 +263,11 @@ const settingsSchema = z
       readyTimeoutMs: positiveMs,
       latencyGraceMs: z.number().int().nonnegative(),
       betweenRoundsMs: z.number().int().nonnegative(),
+      betweenSegmentsMs: z.number().int().nonnegative(),
       reconnectGraceMs: positiveMs,
+    }),
+    segments: z.strictObject({
+      pointsPerPlayerBeaten: z.number().int().positive(),
     }),
     matchmaking: z.strictObject({
       botFallbackAfterMs: z.number().int().nonnegative(),
