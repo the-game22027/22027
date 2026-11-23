@@ -138,6 +138,7 @@ const gameBodySchemas = {
   }),
   ONE_TWO: z.strictObject({ seed: externalRef }),
   BRIDGE: z.strictObject({ size: z.number().int(), clubs: z.array(externalRef) }),
+  IMPOSTER: z.strictObject({ secret: externalRef }),
   THREAD: z.strictObject({
     rooms: z.array(
       z.strictObject({
@@ -289,6 +290,10 @@ const toGameBody = (gameType: GameBody['gameType'], content: unknown): { body: G
     }
     case 'BRIDGE': {
       const result = gameBodySchemas.BRIDGE.safeParse(content);
+      return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
+    }
+    case 'IMPOSTER': {
+      const result = gameBodySchemas.IMPOSTER.safeParse(content);
       return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
     }
     case 'THREAD': {

@@ -50,6 +50,7 @@ export function revealStepsForLocale(
     case 'ONE_TWO':
     case 'BRIDGE':
     case 'THREAD':
+    case 'IMPOSTER':
       throw new Error(`A ${body.gameType} round has no reveal steps`);
   }
 }

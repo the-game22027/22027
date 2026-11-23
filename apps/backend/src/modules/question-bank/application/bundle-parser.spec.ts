@@ -223,6 +223,21 @@ describe('parseBundle with a ONE_TWO link graph', () => {
     expect(problemsOf(files([boardLine({ size: 3, clubs, seed: 'wikidata:Q1' })]))).toContain('seed');
   });
 
+  it('reads an IMPOSTER line with its secret and refuses round text', () => {
+    const imposterLine = (content: Record<string, unknown>) =>
+      JSON.stringify({
+        ...JSON.parse(seedLine()),
+        externalKey: 'imposter:1',
+        gameType: 'IMPOSTER',
+        content,
+        answers: [{ slot: 0, entities: ['wikidata:Q1'] }],
+      });
+    expect(parseBundle(files([imposterLine({ secret: 'wikidata:Q1' })])).questions[0].content).toMatchObject({
+      body: { gameType: 'IMPOSTER', secret: 'wikidata:Q1' },
+    });
+    expect(problemsOf(files([imposterLine({ secret: 'wikidata:Q1', text: { en: 'Who?' } })]))).toContain('text');
+  });
+
   it('reads a THREAD line with its rooms and refuses a room without its answer kind', () => {
     const rooms = [
       { hop: 'FINAL_WINNER', answerKind: 'CLUB', text: { en: 'Who won?' }, jumpText: { en: 'Jump?' } },

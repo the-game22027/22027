@@ -14,6 +14,7 @@ export const GAME_TYPES = [
   'ONE_TWO',
   'BRIDGE',
   'THREAD',
+  'IMPOSTER',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -125,7 +126,9 @@ export type GameBody =
   /** Dots and boxes on clubs, row by row (08 §16.4): a line's answers are the two clubs' common scorers in the link graph. */
   | { gameType: 'BRIDGE'; size: number; clubs: string[] }
   /** Five rooms on one chain of facts (08 §17.4): slot `r` holds room `r`'s one answer. */
-  | { gameType: 'THREAD'; rooms: ThreadRoom[] };
+  | { gameType: 'THREAD'; rooms: ThreadRoom[] }
+  /** One secret footballer (08 §18.5): the players write the clues, slot 0 holds the secret for the last guess. */
+  | { gameType: 'IMPOSTER'; secret: string };
 
 /** Accepted answers of one slot: slot 0 for reveal games, 0..8 for grid cells (row * 3 + col). */
 export interface AnswerSlot {
@@ -197,6 +200,7 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
     case 'MINES':
     case 'ONE_TWO':
     case 'BRIDGE':
+    case 'IMPOSTER':
       return [...LOCALES].sort();
   }
 }
@@ -228,6 +232,7 @@ export function summaryTextOfQuestion(content: QuestionContent, locale: Locale):
     case 'MINES':
     case 'ONE_TWO':
     case 'BRIDGE':
+    case 'IMPOSTER':
       return '';
   }
 }
