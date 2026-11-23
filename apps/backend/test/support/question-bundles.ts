@@ -377,6 +377,34 @@ export const bridgeFixture = () => {
 };
 
 /**
+ * IMPOSTER rounds (08 §18.5): a secret player, and a second player whose name a clue may not use either. Each has
+ * a distinctive name word, so a clue with that one word is refused too.
+ */
+export const imposterFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const player = (name: string) => ({
+    externalRef: `test:imposter-${name}-${id}`,
+    kind: 'PLAYER',
+    names: { en: `${name} Star${id}`, ar: `${name} نجم${id}` },
+    aliases: { en: [], ar: [] },
+    popularity: 90,
+    search: [`${name.toLowerCase()} star${id}`],
+    nameWords: [{ form: `star${id}`, sharedBy: 1 }],
+  });
+  const secret = player('Secret');
+  const other = player('Other');
+  // Both share the word star…: give the other its own distinctive word.
+  other.nameWords = [{ form: `other${id}`, sharedBy: 1 }];
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'IMPOSTER',
+    content: { secret: secret.externalRef },
+    answers: [{ slot: 0, entities: [secret.externalRef] }],
+  });
+  return { entities: [secret, other], secret, other, otherWord: `Other${id}`, line };
+};
+
+/**
  * THREAD rounds (08 §17.4) over five entities of three kinds: a club, the club it beat, a captain, the player who
  * set up a goal, a country. `variant` changes the texts, so several threads of the same answers are different content.
  */
