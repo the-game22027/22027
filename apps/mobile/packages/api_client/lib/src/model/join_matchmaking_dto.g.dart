@@ -7,7 +7,7 @@ part of 'join_matchmaking_dto.dart';
 // **************************************************************************
 
 abstract class _$JoinMatchmakingDtoCWProxy {
-  JoinMatchmakingDto gameType(JoinMatchmakingDtoGameTypeEnum gameType);
+  JoinMatchmakingDto gameType(JoinMatchmakingDtoGameTypeEnum? gameType);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `JoinMatchmakingDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
@@ -15,7 +15,7 @@ abstract class _$JoinMatchmakingDtoCWProxy {
   /// ```dart
   /// JoinMatchmakingDto(...).copyWith(id: 12, name: "My name")
   /// ````
-  JoinMatchmakingDto call({JoinMatchmakingDtoGameTypeEnum gameType});
+  JoinMatchmakingDto call({JoinMatchmakingDtoGameTypeEnum? gameType});
 }
 
 /// Proxy class for `copyWith` functionality. This is a callable class and can be used as follows: `instanceOfJoinMatchmakingDto.copyWith(...)`. Additionally contains functions for specific fields e.g. `instanceOfJoinMatchmakingDto.copyWith.fieldName(...)`
@@ -25,7 +25,7 @@ class _$JoinMatchmakingDtoCWProxyImpl implements _$JoinMatchmakingDtoCWProxy {
   final JoinMatchmakingDto _value;
 
   @override
-  JoinMatchmakingDto gameType(JoinMatchmakingDtoGameTypeEnum gameType) =>
+  JoinMatchmakingDto gameType(JoinMatchmakingDtoGameTypeEnum? gameType) =>
       this(gameType: gameType);
 
   @override
@@ -40,7 +40,7 @@ class _$JoinMatchmakingDtoCWProxyImpl implements _$JoinMatchmakingDtoCWProxy {
       gameType: gameType == const $CopyWithPlaceholder()
           ? _value.gameType
           // ignore: cast_nullable_to_non_nullable
-          : gameType as JoinMatchmakingDtoGameTypeEnum,
+          : gameType as JoinMatchmakingDtoGameTypeEnum?,
     );
   }
 }
@@ -58,11 +58,10 @@ extension $JoinMatchmakingDtoCopyWith on JoinMatchmakingDto {
 
 JoinMatchmakingDto _$JoinMatchmakingDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('JoinMatchmakingDto', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['gameType']);
       final val = JoinMatchmakingDto(
         gameType: $checkedConvert(
           'gameType',
-          (v) => $enumDecode(
+          (v) => $enumDecodeNullable(
             _$JoinMatchmakingDtoGameTypeEnumEnumMap,
             v,
             unknownValue: JoinMatchmakingDtoGameTypeEnum.unknownDefaultOpenApi,
@@ -74,7 +73,7 @@ JoinMatchmakingDto _$JoinMatchmakingDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$JoinMatchmakingDtoToJson(JoinMatchmakingDto instance) =>
     <String, dynamic>{
-      'gameType': _$JoinMatchmakingDtoGameTypeEnumEnumMap[instance.gameType]!,
+      'gameType': ?_$JoinMatchmakingDtoGameTypeEnumEnumMap[instance.gameType],
     };
 
 const _$JoinMatchmakingDtoGameTypeEnumEnumMap = {

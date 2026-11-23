@@ -1,0 +1,90 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:copy_with_extension/copy_with_extension.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'room_segment_dto.g.dart';
+
+@CopyWith()
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class RoomSegmentDto {
+  /// Returns a new [RoomSegmentDto] instance.
+  RoomSegmentDto({required this.gameType, required this.roundCount});
+
+  @JsonKey(
+    name: r'gameType',
+    required: true,
+    includeIfNull: false,
+    unknownEnumValue: RoomSegmentDtoGameTypeEnum.unknownDefaultOpenApi,
+  )
+  final RoomSegmentDtoGameTypeEnum gameType;
+
+  @JsonKey(name: r'roundCount', required: true, includeIfNull: false)
+  final num roundCount;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RoomSegmentDto &&
+          other.gameType == gameType &&
+          other.roundCount == roundCount;
+
+  @override
+  int get hashCode => gameType.hashCode + roundCount.hashCode;
+
+  factory RoomSegmentDto.fromJson(Map<String, dynamic> json) =>
+      _$RoomSegmentDtoFromJson(json);
+
+  Map<String, dynamic> toJson() => _$RoomSegmentDtoToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+}
+
+enum RoomSegmentDtoGameTypeEnum {
+  @JsonValue(r'BUZZER')
+  BUZZER(r'BUZZER'),
+  @JsonValue(r'CAREER')
+  CAREER(r'CAREER'),
+  @JsonValue(r'WHO_IS_PLAYER')
+  WHO_IS_PLAYER(r'WHO_IS_PLAYER'),
+  @JsonValue(r'GRID')
+  GRID(r'GRID'),
+  @JsonValue(r'MINES')
+  MINES(r'MINES'),
+  @JsonValue(r'AUCTION')
+  AUCTION(r'AUCTION'),
+  @JsonValue(r'VAULT')
+  VAULT(r'VAULT'),
+  @JsonValue(r'HEX')
+  HEX(r'HEX'),
+  @JsonValue(r'LINEUP')
+  LINEUP(r'LINEUP'),
+  @JsonValue(r'ONE_TWO')
+  ONE_TWO(r'ONE_TWO'),
+  @JsonValue(r'BRIDGE')
+  BRIDGE(r'BRIDGE'),
+  @JsonValue(r'THREAD')
+  THREAD(r'THREAD'),
+  @JsonValue(r'IMPOSTER')
+  IMPOSTER(r'IMPOSTER'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const RoomSegmentDtoGameTypeEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}

@@ -136,6 +136,10 @@ void main() {
     ],
     'maxPlayers': 8,
     'gameType': 'VAULT',
+    'segments': [
+      {'gameType': 'VAULT', 'roundCount': 3},
+      {'gameType': 'BUZZER', 'roundCount': 5},
+    ],
     'expiresAt': '2026-11-12T10:15:00.000Z',
     'currentBattleId': null,
     'createdAt': serverTime,
@@ -200,6 +204,34 @@ void main() {
   );
 
   test(
+    'a room reads its list of games, and the host sends a new one',
+    () async {
+      adapter = FakeHttpAdapter((request) => jsonResponse(roomJson()));
+      final container = await createContainer();
+      final controller = controllerOf(container);
+      await controller.createRoom(GameType.vault);
+
+      final room = await controller.updateRoom(
+        segments: const [
+          RoomSegmentChoice(gameType: GameType.vault),
+          RoomSegmentChoice(gameType: GameType.buzzer, roundCount: 5),
+        ],
+      );
+
+      expect(
+        room.segments.map((segment) => (segment.gameType, segment.roundCount)),
+        [(GameType.vault, 3), (GameType.buzzer, 5)],
+      );
+      expect(jsonDecode(adapter.sentRequests.last.data as String), {
+        'segments': [
+          {'gameType': 'VAULT'},
+          {'gameType': 'BUZZER', 'roundCount': 5},
+        ],
+      });
+    },
+  );
+
+  test(
     'room:resync brings back the room as it is now, and a removal clears it',
     () async {
       adapter = FakeHttpAdapter(
@@ -236,6 +268,16 @@ void main() {
       expect(container.read(battleSessionProvider).roomEndReason, 'REMOVED');
     },
   );
+
+  test('the random queue sends matchmaking:join with no game', () async {
+    final container = await createContainer();
+
+    await controllerOf(container).joinMatchmaking();
+
+    final (event, payload) = socket.sentCommands.single;
+    expect(event, 'matchmaking:join');
+    expect(payload.containsKey('gameType'), isFalse);
+  });
 
   test('matchmaking: join, queued, then found', () async {
     final container = await createContainer();
@@ -1000,6 +1042,26 @@ void main() {
         expect(battle.needsResync, isFalse);
       },
     );
+
+    test('REST matchmaking with no game joins the random queue', () async {
+      adapter = FakeHttpAdapter(
+        (request) => jsonResponse({
+          'ticketId': 't-2',
+          'gameType': null,
+          'status': 'QUEUED',
+          'queuedAt': serverTime,
+          'botFallbackAt': null,
+        }, status: 201),
+      );
+      final container = await createContainer();
+
+      final ticket = await container
+          .read(playStateRepositoryProvider)
+          .joinMatchmaking();
+
+      expect(jsonDecode(adapter.sentRequests.single.data as String), isEmpty);
+      expect(ticket.gameType, isNull);
+    });
 
     test('REST matchmaking sends the game type and reads the ticket', () async {
       adapter = FakeHttpAdapter(

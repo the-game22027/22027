@@ -52,6 +52,8 @@ doc/QuestionsApi.md
 doc/RefreshDto.md
 doc/ReportQuestionDto.md
 doc/RoomBattleStartedDto.md
+doc/RoomSegmentChoiceDto.md
+doc/RoomSegmentDto.md
 doc/ScoreDto.md
 doc/SendFriendRequestDto.md
 doc/SessionInfoDto.md
@@ -126,6 +128,8 @@ lib/src/model/public_user_dto.dart
 lib/src/model/refresh_dto.dart
 lib/src/model/report_question_dto.dart
 lib/src/model/room_battle_started_dto.dart
+lib/src/model/room_segment_choice_dto.dart
+lib/src/model/room_segment_dto.dart
 lib/src/model/score_dto.dart
 lib/src/model/send_friend_request_dto.dart
 lib/src/model/session_info_dto.dart

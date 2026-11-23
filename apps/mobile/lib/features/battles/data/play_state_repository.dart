@@ -18,7 +18,9 @@ class MatchmakingTicket {
   });
 
   final String ticketId;
-  final GameType gameType;
+
+  /// Null for the random match, whose games are drawn when it starts (`08` §19.3).
+  final GameType? gameType;
   final DateTime queuedAt;
   final DateTime? botFallbackAt;
 }
@@ -73,15 +75,18 @@ class PlayStateRepository {
   }
 
   /// `POST /v1/battles/matchmaking`: same as the socket's `matchmaking:join`; the match still
-  /// arrives on the socket as `battle:found`.
-  Future<MatchmakingTicket> joinMatchmaking(GameType gameType) async =>
+  /// arrives on the socket as `battle:found`. No [gameType] is the random match of segments;
+  /// a game only where the server runs single-game queues (development).
+  Future<MatchmakingTicket> joinMatchmaking([GameType? gameType]) async =>
       _convertTicket(
         await sendRequestAndReadData(
           () => _battlesApi.battlesControllerJoinV1(
             joinMatchmakingDto: JoinMatchmakingDto(
-              gameType: JoinMatchmakingDtoGameTypeEnum.values.firstWhere(
-                (value) => value.value == convertGameTypeToCode(gameType),
-              ),
+              gameType: gameType == null
+                  ? null
+                  : JoinMatchmakingDtoGameTypeEnum.values.firstWhere(
+                      (value) => value.value == convertGameTypeToCode(gameType),
+                    ),
             ),
           ),
         ),
@@ -99,7 +104,9 @@ class PlayStateRepository {
 MatchmakingTicket _convertTicket(MatchmakingTicketDto ticket) =>
     MatchmakingTicket(
       ticketId: ticket.ticketId,
-      gameType: findGameTypeByCode(ticket.gameType.value),
+      gameType: ticket.gameType == null
+          ? null
+          : findGameTypeByCode(ticket.gameType!.value),
       queuedAt: parseServerTimestamp(ticket.queuedAt),
       botFallbackAt: parseOptionalServerTimestamp(ticket.botFallbackAt),
     );

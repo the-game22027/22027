@@ -320,6 +320,46 @@ class MatchmakingTimedOut extends BattleServerEvent {
   const MatchmakingTimedOut({required super.serverTime});
 }
 
+/// One player's line in `segment:end`: raw points in the segment, the place they give and the
+/// place points that decide the battle (`08` §19.2).
+class SegmentResult {
+  const SegmentResult({
+    required this.participantId,
+    required this.points,
+    required this.place,
+    required this.placePoints,
+  });
+
+  final String participantId;
+  final int points;
+  final int place;
+  final int placePoints;
+}
+
+/// One game of a battle (`08` §19, فقرة): its game, its rounds, and once played its results.
+class BattleSegment {
+  const BattleSegment({
+    required this.segmentNo,
+    required this.gameType,
+    required this.roundCount,
+    this.results,
+  });
+
+  final int segmentNo;
+  final GameType gameType;
+  final int roundCount;
+
+  /// Set once the segment is over.
+  final List<SegmentResult>? results;
+
+  BattleSegment copyWith({List<SegmentResult>? results}) => BattleSegment(
+    segmentNo: segmentNo,
+    gameType: gameType,
+    roundCount: roundCount,
+    results: results ?? this.results,
+  );
+}
+
 class BattleFound extends BattleServerEvent {
   const BattleFound({
     required super.serverTime,
@@ -331,9 +371,14 @@ class BattleFound extends BattleServerEvent {
     required this.youParticipantId,
     required this.publicConfig,
     required this.readyDeadlineAt,
+    this.segments = const [],
   });
 
+  /// The first segment's game.
   final GameType gameType;
+
+  /// Every game of the battle in order; empty from a server before segments.
+  final List<BattleSegment> segments;
   final bool isRoomBattle;
   final List<BattlePlayer> players;
   final String youParticipantId;
@@ -341,6 +386,42 @@ class BattleFound extends BattleServerEvent {
   /// The game type's public rules (round count, timers); values stay open (DEC-31..44).
   final Map<String, Object?> publicConfig;
   final DateTime readyDeadlineAt;
+}
+
+/// `segment:start`: the next game of the battle begins, with its own rules (`08` §19.1).
+class SegmentStarted extends BattleServerEvent {
+  const SegmentStarted({
+    required super.serverTime,
+    required super.battleId,
+    required super.seq,
+    required this.segmentNo,
+    required this.gameType,
+    required this.roundCount,
+    required this.firstRoundNo,
+    required this.publicConfig,
+  });
+
+  final int segmentNo;
+  final GameType gameType;
+  final int roundCount;
+  final int firstRoundNo;
+
+  /// This segment's public rules, like `battle:found`'s `config`.
+  final Map<String, Object?> publicConfig;
+}
+
+/// `segment:end`: each player's places in the game just played (`08` §19.2).
+class SegmentEnded extends BattleServerEvent {
+  const SegmentEnded({
+    required super.serverTime,
+    required super.battleId,
+    required super.seq,
+    required this.segmentNo,
+    required this.results,
+  });
+
+  final int segmentNo;
+  final List<SegmentResult> results;
 }
 
 class BattleCancelled extends BattleServerEvent {
@@ -1819,6 +1900,26 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         youParticipantId: data.readString('youParticipantId'),
         publicConfig: data.readObject('config').json,
         readyDeadlineAt: data.readTimestamp('readyDeadlineAt'),
+        segments: readBattleSegments(data),
+      );
+    case 'segment:start':
+      return SegmentStarted(
+        serverTime: serverTime,
+        battleId: id,
+        seq: sequence,
+        segmentNo: data.readInt('segmentNo'),
+        gameType: findGameTypeByCode(data.readString('gameType')),
+        roundCount: data.readInt('roundCount'),
+        firstRoundNo: data.readInt('firstRoundNo'),
+        publicConfig: data.readObject('config').json,
+      );
+    case 'segment:end':
+      return SegmentEnded(
+        serverTime: serverTime,
+        battleId: id,
+        seq: sequence,
+        segmentNo: data.readInt('segmentNo'),
+        results: readSegmentResults(data.readObjectList('results')),
       );
     case 'battle:cancelled':
       return BattleCancelled(
@@ -2637,6 +2738,30 @@ Map<String, HexSide> readHexSides(JsonObjectReader sides) => {
 };
 
 /// A room as the socket sends it (`room:updated`, the `room:resync` ack).
+/// `segments` of `battle:found` or a snapshot; empty when the server sends none.
+List<BattleSegment> readBattleSegments(JsonObjectReader data) => [
+  if (data.json.containsKey('segments'))
+    for (final segment in data.readObjectList('segments'))
+      BattleSegment(
+        segmentNo: segment.readInt('segmentNo'),
+        gameType: findGameTypeByCode(segment.readString('gameType')),
+        roundCount: segment.readInt('roundCount'),
+        results: segment.json.containsKey('results')
+            ? readSegmentResults(segment.readObjectList('results'))
+            : null,
+      ),
+];
+
+List<SegmentResult> readSegmentResults(List<JsonObjectReader> results) => [
+  for (final line in results)
+    SegmentResult(
+      participantId: line.readString('participantId'),
+      points: line.readInt('points'),
+      place: line.readInt('place'),
+      placePoints: line.readInt('placePoints'),
+    ),
+];
+
 BattleRoom readBattleRoom(JsonObjectReader room) => BattleRoom(
   id: room.readString('id'),
   code: room.readString('code'),
@@ -2651,6 +2776,15 @@ BattleRoom readBattleRoom(JsonObjectReader room) => BattleRoom(
   ],
   maxPlayers: room.readInt('maxPlayers'),
   gameType: findGameTypeByCode(room.readString('gameType')),
+  segments: room.json.containsKey('segments')
+      ? [
+          for (final segment in room.readObjectList('segments'))
+            RoomSegment(
+              gameType: findGameTypeByCode(segment.readString('gameType')),
+              roundCount: segment.readInt('roundCount'),
+            ),
+        ]
+      : const [],
   expiresAt: room.readTimestamp('expiresAt'),
   createdAt: room.readTimestamp('createdAt'),
   difficultyLevel: findRoomDifficultyLevelByCode(

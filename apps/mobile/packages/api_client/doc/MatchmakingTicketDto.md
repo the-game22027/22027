@@ -9,7 +9,7 @@ import 'package:api_client/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **botFallbackAt** | **String** |  | 
-**gameType** | **String** |  | 
+**gameType** | **String** | Null: the random match, its segments drawn when it starts. | 
 **queuedAt** | **String** |  | 
 **status** | **String** |  | 
 **ticketId** | **String** |  | 

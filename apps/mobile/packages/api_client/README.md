@@ -157,6 +157,8 @@ Class | Method | HTTP request | Description
  - [RefreshDto](doc/RefreshDto.md)
  - [ReportQuestionDto](doc/ReportQuestionDto.md)
  - [RoomBattleStartedDto](doc/RoomBattleStartedDto.md)
+ - [RoomSegmentChoiceDto](doc/RoomSegmentChoiceDto.md)
+ - [RoomSegmentDto](doc/RoomSegmentDto.md)
  - [ScoreDto](doc/ScoreDto.md)
  - [SendFriendRequestDto](doc/SendFriendRequestDto.md)
  - [SessionInfoDto](doc/SessionInfoDto.md)

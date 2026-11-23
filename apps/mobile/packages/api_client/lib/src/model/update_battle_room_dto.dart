@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:api_client/src/model/room_segment_choice_dto.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -17,7 +18,7 @@ part 'update_battle_room_dto.g.dart';
 )
 class UpdateBattleRoomDto {
   /// Returns a new [UpdateBattleRoomDto] instance.
-  UpdateBattleRoomDto({this.difficultyLevel, this.gameType});
+  UpdateBattleRoomDto({this.difficultyLevel, this.gameType, this.segments});
 
   @JsonKey(
     name: r'difficultyLevel',
@@ -28,6 +29,7 @@ class UpdateBattleRoomDto {
   )
   final UpdateBattleRoomDtoDifficultyLevelEnum? difficultyLevel;
 
+  /// A one-game list; `segments` wins when both are sent.
   @JsonKey(
     name: r'gameType',
     required: false,
@@ -36,15 +38,21 @@ class UpdateBattleRoomDto {
   )
   final UpdateBattleRoomDtoGameTypeEnum? gameType;
 
+  /// The games in order, up to `rooms.segments.maxSegments` (`400 INVALID_SEGMENTS` past the limits).
+  @JsonKey(name: r'segments', required: false, includeIfNull: false)
+  final List<RoomSegmentChoiceDto>? segments;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is UpdateBattleRoomDto &&
           other.difficultyLevel == difficultyLevel &&
-          other.gameType == gameType;
+          other.gameType == gameType &&
+          other.segments == segments;
 
   @override
-  int get hashCode => difficultyLevel.hashCode + gameType.hashCode;
+  int get hashCode =>
+      difficultyLevel.hashCode + gameType.hashCode + segments.hashCode;
 
   factory UpdateBattleRoomDto.fromJson(Map<String, dynamic> json) =>
       _$UpdateBattleRoomDtoFromJson(json);
@@ -77,6 +85,7 @@ enum UpdateBattleRoomDtoDifficultyLevelEnum {
   String toString() => value;
 }
 
+/// A one-game list; `segments` wins when both are sent.
 enum UpdateBattleRoomDtoGameTypeEnum {
   @JsonValue(r'BUZZER')
   BUZZER(r'BUZZER'),

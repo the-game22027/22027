@@ -13,11 +13,12 @@ Name | Type | Description | Notes
 **currentBattleId** | **String** |  | 
 **difficultyLevel** | **String** |  | 
 **expiresAt** | **String** |  | 
-**gameType** | **String** |  | 
+**gameType** | **String** | The first segment's game. | 
 **host** | [**PublicUserDto**](PublicUserDto.md) |  | 
 **id** | **String** |  | 
 **maxPlayers** | **num** |  | 
 **members** | [**List&lt;BattleRoomMemberDto&gt;**](BattleRoomMemberDto.md) |  | 
+**segments** | [**List&lt;RoomSegmentDto&gt;**](RoomSegmentDto.md) | The games in order, each with the questions it plays (08 §19.4). | 
 **status** | **String** |  | 
 **topics** | **List&lt;String&gt;** | Empty = General. | 
 

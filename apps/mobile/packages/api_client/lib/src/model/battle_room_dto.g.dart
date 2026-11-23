@@ -29,6 +29,8 @@ abstract class _$BattleRoomDtoCWProxy {
 
   BattleRoomDto members(List<BattleRoomMemberDto> members);
 
+  BattleRoomDto segments(List<RoomSegmentDto> segments);
+
   BattleRoomDto status(BattleRoomDtoStatusEnum status);
 
   BattleRoomDto topics(List<String> topics);
@@ -50,6 +52,7 @@ abstract class _$BattleRoomDtoCWProxy {
     String id,
     num maxPlayers,
     List<BattleRoomMemberDto> members,
+    List<RoomSegmentDto> segments,
     BattleRoomDtoStatusEnum status,
     List<String> topics,
   });
@@ -97,6 +100,10 @@ class _$BattleRoomDtoCWProxyImpl implements _$BattleRoomDtoCWProxy {
       this(members: members);
 
   @override
+  BattleRoomDto segments(List<RoomSegmentDto> segments) =>
+      this(segments: segments);
+
+  @override
   BattleRoomDto status(BattleRoomDtoStatusEnum status) => this(status: status);
 
   @override
@@ -120,6 +127,7 @@ class _$BattleRoomDtoCWProxyImpl implements _$BattleRoomDtoCWProxy {
     Object? id = const $CopyWithPlaceholder(),
     Object? maxPlayers = const $CopyWithPlaceholder(),
     Object? members = const $CopyWithPlaceholder(),
+    Object? segments = const $CopyWithPlaceholder(),
     Object? status = const $CopyWithPlaceholder(),
     Object? topics = const $CopyWithPlaceholder(),
   }) {
@@ -164,6 +172,10 @@ class _$BattleRoomDtoCWProxyImpl implements _$BattleRoomDtoCWProxy {
           ? _value.members
           // ignore: cast_nullable_to_non_nullable
           : members as List<BattleRoomMemberDto>,
+      segments: segments == const $CopyWithPlaceholder()
+          ? _value.segments
+          // ignore: cast_nullable_to_non_nullable
+          : segments as List<RoomSegmentDto>,
       status: status == const $CopyWithPlaceholder()
           ? _value.status
           // ignore: cast_nullable_to_non_nullable
@@ -202,6 +214,7 @@ BattleRoomDto _$BattleRoomDtoFromJson(
       'id',
       'maxPlayers',
       'members',
+      'segments',
       'status',
       'topics',
     ],
@@ -239,6 +252,12 @@ BattleRoomDto _$BattleRoomDtoFromJson(
           .map((e) => BattleRoomMemberDto.fromJson(e as Map<String, dynamic>))
           .toList(),
     ),
+    segments: $checkedConvert(
+      'segments',
+      (v) => (v as List<dynamic>)
+          .map((e) => RoomSegmentDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    ),
     status: $checkedConvert(
       'status',
       (v) => $enumDecode(
@@ -268,6 +287,7 @@ Map<String, dynamic> _$BattleRoomDtoToJson(BattleRoomDto instance) =>
       'id': instance.id,
       'maxPlayers': instance.maxPlayers,
       'members': instance.members.map((e) => e.toJson()).toList(),
+      'segments': instance.segments.map((e) => e.toJson()).toList(),
       'status': _$BattleRoomDtoStatusEnumEnumMap[instance.status]!,
       'topics': instance.topics,
     };

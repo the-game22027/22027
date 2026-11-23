@@ -48,10 +48,13 @@ class RoomsRepository {
     ),
   );
 
-  /// `PATCH /v1/battle-rooms/{roomId}`: the host changes the game or the level in the lobby.
+  /// `PATCH /v1/battle-rooms/{roomId}`: the host changes the games or the level in the lobby.
+  /// [segments] replaces the list and wins over [gameType]; past the room limits the server
+  /// answers `INVALID_SEGMENTS`.
   Future<BattleRoom> updateRoom(
     String roomId, {
     GameType? gameType,
+    List<RoomSegmentChoice>? segments,
     RoomDifficultyLevel? difficultyLevel,
   }) async => convertBattleRoom(
     await sendRequestAndReadData(
@@ -63,6 +66,20 @@ class RoomsRepository {
               : UpdateBattleRoomDtoGameTypeEnum.values.firstWhere(
                   (value) => value.value == convertGameTypeToCode(gameType),
                 ),
+          segments: segments == null
+              ? null
+              : [
+                  for (final segment in segments)
+                    RoomSegmentChoiceDto(
+                      gameType: RoomSegmentChoiceDtoGameTypeEnum.values
+                          .firstWhere(
+                            (value) =>
+                                value.value ==
+                                convertGameTypeToCode(segment.gameType),
+                          ),
+                      roundCount: segment.roundCount,
+                    ),
+                ],
           difficultyLevel: difficultyLevel == null
               ? null
               : UpdateBattleRoomDtoDifficultyLevelEnum.values.firstWhere(
@@ -109,6 +126,13 @@ BattleRoom convertBattleRoom(BattleRoomDto room) => BattleRoom(
   ],
   maxPlayers: room.maxPlayers.toInt(),
   gameType: findGameTypeByCode(room.gameType.value),
+  segments: [
+    for (final segment in room.segments)
+      RoomSegment(
+        gameType: findGameTypeByCode(segment.gameType.value),
+        roundCount: segment.roundCount.toInt(),
+      ),
+  ],
   expiresAt: parseServerTimestamp(room.expiresAt),
   createdAt: parseServerTimestamp(room.createdAt),
   difficultyLevel: findRoomDifficultyLevelByCode(room.difficultyLevel.value),

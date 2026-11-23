@@ -10,6 +10,22 @@ enum RoomStatus { lobby, inBattle, closed, unknown }
 /// The host's level (ADR-0020): which question difficulties the room plays.
 enum RoomDifficultyLevel { mixed, easy, medium, hard }
 
+/// One game of the room's list with the questions it plays (`08` §19.4).
+class RoomSegment {
+  const RoomSegment({required this.gameType, required this.roundCount});
+
+  final GameType gameType;
+  final int roundCount;
+}
+
+/// A game the host puts in the list; a null [roundCount] is the game's official count.
+class RoomSegmentChoice {
+  const RoomSegmentChoice({required this.gameType, this.roundCount});
+
+  final GameType gameType;
+  final int? roundCount;
+}
+
 class BattleRoomMember {
   const BattleRoomMember({required this.user, required this.joinedAt});
 
@@ -29,6 +45,7 @@ class BattleRoom {
     required this.expiresAt,
     required this.createdAt,
     required this.difficultyLevel,
+    this.segments = const [],
     this.topics = const [],
     this.currentBattleId,
   });
@@ -43,7 +60,12 @@ class BattleRoom {
   /// Earliest joined first: the next host if the host leaves.
   final List<BattleRoomMember> members;
   final int maxPlayers;
+
+  /// The first segment's game.
   final GameType gameType;
+
+  /// The host's games in order, each with its question count.
+  final List<RoomSegment> segments;
 
   /// The room closes after this with no activity (DEC-42).
   final DateTime expiresAt;

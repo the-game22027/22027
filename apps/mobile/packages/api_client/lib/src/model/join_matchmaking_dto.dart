@@ -17,15 +17,16 @@ part 'join_matchmaking_dto.g.dart';
 )
 class JoinMatchmakingDto {
   /// Returns a new [JoinMatchmakingDto] instance.
-  JoinMatchmakingDto({required this.gameType});
+  JoinMatchmakingDto({this.gameType});
 
+  /// Leave out for the random match of segments (08 §19.3). A game only where `singleGameQueues` is on (development).
   @JsonKey(
     name: r'gameType',
-    required: true,
+    required: false,
     includeIfNull: false,
     unknownEnumValue: JoinMatchmakingDtoGameTypeEnum.unknownDefaultOpenApi,
   )
-  final JoinMatchmakingDtoGameTypeEnum gameType;
+  final JoinMatchmakingDtoGameTypeEnum? gameType;
 
   @override
   bool operator ==(Object other) =>
@@ -46,6 +47,7 @@ class JoinMatchmakingDto {
   }
 }
 
+/// Leave out for the random match of segments (08 §19.3). A game only where `singleGameQueues` is on (development).
 enum JoinMatchmakingDtoGameTypeEnum {
   @JsonValue(r'BUZZER')
   BUZZER(r'BUZZER'),
