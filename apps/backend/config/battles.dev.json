@@ -428,6 +428,33 @@
         "min": 2,
         "max": null
       }
+    },
+    "IMPOSTER": {
+      "enabled": true,
+      "roundCount": 6,
+      "oneRoundPerPlayer": true,
+      "targetScore": null,
+      "firstMover": "NONE",
+      "clueRounds": 2,
+      "clueMs": 20000,
+      "maxClueLength": 40,
+      "voteMs": 30000,
+      "guessMs": 15000,
+      "tieIsCatch": false,
+      "points": {
+        "rightVote": 1,
+        "onlyRightVote": 1,
+        "perMissedVote": 1,
+        "rightGuess": 2
+      },
+      "selection": {
+        "difficulties": null,
+        "followsRoomLevel": false
+      },
+      "players": {
+        "min": 4,
+        "max": null
+      }
     }
   }
 }

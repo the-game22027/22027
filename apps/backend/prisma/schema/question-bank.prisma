@@ -23,6 +23,7 @@ enum BattleGameType {
   ONE_TWO
   BRIDGE
   THREAD
+  IMPOSTER
 
   @@map("battle_game_type")
 }

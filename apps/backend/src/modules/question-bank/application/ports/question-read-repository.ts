@@ -65,6 +65,11 @@ export interface QuestionReadRepository {
   /** An active entity of this kind with exactly this full name or alias form, not one of `excludeIds`. */
   findEntityIdNamedExactly(kind: AnswerKind, form: string, excludeIds: readonly string[]): Promise<string | null>;
   findEntitiesByIds(entityIds: readonly string[]): Promise<CatalogEntityView[]>;
+  /**
+   * The best known active player one of `runs` names: a full name or alias form, or a single name word shared by at
+   * most `maxSharedBy` players (ADR-0021); null when none.
+   */
+  findPlayerNamedByAnyRun(runs: readonly string[], maxSharedBy: number): Promise<string | null>;
   /** The most popular active entities of a kind, without the given ids: plausible wrong answers for bots. */
   findPopularEntityIdsOfKind(kind: EntityKind, excludeIds: readonly string[], limit: number): Promise<string[]>;
   /** Every neighbour of the ball for this pass type (08 §15.8), the best known first. */

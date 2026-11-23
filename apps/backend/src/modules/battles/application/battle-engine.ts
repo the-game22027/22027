@@ -21,7 +21,13 @@ import { type BattlePointsRuleSet, selectRuleForBattleMode } from '../domain/lea
 import type { RockPaperScissorsChoice } from '../domain/first-mover/rock-paper-scissors-duel';
 import { SeededRandom } from '../domain/random-source';
 import { parseBattlePointsRuleSet } from './battle-points-rule-set';
-import { BATTLE_SETTINGS, type BattleConfigSnapshot, type BattleSettings, findGameSettings } from './battle-settings';
+import {
+  BATTLE_SETTINGS,
+  type BattleConfigSnapshot,
+  type BattleSettings,
+  findGameSettings,
+  findRoundCountForPlayers,
+} from './battle-settings';
 import { type Ack, LiveBattle, type LiveParticipant } from './live-battle';
 import { pickContentSkippingSeen } from './pick-content-skipping-seen';
 import { ACTIVITY_GUARD, type Activity, type ActivityGuard } from './ports/activity-guard';
@@ -183,7 +189,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       accounts.map((account) => account.id),
       gameType,
       locales,
-      game.roundCount,
+      findRoundCountForPlayers(game, request.userIds.length),
       request.difficulties,
     );
     const seed = randomInt(2 ** 31);
@@ -468,6 +474,23 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `imposter:clue`, `imposter:vote` and `imposter:guess` (08 §18.4). */
+  sendImposterCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command:
+      | { type: 'IMPOSTER_CLUE'; text: string }
+      | { type: 'IMPOSTER_VOTE'; participantId: string }
+      | { type: 'IMPOSTER_GUESS'; answer: { text: string } },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
   /** `vault:try` (08 §12.3). */
   sendVaultTry(
     battleId: string,
@@ -527,8 +550,9 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     roomDifficulties: number[] | null = null,
   ): Promise<string[]> {
     const game = findGameSettings(this.settings, gameType);
-    // A room's level (ADR-0020) replaces the game type's own selection.
-    const difficulties = roomDifficulties ?? game?.selection.difficulties ?? null;
+    // A room's level (ADR-0020) replaces the game type's own selection, unless the game type keeps its own.
+    const levelDifficulties = game?.selection.followsRoomLevel === false ? null : roomDifficulties;
+    const difficulties = levelDifficulties ?? game?.selection.difficulties ?? null;
     const filter = {
       gameType,
       count: roundCount,

@@ -5,13 +5,21 @@ Each folder is one bundle: `manifest.json`, `questions.jsonl` and optionally `ca
 Import one into the app database (from `apps/backend`):
 
 ```bash
-npm run cli -- questions:import ../../data/bundles/dev-0013
-npm run cli -- questions:publish dev-0013 --include-drafts   # development only: the rounds are unreviewed
+npm run cli -- questions:import ../../data/bundles/dev-0014
+npm run cli -- questions:publish dev-0014 --include-drafts   # development only: the rounds are unreviewed
 ```
 
 Importing the same bundle twice changes nothing. A bundle version is never reused: a changed bundle gets a new folder and a new `bundleVersion`.
 
-## dev-0013 (use this one)
+## dev-0014 (use this one)
+
+dev-0013 plus **40 `IMPOSTER` secrets** (08 §18.5): the best-known catalog players with a club in the catalog, 20 at difficulty 1 and 20 at difficulty 2 (only those exist above 60 sitelinks). 689 rounds; the 8,192-entity catalog and the 22,876-link graph are identical to dev-0013 (every secret was already in the catalog). Importing over dev-0013 adds the 40 rounds and leaves the other 649 unchanged.
+
+```bash
+.venv/bin/python -m kb bundle --version dev-0014 --out bundles/dev-0014 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40
+```
+
+## dev-0013
 
 dev-0012 plus **100 `THREAD` chains** (08 §17.4): five rooms from a final, one answer per room, at most 3 threads per final, spread over difficulties 1–5 (23, 22, 22, 22, 11). 649 rounds; the catalog grows to 8,192 entities (thread answers below the development cut are kept), the 22,876-link graph is the same.
 

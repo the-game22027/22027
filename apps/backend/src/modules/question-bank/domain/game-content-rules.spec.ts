@@ -196,6 +196,16 @@ describe('game content shape', () => {
     );
   });
 
+  it('accepts an IMPOSTER secret that is its own one accepted answer, in every locale', () => {
+    const imposter = (answers: AnswerSlot[]) =>
+      question({ body: { gameType: 'IMPOSTER', secret: 'wd:ronaldo' }, answers });
+    expect(findQuestionProblems(imposter([{ slot: 0, entities: ['wd:ronaldo'] }]), CATEGORIES)).toEqual([]);
+    expect(localesOfQuestion(imposter([{ slot: 0, entities: ['wd:ronaldo'] }]).content)).toEqual(['ar', 'en']);
+    expect(problemsOf(imposter([{ slot: 0, entities: ['wd:sporting'] }]))).toContain(
+      'the player must be one of the accepted answers',
+    );
+  });
+
   it('accepts a thread of rooms with one different answer each, and a jump question in every room but the last', () => {
     const room = (index: number, answerKind: 'CLUB' | 'PLAYER' | 'COUNTRY', last = false) => ({
       hop: index === 0 ? 'FINAL_WINNER' : 'CAPTAIN',
@@ -272,6 +282,16 @@ describe('catalog references', () => {
     const problems = findCatalogReferenceProblems(career().content, find).join('\n');
     expect(problems).toContain('spell 2 club wd:united is a PLAYER, expected CLUB');
     expect(findCatalogReferenceProblems(grid().content, find)[0]).toContain('is not in the answer catalog');
+  });
+
+  it('requires the IMPOSTER secret to be a catalog player', () => {
+    const imposter = question({
+      body: { gameType: 'IMPOSTER', secret: 'wd:sporting' },
+      answers: [{ slot: 0, entities: ['wd:sporting'] }],
+    });
+    expect(findCatalogReferenceProblems(imposter.content, find).join('\n')).toContain(
+      'secret wd:sporting is a CLUB, expected PLAYER',
+    );
   });
 
   it('checks each thread answer against the kind of its own room', () => {

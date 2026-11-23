@@ -30,6 +30,7 @@ import type {
   OneTwoGameSettings,
   BridgeGameSettings,
   ThreadGameSettings,
+  ImposterGameSettings,
   BattleConfigSnapshot,
   GridGameSettings,
   MinesGameSettings,
@@ -47,6 +48,7 @@ import { LineupRoundRunner } from './rounds/lineup-round-runner';
 import { OneTwoRoundRunner } from './rounds/one-two-round-runner';
 import { BridgeRoundRunner } from './rounds/bridge-round-runner';
 import { ThreadRoundRunner } from './rounds/thread-round-runner';
+import { ImposterRoundRunner } from './rounds/imposter-round-runner';
 import { MinesRoundRunner } from './rounds/mines-round-runner';
 import { RevealRoundRunner } from './rounds/reveal-round-runner';
 import type {
@@ -569,6 +571,15 @@ export class LiveBattle {
           roundNo,
           content,
           this.config.game as OneTwoGameSettings,
+          latencyGraceMs,
+          host,
+        );
+        break;
+      case 'IMPOSTER':
+        this.runner = new ImposterRoundRunner(
+          roundNo,
+          content,
+          this.config.game as ImposterGameSettings,
           latencyGraceMs,
           host,
         );

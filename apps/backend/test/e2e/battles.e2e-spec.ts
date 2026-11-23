@@ -59,6 +59,8 @@ function writeBattleConfig(bot: { knows: number; guess: number }, botFallbackAft
         typingDelayMs: { min: 20, max: 20 },
       },
     };
+    // Rooms only (08 §18.1), tested in rooms.e2e-spec.ts; left out so the reveal overrides below skip it.
+    delete config.gameTypes['IMPOSTER'];
     const {
       GRID: grid,
       MINES: mines,

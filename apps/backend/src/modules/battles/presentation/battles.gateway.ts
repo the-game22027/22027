@@ -22,6 +22,9 @@ import {
   auctionPickCommand,
   bridgePickCommand,
   threadAnswerCommand,
+  imposterClueCommand,
+  imposterGuessCommand,
+  imposterVoteCommand,
   threadJumpCommand,
   buzzCommand,
   forfeitCommand,
@@ -364,6 +367,48 @@ export class BattlesGateway
         socket.id,
         command.roundNo,
         { type: 'THREAD_JUMP', room: command.room },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('imposter:clue')
+  giveImposterClue(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(imposterClueCommand, body, (command) =>
+      this.engine.sendImposterCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'IMPOSTER_CLUE', text: command.text },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('imposter:vote')
+  voteForImposter(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(imposterVoteCommand, body, (command) =>
+      this.engine.sendImposterCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'IMPOSTER_VOTE', participantId: command.participantId },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('imposter:guess')
+  guessImposterSecret(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(imposterGuessCommand, body, (command) =>
+      this.engine.sendImposterCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'IMPOSTER_GUESS', answer: { text: command.answer.text } },
         command.clientMsgId,
       ),
     );

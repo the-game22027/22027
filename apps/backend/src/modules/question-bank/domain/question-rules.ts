@@ -297,6 +297,9 @@ function findGameShapeProblems(content: GameContent): string[] {
       if (answers.length > 0) problems.push('a one-two seed has no answer slots: its answers come from the link graph');
       break;
     }
+    case 'IMPOSTER':
+      problems.push(...findAnswerIsThePlayerProblems(answers, body.secret));
+      break;
     case 'THREAD': {
       const roomCount = body.rooms.length;
       if (roomCount < MIN_THREAD_ROOMS || roomCount > MAX_THREAD_ROOMS) {
@@ -438,6 +441,9 @@ export function findCatalogReferenceProblems(
       break;
     case 'WHO_IS_PLAYER':
       expect(body.player, 'PLAYER', 'player');
+      break;
+    case 'IMPOSTER':
+      expect(body.secret, 'PLAYER', 'secret');
       break;
     case 'GRID':
       for (const criterion of [...body.rows, ...body.cols]) {

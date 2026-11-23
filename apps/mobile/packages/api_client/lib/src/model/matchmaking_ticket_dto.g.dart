@@ -167,6 +167,7 @@ const _$MatchmakingTicketDtoGameTypeEnumEnumMap = {
   MatchmakingTicketDtoGameTypeEnum.ONE_TWO: 'ONE_TWO',
   MatchmakingTicketDtoGameTypeEnum.BRIDGE: 'BRIDGE',
   MatchmakingTicketDtoGameTypeEnum.THREAD: 'THREAD',
+  MatchmakingTicketDtoGameTypeEnum.IMPOSTER: 'IMPOSTER',
   MatchmakingTicketDtoGameTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

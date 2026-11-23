@@ -9,7 +9,7 @@ import { QuestionBankFacade } from '../../src/modules/question-bank/application/
 import { QuestionBankCliModule } from '../../src/modules/question-bank/question-bank-cli.module';
 import { CoreModule } from '../../src/shared/infrastructure/core.module';
 import { writeBattleConfigFile } from '../support/battle-config';
-import { bundle, vaultLine } from '../support/question-bundles';
+import { bundle, imposterFixture, vaultLine } from '../support/question-bundles';
 import { devSignIn } from '../support/sign-in';
 import { createApiTestApp, testConfig } from '../support/test-app';
 
@@ -33,8 +33,8 @@ interface RoomBody {
   currentBattleId: string | null;
 }
 
-/** Rooms of at most 3, a fast single-round VAULT, and an idle timeout this test chooses. */
-function writeRoomBattleConfig(idleMs: number): string {
+/** Rooms of at most 3 (or `maxPlayers`), a fast single-round VAULT and IMPOSTER, and an idle timeout this test chooses. */
+function writeRoomBattleConfig(idleMs: number, maxPlayers = 3): string {
   return writeBattleConfigFile((json) => {
     const config = json as {
       engine: Record<string, number>;
@@ -42,8 +42,15 @@ function writeRoomBattleConfig(idleMs: number): string {
       gameTypes: Record<string, Record<string, unknown>>;
     };
     config.engine = { readyTimeoutMs: 2_000, latencyGraceMs: 50, betweenRoundsMs: 50, reconnectGraceMs: 500 };
-    config.rooms = { ...config.rooms, maxPlayers: 3, idleMs };
+    config.rooms = { ...config.rooms, maxPlayers, idleMs };
     Object.assign(config.gameTypes['VAULT'] ?? {}, { roundCount: 1, targetScore: 1, roundMs: 5_000 });
+    Object.assign(config.gameTypes['IMPOSTER'] ?? {}, {
+      roundCount: 1,
+      clueRounds: 1,
+      clueMs: 5_000,
+      voteMs: 2_500,
+      guessMs: 5_000,
+    });
   });
 }
 
@@ -52,25 +59,34 @@ describe('private rooms (e2e)', () => {
   let url: string;
   const sockets: Socket[] = [];
 
-  /** Four published vaults (code 7653), enough for a battle and its rematch with nobody seeing one twice. */
+  const imposter = imposterFixture();
+
+  /** Four published vaults (code 7653), enough for a battle and its rematch with nobody seeing one twice; two secrets. */
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [CoreModule.register(testConfig()), QuestionBankCliModule],
     }).compile();
     await moduleRef.init();
     const version = `rooms-e2e-${randomUUID()}`;
-    await moduleRef.get(ImportQuestionBundle).importBundle(
-      bundle(
-        version,
-        [1, 2, 3, 4].map(() => vaultLine(`test:${randomUUID()}`)),
-      ),
-    );
+    await moduleRef
+      .get(ImportQuestionBundle)
+      .importBundle(
+        bundle(
+          version,
+          [
+            ...[1, 2, 3, 4].map(() => vaultLine(`test:${randomUUID()}`)),
+            imposter.line(`test:${randomUUID()}`),
+            imposter.line(`test:${randomUUID()}`),
+          ],
+          imposter.entities,
+        ),
+      );
     await moduleRef.get(QuestionBankFacade).publishQuestionsOfBundle(version);
     await moduleRef.close();
   });
 
-  const startApp = async (idleMs: number) => {
-    app = await createApiTestApp(testConfig({ BATTLE_CONFIG_PATH: writeRoomBattleConfig(idleMs) }));
+  const startApp = async (idleMs: number, maxPlayers = 3) => {
+    app = await createApiTestApp(testConfig({ BATTLE_CONFIG_PATH: writeRoomBattleConfig(idleMs, maxPlayers) }));
     await app.listen(0);
     url = `http://127.0.0.1:${String((app.getHttpServer().address() as AddressInfo).port)}`;
   };
@@ -118,7 +134,7 @@ describe('private rooms (e2e)', () => {
       close: (roomId: string) => auth(http().delete(`/v1/battle-rooms/${roomId}`)),
       playState: () => auth(http().get('/v1/me/play-state')),
       block: (userId: string) => auth(http().put(`/v1/me/blocks/${userId}`)),
-      queue: () => auth(http().post('/v1/battles/matchmaking')).send({ gameType: 'VAULT' }),
+      queue: (gameType = 'VAULT') => auth(http().post('/v1/battles/matchmaking')).send({ gameType }),
     };
   };
   type Player = Awaited<ReturnType<typeof connectPlayer>>;
@@ -278,6 +294,110 @@ describe('private rooms (e2e)', () => {
       const closed = await friend.waitFor('room:closed', (event) => event.roomId === room.id);
       expect(closed.data).toMatchObject({ reason: 'HOST_CLOSED' });
       await friend.create().expect(201);
+    });
+  });
+
+  describe('IMPOSTER in a room of four', () => {
+    beforeAll(() => startApp(60_000, 4));
+    afterAll(() => app.close());
+
+    it('refuses matchmaking and three players, then plays a round: clues in turn, votes, the catch, the last guess', async () => {
+      const host = await connectPlayer();
+      await host
+        .queue('IMPOSTER')
+        .expect(409)
+        .expect((res) => expect(res.body.code).toBe('GAME_TYPE_UNAVAILABLE'));
+      const [second, third, fourth] = [await connectPlayer(), await connectPlayer(), await connectPlayer()];
+      const room = (await host.create('IMPOSTER').expect(201)).body as RoomBody;
+      for (const player of [second, third]) await player.join(room.code).expect(200);
+      await host
+        .start(room.id)
+        .expect(409)
+        .expect((res) => expect(res.body.code).toBe('GAME_TYPE_PLAYER_COUNT'));
+      await fourth.join(room.code).expect(200);
+      // The secret is difficulty 2: IMPOSTER keeps its own selection, so a HARD room still starts (08 §18.7).
+      await host.update(room.id, { difficultyLevel: 'HARD' }).expect(200);
+
+      const battleId = ((await host.start(room.id).expect(202)).body as { battleId: string }).battleId;
+      const players = [host, second, third, fourth];
+      const byParticipant = new Map<string, Player>();
+      for (const player of players) {
+        const found = await player.waitFor('battle:found', (event) => event.battleId === battleId);
+        byParticipant.set(found.data['youParticipantId'] as string, player);
+        await player.send('battle:ready', { battleId });
+      }
+      const ofBattle = (event: ServerEvent) => event.battleId === battleId;
+      const starts = await Promise.all(players.map((player) => player.waitFor('round:start', ofBattle)));
+      const imposterStarts = starts.filter((start) => start.data['isImposter'] === true);
+      expect(imposterStarts).toHaveLength(1);
+      // Everyone but the imposter sees the secret; the imposter sees nothing of it (08 §18.3).
+      const imposterIndex = starts.indexOf(imposterStarts[0]);
+      starts.forEach((start, index) => {
+        if (index === imposterIndex) expect(start.data['secret']).toBeUndefined();
+        else expect(Object.values(imposter.secret.names)).toContain((start.data['secret'] as { name: string }).name);
+      });
+      const order = starts[0].data['order'] as string[];
+      expect(order).toHaveLength(4);
+      const imposterId = [...byParticipant].find(([, player]) => player === players[imposterIndex])?.[0] ?? '';
+      const liar = players[imposterIndex];
+
+      for (const [index, participantId] of order.entries()) {
+        const player = byParticipant.get(participantId) as Player;
+        await host.waitFor(
+          'imposter:turn',
+          (event) => ofBattle(event) && event.data['participantId'] === participantId,
+        );
+        if (index === 0) {
+          const someoneElse = byParticipant.get(order[1]) as Player;
+          expect(await someoneElse.send('imposter:clue', { battleId, roundNo: 1, text: 'tall' })).toMatchObject({
+            accepted: false,
+            code: 'NOT_YOUR_TURN',
+          });
+          // Any player's name is refused, by a distinctive word alone too, and the turn stays.
+          expect(
+            await player.send('imposter:clue', { battleId, roundNo: 1, text: `plays like ${imposter.otherWord}` }),
+          ).toMatchObject({ accepted: false, code: 'CLUE_NAMES_A_PLAYER' });
+          // Punctuation stuck to the name hides nothing.
+          expect(
+            await player.send('imposter:clue', { battleId, roundNo: 1, text: `(${imposter.otherWord}).` }),
+          ).toMatchObject({ accepted: false, code: 'CLUE_NAMES_A_PLAYER' });
+        }
+        expect(
+          await player.send('imposter:clue', { battleId, roundNo: 1, text: 'Argentina, number 10' }),
+        ).toMatchObject({ accepted: true });
+      }
+      const clues = host.events.filter((event) => event.type === 'imposter:clue' && ofBattle(event));
+      expect(clues.map((event) => event.data['text'])).toEqual(Array(4).fill('Argentina, number 10'));
+
+      await host.waitFor('imposter:vote-open', ofBattle);
+      const innocentId = order.find((id) => id !== imposterId) ?? '';
+      for (const [participantId, player] of byParticipant) {
+        const target = participantId === imposterId ? innocentId : imposterId;
+        expect(await player.send('imposter:vote', { battleId, roundNo: 1, participantId: target })).toMatchObject({
+          accepted: true,
+        });
+      }
+      const revealed = await host.waitFor('imposter:revealed', ofBattle);
+      expect(revealed.data).toMatchObject({ imposterId, caught: true });
+
+      const innocent = byParticipant.get(innocentId) as Player;
+      expect(await innocent.send('imposter:guess', { battleId, roundNo: 1, answer: { text: 'anyone' } })).toMatchObject(
+        { accepted: false, code: 'NOT_THE_IMPOSTER' },
+      );
+      expect(
+        await liar.send('imposter:guess', { battleId, roundNo: 1, answer: { text: imposter.secret.names.en } }),
+      ).toMatchObject({ accepted: true, data: { result: 'RIGHT' } });
+
+      const result = await host.waitFor('round:result', ofBattle);
+      expect(result.data['reveal']).toMatchObject({
+        secret: { name: expect.stringContaining(imposter.secret.externalRef.slice(-8)) },
+        imposterId,
+        caught: true,
+        guess: { right: true },
+      });
+      // Three right votes (1 each, none alone) against the imposter's right guess (2): the imposter wins.
+      const completed = await liar.waitFor('battle:completed', ofBattle);
+      expect(completed.data).toMatchObject({ endReason: 'COMPLETED', you: { placement: 1, score: 2 } });
     });
   });
 

@@ -78,6 +78,12 @@ describe('the engine view of stored content', () => {
     expect(listEntityReferencesOfBody(board)).toEqual(['wd:sporting', 'wd:united']);
   });
 
+  it('turns the IMPOSTER secret into an entity id', () => {
+    const imposter: GameBody = { gameType: 'IMPOSTER', secret: 'wd:ronaldo' };
+    expect(toEngineBody(imposter, idOf, ['en'])).toEqual({ gameType: 'IMPOSTER', secretEntityId: 'id-ronaldo' });
+    expect(listEntityReferencesOfBody(imposter)).toEqual(['wd:ronaldo']);
+  });
+
   it("keeps the viewers' locales of every THREAD room and its jump question", () => {
     const thread: GameBody = {
       gameType: 'THREAD',

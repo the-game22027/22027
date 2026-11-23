@@ -26,8 +26,11 @@ export interface FirstMoverSettings {
 interface CommonGameSettings extends FirstMoverSettings {
   enabled: boolean;
   roundCount: number;
-  /** null = any difficulty. Seen questions are skipped by the engine, not by config (DEC-44). */
-  selection: { difficulties: number[] | null };
+  /**
+   * null = any difficulty. Seen questions are skipped by the engine, not by config (DEC-44). `followsRoomLevel`
+   * false: a room's level is ignored and these difficulties always apply (IMPOSTER, 08 §18.7); missing = true.
+   */
+  selection: { difficulties: number[] | null; followsRoomLevel?: boolean };
   /** The battle ends as soon as a score reaches this (08 §11.7); `roundCount` is then only the most rounds. */
   targetScore?: number | null;
   /** Players in a room (08 §18.1). Missing: a duel, exactly 2. */
@@ -155,6 +158,19 @@ export interface ThreadGameSettings extends CommonGameSettings {
   points: { thread: number };
 }
 
+/** The `IMPOSTER` section of the battle config (08 §18.6). Rooms only: no bot, no matchmaking. */
+export interface ImposterGameSettings extends CommonGameSettings {
+  /** True: one round per player so everyone is imposter once, `roundCount` the most (DEC-58). */
+  oneRoundPerPlayer: boolean;
+  clueRounds: number;
+  clueMs: number;
+  maxClueLength: number;
+  voteMs: number;
+  guessMs: number;
+  tieIsCatch: boolean;
+  points: { rightVote: number; onlyRightVote: number; perMissedVote: number; rightGuess: number };
+}
+
 /** One reveal-and-buzz game type's section of the battle config (08 §6). */
 export interface RevealGameSettings extends CommonGameSettings, Omit<RevealAndBuzzConfig, 'latencyGraceMs'> {
   /** CAREER only: show the years of each spell (08 §3.1). */
@@ -182,6 +198,7 @@ export interface BattleSettings {
     ONE_TWO?: OneTwoGameSettings;
     BRIDGE?: BridgeGameSettings;
     THREAD?: ThreadGameSettings;
+    IMPOSTER?: ImposterGameSettings;
   };
 }
 
@@ -195,11 +212,24 @@ export type GameSettings =
   | LineupGameSettings
   | OneTwoGameSettings
   | BridgeGameSettings
-  | ThreadGameSettings;
+  | ThreadGameSettings
+  | ImposterGameSettings;
 
 /** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */
 export function findPlayerCount(game: GameSettings): PlayerCount {
   return game.players ?? { min: 2, max: 2 };
+}
+
+/** How many rounds a battle of `playerCount` players plays: one per player when the game says so (08 §18.2 step 8). */
+export function findRoundCountForPlayers(game: GameSettings, playerCount: number): number {
+  return 'oneRoundPerPlayer' in game && game.oneRoundPerPlayer
+    ? Math.min(playerCount, game.roundCount)
+    : game.roundCount;
+}
+
+/** Whether a game type can be played 1v1 in matchmaking: rooms-only games need more than two players (08 §18.1). */
+export function isPlayableInMatchmaking(game: GameSettings): boolean {
+  return game.enabled && findPlayerCount(game).min <= 2;
 }
 
 /** The config of a game type, or undefined when it has none. */

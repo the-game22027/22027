@@ -60,9 +60,13 @@ export interface RoundAction {
     | 'BRIDGE_PICK'
     | 'BRIDGE_ANSWER'
     | 'THREAD_ANSWER'
-    | 'THREAD_JUMP';
+    | 'THREAD_JUMP'
+    | 'IMPOSTER_CLUE'
+    | 'IMPOSTER_VOTE'
+    | 'IMPOSTER_GUESS';
   answer?: JudgedAnswer;
-  /** Grid: row * 3 + col; bridge: the line; thread: the answer slot (room). */
+  /** Grid: row * 3 + col; bridge: the line; thread: the answer slot (room); imposter: the clue round of a clue, the
+   * clue-order position of whom a vote is for. */
   cell?: number;
   isCorrect?: boolean;
   points: number;
@@ -102,6 +106,10 @@ export interface RoundResult {
     | 'MAX_PASSES'
     | 'BOARD_COMPLETE'
     | 'THREAD_COMPLETE'
+    | 'IMPOSTER_ESCAPED'
+    | 'IMPOSTER_CAUGHT'
+    | 'IMPOSTER_GUESSED'
+    | 'IMPOSTER_LEFT'
     | 'FORFEIT';
   /** Points earned in this round, by participant; missing means 0. */
   points: Record<ParticipantId, number>;

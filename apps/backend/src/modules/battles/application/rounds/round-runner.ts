@@ -31,7 +31,10 @@ export type PlayerCommand =
   | { type: 'BRIDGE_PICK'; line: number }
   | { type: 'BRIDGE_ANSWER'; answer: { text: string } | BotAnswer }
   | { type: 'THREAD_ANSWER'; room: number; answer: { text: string } | BotAnswer }
-  | { type: 'THREAD_JUMP'; room: number };
+  | { type: 'THREAD_JUMP'; room: number }
+  | { type: 'IMPOSTER_CLUE'; text: string }
+  | { type: 'IMPOSTER_VOTE'; participantId: string }
+  | { type: 'IMPOSTER_GUESS'; answer: { text: string } };
 
 /** null when accepted, a string for the ack's error code, or an accepted ack that carries data (08 §10.3). */
 export type RoundCommandOutcome = string | null | { accepted: true; data: Record<string, unknown> };

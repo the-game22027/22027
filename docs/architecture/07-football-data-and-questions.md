@@ -455,6 +455,10 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 - **Built 2026-11-21:** `kb/threads.py`; flags `--threads`, `--thread-min-player-sitelinks`, `--threads-per-final`. 313 threads from 154 finals on the full catalog (fewer than the prototype's 580: scorer hops are dropped in finals with an own goal, a missing minute or an unlinked scorer). Thread answers are added to a trimmed development catalog like any other answer.
 - **Later slice (DEC-86):** coaches linked to Wikidata (Transfermarkt manager names, Fjelstul World Cup managers) and stadiums as a new catalog kind, each with their own hops.
 
+**P8b slice: imposter secrets (2026-11-23).** For `IMPOSTER` (`08` §18.5):
+- **No new source:** the secret is any catalog player above a sitelinks floor who has at least one club in the catalog (the clues are the players' own words).
+- **`kb bundle --imposters N`** (`kb/imposters.py`; `--imposter-min-sitelinks`, default 60): lines `{ secret }` with slot 0 = the secret, spread over difficulties by sitelinks. Measured on the full catalog: 29 secrets at 100+, 418 at 60+, 2,102 at 40+.
+
 **D.3d: typed match tables (resolved).**
 - `core.competition` (ref, kind `LEAGUE` | `CUP` | `INTERNATIONAL`, tier, country) and `core.edition` (competition, season label, final year, winner, runner-up, host).
 - `core.match`: edition, stage (`GROUP` … `FINAL`, `LEAGUE`), date, home and away team, goals, extra time, shootout score, venue.

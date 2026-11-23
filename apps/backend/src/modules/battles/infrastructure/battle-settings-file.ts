@@ -220,6 +220,30 @@ const threadGame = z.strictObject({
   }),
 });
 
+const imposterGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roundCount: z.number().int().positive(),
+  oneRoundPerPlayer: z.boolean(),
+  targetScore: z.number().int().positive().nullable(),
+  clueRounds: z.number().int().positive(),
+  clueMs: positiveMs,
+  maxClueLength: z.number().int().positive(),
+  voteMs: positiveMs,
+  guessMs: positiveMs,
+  tieIsCatch: z.boolean(),
+  points: z.strictObject({
+    rightVote: z.number().int(),
+    onlyRightVote: z.number().int(),
+    perMissedVote: z.number().int(),
+    rightGuess: z.number().int(),
+  }),
+  selection: z.strictObject({
+    difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+    followsRoomLevel: z.boolean(),
+  }),
+});
+
 const answers = z.strictObject({
   maxLength: z.number().int().positive(),
   typoTolerance: z
@@ -272,6 +296,7 @@ const settingsSchema = z
       ONE_TWO: oneTwoGame.optional(),
       BRIDGE: bridgeGame.optional(),
       THREAD: threadGame.optional(),
+      IMPOSTER: imposterGame.optional(),
     }),
   })
   .superRefine((settings, context) => {

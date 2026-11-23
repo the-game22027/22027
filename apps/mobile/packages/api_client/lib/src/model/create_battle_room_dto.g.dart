@@ -91,6 +91,7 @@ const _$CreateBattleRoomDtoGameTypeEnumEnumMap = {
   CreateBattleRoomDtoGameTypeEnum.ONE_TWO: 'ONE_TWO',
   CreateBattleRoomDtoGameTypeEnum.BRIDGE: 'BRIDGE',
   CreateBattleRoomDtoGameTypeEnum.THREAD: 'THREAD',
+  CreateBattleRoomDtoGameTypeEnum.IMPOSTER: 'IMPOSTER',
   CreateBattleRoomDtoGameTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

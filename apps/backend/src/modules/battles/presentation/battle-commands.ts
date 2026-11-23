@@ -58,6 +58,15 @@ export const threadAnswerCommand = z.object({
   answer: z.strictObject({ text: answerText }),
 });
 export const threadJumpCommand = z.object({ clientMsgId, battleId, roundNo, room: z.number().int().min(0) });
+/** A clue's length and the player names in it are checked by the server (`CLUE_TOO_LONG`, `CLUE_NAMES_A_PLAYER`). */
+export const imposterClueCommand = z.object({ clientMsgId, battleId, roundNo, text: answerText });
+export const imposterVoteCommand = z.object({ clientMsgId, battleId, roundNo, participantId: z.uuid() });
+export const imposterGuessCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  answer: z.strictObject({ text: answerText }),
+});
 export const bridgePickCommand = z.object({ clientMsgId, battleId, roundNo, line: z.number().int().min(0) });
 export const minesTextCommand = z.object({
   clientMsgId,

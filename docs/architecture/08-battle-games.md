@@ -1237,14 +1237,14 @@ stateDiagram-v2
   GUESSING --> [*]: the imposter's guess, or its deadline
 ```
 
-1. **Roles:** one player is the imposter, chosen at random so nobody is imposter twice before everyone has been once in the battle. Everyone else sees the secret: a well-known footballer (`EntityRef`). The imposter sees only "you are the imposter".
+1. **Roles:** one player is the imposter, chosen at random among those who have been imposter the fewest times in the battle, so nobody is imposter twice before everyone has been once, and never twice in a row (the last imposter is skipped when anyone else qualifies). The order and the past imposters are carried from round to round (`carryOver`). Everyone else sees the secret: a well-known footballer (`EntityRef`). The imposter sees only "you are the imposter".
 2. **Clues:** `clueRounds` (2) rounds; in each, every player in a random order (the same order both rounds) gives one clue within `clueMs` (20 s): `imposter:clue { text }`, 1 to `maxClueLength` (40) characters. Everyone sees every clue with who gave it. A missed turn shows as "no clue".
 3. **No player names in clues:** the server refuses a clue that names any catalog player (a full name or alternative name, or a distinctive name word such as "Messi"; the same matching as typed answers, 08 §5.3): `CLUE_NAMES_A_PLAYER`, and the player may try again within their time. It refuses every player name, not only the secret's, so a refusal tells the imposter nothing. Clubs, countries, positions and numbers are allowed ("Argentina", "number 10").
 4. **Vote:** within `voteMs` (30 s) every player votes for one other player: `imposter:vote { participantId }`, changeable until the deadline. Who voted is shown at once, whom they voted for only at the reveal. A missing vote counts for nobody.
 5. **Reveal:** the imposter is **caught** when they alone have the most votes; a tie at the top is not a catch (DEC-58).
 6. **Last guess:** a caught imposter has `guessMs` (15 s) to type the secret: `imposter:guess { text }`, judged like any typed answer (typo tolerance, 08 §5.3). A right guess wins the round back.
 7. **Points (owner's outline):** each player who voted for the imposter: `points.rightVote` (1), plus `points.onlyRightVote` (1) if they were the only one. The imposter: `points.perMissedVote` (1) for every other player who did not vote for them, plus `points.rightGuess` (2) for a right last guess. The round's winner is the imposter when not caught or after a right guess; otherwise nobody (the right voters still score).
-8. **Battle:** `roundCount` rounds (default: the number of players, so everyone is imposter once, capped by `maxRounds` 6). Most points wins; equal points share the place.
+8. **Battle:** one round per player (everyone is imposter once), at most `roundCount` (6); the engine picks the round count when the room starts, from the number of players (`oneRoundPerPlayer`). Most points wins; equal points share the place.
 
 ### 18.3 Hidden information
 
@@ -1259,7 +1259,7 @@ stateDiagram-v2
 | C→S | `imposter:clue { roundNo, text }` | Your clue, on your turn |
 | C→S | `imposter:vote { roundNo, participantId }` | Your vote (changeable until the deadline) |
 | C→S | `imposter:guess { roundNo, answer: { text } }` | The caught imposter's last guess |
-| S→C | `round:start` | `{ roundNo, gameType, order: participantId[], clueRounds, secret?: EntityRef, isImposter }`: `secret` to everyone but the imposter, `isImposter: true` only to the imposter |
+| S→C | `round:start` | `{ roundNo, gameType, order: participantId[], clueRounds, maxClueLength, secret?: EntityRef, isImposter }`: `secret` to everyone but the imposter, `isImposter: true` only to the imposter |
 | S→C | `imposter:turn` | `{ participantId, clueRound, clueDeadlineAt }` |
 | S→C | `imposter:clue` | `{ participantId, clueRound, text \| null }` (null: missed turn) |
 | S→C | `imposter:vote-open` | `{ voteDeadlineAt }` |
@@ -1267,7 +1267,7 @@ stateDiagram-v2
 | S→C | `imposter:revealed` | `{ imposterId, votes: { [voterId]: participantId \| null }, caught }`; when caught, `guessDeadlineAt` |
 | S→C | `round:result` | `reveal: { secret: EntityRef, imposterId, votes, caught, guess: { right, entity? } \| null, clues: [{ participantId, clueRound, text \| null }] }` |
 
-Refusals: `NOT_YOUR_TURN`, `CLUE_NAMES_A_PLAYER`, `CLUE_TOO_LONG`, `EMPTY_CLUE`, `VOTE_WINDOW_CLOSED`, `CANNOT_VOTE_FOR_YOURSELF`, `NOT_THE_IMPOSTER`, `GUESS_WINDOW_CLOSED`, `ROUND_CLOSED`.
+Refusals: `NOT_YOUR_TURN` (also a clue after its deadline), `CLUE_NAMES_A_PLAYER`, `CLUE_TOO_LONG`, `EMPTY_CLUE`, `VOTE_WINDOW_CLOSED`, `CANNOT_VOTE_FOR_YOURSELF`, `UNKNOWN_PARTICIPANT`, `NOT_THE_IMPOSTER`, `GUESS_WINDOW_CLOSED`, `EMPTY_ANSWER`, `ROUND_CLOSED`, `PARTICIPANT_FORFEITED`.
 
 ### 18.5 Content and generator
 
@@ -1283,7 +1283,7 @@ Refusals: `NOT_YOUR_TURN`, `CLUE_NAMES_A_PLAYER`, `CLUE_TOO_LONG`, `EMPTY_CLUE`,
 | Key | Default (dev) | Decision |
 |---|---|---|
 | `players` | `{ min: 4, max: 8 }` | owner, 2026-11-21 (max capped by `room.maxPlayers`) |
-| `roundCount`, `maxRounds` | one per player, 6 | DEC-58 |
+| `roundCount`, `oneRoundPerPlayer` | 6, true | DEC-58 (`roundCount` is the most rounds) |
 | `clueRounds`, `clueMs`, `maxClueLength` | 2, 20000, 40 | owner, 2026-11-21 (clue turns); values DEC-58 |
 | `voteMs`, `guessMs` | 30000, 15000 | DEC-58 |
 | `tieIsCatch` | false | DEC-58 |
@@ -1293,6 +1293,18 @@ Refusals: `NOT_YOUR_TURN`, `CLUE_NAMES_A_PLAYER`, `CLUE_TOO_LONG`, `EMPTY_CLUE`,
 
 - **Rules:** pure `battles/domain/games/imposter-rules.ts`: the order, the clue turns, the votes, the catch, the last guess, points. `ImposterRoundRunner` wraps them (§2.4).
 - **First mover:** `NONE` (the order is part of the round). **Bots:** none (rooms only, 03 §3.5).
-- **Clue check:** a new `AnswerCatalogQuery.findPlayerNamedInText(text)` (question-bank): every one- to three-word run of the normalized clue against player search forms and distinctive name words.
+- **Clue check:** a new `AnswerCatalogQuery.findPlayerNamedInText(text)` (question-bank): every one- to three-word run of the normalized clue against player search forms and distinctive name words. The words are read twice, with punctuation cut from their edges ("Messi.", «ميسي»، keep `alexander-arnold` whole) and split at every mark and between letters and digits ("Messi/Neymar", "Messi10"), so neither hides a name.
+- **Room level:** ignored (`selection.followsRoomLevel: false`, default). Every secret is a famous player (60+ sitelinks, difficulty 1-2), because an honest player who does not know the secret cannot give a clue and looks like the imposter; the game is hard through the clues, not the secret. A MEDIUM or HARD room plays the same secrets instead of failing with `NOT_ENOUGH_CONTENT`. Revisit at playtesting (DEC-58).
 - **Judging the guess:** slot 0 with `AnswerChecker.judgeTypedText`.
 - **Actions:** `IMPOSTER_CLUE`, `IMPOSTER_VOTE`, `IMPOSTER_GUESS` (answering). Question stats count a caught imposter's wrong or missing guess as wrong.
+
+### 18.8 As built (P8b, 2026-11-23)
+
+- **Pieces:** `kb/imposters.py` and `kb bundle --imposters` (418 secrets at 60 sitelinks on the full catalog); `ImposterRules` (`battles/domain/games/imposter-rules.ts`, pure, with `pickNextImposter` and `shuffleClueOrder` taking the battle's seeded random); `ImposterRoundRunner`; `AnswerCatalogQuery.findPlayerNamedInText` (one SQL query: `search_forms && runs` on the GIN index, or a distinctive name word of a player); mobile data layer only (no screens).
+- **Verdicts before rules:** the runner turns "does this clue name a player" and "is this guess the secret" into booleans, so the rules stay pure and time comes only from the injected clock. A refused clue costs no attempt: the turn stays until its deadline.
+- **Votes:** stored as `IMPOSTER_VOTE` actions when the vote closes (`cell` = the clue-order position of whom they were for, `isCorrect` = it was the imposter), so a changed vote leaves no trace. The vote stays open until its deadline even when everyone voted (changeable until then).
+- **Guess:** a missing or wrong guess is recorded as `IMPOSTER_GUESS` with `isCorrect: false` (question stats count it wrong); the reveal names the secret in `guess.entity` only after a right guess.
+- **Matchmaking:** a game type whose `players.min` is above 2 is refused with `GAME_TYPE_UNAVAILABLE` (`isPlayableInMatchmaking`), also in the matcher tick.
+- **Leaving (TODO(DEC-58)):** the imposter leaving ends the round with no winner and no points (`IMPOSTER_LEFT`); anyone else leaving is skipped in the clue order and loses their vote; one player left ends the round as a `FORFEIT` and the battle ends on the forfeit rule (03 §4.3).
+- **Known trade-off:** a clue word that is also a distinctive surname (for example "best") is refused, because the check is the same name matching as typed answers; the player rephrases within their turn. Tune with `answers.singleWordMaxSharedBy`.
+- **Not built:** report and mute tools for clues (needed before strangers; 08 §18.3), a bot, and screens.

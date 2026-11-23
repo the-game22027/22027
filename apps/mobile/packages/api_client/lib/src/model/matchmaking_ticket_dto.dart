@@ -108,6 +108,8 @@ enum MatchmakingTicketDtoGameTypeEnum {
   BRIDGE(r'BRIDGE'),
   @JsonValue(r'THREAD')
   THREAD(r'THREAD'),
+  @JsonValue(r'IMPOSTER')
+  IMPOSTER(r'IMPOSTER'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
