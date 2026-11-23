@@ -355,6 +355,10 @@ describe('private rooms (e2e)', () => {
           expect(
             await player.send('imposter:clue', { battleId, roundNo: 1, text: `plays like ${imposter.otherWord}` }),
           ).toMatchObject({ accepted: false, code: 'CLUE_NAMES_A_PLAYER' });
+          // Punctuation stuck to the name hides nothing.
+          expect(
+            await player.send('imposter:clue', { battleId, roundNo: 1, text: `(${imposter.otherWord}).` }),
+          ).toMatchObject({ accepted: false, code: 'CLUE_NAMES_A_PLAYER' });
         }
         expect(
           await player.send('imposter:clue', { battleId, roundNo: 1, text: 'Argentina, number 10' }),

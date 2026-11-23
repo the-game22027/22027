@@ -58,4 +58,13 @@ describe('listWordRunsInMatchingForm', () => {
     expect(listWordRunsInMatchingForm('لاعب الأرجنتين')).toEqual(['لاعب', 'لاعب ارجنتين', 'ارجنتين']);
     expect(listWordRunsInMatchingForm('   ')).toEqual([]);
   });
+
+  it('finds a name with punctuation stuck to it or between names', () => {
+    expect(listWordRunsInMatchingForm('Messi.')).toEqual(['messi']);
+    expect(listWordRunsInMatchingForm('«ميسي»،')).toEqual(['ميسي']);
+    expect(listWordRunsInMatchingForm('like (Neymar)!')).toContain('neymar');
+    expect(listWordRunsInMatchingForm('Messi/Neymar')).toEqual(expect.arrayContaining(['messi', 'neymar']));
+    expect(listWordRunsInMatchingForm('Alexander-Arnold?')).toContain('alexander-arnold');
+    expect(listWordRunsInMatchingForm('!!! ...')).toEqual([]);
+  });
 });
