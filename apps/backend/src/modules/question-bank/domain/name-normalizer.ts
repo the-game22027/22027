@@ -51,19 +51,21 @@ const MAX_WORDS_PER_NAME_RUN = 3;
 /** Punctuation and symbols: stuck to a clue's words ("Messi.", "«ميسي»", "ميسي،"), they would hide a name. */
 const PUNCTUATION_OR_SYMBOLS = /[\p{P}\p{S}]+/gu;
 const PUNCTUATION_AT_WORD_EDGES = /^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu;
+/** Where letters meet digits ("Messi10", "10ميسي"); the edges-only reading still keeps such a word whole. */
+const LETTER_DIGIT_BOUNDARY = /(?<=\p{L})(?=\p{N})|(?<=\p{N})(?=\p{L})/gu;
 
 /**
  * Every run of one to three neighbouring words of a free text, in matching form: what an IMPOSTER clue is looked up
  * by, to find a player it names (08 §18.7). "plays for real madrid" gives "plays", "plays for", … "real madrid".
  * The words are read twice: with marks cut from their edges only, so "Alexander-Arnold" still matches its catalog
- * form, and split at every mark, so "Messi/Neymar" gives "messi".
+ * form, and split at every mark and between letters and digits, so "Messi/Neymar" and "Messi10" give "messi".
  */
 export function listWordRunsInMatchingForm(text: string): string[] {
   const words = text.split(/\s+/);
   const runs = new Set<string>();
   for (const readWords of [
     words.map((word) => word.replace(PUNCTUATION_AT_WORD_EDGES, '')),
-    words.map((word) => word.replace(PUNCTUATION_OR_SYMBOLS, ' ')),
+    words.map((word) => word.replace(PUNCTUATION_OR_SYMBOLS, ' ').replace(LETTER_DIGIT_BOUNDARY, ' ')),
   ]) {
     for (const run of listWordRuns(convertToMatchingForm(readWords.join(' ')))) runs.add(run);
   }

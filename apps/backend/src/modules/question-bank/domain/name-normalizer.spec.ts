@@ -67,4 +67,10 @@ describe('listWordRunsInMatchingForm', () => {
     expect(listWordRunsInMatchingForm('Alexander-Arnold?')).toContain('alexander-arnold');
     expect(listWordRunsInMatchingForm('!!! ...')).toEqual([]);
   });
+
+  it('finds a name stuck to digits', () => {
+    expect(listWordRunsInMatchingForm('Messi10')).toContain('messi');
+    expect(listWordRunsInMatchingForm('١٠ميسي')).toContain('ميسي');
+    expect(listWordRunsInMatchingForm('CR7')).toEqual(expect.arrayContaining(['cr', '7']));
+  });
 });
