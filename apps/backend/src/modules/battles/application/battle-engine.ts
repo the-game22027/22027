@@ -20,6 +20,7 @@ import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator, type Locale } from '
 import { type BattlePointsRuleSet, selectRuleForBattleMode } from '../domain/leaderboard-points';
 import type { RockPaperScissorsChoice } from '../domain/first-mover/rock-paper-scissors-duel';
 import { SeededRandom } from '../domain/random-source';
+import { shufflePoolForDraw } from '../domain/segments';
 import { parseBattlePointsRuleSet } from './battle-points-rule-set';
 import {
   BATTLE_SETTINGS,
@@ -38,8 +39,9 @@ import { TIMER_SCHEDULER, type TimerScheduler } from './ports/timer-scheduler';
 import type { PlayerAnswer, PlayerCommand } from './rounds/round-runner';
 
 export class NoPlayableContentError extends Error {
-  constructor(gameType: GameType, locales: Locale[]) {
-    super(`No published ${gameType} content in ${locales.join(' and ')}`);
+  /** `gameType` null: no game of the random pool had content left (08 §19.3). */
+  constructor(gameType: GameType | null, locales: Locale[]) {
+    super(`No published ${gameType ?? 'random pool'} content in ${locales.join(' and ')}`);
   }
 }
 
@@ -114,11 +116,12 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
 
   /**
    * A matchmaking battle (03 §3.3): two queued players, or one queued player and a bot (DEC-39). Moves
-   * every player from their queue ticket to the battle. Throws NoPlayableContentError when the bank has
-   * nothing playable in all the players' languages.
+   * every player from their queue ticket to the battle. `gameType` null: the random match, segments drawn
+   * from the pool (08 §19.3). Throws NoPlayableContentError when the bank has nothing playable in all the
+   * players' languages.
    */
   async createMatchmakingBattle(
-    gameType: GameType,
+    gameType: GameType | null,
     players: { userId: string; queueActivity: Activity }[],
     withBot: boolean,
   ): Promise<string> {
@@ -127,7 +130,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       battleId,
       mode: 'MATCHMAKING',
       roomId: null,
-      segments: [{ gameType, roundCount: null }],
+      segments: gameType ? [{ gameType, roundCount: null }] : 'DRAW_FROM_POOL',
       userIds: players.map((player) => player.userId),
       withBot,
       difficulties: null,
@@ -174,8 +177,11 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     battleId: string;
     mode: 'MATCHMAKING' | 'ROOM';
     roomId: string | null;
-    /** In order; a null `roundCount` is the game's official count for this many players (08 §19.4). */
-    segments: { gameType: GameType; roundCount: number | null }[];
+    /**
+     * In order; a null `roundCount` is the game's official count for this many players (08 §19.4).
+     * DRAW_FROM_POOL: the random match's segments, drawn with the battle's seed (08 §19.3).
+     */
+    segments: { gameType: GameType; roundCount: number | null }[] | 'DRAW_FROM_POOL';
     userIds: string[];
     withBot: boolean;
     difficulties: number[] | null;
@@ -192,24 +198,43 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       }),
     );
     const locales = [...new Set(accounts.map((account) => account.locale))];
-    const questionIds: string[] = [];
-    const segments: BattleSegmentSnapshot[] = [];
-    for (const [index, plan] of request.segments.entries()) {
-      const game = findGameSettings(this.settings, plan.gameType);
-      if (!game) throw new Error(`${plan.gameType} has no battle config`);
-      const picked = await this.pickContent(
-        accounts.map((account) => account.id),
-        plan.gameType,
-        locales,
-        plan.roundCount ?? findRoundCountForPlayers(game, request.userIds.length),
-        request.difficulties,
-        questionIds,
-      );
-      questionIds.push(...picked);
-      segments.push({ segmentNo: index + 1, gameType: plan.gameType, roundCount: picked.length, game });
-    }
     const seed = randomInt(2 ** 31);
     const random = new SeededRandom(seed);
+    const questionIds: string[] = [];
+    const segments: BattleSegmentSnapshot[] = [];
+    const drawing = request.segments === 'DRAW_FROM_POOL';
+    const plans: { gameType: GameType; roundCount: number | null }[] =
+      request.segments === 'DRAW_FROM_POOL'
+        ? shufflePoolForDraw(
+            this.settings.matchmaking.segments.pool.filter(
+              ({ gameType }) => findGameSettings(this.settings, gameType)?.enabled === true,
+            ),
+            random,
+          )
+        : request.segments;
+    for (const plan of plans) {
+      if (drawing && segments.length === this.settings.matchmaking.segments.count) break;
+      const game = findGameSettings(this.settings, plan.gameType);
+      if (!game) throw new Error(`${plan.gameType} has no battle config`);
+      let picked: string[];
+      try {
+        picked = await this.pickContent(
+          accounts.map((account) => account.id),
+          plan.gameType,
+          locales,
+          plan.roundCount ?? findRoundCountForPlayers(game, request.userIds.length),
+          request.difficulties,
+          questionIds,
+        );
+      } catch (error) {
+        // A drawn game with nothing left for these players gives way to the next one in the draw.
+        if (drawing && error instanceof NoPlayableContentError) continue;
+        throw error;
+      }
+      questionIds.push(...picked);
+      segments.push({ segmentNo: segments.length + 1, gameType: plan.gameType, roundCount: picked.length, game });
+    }
+    if (segments.length === 0) throw new NoPlayableContentError(null, locales);
     const profileKeys = Object.keys(this.settings.bots.profiles).sort();
     const botProfileKey = withBot ? profileKeys[Math.floor(random.next() * profileKeys.length)] : null;
     const now = this.clock.now();

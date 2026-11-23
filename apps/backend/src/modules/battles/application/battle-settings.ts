@@ -192,7 +192,18 @@ export interface BattleSettings {
   /** How a segment's places become place points (08 §19.2, DEC-87 b). */
   segments: { pointsPerPlayerBeaten: number };
   /** How often the matcher pairs tickets, and how long a disconnected player keeps their ticket (03 §3.3). */
-  matchmaking: { botFallbackAfterMs: number; tickMs: number; queueDisconnectGraceMs: number };
+  matchmaking: {
+    botFallbackAfterMs: number;
+    tickMs: number;
+    queueDisconnectGraceMs: number;
+    /**
+     * Also a queue per game type, joined by naming the game: for development, tests and playtesting one game.
+     * Production sets false: players only join the one random queue (08 §19.3).
+     */
+    singleGameQueues: boolean;
+    /** The random match (08 §19.3, DEC-87 a): `count` segments drawn from `pool`, no game twice. */
+    segments: { count: number; pool: { gameType: GameType; roundCount: number }[] };
+  };
   bots: { profiles: Record<string, BotProfile> };
   /** How typed text is judged, for every game type (08 §5.3, DEC-55). */
   answers: TypedAnswerRules;

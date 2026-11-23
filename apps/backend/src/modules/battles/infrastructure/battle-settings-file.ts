@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import type { BattleSettings } from '../application/battle-settings';
+import { GAME_TYPES } from '@modules/question-bank';
+import { type BattleSettings, findPlayerCount } from '../application/battle-settings';
 import { ONE_TWO_PASS_TYPES } from '../domain/games/one-two-rules';
 
 const positiveMs = z.number().int().positive();
@@ -273,6 +274,11 @@ const settingsSchema = z
       botFallbackAfterMs: z.number().int().nonnegative(),
       tickMs: positiveMs,
       queueDisconnectGraceMs: z.number().int().nonnegative(),
+      singleGameQueues: z.boolean(),
+      segments: z.strictObject({
+        count: z.number().int().positive(),
+        pool: z.array(z.strictObject({ gameType: z.enum(GAME_TYPES), roundCount: z.number().int().positive() })).min(1),
+      }),
     }),
     bots: z.strictObject({
       profiles: z.record(z.string(), botProfile).refine((p) => Object.keys(p).length > 0, 'at least one'),
@@ -304,6 +310,28 @@ const settingsSchema = z
     }),
   })
   .superRefine((settings, context) => {
+    const { count, pool } = settings.matchmaking.segments;
+    if (count > pool.length) {
+      context.addIssue({ code: 'custom', path: ['matchmaking', 'segments', 'count'], message: 'more than the pool' });
+    }
+    for (const [index, { gameType }] of pool.entries()) {
+      const game = settings.gameTypes[gameType];
+      const problem =
+        pool.findIndex((entry) => entry.gameType === gameType) !== index
+          ? 'listed twice'
+          : !game?.enabled
+            ? 'not enabled'
+            : findPlayerCount(game).min > 2
+              ? 'not played by 2'
+              : null;
+      if (problem) {
+        context.addIssue({
+          code: 'custom',
+          path: ['matchmaking', 'segments', 'pool', index],
+          message: `${gameType}: ${problem}`,
+        });
+      }
+    }
     for (const [gameType, game] of Object.entries(settings.gameTypes)) {
       if (!game) continue;
       if (game.firstMover === 'RPS' && !game.rps) {

@@ -96,7 +96,7 @@ export class BattlesGateway
   @SubscribeMessage('matchmaking:join')
   async joinMatchmaking(socket: Socket, body: unknown): Promise<Ack> {
     return this.withPayload(joinMatchmakingCommand, body, async (command) => {
-      const code = await this.matchmaking.join(userIdOf(socket), command.gameType);
+      const code = await this.matchmaking.join(userIdOf(socket), command.gameType ?? null);
       return code
         ? { clientMsgId: command.clientMsgId, accepted: false, code }
         : { clientMsgId: command.clientMsgId, accepted: true };

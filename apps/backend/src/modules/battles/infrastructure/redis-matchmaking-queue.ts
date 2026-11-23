@@ -5,7 +5,8 @@ import { REDIS_CLIENT } from '@shared/infrastructure/redis';
 import type { Locale } from '@shared/kernel';
 import type { MatchmakingQueue, QueueTicket } from '../application/ports/matchmaking-queue';
 
-const queueKey = (gameType: GameType): string => `mm:queue:${gameType}`;
+// The random queue of segments is `mm:queue:MIXED` (08 §19.3).
+const queueKey = (gameType: GameType | null): string => `mm:queue:${gameType ?? 'MIXED'}`;
 const ticketKey = (ticketId: string): string => `mm:ticket:${ticketId}`;
 
 // Check and remove in one script, so a leave racing the match, or two matcher ticks, can never share a ticket.
@@ -39,7 +40,7 @@ return 0`;
 interface StoredTicket {
   ticketId: string;
   userId: string;
-  gameType: GameType;
+  gameType: GameType | null;
   locale: Locale;
   queuedAt: string;
 }
@@ -64,18 +65,18 @@ export class RedisMatchmakingQueue implements MatchmakingQueue {
       .exec();
   }
 
-  async removeTicket(gameType: GameType, ticketId: string): Promise<boolean> {
+  async removeTicket(gameType: GameType | null, ticketId: string): Promise<boolean> {
     return (await this.redis.eval(REMOVE_TICKET, 2, queueKey(gameType), ticketKey(ticketId), ticketId)) === 1;
   }
 
-  async peekOldestTickets(gameType: GameType, max: number): Promise<QueueTicket[]> {
+  async peekOldestTickets(gameType: GameType | null, max: number): Promise<QueueTicket[]> {
     const ticketIds = await this.redis.zrange(queueKey(gameType), '0', String(max - 1));
     if (ticketIds.length === 0) return [];
     const rows = await this.redis.mget(...ticketIds.map(ticketKey));
     return rows.flatMap((row) => ticketOf(row) ?? []);
   }
 
-  async takeTicketPair(gameType: GameType, [first, second]: readonly [string, string]): Promise<QueueTicket[]> {
+  async takeTicketPair(gameType: GameType | null, [first, second]: readonly [string, string]): Promise<QueueTicket[]> {
     const rows = (await this.redis.eval(
       TAKE_PAIR_IF_BOTH_QUEUED,
       1,
@@ -87,7 +88,7 @@ export class RedisMatchmakingQueue implements MatchmakingQueue {
     return rows.flatMap((row) => ticketOf(row) ?? []);
   }
 
-  async takeTicketsQueuedBefore(gameType: GameType, cutoff: Date): Promise<QueueTicket[]> {
+  async takeTicketsQueuedBefore(gameType: GameType | null, cutoff: Date): Promise<QueueTicket[]> {
     const rows = (await this.redis.eval(
       TAKE_QUEUED_BEFORE,
       1,
