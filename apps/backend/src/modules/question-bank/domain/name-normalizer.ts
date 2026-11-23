@@ -45,6 +45,26 @@ export function normalizeName(text: string): string {
     .trim();
 }
 
+/** The most words of a run looked up as a name in a free text: "Cristiano Ronaldo dos Santos" is 4, but 3 finds it. */
+const MAX_WORDS_PER_NAME_RUN = 3;
+
+/**
+ * Every run of one to three neighbouring words of a free text, in matching form: what an IMPOSTER clue is looked up
+ * by, to find a player it names (08 §18.7). "plays for real madrid" gives "plays", "plays for", … "real madrid".
+ */
+export function listWordRunsInMatchingForm(text: string): string[] {
+  const words = convertToMatchingForm(text)
+    .split(' ')
+    .filter((word) => word !== '');
+  const runs = new Set<string>();
+  for (let start = 0; start < words.length; start++) {
+    for (let length = 1; length <= MAX_WORDS_PER_NAME_RUN && start + length <= words.length; length++) {
+      runs.add(words.slice(start, start + length).join(' '));
+    }
+  }
+  return [...runs];
+}
+
 /** Rule 4 on top of normalizeName: the form typed text and catalog forms are compared in. */
 export function convertToMatchingForm(text: string): string {
   return normalizeName(text)

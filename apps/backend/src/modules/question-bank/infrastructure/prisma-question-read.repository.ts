@@ -133,6 +133,26 @@ export class PrismaQuestionReadRepository implements QuestionReadRepository {
     return rows[0]?.id ?? null;
   }
 
+  async findPlayerNamedByAnyRun(runs: readonly string[], maxSharedBy: number): Promise<string | null> {
+    if (runs.length === 0) return null;
+    // `&&` (any in common) uses the GIN index on search_forms; name words are read only for players, the catalog's
+    // largest kind, which is fine at one clue per turn (08 §18.7).
+    const rows = await this.txHost.tx.$queryRaw<{ id: string }[]>`
+      SELECT id::text FROM answer_entities
+      WHERE kind = 'PLAYER'::answer_kind
+        AND status = 'ACTIVE'
+        AND (
+          search_forms && ${[...runs]}::text[]
+          OR EXISTS (
+            SELECT 1 FROM jsonb_array_elements(name_words) AS word
+            WHERE word->>'form' = ANY(${[...runs]}::text[]) AND (word->>'sharedBy')::int <= ${maxSharedBy}
+          )
+        )
+      ORDER BY popularity DESC, id
+      LIMIT 1`;
+    return rows[0]?.id ?? null;
+  }
+
   async findEntitiesByIds(entityIds: readonly string[]): Promise<CatalogEntityView[]> {
     const rows = await this.txHost.tx.answerEntity.findMany({
       where: { id: { in: [...new Set(entityIds)] } },

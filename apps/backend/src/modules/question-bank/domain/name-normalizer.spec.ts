@@ -1,4 +1,4 @@
-import { convertToMatchingForm, normalizeName } from './name-normalizer';
+import { convertToMatchingForm, listWordRunsInMatchingForm, normalizeName } from './name-normalizer';
 
 // The same vectors as data/tests/test_normalize.py (07 §5.7): both implementations must pass them.
 const NORMALIZE_VECTORS: [string, string][] = [
@@ -36,5 +36,26 @@ describe('convertToMatchingForm', () => {
 
   it('gives an empty form to blank text', () => {
     expect(convertToMatchingForm('  \u0640 ')).toBe('');
+  });
+});
+
+describe('listWordRunsInMatchingForm', () => {
+  it('gives every run of one to three words, in matching form', () => {
+    expect(listWordRunsInMatchingForm('Plays for Real  Madrid')).toEqual([
+      'plays',
+      'plays for',
+      'plays for real',
+      'for',
+      'for real',
+      'for real madrid',
+      'real',
+      'real madrid',
+      'madrid',
+    ]);
+  });
+
+  it('normalizes Arabic like typed answers and gives nothing for blank text', () => {
+    expect(listWordRunsInMatchingForm('لاعب الأرجنتين')).toEqual(['لاعب', 'لاعب ارجنتين', 'ارجنتين']);
+    expect(listWordRunsInMatchingForm('   ')).toEqual([]);
   });
 });
