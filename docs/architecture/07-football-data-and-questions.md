@@ -309,15 +309,26 @@ Test vectors (both implementations must pass them):
 | `مُحَمَّد صَلاح` | `محمد صلاح` |
 | `٢٠١٠` | `2010` |
 
-### 5.9 Topics (ADR-0020, D.3)
+### 5.9 Topics (ADR-0020, DEC-64; built in P8c)
 
-- **What:** each bundle line gets `topics: string[]`, and the manifest lists every topic once: `{ slug, names: { en, ar } }`. A line may only use listed topics (checked on import, like categories).
-- **Tagging rule (DEC-64, recommended):** a round gets every topic it touches.
-  - A club in a career or a question → that club's league. Wikidata gives the current league (`P118`), so a relegated club moves with the next ingest; accepted for v1.
-  - A match → its competition (`world-cup`, `champions-league`, a league).
-  - A national team → `national-teams`, plus the tournament when there is one.
-  - Nationality rounds → `national-teams`.
-- **Existing generators** (§5.8) get tags in D.3. Bundles without topics stay valid: their rounds only appear under General.
+- **What:** each bundle line gets `topics: string[]`, and the manifest lists every topic once: `{ slug, names: { en, ar } }`. A line may only use listed topics (checked on import, like categories). Bundles without topics stay valid: their rounds only appear under General.
+- **The topic list is config,** `data/config/topics.toml` (DEC-64 a): one entry per topic with its slug, en/ar names, and what it matches: a league's Wikidata id, competition refs (`config/competitions.toml`), or `national-teams`. Default list: the 9 leagues of `config/scope.toml` (`premier-league`, `la-liga`, `serie-a`, `bundesliga`, `ligue-1`, `primeira-liga`, `eredivisie`, `saudi-pro-league`, `egyptian-premier-league`), `champions-league`, `world-cup`, `euro`, `afcon`, `copa-america`, `national-teams`. A topic is written to the manifest only when at least one line uses it.
+- **Where a club's league comes from:** `kb ingest` already asks Wikidata for the clubs of each scope league (`P118`) and throws the answer away after picking clubs. It now keeps it in a new table `core.club_league (club_ref, league_ref)`. That is the club's league today: a relegated club moves with the next ingest, and a club outside the scope leagues has no league topic (accepted for v1, ADR-0020). Matches already carry their competition (`core.match` → `core.competition`).
+- **Tagging rule (DEC-64 c):** a round gets a topic when its **subject** belongs to it. A round about one player or one match takes every topic it touches; a board of many clubs takes a topic only when most of the board is in it, otherwise a 16-club board would be tagged with almost every league and the filter would mean nothing.
+
+| Game | Subject | Topics |
+|---|---|---|
+| `CAREER`, `WHO_IS_PLAYER`, `IMPOSTER` | the player | the league of every senior club in his career (loans too); `national-teams` when a clue or step uses his national team |
+| `BUZZER` | the answer and the clubs or nation the question names | the leagues of those clubs; `national-teams` for a nation |
+| `LINEUP`, `THREAD` | the match (the final) | its competition; `national-teams` for a national-team match |
+| `VAULT` | its questions' matches | every competition its questions use; `national-teams` when one is a national-team match |
+| `ONE_TWO` | the seed player | the seed's club leagues (the rally can leave them: a rally is free by design, 08 §15) |
+| `GRID`, `HEX` | the row and column labels | a league when at least `--topic-board-share` (default 0.5) of the club labels are in it; `national-teams` when at least that share are nations |
+| `MINES`, `AUCTION` | the category (a club, a nation, a competition) | the category club's league, the competition, or `national-teams` |
+| `BRIDGE` | the 16 clubs of the board | a league when at least `--topic-board-share` of the clubs are in it |
+
+- **Counted, not guessed:** `kb bundle` prints rounds per topic × game type × difficulty. A topic with fewer rounds than a battle needs is still written; the app hides it (08 §8, `GET /v1/battle-topics` counts).
+- **Not in v1:** league-only boards generated on purpose (a Premier League grid), historic leagues (a club's league in a given season), cups as topics (`fa-cup`, `copa-del-rey`). Each needs only a `topics.toml` entry or a generator option later.
 
 ### 5.10 D.3: match data from several sources (ADR-0022, DEC-66, DEC-67)
 
