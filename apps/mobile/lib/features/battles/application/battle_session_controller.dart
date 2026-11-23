@@ -353,6 +353,22 @@ class BattleSessionController extends Notifier<BattleSessionState> {
   Future<BattleCommandResult> jumpInThread(int room) =>
       _sendRoundCommand('thread:jump', {'room': room});
 
+  /// `imposter:clue`: your clue on your turn (`08` §18.2). The server refuses an empty or too long
+  /// clue and any clue naming a player (`CLUE_NAMES_A_PLAYER`); try again within your turn.
+  Future<BattleCommandResult> giveImposterClue(String text) =>
+      _sendRoundCommand('imposter:clue', {'text': text});
+
+  /// `imposter:vote`: whom you think the imposter is; changeable until the vote closes.
+  Future<BattleCommandResult> voteForImposter(String participantId) =>
+      _sendRoundCommand('imposter:vote', {'participantId': participantId});
+
+  /// `imposter:guess`: a caught imposter's one last guess at the secret. The ack's `data.result` is
+  /// `RIGHT` or `WRONG`.
+  Future<BattleCommandResult> guessImposterSecret(String text) =>
+      _sendRoundCommand('imposter:guess', {
+        'answer': {'text': text},
+      });
+
   /// `bridge:pick`: the player on turn picks an open line of the board (`08` §16.1). The server
   /// refuses a drawn line (`LINE_TAKEN`) or one off the board (`INVALID_LINE`).
   Future<BattleCommandResult> pickBridgeLine(int line) =>

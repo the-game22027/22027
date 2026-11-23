@@ -561,6 +561,44 @@ void main() {
     },
   );
 
+  test(
+    'imposter clues, votes and guesses go out with the round number',
+    () async {
+      final container = await createContainer();
+      final controller = controllerOf(container);
+
+      await receiveBattleFound(container);
+      socket.receive(
+        'round:start',
+        battleEnvelope('round:start', 2, {
+          'roundNo': 1,
+          'gameType': 'IMPOSTER',
+          'order': ['p-human', 'p-bot'],
+          'clueRounds': 1,
+          'maxClueLength': 40,
+          'isImposter': true,
+        }),
+      );
+      await pumpEventQueue();
+
+      await controller.giveImposterClue('number 10');
+      var (event, payload) = socket.sentCommands.last;
+      expect(event, 'imposter:clue');
+      expect(payload['text'], 'number 10');
+      expect(payload['roundNo'], 1);
+
+      await controller.voteForImposter('p-bot');
+      (event, payload) = socket.sentCommands.last;
+      expect(event, 'imposter:vote');
+      expect(payload['participantId'], 'p-bot');
+
+      await controller.guessImposterSecret('Messi');
+      (event, payload) = socket.sentCommands.last;
+      expect(event, 'imposter:guess');
+      expect(payload['answer'], {'text': 'Messi'});
+    },
+  );
+
   test('bridge picks and answers go out with the round number', () async {
     final container = await createContainer();
     final controller = controllerOf(container);

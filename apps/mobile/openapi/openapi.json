@@ -65,7 +65,8 @@
               "LINEUP",
               "ONE_TWO",
               "BRIDGE",
-              "THREAD"
+              "THREAD",
+              "IMPOSTER"
             ],
             "type": "string"
           },
@@ -226,7 +227,8 @@
               "LINEUP",
               "ONE_TWO",
               "BRIDGE",
-              "THREAD"
+              "THREAD",
+              "IMPOSTER"
             ],
             "type": "string"
           }
@@ -456,7 +458,8 @@
               "LINEUP",
               "ONE_TWO",
               "BRIDGE",
-              "THREAD"
+              "THREAD",
+              "IMPOSTER"
             ],
             "type": "string"
           }
@@ -754,7 +757,8 @@
               "LINEUP",
               "ONE_TWO",
               "BRIDGE",
-              "THREAD"
+              "THREAD",
+              "IMPOSTER"
             ],
             "type": "string"
           },
@@ -1265,7 +1269,8 @@
               "LINEUP",
               "ONE_TWO",
               "BRIDGE",
-              "THREAD"
+              "THREAD",
+              "IMPOSTER"
             ],
             "type": "string"
           }

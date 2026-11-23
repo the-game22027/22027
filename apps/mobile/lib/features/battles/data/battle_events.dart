@@ -18,6 +18,7 @@ enum GameType {
   oneTwo,
   bridge,
   thread,
+  imposter,
   unknown,
 }
 
@@ -34,6 +35,7 @@ GameType findGameTypeByCode(String code) => switch (code) {
   'ONE_TWO' => GameType.oneTwo,
   'BRIDGE' => GameType.bridge,
   'THREAD' => GameType.thread,
+  'IMPOSTER' => GameType.imposter,
   _ => GameType.unknown,
 };
 
@@ -50,6 +52,7 @@ String convertGameTypeToCode(GameType gameType) => switch (gameType) {
   GameType.oneTwo => 'ONE_TWO',
   GameType.bridge => 'BRIDGE',
   GameType.thread => 'THREAD',
+  GameType.imposter => 'IMPOSTER',
   GameType.unknown => throw ArgumentError('unknown game type has no code'),
 };
 
@@ -1186,6 +1189,147 @@ class ThreadHinted extends BattleServerEvent {
   final String? letter;
 }
 
+/// One clue of an `IMPOSTER` round (`08` §18.2): [text] is null when the player missed their turn.
+class ImposterClue {
+  const ImposterClue({
+    required this.participantId,
+    required this.clueRound,
+    this.text,
+  });
+
+  final String participantId;
+
+  /// 1-based.
+  final int clueRound;
+  final String? text;
+}
+
+ImposterClue readImposterClue(JsonObjectReader clue) => ImposterClue(
+  participantId: clue.readString('participantId'),
+  clueRound: clue.readInt('clueRound'),
+  text: clue.readOptionalString('text'),
+);
+
+/// Whose clue it is and by when (`imposter:turn`, `08` §18.4).
+class ImposterTurnView {
+  const ImposterTurnView({
+    required this.participantId,
+    required this.clueRound,
+    required this.clueDeadlineAt,
+  });
+
+  final String participantId;
+  final int clueRound;
+  final DateTime clueDeadlineAt;
+}
+
+/// Who each player voted for, `null` for no vote; only the reveal and the snapshot after it have it.
+Map<String, String?> readImposterVotes(JsonObjectReader votes) => {
+  for (final voter in votes.json.keys) voter: votes.readOptionalString(voter),
+};
+
+/// `round:start` of an `IMPOSTER` round (`08` §18.2). [secret] is null for the imposter, who is
+/// told only [isImposter]; it is never sent to them (`08` §18.3).
+class ImposterRoundStarted extends BattleServerEvent {
+  const ImposterRoundStarted({
+    required super.serverTime,
+    required super.battleId,
+    required super.seq,
+    required this.roundNo,
+    required this.order,
+    required this.clueRounds,
+    required this.maxClueLength,
+    required this.isImposter,
+    this.secret,
+  });
+
+  final int roundNo;
+
+  /// The clue order, the same in every clue round.
+  final List<String> order;
+  final int clueRounds;
+  final int maxClueLength;
+  final bool isImposter;
+  final EntityRef? secret;
+}
+
+/// `imposter:turn`: [participantId] gives clue number [clueRound] until [clueDeadlineAt].
+class ImposterTurnStarted extends BattleServerEvent {
+  const ImposterTurnStarted({
+    required super.serverTime,
+    required super.battleId,
+    required super.seq,
+    required this.roundNo,
+    required this.turn,
+  });
+
+  final int roundNo;
+  final ImposterTurnView turn;
+}
+
+/// `imposter:clue`: a clue, or a missed turn when [ImposterClue.text] is null.
+class ImposterClueGiven extends BattleServerEvent {
+  const ImposterClueGiven({
+    required super.serverTime,
+    required super.battleId,
+    required super.seq,
+    required this.roundNo,
+    required this.clue,
+  });
+
+  final int roundNo;
+  final ImposterClue clue;
+}
+
+/// `imposter:vote-open`: the clues are over; vote until [voteDeadlineAt].
+class ImposterVoteOpened extends BattleServerEvent {
+  const ImposterVoteOpened({
+    required super.serverTime,
+    required super.battleId,
+    required super.seq,
+    required this.roundNo,
+    required this.voteDeadlineAt,
+  });
+
+  final int roundNo;
+  final DateTime voteDeadlineAt;
+}
+
+/// `imposter:voted`: that [participantId] voted, never for whom.
+class ImposterVoted extends BattleServerEvent {
+  const ImposterVoted({
+    required super.serverTime,
+    required super.battleId,
+    required super.seq,
+    required this.roundNo,
+    required this.participantId,
+  });
+
+  final int roundNo;
+  final String participantId;
+}
+
+/// `imposter:revealed`: the vote is over. A caught imposter ([isCaught]) has until
+/// [guessDeadlineAt] for one last guess.
+class ImposterRevealed extends BattleServerEvent {
+  const ImposterRevealed({
+    required super.serverTime,
+    required super.battleId,
+    required super.seq,
+    required this.roundNo,
+    required this.imposterId,
+    required this.votes,
+    required this.isCaught,
+    this.guessDeadlineAt,
+  });
+
+  final int roundNo;
+  final String imposterId;
+  final Map<String, String?> votes;
+  final bool isCaught;
+  final DateTime? guessDeadlineAt;
+}
+
 /// A line of a `BRIDGE` board: the two clubs it joins, as indexes into the board's clubs.
 class BridgeLine {
   const BridgeLine({required this.line, required this.from, required this.to});
@@ -1710,6 +1854,20 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         decidedBy: data.readOptionalString('decidedBy'),
       );
     case 'round:start':
+      if (data.json.containsKey('isImposter')) {
+        final secret = data.readOptionalObject('secret');
+        return ImposterRoundStarted(
+          serverTime: serverTime,
+          battleId: id,
+          seq: sequence,
+          roundNo: data.readInt('roundNo'),
+          order: data.readStringList('order'),
+          clueRounds: data.readInt('clueRounds'),
+          maxClueLength: data.readInt('maxClueLength'),
+          isImposter: data.readBool('isImposter'),
+          secret: secret == null ? null : _readEntityRef(secret),
+        );
+      }
       if (data.json.containsKey('roomCount')) {
         return ThreadRoundStarted(
           serverTime: serverTime,
@@ -2123,6 +2281,53 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         participantId: data.readString('participantId'),
         room: data.readInt('room'),
         letter: data.readOptionalString('letter'),
+      );
+    case 'imposter:turn':
+      return ImposterTurnStarted(
+        serverTime: serverTime,
+        battleId: id,
+        seq: sequence,
+        roundNo: data.readInt('roundNo'),
+        turn: ImposterTurnView(
+          participantId: data.readString('participantId'),
+          clueRound: data.readInt('clueRound'),
+          clueDeadlineAt: data.readTimestamp('clueDeadlineAt'),
+        ),
+      );
+    case 'imposter:clue':
+      return ImposterClueGiven(
+        serverTime: serverTime,
+        battleId: id,
+        seq: sequence,
+        roundNo: data.readInt('roundNo'),
+        clue: readImposterClue(data),
+      );
+    case 'imposter:vote-open':
+      return ImposterVoteOpened(
+        serverTime: serverTime,
+        battleId: id,
+        seq: sequence,
+        roundNo: data.readInt('roundNo'),
+        voteDeadlineAt: data.readTimestamp('voteDeadlineAt'),
+      );
+    case 'imposter:voted':
+      return ImposterVoted(
+        serverTime: serverTime,
+        battleId: id,
+        seq: sequence,
+        roundNo: data.readInt('roundNo'),
+        participantId: data.readString('participantId'),
+      );
+    case 'imposter:revealed':
+      return ImposterRevealed(
+        serverTime: serverTime,
+        battleId: id,
+        seq: sequence,
+        roundNo: data.readInt('roundNo'),
+        imposterId: data.readString('imposterId'),
+        votes: readImposterVotes(data.readObject('votes')),
+        isCaught: data.readBool('caught'),
+        guessDeadlineAt: data.readOptionalTimestamp('guessDeadlineAt'),
       );
     case 'bridge:turn':
       return BridgeTurnStarted(
