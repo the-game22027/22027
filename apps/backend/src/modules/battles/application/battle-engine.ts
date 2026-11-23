@@ -154,14 +154,13 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
   async createRoomBattle(battle: {
     battleId: string;
     roomId: string;
-    gameType: GameType;
+    /** The host's games in order; a null `roundCount` is the game's official count (08 §19.4). */
+    segments: { gameType: GameType; roundCount: number | null }[];
     userIds: string[];
     difficulties: number[] | null;
   }): Promise<void> {
-    const { gameType, ...rest } = battle;
     await this.openBattle({
-      ...rest,
-      segments: [{ gameType, roundCount: null }],
+      ...battle,
       mode: 'ROOM',
       withBot: false,
       moveActivities: null,

@@ -16,6 +16,7 @@ import { generateRoomCode, normalizeRoomCode } from '../domain/rooms/room-code';
 import {
   findHostAfterLeaving,
   findJoinRefusal,
+  findSegmentListRefusal,
   findStartRefusal,
   isMemberOfRoom,
   type RoomFacts,
@@ -26,6 +27,7 @@ import {
   type BattleSettings,
   findGameSettings,
   findPlayerCount,
+  findRoundCountForPlayers,
   type RoomDifficultyLevel,
 } from './battle-settings';
 import { ACTIVITY_GUARD, type Activity, type ActivityGuard } from './ports/activity-guard';
@@ -45,7 +47,10 @@ export interface RoomView {
   host: PublicUser;
   members: { user: PublicUser; joinedAt: string }[];
   maxPlayers: number;
+  /** The first segment's game. */
   gameType: GameType;
+  /** The host's games in order, each with its question count (08 §19.4). */
+  segments: { gameType: GameType; roundCount: number }[];
   expiresAt: string;
   currentBattleId: string | null;
   createdAt: string;
@@ -56,6 +61,12 @@ export interface RoomView {
 const refuse = (code: ConstructorParameters<typeof RoomActionRefusedError>[0]): never => {
   throw new RoomActionRefusedError(code);
 };
+
+type RoomSegmentChoice = { gameType: GameType; roundCount: number | null };
+
+/** The room's segments; a room from before segments plays its one game. */
+const segmentsOf = (room: StoredRoom): RoomSegmentChoice[] =>
+  room.config.segments ?? [{ gameType: room.gameType, roundCount: null }];
 
 const factsOf = (room: StoredRoom): RoomFacts => ({
   status: room.status,
@@ -174,14 +185,31 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     return room ? this.viewOf(room) : null;
   }
 
-  /** The host changes the game or the level while in the lobby (ADR-0020). */
+  /**
+   * The host changes the games or the level while in the lobby (ADR-0020, 08 §19.4). `gameType` alone makes a
+   * one-game list; `segments` replaces the list and wins over `gameType`.
+   */
   async updateRoom(
     userId: string,
     roomId: string,
-    change: { gameType?: GameType; difficultyLevel?: RoomDifficultyLevel },
+    change: { gameType?: GameType; segments?: RoomSegmentChoice[]; difficultyLevel?: RoomDifficultyLevel },
   ): Promise<RoomView> {
-    if (change.gameType && !findGameSettings(this.settings, change.gameType)?.enabled) refuse('GAME_TYPE_UNAVAILABLE');
-    const room = await this.updateLockedRoom(userId, roomId, change);
+    const segments = change.segments ?? (change.gameType ? [{ gameType: change.gameType, roundCount: null }] : null);
+    if (segments) {
+      if (segments.some(({ gameType }) => !findGameSettings(this.settings, gameType)?.enabled)) {
+        refuse('GAME_TYPE_UNAVAILABLE');
+      }
+      const refusal = findSegmentListRefusal(
+        segments,
+        this.settings.rooms.segments,
+        (gameType) => findGameSettings(this.settings, gameType)?.roundCount ?? 0,
+      );
+      if (refusal) refuse(refusal);
+    }
+    const room = await this.updateLockedRoom(userId, roomId, {
+      ...(segments ? { segments } : {}),
+      ...(change.difficultyLevel ? { difficultyLevel: change.difficultyLevel } : {}),
+    });
     const view = await this.viewOf(room);
     this.notifyMembers(room, 'room:updated', { room: view });
     this.scheduleIdleClose(room.id, room.expiresAt);
@@ -226,7 +254,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       await this.engine.createRoomBattle({
         battleId,
         roomId,
-        gameType: room.gameType,
+        segments: segmentsOf(room),
         userIds: room.members.map((member) => member.userId),
         difficulties: level === 'MIXED' ? null : this.settings.rooms.difficultyLevels[level],
       });
@@ -262,15 +290,20 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
   private async updateLockedRoom(
     userId: string,
     roomId: string,
-    change: { gameType?: GameType; difficultyLevel?: RoomDifficultyLevel },
+    change: { segments?: RoomSegmentChoice[]; difficultyLevel?: RoomDifficultyLevel },
   ): Promise<StoredRoom> {
     const room = await this.lockRoomOfMember(roomId, userId);
     if (room.hostUserId !== userId) return refuse('ROOM_NOT_HOST');
     if (room.status !== 'LOBBY') return refuse('ROOM_NOT_IN_LOBBY');
     const now = this.clock.now();
+    const config = {
+      ...room.config,
+      ...(change.segments ? { segments: change.segments } : {}),
+      ...(change.difficultyLevel ? { difficultyLevel: change.difficultyLevel } : {}),
+    };
     await this.rooms.updateRoom(roomId, {
-      ...(change.gameType ? { gameType: change.gameType } : {}),
-      ...(change.difficultyLevel ? { config: { ...room.config, difficultyLevel: change.difficultyLevel } } : {}),
+      ...(change.segments ? { gameType: change.segments[0].gameType } : {}),
+      ...(change.segments || change.difficultyLevel ? { config } : {}),
       activityAt: now,
       expiresAt: this.idleDeadlineFrom(now),
     });
@@ -323,10 +356,13 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     if (room.status === 'IN_BATTLE' && room.currentBattleId && room.hostUserId === userId) {
       return { room, battleId: room.currentBattleId, isNew: false };
     }
-    const game = findGameSettings(this.settings, room.gameType);
-    if (!game?.enabled) return refuse('GAME_TYPE_UNAVAILABLE');
-    const refusal = findStartRefusal(factsOf(room), userId, findPlayerCount(game));
-    if (refusal) return refuse(refusal);
+    // Every segment's game must be on and fit the members present (08 §19.4).
+    for (const { gameType } of segmentsOf(room)) {
+      const game = findGameSettings(this.settings, gameType);
+      if (!game?.enabled) return refuse('GAME_TYPE_UNAVAILABLE');
+      const refusal = findStartRefusal(factsOf(room), userId, findPlayerCount(game));
+      if (refusal) return refuse(refusal);
+    }
     const battleId = this.ids.next();
     await this.rooms.updateRoom(roomId, {
       status: 'IN_BATTLE',
@@ -447,12 +483,22 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       members: room.members.map((member) => ({ user: userOf(member.userId), joinedAt: member.joinedAt.toISOString() })),
       maxPlayers: room.config.maxPlayers,
       gameType: room.gameType,
+      segments: segmentsOf(room).map(({ gameType, roundCount }) => ({
+        gameType,
+        roundCount: roundCount ?? this.officialRoundCountOf(gameType, room.members.length),
+      })),
       expiresAt: room.expiresAt.toISOString(),
       currentBattleId: room.currentBattleId,
       createdAt: room.createdAt.toISOString(),
       topics: room.config.topics,
       difficultyLevel: room.config.difficultyLevel,
     };
+  }
+
+  /** A game's official round count for this many players; 0 for a game with no config. */
+  private officialRoundCountOf(gameType: GameType, playerCount: number): number {
+    const game = findGameSettings(this.settings, gameType);
+    return game ? findRoundCountForPlayers(game, playerCount) : 0;
   }
 
   /** Room events carry the room's `version` so a client can drop stale ones (WEBSOCKET.md §2). */

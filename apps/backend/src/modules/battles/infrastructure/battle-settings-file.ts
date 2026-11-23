@@ -292,6 +292,11 @@ const settingsSchema = z
         MEDIUM: z.array(z.number().int().min(1).max(5)).min(1),
         HARD: z.array(z.number().int().min(1).max(5)).min(1),
       }),
+      segments: z.strictObject({
+        maxSegments: z.number().int().positive(),
+        maxRoundsMultiplier: z.number().int().positive(),
+        allowRepeats: z.boolean(),
+      }),
     }),
     gameTypes: z.strictObject({
       BUZZER: revealGame.optional(),

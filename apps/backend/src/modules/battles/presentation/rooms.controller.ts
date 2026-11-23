@@ -49,6 +49,9 @@ export class RoomsController {
   ): Promise<BattleRoomDto> {
     return this.rooms.updateRoom(auth.userId, roomId, {
       ...(body.gameType ? { gameType: body.gameType } : {}),
+      ...(body.segments
+        ? { segments: body.segments.map(({ gameType, roundCount }) => ({ gameType, roundCount: roundCount ?? null })) }
+        : {}),
       ...(body.difficultyLevel ? { difficultyLevel: body.difficultyLevel } : {}),
     });
   }

@@ -3,8 +3,10 @@ import {
   findAllowedPlayerCount,
   findHostAfterLeaving,
   findJoinRefusal,
+  findSegmentListRefusal,
   findStartRefusal,
   type RoomFacts,
+  type RoomSegmentLimits,
 } from './room-rules';
 
 const T0 = new Date('2026-11-21T20:00:00.000Z');
@@ -91,5 +93,32 @@ describe('host transfer', () => {
     expect(findHostAfterLeaving(three, 'sara')).toBe('host');
     expect(findHostAfterLeaving(three, 'host')).toBe('ali');
     expect(findHostAfterLeaving(room({ members: [room().members[0]] }), 'host')).toBeNull();
+  });
+});
+
+describe("the host's segment list (08 §19.4)", () => {
+  const limits: RoomSegmentLimits = { maxSegments: 3, maxRoundsMultiplier: 2, allowRepeats: true };
+  const official = (gameType: string) => (gameType === 'BUZZER' ? 5 : 1);
+  const buzzer = (roundCount: number | null) => ({ gameType: 'BUZZER', roundCount });
+
+  it('takes games in order with the official count or up to twice it', () => {
+    expect(findSegmentListRefusal([buzzer(null), { gameType: 'GRID', roundCount: 2 }], limits, official)).toBeNull();
+    expect(findSegmentListRefusal([buzzer(10)], limits, official)).toBeNull();
+  });
+
+  it('refuses an empty list, too many games, no rounds or more than twice the official count', () => {
+    expect(findSegmentListRefusal([], limits, official)).toBe('INVALID_SEGMENTS');
+    expect(findSegmentListRefusal([buzzer(1), buzzer(1), buzzer(1), buzzer(1)], limits, official)).toBe(
+      'INVALID_SEGMENTS',
+    );
+    expect(findSegmentListRefusal([buzzer(0)], limits, official)).toBe('INVALID_SEGMENTS');
+    expect(findSegmentListRefusal([buzzer(11)], limits, official)).toBe('INVALID_SEGMENTS');
+  });
+
+  it('refuses a game twice only when repeats are off', () => {
+    expect(findSegmentListRefusal([buzzer(1), buzzer(2)], limits, official)).toBeNull();
+    expect(findSegmentListRefusal([buzzer(1), buzzer(2)], { ...limits, allowRepeats: false }, official)).toBe(
+      'INVALID_SEGMENTS',
+    );
   });
 });

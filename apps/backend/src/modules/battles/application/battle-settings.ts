@@ -1,5 +1,5 @@
 import type { GameType, TypedAnswerRules } from '@modules/question-bank';
-import type { PlayerCount } from '../domain/rooms/room-rules';
+import type { PlayerCount, RoomSegmentLimits } from '../domain/rooms/room-rules';
 import type { LeaderboardPointsRule } from '../domain/leaderboard-points';
 import type { BotProfile } from '../domain/bots/reveal-and-buzz-bot';
 import type { FirstMoverAfterRound1, FirstMoverMethod } from '../domain/first-mover/next-first-mover';
@@ -48,6 +48,8 @@ export interface RoomSettings {
   idleMs: number;
   /** Which question difficulties each level plays. */
   difficultyLevels: Record<Exclude<RoomDifficultyLevel, 'MIXED'>, number[]>;
+  /** What the host may put in the segment list (08 §19.4, DEC-87 c). */
+  segments: RoomSegmentLimits;
 }
 
 /** The `GRID` section of the battle config (08 §6). */

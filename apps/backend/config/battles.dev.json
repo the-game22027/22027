@@ -102,6 +102,11 @@
       "EASY": [1, 2],
       "MEDIUM": [3],
       "HARD": [4, 5]
+    },
+    "segments": {
+      "maxSegments": 5,
+      "maxRoundsMultiplier": 2,
+      "allowRepeats": true
     }
   },
   "gameTypes": {
