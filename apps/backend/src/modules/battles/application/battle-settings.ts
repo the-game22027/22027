@@ -249,6 +249,17 @@ export function findRoundCountForPlayers(game: GameSettings, playerCount: number
     : game.roundCount;
 }
 
+/**
+ * The rounds a segment plays (08 §19.4): the host's count, or the game's official one when none was chosen. A game
+ * with `oneRoundPerPlayer` (IMPOSTER) never plays more rounds than players, whatever the host chose, so nobody is
+ * the imposter twice before everyone had a turn.
+ */
+export function findSegmentRoundCount(game: GameSettings, playerCount: number, chosen: number | null): number {
+  const official = findRoundCountForPlayers(game, playerCount);
+  if (chosen === null) return official;
+  return 'oneRoundPerPlayer' in game && game.oneRoundPerPlayer ? Math.min(chosen, playerCount) : chosen;
+}
+
 /** Whether a game type can be played 1v1 in matchmaking: rooms-only games need more than two players (08 §18.1). */
 export function isPlayableInMatchmaking(game: GameSettings): boolean {
   return game.enabled && findPlayerCount(game).min <= 2;

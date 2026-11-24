@@ -433,6 +433,8 @@ export class LiveBattle {
     this.firstMoverId = null;
     this.lastRoundWinnerId = null;
     this.carryOver = undefined;
+    // The previous game's last round is over: a snapshot during this segment's first-mover duel shows no round.
+    this.runner = null;
     const segment = this.segment;
     await this.emit('segment:start', () => ({
       segmentNo: segment.segmentNo,

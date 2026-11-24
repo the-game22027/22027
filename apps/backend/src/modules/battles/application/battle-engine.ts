@@ -28,7 +28,7 @@ import {
   type BattleSegmentSnapshot,
   type BattleSettings,
   findGameSettings,
-  findRoundCountForPlayers,
+  findSegmentRoundCount,
 } from './battle-settings';
 import { type Ack, LiveBattle, type LiveParticipant } from './live-battle';
 import { pickContentSkippingSeen } from './pick-content-skipping-seen';
@@ -221,7 +221,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
           accounts.map((account) => account.id),
           plan.gameType,
           locales,
-          plan.roundCount ?? findRoundCountForPlayers(game, request.userIds.length),
+          findSegmentRoundCount(game, request.userIds.length, plan.roundCount),
           request.difficulties,
           questionIds,
         );

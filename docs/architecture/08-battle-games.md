@@ -1326,7 +1326,7 @@ Owner, 2026-11-24: a random online match is made of segments that change from ma
 ### 19.1 The model
 
 - A battle has `segments: [{ segmentNo, gameType, roundCount }]`, at least one. Rounds run in order; `roundNo` counts across the battle (1, 2, 3 … to the total), and every round knows its `segmentNo` and `gameType`.
-- **Each segment plays as its game does today.** Its game config is snapshotted per segment (`battles.config.segments[].game`). First mover: a segment whose game uses rock-paper-scissors starts with a duel; `ALTERNATE` restarts inside each segment. `targetScore` ends the segment early. `oneRoundPerPlayer` (IMPOSTER) caps the segment's rounds at the member count.
+- **Each segment plays as its game does today.** Its game config is snapshotted per segment (`battles.config.segments[].game`). First mover: a segment whose game uses rock-paper-scissors starts with a duel; `ALTERNATE` restarts inside each segment. `targetScore` ends the segment early. `oneRoundPerPlayer` (IMPOSTER) caps the segment's rounds at the member count, also when the host chose a larger count (`findSegmentRoundCount`).
 - **Between segments:** `segment:end` (each player's raw points in the segment, places and place points), a pause of `engine.betweenSegmentsMs`, then `segment:start` for the next one.
 - **Leaving:** a player who leaves is out of the rest of the battle, in every segment. Each game's own leaver rule applies inside the segment it happens in; a duel segment with one player left ends, and so does the battle (the one left wins, as today).
 - **Seen questions and content** (DEC-44) are picked per segment, from that segment's game.

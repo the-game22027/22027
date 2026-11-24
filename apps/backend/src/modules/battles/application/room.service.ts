@@ -27,7 +27,7 @@ import {
   type BattleSettings,
   findGameSettings,
   findPlayerCount,
-  findRoundCountForPlayers,
+  findSegmentRoundCount,
   type RoomDifficultyLevel,
 } from './battle-settings';
 import { ACTIVITY_GUARD, type Activity, type ActivityGuard } from './ports/activity-guard';
@@ -485,7 +485,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       gameType: room.gameType,
       segments: segmentsOf(room).map(({ gameType, roundCount }) => ({
         gameType,
-        roundCount: roundCount ?? this.officialRoundCountOf(gameType, room.members.length),
+        roundCount: this.roundCountOfSegment(gameType, room.members.length, roundCount),
       })),
       expiresAt: room.expiresAt.toISOString(),
       currentBattleId: room.currentBattleId,
@@ -495,10 +495,10 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     };
   }
 
-  /** A game's official round count for this many players; 0 for a game with no config. */
-  private officialRoundCountOf(gameType: GameType, playerCount: number): number {
+  /** The rounds a segment will play with this many players, as the engine will count them; 0 for a game with no config. */
+  private roundCountOfSegment(gameType: GameType, playerCount: number, chosen: number | null): number {
     const game = findGameSettings(this.settings, gameType);
-    return game ? findRoundCountForPlayers(game, playerCount) : 0;
+    return game ? findSegmentRoundCount(game, playerCount, chosen) : 0;
   }
 
   /** Room events carry the room's `version` so a client can drop stale ones (WEBSOCKET.md §2). */
