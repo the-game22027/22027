@@ -107,11 +107,13 @@ class BattleSessionController extends Notifier<BattleSessionState> {
 
   void disconnect() => _connection.disconnect();
 
-  /// `matchmaking:join`. `PLAYER_BUSY`, `GAME_TYPE_UNAVAILABLE` and `RATE_LIMITED` come back
-  /// as a rejection; `matchmaking:queued` then `battle:found` follow as events.
-  Future<BattleCommandResult> joinMatchmaking(GameType gameType) =>
+  /// `matchmaking:join`. No [gameType] is the random match, its games drawn when it starts
+  /// (`08` §19.3); a game only where the server runs single-game queues (development).
+  /// `PLAYER_BUSY`, `GAME_TYPE_UNAVAILABLE` and `RATE_LIMITED` come back as a rejection;
+  /// `matchmaking:queued` then `battle:found` follow as events.
+  Future<BattleCommandResult> joinMatchmaking([GameType? gameType]) =>
       _sendCommand('matchmaking:join', {
-        'gameType': convertGameTypeToCode(gameType),
+        if (gameType != null) 'gameType': convertGameTypeToCode(gameType),
       });
 
   Future<BattleCommandResult> leaveMatchmaking() async {
@@ -133,9 +135,11 @@ class BattleSessionController extends Notifier<BattleSessionState> {
   Future<BattleRoom> joinRoom(String code) async =>
       _enterRoom(await ref.read(roomsRepositoryProvider).joinRoom(code));
 
-  /// The host changes the room's game or level; members learn it from `room:updated`.
+  /// The host changes the room's games or level; members learn it from `room:updated`.
+  /// [segments] is the list of games in order (`INVALID_SEGMENTS` past the room limits).
   Future<BattleRoom> updateRoom({
     GameType? gameType,
+    List<RoomSegmentChoice>? segments,
     RoomDifficultyLevel? difficultyLevel,
   }) async {
     final room = _requireRoom();
@@ -145,6 +149,7 @@ class BattleSessionController extends Notifier<BattleSessionState> {
           .updateRoom(
             room.id,
             gameType: gameType,
+            segments: segments,
             difficultyLevel: difficultyLevel,
           ),
     );

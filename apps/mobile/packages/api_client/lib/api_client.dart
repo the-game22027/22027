@@ -60,6 +60,8 @@ export 'package:api_client/src/model/public_user_dto.dart';
 export 'package:api_client/src/model/refresh_dto.dart';
 export 'package:api_client/src/model/report_question_dto.dart';
 export 'package:api_client/src/model/room_battle_started_dto.dart';
+export 'package:api_client/src/model/room_segment_choice_dto.dart';
+export 'package:api_client/src/model/room_segment_dto.dart';
 export 'package:api_client/src/model/score_dto.dart';
 export 'package:api_client/src/model/send_friend_request_dto.dart';
 export 'package:api_client/src/model/session_info_dto.dart';

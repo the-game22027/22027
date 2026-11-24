@@ -52,6 +52,39 @@ export function findStartRefusal(room: RoomFacts, userId: string, count: PlayerC
   return null;
 }
 
+/** A segment the host put in the room's list: a missing `roundCount` is the game's official count (08 §19.4). */
+export interface RoomSegment {
+  gameType: string;
+  roundCount: number | null;
+}
+
+/** The limits of a room's segment list (config `rooms.segments`, DEC-87 c). */
+export interface RoomSegmentLimits {
+  maxSegments: number;
+  /** A segment plays at most this many times its game's official round count. */
+  maxRoundsMultiplier: number;
+  allowRepeats: boolean;
+}
+
+/**
+ * Null when the host's segment list fits the limits. `officialRoundCountOf` gives each game's official count;
+ * the caller checks separately that each game is enabled.
+ */
+export function findSegmentListRefusal(
+  segments: readonly RoomSegment[],
+  limits: RoomSegmentLimits,
+  officialRoundCountOf: (gameType: string) => number,
+): 'INVALID_SEGMENTS' | null {
+  if (segments.length === 0 || segments.length > limits.maxSegments) return 'INVALID_SEGMENTS';
+  const gameTypes = segments.map((segment) => segment.gameType);
+  if (!limits.allowRepeats && new Set(gameTypes).size < gameTypes.length) return 'INVALID_SEGMENTS';
+  const isTooLong = (segment: RoomSegment) =>
+    segment.roundCount !== null &&
+    (segment.roundCount < 1 ||
+      segment.roundCount > officialRoundCountOf(segment.gameType) * limits.maxRoundsMultiplier);
+  return segments.some(isTooLong) ? 'INVALID_SEGMENTS' : null;
+}
+
 /** Who hosts once `leavingUserId` is gone: the host stays, or the earliest-joined remaining member; null when empty. */
 export function findHostAfterLeaving(room: RoomFacts, leavingUserId: string): string | null {
   const remaining = room.members.filter((member) => member.userId !== leavingUserId);

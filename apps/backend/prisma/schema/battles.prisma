@@ -87,11 +87,12 @@ model Battle {
   id              String         @id @db.Uuid
   status          BattleStatus
   mode            BattleMode
-  gameType        BattleGameType @map("game_type")
+  /// The game of a one-segment battle; null for a battle of several games (08 §19.5).
+  gameType        BattleGameType? @map("game_type")
   /// Set when mode = ROOM: the room that played it (rematches share it).
   roomId          String?        @map("room_id") @db.Uuid
   hasBot          Boolean        @default(false) @map("has_bot")
-  /// Snapshot of the game type's config and the engine timers at creation (ADR-0018).
+  /// Snapshot at creation (ADR-0018): each segment's game config, the engine timers, place points (08 §19).
   config          Json
   /// First-mover decisions, one per round that has one: winner, how it was decided, rock-paper-scissors throws (08 §9.1, ADR-0023).
   firstMover      Json?          @map("first_mover")
@@ -146,6 +147,8 @@ model BattleParticipant {
 model BattleRound {
   battleId            String    @map("battle_id") @db.Uuid
   roundNo             Int       @map("round_no") @db.SmallInt
+  /// The segment the round belongs to, from 1 (08 §19.1).
+  segmentNo           Int       @default(1) @map("segment_no") @db.SmallInt
   questionId          String    @map("question_id") @db.Uuid
   startedAt           DateTime? @map("started_at") @db.Timestamptz(3)
   closedAt            DateTime? @map("closed_at") @db.Timestamptz(3)

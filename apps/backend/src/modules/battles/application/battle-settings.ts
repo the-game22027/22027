@@ -1,5 +1,5 @@
-import type { TypedAnswerRules } from '@modules/question-bank';
-import type { PlayerCount } from '../domain/rooms/room-rules';
+import type { GameType, TypedAnswerRules } from '@modules/question-bank';
+import type { PlayerCount, RoomSegmentLimits } from '../domain/rooms/room-rules';
 import type { LeaderboardPointsRule } from '../domain/leaderboard-points';
 import type { BotProfile } from '../domain/bots/reveal-and-buzz-bot';
 import type { FirstMoverAfterRound1, FirstMoverMethod } from '../domain/first-mover/next-first-mover';
@@ -48,6 +48,8 @@ export interface RoomSettings {
   idleMs: number;
   /** Which question difficulties each level plays. */
   difficultyLevels: Record<Exclude<RoomDifficultyLevel, 'MIXED'>, number[]>;
+  /** What the host may put in the segment list (08 §19.4, DEC-87 c). */
+  segments: RoomSegmentLimits;
 }
 
 /** The `GRID` section of the battle config (08 §6). */
@@ -181,9 +183,29 @@ export interface RevealGameSettings extends CommonGameSettings, Omit<RevealAndBu
 export interface BattleSettings {
   /** True for placeholder values; production refuses to start with them. */
   devOnly: boolean;
-  engine: { readyTimeoutMs: number; latencyGraceMs: number; betweenRoundsMs: number; reconnectGraceMs: number };
+  engine: {
+    readyTimeoutMs: number;
+    latencyGraceMs: number;
+    betweenRoundsMs: number;
+    /** The pause after `segment:end` before the next segment starts (08 §19.1). */
+    betweenSegmentsMs: number;
+    reconnectGraceMs: number;
+  };
+  /** How a segment's places become place points (08 §19.2, DEC-87 b). */
+  segments: { pointsPerPlayerBeaten: number };
   /** How often the matcher pairs tickets, and how long a disconnected player keeps their ticket (03 §3.3). */
-  matchmaking: { botFallbackAfterMs: number; tickMs: number; queueDisconnectGraceMs: number };
+  matchmaking: {
+    botFallbackAfterMs: number;
+    tickMs: number;
+    queueDisconnectGraceMs: number;
+    /**
+     * Also a queue per game type, joined by naming the game: for development, tests and playtesting one game.
+     * Production sets false: players only join the one random queue (08 §19.3).
+     */
+    singleGameQueues: boolean;
+    /** The random match (08 §19.3, DEC-87 a): `count` segments drawn from `pool`, no game twice. */
+    segments: { count: number; pool: { gameType: GameType; roundCount: number }[] };
+  };
   bots: { profiles: Record<string, BotProfile> };
   /** How typed text is judged, for every game type (08 §5.3, DEC-55). */
   answers: TypedAnswerRules;
@@ -227,6 +249,17 @@ export function findRoundCountForPlayers(game: GameSettings, playerCount: number
     : game.roundCount;
 }
 
+/**
+ * The rounds a segment plays (08 §19.4): the host's count, or the game's official one when none was chosen. A game
+ * with `oneRoundPerPlayer` (IMPOSTER) never plays more rounds than players, whatever the host chose, so nobody is
+ * the imposter twice before everyone had a turn.
+ */
+export function findSegmentRoundCount(game: GameSettings, playerCount: number, chosen: number | null): number {
+  const official = findRoundCountForPlayers(game, playerCount);
+  if (chosen === null) return official;
+  return 'oneRoundPerPlayer' in game && game.oneRoundPerPlayer ? Math.min(chosen, playerCount) : chosen;
+}
+
 /** Whether a game type can be played 1v1 in matchmaking: rooms-only games need more than two players (08 §18.1). */
 export function isPlayableInMatchmaking(game: GameSettings): boolean {
   return game.enabled && findPlayerCount(game).min <= 2;
@@ -237,10 +270,20 @@ export function findGameSettings(settings: BattleSettings, gameType: string): Ga
   return (settings.gameTypes as Partial<Record<string, GameSettings>>)[gameType];
 }
 
+/** One segment of a battle as it was created: its game, how many rounds it plays, its game config (08 §19.1). */
+export interface BattleSegmentSnapshot {
+  segmentNo: number;
+  gameType: GameType;
+  roundCount: number;
+  game: GameSettings;
+}
+
 /** The part of the settings a battle keeps for its whole life (battles.config). */
 export interface BattleConfigSnapshot {
-  game: GameSettings;
+  /** At least one; a one-game battle has one segment. */
+  segments: BattleSegmentSnapshot[];
   engine: BattleSettings['engine'];
+  pointsPerPlayerBeaten: number;
   answers: TypedAnswerRules;
   botProfile: string | null;
   /** Seeds the bot's random source, so a bot battle replays identically. */

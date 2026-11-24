@@ -1,15 +1,18 @@
-import { IsIn } from 'class-validator';
+import { IsIn, IsOptional } from 'class-validator';
 import { GAME_TYPES, type GameType } from '@modules/question-bank';
 import { BattleRoomDto } from './battle-room.dto';
 
 export class JoinMatchmakingDto {
+  /** Leave out for the random match of segments (08 §19.3). A game only where `singleGameQueues` is on (development). */
+  @IsOptional()
   @IsIn(GAME_TYPES)
-  gameType!: GameType;
+  gameType?: GameType;
 }
 
 export class MatchmakingTicketDto {
   ticketId!: string;
-  gameType!: GameType;
+  /** Null: the random match, its segments drawn when it starts. */
+  gameType!: GameType | null;
   status!: 'QUEUED';
   queuedAt!: string;
   botFallbackAt!: string | null;

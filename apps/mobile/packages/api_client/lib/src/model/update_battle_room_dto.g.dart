@@ -13,6 +13,8 @@ abstract class _$UpdateBattleRoomDtoCWProxy {
 
   UpdateBattleRoomDto gameType(UpdateBattleRoomDtoGameTypeEnum? gameType);
 
+  UpdateBattleRoomDto segments(List<RoomSegmentChoiceDto>? segments);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `UpdateBattleRoomDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -22,6 +24,7 @@ abstract class _$UpdateBattleRoomDtoCWProxy {
   UpdateBattleRoomDto call({
     UpdateBattleRoomDtoDifficultyLevelEnum? difficultyLevel,
     UpdateBattleRoomDtoGameTypeEnum? gameType,
+    List<RoomSegmentChoiceDto>? segments,
   });
 }
 
@@ -41,6 +44,10 @@ class _$UpdateBattleRoomDtoCWProxyImpl implements _$UpdateBattleRoomDtoCWProxy {
       this(gameType: gameType);
 
   @override
+  UpdateBattleRoomDto segments(List<RoomSegmentChoiceDto>? segments) =>
+      this(segments: segments);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `UpdateBattleRoomDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -50,6 +57,7 @@ class _$UpdateBattleRoomDtoCWProxyImpl implements _$UpdateBattleRoomDtoCWProxy {
   UpdateBattleRoomDto call({
     Object? difficultyLevel = const $CopyWithPlaceholder(),
     Object? gameType = const $CopyWithPlaceholder(),
+    Object? segments = const $CopyWithPlaceholder(),
   }) {
     return UpdateBattleRoomDto(
       difficultyLevel: difficultyLevel == const $CopyWithPlaceholder()
@@ -60,6 +68,10 @@ class _$UpdateBattleRoomDtoCWProxyImpl implements _$UpdateBattleRoomDtoCWProxy {
           ? _value.gameType
           // ignore: cast_nullable_to_non_nullable
           : gameType as UpdateBattleRoomDtoGameTypeEnum?,
+      segments: segments == const $CopyWithPlaceholder()
+          ? _value.segments
+          // ignore: cast_nullable_to_non_nullable
+          : segments as List<RoomSegmentChoiceDto>?,
     );
   }
 }
@@ -95,6 +107,14 @@ UpdateBattleRoomDto _$UpdateBattleRoomDtoFromJson(Map<String, dynamic> json) =>
             unknownValue: UpdateBattleRoomDtoGameTypeEnum.unknownDefaultOpenApi,
           ),
         ),
+        segments: $checkedConvert(
+          'segments',
+          (v) => (v as List<dynamic>?)
+              ?.map(
+                (e) => RoomSegmentChoiceDto.fromJson(e as Map<String, dynamic>),
+              )
+              .toList(),
+        ),
       );
       return val;
     });
@@ -106,6 +126,7 @@ Map<String, dynamic> _$UpdateBattleRoomDtoToJson(
       ?_$UpdateBattleRoomDtoDifficultyLevelEnumEnumMap[instance
           .difficultyLevel],
   'gameType': ?_$UpdateBattleRoomDtoGameTypeEnumEnumMap[instance.gameType],
+  'segments': ?instance.segments?.map((e) => e.toJson()).toList(),
 };
 
 const _$UpdateBattleRoomDtoDifficultyLevelEnumEnumMap = {

@@ -53,6 +53,7 @@
             "type": "string"
           },
           "gameType": {
+            "description": "The first segment's game.",
             "enum": [
               "BUZZER",
               "CAREER",
@@ -85,6 +86,13 @@
             },
             "type": "array"
           },
+          "segments": {
+            "description": "The games in order, each with the questions it plays (08 §19.4).",
+            "items": {
+              "$ref": "#/components/schemas/RoomSegmentDto"
+            },
+            "type": "array"
+          },
           "status": {
             "enum": [
               "LOBBY",
@@ -109,6 +117,7 @@
           "members",
           "maxPlayers",
           "gameType",
+          "segments",
           "expiresAt",
           "currentBattleId",
           "createdAt",
@@ -446,6 +455,7 @@
       "JoinMatchmakingDto": {
         "properties": {
           "gameType": {
+            "description": "Leave out for the random match of segments (08 §19.3). A game only where `singleGameQueues` is on (development).",
             "enum": [
               "BUZZER",
               "CAREER",
@@ -464,9 +474,6 @@
             "type": "string"
           }
         },
-        "required": [
-          "gameType"
-        ],
         "type": "object"
       },
       "LeaderboardPageDto": {
@@ -745,6 +752,7 @@
             "type": "string"
           },
           "gameType": {
+            "description": "Null: the random match, its segments drawn when it starts.",
             "enum": [
               "BUZZER",
               "CAREER",
@@ -760,6 +768,7 @@
               "THREAD",
               "IMPOSTER"
             ],
+            "nullable": true,
             "type": "string"
           },
           "queuedAt": {
@@ -1082,6 +1091,66 @@
         ],
         "type": "object"
       },
+      "RoomSegmentChoiceDto": {
+        "properties": {
+          "gameType": {
+            "enum": [
+              "BUZZER",
+              "CAREER",
+              "WHO_IS_PLAYER",
+              "GRID",
+              "MINES",
+              "AUCTION",
+              "VAULT",
+              "HEX",
+              "LINEUP",
+              "ONE_TWO",
+              "BRIDGE",
+              "THREAD",
+              "IMPOSTER"
+            ],
+            "type": "string"
+          },
+          "roundCount": {
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "gameType"
+        ],
+        "type": "object"
+      },
+      "RoomSegmentDto": {
+        "properties": {
+          "gameType": {
+            "enum": [
+              "BUZZER",
+              "CAREER",
+              "WHO_IS_PLAYER",
+              "GRID",
+              "MINES",
+              "AUCTION",
+              "VAULT",
+              "HEX",
+              "LINEUP",
+              "ONE_TWO",
+              "BRIDGE",
+              "THREAD",
+              "IMPOSTER"
+            ],
+            "type": "string"
+          },
+          "roundCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "gameType",
+          "roundCount"
+        ],
+        "type": "object"
+      },
       "ScoreDto": {
         "properties": {
           "away": {
@@ -1257,6 +1326,7 @@
             "type": "string"
           },
           "gameType": {
+            "description": "A one-game list; `segments` wins when both are sent.",
             "enum": [
               "BUZZER",
               "CAREER",
@@ -1273,6 +1343,15 @@
               "IMPOSTER"
             ],
             "type": "string"
+          },
+          "segments": {
+            "description": "The games in order, up to `rooms.segments.maxSegments` (`400 INVALID_SEGMENTS` past the limits).",
+            "items": {
+              "$ref": "#/components/schemas/RoomSegmentChoiceDto"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
           }
         },
         "type": "object"

@@ -8,7 +8,7 @@ export type LedgerCategory = 'PREDICTION' | 'MOTM' | 'BATTLE';
 export interface CompletedBattle {
   battleId: string;
   mode: 'MATCHMAKING' | 'ROOM';
-  gameType: string;
+  gameType: string | null;
   hasBot: boolean;
   roomId: string | null;
   endedAt: Date;
@@ -26,7 +26,7 @@ export interface NewPointEntry {
   ruleSetId: string;
   points: number;
   occurredAt: Date;
-  context: { battleId: string; battleMode: string; gameType: string; hasBot: boolean; roomId: string | null };
+  context: { battleId: string; battleMode: string; gameType: string | null; hasBot: boolean; roomId: string | null };
 }
 
 /**

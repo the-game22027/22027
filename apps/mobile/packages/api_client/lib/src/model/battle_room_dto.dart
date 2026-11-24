@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:api_client/src/model/battle_room_member_dto.dart';
 import 'package:api_client/src/model/public_user_dto.dart';
+import 'package:api_client/src/model/room_segment_dto.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -40,6 +41,8 @@ class BattleRoomDto {
 
     required this.members,
 
+    required this.segments,
+
     required this.status,
 
     required this.topics,
@@ -65,6 +68,7 @@ class BattleRoomDto {
   @JsonKey(name: r'expiresAt', required: true, includeIfNull: false)
   final String expiresAt;
 
+  /// The first segment's game.
   @JsonKey(
     name: r'gameType',
     required: true,
@@ -84,6 +88,10 @@ class BattleRoomDto {
 
   @JsonKey(name: r'members', required: true, includeIfNull: false)
   final List<BattleRoomMemberDto> members;
+
+  /// The games in order, each with the questions it plays (08 §19.4).
+  @JsonKey(name: r'segments', required: true, includeIfNull: false)
+  final List<RoomSegmentDto> segments;
 
   @JsonKey(
     name: r'status',
@@ -111,6 +119,7 @@ class BattleRoomDto {
           other.id == id &&
           other.maxPlayers == maxPlayers &&
           other.members == members &&
+          other.segments == segments &&
           other.status == status &&
           other.topics == topics;
 
@@ -126,6 +135,7 @@ class BattleRoomDto {
       id.hashCode +
       maxPlayers.hashCode +
       members.hashCode +
+      segments.hashCode +
       status.hashCode +
       topics.hashCode;
 
@@ -160,6 +170,7 @@ enum BattleRoomDtoDifficultyLevelEnum {
   String toString() => value;
 }
 
+/// The first segment's game.
 enum BattleRoomDtoGameTypeEnum {
   @JsonValue(r'BUZZER')
   BUZZER(r'BUZZER'),

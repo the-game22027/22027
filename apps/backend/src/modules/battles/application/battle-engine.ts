@@ -20,13 +20,15 @@ import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator, type Locale } from '
 import { type BattlePointsRuleSet, selectRuleForBattleMode } from '../domain/leaderboard-points';
 import type { RockPaperScissorsChoice } from '../domain/first-mover/rock-paper-scissors-duel';
 import { SeededRandom } from '../domain/random-source';
+import { shufflePoolForDraw } from '../domain/segments';
 import { parseBattlePointsRuleSet } from './battle-points-rule-set';
 import {
   BATTLE_SETTINGS,
   type BattleConfigSnapshot,
+  type BattleSegmentSnapshot,
   type BattleSettings,
   findGameSettings,
-  findRoundCountForPlayers,
+  findSegmentRoundCount,
 } from './battle-settings';
 import { type Ack, LiveBattle, type LiveParticipant } from './live-battle';
 import { pickContentSkippingSeen } from './pick-content-skipping-seen';
@@ -37,8 +39,9 @@ import { TIMER_SCHEDULER, type TimerScheduler } from './ports/timer-scheduler';
 import type { PlayerAnswer, PlayerCommand } from './rounds/round-runner';
 
 export class NoPlayableContentError extends Error {
-  constructor(gameType: GameType, locales: Locale[]) {
-    super(`No published ${gameType} content in ${locales.join(' and ')}`);
+  /** `gameType` null: no game of the random pool had content left (08 §19.3). */
+  constructor(gameType: GameType | null, locales: Locale[]) {
+    super(`No published ${gameType ?? 'random pool'} content in ${locales.join(' and ')}`);
   }
 }
 
@@ -113,11 +116,12 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
 
   /**
    * A matchmaking battle (03 §3.3): two queued players, or one queued player and a bot (DEC-39). Moves
-   * every player from their queue ticket to the battle. Throws NoPlayableContentError when the bank has
-   * nothing playable in all the players' languages.
+   * every player from their queue ticket to the battle. `gameType` null: the random match, segments drawn
+   * from the pool (08 §19.3). Throws NoPlayableContentError when the bank has nothing playable in all the
+   * players' languages.
    */
   async createMatchmakingBattle(
-    gameType: GameType,
+    gameType: GameType | null,
     players: { userId: string; queueActivity: Activity }[],
     withBot: boolean,
   ): Promise<string> {
@@ -126,7 +130,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       battleId,
       mode: 'MATCHMAKING',
       roomId: null,
-      gameType,
+      segments: gameType ? [{ gameType, roundCount: null }] : 'DRAW_FROM_POOL',
       userIds: players.map((player) => player.userId),
       withBot,
       difficulties: null,
@@ -150,11 +154,17 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
   async createRoomBattle(battle: {
     battleId: string;
     roomId: string;
-    gameType: GameType;
+    /** The host's games in order; a null `roundCount` is the game's official count (08 §19.4). */
+    segments: { gameType: GameType; roundCount: number | null }[];
     userIds: string[];
     difficulties: number[] | null;
   }): Promise<void> {
-    await this.openBattle({ ...battle, mode: 'ROOM', withBot: false, moveActivities: null });
+    await this.openBattle({
+      ...battle,
+      mode: 'ROOM',
+      withBot: false,
+      moveActivities: null,
+    });
   }
 
   /** Called with the room and battle when a room battle ends for any reason (the room goes back to its lobby). */
@@ -166,17 +176,19 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     battleId: string;
     mode: 'MATCHMAKING' | 'ROOM';
     roomId: string | null;
-    gameType: GameType;
+    /**
+     * In order; a null `roundCount` is the game's official count for this many players (08 §19.4).
+     * DRAW_FROM_POOL: the random match's segments, drawn with the battle's seed (08 §19.3).
+     */
+    segments: { gameType: GameType; roundCount: number | null }[] | 'DRAW_FROM_POOL';
     userIds: string[];
     withBot: boolean;
     difficulties: number[] | null;
     /** Matchmaking: moves each player to the battle, returning those it moved; null keeps activities as they are. */
     moveActivities: (() => Promise<string[]>) | null;
   }): Promise<void> {
-    const { battleId, mode, roomId, gameType, withBot } = request;
+    const { battleId, mode, roomId, withBot } = request;
     if (this.shuttingDown) throw new Error('The API is shutting down');
-    const game = findGameSettings(this.settings, gameType);
-    if (!game) throw new Error(`${gameType} has no battle config`);
     const accounts = await Promise.all(
       request.userIds.map(async (userId) => {
         const account = await this.users.getAccount(userId);
@@ -185,22 +197,51 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       }),
     );
     const locales = [...new Set(accounts.map((account) => account.locale))];
-    const questionIds = await this.pickContent(
-      accounts.map((account) => account.id),
-      gameType,
-      locales,
-      findRoundCountForPlayers(game, request.userIds.length),
-      request.difficulties,
-    );
     const seed = randomInt(2 ** 31);
     const random = new SeededRandom(seed);
+    const questionIds: string[] = [];
+    const segments: BattleSegmentSnapshot[] = [];
+    const drawing = request.segments === 'DRAW_FROM_POOL';
+    const plans: { gameType: GameType; roundCount: number | null }[] =
+      request.segments === 'DRAW_FROM_POOL'
+        ? shufflePoolForDraw(
+            this.settings.matchmaking.segments.pool.filter(
+              ({ gameType }) => findGameSettings(this.settings, gameType)?.enabled === true,
+            ),
+            random,
+          )
+        : request.segments;
+    for (const plan of plans) {
+      if (drawing && segments.length === this.settings.matchmaking.segments.count) break;
+      const game = findGameSettings(this.settings, plan.gameType);
+      if (!game) throw new Error(`${plan.gameType} has no battle config`);
+      let picked: string[];
+      try {
+        picked = await this.pickContent(
+          accounts.map((account) => account.id),
+          plan.gameType,
+          locales,
+          findSegmentRoundCount(game, request.userIds.length, plan.roundCount),
+          request.difficulties,
+          questionIds,
+        );
+      } catch (error) {
+        // A drawn game with nothing left for these players gives way to the next one in the draw.
+        if (drawing && error instanceof NoPlayableContentError) continue;
+        throw error;
+      }
+      questionIds.push(...picked);
+      segments.push({ segmentNo: segments.length + 1, gameType: plan.gameType, roundCount: picked.length, game });
+    }
+    if (segments.length === 0) throw new NoPlayableContentError(null, locales);
     const profileKeys = Object.keys(this.settings.bots.profiles).sort();
     const botProfileKey = withBot ? profileKeys[Math.floor(random.next() * profileKeys.length)] : null;
     const now = this.clock.now();
     const readyDeadlineAt = new Date(now.getTime() + this.settings.engine.readyTimeoutMs);
     const config: BattleConfigSnapshot = {
-      game,
+      segments,
       engine: this.settings.engine,
+      pointsPerPlayerBeaten: this.settings.segments.pointsPerPlayerBeaten,
       answers: this.settings.answers,
       botProfile: botProfileKey,
       seed,
@@ -245,7 +286,8 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       id: battleId,
       mode,
       roomId,
-      gameType,
+      // A battle of several games has no single game type (08 §19.5).
+      gameType: segments.length === 1 ? segments[0].gameType : null,
       hasBot: botProfileKey !== null,
       config,
       ruleSetId: config.leaderboardPoints?.ruleSetId ?? null,
@@ -271,29 +313,19 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       throw new Error(`A player left the queue before battle ${battleId} started`);
     }
 
-    const battle = new LiveBattle(
-      battleId,
-      gameType,
-      mode,
-      roomId,
-      participants,
-      questionIds,
-      config,
-      readyDeadlineAt,
-      {
-        repository: this.battles,
-        notifier: this.notifier,
-        timers: this.timers,
-        clock: this.clock,
-        rounds: this.rounds,
-        checker: this.checker,
-        catalog: this.catalog,
-        linkGraph: this.linkGraph,
-        logger: this.logger,
-        random,
-        onFinished: (finished) => this.forgetBattle(finished),
-      },
-    );
+    const battle = new LiveBattle(battleId, mode, roomId, participants, questionIds, config, readyDeadlineAt, {
+      repository: this.battles,
+      notifier: this.notifier,
+      timers: this.timers,
+      clock: this.clock,
+      rounds: this.rounds,
+      checker: this.checker,
+      catalog: this.catalog,
+      linkGraph: this.linkGraph,
+      logger: this.logger,
+      random,
+      onFinished: (finished) => this.forgetBattle(finished),
+    });
     this.live.set(battleId, battle);
     for (const userId of request.userIds) this.battleOfUser.set(userId, battleId);
     await battle.open();
@@ -547,7 +579,8 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     gameType: GameType,
     locales: Locale[],
     roundCount: number,
-    roomDifficulties: number[] | null = null,
+    roomDifficulties: number[] | null,
+    pickedAlready: readonly string[],
   ): Promise<string[]> {
     const game = findGameSettings(this.settings, gameType);
     // A room's level (ADR-0020) replaces the game type's own selection, unless the game type keeps its own.
@@ -562,7 +595,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       ...(game && 'minAnswersPerCell' in game ? { minAnswersPerSlot: game.minAnswersPerCell } : {}),
     };
     const seen = await this.battles.findSeenQuestionIdsMostRecentFirst(userIds);
-    const { contentIds, repeatedCount } = await pickContentSkippingSeen(this.selector, filter, seen);
+    const { contentIds, repeatedCount } = await pickContentSkippingSeen(this.selector, filter, seen, pickedAlready);
     if (contentIds.length === 0) throw new NoPlayableContentError(gameType, locales);
     if (repeatedCount > 0) {
       this.logger.warn(

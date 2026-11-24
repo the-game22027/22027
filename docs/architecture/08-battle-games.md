@@ -1326,7 +1326,7 @@ Owner, 2026-11-24: a random online match is made of segments that change from ma
 ### 19.1 The model
 
 - A battle has `segments: [{ segmentNo, gameType, roundCount }]`, at least one. Rounds run in order; `roundNo` counts across the battle (1, 2, 3 … to the total), and every round knows its `segmentNo` and `gameType`.
-- **Each segment plays as its game does today.** Its game config is snapshotted per segment (`battles.config.segments[].game`). First mover: a segment whose game uses rock-paper-scissors starts with a duel; `ALTERNATE` restarts inside each segment. `targetScore` ends the segment early. `oneRoundPerPlayer` (IMPOSTER) caps the segment's rounds at the member count.
+- **Each segment plays as its game does today.** Its game config is snapshotted per segment (`battles.config.segments[].game`). First mover: a segment whose game uses rock-paper-scissors starts with a duel; `ALTERNATE` restarts inside each segment. `targetScore` ends the segment early. `oneRoundPerPlayer` (IMPOSTER) caps the segment's rounds at the member count, also when the host chose a larger count (`findSegmentRoundCount`).
 - **Between segments:** `segment:end` (each player's raw points in the segment, places and place points), a pause of `engine.betweenSegmentsMs`, then `segment:start` for the next one.
 - **Leaving:** a player who leaves is out of the rest of the battle, in every segment. Each game's own leaver rule applies inside the segment it happens in; a duel segment with one player left ends, and so does the battle (the one left wins, as today).
 - **Seen questions and content** (DEC-44) are picked per segment, from that segment's game.
@@ -1366,3 +1366,15 @@ Owner, 2026-11-24: a random online match is made of segments that change from ma
 ### 19.6 Not in this phase
 
 Topic filters in random matchmaking (DEC-65), a player choosing games in random play, segment-specific leaderboards, screens.
+
+### 19.7 As built (P8d, 2026-11-24)
+
+- **Pieces:** `battles/domain/segments.ts` (pure: `shufflePoolForDraw`, `scoreSegment`, `placeParticipantsBySegments`); `LiveBattle` runs `config.segments` in order (`startSegment`, `endSegment`, a segment's own scores for `targetScore`); `BattleEngine.openBattle` picks content per segment, never the same question twice in one battle (`pickContentSkippingSeen(..., pickedAlready)`); `findSegmentListRefusal` in `domain/rooms/room-rules.ts`.
+- **Place points:** `segments.pointsPerPlayerBeaten` (default 1): a player gets it for every player with fewer raw points in the segment. 1v1: the winner 1, a tie 0 each; a room's first gets players − 1. A one-segment battle keeps raw points as its score (exactly as before); a battle of several games scores place points.
+- **Random queue:** `mm:queue:MIXED`; `matchmaking:join` and `POST /v1/battles/matchmaking` with no `gameType`. The draw never repeats a game (no `allowRepeats` option in matchmaking). A drawn game with no content left is skipped; none left at all fails with `NO_CONTENT`. Boot refuses a pool with a game twice, a disabled game, a game needing more than 2 players, or `count` above the pool size.
+- **Single-game queues stay, behind `matchmaking.singleGameQueues`** (dev config: true): naming a game joins that game's queue. The e2e suite tests each game against a bot this way, and it helps playtesting one game. Production sets it false: naming a game is `GAME_TYPE_UNAVAILABLE`.
+- **Rooms:** `segments` lives in `battle_rooms.config`; `battle_rooms.game_type` and the room view's `gameType` stay as the first segment's game (no migration, older clients keep working), and the view adds `segments` with real round counts. `PATCH {gameType}` makes a one-game list; `segments` wins when both come. Past the limits: `400 INVALID_SEGMENTS`. At start every segment's game must be on and fit the members (`GAME_TYPE_PLAYER_COUNT`, without naming the segment). Limits in `rooms.segments`: `maxSegments` 5, `maxRoundsMultiplier` 2, `allowRepeats` true.
+- **Events and state:** `battle:found` keeps `gameType` (the first segment's) and adds `segments`; `segment:start` carries that segment's public `config`; `round:start` gets `segmentNo` from the engine for every game; the snapshot has `gameType` (current), `segmentNo`, `config` and `segments` with results. `BattleCompleted` (outbox) has `gameType` null for several games and a new `gameTypes` list; the points ledger accepts a null `gameType`.
+- **Storage:** migration `20261124090000_battle_segments`: `battles.game_type` nullable, `battle_rounds.segment_no`.
+- **Mobile:** `BattleSegment`, `SegmentStarted`, `SegmentEnded`, `BattleState.segments`, `currentSegmentNo`, `placePointsOf`; `joinMatchmaking()` with no game; `RoomSegment`, `updateRoom(segments:)`.
+- **Not built:** `BattleSummary.gameTypes` (no battle history endpoint yet), a segment-specific leaderboard, screens.

@@ -891,6 +891,8 @@ class BattleState {
     this.firstMoverDuel,
     this.firstMoverParticipantId,
     this.currentRound,
+    this.segments = const [],
+    this.currentSegmentNo = 1,
     this.scores = const {},
     this.finishedRounds = const [],
     this.disconnectedUntil = const {},
@@ -900,11 +902,19 @@ class BattleState {
   });
 
   final String battleId;
+
+  /// The game being played: it changes at every `segment:start` (`08` §19).
   final GameType gameType;
   final bool isRoomBattle;
   final List<BattlePlayer> players;
   final String youParticipantId;
+
+  /// The current segment's public rules.
   final Map<String, Object?> publicConfig;
+
+  /// Every game of the battle in order, with the results of those already played.
+  final List<BattleSegment> segments;
+  final int currentSegmentNo;
   final BattlePhase phase;
   final DateTime? readyDeadlineAt;
 
@@ -915,7 +925,8 @@ class BattleState {
   final String? firstMoverParticipantId;
   final CurrentRound? currentRound;
 
-  /// Total score by participant id.
+  /// Raw points by participant id over the whole battle. A battle of several games is decided
+  /// by place points per segment ([placePointsOf]), not by these.
   final Map<String, int> scores;
   final List<RoundEnded> finishedRounds;
 
@@ -935,12 +946,28 @@ class BattleState {
       .where((player) => player.participantId == participantId)
       .firstOrNull;
 
+  /// A player's place points over the segments played so far (`08` §19.2).
+  int placePointsOf(String participantId) => segments.fold(
+    0,
+    (sum, segment) =>
+        sum +
+        (segment.results
+                ?.where((line) => line.participantId == participantId)
+                .firstOrNull
+                ?.placePoints ??
+            0),
+  );
+
   bool get isFinished =>
       phase == BattlePhase.completed ||
       phase == BattlePhase.cancelled ||
       phase == BattlePhase.endedWhileAway;
 
   BattleState copyWith({
+    GameType? gameType,
+    Map<String, Object?>? publicConfig,
+    List<BattleSegment>? segments,
+    int? currentSegmentNo,
     List<BattlePlayer>? players,
     BattlePhase? phase,
     FirstMoverDuel? Function()? firstMoverDuel,
@@ -955,11 +982,13 @@ class BattleState {
     bool? needsResync,
   }) => BattleState(
     battleId: battleId,
-    gameType: gameType,
+    gameType: gameType ?? this.gameType,
     isRoomBattle: isRoomBattle,
     players: players ?? this.players,
     youParticipantId: youParticipantId,
-    publicConfig: publicConfig,
+    publicConfig: publicConfig ?? this.publicConfig,
+    segments: segments ?? this.segments,
+    currentSegmentNo: currentSegmentNo ?? this.currentSegmentNo,
     phase: phase ?? this.phase,
     readyDeadlineAt: readyDeadlineAt,
     firstMoverDuel: firstMoverDuel == null
@@ -985,6 +1014,7 @@ BattleState createBattleStateFromFound(BattleFound found) => BattleState(
   players: found.players,
   youParticipantId: found.youParticipantId,
   publicConfig: found.publicConfig,
+  segments: found.segments,
   phase: BattlePhase.waitingReady,
   readyDeadlineAt: found.readyDeadlineAt,
   scores: {for (final player in found.players) player.participantId: 0},
@@ -1009,6 +1039,25 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
   switch (event) {
     case BattleStarted(:final players):
       return state.copyWith(phase: BattlePhase.inProgress, players: players);
+    case SegmentStarted():
+      // A new game: its own rules and its own first mover. The previous game's last round is
+      // over, so no round shows until this game's first `round:start`.
+      return state.copyWith(
+        gameType: event.gameType,
+        publicConfig: event.publicConfig,
+        currentSegmentNo: event.segmentNo,
+        firstMoverDuel: () => null,
+        currentRound: () => null,
+      );
+    case SegmentEnded():
+      return state.copyWith(
+        segments: [
+          for (final segment in state.segments)
+            segment.segmentNo == event.segmentNo
+                ? segment.copyWith(results: event.results)
+                : segment,
+        ],
+      );
     case BattleCancelled(:final reason):
       return state.copyWith(
         phase: BattlePhase.cancelled,
@@ -1733,7 +1782,14 @@ BattleState applyBattleSnapshot(
     isRoomBattle: snapshot.readOptionalString('mode') == 'ROOM',
     players: players,
     youParticipantId: youParticipantId,
-    publicConfig: state.publicConfig,
+    publicConfig: snapshot.json.containsKey('config')
+        ? snapshot.readObject('config').json
+        : state.publicConfig,
+    segments: snapshot.json.containsKey('segments')
+        ? readBattleSegments(snapshot)
+        : state.segments,
+    currentSegmentNo:
+        snapshot.readOptionalInt('segmentNo') ?? state.currentSegmentNo,
     phase: switch (status) {
       'WAITING_READY' => BattlePhase.waitingReady,
       'PICKING_FIRST' => BattlePhase.pickingFirst,

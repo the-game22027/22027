@@ -9,7 +9,8 @@ const battleId = z.uuid();
 const roundNo = z.number().int().positive();
 const answerText = z.string().max(500);
 
-export const joinMatchmakingCommand = z.object({ clientMsgId, gameType: z.enum(GAME_TYPES) });
+/** No `gameType`: the random match of segments (08 §19.3); a game only where `singleGameQueues` is on. */
+export const joinMatchmakingCommand = z.object({ clientMsgId, gameType: z.enum(GAME_TYPES).optional() });
 export const leaveMatchmakingCommand = z.object({ clientMsgId });
 export const readyCommand = z.object({ clientMsgId, battleId });
 export const rockPaperScissorsPickCommand = z.object({

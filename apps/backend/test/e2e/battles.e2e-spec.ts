@@ -38,17 +38,38 @@ interface ServerEvent {
   data: Record<string, unknown>;
 }
 
+interface RandomMatchConfig {
+  singleGameQueues: boolean;
+  segments: { count: number; pool: { gameType: string; roundCount: number }[] };
+}
+
 /** The dev config with fast timers and one bot profile, so a whole battle takes about a second. */
-function writeBattleConfig(bot: { knows: number; guess: number }, botFallbackAfterMs = 50): string {
+function writeBattleConfig(
+  bot: { knows: number; guess: number },
+  botFallbackAfterMs = 50,
+  randomMatch?: RandomMatchConfig,
+): string {
   return writeBattleConfigFile((json) => {
     const config = json as {
       engine: Record<string, number>;
-      matchmaking: Record<string, number>;
+      matchmaking: Record<string, unknown>;
       bots: { profiles: Record<string, Record<string, unknown>> };
       gameTypes: Record<string, Record<string, unknown>>;
     };
-    config.engine = { readyTimeoutMs: 1_500, latencyGraceMs: 50, betweenRoundsMs: 50, reconnectGraceMs: 500 };
-    config.matchmaking = { botFallbackAfterMs, tickMs: 20, queueDisconnectGraceMs: 100 };
+    config.engine = {
+      readyTimeoutMs: 1_500,
+      latencyGraceMs: 50,
+      betweenRoundsMs: 50,
+      betweenSegmentsMs: 50,
+      reconnectGraceMs: 500,
+    };
+    config.matchmaking = {
+      ...config.matchmaking,
+      ...randomMatch,
+      botFallbackAfterMs,
+      tickMs: 20,
+      queueDisconnectGraceMs: 100,
+    };
     config.bots.profiles = {
       only: {
         ...config.bots.profiles['rookie'],
@@ -249,13 +270,15 @@ describe('battles over WebSocket (e2e)', () => {
     await moduleRef.close();
   });
 
-  function startApp(bot: { knows: number; guess: number }, botFallbackAfterMs = 50) {
+  function startApp(bot: { knows: number; guess: number }, botFallbackAfterMs = 50, randomMatch?: RandomMatchConfig) {
     let app: NestExpressApplication;
     let url = '';
     const sockets: Socket[] = [];
 
     beforeAll(async () => {
-      app = await createApiTestApp(testConfig({ BATTLE_CONFIG_PATH: writeBattleConfig(bot, botFallbackAfterMs) }));
+      app = await createApiTestApp(
+        testConfig({ BATTLE_CONFIG_PATH: writeBattleConfig(bot, botFallbackAfterMs, randomMatch) }),
+      );
       await app.listen(0);
       url = `http://127.0.0.1:${String((app.getHttpServer().address() as AddressInfo).port)}`;
     });
@@ -1341,6 +1364,64 @@ describe('battles over WebSocket (e2e)', () => {
       expect(result.data['reveal']).toMatchObject({ code: '7653', outcome: 'OPENED' });
       expect(result.data['winnerParticipantIds']).not.toContain(me);
       expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'LOSS', score: 0 } });
+    });
+  });
+
+  describe('a random match of segments (08 §19)', () => {
+    const { connectPlayer } = startApp({ knows: 1, guess: 0 }, 50, {
+      singleGameQueues: false,
+      segments: {
+        count: 2,
+        pool: [
+          { gameType: 'BUZZER', roundCount: 1 },
+          { gameType: 'CAREER', roundCount: 1 },
+        ],
+      },
+    });
+
+    it('draws its games from the pool, plays them in order, and places by segments won', async () => {
+      const player = await connectPlayer();
+      // One queue: naming a game is refused when single-game queues are off.
+      expect(await player.send('matchmaking:join', { gameType: 'BUZZER' })).toMatchObject({
+        accepted: false,
+        code: 'GAME_TYPE_UNAVAILABLE',
+      });
+      expect(await player.send('matchmaking:join', {})).toMatchObject({ accepted: true });
+      const found = await player.waitFor('battle:found');
+      const battleId = found.battleId as string;
+      const segments = found.data['segments'] as { segmentNo: number; gameType: string; roundCount: number }[];
+      expect(segments.map((segment) => segment.gameType).sort()).toEqual(['BUZZER', 'CAREER']);
+      expect(segments.map((segment) => [segment.segmentNo, segment.roundCount])).toEqual([
+        [1, 1],
+        [2, 1],
+      ]);
+      await player.send('battle:ready', { battleId });
+
+      const completed = await player.waitFor('battle:completed', (event) => event.battleId === battleId);
+      const ofBattle = (type: string) =>
+        player.events.filter((event) => event.type === type && event.battleId === battleId);
+      expect(ofBattle('segment:start').map((event) => [event.data['segmentNo'], event.data['gameType']])).toEqual(
+        segments.map((segment) => [segment.segmentNo, segment.gameType]),
+      );
+      expect(ofBattle('round:start').map((event) => [event.data['roundNo'], event.data['segmentNo']])).toEqual([
+        [1, 1],
+        [2, 2],
+      ]);
+      // The bot knows every answer: it wins both segments, one place point each.
+      const me = found.data['youParticipantId'] as string;
+      for (const segmentEnd of ofBattle('segment:end')) {
+        const results = segmentEnd.data['results'] as { participantId: string; place: number; placePoints: number }[];
+        expect(results.find((line) => line.participantId === me)).toMatchObject({ place: 2, placePoints: 0 });
+        expect(results.find((line) => line.participantId !== me)).toMatchObject({ place: 1, placePoints: 1 });
+      }
+      expect(completed.data['you']).toMatchObject({ placement: 2, outcome: 'LOSS', score: 0 });
+      expect(completed.data['placements']).toContainEqual(expect.objectContaining({ placement: 1, score: 2 }));
+      const stored = await player.prisma().battle.findUniqueOrThrow({
+        where: { id: battleId },
+        include: { rounds: { orderBy: { roundNo: 'asc' } } },
+      });
+      expect(stored.gameType).toBeNull();
+      expect(stored.rounds.map((round) => round.segmentNo)).toEqual([1, 2]);
     });
   });
 

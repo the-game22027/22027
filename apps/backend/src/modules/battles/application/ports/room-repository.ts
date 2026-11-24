@@ -10,6 +10,8 @@ export interface RoomConfig {
   difficultyLevel: RoomDifficultyLevel;
   /** Empty = General. Topic filters come with P8c. */
   topics: string[];
+  /** The host's games in order (08 §19.4); missing on rooms from before segments: one segment of `gameType`. */
+  segments?: { gameType: GameType; roundCount: number | null }[];
 }
 
 export interface StoredRoom {
@@ -17,6 +19,7 @@ export interface StoredRoom {
   code: string;
   status: RoomStatus;
   hostUserId: string;
+  /** The first segment's game. */
   gameType: GameType;
   config: RoomConfig;
   currentBattleId: string | null;

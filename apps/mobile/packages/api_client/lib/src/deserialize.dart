@@ -38,6 +38,8 @@ import 'package:api_client/src/model/public_user_dto.dart';
 import 'package:api_client/src/model/refresh_dto.dart';
 import 'package:api_client/src/model/report_question_dto.dart';
 import 'package:api_client/src/model/room_battle_started_dto.dart';
+import 'package:api_client/src/model/room_segment_choice_dto.dart';
+import 'package:api_client/src/model/room_segment_dto.dart';
 import 'package:api_client/src/model/score_dto.dart';
 import 'package:api_client/src/model/send_friend_request_dto.dart';
 import 'package:api_client/src/model/session_info_dto.dart';
@@ -184,6 +186,12 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'RoomBattleStartedDto':
       return RoomBattleStartedDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RoomSegmentChoiceDto':
+      return RoomSegmentChoiceDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RoomSegmentDto':
+      return RoomSegmentDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'ScoreDto':
       return ScoreDto.fromJson(value as Map<String, dynamic>) as ReturnType;

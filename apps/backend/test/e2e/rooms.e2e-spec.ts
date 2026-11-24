@@ -41,7 +41,13 @@ function writeRoomBattleConfig(idleMs: number, maxPlayers = 3): string {
       rooms: Record<string, unknown>;
       gameTypes: Record<string, Record<string, unknown>>;
     };
-    config.engine = { readyTimeoutMs: 2_000, latencyGraceMs: 50, betweenRoundsMs: 50, reconnectGraceMs: 500 };
+    config.engine = {
+      readyTimeoutMs: 2_000,
+      latencyGraceMs: 50,
+      betweenRoundsMs: 50,
+      betweenSegmentsMs: 50,
+      reconnectGraceMs: 500,
+    };
     config.rooms = { ...config.rooms, maxPlayers, idleMs };
     Object.assign(config.gameTypes['VAULT'] ?? {}, { roundCount: 1, targetScore: 1, roundMs: 5_000 });
     Object.assign(config.gameTypes['IMPOSTER'] ?? {}, {
@@ -238,6 +244,55 @@ describe('private rooms (e2e)', () => {
         expect(lobby.members).toHaveLength(3);
         host.events.splice(0);
       }
+    });
+
+    it("plays the host's list of games in order, refusing a list past the limits (08 §19.4)", async () => {
+      const host = await connectPlayer();
+      const friend = await connectPlayer();
+      const room = await roomWith(host, friend);
+      await host
+        .update(room.id, { segments: Array.from({ length: 6 }, () => ({ gameType: 'VAULT' })) })
+        .expect(400)
+        .expect((res) => expect(res.body.code).toBe('INVALID_SEGMENTS'));
+      await host
+        .update(room.id, { segments: [{ gameType: 'VAULT', roundCount: 3 }] })
+        .expect(400)
+        .expect((res) => expect(res.body.code).toBe('INVALID_SEGMENTS'));
+      const updated = (
+        await host
+          .update(room.id, {
+            segments: [{ gameType: 'VAULT' }, { gameType: 'VAULT', roundCount: 1 }],
+          })
+          .expect(200)
+      ).body as RoomBody & { segments: { gameType: string; roundCount: number }[] };
+      expect(updated.segments).toEqual([
+        { gameType: 'VAULT', roundCount: 1 },
+        { gameType: 'VAULT', roundCount: 1 },
+      ]);
+
+      const battleId = ((await host.start(room.id).expect(202)).body as { battleId: string }).battleId;
+      for (const player of [host, friend]) {
+        const found = await player.waitFor('battle:found', (event) => event.battleId === battleId);
+        expect(found.data['segments']).toEqual([
+          { segmentNo: 1, gameType: 'VAULT', roundCount: 1 },
+          { segmentNo: 2, gameType: 'VAULT', roundCount: 1 },
+        ]);
+        await player.send('battle:ready', { battleId });
+      }
+      for (const roundNo of [1, 2]) {
+        await friend.waitFor(
+          'round:start',
+          (event) => event.battleId === battleId && event.data['roundNo'] === roundNo,
+        );
+        expect(await friend.send('vault:try', { battleId, roundNo, code: '7653' })).toMatchObject({ accepted: true });
+      }
+      const completed = await friend.waitFor('battle:completed', (event) => event.battleId === battleId);
+      expect(completed.data).toMatchObject({ you: { placement: 1, outcome: 'WIN', score: 2 } });
+      // The same game twice never plays the same question twice.
+      const questionIds = friend.events
+        .filter((event) => event.type === 'round:result' && event.battleId === battleId)
+        .map((event) => event.data['questionId']);
+      expect(new Set(questionIds).size).toBe(2);
     });
 
     it('decides the last seat, a join during a start, and a double start one at a time', async () => {

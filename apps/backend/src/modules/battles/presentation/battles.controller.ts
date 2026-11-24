@@ -36,7 +36,7 @@ export class BattlesController {
   /** Same as WS `matchmaking:join`; the match itself still arrives on the socket as `battle:found`. */
   @Post('battles/matchmaking')
   async join(@CurrentUser() auth: AuthContext, @Body() body: JoinMatchmakingDto): Promise<MatchmakingTicketDto> {
-    const refusal = await this.matchmaking.join(auth.userId, body.gameType);
+    const refusal = await this.matchmaking.join(auth.userId, body.gameType ?? null);
     if (refusal) throw new MatchmakingJoinRefusedError(refusal);
     const ticket = await this.matchmaking.findQueuedTicket(auth.userId);
     if (!ticket) throw new MatchmakingJoinRefusedError('PLAYER_BUSY');
