@@ -1,0 +1,30 @@
+# App design
+
+The Figma file is the source of truth for screens: **[The Game — App Design](https://www.figma.com/design/6aji5F7anaL30JeSE1LvBS)** (Starter plan, 3 pages: 01 Foundations, 02 Components, 03 Screens; one Section per flow).
+
+## Direction v0.1: Night match (2026-11-24)
+
+- **Arabic first, right-to-left.** Egyptian Arabic copy with matchday energy; English mirrors it later (ARB files).
+- **UX before decoration.** One main action per screen (amber), every state designed: loading, error, empty, offline.
+- **Football, not a generic app.** Every screen stands on a drawn pitch under floodlights; scoreboard amber is the only accent; errors are referee cards. No stock photos, stock Lottie, purple gradients or glassmorphism.
+- **Tokens:** Figma variables `Color` (Night match mode) and `Space & radius`; text styles Lalezar (headlines), Readex Pro (UI, Arabic + Latin), Oswald (digits). Flutter's theme copies these names.
+- **The server decides.** Screens show server states; an animation never reveals a result before the server sends it (CLAUDE.md §2.6).
+
+## Flow 1: splash → sign-in → player card (prototype)
+
+| Frame | What it shows |
+|---|---|
+| Splash · 1–3 | Lights off → floodlights on → wordmark and tagline (Smart Animate, ~2.5 s) |
+| Sign-in · New player | One screen for sign-in and sign-up: social sign-in only (ADR-0012) means both are the same tap, and the server creates the account the first time |
+| Sign-in · Returning player | Same screen when the device remembers a past sign-in: "welcome back" copy and the last provider marked |
+| Sign-in · Signing in / failed / iOS | The tapped provider spins and the others are disabled; a failure is a red-card banner; iOS adds Sign in with Apple first (DEC-48) |
+| Player card · First time | Display name (prefilled from the provider), optional username, favourite team; the card previews live |
+
+Prototype flows start at **1 · First launch (Android)**, **2 · Returning player** and **3 · First launch (iOS)**.
+
+**Not a toggle:** the screen has no "log in / sign up" switch. With social sign-in only, the switch would change the words but not the action. The state comes from the device instead (new or returning), and a hint line covers a returning player on a new phone.
+
+## Open
+
+- The app name: `Brand / Wordmark` is a placeholder ("ذا جيم", from `appTitle`).
+- Next flows: home, finding a match, the first game (BUZZER) with its animation spec, results.
