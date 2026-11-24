@@ -50,6 +50,8 @@ export interface RoomSettings {
   difficultyLevels: Record<Exclude<RoomDifficultyLevel, 'MIXED'>, number[]>;
   /** What the host may put in the segment list (08 §19.4, DEC-87 c). */
   segments: RoomSegmentLimits;
+  /** How many topics a room may filter on at once (08 §8.1, DEC-64). */
+  maxTopics: number;
 }
 
 /** The `GRID` section of the battle config (08 §6). */
@@ -290,4 +292,6 @@ export interface BattleConfigSnapshot {
   seed: number;
   /** This battle's mode section of the BATTLE rule set active at creation; null when none was (08 §6.1). */
   leaderboardPoints: { ruleSetId: string; rule: LeaderboardPointsRule } | null;
+  /** A room battle's filters when it started (08 §8.1); missing on random battles and on battles before P8c. */
+  roomFilters?: { topics: string[]; difficulties: number[] | null };
 }

@@ -5,6 +5,7 @@ import {
   findJoinRefusal,
   findSegmentListRefusal,
   findStartRefusal,
+  findTopicListRefusal,
   type RoomFacts,
   type RoomSegmentLimits,
 } from './room-rules';
@@ -120,5 +121,17 @@ describe("the host's segment list (08 §19.4)", () => {
     expect(findSegmentListRefusal([buzzer(1), buzzer(2)], { ...limits, allowRepeats: false }, official)).toBe(
       'INVALID_SEGMENTS',
     );
+  });
+});
+
+describe('a room topic list (08 §8.1)', () => {
+  it('takes General (no topics) and up to the limit', () => {
+    expect(findTopicListRefusal([], 2)).toBeNull();
+    expect(findTopicListRefusal(['la-liga', 'world-cup'], 2)).toBeNull();
+  });
+
+  it('refuses more topics than the limit or a topic twice', () => {
+    expect(findTopicListRefusal(['la-liga', 'world-cup', 'euro'], 2)).toBe('INVALID_TOPICS');
+    expect(findTopicListRefusal(['la-liga', 'la-liga'], 2)).toBe('INVALID_TOPICS');
   });
 });

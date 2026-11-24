@@ -10,6 +10,7 @@ import { BATTLE_SETTINGS } from './application/battle-settings';
 import { MatchmakingService } from './application/matchmaking.service';
 import { ReportServedQuestion } from './application/report-served-question';
 import { RoomService } from './application/room.service';
+import { RoomTopicsQuery } from './application/room-topics.query';
 import { ACTIVITY_GUARD } from './application/ports/activity-guard';
 import { BATTLE_NOTIFIER } from './application/ports/battle-notifier';
 import { BATTLE_REPOSITORY } from './application/ports/battle-repository';
@@ -40,6 +41,7 @@ export class BattlesModule {
         BattleEngine,
         MatchmakingService,
         RoomService,
+        RoomTopicsQuery,
         ReportServedQuestion,
         BattlesGateway,
         SocketBattleNotifier,

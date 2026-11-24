@@ -134,6 +134,8 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       userIds: players.map((player) => player.userId),
       withBot,
       difficulties: null,
+      // DEC-65: random matches play every topic.
+      topics: [],
       moveActivities: async () => {
         const moved: string[] = [];
         for (const { userId, queueActivity } of players) {
@@ -149,7 +151,8 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
 
   /**
    * A room battle (03 §3.4 step 6): every present member, never a bot (03 §3.5). Members keep their ROOM
-   * activity while they play. `difficulties` is the host's level (ADR-0020), null for any.
+   * activity while they play. `difficulties` is the host's level (ADR-0020), null for any; `topics` the host's topics
+   * (08 §8.1), empty for General.
    */
   async createRoomBattle(battle: {
     battleId: string;
@@ -158,6 +161,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     segments: { gameType: GameType; roundCount: number | null }[];
     userIds: string[];
     difficulties: number[] | null;
+    topics: string[];
   }): Promise<void> {
     await this.openBattle({
       ...battle,
@@ -184,6 +188,8 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     userIds: string[];
     withBot: boolean;
     difficulties: number[] | null;
+    /** Any of these topics; empty = no topic filter. */
+    topics: string[];
     /** Matchmaking: moves each player to the battle, returning those it moved; null keeps activities as they are. */
     moveActivities: (() => Promise<string[]>) | null;
   }): Promise<void> {
@@ -222,7 +228,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
           plan.gameType,
           locales,
           findSegmentRoundCount(game, request.userIds.length, plan.roundCount),
-          request.difficulties,
+          { difficulties: request.difficulties, topics: request.topics },
           questionIds,
         );
       } catch (error) {
@@ -246,6 +252,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       botProfile: botProfileKey,
       seed,
       leaderboardPoints: await this.findLeaderboardPointsOfBattle(mode, botProfileKey !== null),
+      ...(mode === 'ROOM' ? { roomFilters: { topics: request.topics, difficulties: request.difficulties } } : {}),
     };
 
     const participants: LiveParticipant[] = accounts.map((account, seat) => ({
@@ -579,18 +586,20 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     gameType: GameType,
     locales: Locale[],
     roundCount: number,
-    roomDifficulties: number[] | null,
+    room: { difficulties: number[] | null; topics: string[] },
     pickedAlready: readonly string[],
   ): Promise<string[]> {
     const game = findGameSettings(this.settings, gameType);
     // A room's level (ADR-0020) replaces the game type's own selection, unless the game type keeps its own.
-    const levelDifficulties = game?.selection.followsRoomLevel === false ? null : roomDifficulties;
+    // Topics always apply: an IMPOSTER room on la-liga plays La Liga players (08 §8.1).
+    const levelDifficulties = game?.selection.followsRoomLevel === false ? null : room.difficulties;
     const difficulties = levelDifficulties ?? game?.selection.difficulties ?? null;
     const filter = {
       gameType,
       count: roundCount,
       locales,
       ...(difficulties ? { difficulties } : {}),
+      ...(room.topics.length > 0 ? { topics: room.topics } : {}),
       // A grid is picked only when every cell has enough valid players (08 §6).
       ...(game && 'minAnswersPerCell' in game ? { minAnswersPerSlot: game.minAnswersPerCell } : {}),
     };

@@ -40,7 +40,7 @@ export class RoomSegmentChoiceDto {
   roundCount?: number;
 }
 
-/** The host's choices in the lobby (ADR-0020). Topics come with P8c. */
+/** The host's choices in the lobby (ADR-0020). */
 export class UpdateBattleRoomDto {
   /** A one-game list; `segments` wins when both are sent. */
   @IsOptional()
@@ -55,6 +55,17 @@ export class UpdateBattleRoomDto {
   @ValidateNested({ each: true })
   @Type(() => RoomSegmentChoiceDto)
   segments?: RoomSegmentChoiceDto[];
+
+  /**
+   * Topic slugs from `GET /v1/battle-topics`; a round plays when it has any of them (08 §8.1). `[]` = General.
+   * Up to `rooms.maxTopics`, none twice (`400 INVALID_TOPICS`, also for an unknown slug).
+   */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  @MaxLength(64, { each: true })
+  topics?: string[];
 
   @IsOptional()
   @IsIn(ROOM_DIFFICULTY_LEVELS)
@@ -93,4 +104,28 @@ export class BattleRoomDto {
 
 export class RoomBattleStartedDto {
   battleId!: string;
+}
+
+export class BattleTopicsQueryDto {
+  @IsIn(GAME_TYPES)
+  gameType!: GameType;
+}
+
+/** Rounds each room level would draw from; a game that ignores the level (IMPOSTER) shows its own count everywhere. */
+export class BattleTopicCountsDto {
+  MIXED!: number;
+  EASY!: number;
+  MEDIUM!: number;
+  HARD!: number;
+}
+
+/** A topic a host can pick (API.md `BattleTopic`), named in the caller's language. */
+export class BattleTopicDto {
+  slug!: string;
+  name!: string;
+  counts!: BattleTopicCountsDto;
+}
+
+export class BattleTopicsDto {
+  items!: BattleTopicDto[];
 }

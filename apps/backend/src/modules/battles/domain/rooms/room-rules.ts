@@ -85,6 +85,15 @@ export function findSegmentListRefusal(
   return segments.some(isTooLong) ? 'INVALID_SEGMENTS' : null;
 }
 
+/**
+ * Null when the host's topic list fits (08 §8.1): at most `maxTopics`, none twice. The caller checks separately that
+ * every slug is a topic the bank knows. An empty list is General.
+ */
+export function findTopicListRefusal(topics: readonly string[], maxTopics: number): 'INVALID_TOPICS' | null {
+  if (topics.length > maxTopics || new Set(topics).size < topics.length) return 'INVALID_TOPICS';
+  return null;
+}
+
 /** Who hosts once `leavingUserId` is gone: the host stays, or the earliest-joined remaining member; null when empty. */
 export function findHostAfterLeaving(room: RoomFacts, leavingUserId: string): string | null {
   const remaining = room.members.filter((member) => member.userId !== leavingUserId);
