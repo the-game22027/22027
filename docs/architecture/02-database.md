@@ -306,6 +306,7 @@ motm_votes (
 
 ```sql
 question_categories ( id uuid PK, slug text UQ, names jsonb, parent_id uuid NULL FK → question_categories )
+question_topics ( slug text PK, names jsonb )   -- {en, ar} from bundle manifests (07 §5.9); never deleted, rooms hold slugs
 question_import_batches (
   id uuid PK, bundle_version text UQ, checksum text, generator_version text, kb_version text,
   status text, stats jsonb NULL, imported_at timestamptz   -- stats: counts per import outcome
