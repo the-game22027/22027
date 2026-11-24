@@ -1,0 +1,113 @@
+# Topics a room's host can filter on (ADR-0020, 07 §5.9, DEC-64 a: recommended list, still Pending).
+# A round gets a topic when its subject belongs to it:
+#   leagues      — Wikidata league ids (core.club_league): a club of that league, or a player who played for one
+#   competitions — keys of config/competitions.toml: a match of that competition
+#   national_teams = true — a national team, a nation or a national-team match
+# Slugs are stable: rooms store them. A topic is written to a bundle only when one of its lines uses it.
+
+[[topics]]
+slug = "premier-league"
+name_en = "Premier League"
+name_ar = "الدوري الإنجليزي الممتاز"
+leagues = ["wikidata:Q9448"]
+competitions = ["premier-league"]
+
+[[topics]]
+slug = "la-liga"
+name_en = "La Liga"
+name_ar = "الدوري الإسباني"
+leagues = ["wikidata:Q324867"]
+competitions = ["la-liga"]
+
+[[topics]]
+slug = "serie-a"
+name_en = "Serie A"
+name_ar = "الدوري الإيطالي"
+leagues = ["wikidata:Q15804"]
+competitions = ["serie-a"]
+
+[[topics]]
+slug = "bundesliga"
+name_en = "Bundesliga"
+name_ar = "الدوري الألماني"
+leagues = ["wikidata:Q82595"]
+competitions = ["bundesliga"]
+
+[[topics]]
+slug = "ligue-1"
+name_en = "Ligue 1"
+name_ar = "الدوري الفرنسي"
+leagues = ["wikidata:Q13394"]
+competitions = ["ligue-1"]
+
+[[topics]]
+slug = "primeira-liga"
+name_en = "Primeira Liga"
+name_ar = "الدوري البرتغالي"
+leagues = ["wikidata:Q182994"]
+competitions = ["primeira-liga"]
+
+[[topics]]
+slug = "eredivisie"
+name_en = "Eredivisie"
+name_ar = "الدوري الهولندي"
+leagues = ["wikidata:Q167541"]
+competitions = ["eredivisie"]
+
+[[topics]]
+slug = "saudi-pro-league"
+name_en = "Saudi Pro League"
+name_ar = "دوري روشن السعودي"
+leagues = ["wikidata:Q255633"]
+competitions = ["saudi-pro-league"]
+
+[[topics]]
+slug = "egyptian-premier-league"
+name_en = "Egyptian Premier League"
+name_ar = "الدوري المصري الممتاز"
+leagues = ["wikidata:Q680619"]
+competitions = []
+
+[[topics]]
+slug = "champions-league"
+name_en = "Champions League"
+name_ar = "دوري أبطال أوروبا"
+leagues = []
+competitions = ["champions-league"]
+
+[[topics]]
+slug = "world-cup"
+name_en = "World Cup"
+name_ar = "كأس العالم"
+leagues = []
+competitions = ["world-cup"]
+
+[[topics]]
+slug = "euro"
+name_en = "Euro"
+name_ar = "كأس الأمم الأوروبية"
+leagues = []
+competitions = ["euro"]
+
+[[topics]]
+slug = "afcon"
+name_en = "Africa Cup of Nations"
+name_ar = "كأس الأمم الإفريقية"
+leagues = []
+competitions = ["africa-cup-of-nations"]
+
+[[topics]]
+slug = "copa-america"
+name_en = "Copa América"
+name_ar = "كوبا أمريكا"
+leagues = []
+competitions = ["copa-america"]
+
+[[topics]]
+slug = "national-teams"
+name_en = "National teams"
+name_ar = "المنتخبات"
+leagues = []
+# Every national-team tournament of config/competitions.toml, so a World Cup final is a national-teams round too.
+competitions = ["world-cup", "euro", "africa-cup-of-nations", "copa-america", "asian-cup", "arab-cup"]
+national_teams = true

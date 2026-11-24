@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from kb.generate import LICENSES, SOURCES, Names
 from kb.links import LinkMatch
+from kb.topics import TOPIC_PIECES_KEY, topic_pieces
 from kb.vaults import FINAL
 
 FINAL_WINNER = "FINAL_WINNER"
@@ -295,6 +296,12 @@ def _thread_line(
         "type": "GAME",
         "gameType": "THREAD",
         "category": "threads",
+        # Topics (07 §5.9): the competition of every final the thread passes through.
+        TOPIC_PIECES_KEY: [
+            topic_pieces(competitions=[facts.finals[room.match_id].competition_key])
+            for room in thread
+            if room.match_id is not None and room.match_id in facts.finals
+        ],
         "difficulty": difficulty_from_least_known(_least_known(thread, kind_of, popularity_of)),
         "content": {"rooms": rooms},
         "answers": [{"slot": index, "entities": [room.answer]} for index, room in enumerate(thread)],

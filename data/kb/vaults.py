@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from kb.auctions import shorten_team_names
 from kb.generate import LICENSES, SOURCES, Names
+from kb.topics import TOPIC_PIECES_KEY, topic_pieces
 
 TEAM_GOALS = "TEAM_GOALS"
 FINAL_TOTAL_GOALS = "FINAL_TOTAL_GOALS"
@@ -94,6 +95,8 @@ class VaultFact:
     text: Names
     answer: int
     difficulty: int
+    # The competition the fact is about, for topics (07 §5.9).
+    competition_key: str = ""
 
 
 def vault_facts(
@@ -274,6 +277,7 @@ def _title_facts(
                 text,
                 count,
                 TITLES_DIFFICULTY,
+                competition_key,
             )
         )
     return facts
@@ -327,6 +331,7 @@ def _fact(
         _render(template, names),
         answer,
         min(5, difficulty),
+        match.competition_key,
     )
 
 
@@ -349,6 +354,8 @@ def _vault_line(vault: list[VaultFact], kb_version: str) -> dict:
         "type": "GAME",
         "gameType": "VAULT",
         "category": "vaults",
+        # Topics (07 §5.9): every competition its questions use.
+        TOPIC_PIECES_KEY: [topic_pieces(competitions=[fact.competition_key]) for fact in vault],
         "difficulty": round(sum(fact.difficulty for fact in vault) / len(vault)),
         "content": {
             "questions": [

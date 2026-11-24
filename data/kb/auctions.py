@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from kb.generate import LICENSES, SOURCES, Names
+from kb.topics import TOPIC_PIECES_KEY, topic_pieces
 
 SCORERS = "SCORERS"
 ASSISTERS = "ASSISTERS"
@@ -220,6 +221,11 @@ def _auction_line(
         "type": "GAME",
         "gameType": "AUCTION",
         "category": "auctions",
+        # Topics (07 §5.9): each list's team and competition.
+        TOPIC_PIECES_KEY: [
+            topic_pieces(clubs=[goal_list.team_ref], competitions=[goal_list.competition_key])
+            for goal_list, _ in lot
+        ],
         "difficulty": difficulty,
         "content": {
             "lists": [

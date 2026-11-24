@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from kb.generate import LICENSES, SOURCES, Names
+from kb.topics import TOPIC_PIECES_KEY, topic_pieces
 from kb.vaults import DIFFICULTY_BY_STAGE, FINAL, KNOCKOUT_STAGES, VaultMatch, _match_names
 
 STARTERS = 11
@@ -180,6 +181,8 @@ def _lineup_line(
         "type": "GAME",
         "gameType": "LINEUP",
         "category": "lineups",
+        # Topics (07 §5.9): the match's competition.
+        TOPIC_PIECES_KEY: [topic_pieces(competitions=[match.competition_key])],
         "difficulty": min(5, difficulty),
         "content": {
             "title": _title(match, lineup.team_ref, names),
