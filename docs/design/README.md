@@ -24,6 +24,17 @@ Prototype flows start at **1 · First launch (Android)**, **2 · Returning playe
 
 **Not a toggle:** the screen has no "log in / sign up" switch. With social sign-in only, the switch would change the words but not the action. The state comes from the device instead (new or returning), and a hint line covers a returning player on a new phone.
 
+## Flow 2: shell and predictions · Flow 3: battle mode entry
+
+Built by the plugin in `design/figma-plugin/` (see its README), because the Figma MCP tools on the Starter plan allow about 20 calls a month.
+
+- **Nav:** 5 slots, right to left: الماتشات (opens first) · الترتيب · **الملعب** (center, not a tab) · الشلة · حسابي. Man of the Match voting lives on the match, settings under حسابي.
+- **Battle mode is its own app:** the center button walks out of the tunnel (lights off → on) into a full-screen arena with no nav bar; leaving asks only when it costs something (searching, or a running battle).
+- **Matches tab:** date strip (time runs right to left), competition chips, match cards in every state: open, predicted, live, finished, postponed, cancelled. A prediction is `+ / −` per team and **saves itself** (product owner, 2026-11-24); the server locks it at kickoff.
+- **Match details:** scoreboard, my pick and points with "ليه؟", friends' picks (after kickoff, DEC-21), Man of the Match vote with its one-hour countdown.
+- **Numbers:** Western digits everywhere (scores, times, timers) so the Oswald digits and the copy match; a score in a sentence names the winner ("أتلتيكو يكسب 2-0") so the reading direction never flips it.
+- **Placeholders:** points values (DEC-01 is open), team crests (codes until real data, R1).
+
 ## Open
 
 - The app name: `Brand / Wordmark` is a placeholder ("ذا جيم", from `appTitle`).
