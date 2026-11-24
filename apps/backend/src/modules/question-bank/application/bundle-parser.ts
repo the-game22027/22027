@@ -38,6 +38,15 @@ const manifestSchema = z.strictObject({
       names: z.strictObject({ en: nonEmpty, ar: nonEmpty.optional() }),
     }),
   ),
+  /** The topics the lines use (07 §5.9); a bundle without topics plays only under General. */
+  topics: z
+    .array(
+      z.strictObject({
+        slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use lowercase words joined by dashes'),
+        names: z.strictObject({ en: nonEmpty, ar: nonEmpty }),
+      }),
+    )
+    .default([]),
 });
 
 const provenance = z.strictObject({
@@ -54,6 +63,7 @@ const commonLineFields = {
   provenance,
   validUntil: z.iso.datetime({ offset: true }).nullish(),
   humanReviewed: z.partialRecord(locale, z.boolean()).optional(),
+  topics: z.array(z.string()).default([]),
 };
 
 const singleChoiceLineSchema = z.strictObject({
@@ -244,6 +254,7 @@ const toSingleChoiceQuestion = (line: z.infer<typeof singleChoiceLineSchema>): B
   },
   provenance: line.provenance,
   reviewedLocales: reviewedLocalesOf(line.humanReviewed),
+  topics: line.topics,
 });
 
 const toGameBody = (gameType: GameBody['gameType'], content: unknown): { body: GameBody } | { issues: string[] } => {
@@ -334,6 +345,7 @@ const parseQuestionLine = (value: unknown): { question: BundleQuestion } | { iss
       },
       provenance: line.provenance,
       reviewedLocales: reviewedLocalesOf(line.humanReviewed),
+      topics: line.topics,
     },
   };
 };
@@ -443,6 +455,9 @@ export function parseBundle(files: BundleFiles): ParsedBundle {
   for (const slug of findRepeatedValues(slugs)) problems.push(`manifest.json: category "${slug}" is listed twice`);
 
   const knownCategories = new Set(slugs);
+  const topicSlugs = manifest.topics.map((topic) => topic.slug);
+  for (const slug of findRepeatedValues(topicSlugs)) problems.push(`manifest.json: topic "${slug}" is listed twice`);
+  const knownTopics = new Set(topicSlugs);
   const lines = splitLines(files.questionsJsonl);
   const questions: BundleQuestion[] = [];
   lines.forEach((text, index) => {
@@ -451,7 +466,9 @@ export function parseBundle(files: BundleFiles): ParsedBundle {
     if ('error' in json) return void problems.push(`${where}: ${json.error}`);
     const parsed = parseQuestionLine(json.value);
     if ('issues' in parsed) return void problems.push(...parsed.issues.map((issue) => `${where}: ${issue}`));
-    problems.push(...findQuestionProblems(parsed.question, knownCategories).map((problem) => `${where}: ${problem}`));
+    problems.push(
+      ...findQuestionProblems(parsed.question, knownCategories, knownTopics).map((problem) => `${where}: ${problem}`),
+    );
     questions.push(parsed.question);
   });
 

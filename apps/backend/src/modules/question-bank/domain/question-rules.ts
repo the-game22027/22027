@@ -62,12 +62,20 @@ const checkText = (problems: string[], field: string, value: string, maxLength: 
 };
 
 /** Every rule a question breaks without looking at the catalog. An empty list means the shape is valid. */
-export function findQuestionProblems(question: BundleQuestion, knownCategories: ReadonlySet<string>): string[] {
+export function findQuestionProblems(
+  question: BundleQuestion,
+  knownCategories: ReadonlySet<string>,
+  knownTopics: ReadonlySet<string> = new Set(),
+): string[] {
   const problems: string[] = [];
   const { content } = question;
   const locales = localesOfQuestion(content);
 
   if (!knownCategories.has(content.category)) problems.push(`category "${content.category}" is not in the manifest`);
+  for (const topic of question.topics.filter((slug) => !knownTopics.has(slug))) {
+    problems.push(`topic "${topic}" is not in the manifest`);
+  }
+  for (const topic of findRepeatedValues(question.topics)) problems.push(`topic "${topic}" is listed twice`);
   if (!Number.isInteger(content.difficulty) || content.difficulty < 1 || content.difficulty > 5) {
     problems.push('difficulty must be an integer from 1 to 5');
   }

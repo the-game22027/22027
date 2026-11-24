@@ -41,6 +41,15 @@ enum AnswerKind {
   @@map("answer_kind")
 }
 
+/// What rounds are about, for room filters (ADR-0020, 07 §5.9), from bundle manifests. Never deleted: rooms hold slugs.
+model QuestionTopic {
+  slug  String @id
+  /// { en, ar }
+  names Json
+
+  @@map("question_topics")
+}
+
 model QuestionCategory {
   id       String  @id @db.Uuid
   slug     String  @unique
@@ -94,6 +103,8 @@ model Question {
   provenance           Json
   licenseFlags         String[]        @default([]) @map("license_flags")
   validUntil           DateTime?       @map("valid_until") @db.Timestamptz(3)
+  /// Topic slugs for room filters (ADR-0020, 07 §5.9); empty = General only.
+  topics               String[]        @default([])
   importBatchId        String          @map("import_batch_id") @db.Uuid
   publishedAt          DateTime?       @map("published_at") @db.Timestamptz(3)
   disabledAt           DateTime?       @map("disabled_at") @db.Timestamptz(3)
@@ -114,6 +125,7 @@ model Question {
   @@index([status, difficulty, categoryId])
   @@index([status, gameType, difficulty, categoryId])
   @@index([availableLocales], type: Gin)
+  @@index([topics], type: Gin)
   @@map("questions")
 }
 

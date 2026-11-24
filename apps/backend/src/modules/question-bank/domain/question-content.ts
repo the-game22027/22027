@@ -161,6 +161,11 @@ export interface BundleQuestion {
   content: QuestionContent;
   provenance: Provenance;
   reviewedLocales: Locale[];
+  /**
+   * What the round is about, for room filters (ADR-0020, 07 §5.9). Kept out of `content`: a new tag changes no
+   * content hash, so it never makes a new version of a question that was already served.
+   */
+  topics: string[];
 }
 
 /**

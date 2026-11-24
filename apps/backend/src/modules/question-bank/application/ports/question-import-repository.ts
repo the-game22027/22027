@@ -12,6 +12,11 @@ export interface CategoryWrite {
   names: { en: string; ar?: string };
 }
 
+export interface TopicWrite {
+  slug: string;
+  names: { en: string; ar: string };
+}
+
 export interface ImportBatchWrite {
   id: string;
   bundleVersion: string;
@@ -79,6 +84,10 @@ export interface QuestionImportRepository {
   findActiveEntities(externalRefs: readonly string[]): Promise<Map<string, ActiveEntity>>;
   /** Creates missing categories, renames existing ones; returns the id of every slug. */
   saveCategories(categories: readonly CategoryWrite[]): Promise<Map<string, string>>;
+  /** Adds the bundle's topics and refreshes their names (07 §5.9); a topic is never removed, rooms may hold it. */
+  saveTopics(topics: readonly TopicWrite[]): Promise<void>;
+  /** The topics of questions kept as they were, so a new tag reaches rounds whose content did not change. */
+  updateTopics(updates: readonly { questionId: string; topics: readonly string[] }[]): Promise<void>;
   findLatestVersions(externalKeys: readonly string[]): Promise<Map<string, LatestQuestionVersion>>;
   insertQuestions(questions: readonly QuestionWrite[]): Promise<void>;
   replaceContent(questions: readonly QuestionWrite[]): Promise<void>;
