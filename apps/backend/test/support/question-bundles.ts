@@ -109,6 +109,15 @@ export const bundle = (
   return { manifestJson: JSON.stringify(manifest), questionsJsonl, catalogJsonl, linksJsonl, linkMatchesJsonl };
 };
 
+/** The same bundle with these topics listed in its manifest (07 §5.9); tag the lines with `topics: [slug]`. */
+export const withTopics = (files: ReturnType<typeof bundle>, slugs: readonly string[]) => ({
+  ...files,
+  manifestJson: JSON.stringify({
+    ...(JSON.parse(files.manifestJson) as object),
+    topics: slugs.map((slug) => ({ slug, names: { en: `Topic ${slug}`, ar: `موضوع ${slug}` } })),
+  }),
+});
+
 /** Three clubs × three countries; every cell has one player, the top-left cell two. */
 export const gridFixture = () => {
   const id = randomUUID().slice(0, 8);

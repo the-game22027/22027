@@ -6,6 +6,7 @@ export { QuestionBankFacade, type PublishSummary } from './application/question-
 export { QuestionReports } from './application/question-reports';
 export { ContentSelector } from './application/content-selector';
 export { RoundContentQuery } from './application/round-content.query';
+export { TopicQuery, type TopicWithRoundCounts } from './application/topic.query';
 export { AnswerChecker } from './application/answer-checker';
 export { AnswerCatalogQuery } from './application/answer-catalog.query';
 export { type CommonNeighbours, LinkGraphQuery, type LinkedAnswers } from './application/link-graph.query';
