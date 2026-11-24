@@ -14,6 +14,7 @@ import type {
   QuestionReadRepository,
   SlotAnswers,
   StoredGameContent,
+  TopicRoundCount,
 } from '../application/ports/question-read-repository';
 
 const CATALOG_ENTITY_COLUMNS = { id: true, kind: true, names: true, popularity: true } as const;
@@ -53,6 +54,28 @@ export class PrismaQuestionReadRepository implements QuestionReadRepository {
       ORDER BY c.position
       LIMIT ${filter.count}`;
     return rows.map((row) => row.id);
+  }
+
+  async findUnknownTopicSlugs(slugs: readonly string[]): Promise<string[]> {
+    if (slugs.length === 0) return [];
+    const known = await this.txHost.tx.questionTopic.findMany({
+      where: { slug: { in: [...slugs] } },
+      select: { slug: true },
+    });
+    const knownSlugs = new Set(known.map((topic) => topic.slug));
+    return slugs.filter((slug) => !knownSlugs.has(slug));
+  }
+
+  async countPlayableContentPerTopicAndDifficulty(filter: ContentFilter): Promise<TopicRoundCount[]> {
+    const rows = await this.txHost.tx.$queryRaw<(Omit<TopicRoundCount, 'names'> & { names: unknown })[]>`
+      SELECT t.slug, t.names, q.difficulty, count(*)::int AS count
+      FROM questions q
+      CROSS JOIN LATERAL unnest(q.topics) AS tag(slug)
+      JOIN question_topics t ON t.slug = tag.slug
+      WHERE ${buildPlayableContentCondition(filter)}
+      GROUP BY t.slug, t.names, q.difficulty
+      ORDER BY t.slug, q.difficulty`;
+    return rows.map((row) => ({ ...row, names: row.names as TopicRoundCount['names'] }));
   }
 
   async findGameContent(contentId: string): Promise<StoredGameContent | null> {
@@ -249,6 +272,8 @@ function buildPlayableContentCondition(filter: ContentFilter): Prisma.Sql {
   const difficultyFilter = filter.difficulties
     ? Prisma.sql`AND q.difficulty = ANY(${[...filter.difficulties]}::int[])`
     : Prisma.empty;
+  // `&&` (shares any element) runs on the GIN index of `topics` (08 §8.1).
+  const topicFilter = filter.topics?.length ? Prisma.sql`AND q.topics && ${[...filter.topics]}::text[]` : Prisma.empty;
   const answersPerSlotFilter =
     filter.minAnswersPerSlot === undefined
       ? Prisma.empty
@@ -260,5 +285,6 @@ function buildPlayableContentCondition(filter: ContentFilter): Prisma.Sql {
     AND q.available_locales @> ${[...filter.locales]}::text[]
     AND (q.valid_until IS NULL OR q.valid_until > now())
     ${difficultyFilter}
+    ${topicFilter}
     ${answersPerSlotFilter}`;
 }

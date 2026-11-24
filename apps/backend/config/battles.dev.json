@@ -107,7 +107,8 @@
       "maxSegments": 5,
       "maxRoundsMultiplier": 2,
       "allowRepeats": true
-    }
+    },
+    "maxTopics": 5
   },
   "gameTypes": {
     "BUZZER": {

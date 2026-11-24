@@ -7,6 +7,7 @@ import { QUESTION_READ_REPOSITORY } from './application/ports/question-read-repo
 import { QUESTION_REPORT_REPOSITORY } from './application/ports/question-report-repository';
 import { QuestionReports } from './application/question-reports';
 import { RoundContentQuery } from './application/round-content.query';
+import { TopicQuery } from './application/topic.query';
 import { PrismaQuestionReadRepository } from './infrastructure/prisma-question-read.repository';
 import { PrismaQuestionReportRepository } from './infrastructure/prisma-question-report.repository';
 
@@ -18,10 +19,19 @@ import { PrismaQuestionReportRepository } from './infrastructure/prisma-question
     ContentSelector,
     LinkGraphQuery,
     RoundContentQuery,
+    TopicQuery,
     QuestionReports,
     { provide: QUESTION_READ_REPOSITORY, useClass: PrismaQuestionReadRepository },
     { provide: QUESTION_REPORT_REPOSITORY, useClass: PrismaQuestionReportRepository },
   ],
-  exports: [AnswerCatalogQuery, AnswerChecker, ContentSelector, LinkGraphQuery, RoundContentQuery, QuestionReports],
+  exports: [
+    AnswerCatalogQuery,
+    AnswerChecker,
+    ContentSelector,
+    LinkGraphQuery,
+    RoundContentQuery,
+    TopicQuery,
+    QuestionReports,
+  ],
 })
 export class QuestionBankModule {}

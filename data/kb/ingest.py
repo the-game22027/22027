@@ -23,10 +23,13 @@ class Snapshot:
     names: list[tuple[str, str, str, str]] = field(default_factory=list)  # (ref, locale, name, LABEL|ALIAS)
     spells: list[Spell] = field(default_factory=list)
     player_countries: set[tuple[str, str]] = field(default_factory=set)
+    # (club ref, league ref): the scope league each club plays in today, for topics (07 §5.9).
+    club_leagues: set[tuple[str, str]] = field(default_factory=set)
 
 
 def collect_snapshot(client: WikidataClient, scope: Scope, log: Callable[[str], None] = print) -> Snapshot:
-    club_qids = sorted(set(scope.club_ids) | set(find_clubs_in_leagues(client, scope.league_ids)))
+    club_league_pairs = find_club_leagues(client, scope.league_ids)
+    club_qids = sorted(set(scope.club_ids) | {club for club, _ in club_league_pairs})
     log(f"clubs in scope: {len(club_qids)}")
 
     player_sitelinks: dict[str, int] = {}
@@ -76,6 +79,11 @@ def collect_snapshot(client: WikidataClient, scope: Scope, log: Callable[[str], 
 
     add_player_birth_year_and_countries(client, kept_players, snapshot)
     _drop_childhood_spells_and_unused_clubs(snapshot, scope.min_senior_age)
+    snapshot.club_leagues = {
+        (external_ref_from_qid(club), external_ref_from_qid(league))
+        for club, league in club_league_pairs
+        if external_ref_from_qid(club) in snapshot.entities
+    }
     named_qids = [ref.removeprefix("wikidata:") for ref in snapshot.entities]
     snapshot.names = list(fetch_entity_names(client, named_qids))
     log(f"names: {len(snapshot.names)} labels and aliases for {len(named_qids)} entities")
@@ -96,15 +104,16 @@ def _drop_childhood_spells_and_unused_clubs(snapshot: Snapshot, min_senior_age: 
             del snapshot.entities[ref]
 
 
-def find_clubs_in_leagues(client: WikidataClient, league_qids: Iterable[str]) -> list[str]:
+def find_club_leagues(client: WikidataClient, league_qids: Iterable[str]) -> list[tuple[str, str]]:
+    """(club, league) for every club of the scope leagues (P118, the league it plays in today)."""
     league_qids = list(league_qids)
     if not league_qids:
         return []
-    query = f"""SELECT DISTINCT ?club WHERE {{
+    query = f"""SELECT DISTINCT ?club ?league WHERE {{
       {values_block("league", league_qids)}
       ?club wdt:P118 ?league ; wdt:P31 wd:{FOOTBALL_CLUB} .
     }}"""
-    return [qid_from_uri(row["club"]) for row in client.select_rows(query)]
+    return [(qid_from_uri(row["club"]), qid_from_uri(row["league"])) for row in client.select_rows(query)]
 
 
 def _players_of_club_query(club_qid: str) -> str:

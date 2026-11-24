@@ -18,6 +18,7 @@ import type {
   QuestionImportRepository,
   QuestionWrite,
   ReviewUpdate,
+  TopicWrite,
 } from '../application/ports/question-import-repository';
 
 // Rows per statement when writing the catalog: big enough to be fast, small enough for Postgres' parameter limits.
@@ -49,6 +50,7 @@ const contentColumns = ({ question, contentHash, categoryId, status, importBatch
   provenance: question.provenance as unknown as Prisma.InputJsonValue,
   licenseFlags: [...new Set(question.provenance.licenses)],
   validUntil: question.content.validUntil,
+  topics: question.topics,
   importBatchId,
   updatedAt: at,
 });
@@ -169,6 +171,25 @@ export class PrismaQuestionImportRepository implements QuestionImportRepository 
       ids.set(slug, rows[0].id);
     }
     return ids;
+  }
+
+  async saveTopics(topics: readonly TopicWrite[]): Promise<void> {
+    for (const { slug, names } of topics) {
+      await this.txHost.tx.$executeRaw`
+        INSERT INTO question_topics (slug, names) VALUES (${slug}, ${JSON.stringify(names)}::jsonb)
+        ON CONFLICT (slug) DO UPDATE SET names = EXCLUDED.names`;
+    }
+  }
+
+  async updateTopics(updates: readonly { questionId: string; topics: readonly string[] }[]): Promise<void> {
+    for (const chunk of chunksOf([...updates], 1_000)) {
+      await this.txHost.tx.$executeRaw`
+        UPDATE questions q
+        SET topics = ARRAY(SELECT jsonb_array_elements_text(u.topics))
+        FROM jsonb_to_recordset(${JSON.stringify(chunk.map(({ questionId, topics }) => ({ id: questionId, topics })))}::jsonb)
+          AS u(id uuid, topics jsonb)
+        WHERE q.id = u.id AND q.topics IS DISTINCT FROM ARRAY(SELECT jsonb_array_elements_text(u.topics))`;
+    }
   }
 
   async findLatestVersions(externalKeys: readonly string[]): Promise<Map<string, LatestQuestionVersion>> {

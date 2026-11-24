@@ -18,7 +18,7 @@ def replace_knowledge_base_contents(connection: psycopg.Connection, snapshot: Sn
     with connection.transaction():
         # Links point at entities, so they go too; `python -m kb link` rebuilds them from cache in seconds.
         connection.execute(
-            "TRUNCATE core.entity_xref, core.player_country, core.career_spell, core.entity_name, core.entity"
+            "TRUNCATE core.entity_xref, core.club_league, core.player_country, core.career_spell, core.entity_name, core.entity"
         )
         with connection.cursor() as cursor:
             cursor.executemany(
@@ -45,6 +45,10 @@ def replace_knowledge_base_contents(connection: psycopg.Connection, snapshot: Sn
             cursor.executemany(
                 "INSERT INTO core.player_country (player_ref, country_ref) VALUES (%s, %s)",
                 sorted(snapshot.player_countries),
+            )
+            cursor.executemany(
+                "INSERT INTO core.club_league (club_ref, league_ref) VALUES (%s, %s)",
+                sorted(snapshot.club_leagues),
             )
         apply_name_overrides(connection)
 

@@ -281,7 +281,7 @@ The in-game `score` (`points.*` above) decides placements inside one battle. **L
 ## 8. Question topics and difficulty in private rooms (ADR-0020, DEC-64)
 
 - **Topics:** every round carries `topics` (07 §5.9), separate from its `category`. "General" plays everything.
-- **Room setup:** in `LOBBY` the host sets `topics` (empty = General) and `difficultyLevel` (`MIXED`, `EASY`, `MEDIUM`, `HARD`; ranges in `room.difficultyLevels`). Members see them in `room:updated`. The battle snapshots them into `battles.config.selection`.
+- **Room setup:** in `LOBBY` the host sets `topics` (empty = General) and `difficultyLevel` (`MIXED`, `EASY`, `MEDIUM`, `HARD`; ranges in `room.difficultyLevels`). Members see them in `room:updated`. The battle snapshots them into `battles.config.roomFilters` (`{topics, difficulties}`).
 - **Selection:** `ContentSelector.pickContentIds` gets `topics` (any of them) and the level's `difficulties`. Seen questions are still skipped inside the filter, and the refill takes seen questions that match the filter (DEC-44).
 - **Availability:** `GET /v1/battle-topics?gameType=` lists topics with published content in the caller's locale and counts per level, so the app only offers choices that can fill a battle. A room start that cannot fill `roundCount` rounds fails with `409 NOT_ENOUGH_CONTENT` and changes nothing.
 - **Random matchmaking** stays unfiltered (DEC-65).
@@ -295,6 +295,11 @@ The in-game `score` (`points.*` above) decides placements inside one battle. **L
 - **Counts:** `GET /v1/battle-topics?gameType=` counts PUBLISHED, enabled rounds of that game type in the caller's locale per topic and per level (`MIXED` = all). Topics with no round are left out. Seen questions are not subtracted: the count says what exists, and a start still fails with `NOT_ENOUGH_CONTENT` when nothing can be picked. For a game that ignores the room level, every level shows the `MIXED` count.
 - **The battle snapshot** already stores the room's filters (`battles.config.selection`); `play-state` and the room view show `topics`.
 - **Not in P8c:** topics in random matchmaking (DEC-65), topic leaderboards, screens.
+- **As built (2026-11-24):**
+  - Import: a line's `topics` stay outside `content`, so a new tag changes no content hash and makes no new version; a re-import updates the tags of rounds it keeps as they are. A line with a topic the manifest does not list, or a topic twice, fails the import.
+  - Selection: `ContentFilter.topics`; `room.config.topics` reaches `pickContent` for every segment, next to the level. The snapshot is `battles.config.roomFilters` (room battles only; random battles have none), not `config.selection` as designed.
+  - `PATCH` refuses an unknown slug, a slug twice, or more than `rooms.maxTopics` with `400 INVALID_TOPICS`; `topics: []` goes back to General.
+  - `GET /v1/battle-topics` (`RoomTopicsQuery` in `battles`, `TopicQuery` in `question-bank`) counts in the caller's **account** locale, the one battles pick content in, and names topics in it. Counts follow the engine: `MIXED` keeps the game's own `selection.difficulties`, a level replaces them, a GRID counts only boards that pass `minAnswersPerCell`. A disabled game lists nothing.
 
 ## 9. New game types: shared pieces (N0, DEC-68, ADR-0023)
 

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { type AuthContext, CurrentUser } from '@modules/auth';
 import { CLOCK, type Clock } from '@shared/kernel';
@@ -6,8 +6,10 @@ import { BattleEngine } from '../application/battle-engine';
 import { BATTLE_SETTINGS, type BattleSettings } from '../application/battle-settings';
 import { MatchmakingService } from '../application/matchmaking.service';
 import { RoomService } from '../application/room.service';
+import { RoomTopicsQuery } from '../application/room-topics.query';
 import type { QueueTicket } from '../application/ports/matchmaking-queue';
 import { MatchmakingJoinRefusedError } from '../domain/battle-errors';
+import { BattleTopicsDto, BattleTopicsQueryDto } from './dto/battle-room.dto';
 import { JoinMatchmakingDto, MatchmakingTicketDto, PlayStateDto } from './dto/play-state.dto';
 
 @ApiTags('battles')
@@ -18,6 +20,7 @@ export class BattlesController {
     private readonly matchmaking: MatchmakingService,
     private readonly engine: BattleEngine,
     private readonly rooms: RoomService,
+    private readonly roomTopics: RoomTopicsQuery,
     @Inject(BATTLE_SETTINGS) private readonly settings: BattleSettings,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
@@ -31,6 +34,15 @@ export class BattlesController {
       battle: this.engine.findLiveBattleIdOfUser(auth.userId),
       serverTime: this.clock.now().toISOString(),
     };
+  }
+
+  /**
+   * Topics a room host can pick for a game (08 §8.1), with rounds per level in the caller's language. Topics without
+   * rounds are left out; a start can still fail with NOT_ENOUGH_CONTENT once the room's players have seen them.
+   */
+  @Get('battle-topics')
+  async topics(@CurrentUser() auth: AuthContext, @Query() query: BattleTopicsQueryDto): Promise<BattleTopicsDto> {
+    return { items: await this.roomTopics.findTopicsForGame(auth.userId, query.gameType) };
   }
 
   /** Same as WS `matchmaking:join`; the match itself still arrives on the socket as `battle:found`. */

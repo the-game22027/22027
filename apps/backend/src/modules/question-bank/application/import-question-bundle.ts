@@ -125,6 +125,7 @@ export class ImportQuestionBundle {
     const categoryIds = await this.repository.saveCategories(
       manifest.categories.map((category) => ({ id: this.ids.next(), ...category })),
     );
+    await this.repository.saveTopics(manifest.topics);
     const latestVersions = await this.repository.findLatestVersions(questions.map((question) => question.externalKey));
 
     const batchId = this.ids.next();
@@ -133,6 +134,7 @@ export class ImportQuestionBundle {
     const replacements: QuestionWrite[] = [];
     const reviews: ReviewUpdate[] = [];
     const carriedOver: string[] = [];
+    const carriedOverTopics: { questionId: string; topics: string[] }[] = [];
     const superseded: string[] = [];
     for (const question of questions) {
       const contentHash = computeContentHash(question.content);
@@ -169,6 +171,7 @@ export class ImportQuestionBundle {
           break;
         case 'RECORD_REVIEWS':
           carriedOver.push(decision.questionId);
+          carriedOverTopics.push({ questionId: decision.questionId, topics: question.topics });
           reviews.push({
             questionId: decision.questionId,
             newlyReviewedLocales: decision.newlyReviewedLocales,
@@ -177,6 +180,7 @@ export class ImportQuestionBundle {
           break;
         case 'UNCHANGED':
           carriedOver.push(decision.questionId);
+          carriedOverTopics.push({ questionId: decision.questionId, topics: question.topics });
           break;
       }
     }
@@ -197,6 +201,7 @@ export class ImportQuestionBundle {
     await this.repository.replaceContent(replacements);
     await this.repository.recordReviews(reviews, at);
     await this.repository.moveQuestionsToBatch(carriedOver, batchId);
+    await this.repository.updateTopics(carriedOverTopics);
     return { bundleVersion, alreadyImported: false, counts, catalogSize, linkCount: linkGraph?.links.length ?? null };
   }
 

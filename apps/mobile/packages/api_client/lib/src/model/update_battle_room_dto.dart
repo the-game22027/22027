@@ -18,7 +18,15 @@ part 'update_battle_room_dto.g.dart';
 )
 class UpdateBattleRoomDto {
   /// Returns a new [UpdateBattleRoomDto] instance.
-  UpdateBattleRoomDto({this.difficultyLevel, this.gameType, this.segments});
+  UpdateBattleRoomDto({
+    this.difficultyLevel,
+
+    this.gameType,
+
+    this.segments,
+
+    this.topics,
+  });
 
   @JsonKey(
     name: r'difficultyLevel',
@@ -42,17 +50,25 @@ class UpdateBattleRoomDto {
   @JsonKey(name: r'segments', required: false, includeIfNull: false)
   final List<RoomSegmentChoiceDto>? segments;
 
+  /// Topic slugs from `GET /v1/battle-topics`; a round plays when it has any of them (08 §8.1). `[]` = General. Up to `rooms.maxTopics`, none twice (`400 INVALID_TOPICS`, also for an unknown slug).
+  @JsonKey(name: r'topics', required: false, includeIfNull: false)
+  final List<String>? topics;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is UpdateBattleRoomDto &&
           other.difficultyLevel == difficultyLevel &&
           other.gameType == gameType &&
-          other.segments == segments;
+          other.segments == segments &&
+          other.topics == topics;
 
   @override
   int get hashCode =>
-      difficultyLevel.hashCode + gameType.hashCode + segments.hashCode;
+      difficultyLevel.hashCode +
+      gameType.hashCode +
+      segments.hashCode +
+      topics.hashCode;
 
   factory UpdateBattleRoomDto.fromJson(Map<String, dynamic> json) =>
       _$UpdateBattleRoomDtoFromJson(json);

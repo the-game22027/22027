@@ -12,6 +12,8 @@ export interface ContentFilter {
   /** The content must be playable in every one of these locales. */
   locales: readonly Locale[];
   difficulties?: readonly number[];
+  /** Any of these topic slugs (07 §5.9, DEC-64 b); missing or empty = no topic filter. */
+  topics?: readonly string[];
   /** Grid only: every cell needs at least this many accepted answers (game config `minAnswersPerCell`). */
   minAnswersPerSlot?: number;
 }
@@ -52,6 +54,14 @@ export interface CommonNeighbour extends AnswerCandidate {
   evidence: [LocalizedText, LocalizedText];
 }
 
+/** Playable rounds of one topic at one difficulty (08 §8.1). */
+export interface TopicRoundCount {
+  slug: string;
+  names: { en: string; ar: string };
+  difficulty: number;
+  count: number;
+}
+
 export interface QuestionReadRepository {
   /** Random ids of published, unexpired content matching the criteria; fewer when the bank is short. */
   pickRandomContentIds(criteria: ContentSelectionCriteria): Promise<string[]>;
@@ -72,6 +82,10 @@ export interface QuestionReadRepository {
   findPlayerNamedByAnyRun(runs: readonly string[], maxSharedBy: number): Promise<string | null>;
   /** The most popular active entities of a kind, without the given ids: plausible wrong answers for bots. */
   findPopularEntityIdsOfKind(kind: EntityKind, excludeIds: readonly string[], limit: number): Promise<string[]>;
+  /** The slugs of `slugs` that no bundle manifest has listed. */
+  findUnknownTopicSlugs(slugs: readonly string[]): Promise<string[]>;
+  /** Content the filter would play (its `count` is ignored), counted per topic and difficulty; untagged content left out. */
+  countPlayableContentPerTopicAndDifficulty(filter: ContentFilter): Promise<TopicRoundCount[]>;
   /** Every neighbour of the ball for this pass type (08 §15.8), the best known first. */
   findLinkedAnswers(ballEntityId: string, passType: PassType): Promise<LinkedAnswer[]>;
   /** Every entity linked to both balls by this pass type (08 §16.7), the best known first. */

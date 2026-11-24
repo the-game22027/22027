@@ -7,6 +7,9 @@ doc/AuthTokensDto.md
 doc/BattleRoomDto.md
 doc/BattleRoomMemberDto.md
 doc/BattleRoomsApi.md
+doc/BattleTopicCountsDto.md
+doc/BattleTopicDto.md
+doc/BattleTopicsDto.md
 doc/BattlesApi.md
 doc/CompetitionDto.md
 doc/CompetitionListDto.md
@@ -91,6 +94,9 @@ lib/src/deserialize.dart
 lib/src/model/auth_tokens_dto.dart
 lib/src/model/battle_room_dto.dart
 lib/src/model/battle_room_member_dto.dart
+lib/src/model/battle_topic_counts_dto.dart
+lib/src/model/battle_topic_dto.dart
+lib/src/model/battle_topics_dto.dart
 lib/src/model/competition_dto.dart
 lib/src/model/competition_list_dto.dart
 lib/src/model/connected_user_dto.dart

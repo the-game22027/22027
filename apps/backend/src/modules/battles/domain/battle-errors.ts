@@ -34,6 +34,7 @@ const ROOM_ERROR_KINDS = {
   PLAYER_BUSY: 'CONFLICT',
   NOT_ENOUGH_CONTENT: 'CONFLICT',
   INVALID_SEGMENTS: 'VALIDATION',
+  INVALID_TOPICS: 'VALIDATION',
 } as const;
 
 const ROOM_ERROR_MESSAGES: Record<keyof typeof ROOM_ERROR_KINDS, string> = {
@@ -45,8 +46,9 @@ const ROOM_ERROR_MESSAGES: Record<keyof typeof ROOM_ERROR_KINDS, string> = {
   GAME_TYPE_PLAYER_COUNT: 'This game cannot be played with this many players.',
   GAME_TYPE_UNAVAILABLE: 'This game type cannot be played right now.',
   PLAYER_BUSY: 'You are already queued, in a room, or in a battle.',
-  NOT_ENOUGH_CONTENT: 'There are not enough questions for this game and level.',
+  NOT_ENOUGH_CONTENT: 'There are not enough questions for this game, these topics and this level.',
   INVALID_SEGMENTS: 'The list of games breaks the room limits: too many games, a game twice, or too many questions.',
+  INVALID_TOPICS: 'A topic is unknown, listed twice, or there are more topics than a room allows.',
 };
 
 export type RoomRefusalCode = keyof typeof ROOM_ERROR_KINDS;

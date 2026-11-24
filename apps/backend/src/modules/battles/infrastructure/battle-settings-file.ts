@@ -297,6 +297,7 @@ const settingsSchema = z
         maxRoundsMultiplier: z.number().int().positive(),
         allowRepeats: z.boolean(),
       }),
+      maxTopics: z.number().int().positive(),
     }),
     gameTypes: z.strictObject({
       BUZZER: revealGame.optional(),

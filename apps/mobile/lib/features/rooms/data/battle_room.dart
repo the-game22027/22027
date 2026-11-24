@@ -103,3 +103,21 @@ String convertRoomDifficultyLevelToCode(RoomDifficultyLevel level) =>
       RoomDifficultyLevel.medium => 'MEDIUM',
       RoomDifficultyLevel.hard => 'HARD',
     };
+
+/// A topic a room host can pick for one game (API `BattleTopic`, 08 §8.1), named in the
+/// player's language. [roundCounts] says how many rounds each room level draws from; hide a
+/// choice whose count cannot fill the game. A start can still fail with `NOT_ENOUGH_CONTENT`
+/// once the room's players have seen those rounds.
+class BattleTopic {
+  const BattleTopic({
+    required this.slug,
+    required this.name,
+    required this.roundCounts,
+  });
+
+  final String slug;
+  final String name;
+  final Map<RoomDifficultyLevel, int> roundCounts;
+
+  int countRoundsAtLevel(RoomDifficultyLevel level) => roundCounts[level] ?? 0;
+}

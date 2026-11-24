@@ -2,8 +2,9 @@
 
 import hashlib
 import json
+from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import psycopg
@@ -28,6 +29,7 @@ from kb.lineup_rounds import LineupPlayer, SourcedLineup, lineup_rounds, without
 from kb.links import LinkGraph, LinkMatch, build_link_graph, one_two_rounds
 from kb.mines import mines_rounds
 from kb.threads import FinalGoal, collect_thread_facts, thread_rounds
+from kb.topics import TOPIC_PIECES_KEY, TopicFacts, load_topics, tag_line_topics
 from kb.vaults import KNOCKOUT_STAGES, VaultMatch, vault_facts, vault_rounds
 
 GENERATOR_VERSION = "kb-generate-3"  # 2: catalog lines carry nameWords (ADR-0021); 3: optional link graph
@@ -57,6 +59,8 @@ class BundleSummary:
     catalog_checksum: str
     link_count: int = 0
     links_checksum: str | None = None
+    # Rounds per topic slug (07 §5.9), to see before import which topics can fill a battle.
+    rounds_by_topic: dict[str, int] = field(default_factory=dict)
 
 
 def build_bundle(
@@ -97,6 +101,7 @@ def build_bundle(
     threads_per_final: int = 3,
     imposter_count: int = 0,
     imposter_min_sitelinks: int = 60,
+    topic_board_share: float = 0.5,
 ) -> BundleSummary:
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
     kb_version = _kb_version(connection)
@@ -275,7 +280,30 @@ def build_bundle(
             bridge_count,
         )
         lines = sorted(lines + seeds + boards, key=lambda line: line["externalKey"])
-    return _write_bundle(out_dir, bundle_version, kb_version, lines, entries, graph)
+    topics = load_topics()
+    topic_facts = load_topic_facts(connection)
+    for line in lines:
+        line["topics"] = tag_line_topics(line, topics, topic_facts, topic_board_share)
+        line.pop(TOPIC_PIECES_KEY, None)
+    used = {slug for line in lines for slug in line["topics"]}
+    listed = [{"slug": topic.slug, "names": topic.names} for topic in topics if topic.slug in used]
+    return _write_bundle(out_dir, bundle_version, kb_version, lines, entries, graph, listed)
+
+
+def load_topic_facts(connection: psycopg.Connection) -> TopicFacts:
+    """Each club's league today (core.club_league), each player's senior clubs, and every entity's kind."""
+    kinds = dict(connection.execute("SELECT external_ref, kind FROM core.entity").fetchall())
+    leagues: dict[str, set[str]] = defaultdict(set)
+    for club_ref, league_ref in connection.execute("SELECT club_ref, league_ref FROM core.club_league"):
+        leagues[club_ref].add(league_ref)
+    clubs: dict[str, set[str]] = defaultdict(set)
+    for player_ref, team_ref in connection.execute("SELECT player_ref, team_ref FROM core.career_spell"):
+        clubs[player_ref].add(team_ref)
+    return TopicFacts(
+        leagues_of_club={club: frozenset(refs) for club, refs in leagues.items()},
+        clubs_of_player={player: frozenset(refs) for player, refs in clubs.items()},
+        kind_of=kinds.get,
+    )
 
 
 def pick_buzzer_rounds(
@@ -528,6 +556,7 @@ def _write_bundle(
     lines: list[dict],
     entries: list[dict],
     graph: LinkGraph | None = None,
+    topics: list[dict] | None = None,
 ) -> BundleSummary:
     out_dir.mkdir(parents=True, exist_ok=True)
     body = "".join(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n" for line in lines).encode(
@@ -544,6 +573,8 @@ def _write_bundle(
         "checksum": checksum,
         "catalogChecksum": catalog_checksum,
         "categories": CATEGORIES,
+        # Only the topics some line uses (07 §5.9).
+        "topics": topics or [],
     }
     links_checksum = None
     if graph is not None:
@@ -557,8 +588,11 @@ def _write_bundle(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     by_game_type: dict[str, int] = {}
+    rounds_by_topic: dict[str, int] = {}
     for line in lines:
         by_game_type[line["gameType"]] = by_game_type.get(line["gameType"], 0) + 1
+        for slug in line.get("topics", []):
+            rounds_by_topic[slug] = rounds_by_topic.get(slug, 0) + 1
     return BundleSummary(
         len(lines),
         by_game_type,
@@ -567,6 +601,7 @@ def _write_bundle(
         catalog_checksum,
         len(graph.links) if graph else 0,
         links_checksum,
+        rounds_by_topic,
     )
 
 

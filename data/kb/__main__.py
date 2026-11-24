@@ -112,6 +112,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     bundle.add_argument("--imposters", type=int, default=0, help="IMPOSTER (المندس) secrets, one player each")
     bundle.add_argument(
+        "--topic-board-share",
+        type=float,
+        default=0.5,
+        help="a GRID, HEX or BRIDGE board takes a topic when at least this share of it belongs to it (07 §5.9)",
+    )
+    bundle.add_argument(
         "--imposter-min-sitelinks", type=int, default=60, help="how known every IMPOSTER secret must be"
     )
     bundle.add_argument(
@@ -213,11 +219,13 @@ def main(argv: list[str] | None = None) -> int:
                 threads_per_final=args.threads_per_final,
                 imposter_count=args.imposters,
                 imposter_min_sitelinks=args.imposter_min_sitelinks,
+                topic_board_share=args.topic_board_share,
             )
             print(
                 f"{args.version}: {summary.question_count} rounds {summary.by_game_type}, "
                 f"catalog {summary.catalog_size} entities, {summary.link_count} links → {args.out}"
             )
+            print(f"rounds per topic: {dict(sorted(summary.rounds_by_topic.items()))}")
         elif args.command == "link":
             client = WikidataClient(connection, refresh=args.refresh)
             # Registry order whatever the command line says: Transfermarkt first, so a person it knows as a

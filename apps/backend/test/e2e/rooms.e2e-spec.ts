@@ -8,8 +8,9 @@ import { ImportQuestionBundle } from '../../src/modules/question-bank/applicatio
 import { QuestionBankFacade } from '../../src/modules/question-bank/application/question-bank.facade';
 import { QuestionBankCliModule } from '../../src/modules/question-bank/question-bank-cli.module';
 import { CoreModule } from '../../src/shared/infrastructure/core.module';
+import { PrismaService } from '../../src/shared/infrastructure/persistence';
 import { writeBattleConfigFile } from '../support/battle-config';
-import { bundle, imposterFixture, vaultLine } from '../support/question-bundles';
+import { bundle, imposterFixture, vaultLine, withTopics } from '../support/question-bundles';
 import { devSignIn } from '../support/sign-in';
 import { createApiTestApp, testConfig } from '../support/test-app';
 
@@ -30,6 +31,7 @@ interface RoomBody {
   maxPlayers: number;
   gameType: string;
   difficultyLevel: string;
+  topics: string[];
   currentBattleId: string | null;
 }
 
@@ -66,6 +68,11 @@ describe('private rooms (e2e)', () => {
   const sockets: Socket[] = [];
 
   const imposter = imposterFixture();
+  // Two more vaults (same code) tagged with a topic of this run; five more topics listed with no rounds (08 §8.1).
+  const topic = `topic-${randomUUID().slice(0, 8)}`;
+  const emptyTopics = [1, 2, 3, 4, 5].map((n) => `${topic}-empty-${String(n)}`);
+  const taggedVaultKeys = [`test:${randomUUID()}`, `test:${randomUUID()}`];
+  let taggedVaultIds: string[] = [];
 
   /** Four published vaults (code 7653), enough for a battle and its rematch with nobody seeing one twice; two secrets. */
   beforeAll(async () => {
@@ -77,17 +84,25 @@ describe('private rooms (e2e)', () => {
     await moduleRef
       .get(ImportQuestionBundle)
       .importBundle(
-        bundle(
-          version,
-          [
-            ...[1, 2, 3, 4].map(() => vaultLine(`test:${randomUUID()}`)),
-            imposter.line(`test:${randomUUID()}`),
-            imposter.line(`test:${randomUUID()}`),
-          ],
-          imposter.entities,
+        withTopics(
+          bundle(
+            version,
+            [
+              ...[1, 2, 3, 4].map(() => vaultLine(`test:${randomUUID()}`)),
+              ...taggedVaultKeys.map((key) => ({ ...vaultLine(key), topics: [topic] })),
+              imposter.line(`test:${randomUUID()}`),
+              imposter.line(`test:${randomUUID()}`),
+            ],
+            imposter.entities,
+          ),
+          [topic, ...emptyTopics],
         ),
       );
     await moduleRef.get(QuestionBankFacade).publishQuestionsOfBundle(version);
+    const tagged = await moduleRef
+      .get(PrismaService)
+      .question.findMany({ where: { externalKey: { in: taggedVaultKeys } }, select: { id: true } });
+    taggedVaultIds = tagged.map((row) => row.id);
     await moduleRef.close();
   });
 
@@ -141,6 +156,7 @@ describe('private rooms (e2e)', () => {
       playState: () => auth(http().get('/v1/me/play-state')),
       block: (userId: string) => auth(http().put(`/v1/me/blocks/${userId}`)),
       queue: (gameType = 'VAULT') => auth(http().post('/v1/battles/matchmaking')).send({ gameType }),
+      topics: (gameType: string) => auth(http().get('/v1/battle-topics').query({ gameType })),
     };
   };
   type Player = Awaited<ReturnType<typeof connectPlayer>>;
@@ -293,6 +309,56 @@ describe('private rooms (e2e)', () => {
         .filter((event) => event.type === 'round:result' && event.battleId === battleId)
         .map((event) => event.data['questionId']);
       expect(new Set(questionIds).size).toBe(2);
+    });
+
+    it("lists topics with rounds per level, refuses bad lists, and plays only the room's topics (08 §8.1)", async () => {
+      const host = await connectPlayer();
+      const friend = await connectPlayer();
+      const room = await roomWith(host, friend);
+      expect(room.topics).toEqual([]);
+
+      const listed = (await host.topics('VAULT').expect(200)).body as { items: { slug: string }[] };
+      // Vault lines are difficulty 2: EASY in the dev config's levels.
+      expect(listed.items.find((item) => item.slug === topic)).toEqual({
+        slug: topic,
+        name: expect.stringContaining(topic) as string,
+        counts: { MIXED: 2, EASY: 2, MEDIUM: 0, HARD: 0 },
+      });
+      expect(listed.items.map((item) => item.slug)).not.toContain(emptyTopics[0]);
+      await host.topics('NOT_A_GAME').expect(400);
+
+      for (const topics of [['mars-league'], [topic, topic], [topic, ...emptyTopics]]) {
+        await host
+          .update(room.id, { topics })
+          .expect(400)
+          .expect((res) => expect(res.body.code).toBe('INVALID_TOPICS'));
+      }
+      await host.update(room.id, { topics: [emptyTopics[0]] }).expect(200);
+      await host
+        .start(room.id)
+        .expect(409)
+        .expect((res) => expect(res.body.code).toBe('NOT_ENOUGH_CONTENT'));
+
+      const updated = (await host.update(room.id, { topics: [topic] }).expect(200)).body as RoomBody;
+      expect(updated.topics).toEqual([topic]);
+      await friend.waitFor('room:updated', (event) => (event.data['room'] as RoomBody).topics.includes(topic));
+      const battleId = ((await host.start(room.id).expect(202)).body as { battleId: string }).battleId;
+      for (const player of [host, friend]) {
+        await player.waitFor('battle:found', (event) => event.battleId === battleId);
+        await player.send('battle:ready', { battleId });
+      }
+      await friend.waitFor('round:start', (event) => event.battleId === battleId);
+      await friend.send('vault:try', { battleId, roundNo: 1, code: '7653' });
+      const result = await friend.waitFor('round:result', (event) => event.battleId === battleId);
+      expect(taggedVaultIds).toContain(result.data['questionId']);
+      await friend.waitFor('battle:completed', (event) => event.battleId === battleId);
+
+      // Earlier room:updated events were in the lobby too, so ask the room itself until the battle is over.
+      while (((await host.get(room.id).expect(200)).body as RoomBody).currentBattleId !== null) {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      const general = (await host.update(room.id, { topics: [] }).expect(200)).body as RoomBody;
+      expect(general.topics).toEqual([]);
     });
 
     it('decides the last seat, a join during a start, and a double start one at a time', async () => {

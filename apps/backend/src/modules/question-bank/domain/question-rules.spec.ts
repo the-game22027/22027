@@ -23,6 +23,7 @@ const validQuestion = (): SingleChoiceQuestion => ({
   },
   provenance: { facts: [], sources: ['hand-written'], licenses: [], kbVersion: 'none' },
   reviewedLocales: ['en'],
+  topics: [],
 });
 
 const problemsAfter = (change: (question: SingleChoiceQuestion) => void): string[] => {

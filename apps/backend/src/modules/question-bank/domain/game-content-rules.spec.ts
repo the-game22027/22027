@@ -17,6 +17,7 @@ const question = (content: Omit<GameContent, 'type' | 'category' | 'difficulty' 
   content: { type: 'GAME', category: 'players', difficulty: 2, validUntil: null, ...content },
   provenance: { facts: [], sources: ['test'], licenses: [], kbVersion: 'none' },
   reviewedLocales: [],
+  topics: [],
 });
 
 const buzzer = () =>

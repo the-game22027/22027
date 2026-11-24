@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { randomInt } from 'node:crypto';
 import { Transactional } from '@nestjs-cls/transactional';
-import type { GameType } from '@modules/question-bank';
+import { type GameType, TopicQuery } from '@modules/question-bank';
 import { SocialQuery } from '@modules/social';
 import { type PublicUser, UsersFacade } from '@modules/users';
 import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator } from '@shared/kernel';
@@ -18,6 +18,7 @@ import {
   findJoinRefusal,
   findSegmentListRefusal,
   findStartRefusal,
+  findTopicListRefusal,
   isMemberOfRoom,
   type RoomFacts,
 } from '../domain/rooms/room-rules';
@@ -94,6 +95,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     private readonly engine: BattleEngine,
     private readonly users: UsersFacade,
     private readonly social: SocialQuery,
+    private readonly topics: TopicQuery,
     @Inject(ACTIVITY_GUARD) private readonly activities: ActivityGuard,
     @Inject(BATTLE_NOTIFIER) private readonly notifier: BattleNotifier,
     @Inject(TIMER_SCHEDULER) private readonly timers: TimerScheduler,
@@ -186,13 +188,18 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
   }
 
   /**
-   * The host changes the games or the level while in the lobby (ADR-0020, 08 §19.4). `gameType` alone makes a
-   * one-game list; `segments` replaces the list and wins over `gameType`.
+   * The host changes the games, the topics or the level while in the lobby (ADR-0020, 08 §8.1, §19.4). `gameType`
+   * alone makes a one-game list; `segments` replaces the list and wins over `gameType`. `topics: []` is General.
    */
   async updateRoom(
     userId: string,
     roomId: string,
-    change: { gameType?: GameType; segments?: RoomSegmentChoice[]; difficultyLevel?: RoomDifficultyLevel },
+    change: {
+      gameType?: GameType;
+      segments?: RoomSegmentChoice[];
+      topics?: string[];
+      difficultyLevel?: RoomDifficultyLevel;
+    },
   ): Promise<RoomView> {
     const segments = change.segments ?? (change.gameType ? [{ gameType: change.gameType, roundCount: null }] : null);
     if (segments) {
@@ -206,8 +213,13 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       );
       if (refusal) refuse(refusal);
     }
+    if (change.topics) {
+      if (findTopicListRefusal(change.topics, this.settings.rooms.maxTopics)) refuse('INVALID_TOPICS');
+      if ((await this.topics.findUnknownTopicSlugs(change.topics)).length > 0) refuse('INVALID_TOPICS');
+    }
     const room = await this.updateLockedRoom(userId, roomId, {
       ...(segments ? { segments } : {}),
+      ...(change.topics ? { topics: change.topics } : {}),
       ...(change.difficultyLevel ? { difficultyLevel: change.difficultyLevel } : {}),
     });
     const view = await this.viewOf(room);
@@ -244,7 +256,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
 
   /**
    * Starts a battle of the room's game type with every present member. A second tap while the battle runs returns
-   * the same battle id. Fails with NOT_ENOUGH_CONTENT when the level leaves no playable questions.
+   * the same battle id. Fails with NOT_ENOUGH_CONTENT when the topics and level leave no playable questions.
    */
   async startBattle(userId: string, roomId: string): Promise<string> {
     const { room, battleId, isNew } = await this.startLockedRoom(userId, roomId);
@@ -257,6 +269,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
         segments: segmentsOf(room),
         userIds: room.members.map((member) => member.userId),
         difficulties: level === 'MIXED' ? null : this.settings.rooms.difficultyLevels[level],
+        topics: room.config.topics,
       });
     } catch (error) {
       await this.returnToLobby(roomId, battleId);
@@ -290,7 +303,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
   private async updateLockedRoom(
     userId: string,
     roomId: string,
-    change: { segments?: RoomSegmentChoice[]; difficultyLevel?: RoomDifficultyLevel },
+    change: { segments?: RoomSegmentChoice[]; topics?: string[]; difficultyLevel?: RoomDifficultyLevel },
   ): Promise<StoredRoom> {
     const room = await this.lockRoomOfMember(roomId, userId);
     if (room.hostUserId !== userId) return refuse('ROOM_NOT_HOST');
@@ -299,11 +312,12 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     const config = {
       ...room.config,
       ...(change.segments ? { segments: change.segments } : {}),
+      ...(change.topics ? { topics: change.topics } : {}),
       ...(change.difficultyLevel ? { difficultyLevel: change.difficultyLevel } : {}),
     };
     await this.rooms.updateRoom(roomId, {
       ...(change.segments ? { gameType: change.segments[0].gameType } : {}),
-      ...(change.segments || change.difficultyLevel ? { config } : {}),
+      ...(change.segments || change.topics || change.difficultyLevel ? { config } : {}),
       activityAt: now,
       expiresAt: this.idleDeadlineFrom(now),
     });

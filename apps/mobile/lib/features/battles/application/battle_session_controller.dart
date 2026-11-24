@@ -135,11 +135,13 @@ class BattleSessionController extends Notifier<BattleSessionState> {
   Future<BattleRoom> joinRoom(String code) async =>
       _enterRoom(await ref.read(roomsRepositoryProvider).joinRoom(code));
 
-  /// The host changes the room's games or level; members learn it from `room:updated`.
-  /// [segments] is the list of games in order (`INVALID_SEGMENTS` past the room limits).
+  /// The host changes the room's games, topics or level; members learn it from `room:updated`.
+  /// [segments] is the list of games in order (`INVALID_SEGMENTS` past the room limits);
+  /// [topics] are slugs from `RoomsRepository.fetchTopicsForGame`, `[]` for General.
   Future<BattleRoom> updateRoom({
     GameType? gameType,
     List<RoomSegmentChoice>? segments,
+    List<String>? topics,
     RoomDifficultyLevel? difficultyLevel,
   }) async {
     final room = _requireRoom();
@@ -150,6 +152,7 @@ class BattleSessionController extends Notifier<BattleSessionState> {
             room.id,
             gameType: gameType,
             segments: segments,
+            topics: topics,
             difficultyLevel: difficultyLevel,
           ),
     );

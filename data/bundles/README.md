@@ -5,13 +5,21 @@ Each folder is one bundle: `manifest.json`, `questions.jsonl` and optionally `ca
 Import one into the app database (from `apps/backend`):
 
 ```bash
-npm run cli -- questions:import ../../data/bundles/dev-0014
-npm run cli -- questions:publish dev-0014 --include-drafts   # development only: the rounds are unreviewed
+npm run cli -- questions:import ../../data/bundles/dev-0015
+npm run cli -- questions:publish dev-0015 --include-drafts   # development only: the rounds are unreviewed
 ```
 
 Importing the same bundle twice changes nothing. A bundle version is never reused: a changed bundle gets a new folder and a new `bundleVersion`.
 
-## dev-0014 (use this one)
+## dev-0015 (use this one)
+
+dev-0014 with **topic tags** (07 §5.9, P8c): every line has `topics`, and the manifest lists the 14 topics at least one line uses (`copa-america` has none). Same 689 rounds, catalog and link graph: importing over dev-0014 leaves every round unchanged and only retags them. 529 rounds have a topic; 160 have none and play only under General: every `BRIDGE` and 29 of 30 `HEX` (no league holds half the board's clubs), 68 `THREAD` (finals of competitions outside `topics.toml`), 12 `VAULT`, 11 `MINES`. Rounds per topic: premier-league 240, serie-a 212, ligue-1 167, national-teams 169, la-liga 163, bundesliga 159, primeira-liga 74, champions-league 67, saudi-pro-league 64, eredivisie 46, euro 40, world-cup 18, afcon 14, egyptian-premier-league 6.
+
+```bash
+.venv/bin/python -m kb bundle --version dev-0015 --out bundles/dev-0015 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40
+```
+
+## dev-0014
 
 dev-0013 plus **40 `IMPOSTER` secrets** (08 §18.5): the best-known catalog players with a club in the catalog, 20 at difficulty 1 and 20 at difficulty 2 (only those exist above 60 sitelinks). 689 rounds; the 8,192-entity catalog and the 22,876-link graph are identical to dev-0013 (every secret was already in the catalog). Importing over dev-0013 adds the 40 rounds and leaves the other 649 unchanged.
 

@@ -52,6 +52,7 @@ export class RoomsController {
       ...(body.segments
         ? { segments: body.segments.map(({ gameType, roundCount }) => ({ gameType, roundCount: roundCount ?? null })) }
         : {}),
+      ...(body.topics ? { topics: body.topics } : {}),
       ...(body.difficultyLevel ? { difficultyLevel: body.difficultyLevel } : {}),
     });
   }
