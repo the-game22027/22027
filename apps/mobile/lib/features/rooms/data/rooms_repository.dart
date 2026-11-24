@@ -13,11 +13,28 @@ import 'package:the_game/features/social/data/social_mappers.dart';
 ///
 /// Refusals come back as [AppError] codes: `ROOM_NOT_FOUND` (also a block, on purpose),
 /// `ROOM_FULL`, `ROOM_NOT_IN_LOBBY`, `ROOM_NOT_HOST`, `ROOM_NOT_ENOUGH_PLAYERS`,
-/// `GAME_TYPE_PLAYER_COUNT`, `PLAYER_BUSY`, `NOT_ENOUGH_CONTENT`, `RATE_LIMITED`.
+/// `GAME_TYPE_PLAYER_COUNT`, `PLAYER_BUSY`, `NOT_ENOUGH_CONTENT`, `INVALID_SEGMENTS`,
+/// `INVALID_TOPICS`, `RATE_LIMITED`.
 class RoomsRepository {
-  RoomsRepository({required BattleRoomsApi roomsApi}) : _roomsApi = roomsApi;
+  RoomsRepository({
+    required BattleRoomsApi roomsApi,
+    required BattlesApi battlesApi,
+  }) : _roomsApi = roomsApi,
+       _battlesApi = battlesApi;
 
   final BattleRoomsApi _roomsApi;
+  final BattlesApi _battlesApi;
+
+  /// `GET /v1/battle-topics?gameType=`: the topics a host can pick for [gameType], with rounds
+  /// per level in the player's language. Topics without rounds are not listed.
+  Future<List<BattleTopic>> fetchTopicsForGame(GameType gameType) async {
+    final topics = await sendRequestAndReadData(
+      () => _battlesApi.battlesControllerTopicsV1(
+        gameType: convertGameTypeToCode(gameType),
+      ),
+    );
+    return [for (final topic in topics.items) convertBattleTopic(topic)];
+  }
 
   /// `POST /v1/battle-rooms`: you are the host; share the room's code.
   Future<BattleRoom> createRoom(GameType gameType) async => convertBattleRoom(
@@ -48,13 +65,16 @@ class RoomsRepository {
     ),
   );
 
-  /// `PATCH /v1/battle-rooms/{roomId}`: the host changes the games or the level in the lobby.
-  /// [segments] replaces the list and wins over [gameType]; past the room limits the server
-  /// answers `INVALID_SEGMENTS`.
+  /// `PATCH /v1/battle-rooms/{roomId}`: the host changes the games, topics or level in the
+  /// lobby. [segments] replaces the list and wins over [gameType]; past the room limits the
+  /// server answers `INVALID_SEGMENTS`. [topics] are slugs from [fetchTopicsForGame]: a round
+  /// plays when it has any of them, `[]` is General; an unknown slug or too many answer
+  /// `INVALID_TOPICS`.
   Future<BattleRoom> updateRoom(
     String roomId, {
     GameType? gameType,
     List<RoomSegmentChoice>? segments,
+    List<String>? topics,
     RoomDifficultyLevel? difficultyLevel,
   }) async => convertBattleRoom(
     await sendRequestAndReadData(
@@ -80,6 +100,7 @@ class RoomsRepository {
                       roundCount: segment.roundCount,
                     ),
                 ],
+          topics: topics,
           difficultyLevel: difficultyLevel == null
               ? null
               : UpdateBattleRoomDtoDifficultyLevelEnum.values.firstWhere(
@@ -140,7 +161,21 @@ BattleRoom convertBattleRoom(BattleRoomDto room) => BattleRoom(
   currentBattleId: room.currentBattleId,
 );
 
+BattleTopic convertBattleTopic(BattleTopicDto topic) => BattleTopic(
+  slug: topic.slug,
+  name: topic.name,
+  roundCounts: {
+    RoomDifficultyLevel.mixed: topic.counts.MIXED.toInt(),
+    RoomDifficultyLevel.easy: topic.counts.EASY.toInt(),
+    RoomDifficultyLevel.medium: topic.counts.MEDIUM.toInt(),
+    RoomDifficultyLevel.hard: topic.counts.HARD.toInt(),
+  },
+);
+
 final roomsRepositoryProvider = Provider<RoomsRepository>((ref) {
   final apiClient = ref.watch(apiClientProvider);
-  return RoomsRepository(roomsApi: apiClient.getBattleRoomsApi());
+  return RoomsRepository(
+    roomsApi: apiClient.getBattleRoomsApi(),
+    battlesApi: apiClient.getBattlesApi(),
+  );
 });

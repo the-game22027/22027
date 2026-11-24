@@ -1,6 +1,9 @@
 import 'package:api_client/src/model/auth_tokens_dto.dart';
 import 'package:api_client/src/model/battle_room_dto.dart';
 import 'package:api_client/src/model/battle_room_member_dto.dart';
+import 'package:api_client/src/model/battle_topic_counts_dto.dart';
+import 'package:api_client/src/model/battle_topic_dto.dart';
+import 'package:api_client/src/model/battle_topics_dto.dart';
 import 'package:api_client/src/model/competition_dto.dart';
 import 'package:api_client/src/model/competition_list_dto.dart';
 import 'package:api_client/src/model/connected_user_dto.dart';
@@ -85,6 +88,15 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'BattleRoomMemberDto':
       return BattleRoomMemberDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'BattleTopicCountsDto':
+      return BattleTopicCountsDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'BattleTopicDto':
+      return BattleTopicDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'BattleTopicsDto':
+      return BattleTopicsDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CompetitionDto':
       return CompetitionDto.fromJson(value as Map<String, dynamic>)

@@ -141,6 +141,62 @@
         ],
         "type": "object"
       },
+      "BattleTopicCountsDto": {
+        "properties": {
+          "EASY": {
+            "type": "number"
+          },
+          "HARD": {
+            "type": "number"
+          },
+          "MEDIUM": {
+            "type": "number"
+          },
+          "MIXED": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "MIXED",
+          "EASY",
+          "MEDIUM",
+          "HARD"
+        ],
+        "type": "object"
+      },
+      "BattleTopicDto": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/BattleTopicCountsDto"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "counts"
+        ],
+        "type": "object"
+      },
+      "BattleTopicsDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BattleTopicDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "CompetitionDto": {
         "properties": {
           "code": {
@@ -1352,6 +1408,15 @@
             "maxItems": 20,
             "minItems": 1,
             "type": "array"
+          },
+          "topics": {
+            "description": "Topic slugs from `GET /v1/battle-topics`; a round plays when it has any of them (08 §8.1). `[]` = General.\nUp to `rooms.maxTopics`, none twice (`400 INVALID_TOPICS`, also for an unknown slug).",
+            "items": {
+              "maxLength": 64,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
           }
         },
         "type": "object"
@@ -2028,6 +2093,57 @@
         "summary": "Host only: a battle with every member; the game itself arrives on the socket as `battle:found`.",
         "tags": [
           "battle-rooms"
+        ]
+      }
+    },
+    "/v1/battle-topics": {
+      "get": {
+        "operationId": "BattlesController_topics_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gameType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "BUZZER",
+                "CAREER",
+                "WHO_IS_PLAYER",
+                "GRID",
+                "MINES",
+                "AUCTION",
+                "VAULT",
+                "HEX",
+                "LINEUP",
+                "ONE_TWO",
+                "BRIDGE",
+                "THREAD",
+                "IMPOSTER"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleTopicsDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Topics a room host can pick for a game (08 §8.1), with rounds per level in the caller's language. Topics without\nrounds are left out; a start can still fail with NOT_ENOUGH_CONTENT once the room's players have seen them.",
+        "tags": [
+          "battles"
         ]
       }
     },

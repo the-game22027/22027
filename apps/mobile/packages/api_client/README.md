@@ -81,6 +81,7 @@ Class | Method | HTTP request | Description
 [*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerJoinV1**](doc/BattlesApi.md#battlescontrollerjoinv1) | **POST** /v1/battles/matchmaking | Same as WS &#x60;matchmaking:join&#x60;; the match itself still arrives on the socket as &#x60;battle:found&#x60;.
 [*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerLeaveV1**](doc/BattlesApi.md#battlescontrollerleavev1) | **DELETE** /v1/battles/matchmaking | 
 [*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerPlayStateV1**](doc/BattlesApi.md#battlescontrollerplaystatev1) | **GET** /v1/me/play-state | 
+[*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerTopicsV1**](doc/BattlesApi.md#battlescontrollertopicsv1) | **GET** /v1/battle-topics | Topics a room host can pick for a game (08 §8.1), with rounds per level in the caller&#39;s language. Topics without rounds are left out; a start can still fail with NOT_ENOUGH_CONTENT once the room&#39;s players have seen them.
 [*DevApi*](doc/DevApi.md) | [**devAuthControllerDevSignInV1**](doc/DevApi.md#devauthcontrollerdevsigninv1) | **POST** /v1/_dev/auth/sign-in | 
 [*DevApi*](doc/DevApi.md) | [**devControllerEchoV1**](doc/DevApi.md#devcontrollerechov1) | **POST** /v1/_dev/echo | 
 [*DevApi*](doc/DevApi.md) | [**devControllerSampleConflictV1**](doc/DevApi.md#devcontrollersampleconflictv1) | **GET** /v1/_dev/sample-conflict | 
@@ -120,6 +121,9 @@ Class | Method | HTTP request | Description
  - [AuthTokensDto](doc/AuthTokensDto.md)
  - [BattleRoomDto](doc/BattleRoomDto.md)
  - [BattleRoomMemberDto](doc/BattleRoomMemberDto.md)
+ - [BattleTopicCountsDto](doc/BattleTopicCountsDto.md)
+ - [BattleTopicDto](doc/BattleTopicDto.md)
+ - [BattleTopicsDto](doc/BattleTopicsDto.md)
  - [CompetitionDto](doc/CompetitionDto.md)
  - [CompetitionListDto](doc/CompetitionListDto.md)
  - [ConnectedUserDto](doc/ConnectedUserDto.md)
