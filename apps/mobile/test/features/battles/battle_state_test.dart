@@ -62,11 +62,18 @@ void main() {
             'firstRoundNo': 1,
             'config': {'roundCount': 1},
           }),
-          event('segment:end', 4, {
+          event('round:start', 4, {
+            'roundNo': 1,
+            'gameType': 'BUZZER',
+            'answerKind': 'PLAYER',
+            'stepCount': 3,
+            'segmentNo': 1,
+          }),
+          event('segment:end', 5, {
             'segmentNo': 1,
             'results': [line('p-human', 3, 1, 1), line('p-bot', 0, 2, 0)],
           }),
-          event('segment:start', 5, {
+          event('segment:start', 6, {
             'segmentNo': 2,
             'gameType': 'GRID',
             'roundCount': 1,
@@ -81,6 +88,11 @@ void main() {
         ]);
         expect(state.gameType, GameType.grid);
         expect(state.currentSegmentNo, 2);
+        expect(
+          state.currentRound,
+          isNull,
+          reason: 'the last Buzzer round is not shown as the Grid game starts',
+        );
         expect(state.publicConfig['turnMs'], 1000);
         expect(state.segments.first.results?.first.placePoints, 1);
         expect(state.segments.last.results, isNull);

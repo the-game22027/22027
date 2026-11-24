@@ -1040,12 +1040,14 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
     case BattleStarted(:final players):
       return state.copyWith(phase: BattlePhase.inProgress, players: players);
     case SegmentStarted():
-      // A new game: its own rules and its own first mover.
+      // A new game: its own rules and its own first mover. The previous game's last round is
+      // over, so no round shows until this game's first `round:start`.
       return state.copyWith(
         gameType: event.gameType,
         publicConfig: event.publicConfig,
         currentSegmentNo: event.segmentNo,
         firstMoverDuel: () => null,
+        currentRound: () => null,
       );
     case SegmentEnded():
       return state.copyWith(
