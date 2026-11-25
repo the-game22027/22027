@@ -40,7 +40,7 @@ export interface VaultRoundState {
 }
 
 export type VaultEvent =
-  | { type: 'ROUND_STARTED'; roundNo: number; slots: number; roundDeadlineAt: Date; firstLeakAt: Date | null }
+  | { type: 'ROUND_STARTED'; roundNo: number; slotCount: number; roundDeadlineAt: Date; firstLeakAt: Date | null }
   | { type: 'TRIED'; roundNo: number; participantId: ParticipantId; tries: number }
   | { type: 'LEAKED'; roundNo: number; position: number; answer: number; nextLeakAt: Date | null };
 
@@ -76,7 +76,7 @@ export class VaultRules {
       effects: [
         {
           type: 'EMIT',
-          event: { type: 'ROUND_STARTED', roundNo, slots: code.length, roundDeadlineAt, firstLeakAt },
+          event: { type: 'ROUND_STARTED', roundNo, slotCount: code.length, roundDeadlineAt, firstLeakAt },
         },
         { type: 'SCHEDULE', timer: ROUND_TIMER, at: this.after(roundDeadlineAt, this.config.latencyGraceMs) },
         ...(firstLeakAt ? [{ type: 'SCHEDULE', timer: LEAK_TIMER, at: firstLeakAt } as const] : []),

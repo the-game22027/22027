@@ -1540,7 +1540,7 @@ class VaultRoundStarted extends BattleServerEvent {
     required super.seq,
     required this.roundNo,
     required this.questions,
-    required this.slots,
+    required this.slotCount,
     required this.roundDeadlineAt,
     this.firstLeakAt,
   });
@@ -1549,7 +1549,7 @@ class VaultRoundStarted extends BattleServerEvent {
 
   /// The questions in the viewer's language; question `i` answers slot `i`.
   final List<String> questions;
-  final int slots;
+  final int slotCount;
   final DateTime roundDeadlineAt;
 
   /// `null` when the round has no leaks.
@@ -2044,7 +2044,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
           seq: sequence,
           roundNo: data.readInt('roundNo'),
           questions: data.readStringList('questions'),
-          slots: data.readInt('slots'),
+          slotCount: data.readInt('slotCount'),
           roundDeadlineAt: data.readTimestamp('roundDeadlineAt'),
           firstLeakAt: data.readOptionalTimestamp('firstLeakAt'),
         );

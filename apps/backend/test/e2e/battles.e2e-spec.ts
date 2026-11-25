@@ -740,7 +740,7 @@ describe('battles over WebSocket (e2e)', () => {
       for (const roundNo of [1, 2]) {
         const inRound = (event: { data: Record<string, unknown> }) => event.data['roundNo'] === roundNo;
         const start = await player.waitFor('round:start', inRound);
-        expect(start.data).toMatchObject({ slots: 4, questions: expect.arrayContaining(['سؤال الخزنة 1؟']) });
+        expect(start.data).toMatchObject({ slotCount: 4, questions: expect.arrayContaining(['سؤال الخزنة 1؟']) });
         // No answer before a leak (08 §12.2): no answer-like key anywhere, and none of the distinctive answers as a
         // number. Timestamps are strings, so they can never match by accident.
         const keysAndNumbersIn = (value: unknown): { keys: string[]; numbers: number[] } => {

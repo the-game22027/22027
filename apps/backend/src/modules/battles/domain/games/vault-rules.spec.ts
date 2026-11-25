@@ -32,7 +32,7 @@ describe('VaultRules', () => {
   it('starts with the slot count, the round deadline and the first leak', () => {
     const step = start();
     expect(events(step)).toEqual([
-      { type: 'ROUND_STARTED', roundNo: 1, slots: 4, roundDeadlineAt: at(120_000), firstLeakAt: at(45_000) },
+      { type: 'ROUND_STARTED', roundNo: 1, slotCount: 4, roundDeadlineAt: at(120_000), firstLeakAt: at(45_000) },
     ]);
     expect(step.effects).toContainEqual({ type: 'SCHEDULE', timer: ROUND_TIMER, at: at(120_300) });
     expect(step.effects).toContainEqual({ type: 'SCHEDULE', timer: LEAK_TIMER, at: at(45_000) });

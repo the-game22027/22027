@@ -79,7 +79,7 @@ export class VaultRoundRunner implements RoundRunner {
     return {
       roundNo: this.roundNo,
       questions: this.questionsFor(viewer),
-      slots: this.body.questions.length,
+      slotCount: this.body.questions.length,
       ...(state
         ? {
             leaked: this.leakedAnswers(state),
@@ -129,7 +129,7 @@ export class VaultRoundRunner implements RoundRunner {
           roundNo: event.roundNo,
           gameType: this.host.gameType,
           questions: this.questionsFor(viewer),
-          slots: event.slots,
+          slotCount: event.slotCount,
           roundDeadlineAt: event.roundDeadlineAt.toISOString(),
           firstLeakAt: event.firstLeakAt?.toISOString() ?? null,
         }));

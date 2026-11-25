@@ -729,7 +729,7 @@ class VaultRound extends CurrentRound {
   const VaultRound({
     required int roundNo,
     required this.questions,
-    required this.slots,
+    required this.slotCount,
     required this.roundDeadlineAt,
     this.leakedAnswers = const [],
     this.triesByParticipant = const {},
@@ -738,7 +738,7 @@ class VaultRound extends CurrentRound {
   }) : super(roundNo);
 
   final List<String> questions;
-  final int slots;
+  final int slotCount;
   final DateTime roundDeadlineAt;
   final List<VaultLeakedAnswer> leakedAnswers;
 
@@ -757,7 +757,7 @@ class VaultRound extends CurrentRound {
   }) => VaultRound(
     roundNo: roundNo,
     questions: questions,
-    slots: slots,
+    slotCount: slotCount,
     roundDeadlineAt: roundDeadlineAt,
     leakedAnswers: leakedAnswers ?? this.leakedAnswers,
     triesByParticipant: triesByParticipant ?? this.triesByParticipant,
@@ -1459,7 +1459,7 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
         currentRound: () => VaultRound(
           roundNo: event.roundNo,
           questions: event.questions,
-          slots: event.slots,
+          slotCount: event.slotCount,
           roundDeadlineAt: event.roundDeadlineAt,
           nextLeakAt: event.firstLeakAt,
         ),
@@ -1996,7 +1996,7 @@ VaultRound _readSnapshotVaultRound(JsonObjectReader round) {
   return VaultRound(
     roundNo: round.readInt('roundNo'),
     questions: round.readStringList('questions'),
-    slots: round.readInt('slots'),
+    slotCount: round.readInt('slotCount'),
     roundDeadlineAt: round.readTimestamp('roundDeadlineAt'),
     leakedAnswers: [
       if (round.json.containsKey('leaked'))

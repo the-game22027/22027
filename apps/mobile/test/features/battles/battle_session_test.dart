@@ -451,7 +451,7 @@ void main() {
           'roundNo': 1,
           'gameType': 'VAULT',
           'questions': ['q1', 'q2', 'q3', 'q4'],
-          'slots': 4,
+          'slotCount': 4,
           'roundDeadlineAt': '2026-11-12T10:02:00.000Z',
           'firstLeakAt': '2026-11-12T10:00:45.000Z',
         }),

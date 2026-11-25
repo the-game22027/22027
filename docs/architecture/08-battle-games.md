@@ -624,7 +624,7 @@ stateDiagram-v2
 ### 12.2 Hidden information
 
 - The opponent sees only how many tries you made (`vault:tried { participantId, tries }`), never the numbers you typed or when you are locked out (§9.3).
-- The answers (and their digit counts) stay on the server until a leak or the reveal; `round:start` carries the question texts and `slots` count only.
+- The answers (and their digit counts) stay on the server until a leak or the reveal; `round:start` carries the question texts and `slotCount` only (named apart from LINEUP's `slots` list, so a client never reads one as the other).
 
 ### 12.3 Protocol (details in `api/WEBSOCKET.md`)
 
@@ -632,7 +632,7 @@ stateDiagram-v2
 |---|---|---|
 | C→S | `vault:try { roundNo, answers }` | A try at all slots (`number[]`, one non-negative integer per question, up to 9999) |
 | S→C | ack of `vault:try` | Only to the player: `{ accepted: true, data: { opened: false, lockedUntil, tries } }` on a wrong try (§2.4, private results in acks) |
-| S→C | `round:start` | The questions in the viewer's language, `slots`, `roundDeadlineAt`, `firstLeakAt` |
+| S→C | `round:start` | The questions in the viewer's language, `slotCount`, `roundDeadlineAt`, `firstLeakAt` |
 | S→C | `vault:tried` | A player's try count after a wrong try (the tried numbers are never sent) |
 | S→C | `vault:leak` | `position`, `answer`, `nextLeakAt` (null after the last) |
 | S→C | `round:result` | `reveal: { code: number[], outcome: OPENED \| NOBODY, openedBy?, answers: [{ position, answer }] }` |
@@ -696,7 +696,7 @@ Generator (`kb bundle --vaults N`, 07 §5.8), built from the N3 data slice (07 �
 - **Timers:** one `round` timer (`roundMs`) and one `leak` timer, rescheduled after each leak. Lockouts need no timer: a try is checked against `lockedUntil` with the clock passed in.
 - **Judging:** exact element-by-element comparison of the submitted `answers` array with the four `answerNumber`s; no `AnswerChecker`, no catalog.
 - **Actions:** `VAULT_TRY` (`is_correct`, the tried numbers joined with `-` as the answer text, never shown). Leaks are events only. Question stats count each wrong try as a wrong answer of the round.
-- **Snapshot `currentRound`:** the questions, `slots`, the leaked `{ position, answer }` pairs, every player's try count, the viewer's own `lockedUntil`, `roundDeadlineAt`, `nextLeakAt`.
+- **Snapshot `currentRound`:** the questions, `slotCount`, the leaked `{ position, answer }` pairs, every player's try count, the viewer's own `lockedUntil`, `roundDeadlineAt`, `nextLeakAt`.
 
 ## 13. `HEX` (الهجمة, N4)
 

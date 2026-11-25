@@ -627,7 +627,7 @@ class LiveBattleRun {
         for (final leak in round.leakedAnswers) leak.position: leak.answer,
       };
       final unknown = [
-        for (var position = 0; position < round.slots; position++)
+        for (var position = 0; position < round.slotCount; position++)
           if (!known.containsKey(position)) position,
       ];
       final isLockedOut =
@@ -652,7 +652,7 @@ class LiveBattleRun {
       if (hasTriedBlind && !shouldTryWhileLockedOut) triedValues.add(guess);
       hasTriedBlind = true;
       final answers = [
-        for (var position = 0; position < round.slots; position++)
+        for (var position = 0; position < round.slotCount; position++)
           known[position] ?? guess,
       ];
       final result = await controller.tryVaultAnswers(answers);
@@ -885,8 +885,8 @@ String describeBattleEvent(BattleServerEvent event) {
     HexCellClaimed(:final cell, :final participantId, :final player) =>
       'cell $cell $participantId ${player.name}',
     HexRaceExpired(:final cell) => 'cell $cell',
-    VaultRoundStarted(:final roundNo, :final slots) =>
-      'round $roundNo, $slots slots',
+    VaultRoundStarted(:final roundNo, :final slotCount) =>
+      'round $roundNo, $slotCount slots',
     VaultTried(:final participantId, :final tries) =>
       '$participantId tries $tries',
     VaultAnswerLeaked(:final position, :final answer) =>

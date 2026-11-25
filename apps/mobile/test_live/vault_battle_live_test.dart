@@ -62,7 +62,7 @@ void main() {
       final restored = run.stateAfterReconnect!;
       expect(restored.phase, BattlePhase.inProgress);
       final restoredRound = restored.currentRound! as VaultRound;
-      expect(restoredRound.questions, hasLength(restoredRound.slots));
+      expect(restoredRound.questions, hasLength(restoredRound.slotCount));
       expect(
         restoredRound.triesByParticipant[restored.youParticipantId],
         greaterThan(0),

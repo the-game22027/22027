@@ -1164,7 +1164,7 @@ void main() {
         'roundNo': 1,
         'gameType': 'VAULT',
         'questions': ['سؤال ١؟', 'سؤال ٢؟', 'سؤال ٣؟', 'سؤال ٤؟'],
-        'slots': 4,
+        'slotCount': 4,
         'roundDeadlineAt': '2026-11-12T10:02:00.000Z',
         'firstLeakAt': '2026-11-12T10:00:45.000Z',
       }),
@@ -1184,7 +1184,7 @@ void main() {
     test('the questions, the opponent try count and a leaked answer', () {
       final round = playVaultRound().currentRound! as VaultRound;
       expect(round.questions, hasLength(4));
-      expect(round.slots, 4);
+      expect(round.slotCount, 4);
       expect(round.triesByParticipant, {'p-bot': 1});
       expect(round.leakedAnswers.single.position, 2);
       expect(round.leakedAnswers.single.answer, 23);
@@ -1214,7 +1214,7 @@ void main() {
         'currentRound': {
           'roundNo': 1,
           'questions': ['سؤال ١؟', 'سؤال ٢؟', 'سؤال ٣؟', 'سؤال ٤؟'],
-          'slots': 4,
+          'slotCount': 4,
           'leaked': [
             {'position': 2, 'answer': 23},
           ],
