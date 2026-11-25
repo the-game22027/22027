@@ -674,7 +674,7 @@ Generator (`kb bundle --vaults N`, 07 §5.8), built from the N3 data slice (07 �
 ### 12.5 Bot
 
 - **Knowledge:** for each question it knows the answer with its chance at that difficulty (bot profile); leaked answers are known.
-- **Trying:** when at most 1 slot is unknown to it (a runner constant, like the auction bot's decoy pool), it tries after `typingDelayMs`, drawing guesses without repeat from a shuffled 10-number window around the true answer (clamped ≥ 0) so guessing a two-digit number takes the same tries on average as a single digit; it waits out its lockout like a player. It looks again after each leak.
+- **Trying:** when at most 1 slot is unknown to it (a runner constant, like the auction bot's decoy pool), it tries after `typingDelayMs`, guessing that slot without repeat from the plausible range of its question's template (`buildVaultBotGuesses`: 1–30 for `SHIRT_NUMBER`, 0–9 for the others), shuffled with the battle's seed. The range comes from the template a player reads too, never from the answer, so the bot learns nothing a human could not (ADR-0026); out of guesses it gives up, as a player would. It waits out its lockout like a player and looks again after each leak.
 - It never reads the opponent's tries (it sees only the count, as a player does).
 
 ### 12.6 Configuration

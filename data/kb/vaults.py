@@ -16,7 +16,8 @@ SHIRT_NUMBER = "SHIRT_NUMBER"
 TITLES_SINCE_2000 = "TITLES_SINCE_2000"
 
 SLOTS = 4
-# Matches backend MAX_VAULT_ANSWER so generated bundles always pass import validation.
+# Mirrors MAX_VAULT_ANSWER in apps/backend/src/modules/question-bank/domain/question-rules.ts (the one owner,
+# ADR-0026); a bundle past it fails import validation, so a drift is caught there.
 MAX_ANSWER = 9999
 MAX_SHIRT_NUMBER = 99
 FINAL = "FINAL"
