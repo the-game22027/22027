@@ -266,6 +266,16 @@ A bundle is a directory `data/bundles/<bundleVersion>/` with two files:
 ```
 
   Symmetric types (`FACED_IN_FINAL`, `FACED_IN_KNOCKOUT`, `SCORED_IN_SAME_MATCH`) are written with `from` < `to`; `ASSISTED` goes from the assist provider to the scorer, `SCORED_AGAINST` from the player to the club. A bundle with a graph replaces the app's whole graph (`08` §15.8).
+- `press-cards.jsonl` and `player-facts.jsonl` (N10 `HIGH_PRESS`, optional, written together, each listed in the manifest with a count and its own checksum: `pressCardCount`, `pressCardsChecksum`, `playerFactCount`, `playerFactsChecksum`; `08` §20.5, ADR-0027). One constraint card per line, then one catalog player per line with the cards that are true for them and the evidence of each, in both locales:
+
+```json
+{ "cardId": "origin:country:Q79", "group": "ORIGIN", "parentCardId": "origin:continent:africa", "entityRef": "wikidata:Q79", "labels": { "en": "Egypt", "ar": "مصر" } }
+{ "cardId": "club:Q8682", "group": "CLUB", "parentCardId": null, "entityRef": "wikidata:Q8682", "labels": { "en": "Played for Real Madrid", "ar": "لعب في ريال مدريد" } }
+{ "externalRef": "wikidata:Q<bale>", "eligible": true, "cards": ["club:Q8682", "era:1985-1990", "league:la-liga", "league:premier-league", "pos:FWD"],
+  "evidence": { "club:Q8682": { "en": "Real Madrid 2013–2022", "ar": "ريال مدريد 2013–2022" }, "era:1985-1990": { "en": "Born 1989", "ar": "مواليد 1989" }, "…": "…" } }
+```
+
+  `group` is one of `ORIGIN`, `POSITION`, `ERA`, `CLUB`, `LEAGUE`, `HONOUR`. `parentCardId` is set only on a country card (its continent card). `entityRef` (the club, league, country or competition) is optional; a league or competition ref need not be in the catalog. `cardId` is stable across bundles (`club:<qid>`, `league:<topic slug>`, `honour:<competition key>`, `origin:continent:<slug>`, `origin:country:<qid>`, `pos:<GK|DEF|MID|FWD>`, `era:<window>`), because battle history stores it. `eligible` players (well-known, `--press-min-player-sitelinks`) decide which cards exist and feed the dealer; the others only let a less known name win a proof. A `HIGH_PRESS` round line has `content: { "baseCardId": "club:Q8682" }` and `answers: []`: its answers are the facts.
   `GRID` content holds `rows` and `cols` criteria (`{ "kind": "CLUB", "entity": "wikidata:Q8682" }`) and `answers` has one slot per cell (0..8) with every valid player. `WHO_IS_PLAYER` content holds ordered `clues` with `kind` and `text {en, ar}`.
 
 ### 5.5 Import and publish (app side, `question-bank`)
@@ -283,7 +293,7 @@ A bundle is a directory `data/bundles/<bundleVersion>/` with two files:
 
 Regeneration = new bundle version. Rollback = disable a batch.
 
-**Game content checks (P5.2), on top of the above:** the catalog is imported first, in the same transaction. **A bundle's catalog is always the whole catalog:** entities are upserted by `externalRef` (aliases replaced), and an active entity missing from it is set `HIDDEN`, never deleted, because battle history points at it. A bundle without `catalog.jsonl` uses the catalog already imported. The same `bundleVersion` is a no-op only when both checksums match. Every `externalRef` used by content or answers must be in the catalog, with the right `kind`. `BUZZER`: same number of steps in every locale (2 to 40), and the answer's name does not appear in any step; a `NUMBER` answer carries `answerNumber` and no entities. `CAREER`: at least 2 spells, in date order, and the player is an accepted answer. `WHO_IS_PLAYER`: at least 2 clues, every clue in the same locales. `GRID`: 3 rows, 3 columns, no repeated criterion, every cell has at least one valid player. These are sanity bounds on the data; how many clues, steps or answers a game wants is game config (`minAnswersPerCell` etc., 08 §6), applied when content is selected. `answers` are part of the content hash (they decide correctness).
+**Game content checks (P5.2), on top of the above:** the catalog is imported first, in the same transaction. **A bundle's catalog is always the whole catalog:** entities are upserted by `externalRef` (aliases replaced), and an active entity missing from it is set `HIDDEN`, never deleted, because battle history points at it. A bundle without `catalog.jsonl` uses the catalog already imported. **`HIGH_PRESS` (N10):** `press-cards.jsonl` and `player-facts.jsonl` come together or not at all, and a bundle with them replaces both tables as a whole, like the link graph (a bundle without them keeps the imported ones). Checks: unique `cardId`s; a known `group`; labels in both locales; `parentCardId` only on an `ORIGIN` card and pointing at an `ORIGIN` card without a parent; every fact player in the catalog as a `PLAYER`; every card of a fact in `press-cards.jsonl`, with evidence for exactly its cards; at most one `ERA` and one `POSITION` card per player; a `HIGH_PRESS` round's `baseCardId` is a `CLUB`, `LEAGUE` or `HONOUR` card that at least `minBasePool` (game config, 40) eligible players fit, and its `answers` are empty. The same `bundleVersion` is a no-op only when both checksums match. Every `externalRef` used by content or answers must be in the catalog, with the right `kind`. `BUZZER`: same number of steps in every locale (2 to 40), and the answer's name does not appear in any step; a `NUMBER` answer carries `answerNumber` and no entities. `CAREER`: at least 2 spells, in date order, and the player is an accepted answer. `WHO_IS_PLAYER`: at least 2 clues, every clue in the same locales. `GRID`: 3 rows, 3 columns, no repeated criterion, every cell has at least one valid player. These are sanity bounds on the data; how many clues, steps or answers a game wants is game config (`minAnswersPerCell` etc., 08 §6), applied when content is selected. `answers` are part of the content hash (they decide correctness).
 
 ### 5.6 How many questions the app needs
 
@@ -326,6 +336,7 @@ Test vectors (both implementations must pass them):
 | `GRID`, `HEX` | the row and column labels | a league when at least `--topic-board-share` (default 0.5) of the club labels are in it; `national-teams` when at least that share are nations |
 | `MINES`, `AUCTION` | the category (a club, a nation, a competition) | the category club's league, the competition, or `national-teams` |
 | `BRIDGE` | the 16 clubs of the board | a league when at least `--topic-board-share` of the clubs are in it |
+| `HIGH_PRESS` | the base card | the club's league for a club card, the league for a league card, the competition for an honour card |
 
 - **Counted, not guessed:** `kb bundle` prints rounds per topic × game type × difficulty. A topic with fewer rounds than a battle needs is still written; the app hides it (08 §8, `GET /v1/battle-topics` counts).
 - **Not in v1:** league-only boards generated on purpose (a Premier League grid), historic leagues (a club's league in a given season), cups as topics (`fa-cup`, `copa-del-rey`). Each needs only a `topics.toml` entry or a generator option later.
@@ -469,6 +480,12 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 **P8b slice: imposter secrets (2026-11-23).** For `IMPOSTER` (`08` §18.5):
 - **No new source:** the secret is any catalog player above a sitelinks floor who has at least one club in the catalog (the clues are the players' own words).
 - **`kb bundle --imposters N`** (`kb/imposters.py`; `--imposter-min-sitelinks`, default 60): lines `{ secret }` with slot 0 = the secret, spread over difficulties by sitelinks. Measured on the full catalog: 29 secrets at 100+, 418 at 60+, 2,102 at 40+.
+
+**N10 slice: constraint cards and player facts (2026-11-25).** For `HIGH_PRESS` (`08` §20.5, ADR-0027):
+- **No new source:** cards and facts come from careers, countries, birth years, lineups (positions) and finals with lineups (honours), read straight from `core`.
+- **`kb bundle --press-rounds N`** (`kb/press.py`; `--press-min-player-sitelinks` 40, `--press-min-base-pool` 40, `--press-config config/press.toml`) writes the two files and `N` base-card rounds spread over difficulties, and prints the §20.5 measurement. The card rules (era windows, honours, club and country minimums, the stable-seasons rule) are `config/press.toml`, because they are open (DEC-89).
+- **Facts have a time:** a league card needs a spell in a season the club played that league (league matches in `core.match`, 2012-13 on; before that only a club in the league at both ends of our data), never the club's league today (`core.club_league`); a club card needs a spell our league lineups do not contradict.
+- **Measured on dev-0016 (2026-11-25):** 2,102 eligible players, 300 cards (`CLUB` 206, `ORIGIN` 71, `LEAGUE` 8, `HONOUR` 8, `POSITION` 4, `ERA` 3), 86 base cards with 40+ players; dealer rounds in 3-round battles with burned names reach depth 4 in 73%, depth 5 in 34%; a full hand at depth 4 in 42%. Euro and AFCON finals have no lineups yet, so they give no honour card.
 
 **D.3d: typed match tables (resolved).**
 - `core.competition` (ref, kind `LEAGUE` | `CUP` | `INTERNATIONAL`, tier, country) and `core.edition` (competition, season label, final year, winner, runner-up, host).

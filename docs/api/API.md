@@ -165,7 +165,7 @@ interface MotmPoll { matchId: string; status: 'PENDING'|'OPEN'|'CLOSED'|'FINALIZ
 interface CastVoteRequest { playerId: string }
 
 // ---- Quiz battles (only quiz mode; real-time play happens on WebSocket) ----
-type GameType = 'BUZZER' | 'CAREER' | 'WHO_IS_PLAYER' | 'GRID';         // ADR-0015; tolerate unknown values
+type GameType = 'BUZZER' | 'CAREER' | 'WHO_IS_PLAYER' | 'GRID' | 'MINES' | 'AUCTION' | 'VAULT' | 'HEX' | 'LINEUP' | 'ONE_TWO' | 'BRIDGE' | 'THREAD' | 'IMPOSTER' | 'HIGH_PRESS';         // ADR-0015; tolerate unknown values
 interface MatchmakingTicket { ticketId: string; gameType: GameType; status: 'QUEUED' | 'MATCHED' | 'TIMED_OUT' | 'CANCELLED';
   queuedAt: string; botFallbackAt?: string | null; battleId?: string }
 interface AnswerCatalog { version: string; entities: { id: string; kind: 'PLAYER'|'CLUB'|'NATIONAL_TEAM'|'COUNTRY'|'COMPETITION'|'COACH';

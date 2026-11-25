@@ -1443,7 +1443,7 @@ stateDiagram-v2
 - After the round both players see the proof: the named player, a ✓ or ✗ per card with its evidence ("ريال مدريد 2007–2009", "مواليد 1984", "نهائي 2013"), and up to `revealExamples` (5) best-known eligible players who fitted and were not burned.
 - A wrong name shows only the entity it matched (DEC-60). "Not in our records": a known player who fits in real life but misses a fact in our data is shown as not in our records, not as wrong (as DEC-85 does for `BRIDGE`).
 
-### 20.4 Protocol (to add to `api/WEBSOCKET.md` in the build's contract step)
+### 20.4 Protocol (contract: `api/WEBSOCKET.md` §3, §4.3, §8c)
 
 | Direction | Message | Purpose |
 |---|---|---|
@@ -1458,7 +1458,7 @@ stateDiagram-v2
 | S→C | `press:prove-started` | `proverId`, `kind: CHALLENGE \| CLAIM`, `callerId`, `pot`, `proveDeadlineAt` |
 | S→C | `round:result` | `winnerParticipantIds`, `points`, `reveal: { outcome: PROVEN \| FAILED_PROOF \| TURN_TIMEOUT, proverId?, entity?: EntityRef, checks: [{ card, fits, evidence? }], examples: EntityRef[] }` |
 
-`PressCard` is `{ cardId, group, label }`, the label in the viewer's language. Refusals: `NOT_YOUR_TURN`, `CARD_NOT_DEALT`, `STACK_FULL`, `NOTHING_TO_CHALLENGE`, `CLAIM_USED`, `CLAIM_TOO_EARLY`, `NOT_PROVER`, `PROVE_WINDOW_CLOSED`, `EMPTY_ANSWER`, `ROUND_CLOSED`.
+`PressCard` is `{ cardId, group, label }`, the label in the viewer's language. The contract adds `pots`, `claimMinDepth` and `burned` to `round:start`, and to the reveal the `stack`, the `pot` and a `proof` with its `result` (`TIME_UP` for a late proof). Refusals: `NOT_YOUR_TURN`, `CARD_NOT_DEALT`, `STACK_FULL`, `NOTHING_TO_CHALLENGE`, `CLAIM_USED`, `CLAIM_TOO_EARLY`, `NOT_PROVER`, `PROVE_WINDOW_CLOSED`, `EMPTY_ANSWER`, `ROUND_CLOSED`.
 
 ### 20.5 Content and generator
 

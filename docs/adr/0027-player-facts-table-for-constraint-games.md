@@ -1,6 +1,6 @@
 # ADR-0027: A player facts table for games judged on stacked constraints
 
-- **Status:** Proposed (accepted in the N10 build's contract step)
+- **Status:** Accepted (2026-11-25, N10 contract step: bundle format in `07` §5.4, import checks in §5.5)
 - **Date:** 2026-11-25
 - **Related:** DEC-89; `08-battle-games.md` §20 (`HIGH_PRESS`); `07-football-data-and-questions.md` §5.4; ADR-0024 (the link graph)
 
