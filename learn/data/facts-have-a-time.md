@@ -7,7 +7,7 @@
 - Keep the time on both sides: a spell has years (`from_year`–`to_year`), a club's league has seasons (from league matches in `core.match`).
 - Turn both into the same unit, the season by its end year: spell 2010–2013 → seasons 2011, 2012, 2013 (`seasons_of_spell`).
 - The fact is true only if the two sets overlap (`was_club_in_league`).
-- Outside the seasons we hold, write the rule down instead of guessing: after the data, the last season counts; before it, only a club stable in the first seasons counts; a league with no data gives no fact.
+- Outside the seasons we hold, write the rule down instead of guessing: after the data, the last season counts; before it, only a club in the league at both ends of our data counts (Southampton, promoted in 2012 and relegated since, does not); a league with no data gives no fact.
 - Use a second source to reject a fact: in the seasons we hold a club's lineups, a player found in *other* clubs' lineups but never in this one was on loan (`is_spell_confirmed_by_lineups`).
 
 **In our code:** [data/kb/press.py](../../data/kb/press.py) (`SeasonFacts`, `seasons_of_spell`, `was_club_in_league`), loaded by `load_press_season_facts` in [data/kb/bundle.py](../../data/kb/bundle.py).

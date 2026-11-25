@@ -969,8 +969,9 @@ def was_club_in_league(
     """Whether the club played in the league in `season` (end year), by our league match data.
 
     Inside the seasons we hold, the matches decide. After the last one, the club's league in the last season counts.
-    Before the first one, only a club that was in the league for the first `stable_seasons` seasons counts: a club
-    promoted in 2012 was not in the league in 2010. A league we hold no matches of gives no fact at all.
+    Before the first one, only a club in the league at both ends of our data counts: in each of the first
+    `stable_seasons` seasons and in the last one. Southampton, promoted in 2012 and relegated since, was in League
+    One in 2010; Real Madrid was in La Liga. A league we hold no matches of gives no fact at all.
     """
     covered = season_facts.covered_seasons_of_league.get(league_ref)
     if covered is None:
@@ -980,7 +981,9 @@ def was_club_in_league(
     if season > last_season:
         return last_season in seasons
     if season < first_season:
-        return all(stable in seasons for stable in range(first_season, first_season + stable_seasons))
+        return last_season in seasons and all(
+            stable in seasons for stable in range(first_season, first_season + stable_seasons)
+        )
     return season in seasons
 
 

@@ -6,7 +6,8 @@ min_club_players = 15
 min_country_players = 3
 
 # Before our first season of league matches (2012-13), a club counts as in a league only if it was in that league in
-# each of the first N seasons we hold; a club promoted in 2012 was not in the league in 2010 (08 §20.2).
+# each of the first N seasons we hold and in the last one: Southampton (promoted 2012, relegated since) was in
+# League One in 2010 (08 §20.2).
 stable_league_seasons = 3
 
 # "Won ..." cards (DEC-89 a): in the winning team's squad of a final we hold lineups for. Keys of competitions.toml.

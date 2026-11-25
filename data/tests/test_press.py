@@ -341,7 +341,7 @@ def test_club_counts_in_a_league_only_for_seasons_it_was_in_it():
     # Monza 2010–2013 was in Serie C: before our data only a club in the league from the first seasons counts.
     assert not any(in_league(MONZA, SERIE_A, season) for season in seasons_of_spell(2010, 2013, CURRENT_YEAR))
     assert in_league(MONZA, SERIE_A, 2024)
-    assert in_league(REAL, LA_LIGA, 2005)  # stable since our first seasons
+    assert in_league(REAL, LA_LIGA, 2005)  # in the league at both ends of our data
     assert not in_league(
         MONZA, SERIE_A, 2027
     )  # after our data: the last season decides (2025-26 not in Serie A)
@@ -507,3 +507,16 @@ def test_measurement_reports_full_hands_per_depth_and_missing_continents():
     measurement = measure_press_dataset(dataset, min_base_pool=5, trials=20, seed=3)
     assert 1 in measurement.full_hand_share_by_depth
     assert all(0.0 <= share <= 1.0 for share in measurement.full_hand_share_by_depth.values())
+
+
+def test_club_promoted_into_our_first_seasons_and_relegated_since_gives_no_earlier_league():
+    southampton = "wikidata:Q18732"
+    facts = SeasonFacts(
+        league_seasons_of_club={southampton: {PREMIER_LEAGUE: frozenset(range(2013, 2024))}},
+        covered_seasons_of_league={PREMIER_LEAGUE: (2013, 2026)},
+        lineup_seasons_of_club={},
+        lineup_clubs_of_player={},
+    )
+    # 2010-11 Southampton was in League One: not the Premier League, although it was there 2012-13 to 2022-23.
+    assert not was_club_in_league(facts, southampton, PREMIER_LEAGUE, 2011, stable_seasons=3)
+    assert was_club_in_league(facts, southampton, PREMIER_LEAGUE, 2014, stable_seasons=3)
