@@ -536,11 +536,11 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     userId: string,
     socketId: string,
     roundNo: number,
-    code: string,
+    answers: number[],
     clientMsgId: string,
   ): Promise<Ack> {
     return this.withBattle(battleId, clientMsgId, (battle) =>
-      battle.roundCommand(userId, socketId, roundNo, { type: 'VAULT_TRY', code }, clientMsgId),
+      battle.roundCommand(userId, socketId, roundNo, { type: 'VAULT_TRY', answers }, clientMsgId),
     );
   }
 

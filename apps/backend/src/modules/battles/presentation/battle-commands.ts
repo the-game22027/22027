@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GAME_TYPES } from '@modules/question-bank';
+import { GAME_TYPES, MAX_VAULT_ANSWER, MAX_VAULT_QUESTIONS } from '@modules/question-bank';
 import { ROCK_PAPER_SCISSORS_CHOICES } from '../domain/first-mover/rock-paper-scissors-duel';
 import { ONE_TWO_PASS_TYPES } from '../domain/games/one-two-rules';
 
@@ -45,8 +45,13 @@ export const hexPickCommand = z.object({
   cell: z.number().int().min(0),
   clear: z.boolean().optional(),
 });
-/** The code is checked against the round's digit count by the rules (`INVALID_CODE`). */
-export const vaultTryCommand = z.object({ clientMsgId, battleId, roundNo, code: z.string().regex(/^[0-9]{1,9}$/) });
+/** The answer count is checked against the round's slots by the rules (`INVALID_CODE`). */
+export const vaultTryCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  answers: z.array(z.number().int().min(0).max(MAX_VAULT_ANSWER)).min(1).max(MAX_VAULT_QUESTIONS),
+});
 /** `mines:bury`, `mines:answer` and `mines:scan` share one shape (08 §10.3); so does `auction:answer`. */
 export const oneTwoPassCommand = z.object({ clientMsgId, battleId, roundNo, passType: z.enum(ONE_TWO_PASS_TYPES) });
 /** The line is checked against the board by the rules (`INVALID_LINE`); `bridge:answer` uses `minesTextCommand`. */

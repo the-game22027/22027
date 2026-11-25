@@ -740,16 +740,31 @@ describe('battles over WebSocket (e2e)', () => {
       for (const roundNo of [1, 2]) {
         const inRound = (event: { data: Record<string, unknown> }) => event.data['roundNo'] === roundNo;
         const start = await player.waitFor('round:start', inRound);
-        expect(start.data).toMatchObject({ digits: 4, questions: expect.arrayContaining(['سؤال الخزنة 1؟']) });
-        expect(JSON.stringify(start.data)).not.toContain('7653');
-        const attempt = (code: string) => player.send('vault:try', { battleId, roundNo, code });
+        expect(start.data).toMatchObject({ slotCount: 4, questions: expect.arrayContaining(['سؤال الخزنة 1؟']) });
+        // No answer before a leak (08 §12.2): no answer-like key anywhere, and none of the distinctive answers as a
+        // number. Timestamps are strings, so they can never match by accident.
+        const keysAndNumbersIn = (value: unknown): { keys: string[]; numbers: number[] } => {
+          if (typeof value === 'number') return { keys: [], numbers: [value] };
+          if (!value || typeof value !== 'object') return { keys: [], numbers: [] };
+          const found = { keys: Array.isArray(value) ? [] : Object.keys(value), numbers: [] as number[] };
+          for (const child of Object.values(value)) {
+            const inner = keysAndNumbersIn(child);
+            found.keys.push(...inner.keys);
+            found.numbers.push(...inner.numbers);
+          }
+          return found;
+        };
+        const { keys, numbers } = keysAndNumbersIn(start.data);
+        expect(keys.filter((key) => /answer|code/i.test(key))).toEqual([]);
+        expect(numbers.filter((value) => value === 11 || value === 23)).toEqual([]);
+        const attempt = (answers: number[]) => player.send('vault:try', { battleId, roundNo, answers });
         if (roundNo === 1) {
           const leak = await player.waitFor('vault:leak', inRound);
-          expect(leak.data['digit']).toBe(Number('7653'[leak.data['position'] as number]));
-          expect(await attempt('765')).toMatchObject({ accepted: false, code: 'INVALID_CODE' });
-          const wrong = await attempt('7652');
+          expect(leak.data['answer']).toBe([11, 6, 23, 3][leak.data['position'] as number]);
+          expect(await attempt([11, 6, 23])).toMatchObject({ accepted: false, code: 'INVALID_CODE' });
+          const wrong = await attempt([1, 16, 23, 3]);
           expect(wrong).toMatchObject({ accepted: true, data: { opened: false, tries: 1 } });
-          expect(await attempt('7653')).toMatchObject({ accepted: false, code: 'LOCKED_OUT' });
+          expect(await attempt([11, 6, 23, 3])).toMatchObject({ accepted: false, code: 'LOCKED_OUT' });
           const tried = await player.waitFor('vault:tried', inRound);
           expect(tried.data).toEqual({ roundNo, participantId: me, tries: 1 });
           const lockedUntil = new Date(
@@ -757,10 +772,20 @@ describe('battles over WebSocket (e2e)', () => {
           ).getTime();
           await new Promise((resolve) => setTimeout(resolve, Math.max(0, lockedUntil - Date.now()) + 20));
         }
-        expect(await attempt('7653')).toMatchObject({ accepted: true });
+        expect(await attempt([11, 6, 23, 3])).toMatchObject({ accepted: true });
         const result = await player.waitFor('round:result', inRound);
         expect(result.data['winnerParticipantIds']).toEqual([me]);
-        expect(result.data['reveal']).toMatchObject({ code: '7653', outcome: 'OPENED', openedBy: me });
+        expect(result.data['reveal']).toMatchObject({
+          code: [11, 6, 23, 3],
+          outcome: 'OPENED',
+          openedBy: me,
+          answers: [
+            { position: 0, answer: 11 },
+            { position: 1, answer: 6 },
+            { position: 2, answer: 23 },
+            { position: 3, answer: 3 },
+          ],
+        });
       }
       expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'WIN', score: 2 } });
     });
@@ -1353,7 +1378,7 @@ describe('battles over WebSocket (e2e)', () => {
       expect(progress.every((event) => !('question' in event.data))).toBe(true);
     });
 
-    it('a bot that knows every digit opens each vault first', async () => {
+    it('a bot that knows every answer opens each vault first', async () => {
       const player = await connectPlayer();
       await player.send('matchmaking:join', { gameType: 'VAULT' });
       const found = await player.waitFor('battle:found');
@@ -1361,7 +1386,7 @@ describe('battles over WebSocket (e2e)', () => {
       await player.send('battle:ready', { battleId: found.battleId });
 
       const result = await player.waitFor('round:result', (event) => event.data['roundNo'] === 1);
-      expect(result.data['reveal']).toMatchObject({ code: '7653', outcome: 'OPENED' });
+      expect(result.data['reveal']).toMatchObject({ code: [11, 6, 23, 3], outcome: 'OPENED' });
       expect(result.data['winnerParticipantIds']).not.toContain(me);
       expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'LOSS', score: 0 } });
     });

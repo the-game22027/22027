@@ -74,7 +74,7 @@ describe('private rooms (e2e)', () => {
   const taggedVaultKeys = [`test:${randomUUID()}`, `test:${randomUUID()}`];
   let taggedVaultIds: string[] = [];
 
-  /** Four published vaults (code 7653), enough for a battle and its rematch with nobody seeing one twice; two secrets. */
+  /** Four published vaults (answers [11, 6, 23, 3]), enough for a battle and its rematch with nobody seeing one twice; two secrets. */
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [CoreModule.register(testConfig()), QuestionBankCliModule],
@@ -245,7 +245,7 @@ describe('private rooms (e2e)', () => {
           await player.send('battle:ready', { battleId });
         }
         await friend.waitFor('round:start', (event) => event.battleId === battleId);
-        expect(await friend.send('vault:try', { battleId, roundNo: 1, code: '7653' })).toMatchObject({
+        expect(await friend.send('vault:try', { battleId, roundNo: 1, answers: [11, 6, 23, 3] })).toMatchObject({
           accepted: true,
         });
         const completed = await friend.waitFor('battle:completed', (event) => event.battleId === battleId);
@@ -300,7 +300,9 @@ describe('private rooms (e2e)', () => {
           'round:start',
           (event) => event.battleId === battleId && event.data['roundNo'] === roundNo,
         );
-        expect(await friend.send('vault:try', { battleId, roundNo, code: '7653' })).toMatchObject({ accepted: true });
+        expect(await friend.send('vault:try', { battleId, roundNo, answers: [11, 6, 23, 3] })).toMatchObject({
+          accepted: true,
+        });
       }
       const completed = await friend.waitFor('battle:completed', (event) => event.battleId === battleId);
       expect(completed.data).toMatchObject({ you: { placement: 1, outcome: 'WIN', score: 2 } });
@@ -348,7 +350,7 @@ describe('private rooms (e2e)', () => {
         await player.send('battle:ready', { battleId });
       }
       await friend.waitFor('round:start', (event) => event.battleId === battleId);
-      await friend.send('vault:try', { battleId, roundNo: 1, code: '7653' });
+      await friend.send('vault:try', { battleId, roundNo: 1, answers: [11, 6, 23, 3] });
       const result = await friend.waitFor('round:result', (event) => event.battleId === battleId);
       expect(taggedVaultIds).toContain(result.data['questionId']);
       await friend.waitFor('battle:completed', (event) => event.battleId === battleId);

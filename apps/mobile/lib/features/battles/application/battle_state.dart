@@ -716,31 +716,31 @@ class OneTwoRound extends CurrentRound {
   );
 }
 
-/// A digit of a `VAULT` code revealed to everyone.
-class VaultLeakedDigit {
-  const VaultLeakedDigit({required this.position, required this.digit});
+/// An answer slot of a `VAULT` round revealed to everyone.
+class VaultLeakedAnswer {
+  const VaultLeakedAnswer({required this.position, required this.answer});
 
   final int position;
-  final int digit;
+  final int answer;
 }
 
-/// A `VAULT` round (`08` §12): everyone races to type the whole code; a wrong try locks only you out.
+/// A `VAULT` round (`08` §12): everyone races to submit every slot's answer; a wrong try locks only you out.
 class VaultRound extends CurrentRound {
   const VaultRound({
     required int roundNo,
     required this.questions,
-    required this.digits,
+    required this.slotCount,
     required this.roundDeadlineAt,
-    this.leakedDigits = const [],
+    this.leakedAnswers = const [],
     this.triesByParticipant = const {},
     this.yourLockedUntil,
     this.nextLeakAt,
   }) : super(roundNo);
 
   final List<String> questions;
-  final int digits;
+  final int slotCount;
   final DateTime roundDeadlineAt;
-  final List<VaultLeakedDigit> leakedDigits;
+  final List<VaultLeakedAnswer> leakedAnswers;
 
   /// Wrong tries per participant: all a player ever sees of the others' tries.
   final Map<String, int> triesByParticipant;
@@ -750,16 +750,16 @@ class VaultRound extends CurrentRound {
   final DateTime? nextLeakAt;
 
   VaultRound copyWith({
-    List<VaultLeakedDigit>? leakedDigits,
+    List<VaultLeakedAnswer>? leakedAnswers,
     Map<String, int>? triesByParticipant,
     DateTime? Function()? yourLockedUntil,
     DateTime? Function()? nextLeakAt,
   }) => VaultRound(
     roundNo: roundNo,
     questions: questions,
-    digits: digits,
+    slotCount: slotCount,
     roundDeadlineAt: roundDeadlineAt,
-    leakedDigits: leakedDigits ?? this.leakedDigits,
+    leakedAnswers: leakedAnswers ?? this.leakedAnswers,
     triesByParticipant: triesByParticipant ?? this.triesByParticipant,
     yourLockedUntil: yourLockedUntil != null
         ? yourLockedUntil()
@@ -1459,7 +1459,7 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
         currentRound: () => VaultRound(
           roundNo: event.roundNo,
           questions: event.questions,
-          digits: event.digits,
+          slotCount: event.slotCount,
           roundDeadlineAt: event.roundDeadlineAt,
           nextLeakAt: event.firstLeakAt,
         ),
@@ -1473,12 +1473,12 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
           },
         ),
       );
-    case VaultDigitLeaked() when round is VaultRound:
+    case VaultAnswerLeaked() when round is VaultRound:
       return state.copyWith(
         currentRound: () => round.copyWith(
-          leakedDigits: [
-            ...round.leakedDigits,
-            VaultLeakedDigit(position: event.position, digit: event.digit),
+          leakedAnswers: [
+            ...round.leakedAnswers,
+            VaultLeakedAnswer(position: event.position, answer: event.answer),
           ],
           nextLeakAt: () => event.nextLeakAt,
         ),
@@ -1996,14 +1996,14 @@ VaultRound _readSnapshotVaultRound(JsonObjectReader round) {
   return VaultRound(
     roundNo: round.readInt('roundNo'),
     questions: round.readStringList('questions'),
-    digits: round.readInt('digits'),
+    slotCount: round.readInt('slotCount'),
     roundDeadlineAt: round.readTimestamp('roundDeadlineAt'),
-    leakedDigits: [
+    leakedAnswers: [
       if (round.json.containsKey('leaked'))
         for (final leak in round.readObjectList('leaked'))
-          VaultLeakedDigit(
+          VaultLeakedAnswer(
             position: leak.readInt('position'),
-            digit: leak.readInt('digit'),
+            answer: leak.readInt('answer'),
           ),
     ],
     triesByParticipant: {

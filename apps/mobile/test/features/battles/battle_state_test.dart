@@ -1164,7 +1164,7 @@ void main() {
         'roundNo': 1,
         'gameType': 'VAULT',
         'questions': ['سؤال ١؟', 'سؤال ٢؟', 'سؤال ٣؟', 'سؤال ٤؟'],
-        'digits': 4,
+        'slotCount': 4,
         'roundDeadlineAt': '2026-11-12T10:02:00.000Z',
         'firstLeakAt': '2026-11-12T10:00:45.000Z',
       }),
@@ -1176,18 +1176,18 @@ void main() {
       event('vault:leak', 4, {
         'roundNo': 1,
         'position': 2,
-        'digit': 5,
+        'answer': 23,
         'nextLeakAt': '2026-11-12T10:01:00.000Z',
       }),
     ]);
 
-    test('the questions, the opponent try count and a leaked digit', () {
+    test('the questions, the opponent try count and a leaked answer', () {
       final round = playVaultRound().currentRound! as VaultRound;
       expect(round.questions, hasLength(4));
-      expect(round.digits, 4);
+      expect(round.slotCount, 4);
       expect(round.triesByParticipant, {'p-bot': 1});
-      expect(round.leakedDigits.single.position, 2);
-      expect(round.leakedDigits.single.digit, 5);
+      expect(round.leakedAnswers.single.position, 2);
+      expect(round.leakedAnswers.single.answer, 23);
       expect(round.nextLeakAt, DateTime.utc(2026, 11, 12, 10, 1));
     });
 
@@ -1196,12 +1196,12 @@ void main() {
         event('vault:leak', 5, {
           'roundNo': 1,
           'position': 0,
-          'digit': 7,
+          'answer': 11,
           'nextLeakAt': null,
         }),
       ]);
       final round = state.currentRound! as VaultRound;
-      expect(round.leakedDigits.map((leak) => leak.digit), [5, 7]);
+      expect(round.leakedAnswers.map((leak) => leak.answer), [23, 11]);
       expect(round.nextLeakAt, isNull);
     });
 
@@ -1214,9 +1214,9 @@ void main() {
         'currentRound': {
           'roundNo': 1,
           'questions': ['سؤال ١؟', 'سؤال ٢؟', 'سؤال ٣؟', 'سؤال ٤؟'],
-          'digits': 4,
+          'slotCount': 4,
           'leaked': [
-            {'position': 2, 'digit': 5},
+            {'position': 2, 'answer': 23},
           ],
           'tries': {'p-human': 2, 'p-bot': 1},
           'lockedUntil': '2026-11-12T10:00:50.000Z',
@@ -1230,7 +1230,7 @@ void main() {
       final round = restored.currentRound! as VaultRound;
       expect(round.triesByParticipant, {'p-human': 2, 'p-bot': 1});
       expect(round.yourLockedUntil, DateTime.utc(2026, 11, 12, 10, 0, 50));
-      expect(round.leakedDigits.single.digit, 5);
+      expect(round.leakedAnswers.single.answer, 23);
     });
   });
 

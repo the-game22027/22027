@@ -163,18 +163,23 @@ describe('game content shape', () => {
     expect(localesOfQuestion(lineup().content)).toEqual(['ar', 'en']);
   });
 
-  it('accepts a vault of digit questions with no answer slots', () => {
-    const digit = (answerNumber: number, text: Record<string, string> = { en: 'How many?', ar: 'كم؟' }) => ({
+  it('accepts a vault of numeric questions (including two-digit answers) with no answer slots', () => {
+    const slot = (answerNumber: number, text: Record<string, string> = { en: 'How many?', ar: 'كم؟' }) => ({
       template: 'TEAM_GOALS',
       text,
       answerNumber,
     });
-    const vault = (questions = [digit(7), digit(6), digit(5), digit(3)], answers: AnswerSlot[] = []) =>
+    const vault = (questions = [slot(11), slot(6), slot(23), slot(0)], answers: AnswerSlot[] = []) =>
       question({ body: { gameType: 'VAULT', questions }, answers });
     expect(problemsOf(vault())).toBe('');
-    expect(problemsOf(vault([digit(7)]))).toContain('a vault has 2 to 9 questions');
-    expect(problemsOf(vault([digit(7), digit(10)]))).toContain('vault question 2 answer must be a digit 0-9');
-    expect(problemsOf(vault([digit(7), digit(1, { en: 'only english' })]))).toContain(
+    expect(problemsOf(vault([slot(7)]))).toContain('a vault has 2 to 9 questions');
+    expect(problemsOf(vault([slot(7), slot(-1)]))).toContain(
+      'vault question 2 answer must be an integer from 0 to 9999',
+    );
+    expect(problemsOf(vault([slot(7), slot(10000)]))).toContain(
+      'vault question 2 answer must be an integer from 0 to 9999',
+    );
+    expect(problemsOf(vault([slot(7), slot(1, { en: 'only english' })]))).toContain(
       'vault question 2 must have text in exactly the locales of question 1',
     );
     expect(problemsOf(vault(undefined, [{ slot: 0, entities: ['wd:ronaldo'] }]))).toContain(
