@@ -33,23 +33,31 @@ body{margin:0}
   </div>
 
   <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 120px">
-    <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
-      <span style="font-size: 12px; font-weight: 500; color: #93A89A">{{ rivalName }}</span>
+    <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0">
+      <span style="display: inline-flex; align-items: center; gap: 4px; max-width: 100%">
+        <sc-if value="{{ rivalBot }}" hint-placeholder-val="{{ false }}">
+          <span style="flex: none; padding: 1px 5px; border-radius: 999px; background: #15261C; border: 1px solid rgba(91,184,255,0.45); font-size: 9px; font-weight: 600; color: #5BB8FF">بوت</span>
+        </sc-if>
+        <span style="font-size: 12px; font-weight: 500; color: #93A89A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ rivalName }}</span>
+      </span>
       <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 24px; line-height: 1; color: #5BB8FF">{{ rivalScore }}</span>
     </span>
-    <span style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; background: #1D3326; border: {{ rivalRing }}; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #5BB8FF">ك س</span>
+    <span style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; background: #1D3326; border: {{ rivalRing }}; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #5BB8FF">{{ rivalInitials }}</span>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"turn":{"editor":"enum","options":["none","me","rival"],"default":"none"},"game":{"editor":null},"round":{"editor":null},"segmentNo":{"editor":null},"meScore":{"editor":null},"rivalScore":{"editor":null},"$preview":{"width":390,"height":120}}'>
+<script type="text/x-dc" data-dc-script data-props='{"turn":{"editor":"enum","options":["none","me","rival"],"default":"none"},"game":{"editor":null},"round":{"editor":null},"segmentNo":{"editor":null},"meScore":{"editor":null},"rivalScore":{"editor":null},"rivalBot":{"editor":"boolean","default":false},"rivalName":{"editor":null},"rivalInitials":{"editor":null},"$preview":{"width":390,"height":120}}'>
 class Component extends DCLogic {
   renderVals() {
     const turn = this.props.turn ?? 'none';
     const segmentNo = Number(this.props.segmentNo ?? 1);
+    const rivalBot = !!(this.props.rivalBot ?? false);
     const segments = [1, 2, 3].map((n) => ({ color: n < segmentNo ? '#93A89A' : n === segmentNo ? '#FFB21A' : 'rgba(238,243,234,0.16)' }));
     return {
       meName: 'أنت',
-      rivalName: 'كريم سامي',
+      rivalName: this.props.rivalName ?? (rivalBot ? 'البوت المحترف' : 'كريم سامي'),
+      rivalInitials: this.props.rivalInitials ?? (rivalBot ? 'بوت' : 'ك س'),
+      rivalBot,
       meScore: this.props.meScore ?? '0',
       rivalScore: this.props.rivalScore ?? '0',
       game: this.props.game ?? 'البازر',

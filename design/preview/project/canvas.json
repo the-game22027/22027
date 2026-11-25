@@ -279,6 +279,64 @@
       "w": 390,
       "x": 0,
       "y": 1244
+    },
+    "MinesPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mines",
+      "title": "لغم · ادفن والعب (تفاعلية)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "MinesMyTurn.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "دورك · القلوب والألغام",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "MinesDetector.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "كاشف الألغام (−3 ث)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "MinesBoom.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "بوووم · انفجر اللغم",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "MinesBotTurn.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "دور البوت · انتهاء الوقت",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "MinesResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mines",
+      "title": "نتيجة الجولة · كشف الألغام",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Minefield.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "عالم لغم · ملعب الألغام",
+      "w": 390,
+      "x": 0,
+      "y": 1244
     }
   },
   "createdOnFiles": {
@@ -305,9 +363,36 @@
     "gridWorld",
     "vaultTitle",
     "vaultHow",
-    "vaultWorld"
+    "vaultWorld",
+    "minesTitle",
+    "minesHow",
+    "minesWorld"
   ],
   "notes": {
+    "minesTitle": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "mines",
+      "text": "لغم",
+      "x": 0,
+      "y": -300
+    },
+    "minesWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "mines",
+      "text": "عالم اللعبة · ملعب الألغام",
+      "x": 0,
+      "y": 944
+    },
+    "minesHow": {
+      "fill": "teal",
+      "page": "mines",
+      "text": "Rules as built (08 §10): category of 20–40 players (here: ريال مدريد × فرنسا, 24 players from dev-0015). Bury 3 mines in secret (20 s, max 3 wrong tries, auto-filled on timeout). RPS picks first mover; 10 s turns, 3 hearts each. Safe name = +1; opponent's mine explodes (−1 heart, reveals burier); wrong/repeated/timeout = −1 heart. Mine detector once per battle (−3 s, result private to scanner). Round ends on 0 hearts, no safe answers, or maxTurns; all mines + 5 sample answers revealed.\n\nHow to play: on لغم · ادفن والعب, tap ادفن to bury كامافينجا (or type any French Real Madrid player, or a wrong name like ميسي). In turns, try تيو هرنانديز (safe), فاران (your own mine → rejected, clock keeps running), كاشف الألغام on زيدان (private mine warning), or say زيدان to trigger a blast.\n\nPending defaults used: DEC-72 (ownMine: REJECT), DEC-73 (3 mines, 20 s, 3 wrong tries, auto-fill, no swap), DEC-74 (club × nationality/decade), DEC-75 (3 hearts, detector 1/battle −3 s, tie-break hearts → safe → draw), DEC-60 (showWrongAnswers: true), DEC-33 (points 3/1/1 placeholders).",
+      "w": 360,
+      "x": 2820,
+      "y": 0
+    },
     "vaultTitle": {
       "kind": "title1",
       "maxW": 1800,
@@ -476,7 +561,14 @@
     "VaultLocked.dc.html",
     "VaultLeak.dc.html",
     "VaultOpened.dc.html",
-    "Vault.dc.html"
+    "Vault.dc.html",
+    "MinesPlay.dc.html",
+    "MinesMyTurn.dc.html",
+    "MinesDetector.dc.html",
+    "MinesBoom.dc.html",
+    "MinesBotTurn.dc.html",
+    "MinesResult.dc.html",
+    "Minefield.dc.html"
   ],
   "pages": [
     {
@@ -498,6 +590,10 @@
     {
       "id": "vault",
       "name": "الخزنة"
+    },
+    {
+      "id": "mines",
+      "name": "لغم"
     }
   ],
   "title": "The Game — screen preview"
