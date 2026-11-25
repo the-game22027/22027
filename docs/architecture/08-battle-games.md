@@ -9,7 +9,7 @@ Every number in this file is configuration (per game type), never a constant. Na
 | Game type (`gameType`) | Mechanic | What is revealed step by step | The answer | Players |
 |---|---|---|---|---|
 | `BUZZER` | Reveal and buzz | The words of a question | An entity from the answer catalog, or a number | 2..N |
-| `CAREER` | Reveal and buzz | A player's clubs, oldest first, with years if `showYears` | A player | 2..N |
+| `CAREER` | Reveal and buzz | A player's clubs, oldest first, with years if `showYears`. **Switched off (DEC-88):** not in the random pool or rooms; the code stays | A player | 2..N |
 | `WHO_IS_PLAYER` | Reveal and buzz | Clues about one player (nationality, position, birth year, a club, a trophy...), hardest first | A player | 2..N |
 | `GRID` | Turns on a board | Nothing: the whole 3×3 board of criteria is shown | A player who fits a cell's row and column | exactly 2 (DEC-61) |
 | `IMPOSTER` (المندس) | Clue turns and a vote (P8b, §18) | A footballer's name to all but the imposter; each player's clues | The imposter, by vote; a caught imposter guesses the name | 4..`maxPlayers`, rooms only |
