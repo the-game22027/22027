@@ -33,6 +33,7 @@ from kb.press import (
     LeagueInfo,
     PressDataset,
     PressMeasurement,
+    SeasonFacts,
     build_press_dataset,
     measure_press_dataset,
 )
@@ -274,12 +275,13 @@ def build_bundle(
         press_dataset = build_press_dataset(
             players,
             load_player_position_counts(connection),
-            topic_facts.leagues_of_club,
+            load_press_season_facts(connection, sorted(leagues_by_ref)),
             leagues_by_ref,
             load_final_honour_wins(connection),
             club_names_of,
             country_names_of,
             kb_version,
+            current_year=_year_of_kb_version(kb_version),
             min_player_sitelinks=press_min_player_sitelinks,
             min_base_pool=press_min_base_pool,
             min_club_players=press_min_club_players,
@@ -348,6 +350,50 @@ def load_player_position_counts(connection: psycopg.Connection) -> dict[str, Cou
     ):
         counts[player_ref][position] += total
     return dict(counts)
+
+
+def load_press_season_facts(connection: psycopg.Connection, league_refs: list[str]) -> SeasonFacts:
+    """Each club's leagues per season and each player's league lineups per season (08 §20.2), from usable matches."""
+    league_seasons: dict[str, dict[str, set[int]]] = defaultdict(lambda: defaultdict(set))
+    covered: dict[str, tuple[int, int]] = {}
+    for league_ref, season, team_ref in connection.execute(
+        """SELECT e.competition_ref, e.final_year, t.team_ref
+           FROM core.match m
+           JOIN core.edition e ON e.id = m.edition_id
+           CROSS JOIN LATERAL (VALUES (m.home_team_ref), (m.away_team_ref)) AS t(team_ref)
+           WHERE m.usable AND e.competition_ref = ANY(%s)
+           GROUP BY 1, 2, 3""",
+        (league_refs,),
+    ):
+        league_seasons[team_ref][league_ref].add(season)
+        first, last = covered.get(league_ref, (season, season))
+        covered[league_ref] = (min(first, season), max(last, season))
+    lineup_seasons: dict[str, set[int]] = defaultdict(set)
+    lineup_clubs: dict[str, dict[int, set[str]]] = defaultdict(lambda: defaultdict(set))
+    for player_ref, team_ref, season in connection.execute(
+        """SELECT s.player_ref, s.team_ref, e.final_year
+           FROM core.lineup_slot s
+           JOIN core.match m ON m.id = s.match_id
+           JOIN core.edition e ON e.id = m.edition_id
+           WHERE m.usable AND e.competition_ref = ANY(%s)
+           GROUP BY 1, 2, 3""",
+        (league_refs,),
+    ):
+        lineup_seasons[team_ref].add(season)
+        if player_ref is not None:
+            lineup_clubs[player_ref][season].add(team_ref)
+    return SeasonFacts(
+        league_seasons_of_club={
+            club: {league: frozenset(seasons) for league, seasons in by_league.items()}
+            for club, by_league in league_seasons.items()
+        },
+        covered_seasons_of_league=covered,
+        lineup_seasons_of_club={club: frozenset(seasons) for club, seasons in lineup_seasons.items()},
+        lineup_clubs_of_player={
+            player: {season: frozenset(clubs) for season, clubs in by_season.items()}
+            for player, by_season in lineup_clubs.items()
+        },
+    )
 
 
 def load_final_honour_wins(connection: psycopg.Connection) -> list[HonourWin]:

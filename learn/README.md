@@ -195,3 +195,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/bots-only-see-what-players-see](backend/bots-only-see-what-players-see.md) | N3 fix | A bot's guesses come from public information only; a signature without the answer makes peeking impossible |
 | [backend/structured-arrays-over-flat-strings](backend/structured-arrays-over-flat-strings.md) | N3 | Send variable-width slots as `number[]`, never a joined string, to avoid ambiguity and length leaks |
 | [data/bitset-intersection-for-constraints](data/bitset-intersection-for-constraints.md) | N10 | One bitmask per constraint card turns multi-card provability checks and tier dealing into bitwise AND + popcount |
+| [data/facts-have-a-time](data/facts-have-a-time.md) | N10 | A club's league is true for some seasons only: join spells and league seasons on the years they share |

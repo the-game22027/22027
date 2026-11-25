@@ -12,12 +12,16 @@ from kb.press import (
     POSITION,
     HonourWin,
     LeagueInfo,
+    SeasonFacts,
     build_press_dataset,
     deal_press_cards_python,
     dominant_position_line,
     era_window_of_birth_year,
     is_card_compatible_with_stack,
+    is_spell_confirmed_by_lineups,
     measure_press_dataset,
+    seasons_of_spell,
+    was_club_in_league,
 )
 
 REAL = "wikidata:Q8682"
@@ -44,10 +48,15 @@ LEAGUES_BY_REF = {
         "premier-league", PREMIER_LEAGUE, {"en": "Premier League", "ar": "الدوري الإنجليزي الممتاز"}
     ),
 }
-LEAGUES_OF_CLUB = {
-    REAL: frozenset({LA_LIGA}),
-    LIVERPOOL: frozenset({PREMIER_LEAGUE}),
-}
+ALL_SEASONS = frozenset(range(2013, 2027))
+# Real Madrid and Liverpool in their league every season we hold (2012-13 to 2025-26), no lineups.
+SEASON_FACTS = SeasonFacts(
+    league_seasons_of_club={REAL: {LA_LIGA: ALL_SEASONS}, LIVERPOOL: {PREMIER_LEAGUE: ALL_SEASONS}},
+    covered_seasons_of_league={LA_LIGA: (2013, 2026), PREMIER_LEAGUE: (2013, 2026)},
+    lineup_seasons_of_club={},
+    lineup_clubs_of_player={},
+)
+CURRENT_YEAR = 2026
 
 
 def make_player(
@@ -123,12 +132,13 @@ def test_builds_all_six_groups_with_evidence_and_invariants():
     dataset = build_press_dataset(
         players,
         positions,
-        LEAGUES_OF_CLUB,
+        SEASON_FACTS,
         LEAGUES_BY_REF,
         honours,
         CLUB_NAMES.get,
         COUNTRY_NAMES.get,
         "kb-test",
+        current_year=CURRENT_YEAR,
         min_player_sitelinks=40,
         min_base_pool=2,
         min_club_players=1,
@@ -238,12 +248,13 @@ def test_measure_press_dataset_runs_deterministically():
             f"wikidata:Q{2000 + i}": Counter({"Goalkeeper" if i < 3 else "Centre-Forward": 5})
             for i in range(10)
         },
-        LEAGUES_OF_CLUB,
+        SEASON_FACTS,
         LEAGUES_BY_REF,
         [],
         CLUB_NAMES.get,
         COUNTRY_NAMES.get,
         "kb-test",
+        current_year=CURRENT_YEAR,
         min_player_sitelinks=40,
         min_base_pool=5,
         min_club_players=1,
@@ -254,3 +265,104 @@ def test_measure_press_dataset_runs_deterministically():
     assert m1 == m2
     assert m1.eligible_players == 10
     assert m1.total_base_cards >= 2
+
+
+def test_seasons_of_spell_counts_seasons_by_their_end_year():
+    assert list(seasons_of_spell(2010, 2013, CURRENT_YEAR)) == [2011, 2012, 2013]
+    assert list(seasons_of_spell(2015, 2016, CURRENT_YEAR)) == [2016]
+    # Inside one calendar year: spring (2014-15) or autumn (2015-16).
+    assert list(seasons_of_spell(2015, 2015, CURRENT_YEAR)) == [2015, 2016]
+    # Open: runs through the season after the last ingest year.
+    assert list(seasons_of_spell(2024, None, CURRENT_YEAR)) == [2025, 2026, 2027]
+    assert list(seasons_of_spell(None, 2015, CURRENT_YEAR)) == []
+    assert list(seasons_of_spell(2016, 2014, CURRENT_YEAR)) == []
+
+
+MONZA = "wikidata:Q1393"
+SERIE_A = "wikidata:Q15804"
+
+
+def test_club_counts_in_a_league_only_for_seasons_it_was_in_it():
+    facts = SeasonFacts(
+        league_seasons_of_club={
+            MONZA: {SERIE_A: frozenset({2023, 2024, 2025})},
+            REAL: {LA_LIGA: ALL_SEASONS},
+        },
+        covered_seasons_of_league={SERIE_A: (2013, 2026), LA_LIGA: (2013, 2026)},
+        lineup_seasons_of_club={},
+        lineup_clubs_of_player={},
+    )
+
+    def in_league(club: str, league: str, season: int) -> bool:
+        return was_club_in_league(facts, club, league, season, stable_seasons=3)
+
+    # Monza 2010–2013 was in Serie C: before our data only a club in the league from the first seasons counts.
+    assert not any(in_league(MONZA, SERIE_A, season) for season in seasons_of_spell(2010, 2013, CURRENT_YEAR))
+    assert in_league(MONZA, SERIE_A, 2024)
+    assert in_league(REAL, LA_LIGA, 2005)  # stable since our first seasons
+    assert not in_league(
+        MONZA, SERIE_A, 2027
+    )  # after our data: the last season decides (2025-26 not in Serie A)
+    assert in_league(REAL, LA_LIGA, 2027)
+    assert not in_league(REAL, PREMIER_LEAGUE, 2020)  # a league we hold no matches of gives no fact
+
+
+def test_lineups_reject_a_parent_club_during_a_loan_and_an_undated_reserve_spell():
+    arsenal, stuttgart = "wikidata:Q9617", "wikidata:Q4512"
+    facts = SeasonFacts(
+        league_seasons_of_club={},
+        covered_seasons_of_league={},
+        lineup_seasons_of_club={arsenal: ALL_SEASONS, stuttgart: ALL_SEASONS, REAL: ALL_SEASONS},
+        lineup_clubs_of_player={
+            "wikidata:Q1": {2018: frozenset({stuttgart}), 2019: frozenset({stuttgart})},
+            "wikidata:Q2": {2020: frozenset({REAL})},
+        },
+    )
+
+    def confirmed(player: str, club: str, from_year: int | None, to_year: int | None) -> bool:
+        spell = Spell("s", player, club, from_year, to_year, False)
+        return is_spell_confirmed_by_lineups(spell, seasons_of_spell(from_year, to_year, CURRENT_YEAR), facts)
+
+    # On Arsenal's books 2016–2019 but only ever in Stuttgart's lineups then: not an Arsenal player.
+    assert not confirmed("wikidata:Q1", arsenal, 2016, 2019)
+    assert confirmed("wikidata:Q1", stuttgart, 2017, 2019)
+    # Undated spells count only with a lineup for that club.
+    assert not confirmed("wikidata:Q1", REAL, None, None)
+    assert confirmed("wikidata:Q2", REAL, None, None)
+    # Spells before our lineups, or a player in no lineup at all, cannot be contradicted.
+    assert confirmed("wikidata:Q1", arsenal, 2001, 2006)
+    assert confirmed("wikidata:Q3", arsenal, 2016, 2019)
+
+
+def test_league_card_needs_the_club_in_that_league_during_the_spell():
+    espanyol = "wikidata:Q8780"
+    facts = SeasonFacts(
+        league_seasons_of_club={
+            espanyol: {LA_LIGA: frozenset({2013, 2014, 2015, 2016, 2017, 2018, 2023, 2025})}
+        },
+        covered_seasons_of_league={LA_LIGA: (2013, 2026)},
+        lineup_seasons_of_club={},
+        lineup_clubs_of_player={},
+    )
+    players = [
+        make_player(1, club=espanyol, from_year=2023, to_year=2024),  # 2023-24 in the second division
+        make_player(2, club=espanyol, from_year=2016, to_year=2018),
+    ]
+    dataset = build_press_dataset(
+        players,
+        {},
+        facts,
+        LEAGUES_BY_REF,
+        [],
+        {espanyol: {"en": "RCD Espanyol", "ar": "إسبانيول"}}.get,
+        COUNTRY_NAMES.get,
+        "kb-test",
+        current_year=CURRENT_YEAR,
+        min_base_pool=1,
+        min_club_players=1,
+        min_country_players=1,
+    )
+    cards_of = {row["externalRef"]: row["cards"] for row in dataset.player_facts}
+    assert "club:Q8780" in cards_of["wikidata:Q2001"]
+    assert "league:la-liga" not in cards_of["wikidata:Q2001"]
+    assert "league:la-liga" in cards_of["wikidata:Q2002"]

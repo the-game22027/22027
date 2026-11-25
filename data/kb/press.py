@@ -309,6 +309,24 @@ class LeagueInfo:
 
 
 @dataclass(frozen=True)
+class SeasonFacts:
+    """Who was where, season by season, from league matches and lineups (`core.match`, `core.lineup_slot`).
+
+    A card must be true for the years the player was there: a club's league today (`core.club_league`) is not its
+    league in 2011. Seasons are named by the year they end in: 2013 is 2012-13.
+    """
+
+    # club → league → seasons in which the club played matches of that league
+    league_seasons_of_club: dict[str, dict[str, frozenset[int]]]
+    # league → first and last season we hold matches of; a league we hold no matches of is missing
+    covered_seasons_of_league: dict[str, tuple[int, int]]
+    # club → seasons we hold the club's league lineups for
+    lineup_seasons_of_club: dict[str, frozenset[int]]
+    # player → season → clubs the player was in a league lineup for (starting or on the bench)
+    lineup_clubs_of_player: dict[str, dict[int, frozenset[str]]]
+
+
+@dataclass(frozen=True)
 class PressDataset:
     """The two bundle files (`press-cards.jsonl`, `player-facts.jsonl`) and the `HIGH_PRESS` base rounds."""
 
@@ -339,13 +357,15 @@ class PressMeasurement:
 def build_press_dataset(
     players: Iterable[PlayerFacts],
     position_counts_by_player: dict[str, Counter[str]],
-    leagues_of_club: dict[str, frozenset[str]],
+    season_facts: SeasonFacts,
     leagues_by_ref: dict[str, LeagueInfo],
     honour_wins: Iterable[HonourWin],
     club_names_of: Callable[[str], Names | None],
     country_names_of: Callable[[str], Names | None],
     kb_version: str,
     *,
+    current_year: int,
+    stable_league_seasons: int = 3,
     min_player_sitelinks: int = 40,
     min_base_pool: int = 40,
     min_club_players: int = 5,
@@ -384,7 +404,7 @@ def build_press_dataset(
     country_player_counts: Counter[str] = Counter()
     senior_spells_by_player: dict[str, list[Spell]] = {}
     for player in eligible:
-        senior = _senior_spells_of_player(player, club_names_of)
+        senior = _confirmed_senior_spells_of_player(player, club_names_of, season_facts, current_year)
         senior_spells_by_player[player.external_ref] = senior
         for club_ref in {spell.team_ref for spell in senior}:
             club_player_counts[club_ref] += 1
@@ -488,12 +508,13 @@ def build_press_dataset(
                 "ar": f"مواليد {player.birth_year}",
             }
 
-        # 4. CLUB and 5. LEAGUE: senior spells only.
+        # 4. CLUB and 5. LEAGUE: senior spells our lineups do not contradict; a league only for the seasons the club
+        # was in it.
         spells_by_club: dict[str, list[Spell]] = defaultdict(list)
         for spell in senior_spells_by_player[player.external_ref]:
             spells_by_club[spell.team_ref].append(spell)
 
-        league_evidence_spells: dict[str, list[tuple[str, list[Spell]]]] = defaultdict(list)
+        league_evidence_spells: dict[str, list[tuple[int, str, list[Spell]]]] = defaultdict(list)
         for club_ref, club_spells in sorted(spells_by_club.items()):
             club_names = club_names_of(club_ref)
             if club_names is None:
@@ -509,9 +530,22 @@ def build_press_dataset(
                 )
                 player_cards.add(club_card_id)
                 evidence[club_card_id] = _format_club_evidence(short_club, club_spells)
-            for league_ref in sorted(leagues_of_club.get(club_ref, frozenset())):
-                if league_ref in leagues_by_ref:
-                    league_evidence_spells[league_ref].append((club_ref, club_spells))
+            for league_ref in sorted(leagues_by_ref):
+                spells_in_league = [
+                    spell
+                    for spell in club_spells
+                    if any(
+                        was_club_in_league(
+                            season_facts, club_ref, league_ref, season, stable_seasons=stable_league_seasons
+                        )
+                        for season in seasons_of_spell(spell.from_year, spell.to_year, current_year)
+                    )
+                ]
+                if spells_in_league:
+                    first_year = min(
+                        spell.from_year for spell in spells_in_league if spell.from_year is not None
+                    )
+                    league_evidence_spells[league_ref].append((first_year, club_ref, spells_in_league))
 
         for league_ref, club_entries in sorted(league_evidence_spells.items()):
             league_info = leagues_by_ref[league_ref]
@@ -526,7 +560,8 @@ def build_press_dataset(
                 entity_ref=league_ref,
             )
             player_cards.add(league_card_id)
-            first_club_ref, first_club_spells = club_entries[0]
+            # Evidence: the first club the player played this league with.
+            _, first_club_ref, first_club_spells = min(club_entries)
             first_short = shorten_team_names(club_names_of(first_club_ref))
             evidence[league_card_id] = _format_club_evidence(first_short, first_club_spells)
 
@@ -810,15 +845,78 @@ def measure_press_dataset(
     )
 
 
-def _senior_spells_of_player(
-    player: PlayerFacts, club_names_of: Callable[[str], Names | None]
+def seasons_of_spell(from_year: int | None, to_year: int | None, current_year: int) -> range:
+    """The seasons (by end year) a dated spell covers: 2010–2013 covers 2010-11, 2011-12 and 2012-13 (2011..2013).
+
+    A spell inside one calendar year (2015–2015) is half a season, spring or autumn, so it covers both 2015 and
+    2016. An open spell runs to the season after `current_year`. An undated spell covers nothing.
+    """
+    if from_year is None:
+        return range(0)
+    end_year = to_year if to_year is not None else current_year + 1
+    if end_year == from_year:
+        return range(from_year, from_year + 2)
+    return range(from_year + 1, end_year + 1)  # empty when the record ends before it starts
+
+
+def was_club_in_league(
+    season_facts: SeasonFacts, club_ref: str, league_ref: str, season: int, *, stable_seasons: int
+) -> bool:
+    """Whether the club played in the league in `season` (end year), by our league match data.
+
+    Inside the seasons we hold, the matches decide. After the last one, the club's league in the last season counts.
+    Before the first one, only a club that was in the league for the first `stable_seasons` seasons counts: a club
+    promoted in 2012 was not in the league in 2010. A league we hold no matches of gives no fact at all.
+    """
+    covered = season_facts.covered_seasons_of_league.get(league_ref)
+    if covered is None:
+        return False
+    first_season, last_season = covered
+    seasons = season_facts.league_seasons_of_club.get(club_ref, {}).get(league_ref, frozenset())
+    if season > last_season:
+        return last_season in seasons
+    if season < first_season:
+        return all(stable in seasons for stable in range(first_season, first_season + stable_seasons))
+    return season in seasons
+
+
+def is_spell_confirmed_by_lineups(spell: Spell, seasons: range, season_facts: SeasonFacts) -> bool:
+    """False when our lineups show the player was not really in the club's first team.
+
+    - An undated spell counts only when the player is in a league lineup of the club (a reserve team is often
+      stored as the first team, and an undated spell cannot be checked for youth football).
+    - A dated spell in seasons we hold the club's lineups for, while the player is in other clubs' lineups then but
+      never in this club's, is a parent club during a loan or a registration without a match: it does not count.
+    - Otherwise (no lineups for those seasons, or the player is in no lineup at all) the spell counts.
+    """
+    clubs_by_season = season_facts.lineup_clubs_of_player.get(spell.player_ref, {})
+    if not seasons:
+        return any(spell.team_ref in clubs for clubs in clubs_by_season.values())
+    club_seasons = season_facts.lineup_seasons_of_club.get(spell.team_ref, frozenset())
+    checked = [season for season in seasons if season in club_seasons]
+    if not any(season in clubs_by_season for season in checked):
+        return True
+    return any(spell.team_ref in clubs_by_season.get(season, frozenset()) for season in checked)
+
+
+def _confirmed_senior_spells_of_player(
+    player: PlayerFacts,
+    club_names_of: Callable[[str], Names | None],
+    season_facts: SeasonFacts,
+    current_year: int,
 ) -> list[Spell]:
-    """Senior club spells of `player` whose club is in the catalog (drops youth-only spells ended before 17)."""
+    """Senior club spells of `player` whose club is in the catalog and that our lineups do not contradict.
+
+    Drops youth-only spells (ended before 17) and spells `is_spell_confirmed_by_lineups` rejects.
+    """
     return [
         spell
         for spell in player.spells
         if club_names_of(spell.team_ref) is not None
         and not has_spell_ended_before_senior_age(spell.to_year, player.birth_year)
+        and is_spell_confirmed_by_lineups(
+            spell, seasons_of_spell(spell.from_year, spell.to_year, current_year), season_facts
+        )
     ]
 
 
