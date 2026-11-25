@@ -22,6 +22,7 @@ Every number in this file is configuration (per game type), never a constant. Na
 | `THREAD` (الخيط) | Simultaneous chained race (N7) | Five rooms, each question pointing at the previous answer | Each room's single answer | 2; 2..`maxPlayers` in rooms (§18.1) |
 | `ONE_TWO` (وان تو) | Turn-based rally on a link graph (N8) | A seed name, then each answer as the next ball | A name linked to the ball by the pass type the opponent picked | 2 |
 | `BRIDGE` (الكوبري) | Dots and boxes on a board of clubs (N9) | Nothing: the whole board is shown | A player who scored against both clubs of the picked line | 2 |
+| `HIGH_PRESS` (الضغط العالي) | Stacked constraints with a pot, challenge or claim (N10, §20; designed, not built) | A base card, then each card a player adds | One player who fits every card on the stack | 2 |
 
 The new game types (DEC-68, plus `ONE_TWO` chosen on 2026-11-20) are designed one by one in track N; §9 holds what they share. A battle has **one** game type, chosen when it is created: by the queue the player joined (DEC-59), or by the host in a room. A battle is `roundCount` rounds of that game (DEC-31, per game type).
 
@@ -1383,3 +1384,134 @@ Topic filters in random matchmaking (DEC-65), a player choosing games in random 
 - **Storage:** migration `20261124090000_battle_segments`: `battles.game_type` nullable, `battle_rounds.segment_no`.
 - **Mobile:** `BattleSegment`, `SegmentStarted`, `SegmentEnded`, `BattleState.segments`, `currentSegmentNo`, `placePointsOf`; `joinMatchmaking()` with no game; `RoomSegment`, `updateRoom(segments:)`.
 - **Not built:** `BattleSummary.gameTypes` (no battle history endpoint yet), a segment-specific leaderboard, screens.
+
+## 20. `HIGH_PRESS` (الضغط العالي, N10)
+
+Designed 2026-11-25 (demo page with a playable round: https://claude.ai/artifact/4DTQQBNizLVdeYa6owakZg). The first brief came from another agent; the product owner asked for a more competitive version, and this section is that version. **Not built yet.**
+
+Football poker on stacked constraints. Players take turns adding a constraint card ("played in the Bundesliga", "won the Champions League", "African") to a shared stack, and every card raises the pot. On their turn a player may instead call **«أثبت!»**: whoever added the last card must type one real footballer who fits every card on the stack. Right, they win the pot; wrong or late, the challenger wins it. A player who knows a fitting name may also **claim** the pot by naming it themselves. Bluffing is part of the game: a card only guarantees that *someone* in our data fits, not that its player knows who.
+
+**What changed from the brief, and why:** card tiers are hidden, so knowledge reads the card instead of a label; the pot grows faster late (6, 10, 16, 24, 34), so a late bluff can turn a battle; a claim is allowed from depth 3 on any turn, so a player who knows more can attack instead of only defending; a name used in a proof or a claim is burned for the whole battle; teammate cards are dropped and honours added, with at most 2 club cards per stack (the owner asked for no more games on teammates and careers); and every ✓ in a proof shows its evidence from server facts. The brief's own example listed Huntelaar for Real Madrid + Premier League + Bundesliga, but he never played in England, which is why proof evidence comes from data only.
+
+### 20.1 A round
+
+```mermaid
+stateDiagram-v2
+  [*] --> TURN: round:start (base card, pot) + press:turn
+  TURN --> TURN: press:stack (pot rises, the other player's turn)
+  TURN --> PROVING: press:challenge (the last stacker proves) or press:claim (the caller proves)
+  TURN --> [*]: the turn times out (the other player wins the pot)
+  PROVING --> [*]: one typed name, judged against every card
+```
+
+1. **Start:** the round's content is one **base card** from a broad group (a club, a league, an honour) that at least `minBasePool` (40) eligible players fit (§20.4). The pot opens at `pots[0]` (6) and the stack depth is 1 of `maxDepth` (5).
+2. **Who starts:** rock-paper-scissors in round 1 (`firstMover: RPS`, §9.1), then the seats alternate (`firstMoverAfterRound1: ALTERNATE`).
+3. **A turn** (`turnMs`, 12 s). The player on turn is dealt `cardsPerTurn` (3) cards (§20.2) and does one of:
+   - **Stack** (`press:stack { cardId }`): one of the dealt cards joins the stack, the pot becomes `pots[depth]`, and the turn passes.
+   - **Challenge** (`press:challenge`): only when the last card was added by the opponent (never against the base card). The last stacker becomes the prover.
+   - **Claim** (`press:claim`): `claimsPerRound` (1) per player, and only from depth `claimMinDepth` (3), so the broad first cards are never a free pot. The caller becomes the prover; a wrong name gives the pot to the last stacker.
+4. **Max pressure:** at `maxDepth`, or when no card can narrow the stack, nobody can stack. The player on turn must challenge or claim (a claim only if one is left).
+5. **Proving** (`proveMs`, 15 s): one typed try, `press:prove { answer: { text } }`, judged by the catalog (§5.3). The name is right when it is an eligible player, fits every card on the stack (§20.4) and was not named earlier in this battle. Right: the prover wins the pot. Wrong, burned or late: the other player wins it.
+6. **Burned names:** every player named in a proof or a claim, right or wrong, cannot be named again in this battle (`burnScope: BATTLE`), so round 3 needs deeper knowledge than round 1.
+7. **Turn timeout:** the player on turn loses nerve: the other player wins the pot (`turnTimeout: OPPONENT_WINS_POT`), so nobody can stall.
+8. **Battle:** `roundCount` rounds (default 3, about 1–2 minutes each). Points are pots, so the battle score is the sum of the pots won. In the random pool (§19) a segment plays 1 round.
+9. **Players:** 2 now. Rooms of 3 or more (the turn passes around the circle) are DEC-89 (e), not built.
+
+### 20.2 The card engine
+
+- **Groups** (each card is one tag of one group; a stack is a set of tags):
+
+| Group | Examples | On one stack | From (knowledge base) |
+|---|---|---|---|
+| `ORIGIN` | أفريقي, أمريكا الجنوبية, فرنسا, مصر | 1, or a continent then one of its countries | `core.player_country` |
+| `POSITION` | حارس, دفاع, وسط, هجوم | 1 | the player's most frequent line in `core.lineup_slot`; a player with no lineup has no position and never fits one |
+| `ERA` | مواليد قبل 1985, 1985–1990, بعد 1990 | 1 | birth year in `core.entity`; windows from config (`eraWindows`) |
+| `CLUB` | لعب في ريال مدريد | up to `maxClubTags` (2) | `core.career_spell`, senior spells only |
+| `LEAGUE` | لعب في الدوري الإنجليزي | any | the league of a spell's club (`core.club_league`) |
+| `HONOUR` | كسب دوري الأبطال, كأس العالم, اليورو, أمم أفريقيا | any | finals in `core.match` with their lineups: in the winning team's final squad (DEC-89 (a)); the Ballon d'Or needs a hand-curated table and comes later |
+
+- **No teammate group** ("played with Messi"): dropped at the owner's request.
+- **A card is dealt only if it narrows the stack and keeps it provable:** with the stack plus the card, at least 1 eligible, not-yet-burned player fits, and fewer than fit now. A card that changes nothing (the Spanish league after Real Madrid) or empties the pool is never dealt. The server never claims that nobody in history fits.
+- **Three hidden tiers:** the dealer picks one card where `wide` (5+) players fit, one `tight` (2–4) and one `razor` (exactly 1), then fills from the other tiers when one is empty. The tier is never sent or shown; the card order is shuffled. Bounds are config (`tiers`).
+- **Deterministic:** dealing uses the battle's seeded random source, so a replay deals the same cards.
+- **Eligible players:** active catalog players at or above `minPlayerSitelinks` (40). Only they make a card provable, and only they are named as examples. A less known player who fits still wins a proof, if our data has every fact.
+
+### 20.3 Hidden information
+
+- The dealt cards go only to the player on turn (`press:turn.cards`); the opponent sees only the card that was played.
+- Pool sizes, tiers and fitting players stay on the server.
+- After the round both players see the proof: the named player, a ✓ or ✗ per card with its evidence ("ريال مدريد 2007–2009", "مواليد 1984", "نهائي 2013"), and up to `revealExamples` (5) best-known eligible players who fitted and were not burned.
+- A wrong name shows only the entity it matched (DEC-60). "Not in our records": a known player who fits in real life but misses a fact in our data is shown as not in our records, not as wrong (as DEC-85 does for `BRIDGE`).
+
+### 20.4 Protocol (to add to `api/WEBSOCKET.md` in the build's contract step)
+
+| Direction | Message | Purpose |
+|---|---|---|
+| C→S | `press:stack { roundNo, cardId }` | The player on turn adds one of their dealt cards |
+| C→S | `press:challenge { roundNo }` | The player on turn calls «أثبت!» on the last stacker |
+| C→S | `press:claim { roundNo }` | The player on turn proves the stack themselves |
+| C→S | `press:prove { roundNo, answer: { text } }` | The prover's one try |
+| S→C | ack of `press:prove` | Only to the sender: `data: { result: RIGHT \| WRONG \| BURNED }` |
+| S→C | `round:start` | `base: PressCard`, `pot`, `maxDepth`, `firstTurnParticipantId`, `claimsLeft: { [participantId]: number }` |
+| S→C | `press:turn` | `participantId`, `depth`, `pot`, `canStack`, `canChallenge`, `canClaim`, `turnDeadlineAt`; `cards: PressCard[]` only in the copy of the player on turn |
+| S→C | `press:stacked` | `participantId`, `card: PressCard`, `depth`, `pot` |
+| S→C | `press:prove-started` | `proverId`, `kind: CHALLENGE \| CLAIM`, `callerId`, `pot`, `proveDeadlineAt` |
+| S→C | `round:result` | `winnerParticipantIds`, `points`, `reveal: { outcome: PROVEN \| FAILED_PROOF \| TURN_TIMEOUT, proverId?, entity?: EntityRef, checks: [{ card, fits, evidence? }], examples: EntityRef[] }` |
+
+`PressCard` is `{ cardId, group, label }`, the label in the viewer's language. Refusals: `NOT_YOUR_TURN`, `CARD_NOT_DEALT`, `STACK_FULL`, `NOTHING_TO_CHALLENGE`, `CLAIM_USED`, `CLAIM_TOO_EARLY`, `NOT_PROVER`, `PROVE_WINDOW_CLOSED`, `EMPTY_ANSWER`, `ROUND_CLOSED`.
+
+### 20.5 Content and generator
+
+| `gameType` | Content | Accepted answers |
+|---|---|---|
+| `HIGH_PRESS` | `{ baseCardId }` | none stored: the player facts table (§20.6, ADR-0027) |
+
+- **New bundle files** (07 §5.4): `press-cards.jsonl`, one card per line (`cardId`, `group`, `parentCardId` for a country's continent, labels in `ar` and `en`, optional `entityRef` of the club, league or competition); and `player-facts.jsonl`, one eligible player per line (`externalRef`, `cards: cardId[]`, `evidence: { cardId: { ar, en } }`).
+- **Generator** (`kb bundle --press-rounds N`, new `kb/press.py`): writes the cards, the facts of every player at or above `--press-min-player-sitelinks` (40), and `N` round lines, one per base card with at least `minBasePool` eligible players. Honours come from finals with lineups: UEFA Champions League, World Cup, Euro, AFCON and Copa América finals in `core.match` (Transfermarkt since 2012-13, Fjelstul World Cups, the curated 2000–2011 Champions League finals when they land).
+- **Import checks:** every card of a fact is in `press-cards.jsonl`; at most one `ERA` and one `POSITION` card per player; a round's base card exists and at least `minBasePool` imported players fit it.
+- **Measure before the backend:** the data step must report eligible players, cards per group, base cards with 40+ players, and the share of random 4-card stacks that stay provable. If too few stacks stay provable, widen the groups before writing engine code.
+
+### 20.6 How it fits the engine
+
+- **Rules:** pure `battles/domain/games/high-press-rules.ts`: the stack, depth, pot, turn and phase, claims left, the prover and the result. The card dealer is a pure function over bitsets: `dealPressCards(stack, burned, facts, random, config)`.
+- **Facts:** `question-bank` owns two new tables, `press_cards` and `player_facts` (one row per player and card, with evidence), imported from the bundle. `PlayerFactsQuery` (public entry) loads the eligible players' card sets once per process into bitsets (about 20,000 players × a few hundred cards) and reloads after an import. Intersections take well under a millisecond.
+- **Judging:** `AnswerChecker` resolves the text to a catalog player (§5.3); `PlayerFactsQuery.findCardsOfPlayer` then checks every card on the stack and builds the evidence.
+- **Burned names:** battle-scoped, from this battle's earlier `PRESS_PROVE` actions, so they survive reconnects and segments.
+- **Timers:** one phase timer, `turn` or `prove`.
+- **Actions:** `PRESS_STACK` (`cell` = the card), `PRESS_CHALLENGE`, `PRESS_CLAIM`, `PRESS_PROVE` (`is_correct`; a timeout is a prove with no entity). Question stats count a round as answered right when the prover wins it.
+- **End reasons:** `PROVEN`, `FAILED_PROOF`, `TURN_TIMEOUT`, `FORFEIT`.
+- **Snapshot `currentRound`:** the stack with who added each card, depth, pot, turn and phase, claims left, the prover and deadline, and the dealt cards only in the copy of the player on turn.
+
+### 20.7 Bot
+
+- **Knowledge:** it knows each eligible player with its profile's chance by fame band, drawn once per battle from the seed. Like every bot (ADR-0026, §12.5), it never reads the pool: it only intersects the stack with the players it knows.
+- **On its turn:** it challenges when it knows nobody who fits the stack (with `challengeChance`); it claims when it knows a fitting name and the pot is at least `claimFromPot` (16); otherwise it stacks the tightest dealt card it can still prove, and with `bluffChance` (0.2) a card it cannot.
+- **Proving:** it names the best-known fitting player it knows after `typingDelayMs`; otherwise the known player who fits most cards, which loses.
+
+### 20.8 Configuration
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `roundCount` | 3 (1 in the random pool) | DEC-89 |
+| `firstMover`, `firstMoverAfterRound1` | `RPS`, `ALTERNATE` | owner 2026-11-18 (RPS); DEC-71 |
+| `pots` | `[6, 10, 16, 24, 34]` | DEC-89 (b) |
+| `maxDepth`, `cardsPerTurn` | 5, 3 | DEC-89 |
+| `turnMs`, `proveMs` | 12000, 15000 | DEC-89 |
+| `claimsPerRound`, `claimMinDepth` | 1, 3 | DEC-89 (c) |
+| `tiers` | `wide` 5+, `tight` 2–4, `razor` 1 | DEC-89 |
+| `minBasePool`, `minPlayerSitelinks` | 40, 40 | DEC-89 |
+| `maxClubTags`, `eraWindows` | 2, `[<1985, 1985–1990, >1990]` | DEC-89 (d) |
+| `burnScope` | `BATTLE` | DEC-89 |
+| `turnTimeout` | `OPPONENT_WINS_POT` | DEC-89 |
+| `revealExamples`, `showWrongAnswers` | 5, true | DEC-60 |
+| bot `challengeChance`, `claimFromPot`, `bluffChance` | 0.8, 16, 0.2 | bot profiles |
+
+### 20.9 Build order (N10)
+
+1. **Data** (`data/`): `kb/press.py`, the two bundle files, a dev bundle, and the measurement in §20.5. Stop and report the numbers.
+2. **Contract:** `api/WEBSOCKET.md` (§20.4), 07 §5.4 (the two files), ADR-0027 accepted.
+3. **Backend:** the `question-bank` import and `PlayerFactsQuery`; the rules, dealer, runner and bot in `battles`; config; unit tests (dealer tiers, mutex, burn, claim depth, timeouts) and an e2e battle against the bot.
+4. **Mobile:** the data layer (events, state, commands) and a `test_live` battle.
+5. **Screens:** a `high-press` page in `design/preview` (the design agent prompt), reviewed before any Flutter UI.
+
+Rough effort: data 1.5 days, backend 2.5 days, mobile 1 day.
