@@ -435,7 +435,7 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 - **`core.lineup_slot`** (D.3d) from Transfermarkt lineups of usable matches: match, team, player, starter, position, shirt number, captain. Players link through `core.entity_xref`; an unlinked player keeps its source id and is never used for a question. Fjelstul World Cup lineups come with N5 `LINEUP`.
 - **D.3f gates on it, applied here first:** a team's lineup has 11 starters and at most one captain; a match that fails is listed in `.out/review-lineups.csv` and its lineup is not used.
 - **Vault facts are read by `kb bundle --vaults`** straight from `core.match`, `core.goal` and `core.lineup_slot` (no `derived` view yet, as with N2). `TITLES_SINCE_2000` counts final winners (goals, then the shootout) only for competitions with a usable final for every edition since 2000.
-- Every number is checked to be 0–9 before it is written (D.3f).
+- Every number is checked to be a non-negative integer before it is written (D.3f; `SHIRT_NUMBER` 1–99; updated 2026-11-25 from the original 0–9 cap).
 - **Measured on 2026-11-20 (dev):** 40,187 matches with lineups, 1,595,649 slots (23,060 players not linked); the gates refused 81 matches (70 with two captains, 11 without 11 starters). `kb ingest:matches` now takes about 90 s. Check by hand: the 2019 Champions League final comes out with the right XIs, numbers and captains (Henderson, Lloris). The 2022 World Cup final has no Transfermarkt lineup; Fjelstul's lineups come with N5.
 
 **N5 slice: World Cup lineups and famous matches (2026-11-19 design).** For `LINEUP` (`08` §14.4):
@@ -484,7 +484,7 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 **D.3f: quality gates (deterministic, fail the run).**
 - A match's score equals its goals per team; a lineup has 11 starters and at most one captain per team.
 - An assist comes from the scoring team's lineup (found on 2026-11-17: a Liverpool assist credited to a Leicester player).
-- Numeric answers for `VAULT` are 0–9; every answer entity has an en and an ar name (§4.2).
+- Numeric answers for `VAULT` are non-negative integers (`SHIRT_NUMBER` 1–99); every answer entity has an en and an ar name (§4.2).
 - Every run prints facts per type per tier, link rate per source, and conflicts per source pair.
 
 #### Measured so far (2026-11-17, downloaded files)

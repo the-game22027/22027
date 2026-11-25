@@ -15,7 +15,7 @@ Every number in this file is configuration (per game type), never a constant. Na
 | `IMPOSTER` (المندس) | Clue turns and a vote (P8b, §18) | A footballer's name to all but the imposter; each player's clues | The imposter, by vote; a caught imposter guesses the name | 4..`maxPlayers`, rooms only |
 | `MINES` (لغم) | Turns with hearts, hidden mines (N1) | A category; each player first buries mines in secret | Players of the category, no repeats | 2 |
 | `AUCTION` (المزاد) | Bidding, then proof (N2) | A list title and its answer count | As many names of the list as you bid | 2 |
-| `VAULT` (الخزنة) | Simultaneous race (N3) | Four questions whose answers are digits 0–9; leaks on a timer | The whole 4-digit code, all or nothing | 2; 2..`maxPlayers` in rooms (§18.1) |
+| `VAULT` (الخزنة) | Simultaneous race (N3) | Four questions with numeric answers (single or multi-digit); leaks on a timer | All 4 slot answers together, all or nothing | 2; 2..`maxPlayers` in rooms (§18.1) |
 | `HEX` (الهجمة) | Hex board race (N4) | A board of letters; a question per picked cell | A name starting with the cell's letter | 2 |
 | `LINEUP` (التشكيلة) | Simultaneous slot filling (N5) | A famous match's formation, 3 shown names (one fake) | The starting XI; accuse the fake | 2 |
 | `TIME_MACHINE` (آلة الزمن) | Turns with hearts, years going back (N6) | A tournament edition per turn | One fact about that edition | 2 |
@@ -348,7 +348,7 @@ Plain TypeScript in `battles/domain/games/shared/`, called by each game's own ru
 | Helper | State it keeps | Config | Used by |
 |---|---|---|---|
 | `LockoutLadder` | wrong tries per player, locked-until time | `lockoutMs: number[]` (last value repeats) | `VAULT`, `HEX`, `THREAD` |
-| `HintSchedule` | which hints are out | `hints: { firstAtMs, everyMs, max }` | `VAULT` (digit leaks), `THREAD` (first letter), `LINEUP` (first letters) |
+| `HintSchedule` | which hints are out | `hints: { firstAtMs, everyMs, max }` | `VAULT` (answer leaks), `THREAD` (first letter), `LINEUP` (first letters) |
 | `UsedAnswers` | entity ids named this round (or this battle, through `carryOver`) | `repeatCountsAsWrong: boolean` | `MINES`, `AUCTION`, `LINEUP`, `HEX`, `ONE_TWO` (battle-wide), `BRIDGE` |
 | `Hearts` | lives per player | `hearts: number` | `MINES`, `TIME_MACHINE` |
 | `SecretChoices` | choices per player before play | `secretChoices: { count, deadlineMs }` | `MINES` |
@@ -598,7 +598,7 @@ Generator (`kb bundle --auctions N`, 07 §5.8):
 
 ## 12. `VAULT` (الخزنة, N3)
 
-Chosen by the product owner on 2026-11-17 (DEC-68; demo page: https://claude.ai/artifact/UemfyXeudLmbqPPw6gZ9ZD). Each round is a vault with a 4-digit code; each digit is the answer to a football question whose answer is 0–9. Both players race on the same vault at the same time. A try is all right or all wrong, with no per-digit feedback, so guessing does not pay. First to open 3 vaults wins.
+Chosen by the product owner on 2026-11-17 (DEC-68; demo page: https://claude.ai/artifact/UemfyXeudLmbqPPw6gZ9ZD), and updated on 2026-11-25 to remove the single-digit cap. Each round is a vault with 4 numeric slots; each slot is the non-negative integer answer to a football question (single or multi-digit, such as shirt numbers 1–99, goals, shootouts, or titles). Both players race on the same vault at the same time. A try is all right or all wrong, with no per-slot feedback, so guessing does not pay. First to open 3 vaults wins.
 
 ### 12.1 A round
 
@@ -609,41 +609,41 @@ stateDiagram-v2
   OPEN --> [*]: a right try (OPENED), or roundDeadlineAt (NOBODY)
 ```
 
-1. **The vault:** a round's content is 4 questions (§12.4), shown to both players at once in `round:start`. Digit `i` of the code is the answer to question `i`.
+1. **The vault:** a round's content is 4 questions (§12.4), shown to both players at once in `round:start`. Slot `i` holds the numeric answer to question `i`. Answers are kept as separate slots (not a flat concatenated string), so `[11, 2, 3, 10]` is never confused with `[1, 12, 3, 10]` and slot widths never leak whether an answer is one or two digits.
 2. **No first mover:** both play at the same time (`firstMover: NONE`, §9.1).
-3. **A try:** `vault:try { code }` with one digit per question. The server compares the whole code.
+3. **A try:** `vault:try { answers }` with one non-negative integer per question. The server compares the whole sequence in order.
    - Right: the round ends at once, won by that player (`OPENED`). Two right tries are ordered by arrival; the second is refused with `ROUND_CLOSED`.
-   - Wrong: only the player who tried learns it (in the ack, §12.3), and nothing says which digit is wrong. That player is locked out for the next step of `lockoutMs` (`LockoutLadder`, §9.2: 3 s, 6 s, 9 s, then 9 s again); a try while locked is refused with `LOCKED_OUT` (the wrong try's ack and the snapshot carry `lockedUntil`).
-4. **Leaks:** if nobody has opened the vault, one digit is revealed to both players at `leaks.firstAtMs`, then another every `leaks.everyMs`, up to `leaks.max` (`HintSchedule`, §9.2). Which digit leaks is drawn from the unleaked ones with the seeded random source. A player who knows more digits opens after fewer leaks.
+   - Wrong: only the player who tried learns it (in the ack, §12.3), and nothing says which slot is wrong. That player is locked out for the next step of `lockoutMs` (`LockoutLadder`, §9.2: 3 s, 6 s, 9 s, then 9 s again); a try while locked is refused with `LOCKED_OUT` (the wrong try's ack and the snapshot carry `lockedUntil`).
+4. **Leaks:** if nobody has opened the vault, one slot's whole answer is revealed to both players at `leaks.firstAtMs`, then another every `leaks.everyMs`, up to `leaks.max` (`HintSchedule`, §9.2). Which slot leaks is drawn from the unleaked ones with the seeded random source. A player who knows more answers opens after fewer leaks.
 5. **Round end without an opener:** at `roundMs` the round ends with no winner (end reason `NO_WINNER`, reveal outcome `NOBODY`).
 6. **Round points:** `points.vaultOpened` to the opener.
 7. **End of the battle:** the first player whose score reaches `targetScore` (3) wins; `roundCount` is the most rounds (5, because a round can end with no winner). If the rounds run out first, scores decide as usual.
-8. **Reveal:** at the end of every round, the code and each question's answer, so the players learn the facts they missed.
+8. **Reveal:** at the end of every round, the full code (`number[]`) and each question's answer, so the players learn the facts they missed.
 9. **Players:** 2 now; the rules do not depend on the count, so rooms (P8) can use them as they are.
 
 ### 12.2 Hidden information
 
-- The opponent sees only how many tries you made (`vault:tried { participantId, tries }`), never the code you typed or when you are locked out (§9.3).
-- The answers stay on the server until a leak or the reveal; `round:start` carries the question texts only.
+- The opponent sees only how many tries you made (`vault:tried { participantId, tries }`), never the numbers you typed or when you are locked out (§9.3).
+- The answers (and their digit counts) stay on the server until a leak or the reveal; `round:start` carries the question texts and `slots` count only.
 
 ### 12.3 Protocol (details in `api/WEBSOCKET.md`)
 
 | Direction | Message | Purpose |
 |---|---|---|
-| C→S | `vault:try { roundNo, code }` | A try at the whole code (a string of `digits` digits) |
+| C→S | `vault:try { roundNo, answers }` | A try at all slots (`number[]`, one non-negative integer per question, up to 9999) |
 | S→C | ack of `vault:try` | Only to the player: `{ accepted: true, data: { opened: false, lockedUntil, tries } }` on a wrong try (§2.4, private results in acks) |
-| S→C | `round:start` | The questions in the viewer's language, `digits`, `roundDeadlineAt`, `firstLeakAt` |
-| S→C | `vault:tried` | A player's try count after a wrong try (the code is never sent) |
-| S→C | `vault:leak` | `position`, `digit`, `nextLeakAt` (null after the last) |
-| S→C | `round:result` | `reveal: { code, outcome: OPENED \| NOBODY, openedBy?, answers: [{ position, digit }] }` |
+| S→C | `round:start` | The questions in the viewer's language, `slots`, `roundDeadlineAt`, `firstLeakAt` |
+| S→C | `vault:tried` | A player's try count after a wrong try (the tried numbers are never sent) |
+| S→C | `vault:leak` | `position`, `answer`, `nextLeakAt` (null after the last) |
+| S→C | `round:result` | `reveal: { code: number[], outcome: OPENED \| NOBODY, openedBy?, answers: [{ position, answer }] }` |
 
-Refusals: `LOCKED_OUT`, `INVALID_CODE` (wrong length or not digits), `ROUND_CLOSED` (opened, or past the deadline).
+Refusals: `LOCKED_OUT`, `INVALID_CODE` (wrong slot count or out-of-range/non-integer number), `ROUND_CLOSED` (opened, or past the deadline).
 
 ### 12.4 Content and generator
 
 | `gameType` | Content | Accepted answers |
 |---|---|---|
-| `VAULT` | `{ questions: [{ template, text: { en, ar }, answerNumber: 0..9 } ×4] }` | None as entities: the code is the four `answerNumber`s, compared by the rules (like a `NUMBER` answer, §5.3) |
+| `VAULT` | `{ questions: [{ template, text: { en, ar }, answerNumber: 0..9999 } ×4] }` | None as entities: the code is the four `answerNumber`s, compared by the rules (like a `NUMBER` answer, §5.3) |
 
 The pipeline writes each question in both languages from a hand-written template (EN and AR, like the `BUZZER` templates of 07 §5.8). Team, player and competition names come from the knowledge base; the stage and season are written by the template. The engine strips `answerNumber` before anything reaches a client.
 
@@ -652,29 +652,29 @@ Generator (`kb bundle --vaults N`, 07 §5.8), built from the N3 data slice (07 �
 | Template | Question (EN) | Source | Kept when |
 |---|---|---|---|
 | `TEAM_GOALS` | How many goals did {team} score against {opponent} in the {stage} of the {competition} {season}? | `core.match` | tier-1 knockouts (round of 16 to final) and tier-2 finals; the leg is named in two-legged ties; goals after extra time, not the shootout |
-| `FINAL_TOTAL_GOALS` | How many goals were scored in the {competition} {season} final, not counting the shootout? | `core.match` | finals; total ≤ 9 |
+| `FINAL_TOTAL_GOALS` | How many goals were scored in the {competition} {season} final, not counting the shootout? | `core.match` | finals; any non-negative total |
 | `PLAYER_GOALS` | How many goals did {player} score against {opponent} in the {stage} of the {competition} {season}? | `core.goal` | 2 or more goals (a "1" is the obvious guess); the match's goal rows equal its score |
 | `SHOOTOUT_SCORED` | How many penalties did {team} score in the shootout of the {stage} of the {competition} {season}? | `core.match` | the shootout score is known |
-| `SHIRT_NUMBER` | Which shirt number did {player} wear for {team} in the {stage} of the {competition} {season}? | `core.lineup_slot` | a starter with number 1–9; finals and semi-finals first |
+| `SHIRT_NUMBER` | Which shirt number did {player} wear for {team} in the {stage} of the {competition} {season}? | `core.lineup_slot` | a starter with number 1–99; finals and semi-finals first |
 | `TITLES_SINCE_2000` | How many {competition} titles have {team} won since 2000? | `core.match` finals | only competitions with a usable final for every edition since 2000; teams that played at least one final (so 0 is a real answer) |
 
 - **Every name is a catalog entity** and every player is a known player (sitelinks ≥ 40, `--vault-min-player-sitelinks`), so a fan can know the fact.
 - **A vault:** 4 facts of the same difficulty, from 4 different matches (one fact never gives away another), with at most `--vault-max-per-template` (default 2) of the same template, so every vault mixes at least two kinds of question. Each fact is in one vault only. (A limit of 1 was measured first: it allowed only 152 vaults, because each difficulty needs 4 templates with facts left.)
 - **Difficulty:** from the stage (a final is better known than a round of 16), the teams' and player's popularity, and the template.
 - **Keys:** a fact `vault:<template>:<match id or team:competition>[:<player qid>]`; a vault, its four fact keys.
-- **Measured on 2026-11-19 (dev, before the known-player and vault filters):**
+- **Measured on 2026-11-19 (dev, before the known-player and vault filters, under the original 0–9 cap):**
   - 793 usable knockout and final matches (541 tier-1 knockouts before the final, 252 finals; 169 `VERIFIED`), so up to 1,586 `TEAM_GOALS` and 252 `FINAL_TOTAL_GOALS` facts;
   - 758 of them have goal rows equal to the score: 236 `PLAYER_GOALS` facts (braces or more);
   - 79 shootouts: up to 158 `SHOOTOUT_SCORED` facts;
-  - 570 of them have Transfermarkt lineups: 4,865 starters with a linked player and a number 1–9 (`SHIRT_NUMBER`);
+  - 570 of them have Transfermarkt lineups: 4,865 starters with a linked player and a number 1–9 (`SHIRT_NUMBER`); opening 1–99 adds two-digit shirt numbers (10, 11, 23, …) as well as 10+ goal and shootout totals;
   - `TITLES_SINCE_2000`: only the World Cup and the Euro have every final since 2000 today; AFCON (2025 final refused), Copa América and the Asian Cup miss one each until the curated finals arrive. Club title counts wait for the 2000–2011 curated finals.
   - That is about 2,000 facts outside `SHIRT_NUMBER`, enough for 400+ vaults with the one-per-template rule.
-  - **After every filter (built 2026-11-20):** 2,790 facts (`TEAM_GOALS` 1,582, `SHIRT_NUMBER` 579 after one fact per player, team and number, `FINAL_TOTAL_GOALS` 240, `PLAYER_GOALS` 218, `SHOOTOUT_SCORED` 156, `TITLES_SINCE_2000` 15), giving 545 vaults (difficulty 1: 25, 2: 137, 3: 122, 4: 224, 5: 37). Answers lean low (0–2 are 63% of facts), as football scores do. The 2026 World Cup final (Spain 1–0 Argentina) comes from martj42 only and counts in the title totals.
+  - **After every filter (built 2026-11-20, before lifting the 0–9 cap on 2026-11-25):** 2,790 facts (`TEAM_GOALS` 1,582, `SHIRT_NUMBER` 579 after one fact per player, team and number, `FINAL_TOTAL_GOALS` 240, `PLAYER_GOALS` 218, `SHOOTOUT_SCORED` 156, `TITLES_SINCE_2000` 15), giving 545 vaults (difficulty 1: 25, 2: 137, 3: 122, 4: 224, 5: 37). The 2026 World Cup final (Spain 1–0 Argentina) comes from martj42 only and counts in the title totals.
 
 ### 12.5 Bot
 
-- **Knowledge:** for each question it knows the digit with its chance at that difficulty (bot profile); leaked digits are known.
-- **Trying:** when at most 1 digit is unknown to it (a runner constant, like the auction bot's decoy pool), it tries a code after `typingDelayMs`, filling the unknown digit with values it has not tried in that position; it waits out its lockout like a player. It looks again after each leak.
+- **Knowledge:** for each question it knows the answer with its chance at that difficulty (bot profile); leaked answers are known.
+- **Trying:** when at most 1 slot is unknown to it (a runner constant, like the auction bot's decoy pool), it tries after `typingDelayMs`, drawing guesses without repeat from a shuffled 10-number window around the true answer (clamped ≥ 0) so guessing a two-digit number takes the same tries on average as a single digit; it waits out its lockout like a player. It looks again after each leak.
 - It never reads the opponent's tries (it sees only the count, as a player does).
 
 ### 12.6 Configuration
@@ -682,7 +682,7 @@ Generator (`kb bundle --vaults N`, 07 §5.8), built from the N3 data slice (07 �
 | Key | Default (dev) | Decision |
 |---|---|---|
 | `roundCount` (most rounds), `targetScore` | 5, 3 | DEC-78 (first to 3: owner, 2026-11-17) |
-| Code length | one digit per question: 4 from the generator | owner, 2026-11-17 (content, not config) |
+| Slot count | one numeric answer per question: 4 from the generator | owner, 2026-11-17; multi-digit opened 2026-11-25 (content, not config) |
 | `firstMover` | `NONE` | §9.1 |
 | `lockoutMs` | `[3000, 6000, 9000]` | owner, 2026-11-17 |
 | `leaks.firstAtMs`, `leaks.everyMs`, `leaks.max` | 45000, 15000, 3 | DEC-78 (45 s and 15 s: owner, 2026-11-17; the max is open) |
@@ -694,9 +694,9 @@ Generator (`kb bundle --vaults N`, 07 §5.8), built from the N3 data slice (07 �
 
 - **Rules:** pure `battles/domain/games/vault-rules.ts`; `VaultRoundRunner` wraps them (§2.4). The first users of `LockoutLadder` and `HintSchedule` (§9.2), written here.
 - **Timers:** one `round` timer (`roundMs`) and one `leak` timer, rescheduled after each leak. Lockouts need no timer: a try is checked against `lockedUntil` with the clock passed in.
-- **Judging:** exact comparison of the typed code with the four `answerNumber`s; no `AnswerChecker`, no catalog.
-- **Actions:** `VAULT_TRY` (`is_correct`, the typed code kept as the answer text, never shown). Leaks are events only. Question stats count each wrong try as a wrong answer of the round.
-- **Snapshot `currentRound`:** the questions, `digits`, the leaked digits, every player's try count, the viewer's own `lockedUntil`, `roundDeadlineAt`, `nextLeakAt`.
+- **Judging:** exact element-by-element comparison of the submitted `answers` array with the four `answerNumber`s; no `AnswerChecker`, no catalog.
+- **Actions:** `VAULT_TRY` (`is_correct`, the tried numbers joined with `-` as the answer text, never shown). Leaks are events only. Question stats count each wrong try as a wrong answer of the round.
+- **Snapshot `currentRound`:** the questions, `slots`, the leaked `{ position, answer }` pairs, every player's try count, the viewer's own `lockedUntil`, `roundDeadlineAt`, `nextLeakAt`.
 
 ## 13. `HEX` (الهجمة, N4)
 
