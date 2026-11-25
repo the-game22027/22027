@@ -769,6 +769,7 @@
     "threadTitle",
     "threadHow",
     "threadWorld",
+    "note-gk8zjh",
     "imposterTitle",
     "imposterHow",
     "imposterWorld"
@@ -1068,6 +1069,16 @@
       "x": 4700,
       "y": 0,
       "text": "Rules as built (08 §18, P8b, DEC-58): rooms only, 4–8 friends, no bots. Everyone sees a famous footballer except the imposter, who sees only «إنت المندس». Two clue rounds in a random order (the same both rounds): one clue each, 20 s, 40 characters; a clue that names any catalog player is refused (not only the secret's, so a refusal tells the imposter nothing) and the turn goes on. Then a 30 s vote, changeable; who voted shows at once, for whom only at the reveal. Caught = the imposter alone has the most votes (a tie is no catch); a caught imposter gets 15 s for one last guess. Points: right vote +1 (+1 more if alone); the imposter +1 per player who missed them, +2 for a right guess. One round per player, everyone is imposter once.\n\nHow to play: on «لمّح وصوّت واكشف» you know the secret (محمد صلاح) and يوسف is the imposter. Give your clue on your turn (try «صلاح» to see the refusal), then vote. Next round you are the imposter (كيليان مبابي): give a clue that blends in, then type your last guess. The others are simulated; their clues take 4 s and the vote 15 s here (shortened for the preview).\n\nNew shared piece: RoomBar (page الماتش), the top bar for rooms of 4–8: one avatar per player with score, the speaker lit, a tick for who voted. Still open: the leaving rule (DEC-58; built: the imposter leaving ends the round with no winner) and report/mute for clues before strangers ever play it."
+    },
+    "note-gk8zjh": {
+      "bold": false,
+      "kind": "title1",
+      "page": "thread",
+      "size": 24,
+      "text": "#page-thread",
+      "w": 240,
+      "x": 2346,
+      "y": 698
     }
   },
   "order": [
