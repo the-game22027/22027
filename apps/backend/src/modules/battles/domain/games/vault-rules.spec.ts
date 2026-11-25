@@ -8,6 +8,7 @@ const config: VaultConfig = {
   leaks: { firstAtMs: 45_000, everyMs: 15_000, max: 3 },
   latencyGraceMs: 300,
   points: { vaultOpened: 1 },
+  maxAnswer: 9999,
 };
 const T0 = new Date('2026-11-20T20:00:00.000Z');
 const at = (ms: number) => new Date(T0.getTime() + ms);

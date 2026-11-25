@@ -1,6 +1,6 @@
-import type { EngineContent } from '@modules/question-bank';
+import { type EngineContent, MAX_VAULT_ANSWER } from '@modules/question-bank';
 import { type Effect, isRejection, type ParticipantId } from '../../domain/games/game-rules';
-import { MAX_VAULT_ANSWER, type VaultEvent, VaultRules, type VaultRoundState } from '../../domain/games/vault-rules';
+import { type VaultEvent, VaultRules, type VaultRoundState } from '../../domain/games/vault-rules';
 import { randomIntegerBetween } from '../../domain/random-source';
 import type { VaultGameSettings } from '../battle-settings';
 import type { LiveParticipant } from '../live-participant';
@@ -30,6 +30,7 @@ export class VaultRoundRunner implements RoundRunner {
       leaks: settings.leaks,
       latencyGraceMs,
       points: settings.points,
+      maxAnswer: MAX_VAULT_ANSWER,
     });
   }
 

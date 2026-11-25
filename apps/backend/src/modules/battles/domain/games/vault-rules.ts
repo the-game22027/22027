@@ -15,14 +15,13 @@ export interface VaultConfig {
   roundMs: number;
   /** Lockout after each wrong try; the last value repeats. */
   lockoutMs: number[];
-  /** DEC-78: when digits leak, and how many at most. */
+  /** DEC-78: when slot answers leak, and how many at most. */
   leaks: HintSchedule;
   latencyGraceMs: number;
   points: { vaultOpened: number };
+  /** The largest answer a slot may have (question-bank's `MAX_VAULT_ANSWER`); a try past it is malformed. */
+  maxAnswer: number;
 }
-
-/** Sanity upper bound for a single vault slot answer (08 §12.3). */
-export const MAX_VAULT_ANSWER = 9999;
 
 export interface VaultRoundState {
   roundNo: number;
@@ -192,7 +191,7 @@ export class VaultRules {
     return (
       Array.isArray(answers) &&
       answers.length === state.code.length &&
-      answers.every((value) => Number.isInteger(value) && value >= 0 && value <= MAX_VAULT_ANSWER)
+      answers.every((value) => Number.isInteger(value) && value >= 0 && value <= this.config.maxAnswer)
     );
   }
 

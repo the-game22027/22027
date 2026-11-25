@@ -104,7 +104,7 @@ export interface HexGameSettings extends CommonGameSettings {
   points: { boardWin: number };
 }
 
-/** The `VAULT` section of the battle config (08 §12.6). The code has one digit per question of the content. */
+/** The `VAULT` section of the battle config (08 §12.6). The code has one answer (an integer) per question of the content. */
 export interface VaultGameSettings extends CommonGameSettings {
   roundMs: number;
   lockoutMs: number[];

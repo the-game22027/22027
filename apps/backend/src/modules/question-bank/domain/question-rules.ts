@@ -29,6 +29,7 @@ export const MAX_AUCTION_TITLE_LENGTH = 200;
 export const MIN_VAULT_QUESTIONS = 2;
 export const MAX_VAULT_QUESTIONS = 9;
 export const MAX_VAULT_QUESTION_LENGTH = 300;
+/** The largest answer a vault slot may have. The one source: battles reads it through this module's public entry. */
 export const MAX_VAULT_ANSWER = 9999;
 // A starting XI: football's rule, not a game setting.
 export const LINEUP_STARTERS = 11;
