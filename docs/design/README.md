@@ -46,6 +46,7 @@ Built by the plugin's **Build battle games** command; an interactive preview of 
 - **Me amber, opponent blue** (`player/rival`): they differ in lightness too, so colour-blind players tell them apart.
 - **Wrong answers are red cards** (`Banner / Red card`) that say what happened and what it means for the turn.
 - **البازر:** the revealed part of the question is one text block (Arabic wraps right to left); hidden pieces are bars under it; the points for answering now count down live (10 + 2 per hidden piece).
+- **الخزنة (preview only, not in the plugin yet):** a steel vault door that turns red while I am locked out and opens in gold light; the 4 code slots and their 4 questions are tied by number and by highlight; a phone-style digit keypad (left to right, like every phone); leaked digits are yellow and marked اتكشف for both players.
 - **إكس أو:** rock-paper-scissors decides who starts; the board is the hero; after the round, empty cells show one right answer each.
 
 ## Open
