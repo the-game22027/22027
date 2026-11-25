@@ -292,7 +292,7 @@ class LiveBattleRun {
             await _playAuctionRound(battle, round);
           case final VaultRound round:
             if (_startedVaultRounds.add(round.roundNo)) {
-              unawaited(_tryVaultCodesUntilClosed(round.roundNo));
+              unawaited(_tryVaultAnswersUntilClosed(round.roundNo));
             }
           case final HexRound round:
             await _pickOrAnswerHex(battle, round);
@@ -605,8 +605,12 @@ class LiveBattleRun {
 
   /// VAULT has no turns, so this loop runs for the whole round: one blind try at once, one try
   /// while locked out (once per battle), then, like the bot, only when at most one slot is
-  /// still unknown, cycling candidate numbers and waiting out each lockout.
-  Future<void> _tryVaultCodesUntilClosed(int roundNo) async {
+  /// still unknown, guessing that slot from 0 up to [_vaultMaxGuess] (goals and most shirt
+  /// numbers are small) and waiting out each lockout. A larger answer is left to the leaks or to
+  /// a vault nobody opens, as for a player who does not know it.
+  static const _vaultMaxGuess = 30;
+
+  Future<void> _tryVaultAnswersUntilClosed(int roundNo) async {
     final triedValues = <int>{};
     var hasTriedBlind = false;
     while (_isMoving) {
@@ -638,7 +642,7 @@ class LiveBattleRun {
           Duration.zero;
       final shouldTryWhileLockedOut = isLockedOut && !_hasTriedWhileLockedOut;
       final untried = [
-        for (var value = 0; value <= 99; value++)
+        for (var value = 0; value <= _vaultMaxGuess; value++)
           if (!triedValues.contains(value)) value,
       ];
       final canGuessLastSlot =
