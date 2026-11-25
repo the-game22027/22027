@@ -245,6 +245,34 @@ const imposterGame = z.strictObject({
   }),
 });
 
+const highPressGame = z
+  .strictObject({
+    ...firstMoverFields,
+    enabled: z.boolean(),
+    roundCount: z.number().int().positive(),
+    targetScore: z.number().int().positive().nullable().optional(),
+    turnMs: positiveMs,
+    proveMs: positiveMs,
+    maxDepth: z.number().int().min(2),
+    cardsPerTurn: z.number().int().positive(),
+    pots: z.array(z.number().int().nonnegative()).min(2),
+    claimsPerRound: z.number().int().nonnegative(),
+    claimMinDepth: z.number().int().min(1),
+    tiers: z
+      .strictObject({ wideFrom: z.number().int().min(3), tightFrom: z.number().int().min(2) })
+      .refine((tiers) => tiers.tightFrom < tiers.wideFrom, 'tightFrom must be below wideFrom'),
+    maxClubCards: z.number().int().positive(),
+    burnScope: z.enum(['BATTLE', 'ROUND']),
+    turnTimeout: z.enum(['OPPONENT_WINS_POT', 'NOBODY_WINS_POT']),
+    revealExamples: z.number().int().nonnegative(),
+    showWrongAnswers: z.boolean(),
+    bot: z.strictObject({ challengeChance: share, claimFromPot: z.number().int().nonnegative(), bluffChance: share }),
+    selection: z.strictObject({
+      difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+    }),
+  })
+  .refine((game) => game.pots.length >= game.maxDepth, { message: 'one pot per depth', path: ['pots'] });
+
 const answers = z.strictObject({
   maxLength: z.number().int().positive(),
   typoTolerance: z
@@ -313,6 +341,7 @@ const settingsSchema = z
       BRIDGE: bridgeGame.optional(),
       THREAD: threadGame.optional(),
       IMPOSTER: imposterGame.optional(),
+      HIGH_PRESS: highPressGame.optional(),
     }),
   })
   .superRefine((settings, context) => {

@@ -24,6 +24,7 @@ enum BattleGameType {
   BRIDGE
   THREAD
   IMPOSTER
+  HIGH_PRESS
 
   @@map("battle_game_type")
 }
@@ -64,19 +65,21 @@ model QuestionCategory {
 }
 
 model QuestionImportBatch {
-  id                String   @id @db.Uuid
-  bundleVersion     String   @unique @map("bundle_version")
-  checksum          String
+  id                 String   @id @db.Uuid
+  bundleVersion      String   @unique @map("bundle_version")
+  checksum           String
   /// Checksum of catalog.jsonl when the bundle carried one.
-  catalogChecksum   String?  @map("catalog_checksum")
+  catalogChecksum    String?  @map("catalog_checksum")
   /// linksChecksum and linkMatchesChecksum joined by "+" when the bundle carried a ONE_TWO link graph.
-  linkGraphChecksum String?  @map("link_graph_checksum")
-  generatorVersion  String   @map("generator_version")
-  kbVersion         String   @map("kb_version")
-  status            String
+  linkGraphChecksum  String?  @map("link_graph_checksum")
+  /// pressCardsChecksum and playerFactsChecksum joined by "+" when the bundle carried HIGH_PRESS facts.
+  pressFactsChecksum String?  @map("press_facts_checksum")
+  generatorVersion   String   @map("generator_version")
+  kbVersion          String   @map("kb_version")
+  status             String
   /// How many questions each import outcome had (inserted, unchanged, replaced, ...).
-  stats             Json?
-  importedAt        DateTime @map("imported_at") @db.Timestamptz(3)
+  stats              Json?
+  importedAt         DateTime @map("imported_at") @db.Timestamptz(3)
 
   questions Question[]
 
@@ -207,6 +210,7 @@ model AnswerEntity {
   linksFrom     EntityLink[]        @relation("EntityLinkFrom")
   linksTo       EntityLink[]        @relation("EntityLinkTo")
   linkCounts    EntityLinkCount[]
+  playerFacts   PlayerFact[]
 
   @@index([kind])
   /// Finds the entity a typed text names exactly (08 §5.3 step 3).
@@ -318,4 +322,49 @@ model EntityLinkCount {
 
   @@id([entityId, passType])
   @@map("entity_link_counts")
+}
+
+/// The group a HIGH_PRESS card belongs to; a stack holds at most one card of some groups (08 §20.2).
+enum PressCardGroup {
+  ORIGIN
+  POSITION
+  ERA
+  CLUB
+  LEAGUE
+  HONOUR
+
+  @@map("press_card_group")
+}
+
+/// HIGH_PRESS constraint cards (08 §20.2, ADR-0027). A bundle with press files replaces this table and player_facts.
+model PressCard {
+  /// Stable across bundles ('club:Q8682', 'league:premier-league'): battle history stores it.
+  cardId       String         @id @map("card_id")
+  group        PressCardGroup
+  /// A country card's continent card; null otherwise.
+  parentCardId String?        @map("parent_card_id")
+  /// {en, ar}: "Played for Real Madrid".
+  labels       Json
+  /// The club, league, country or competition the card is about; not always in the catalog.
+  entityRef    String?        @map("entity_ref")
+
+  facts PlayerFact[]
+
+  @@map("press_cards")
+}
+
+/// One card that is true for one catalog player, with the evidence shown after a proof (08 §20.3, ADR-0027).
+model PlayerFact {
+  entityId String  @map("entity_id") @db.Uuid
+  cardId   String  @map("card_id")
+  /// Well-known players decide which cards are dealt; the others only let a less known name win a proof.
+  eligible Boolean
+  /// {en, ar}: "Real Madrid 2013–2022".
+  evidence Json
+
+  entity AnswerEntity @relation(fields: [entityId], references: [id])
+  card   PressCard    @relation(fields: [cardId], references: [cardId], onDelete: Cascade)
+
+  @@id([entityId, cardId])
+  @@map("player_facts")
 }

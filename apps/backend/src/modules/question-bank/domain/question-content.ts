@@ -15,6 +15,7 @@ export const GAME_TYPES = [
   'BRIDGE',
   'THREAD',
   'IMPOSTER',
+  'HIGH_PRESS',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -128,7 +129,9 @@ export type GameBody =
   /** Five rooms on one chain of facts (08 §17.4): slot `r` holds room `r`'s one answer. */
   | { gameType: 'THREAD'; rooms: ThreadRoom[] }
   /** One secret footballer (08 §18.5): the players write the clues, slot 0 holds the secret for the last guess. */
-  | { gameType: 'IMPOSTER'; secret: string };
+  | { gameType: 'IMPOSTER'; secret: string }
+  /** Stacked constraint cards (08 §20.5): the round is its base card; answers are the player facts (ADR-0027). */
+  | { gameType: 'HIGH_PRESS'; baseCardId: string };
 
 /** Accepted answers of one slot: slot 0 for reveal games, 0..8 for grid cells (row * 3 + col). */
 export interface AnswerSlot {
@@ -206,6 +209,7 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
     case 'ONE_TWO':
     case 'BRIDGE':
     case 'IMPOSTER':
+    case 'HIGH_PRESS':
       return [...LOCALES].sort();
   }
 }
@@ -238,6 +242,7 @@ export function summaryTextOfQuestion(content: QuestionContent, locale: Locale):
     case 'ONE_TWO':
     case 'BRIDGE':
     case 'IMPOSTER':
+    case 'HIGH_PRESS':
       return '';
   }
 }

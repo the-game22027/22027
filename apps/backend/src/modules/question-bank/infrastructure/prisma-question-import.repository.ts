@@ -4,6 +4,7 @@ import { Prisma } from '@generated/prisma/client';
 import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastructure/persistence';
 import type { Locale } from '@shared/kernel';
 import type { PassReading } from '../domain/link-graph';
+import type { BundlePressFacts, PressCardGroup } from '../domain/press-facts';
 import type { EntityKind } from '../domain/question-content';
 import { takeContentChangeLock } from './content-change-lock';
 import type { LatestQuestionVersion } from '../domain/import-decision';
@@ -15,6 +16,7 @@ import type {
   ImportBatchWrite,
   ImportedBatchChecksums,
   LinkMatchWrite,
+  PressCardFit,
   QuestionImportRepository,
   QuestionWrite,
   ReviewUpdate,
@@ -101,7 +103,7 @@ export class PrismaQuestionImportRepository implements QuestionImportRepository 
   async findBatchChecksums(bundleVersion: string): Promise<ImportedBatchChecksums | null> {
     return this.txHost.tx.questionImportBatch.findUnique({
       where: { bundleVersion },
-      select: { checksum: true, catalogChecksum: true, linkGraphChecksum: true },
+      select: { checksum: true, catalogChecksum: true, linkGraphChecksum: true, pressFactsChecksum: true },
     });
   }
 
@@ -320,6 +322,57 @@ export class PrismaQuestionImportRepository implements QuestionImportRepository 
         JOIN link_matches m ON m.external_key = row.match_key`;
     }
     await this.countLinks();
+  }
+
+  async replacePressFacts({ cards, facts }: BundlePressFacts): Promise<void> {
+    const { tx } = this.txHost;
+    // DELETE, not TRUNCATE: battles keep reading the old facts until this transaction commits.
+    await tx.$executeRaw`DELETE FROM player_facts`;
+    await tx.$executeRaw`DELETE FROM press_cards`;
+    for (const chunk of chunksOf(cards, CATALOG_CHUNK_SIZE)) {
+      await tx.$executeRaw`
+        INSERT INTO press_cards (card_id, "group", parent_card_id, labels, entity_ref)
+        SELECT row.card_id, row.card_group::press_card_group, row.parent_card_id, row.labels::jsonb, row.entity_ref
+        FROM unnest(${chunk.map((c) => c.cardId)}::text[], ${chunk.map((c) => c.group)}::text[],
+                    ${chunk.map((c) => c.parentCardId)}::text[], ${chunk.map((c) => JSON.stringify(c.labels))}::text[],
+                    ${chunk.map((c) => c.entityRef)}::text[])
+             AS row(card_id, card_group, parent_card_id, labels, entity_ref)`;
+    }
+    const rows = facts.flatMap((fact) =>
+      fact.cards.map((cardId) => ({
+        ref: fact.externalRef,
+        cardId,
+        eligible: fact.eligible,
+        evidence: JSON.stringify(fact.evidence[cardId]),
+      })),
+    );
+    for (const chunk of chunksOf(rows, LINK_CHUNK_SIZE)) {
+      await tx.$executeRaw`
+        INSERT INTO player_facts (entity_id, card_id, eligible, evidence)
+        SELECT e.id, row.card_id, row.eligible, row.evidence::jsonb
+        FROM unnest(${chunk.map((r) => r.ref)}::text[], ${chunk.map((r) => r.cardId)}::text[],
+                    ${chunk.map((r) => r.eligible)}::boolean[], ${chunk.map((r) => r.evidence)}::text[])
+             AS row(external_ref, card_id, eligible, evidence)
+        JOIN answer_entities e ON e.external_ref = row.external_ref AND e.status = 'ACTIVE'`;
+    }
+  }
+
+  async findPressCardFits(cardIds: readonly string[]): Promise<Map<string, PressCardFit>> {
+    if (cardIds.length === 0) return new Map();
+    const rows = await this.txHost.tx.$queryRaw<{ card_id: string; card_group: string; eligible_players: number }[]>`
+      SELECT c.card_id, c."group"::text AS card_group,
+             count(e.id) FILTER (WHERE f.eligible)::int AS eligible_players
+      FROM press_cards c
+      LEFT JOIN player_facts f ON f.card_id = c.card_id
+      LEFT JOIN answer_entities e ON e.id = f.entity_id AND e.status = 'ACTIVE'
+      WHERE c.card_id = ANY(${[...new Set(cardIds)]}::text[])
+      GROUP BY c.card_id, c."group"`;
+    return new Map(
+      rows.map((row) => [
+        row.card_id,
+        { group: row.card_group as PressCardGroup, eligiblePlayers: row.eligible_players },
+      ]),
+    );
   }
 
   private async countLinks(): Promise<void> {

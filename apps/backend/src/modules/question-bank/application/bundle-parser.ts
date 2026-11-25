@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { type Locale, LOCALES } from '@shared/kernel';
 import type { CatalogEntity } from '../domain/answer-catalog';
 import { type BundleLink, type BundleLinkMatch, LINK_TYPES } from '../domain/link-graph';
+import { type BundlePressFacts, PRESS_CARD_GROUPS } from '../domain/press-facts';
 import { InvalidBundleError } from '../domain/question-bank-errors';
 import {
   ANSWER_KINDS,
@@ -32,6 +33,11 @@ const manifestSchema = z.strictObject({
   linkCount: z.number().int().nonnegative().optional(),
   linksChecksum: checksum.optional(),
   linkMatchesChecksum: checksum.optional(),
+  /** Present when the bundle carries HIGH_PRESS cards and facts (press-cards.jsonl and player-facts.jsonl, 07 §5.4). */
+  pressCardCount: z.number().int().nonnegative().optional(),
+  pressCardsChecksum: checksum.optional(),
+  playerFactCount: z.number().int().nonnegative().optional(),
+  playerFactsChecksum: checksum.optional(),
   categories: z.array(
     z.strictObject({
       slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use lowercase words joined by dashes'),
@@ -149,6 +155,7 @@ const gameBodySchemas = {
   ONE_TWO: z.strictObject({ seed: externalRef }),
   BRIDGE: z.strictObject({ size: z.number().int(), clubs: z.array(externalRef) }),
   IMPOSTER: z.strictObject({ secret: externalRef }),
+  HIGH_PRESS: z.strictObject({ baseCardId: nonEmpty }),
   THREAD: z.strictObject({
     rooms: z.array(
       z.strictObject({
@@ -187,6 +194,23 @@ const linkMatchLineSchema = z.strictObject({
   evidence: z.strictObject({ en: nonEmpty, ar: nonEmpty }),
 });
 
+const bothLocales = z.strictObject({ en: nonEmpty, ar: nonEmpty });
+
+const pressCardLineSchema = z.strictObject({
+  cardId: z.string().regex(/^[a-z]+(:[A-Za-z0-9_-]+)+$/, 'expected <group>:<id>, e.g. club:Q8682'),
+  group: z.enum(PRESS_CARD_GROUPS),
+  parentCardId: nonEmpty.nullable(),
+  labels: bothLocales,
+  entityRef: externalRef.nullable(),
+});
+
+const playerFactLineSchema = z.strictObject({
+  externalRef,
+  eligible: z.boolean(),
+  cards: z.array(nonEmpty),
+  evidence: z.record(z.string(), bothLocales),
+});
+
 export type BundleManifest = z.infer<typeof manifestSchema>;
 
 export interface BundleFiles {
@@ -198,6 +222,9 @@ export interface BundleFiles {
   /** links.jsonl and link-matches.jsonl when the bundle carries a link graph. */
   linksJsonl?: Uint8Array;
   linkMatchesJsonl?: Uint8Array;
+  /** press-cards.jsonl and player-facts.jsonl when the bundle carries HIGH_PRESS facts. */
+  pressCardsJsonl?: Uint8Array;
+  playerFactsJsonl?: Uint8Array;
 }
 
 /** The ONE_TWO link graph of a bundle: it replaces the imported graph as a whole (08 §15.8). */
@@ -213,6 +240,8 @@ export interface ParsedBundle {
   catalog: CatalogEntity[];
   /** Null when the bundle carries no graph: the imported graph stays as it is. */
   linkGraph: BundleLinkGraph | null;
+  /** Null when the bundle carries no HIGH_PRESS facts: the imported cards and facts stay as they are. */
+  pressFacts: BundlePressFacts | null;
 }
 
 const describeIssues = (error: z.ZodError): string[] =>
@@ -313,6 +342,10 @@ const toGameBody = (gameType: GameBody['gameType'], content: unknown): { body: G
     }
     case 'VAULT': {
       const result = gameBodySchemas.VAULT.safeParse(content);
+      return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
+    }
+    case 'HIGH_PRESS': {
+      const result = gameBodySchemas.HIGH_PRESS.safeParse(content);
       return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
     }
   }
@@ -416,6 +449,44 @@ function parseLinkGraph(files: BundleFiles, manifest: BundleManifest, problems: 
   return { links, matches };
 }
 
+/** The HIGH_PRESS files, checked against the manifest; null when the bundle has none (07 §5.4). */
+function parsePressFacts(files: BundleFiles, manifest: BundleManifest, problems: string[]): BundlePressFacts | null {
+  const declared = [
+    manifest.pressCardCount,
+    manifest.pressCardsChecksum,
+    manifest.playerFactCount,
+    manifest.playerFactsChecksum,
+  ];
+  const present = [files.pressCardsJsonl, files.playerFactsJsonl];
+  if (declared.every((value) => value === undefined) && present.every((file) => file === undefined)) return null;
+  if (declared.some((value) => value === undefined) || present.some((file) => file === undefined)) {
+    problems.push(
+      'HIGH_PRESS facts need pressCardCount, pressCardsChecksum, playerFactCount and playerFactsChecksum in the ' +
+        'manifest and both files',
+    );
+    return null;
+  }
+  const pressCardsJsonl = files.pressCardsJsonl as Uint8Array;
+  const playerFactsJsonl = files.playerFactsJsonl as Uint8Array;
+  if (computeChecksum(pressCardsJsonl) !== manifest.pressCardsChecksum) {
+    problems.push('press-cards.jsonl does not match the manifest pressCardsChecksum');
+  }
+  if (computeChecksum(playerFactsJsonl) !== manifest.playerFactsChecksum) {
+    problems.push('player-facts.jsonl does not match the manifest playerFactsChecksum');
+  }
+  const cards = parseLines(pressCardsJsonl, 'press-cards.jsonl', pressCardLineSchema, problems);
+  const facts = parseLines(playerFactsJsonl, 'player-facts.jsonl', playerFactLineSchema, problems);
+  if (cards.length !== manifest.pressCardCount) {
+    problems.push(`the manifest says ${manifest.pressCardCount} cards but press-cards.jsonl has ${cards.length} lines`);
+  }
+  if (facts.length !== manifest.playerFactCount) {
+    problems.push(
+      `the manifest says ${manifest.playerFactCount} players but player-facts.jsonl has ${facts.length} lines`,
+    );
+  }
+  return { cards, facts };
+}
+
 export function computeChecksum(bytes: Uint8Array): string {
   return `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 }
@@ -450,6 +521,7 @@ export function parseBundle(files: BundleFiles): ParsedBundle {
   }
 
   const linkGraph = parseLinkGraph(files, manifest, problems);
+  const pressFacts = parsePressFacts(files, manifest, problems);
 
   const slugs = manifest.categories.map((category) => category.slug);
   for (const slug of findRepeatedValues(slugs)) problems.push(`manifest.json: category "${slug}" is listed twice`);
@@ -481,5 +553,5 @@ export function parseBundle(files: BundleFiles): ParsedBundle {
     problems.push(`externalKey "${key}" appears more than once`);
   }
   if (problems.length > 0) throw new InvalidBundleError(problems);
-  return { manifest, questions, catalog, linkGraph };
+  return { manifest, questions, catalog, linkGraph, pressFacts };
 }

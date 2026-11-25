@@ -2,6 +2,7 @@ import type { Locale } from '@shared/kernel';
 import type { CatalogEntity, KnownEntity } from '../../domain/answer-catalog';
 import type { LatestQuestionVersion, QuestionStatus } from '../../domain/import-decision';
 import type { PassReading } from '../../domain/link-graph';
+import type { BundlePressFacts, PressCardGroup } from '../../domain/press-facts';
 import type { BundleQuestion, LocalizedText } from '../../domain/question-content';
 
 export const QUESTION_IMPORT_REPOSITORY = Symbol('QUESTION_IMPORT_REPOSITORY');
@@ -23,6 +24,7 @@ export interface ImportBatchWrite {
   checksum: string;
   catalogChecksum: string | null;
   linkGraphChecksum: string | null;
+  pressFactsChecksum: string | null;
   generatorVersion: string;
   kbVersion: string;
   stats: Record<string, number>;
@@ -33,6 +35,13 @@ export interface ImportedBatchChecksums {
   checksum: string;
   catalogChecksum: string | null;
   linkGraphChecksum: string | null;
+  pressFactsChecksum: string | null;
+}
+
+/** A HIGH_PRESS card as stored, with how many eligible active players it fits. */
+export interface PressCardFit {
+  group: PressCardGroup;
+  eligiblePlayers: number;
 }
 
 /** A catalog entity with the id it gets if it is new (an existing entity keeps its id). */
@@ -110,4 +119,11 @@ export interface QuestionImportRepository {
    * Every reference must be an active catalog entity and every match key one of `matches` (checked before).
    */
   replaceLinkGraph(matches: readonly LinkMatchWrite[], readings: readonly PassReading[]): Promise<void>;
+  /**
+   * Makes the HIGH_PRESS cards and facts exactly these (07 §5.5): every old card and fact is removed. Every fact
+   * player must be an active catalog PLAYER (checked before).
+   */
+  replacePressFacts(pressFacts: BundlePressFacts): Promise<void>;
+  /** The stored cards among `cardIds`, as this transaction sees them; ids that are not cards are missing. */
+  findPressCardFits(cardIds: readonly string[]): Promise<Map<string, PressCardFit>>;
 }
