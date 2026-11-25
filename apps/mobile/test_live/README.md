@@ -28,7 +28,7 @@ fvm flutter test test_live
 |---|---|
 | `rest_checks_live_test.dart` | profile, sessions, football, a prediction, friends (accept, decline, cancel), blocks, user directory, leaderboards, play-state |
 | `account_live_test.dart` | signing another device out and logging out (each session's refresh token is then refused), a refused access token refreshed and retried by the auth interceptor with reuse detection, account deletion |
-| `reveal_battles_live_test.dart` | a full `BUZZER`, `CAREER` and `WHO_IS_PLAYER` battle; after `BUZZER`, reporting one of its questions (twice: a no-op) and a question never served (`QUESTION_NOT_FOUND`) |
+| `reveal_battles_live_test.dart` | a full `BUZZER` and `WHO_IS_PLAYER` battle (`CAREER` is off, DEC-88); after `BUZZER`, reporting one of its questions (twice: a no-op) and a question never served (`QUESTION_NOT_FOUND`) |
 | `grid_battle_live_test.dart` | a full `GRID` battle with rock-paper-scissors; a socket dropped during rock-paper-scissors |
 | `reconnect_and_resume_live_test.dart` | a socket dropped mid-round (`battle:resync`); a second device resuming through `GET /v1/me/play-state` |
 | `mines_battle_live_test.dart` | a full `MINES` battle (burying, the detector's private answer, turns); a socket dropped during burying. Reported as skipped when the server answers `NO_CONTENT` |

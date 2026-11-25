@@ -19,7 +19,6 @@
       "count": 3,
       "pool": [
         { "gameType": "BUZZER", "roundCount": 3 },
-        { "gameType": "CAREER", "roundCount": 2 },
         { "gameType": "WHO_IS_PLAYER", "roundCount": 2 },
         { "gameType": "GRID", "roundCount": 1 },
         { "gameType": "MINES", "roundCount": 1 },
@@ -136,7 +135,7 @@
     },
     "CAREER": {
       "firstMover": "NONE",
-      "enabled": true,
+      "enabled": false,
       "roundCount": 5,
       "revealIntervalMs": 3000,
       "resumeDelayMs": 1500,
