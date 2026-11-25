@@ -628,6 +628,105 @@
       "w": 390,
       "x": 0,
       "y": 1244
+    },
+    "ImposterIntro.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "imposter",
+      "title": "قبل الفقرة · إزاي تلعب",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "ImposterPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "imposter",
+      "title": "المندس · لمّح وصوّت واكشف (تفاعلية)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "ImposterRole.dc.html": {
+      "h": 844,
+      "page": "imposter",
+      "title": "اللاعب السري · كارت الدور",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "ImposterYouAre.dc.html": {
+      "h": 844,
+      "page": "imposter",
+      "title": "إنت المندس · كارت الدور",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "ImposterMyClue.dc.html": {
+      "h": 844,
+      "page": "imposter",
+      "title": "دورك · تلميح واحد",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "ImposterRefused.dc.html": {
+      "h": 844,
+      "page": "imposter",
+      "title": "تلميح فيه اسم لاعب · اترفض",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "ImposterVote.dc.html": {
+      "h": 844,
+      "page": "imposter",
+      "title": "التصويت · مين المندس؟",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "ImposterCaught.dc.html": {
+      "h": 844,
+      "page": "imposter",
+      "title": "اتمسك · مستنيين تخمينه",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "ImposterLastGuess.dc.html": {
+      "h": 844,
+      "page": "imposter",
+      "title": "إنت اتمسكت · التخمين الأخير",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "ImposterResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "imposter",
+      "title": "مين صوّت لمين · النقط",
+      "w": 390,
+      "x": 4230,
+      "y": 0
+    },
+    "Spotlight.dc.html": {
+      "h": 844,
+      "page": "imposter",
+      "title": "عالم اللعبة · الترابيزة تحت اللمبة",
+      "w": 390,
+      "x": 0,
+      "y": 1244
+    },
+    "RoomBar.dc.html": {
+      "h": 120,
+      "page": "match",
+      "title": "Battle / Room bar (4–8 players)",
+      "w": 390,
+      "x": 0,
+      "y": 1484
     }
   },
   "createdOnFiles": {
@@ -669,7 +768,10 @@
     "lineupWorld",
     "threadTitle",
     "threadHow",
-    "threadWorld"
+    "threadWorld",
+    "imposterTitle",
+    "imposterHow",
+    "imposterWorld"
   ],
   "notes": {
     "auctionHow": {
@@ -940,6 +1042,32 @@
       "x": 3760,
       "y": 0,
       "text": "Rules as designed (08 §17, N7, built in the backend): one thread of 5 rooms. Room 1 names a final; every later question points at the previous answer without naming it («مين جاب أول جول ليهم؟»), so you can't skip a link you don't know. Both players race on the same thread at once and see only their own question; of the opponent only the room, lockouts and the jump. A wrong answer locks you 3, 6, 9 s (the last repeats) and wrong names are never shown (DEC-86). No first-letter hint (product owner, 2026-11-25: not implemented in this game). The jump (once per thread, not in the last room): one harder question that skips two rooms; wrong = lockout and the jump is gone. First to finish wins the thread; at 2:30 the higher room wins, same room = draw. Best of 3 threads.\n\nHow to play: on «جاوب واجري واقفز» type the answers (Arabic or English). Thread 1: برشلونة → راكيتيتش → إنييستا → هولندا → ستيكلنبورج. Thread 2: ريال مدريد → بيل → ليفربول → كاريوس → ألمانيا. Thread 3: ريال مدريد → رونالدو → أتلتيكو → جابي → إسبانيا. كريم (simulated) moves on a schedule (about 80 s a thread) with one wrong answer. Try the jump in room 3.\n\nNew hops (product owner, 2026-11-25, against memorized patterns; badge «جديد»): الحارس (GOALKEEPER: the team's goalkeeper in that match, from the lineup), جول الفوز (WINNING_GOAL: the goal that put them ahead for good; none when the final was level after extra time and went to penalties), جاب جولين (BRACE: the one player of that team with 2+ goals; skipped when nobody or two players did). Not built: they need 08 §17.4, the generator, and the one-answer checks. The other hops are v1 (winner, first/last scorer, assist, scored in a named final, captain, nationality)."
+    },
+    "imposterTitle": {
+      "kind": "title1",
+      "maxW": 4620,
+      "page": "imposter",
+      "text": "المندس",
+      "x": 0,
+      "y": -300,
+      "w": 240
+    },
+    "imposterWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "imposter",
+      "text": "عالم اللعبة · الترابيزة",
+      "x": 0,
+      "y": 944,
+      "w": 240
+    },
+    "imposterHow": {
+      "fill": "teal",
+      "page": "imposter",
+      "w": 360,
+      "x": 4700,
+      "y": 0,
+      "text": "Rules as built (08 §18, P8b, DEC-58): rooms only, 4–8 friends, no bots. Everyone sees a famous footballer except the imposter, who sees only «إنت المندس». Two clue rounds in a random order (the same both rounds): one clue each, 20 s, 40 characters; a clue that names any catalog player is refused (not only the secret's, so a refusal tells the imposter nothing) and the turn goes on. Then a 30 s vote, changeable; who voted shows at once, for whom only at the reveal. Caught = the imposter alone has the most votes (a tie is no catch); a caught imposter gets 15 s for one last guess. Points: right vote +1 (+1 more if alone); the imposter +1 per player who missed them, +2 for a right guess. One round per player, everyone is imposter once.\n\nHow to play: on «لمّح وصوّت واكشف» you know the secret (محمد صلاح) and يوسف is the imposter. Give your clue on your turn (try «صلاح» to see the refusal), then vote. Next round you are the imposter (كيليان مبابي): give a clue that blends in, then type your last guess. The others are simulated; their clues take 4 s and the vote 15 s here (shortened for the preview).\n\nNew shared piece: RoomBar (page الماتش), the top bar for rooms of 4–8: one avatar per player with score, the speaker lit, a tick for who voted. Still open: the leaving rule (DEC-58; built: the imposter leaving ends the round with no winner) and report/mute for clues before strangers ever play it."
     }
   },
   "order": [
@@ -1016,7 +1144,19 @@
     "ThreadJump.dc.html",
     "ThreadReveal.dc.html",
     "ThreadResult.dc.html",
-    "ThreadLine.dc.html"
+    "ThreadLine.dc.html",
+    "ImposterIntro.dc.html",
+    "ImposterPlay.dc.html",
+    "ImposterRole.dc.html",
+    "ImposterYouAre.dc.html",
+    "ImposterMyClue.dc.html",
+    "ImposterRefused.dc.html",
+    "ImposterVote.dc.html",
+    "ImposterCaught.dc.html",
+    "ImposterLastGuess.dc.html",
+    "ImposterResult.dc.html",
+    "Spotlight.dc.html",
+    "RoomBar.dc.html"
   ],
   "pages": [
     {
@@ -1058,6 +1198,10 @@
     {
       "id": "thread",
       "name": "الخيط"
+    },
+    {
+      "id": "imposter",
+      "name": "المندس"
     }
   ],
   "title": "The Game — screen preview"
