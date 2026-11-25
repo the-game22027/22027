@@ -4,6 +4,8 @@ import { Prisma } from '@generated/prisma/client';
 import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastructure/persistence';
 import type { NameWord } from '../domain/answer-catalog';
 import type { PassType } from '../domain/link-graph';
+import type { PressCardView, StoredPlayerFact } from '../domain/press-facts-index';
+import type { AnswerCandidate } from '../domain/typed-text-judgement';
 import type { AnswerKind, EntityKind, GameBody, LocalizedText } from '../domain/question-content';
 import type {
   CatalogEntityView,
@@ -264,6 +266,48 @@ export class PrismaQuestionReadRepository implements QuestionReadRepository {
       select: { id: true },
     });
     return rows.map((row) => row.id);
+  }
+
+  async findLatestImportBatchId(): Promise<string | null> {
+    const latest = await this.txHost.tx.questionImportBatch.findFirst({
+      orderBy: { importedAt: 'desc' },
+      select: { id: true },
+    });
+    return latest?.id ?? null;
+  }
+
+  async findAllPressCards(): Promise<PressCardView[]> {
+    const rows = await this.txHost.tx.pressCard.findMany({
+      select: { cardId: true, group: true, parentCardId: true, labels: true },
+      orderBy: { cardId: 'asc' },
+    });
+    return rows.map((row) => ({
+      cardId: row.cardId,
+      group: row.group,
+      parentCardId: row.parentCardId,
+      labels: row.labels as unknown as LocalizedText,
+    }));
+  }
+
+  async findAllFactsOfActivePlayers(): Promise<StoredPlayerFact[]> {
+    return this.txHost.tx.$queryRaw<StoredPlayerFact[]>`
+      SELECT f.entity_id::text AS "entityId", e.popularity, f.eligible, f.card_id AS "cardId", f.evidence
+      FROM player_facts f
+      JOIN answer_entities e ON e.id = f.entity_id AND e.status = 'ACTIVE' AND e.kind = 'PLAYER'`;
+  }
+
+  async findAnswerCandidatesByIds(entityIds: readonly string[]): Promise<AnswerCandidate[]> {
+    if (entityIds.length === 0) return [];
+    const rows = await this.txHost.tx.answerEntity.findMany({
+      where: { id: { in: [...new Set(entityIds)] } },
+      select: { id: true, popularity: true, searchForms: true, nameWords: true },
+    });
+    return rows.map((row) => ({
+      entityId: row.id,
+      popularity: row.popularity,
+      searchForms: row.searchForms,
+      nameWords: row.nameWords as unknown as NameWord[],
+    }));
   }
 }
 

@@ -3,6 +3,7 @@ import { AnswerCatalogQuery } from './application/answer-catalog.query';
 import { AnswerChecker } from './application/answer-checker';
 import { ContentSelector } from './application/content-selector';
 import { LinkGraphQuery } from './application/link-graph.query';
+import { PlayerFactsQuery } from './application/player-facts.query';
 import { QUESTION_READ_REPOSITORY } from './application/ports/question-read-repository';
 import { QUESTION_REPORT_REPOSITORY } from './application/ports/question-report-repository';
 import { QuestionReports } from './application/question-reports';
@@ -18,6 +19,7 @@ import { PrismaQuestionReportRepository } from './infrastructure/prisma-question
     AnswerChecker,
     ContentSelector,
     LinkGraphQuery,
+    PlayerFactsQuery,
     RoundContentQuery,
     TopicQuery,
     QuestionReports,
@@ -29,6 +31,7 @@ import { PrismaQuestionReportRepository } from './infrastructure/prisma-question
     AnswerChecker,
     ContentSelector,
     LinkGraphQuery,
+    PlayerFactsQuery,
     RoundContentQuery,
     TopicQuery,
     QuestionReports,

@@ -5,6 +5,7 @@ import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator } from '@shared/kerne
 import { listEntityReferencesOfBody } from '../domain/engine-content';
 import { decideImportAction, type ImportDecision } from '../domain/import-decision';
 import { findLinkGraphProblems, readLinkFromBothEnds } from '../domain/link-graph';
+import { type BundlePressFacts, findPressFactsProblems, PRESS_BASE_CARD_GROUPS } from '../domain/press-facts';
 import { BundleVersionReusedError, InvalidBundleError } from '../domain/question-bank-errors';
 import {
   type BundleQuestion,
@@ -41,6 +42,8 @@ export interface ImportSummary {
   catalogSize: number | null;
   /** Links in the bundle's ONE_TWO graph, or null when it carried none. */
   linkCount: number | null;
+  /** HIGH_PRESS cards and players with facts in the bundle, or null when it carried none. */
+  pressFacts: { cardCount: number; playerCount: number } | null;
 }
 
 const COUNT_FOR_ACTION: Record<ImportDecision['action'], keyof ImportCounts> = {
@@ -86,7 +89,7 @@ export class ImportQuestionBundle {
 
   @Transactional<TransactionalAdapterPrisma<PrismaService>>({ timeout: IMPORT_TRANSACTION_TIMEOUT_MS })
   async importBundle(files: BundleFiles): Promise<ImportSummary> {
-    const { manifest, questions, catalog, linkGraph } = parseBundle(files);
+    const { manifest, questions, catalog, linkGraph, pressFacts } = parseBundle(files);
     const { bundleVersion } = manifest;
     const catalogChecksum = manifest.catalogChecksum ?? null;
     const catalogSize = manifest.catalogChecksum ? catalog.length : null;
@@ -94,6 +97,13 @@ export class ImportQuestionBundle {
       manifest.linksChecksum && manifest.linkMatchesChecksum
         ? `${manifest.linksChecksum}+${manifest.linkMatchesChecksum}`
         : null;
+    const pressFactsChecksum =
+      manifest.pressCardsChecksum && manifest.playerFactsChecksum
+        ? `${manifest.pressCardsChecksum}+${manifest.playerFactsChecksum}`
+        : null;
+    const pressSummary = pressFacts
+      ? { cardCount: pressFacts.cards.length, playerCount: pressFacts.facts.length }
+      : null;
     await this.repository.waitForOtherImports();
 
     // Every file counts: the same version with a rebuilt graph is a reused version, not an import to skip.
@@ -102,9 +112,17 @@ export class ImportQuestionBundle {
       previous &&
       previous.checksum === manifest.checksum &&
       previous.catalogChecksum === catalogChecksum &&
-      previous.linkGraphChecksum === linkGraphChecksum
+      previous.linkGraphChecksum === linkGraphChecksum &&
+      previous.pressFactsChecksum === pressFactsChecksum
     ) {
-      return { bundleVersion, alreadyImported: true, counts: emptyCounts(), catalogSize, linkCount: null };
+      return {
+        bundleVersion,
+        alreadyImported: true,
+        counts: emptyCounts(),
+        catalogSize,
+        linkCount: null,
+        pressFacts: null,
+      };
     }
     if (previous !== null) throw new BundleVersionReusedError(bundleVersion);
 
@@ -121,6 +139,8 @@ export class ImportQuestionBundle {
     if (linkGraph) await this.replaceLinkGraph(linkGraph);
     else if (manifest.catalogChecksum) await this.repository.pruneLinkGraphToActiveCatalog();
     await this.checkBridgeLinesHaveScorers(questions, entities);
+    if (pressFacts) await this.replacePressFacts(pressFacts);
+    await this.checkPressBaseCards(questions);
 
     const categoryIds = await this.repository.saveCategories(
       manifest.categories.map((category) => ({ id: this.ids.next(), ...category })),
@@ -191,6 +211,7 @@ export class ImportQuestionBundle {
       checksum: manifest.checksum,
       catalogChecksum,
       linkGraphChecksum,
+      pressFactsChecksum,
       generatorVersion: manifest.generatorVersion,
       kbVersion: manifest.kbVersion,
       stats: { ...counts },
@@ -202,7 +223,14 @@ export class ImportQuestionBundle {
     await this.repository.recordReviews(reviews, at);
     await this.repository.moveQuestionsToBatch(carriedOver, batchId);
     await this.repository.updateTopics(carriedOverTopics);
-    return { bundleVersion, alreadyImported: false, counts, catalogSize, linkCount: linkGraph?.links.length ?? null };
+    return {
+      bundleVersion,
+      alreadyImported: false,
+      counts,
+      catalogSize,
+      linkCount: linkGraph?.links.length ?? null,
+      pressFacts: pressSummary,
+    };
   }
 
   /** Checks the graph against the catalog (now updated) and replaces the imported one (08 §15.8, ADR-0024). */
@@ -214,6 +242,37 @@ export class ImportQuestionBundle {
       matches.map((match) => ({ id: this.ids.next(), ...match })),
       links.flatMap(readLinkFromBothEnds),
     );
+  }
+
+  /** Checks the HIGH_PRESS files against each other and the catalog (now updated), then replaces the stored ones. */
+  private async replacePressFacts(pressFacts: BundlePressFacts): Promise<void> {
+    const entities = await this.repository.findActiveEntities(pressFacts.facts.map((fact) => fact.externalRef));
+    const problems = findPressFactsProblems(pressFacts, (ref) => entities.get(ref));
+    if (problems.length > 0) throw new InvalidBundleError(problems);
+    await this.repository.replacePressFacts(pressFacts);
+  }
+
+  /**
+   * A HIGH_PRESS round's base card must be a stored CLUB, LEAGUE or HONOUR card that an eligible player fits, so the
+   * round can start (07 §5.5). How many it must fit is the pipeline's `--press-min-base-pool`, not a check here.
+   */
+  private async checkPressBaseCards(questions: readonly BundleQuestion[]): Promise<void> {
+    const rounds = questions.flatMap(({ content }, index) =>
+      content.type === 'GAME' && content.body.gameType === 'HIGH_PRESS'
+        ? [{ line: index + 1, cardId: content.body.baseCardId }]
+        : [],
+    );
+    if (rounds.length === 0) return;
+    const fits = await this.repository.findPressCardFits(rounds.map((round) => round.cardId));
+    const problems = rounds.flatMap(({ line, cardId }) => {
+      const fit = fits.get(cardId);
+      if (!fit) return [`line ${line}: base card ${cardId} is not a HIGH_PRESS card`];
+      if (!PRESS_BASE_CARD_GROUPS.includes(fit.group)) {
+        return [`line ${line}: base card ${cardId} is a ${fit.group} card, expected CLUB, LEAGUE or HONOUR`];
+      }
+      return fit.eligiblePlayers > 0 ? [] : [`line ${line}: no eligible player fits base card ${cardId}`];
+    });
+    if (problems.length > 0) throw new InvalidBundleError(problems);
   }
 
   /**

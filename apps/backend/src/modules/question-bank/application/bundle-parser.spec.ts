@@ -277,3 +277,73 @@ describe('parseBundle with a ONE_TWO link graph', () => {
     expect(problemsOf(withoutLinks)).toContain('a link graph needs linkCount');
   });
 });
+
+describe('parseBundle with HIGH_PRESS cards and player facts', () => {
+  const pressLine = (content: Record<string, unknown> = { baseCardId: 'club:Q8682' }, answers: unknown[] = []) =>
+    JSON.stringify({
+      externalKey: 'high-press:club:Q8682',
+      type: 'GAME',
+      gameType: 'HIGH_PRESS',
+      category: 'world-cup',
+      difficulty: 3,
+      content,
+      answers,
+      provenance: { facts: [], sources: ['wikidata'], licenses: ['CC0-1.0'], kbVersion: 'none' },
+    });
+  const card = {
+    cardId: 'club:Q8682',
+    group: 'CLUB',
+    parentCardId: null,
+    labels: { en: 'Played for Real Madrid', ar: 'لعب في ريال مدريد' },
+    entityRef: 'wikidata:Q8682',
+  };
+  const fact = {
+    externalRef: 'wikidata:Q184586',
+    eligible: true,
+    cards: ['club:Q8682'],
+    evidence: { 'club:Q8682': { en: 'Real Madrid 2013–2022', ar: 'ريال مدريد 2013–2022' } },
+  };
+  const jsonl = (items: unknown[]) => Buffer.from(items.map((item) => `${JSON.stringify(item)}\n`).join(''));
+  const withPress = (cards: unknown[] = [card], facts: unknown[] = [fact], manifest: Record<string, unknown> = {}) => {
+    const pressCardsJsonl = jsonl(cards);
+    const playerFactsJsonl = jsonl(facts);
+    return {
+      ...files([pressLine()], {
+        pressCardCount: cards.length,
+        pressCardsChecksum: computeChecksum(pressCardsJsonl),
+        playerFactCount: facts.length,
+        playerFactsChecksum: computeChecksum(playerFactsJsonl),
+        ...manifest,
+      }),
+      pressCardsJsonl,
+      playerFactsJsonl,
+    };
+  };
+
+  it('reads base-card rounds, the cards and the facts', () => {
+    const { questions, pressFacts } = parseBundle(withPress());
+    expect(questions[0].content).toMatchObject({ body: { gameType: 'HIGH_PRESS', baseCardId: 'club:Q8682' } });
+    expect(pressFacts).toEqual({ cards: [card], facts: [fact] });
+    expect(parseBundle(files([pressLine()])).pressFacts).toBeNull();
+  });
+
+  it.each<[string, () => BundleFiles, string]>([
+    [
+      'stored answers on a round',
+      () => files([pressLine(undefined, [{ slot: 0, entities: ['wikidata:Q1'] }])]),
+      'no answer slots',
+    ],
+    ['a round without a base card', () => files([pressLine({})]), 'baseCardId'],
+    ['only one of the two files', () => ({ ...withPress(), playerFactsJsonl: undefined }), 'need pressCardCount'],
+    [
+      'a changed cards file',
+      () => withPress([card], [fact], { pressCardsChecksum: `sha256:${'0'.repeat(64)}` }),
+      'pressCardsChecksum',
+    ],
+    ['a wrong player count', () => withPress([card], [fact], { playerFactCount: 2 }), 'says 2 players'],
+    ['an unknown group', () => withPress([{ ...card, group: 'TEAMMATE' }]), 'press-cards.jsonl line 1: group'],
+    ['a label in one language', () => withPress([{ ...card, labels: { en: 'Real' } }]), 'labels.ar'],
+  ])('refuses %s', (_name, bundle, problem) => {
+    expect(problemsOf(bundle())).toContain(problem);
+  });
+});

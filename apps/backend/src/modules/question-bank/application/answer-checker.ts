@@ -49,6 +49,22 @@ export class AnswerChecker {
     return this.judgeAgainstCandidates(form, linked.answers, kind, rules, usedEntityIds);
   }
 
+  /**
+   * Judges an answer against candidates the caller computed, such as the players who fit a HIGH_PRESS stack
+   * (08 §20.6). Same rules as a slot.
+   */
+  async judgeTypedTextAgainstCandidates(
+    candidates: readonly AnswerCandidate[],
+    kind: AnswerKind,
+    text: string,
+    rules: TypedAnswerRules,
+    usedEntityIds: readonly string[] = [],
+  ): Promise<TypedTextJudgement> {
+    const form = convertToMatchingForm(text);
+    if (form === '' || [...text].length > rules.maxLength) return { verdict: 'EMPTY' };
+    return this.judgeAgainstCandidates(form, candidates, kind, rules, usedEntityIds);
+  }
+
   private async judgeAgainstCandidates(
     form: string,
     candidates: readonly AnswerCandidate[],

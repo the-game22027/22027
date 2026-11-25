@@ -84,28 +84,28 @@ enum BattleOutcome {
 }
 
 model Battle {
-  id              String         @id @db.Uuid
+  id              String          @id @db.Uuid
   status          BattleStatus
   mode            BattleMode
   /// The game of a one-segment battle; null for a battle of several games (08 §19.5).
   gameType        BattleGameType? @map("game_type")
   /// Set when mode = ROOM: the room that played it (rematches share it).
-  roomId          String?        @map("room_id") @db.Uuid
-  hasBot          Boolean        @default(false) @map("has_bot")
+  roomId          String?         @map("room_id") @db.Uuid
+  hasBot          Boolean         @default(false) @map("has_bot")
   /// Snapshot at creation (ADR-0018): each segment's game config, the engine timers, place points (08 §19).
   config          Json
   /// First-mover decisions, one per round that has one: winner, how it was decided, rock-paper-scissors throws (08 §9.1, ADR-0023).
-  firstMover      Json?          @map("first_mover")
+  firstMover      Json?           @map("first_mover")
   /// The BATTLE scoring rule set active at creation; null when none was (08 §6.1).
-  ruleSetId       String?        @map("rule_set_id") @db.Uuid
-  createdAt       DateTime       @map("created_at") @db.Timestamptz(3)
-  readyDeadlineAt DateTime       @map("ready_deadline_at") @db.Timestamptz(3)
-  startedAt       DateTime?      @map("started_at") @db.Timestamptz(3)
-  endedAt         DateTime?      @map("ended_at") @db.Timestamptz(3)
+  ruleSetId       String?         @map("rule_set_id") @db.Uuid
+  createdAt       DateTime        @map("created_at") @db.Timestamptz(3)
+  readyDeadlineAt DateTime        @map("ready_deadline_at") @db.Timestamptz(3)
+  startedAt       DateTime?       @map("started_at") @db.Timestamptz(3)
+  endedAt         DateTime?       @map("ended_at") @db.Timestamptz(3)
   /// COMPLETED | FORFEIT | ABANDONED | CANCELLED
-  endReason       String?        @map("end_reason")
-  ownerInstanceId String?        @map("owner_instance_id")
-  version         Int            @default(0)
+  endReason       String?         @map("end_reason")
+  ownerInstanceId String?         @map("owner_instance_id")
+  version         Int             @default(0)
 
   ruleSet      ScoringRuleSet?     @relation(fields: [ruleSetId], references: [id], onDelete: Restrict)
   room         BattleRoom?         @relation(fields: [roomId], references: [id], onDelete: SetNull)
@@ -182,6 +182,8 @@ model BattleRoundAction {
   /// EXACT | TYPO | OTHER_ENTITY | NONE: how the text was judged, for tuning the typo tolerance.
   answerMatch   String?  @map("answer_match")
   cell          Int?     @db.SmallInt
+  /// HIGH_PRESS: the card a PRESS_STACK added (08 §20.6).
+  cardId        String?  @map("card_id")
   isCorrect     Boolean? @map("is_correct")
   points        Int      @default(0)
   /// Null for bots and timeouts.

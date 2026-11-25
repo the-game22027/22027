@@ -482,6 +482,45 @@
         "min": 4,
         "max": null
       }
+    },
+    "HIGH_PRESS": {
+      "enabled": true,
+      "roundCount": 3,
+      "firstMover": "RPS",
+      "firstMoverAfterRound1": "ALTERNATE",
+      "rps": {
+        "pickMs": 5000,
+        "maxReplays": 2,
+        "revealMs": 2000,
+        "botPickDelayMs": {
+          "min": 800,
+          "max": 2500
+        }
+      },
+      "turnMs": 12000,
+      "proveMs": 15000,
+      "maxDepth": 5,
+      "cardsPerTurn": 3,
+      "pots": [6, 10, 16, 24, 34],
+      "claimsPerRound": 1,
+      "claimMinDepth": 3,
+      "tiers": {
+        "wideFrom": 5,
+        "tightFrom": 2
+      },
+      "maxClubCards": 2,
+      "burnScope": "BATTLE",
+      "turnTimeout": "OPPONENT_WINS_POT",
+      "revealExamples": 5,
+      "showWrongAnswers": true,
+      "bot": {
+        "challengeChance": 0.8,
+        "claimFromPot": 16,
+        "bluffChance": 0.2
+      },
+      "selection": {
+        "difficulties": null
+      }
     }
   }
 }

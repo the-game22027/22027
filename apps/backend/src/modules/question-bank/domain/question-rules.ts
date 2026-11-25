@@ -307,6 +307,10 @@ function findGameShapeProblems(content: GameContent): string[] {
       if (answers.length > 0) problems.push('a one-two seed has no answer slots: its answers come from the link graph');
       break;
     }
+    case 'HIGH_PRESS': {
+      if (answers.length > 0) problems.push('a high press round has no answer slots: its answers are the player facts');
+      break;
+    }
     case 'IMPOSTER':
       problems.push(...findAnswerIsThePlayerProblems(answers, body.secret));
       break;

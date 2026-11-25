@@ -150,6 +150,33 @@ export interface BridgeGameSettings extends CommonGameSettings {
   points: { square: number };
 }
 
+/**
+ * The `HIGH_PRESS` section of the battle config (08 §20.8, DEC-89). The cards and who fits them come from the
+ * player facts (ADR-0027); which cards exist and who is eligible is the bundle's, not this config's.
+ */
+export interface HighPressGameSettings extends CommonGameSettings {
+  turnMs: number;
+  proveMs: number;
+  maxDepth: number;
+  cardsPerTurn: number;
+  /** `pots[d - 1]` is the pot at depth `d` (DEC-89 b). */
+  pots: number[];
+  /** DEC-89 c. */
+  claimsPerRound: number;
+  claimMinDepth: number;
+  /** Hidden tiers (08 §20.2): `wideFrom`+ players fit is wide, `tightFrom` to `wideFrom − 1` tight, fewer razor. */
+  tiers: { wideFrom: number; tightFrom: number };
+  maxClubCards: number;
+  /** `BATTLE`: a name used in a proof cannot be used again in the battle; `ROUND`: only in its round. */
+  burnScope: 'BATTLE' | 'ROUND';
+  turnTimeout: 'OPPONENT_WINS_POT' | 'NOBODY_WINS_POT';
+  /** Best-known unburned players who fitted, shown after the round (08 §20.3). */
+  revealExamples: number;
+  showWrongAnswers: boolean;
+  /** How the bot plays (08 §20.7); how much it knows comes from its profile. */
+  bot: { challengeChance: number; claimFromPot: number; bluffChance: number };
+}
+
 /** The `THREAD` section of the battle config (08 §17.6). The rooms come with the content. */
 export interface ThreadGameSettings extends CommonGameSettings {
   /** DEC-86. */
@@ -223,6 +250,7 @@ export interface BattleSettings {
     BRIDGE?: BridgeGameSettings;
     THREAD?: ThreadGameSettings;
     IMPOSTER?: ImposterGameSettings;
+    HIGH_PRESS?: HighPressGameSettings;
   };
 }
 
@@ -237,7 +265,8 @@ export type GameSettings =
   | OneTwoGameSettings
   | BridgeGameSettings
   | ThreadGameSettings
-  | ImposterGameSettings;
+  | ImposterGameSettings
+  | HighPressGameSettings;
 
 /** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */
 export function findPlayerCount(game: GameSettings): PlayerCount {

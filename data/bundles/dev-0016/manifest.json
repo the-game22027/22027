@@ -1,0 +1,215 @@
+{
+  "bundleVersion": "dev-0016",
+  "kbVersion": "wikidata-2026-11-24",
+  "generatorVersion": "kb-generate-4",
+  "questionCount": 769,
+  "checksum": "sha256:33b4f787b2f9c0fe2b78bb40ce9b70b5a623dba7423230301a4d60a5451d9492",
+  "catalogChecksum": "sha256:ba1971d8fbd04282836365ce1f999b215af27eeff007923cb5ef39f59b04f1c8",
+  "categories": [
+    {
+      "slug": "careers",
+      "names": {
+        "en": "Careers",
+        "ar": "المسيرة"
+      }
+    },
+    {
+      "slug": "transfers",
+      "names": {
+        "en": "Transfers",
+        "ar": "الانتقالات"
+      }
+    },
+    {
+      "slug": "nationalities",
+      "names": {
+        "en": "Nationalities",
+        "ar": "الجنسيات"
+      }
+    },
+    {
+      "slug": "players",
+      "names": {
+        "en": "Players",
+        "ar": "اللاعبون"
+      }
+    },
+    {
+      "slug": "grids",
+      "names": {
+        "en": "Grids",
+        "ar": "الشبكات"
+      }
+    },
+    {
+      "slug": "mines",
+      "names": {
+        "en": "Mines",
+        "ar": "لغم"
+      }
+    },
+    {
+      "slug": "auctions",
+      "names": {
+        "en": "Auctions",
+        "ar": "المزاد"
+      }
+    },
+    {
+      "slug": "vaults",
+      "names": {
+        "en": "Vaults",
+        "ar": "الخزنة"
+      }
+    },
+    {
+      "slug": "hexes",
+      "names": {
+        "en": "Hex boards",
+        "ar": "الهجمة"
+      }
+    },
+    {
+      "slug": "lineups",
+      "names": {
+        "en": "Lineups",
+        "ar": "التشكيلة"
+      }
+    },
+    {
+      "slug": "one-twos",
+      "names": {
+        "en": "One-twos",
+        "ar": "وان تو"
+      }
+    },
+    {
+      "slug": "bridges",
+      "names": {
+        "en": "Bridges",
+        "ar": "الكوبري"
+      }
+    },
+    {
+      "slug": "threads",
+      "names": {
+        "en": "Threads",
+        "ar": "الخيط"
+      }
+    },
+    {
+      "slug": "high-press",
+      "names": {
+        "en": "High press",
+        "ar": "الضغط العالي"
+      }
+    }
+  ],
+  "topics": [
+    {
+      "slug": "premier-league",
+      "names": {
+        "en": "Premier League",
+        "ar": "الدوري الإنجليزي الممتاز"
+      }
+    },
+    {
+      "slug": "la-liga",
+      "names": {
+        "en": "La Liga",
+        "ar": "الدوري الإسباني"
+      }
+    },
+    {
+      "slug": "serie-a",
+      "names": {
+        "en": "Serie A",
+        "ar": "الدوري الإيطالي"
+      }
+    },
+    {
+      "slug": "bundesliga",
+      "names": {
+        "en": "Bundesliga",
+        "ar": "الدوري الألماني"
+      }
+    },
+    {
+      "slug": "ligue-1",
+      "names": {
+        "en": "Ligue 1",
+        "ar": "الدوري الفرنسي"
+      }
+    },
+    {
+      "slug": "primeira-liga",
+      "names": {
+        "en": "Primeira Liga",
+        "ar": "الدوري البرتغالي"
+      }
+    },
+    {
+      "slug": "eredivisie",
+      "names": {
+        "en": "Eredivisie",
+        "ar": "الدوري الهولندي"
+      }
+    },
+    {
+      "slug": "saudi-pro-league",
+      "names": {
+        "en": "Saudi Pro League",
+        "ar": "دوري روشن السعودي"
+      }
+    },
+    {
+      "slug": "egyptian-premier-league",
+      "names": {
+        "en": "Egyptian Premier League",
+        "ar": "الدوري المصري الممتاز"
+      }
+    },
+    {
+      "slug": "champions-league",
+      "names": {
+        "en": "Champions League",
+        "ar": "دوري أبطال أوروبا"
+      }
+    },
+    {
+      "slug": "world-cup",
+      "names": {
+        "en": "World Cup",
+        "ar": "كأس العالم"
+      }
+    },
+    {
+      "slug": "euro",
+      "names": {
+        "en": "Euro",
+        "ar": "كأس الأمم الأوروبية"
+      }
+    },
+    {
+      "slug": "afcon",
+      "names": {
+        "en": "Africa Cup of Nations",
+        "ar": "كأس الأمم الإفريقية"
+      }
+    },
+    {
+      "slug": "national-teams",
+      "names": {
+        "en": "National teams",
+        "ar": "المنتخبات"
+      }
+    }
+  ],
+  "linkCount": 22876,
+  "linksChecksum": "sha256:bbb46db12fb8de02d046ae6358476dcb8b458a449bf9d9eef2d6816eec06ad7d",
+  "linkMatchesChecksum": "sha256:44bc6092aacadbffec2cdd4c73265e19e5f219e54b111139aa65e078feea3af6",
+  "pressCardCount": 300,
+  "pressCardsChecksum": "sha256:8126f2dcce8885f2607e9d29b93265494b4b3950f934594596907ea46c9e8ba9",
+  "playerFactCount": 6462,
+  "playerFactsChecksum": "sha256:38d51ab8ed8b52952ac96c3308fb45e4d0f4c14f1e78c6709aa34bdf9ac84299"
+}

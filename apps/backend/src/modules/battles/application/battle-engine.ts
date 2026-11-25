@@ -12,6 +12,7 @@ import {
   ContentSelector,
   type GameType,
   LinkGraphQuery,
+  PlayerFactsQuery,
   RoundContentQuery,
 } from '@modules/question-bank';
 import { ScoringRuleSets } from '@modules/points';
@@ -75,6 +76,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     private readonly checker: AnswerChecker,
     private readonly catalog: AnswerCatalogQuery,
     private readonly linkGraph: LinkGraphQuery,
+    private readonly playerFacts: PlayerFactsQuery,
     private readonly users: UsersFacade,
     private readonly scoringRuleSets: ScoringRuleSets,
   ) {}
@@ -329,6 +331,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       checker: this.checker,
       catalog: this.catalog,
       linkGraph: this.linkGraph,
+      playerFacts: this.playerFacts,
       logger: this.logger,
       random,
       onFinished: (finished) => this.forgetBattle(finished),
@@ -492,6 +495,24 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     socketId: string,
     roundNo: number,
     command: { type: 'BRIDGE_PICK'; line: number } | { type: 'BRIDGE_ANSWER'; answer: { text: string } },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
+  /** `press:stack`, `press:challenge`, `press:claim` and `press:prove` (08 §20.4, WEBSOCKET.md §3). */
+  sendHighPressCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command:
+      | { type: 'PRESS_STACK'; cardId: string }
+      | { type: 'PRESS_CHALLENGE' }
+      | { type: 'PRESS_CLAIM' }
+      | { type: 'PRESS_PROVE'; answer: { text: string } },
     clientMsgId: string,
   ): Promise<Ack> {
     return this.withBattle(battleId, clientMsgId, (battle) =>

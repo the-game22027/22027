@@ -24,6 +24,7 @@ import {
   lineupFixture,
   oneTwoFixture,
   bridgeFixture,
+  highPressFixture,
   threadFixture,
   vaultLine,
   whoLine,
@@ -94,6 +95,7 @@ function writeBattleConfig(
       ONE_TWO: oneTwo,
       BRIDGE: bridge,
       THREAD: thread,
+      HIGH_PRESS: highPress,
       ...revealGames
     } = config.gameTypes;
     if (grid) {
@@ -168,6 +170,17 @@ function writeBattleConfig(
         rps: { pickMs: 600, maxReplays: 2, revealMs: 50, botPickDelayMs: { min: 200, max: 200 } },
       });
     }
+    if (highPress) {
+      Object.assign(highPress, {
+        // Four rounds: the first turn alternates, so each player starts two of them.
+        roundCount: 4,
+        turnMs: 1_500,
+        proveMs: 1_500,
+        // A bot that knows nobody always calls «أثبت!» and never claims (08 §20.7).
+        bot: { challengeChance: 1, claimFromPot: 1_000, bluffChance: 0 },
+        rps: { pickMs: 600, maxReplays: 2, revealMs: 50, botPickDelayMs: { min: 200, max: 200 } },
+      });
+    }
     if (thread) {
       Object.assign(thread, {
         roundCount: 3,
@@ -200,6 +213,7 @@ describe('battles over WebSocket (e2e)', () => {
   const oneTwo = oneTwoFixture();
   const bridge = bridgeFixture();
   const thread = threadFixture();
+  const press = highPressFixture();
   const gridPlayerIds: string[] = [];
   let spainId: string;
   let naniId: string;
@@ -244,6 +258,7 @@ describe('battles over WebSocket (e2e)', () => {
             thread.line(`test:${randomUUID()}`, 1),
             thread.line(`test:${randomUUID()}`, 2),
             thread.line(`test:${randomUUID()}`, 3),
+            ...Array.from({ length: 4 }, () => press.line(`test:${randomUUID()}`)),
           ],
           [
             ...Object.values(e),
@@ -255,8 +270,10 @@ describe('battles over WebSocket (e2e)', () => {
             ...oneTwo.entities,
             ...bridge.entities,
             ...thread.entities,
+            ...press.entities,
           ],
           { links: [...oneTwo.links, ...bridge.links], matches: [...oneTwo.matches, ...bridge.matches] },
+          { cards: press.cards, facts: press.facts },
         ),
       );
     await moduleRef.get(QuestionBankFacade).publishQuestionsOfBundle(version);
@@ -1004,6 +1021,102 @@ describe('battles over WebSocket (e2e)', () => {
         expect((result.data['reveal'] as { examples: unknown[] }).examples.length).toBeGreaterThan(0);
       }
       expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'WIN', score: 2 } });
+    });
+
+    it('plays HIGH_PRESS: dealt cards only to the player on turn, a proof under «أثبت!», a burned name', async () => {
+      const player = await connectPlayer();
+      await player.send('matchmaking:join', { gameType: 'HIGH_PRESS' });
+      const found = await player.waitFor('battle:found');
+      const battleId = found.battleId as string;
+      const me = found.data['youParticipantId'] as string;
+      await player.send('battle:ready', { battleId });
+      const start = await player.waitFor('round:start');
+      expect(start.data).toMatchObject({
+        gameType: 'HIGH_PRESS',
+        base: { cardId: press.base.cardId, group: 'CLUB' },
+        pots: [6, 10, 16, 24, 34],
+        pot: 6,
+        maxDepth: 5,
+        burned: [],
+      });
+
+      let cursor = 0;
+      const next = async (types: string[]) => {
+        const deadline = Date.now() + 20_000;
+        for (;;) {
+          const index = player.events.findIndex((event, at) => at >= cursor && types.includes(event.type));
+          if (index >= 0) {
+            cursor = index + 1;
+            return player.events[index];
+          }
+          if (Date.now() > deadline) throw new Error(`no ${types.join(' or ')}`);
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+      };
+      const stack: string[] = [press.base.cardId];
+      const proved: string[] = [];
+      const results: ServerEvent[] = [];
+      while (results.length < 4) {
+        const event = await next(['press:turn', 'press:stacked', 'press:prove-started', 'round:result', 'round:start']);
+        const data = event.data;
+        const roundNo = data['roundNo'];
+        if (event.type === 'round:start') stack.splice(0, stack.length, press.base.cardId);
+        if (event.type === 'press:stacked') stack.push((data['card'] as { cardId: string }).cardId);
+        if (event.type === 'round:result') results.push(event);
+        if (event.type === 'press:turn') {
+          const cards = data['cards'] as { cardId: string; label: string }[] | undefined;
+          if (data['participantId'] !== me) {
+            expect(cards).toBeUndefined();
+            continue;
+          }
+          expect(cards?.length).toBeGreaterThan(0);
+          if (data['canChallenge'] === true) {
+            // The bot stacked a card it cannot prove (it knows nobody): call «أثبت!».
+            expect(await player.send('press:challenge', { battleId, roundNo })).toMatchObject({ accepted: true });
+            continue;
+          }
+          expect(await player.send('press:challenge', { battleId, roundNo })).toMatchObject({
+            accepted: false,
+            code: 'NOTHING_TO_CHALLENGE',
+          });
+          expect(await player.send('press:stack', { battleId, roundNo, cardId: 'club:nope' })).toMatchObject({
+            accepted: false,
+            code: 'CARD_NOT_DEALT',
+          });
+          const playable = cards?.find((card) => press.fittingPlayer([...stack, card.cardId]));
+          expect(await player.send('press:stack', { battleId, roundNo, cardId: playable?.cardId })).toMatchObject({
+            accepted: true,
+          });
+        }
+        if (event.type === 'press:prove-started' && data['proverId'] === me) {
+          const prove = (text: string) => player.send('press:prove', { battleId, roundNo, answer: { text } });
+          expect(await prove('   ')).toMatchObject({ accepted: false, code: 'EMPTY_ANSWER' });
+          const name = proved[0] ?? press.fittingPlayer(stack)?.names.en ?? '';
+          const expected = proved.length === 0 ? 'RIGHT' : 'BURNED';
+          expect(await prove(name)).toMatchObject({ accepted: true, data: { result: expected } });
+          proved.push(name);
+        }
+      }
+      for (const result of results) {
+        const reveal = result.data['reveal'] as Record<string, unknown>;
+        expect(['PROVEN', 'FAILED_PROOF']).toContain(reveal['outcome']);
+        const proof = reveal['proof'] as { proverId: string; result: string; entity?: { name: string } };
+        if (proof.proverId === me && proof.result === 'RIGHT') {
+          expect(result.data['winnerParticipantIds']).toEqual([me]);
+          expect(proof.entity?.name).toBe(proved[0]);
+          const checks = reveal['checks'] as { cardId: string; fits: boolean; evidence?: string }[];
+          // Evidence in the viewer's language: "proof <card>" or "دليل <card>" in the fixture.
+          expect(checks.every((check) => check.fits && /^(proof|دليل) /.test(check.evidence ?? ''))).toBe(true);
+        } else if (proof.proverId !== me) {
+          // The bot knows nobody, says nothing, and its proof runs out.
+          expect(proof.result).toBe('TIME_UP');
+          expect(result.data['winnerParticipantIds']).toEqual([me]);
+        }
+        expect(Array.isArray(reveal['examples'])).toBe(true);
+      }
+      // I started two rounds and proved twice: the second time with the name already burned.
+      expect(proved).toHaveLength(2);
+      await player.waitFor('battle:completed');
     });
 
     it('plays BRIDGE: refused picks, right lines with their two matches, a wrong and a used scorer drawn grey', async () => {

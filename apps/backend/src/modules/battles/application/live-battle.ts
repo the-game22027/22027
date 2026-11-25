@@ -1,5 +1,11 @@
 import type { Logger } from '@nestjs/common';
-import type { AnswerCatalogQuery, AnswerChecker, LinkGraphQuery, RoundContentQuery } from '@modules/question-bank';
+import type {
+  AnswerCatalogQuery,
+  AnswerChecker,
+  LinkGraphQuery,
+  PlayerFactsQuery,
+  RoundContentQuery,
+} from '@modules/question-bank';
 import type { Clock } from '@shared/kernel';
 import { chooseNextFirstMover, type FirstMoverOutcome } from '../domain/first-mover/next-first-mover';
 import {
@@ -26,6 +32,7 @@ import type {
   BridgeGameSettings,
   ThreadGameSettings,
   ImposterGameSettings,
+  HighPressGameSettings,
   BattleConfigSnapshot,
   BattleSegmentSnapshot,
   GameSettings,
@@ -46,6 +53,7 @@ import { OneTwoRoundRunner } from './rounds/one-two-round-runner';
 import { BridgeRoundRunner } from './rounds/bridge-round-runner';
 import { ThreadRoundRunner } from './rounds/thread-round-runner';
 import { ImposterRoundRunner } from './rounds/imposter-round-runner';
+import { HighPressRoundRunner } from './rounds/high-press-round-runner';
 import { MinesRoundRunner } from './rounds/mines-round-runner';
 import { RevealRoundRunner } from './rounds/reveal-round-runner';
 import type {
@@ -80,6 +88,7 @@ export interface LiveBattleDependencies {
   checker: AnswerChecker;
   catalog: AnswerCatalogQuery;
   linkGraph: LinkGraphQuery;
+  playerFacts: PlayerFactsQuery;
   logger: Logger;
   random: RandomSource;
   /** Called once when the battle ends for any reason; the engine forgets it and frees its players. */
@@ -632,6 +641,15 @@ export class LiveBattle {
       case 'VAULT':
         this.runner = new VaultRoundRunner(roundNo, content, this.game as VaultGameSettings, latencyGraceMs, host);
         break;
+      case 'HIGH_PRESS':
+        this.runner = new HighPressRoundRunner(
+          roundNo,
+          content,
+          this.game as HighPressGameSettings,
+          latencyGraceMs,
+          host,
+        );
+        break;
       default:
         this.runner = new RevealRoundRunner(roundNo, content, this.game as RevealGameSettings, latencyGraceMs, host);
     }
@@ -649,6 +667,7 @@ export class LiveBattle {
       checker: this.deps.checker,
       catalog: this.deps.catalog,
       linkGraph: this.deps.linkGraph,
+      playerFacts: this.deps.playerFacts,
       answerRules: this.config.answers,
       now: () => this.deps.clock.now(),
       participants: () => this.participants,

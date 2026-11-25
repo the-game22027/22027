@@ -63,11 +63,17 @@ export interface RoundAction {
     | 'THREAD_JUMP'
     | 'IMPOSTER_CLUE'
     | 'IMPOSTER_VOTE'
-    | 'IMPOSTER_GUESS';
+    | 'IMPOSTER_GUESS'
+    | 'PRESS_STACK'
+    | 'PRESS_CHALLENGE'
+    | 'PRESS_CLAIM'
+    | 'PRESS_PROVE';
   answer?: JudgedAnswer;
   /** Grid: row * 3 + col; bridge: the line; thread: the answer slot (room); imposter: the clue round of a clue, the
    * clue-order position of whom a vote is for. */
   cell?: number;
+  /** HIGH_PRESS: the card a `PRESS_STACK` added (08 §20.6). */
+  cardId?: string;
   isCorrect?: boolean;
   points: number;
   at: Date;
@@ -110,6 +116,9 @@ export interface RoundResult {
     | 'IMPOSTER_CAUGHT'
     | 'IMPOSTER_GUESSED'
     | 'IMPOSTER_LEFT'
+    | 'PROVEN'
+    | 'FAILED_PROOF'
+    | 'TURN_TIMEOUT'
     | 'FORFEIT';
   /** Points earned in this round, by participant; missing means 0. */
   points: Record<ParticipantId, number>;

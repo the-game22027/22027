@@ -73,6 +73,16 @@ export const imposterGuessCommand = z.object({
   roundNo,
   answer: z.strictObject({ text: answerText }),
 });
+/** HIGH_PRESS (08 §20.4): whether the card was dealt to the sender is checked by the rules (`CARD_NOT_DEALT`). */
+export const pressStackCommand = z.object({ clientMsgId, battleId, roundNo, cardId: z.string().min(1).max(120) });
+/** `press:challenge` and `press:claim` carry nothing but the round. */
+export const pressCallCommand = z.object({ clientMsgId, battleId, roundNo });
+export const pressProveCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  answer: z.strictObject({ text: answerText }),
+});
 export const bridgePickCommand = z.object({ clientMsgId, battleId, roundNo, line: z.number().int().min(0) });
 export const minesTextCommand = z.object({
   clientMsgId,

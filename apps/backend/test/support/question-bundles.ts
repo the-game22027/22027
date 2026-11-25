@@ -85,8 +85,11 @@ export const bundle = (
   lines: object[],
   catalog?: object[],
   graph?: { links: object[]; matches: object[] },
+  press?: { cards: object[]; facts: object[] },
 ) => {
   const questionsJsonl = jsonl(lines);
+  const pressCardsJsonl = press ? jsonl(press.cards) : undefined;
+  const playerFactsJsonl = press ? jsonl(press.facts) : undefined;
   const catalogJsonl = catalog ? jsonl(catalog) : undefined;
   const linksJsonl = graph ? jsonl(graph.links) : undefined;
   const linkMatchesJsonl = graph ? jsonl(graph.matches) : undefined;
@@ -104,9 +107,25 @@ export const bundle = (
           linkMatchesChecksum: computeChecksum(linkMatchesJsonl),
         }
       : {}),
+    ...(press && pressCardsJsonl && playerFactsJsonl
+      ? {
+          pressCardCount: press.cards.length,
+          pressCardsChecksum: computeChecksum(pressCardsJsonl),
+          playerFactCount: press.facts.length,
+          playerFactsChecksum: computeChecksum(playerFactsJsonl),
+        }
+      : {}),
     categories: [{ slug: 'players', names: { en: 'Players', ar: 'لاعبون' } }],
   };
-  return { manifestJson: JSON.stringify(manifest), questionsJsonl, catalogJsonl, linksJsonl, linkMatchesJsonl };
+  return {
+    manifestJson: JSON.stringify(manifest),
+    questionsJsonl,
+    catalogJsonl,
+    linksJsonl,
+    linkMatchesJsonl,
+    pressCardsJsonl,
+    playerFactsJsonl,
+  };
 };
 
 /** The same bundle with these topics listed in its manifest (07 §5.9); tag the lines with `topics: [slug]`. */
@@ -458,4 +477,80 @@ export const threadFixture = () => {
     answers: answers.map((answer, slot) => ({ slot, entities: [answer.externalRef] })),
   });
   return { entities: answers, answers, line };
+};
+
+/**
+ * HIGH_PRESS cards and facts (08 §20.5): six players fit the base club; a league, an honour and an era split them.
+ * `outsider` is a known player who does not fit the club; `unknown` is not eligible but fits everything.
+ */
+export const highPressFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const entity = (name: string, popularity: number) => ({
+    externalRef: `test:press-${name}-${id}`,
+    kind: 'PLAYER',
+    names: { en: `${name}${id}`, ar: `${name}${id}` },
+    aliases: { en: [], ar: [] },
+    popularity,
+    search: [`${name}${id}`],
+  });
+  const players = Array.from({ length: 6 }, (_, index) => entity(`presser${String(index)}`, 100 - index));
+  const outsider = entity('pressoutsider', 90);
+  const unknown = entity('pressunknown', 1);
+  const card = (cardId: string, group: string, en: string) => ({
+    cardId,
+    group,
+    parentCardId: null,
+    labels: { en, ar: en },
+    entityRef: null,
+  });
+  const base = card(`club:test-${id}`, 'CLUB', `Played for Club ${id}`);
+  const league = card(`league:test-${id}`, 'LEAGUE', `Played in League ${id}`);
+  const honour = card(`honour:test-${id}`, 'HONOUR', `Won Cup ${id}`);
+  const era = card('era:1985-1990', 'ERA', 'Born 1985–1990');
+  const fitsOf: Record<string, number[]> = {
+    [base.cardId]: [0, 1, 2, 3, 4, 5],
+    [league.cardId]: [0, 1, 2],
+    [honour.cardId]: [0, 1, 3],
+    [era.cardId]: [0, 3, 5],
+  };
+  const fact = (player: { externalRef: string }, eligible: boolean, cardIds: string[]) => ({
+    externalRef: player.externalRef,
+    eligible,
+    cards: cardIds,
+    evidence: Object.fromEntries(cardIds.map((cardId) => [cardId, { en: `proof ${cardId}`, ar: `دليل ${cardId}` }])),
+  });
+  const facts = [
+    ...players.map((player, index) =>
+      fact(
+        player,
+        true,
+        Object.keys(fitsOf).filter((cardId) => fitsOf[cardId]?.includes(index)),
+      ),
+    ),
+    fact(outsider, true, [league.cardId]),
+    fact(unknown, false, [base.cardId, league.cardId, honour.cardId, era.cardId]),
+  ];
+  /** The best-known eligible player who fits every one of `cardIds`, not one of `burned`. */
+  const fittingPlayer = (cardIds: readonly string[], burned: readonly string[] = []) =>
+    players.find(
+      (player, index) =>
+        !burned.includes(player.names.en) && cardIds.every((cardId) => fitsOf[cardId]?.includes(index)),
+    );
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'HIGH_PRESS',
+    content: { baseCardId: base.cardId },
+    answers: [],
+  });
+  return {
+    entities: [...players, outsider, unknown],
+    players,
+    outsider,
+    unknown,
+    cards: [base, league, honour, era],
+    facts,
+    base,
+    fittingPlayer,
+    line,
+  };
 };

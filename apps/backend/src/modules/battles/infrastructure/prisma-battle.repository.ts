@@ -100,6 +100,7 @@ export class PrismaBattleRepository implements BattleRepository {
         numberAnswer: answer && 'number' in answer ? answer.number : null,
         answerText: answer && 'text' in answer ? answer.text : null,
         answerMatch: answer && 'match' in answer ? answer.match : null,
+        cardId: action.cardId ?? null,
         isCorrect: action.isCorrect ?? null,
         points: action.points,
         clientMsgId,

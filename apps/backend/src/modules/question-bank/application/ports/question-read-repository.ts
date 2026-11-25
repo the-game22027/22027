@@ -1,5 +1,6 @@
 import type { Locale } from '@shared/kernel';
 import type { PassType } from '../../domain/link-graph';
+import type { PressCardView, StoredPlayerFact } from '../../domain/press-facts-index';
 import type { AnswerKind, EntityKind, GameBody, GameType, LocalizedText } from '../../domain/question-content';
 import type { AnswerCandidate } from '../../domain/typed-text-judgement';
 
@@ -95,4 +96,12 @@ export interface QuestionReadRepository {
     ballEntityId: string,
     burnedEntityIds: readonly string[],
   ): Promise<Partial<Record<PassType, number>>>;
+  /** The id of the latest import: any import may change the cards, the facts or which players are active. */
+  findLatestImportBatchId(): Promise<string | null>;
+  /** Every HIGH_PRESS card (08 §20.2). */
+  findAllPressCards(): Promise<PressCardView[]>;
+  /** Every fact of an active catalog player, with the player's popularity (08 §20.6). */
+  findAllFactsOfActivePlayers(): Promise<StoredPlayerFact[]>;
+  /** What judging a typed name needs, for these entities (any status: a burned name may since be hidden). */
+  findAnswerCandidatesByIds(entityIds: readonly string[]): Promise<AnswerCandidate[]>;
 }
