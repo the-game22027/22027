@@ -6,7 +6,7 @@ The interactive preview at <https://claude.ai/artifact/8FEMWMkapvsvYy44orw8HD> i
 
 The Figma file is a copy too: `design/figma-plugin/` builds it. A screen changes here first, then in the plugin.
 
-Copied from published version `1795634584-0d5f` on 2026-11-25.
+Copied from published version `1795637234-82b5` on 2026-11-25.
 
 ## What is here
 
