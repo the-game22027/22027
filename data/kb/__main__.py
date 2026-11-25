@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     bundle.add_argument(
         "--auction-known-share", type=float, default=0.6, help="share of known players an AUCTION list needs"
     )
-    bundle.add_argument("--vaults", type=int, default=0, help="VAULT (الخزنة) rounds of 4 digit questions")
+    bundle.add_argument("--vaults", type=int, default=0, help="VAULT (الخزنة) rounds of 4 numeric questions")
     bundle.add_argument(
         "--vault-min-player-sitelinks",
         type=int,
