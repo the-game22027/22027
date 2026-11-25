@@ -34,6 +34,9 @@ import {
   leaveMatchmakingCommand,
   minesTextCommand,
   oneTwoPassCommand,
+  pressCallCommand,
+  pressProveCommand,
+  pressStackCommand,
   readyCommand,
   resyncCommand,
   roomResyncCommand,
@@ -339,6 +342,62 @@ export class BattlesGateway
         socket.id,
         command.roundNo,
         { type: 'BRIDGE_ANSWER', answer: { text: command.answer.text } },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('press:stack')
+  stackPressCard(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(pressStackCommand, body, (command) =>
+      this.engine.sendHighPressCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'PRESS_STACK', cardId: command.cardId },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('press:challenge')
+  challengePressStack(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(pressCallCommand, body, (command) =>
+      this.engine.sendHighPressCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'PRESS_CHALLENGE' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('press:claim')
+  claimPressStack(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(pressCallCommand, body, (command) =>
+      this.engine.sendHighPressCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'PRESS_CLAIM' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('press:prove')
+  provePressStack(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(pressProveCommand, body, (command) =>
+      this.engine.sendHighPressCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'PRESS_PROVE', answer: { text: command.answer.text } },
         command.clientMsgId,
       ),
     );

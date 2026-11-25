@@ -1,4 +1,10 @@
-import type { AnswerCatalogQuery, AnswerChecker, LinkGraphQuery, TypedAnswerRules } from '@modules/question-bank';
+import type {
+  AnswerCatalogQuery,
+  AnswerChecker,
+  LinkGraphQuery,
+  PlayerFactsQuery,
+  TypedAnswerRules,
+} from '@modules/question-bank';
 import type { ParticipantId, RoundAction, RoundResult } from '../../domain/games/game-rules';
 import type { RandomSource } from '../../domain/random-source';
 import type { LiveParticipant } from '../live-participant';
@@ -34,7 +40,11 @@ export type PlayerCommand =
   | { type: 'THREAD_JUMP'; room: number }
   | { type: 'IMPOSTER_CLUE'; text: string }
   | { type: 'IMPOSTER_VOTE'; participantId: string }
-  | { type: 'IMPOSTER_GUESS'; answer: { text: string } };
+  | { type: 'IMPOSTER_GUESS'; answer: { text: string } }
+  | { type: 'PRESS_STACK'; cardId: string }
+  | { type: 'PRESS_CHALLENGE' }
+  | { type: 'PRESS_CLAIM' }
+  | { type: 'PRESS_PROVE'; answer: { text: string } | BotAnswer };
 
 /** null when accepted, a string for the ack's error code, or an accepted ack that carries data (08 §10.3). */
 export type RoundCommandOutcome = string | null | { accepted: true; data: Record<string, unknown> };
@@ -52,6 +62,7 @@ export interface RoundHost {
   readonly checker: AnswerChecker;
   readonly catalog: AnswerCatalogQuery;
   readonly linkGraph: LinkGraphQuery;
+  readonly playerFacts: PlayerFactsQuery;
   readonly answerRules: TypedAnswerRules;
   now(): Date;
   participants(): LiveParticipant[];
