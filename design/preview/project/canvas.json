@@ -553,6 +553,81 @@
       "w": 390,
       "x": 0,
       "y": 1244
+    },
+    "ThreadIntro.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "thread",
+      "title": "قبل الفقرة · إزاي تلعب",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "ThreadPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "thread",
+      "title": "الخيط · جاوب واجري واقفز (تفاعلية)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "ThreadNextRoom.dc.html": {
+      "h": 844,
+      "page": "thread",
+      "title": "صح · الأوضة 2 بتشاور على اللي قبلها",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "ThreadLocked.dc.html": {
+      "h": 844,
+      "page": "thread",
+      "title": "غلط · مقفول 3، 6، 9 ثواني",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "ThreadHint.dc.html": {
+      "h": 844,
+      "page": "thread",
+      "title": "20 ثانية على سؤال · أول حرف",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "ThreadJump.dc.html": {
+      "h": 844,
+      "page": "thread",
+      "title": "القفزة · سؤال واحد بأوضتين",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "ThreadReveal.dc.html": {
+      "h": 844,
+      "page": "thread",
+      "title": "آخر الخيط · الـ 5 أوض بالإجابات",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "ThreadResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "thread",
+      "title": "نتيجة الفقرة · الـ 3 خيوط",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "ThreadLine.dc.html": {
+      "h": 844,
+      "page": "thread",
+      "title": "عالم اللعبة · الخيط",
+      "w": 390,
+      "x": 0,
+      "y": 1244
     }
   },
   "createdOnFiles": {
@@ -591,7 +666,10 @@
     "pressWorld",
     "lineupTitle",
     "lineupHow",
-    "lineupWorld"
+    "lineupWorld",
+    "threadTitle",
+    "threadHow",
+    "threadWorld"
   ],
   "notes": {
     "auctionHow": {
@@ -836,6 +914,32 @@
       "x": 3760,
       "y": 0,
       "text": "Rules as designed (08 §14, N5, built in the backend): a famous match's starting XI with 11 empty slots (role and captain's armband only). Both players type at the same time, 60 s per round, 3 rounds. The first to type a starter takes the slot: +1, captain +2. A taken name is refused with no penalty. A wrong name locks you for 2 s (the opponent sees whom it matched, DEC-60). Three names are shown: two real starters and one fake who sat on the bench. Type the fake: +3, it is crossed out and the two real ones go to their slots with no owner. Type a real shown name: −2. One accusation per player per round. At 0:30 the first letter of every empty slot appears. Reveal: the XI with shirt numbers, who placed each, the fake and why.\n\nHow to play: on «اكتب واكشف المندس» type names (Arabic or English: صلاح، فان دايك، روبرتسون، salah…). كريم (simulated) types on a schedule and makes one wrong guess. Find the fake: شاكيري. Rounds 2 and 3: Real Madrid 2022 (he unmasks بيل at 0:36 if you don't) and Barcelona 2015 (تشافي).\n\nFound while designing: the 30 s hint must skip the two shown real starters' slots. With a letter on every empty slot, the shown name whose first letter matches no slot is the fake. The prototype skips them; 08 §14.1 step 5 needs that line (backend check)."
+    },
+    "threadTitle": {
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "thread",
+      "text": "الخيط",
+      "x": 0,
+      "y": -300,
+      "w": 240
+    },
+    "threadWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "thread",
+      "text": "عالم اللعبة · خيط بين 5 أوض",
+      "x": 0,
+      "y": 944,
+      "w": 240
+    },
+    "threadHow": {
+      "fill": "teal",
+      "page": "thread",
+      "w": 360,
+      "x": 3760,
+      "y": 0,
+      "text": "Rules as designed (08 §17, N7, built in the backend): one thread of 5 rooms. Room 1 names a final; every later question points at the previous answer without naming it («مين جاب أول جول ليهم؟»), so you can't skip a link you don't know. Both players race on the same thread at once and see only their own question; of the opponent only the room, lockouts and the jump. A wrong answer locks you 3, 6, 9 s (the last repeats) and wrong names are never shown (DEC-86). 20 s on one question shows its first letter. The jump (once per thread, not in the last room): one harder question that skips two rooms; wrong = lockout and the jump is gone. First to finish wins the thread; at 2:30 the higher room wins, same room = draw. Best of 3 threads.\n\nHow to play: on «جاوب واجري واقفز» type the answers (Arabic or English). Thread 1: برشلونة → راكيتيتش → إنييستا → هولندا → فان برونكهورست. Thread 2: ريال مدريد → رونالدو → يوفنتوس → بوفون → إيطاليا. Thread 3: ريال مدريد → بنزيما → ليفربول → هندرسون → إنجلترا. كريم (simulated) moves on a schedule (about 80 s a thread) with one wrong answer. Try the jump in room 3.\n\nThe threads use real v1 hops only (winner, first/last scorer, assist, scored in a named final, captain, nationality)."
     }
   },
   "order": [
@@ -903,7 +1007,16 @@
     "LineupHints.dc.html",
     "LineupReveal.dc.html",
     "LineupResult.dc.html",
-    "DressingRoom.dc.html"
+    "DressingRoom.dc.html",
+    "ThreadIntro.dc.html",
+    "ThreadPlay.dc.html",
+    "ThreadNextRoom.dc.html",
+    "ThreadLocked.dc.html",
+    "ThreadHint.dc.html",
+    "ThreadJump.dc.html",
+    "ThreadReveal.dc.html",
+    "ThreadResult.dc.html",
+    "ThreadLine.dc.html"
   ],
   "pages": [
     {
@@ -941,6 +1054,10 @@
     {
       "id": "lineup",
       "name": "التشكيلة"
+    },
+    {
+      "id": "thread",
+      "name": "الخيط"
     }
   ],
   "title": "The Game — screen preview"
