@@ -35,6 +35,19 @@ Built by the plugin in `design/figma-plugin/` (see its README), because the Figm
 - **Numbers:** Western digits everywhere (scores, times, timers) so the Oswald digits and the copy match; a score in a sentence names the winner ("أتلتيكو يكسب 2-0") so the reading direction never flips it.
 - **Placeholders:** points values (DEC-01 is open), team crests (codes until real data, R1).
 
+## Flows 4–6: battles (البازر, إكس أو, and the screens every game shares)
+
+Built by the plugin's **Build battle games** command; an interactive preview of the same screens lives in the design canvas.
+
+- **Every battle screen has the same skeleton:** the top bar (me on the right in amber, the opponent on the left in blue, the game and round in the middle) and, for typed answers, the answer bar at the bottom. Players learn it once.
+- **Every game has its own world** (product owner, 2026-11-25: UX first, make people want to play every day), drawn from its metaphor: البازر is a TV quiz studio, إكس أو a coach's chalk tactics board; the shared match screens stay on the pitch at night.
+- **The world reacts to the game:** the studio turns amber when I buzz, red after a wrong answer, green after a right one. Feedback lands before the text is read.
+- **Readability first:** a world is faint during a timed turn and full strength on intro and result screens; everything read or tapped sits on a solid card.
+- **Me amber, opponent blue** (`player/rival`): they differ in lightness too, so colour-blind players tell them apart.
+- **Wrong answers are red cards** (`Banner / Red card`) that say what happened and what it means for the turn.
+- **البازر:** the revealed part of the question is one text block (Arabic wraps right to left); hidden pieces are bars under it; the points for answering now count down live (10 + 2 per hidden piece).
+- **إكس أو:** rock-paper-scissors decides who starts; the board is the hero; after the round, empty cells show one right answer each.
+
 ## Open
 
 - The app name: `Brand / Wordmark` is a placeholder ("ذا جيم", from `appTitle`).
