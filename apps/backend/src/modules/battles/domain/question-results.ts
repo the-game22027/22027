@@ -34,7 +34,11 @@ const ANSWERING_ACTIONS = new Set([
   'BRIDGE_ANSWER',
   'THREAD_ANSWER',
   'IMPOSTER_GUESS',
+  'PRESS_PROVE',
 ]);
+
+// HIGH_PRESS: a pot won because the other side's proof failed, or its turn ran out, proves nothing (08 §20.6).
+const END_REASONS_WITHOUT_A_SOLUTION = new Set(['FAILED_PROOF', 'TURN_TIMEOUT']);
 
 /**
  * What a round says about its question, counting humans only: a bot's answers come from its profile,
@@ -46,7 +50,10 @@ export function summarizeRoundForQuestionStats(round: PlayedRound, humanIds: Rea
     questionId: round.questionId,
     endReason: round.endReason,
     served: round.startedAt !== null,
-    solved: round.winnerParticipantId !== null && humanIds.has(round.winnerParticipantId),
+    solved:
+      round.winnerParticipantId !== null &&
+      humanIds.has(round.winnerParticipantId) &&
+      !END_REASONS_WITHOUT_A_SOLUTION.has(round.endReason ?? ''),
     wrongAnswers: round.actions.filter(
       (action) =>
         humanIds.has(action.participantId) && ANSWERING_ACTIONS.has(action.kind) && action.isCorrect === false,
