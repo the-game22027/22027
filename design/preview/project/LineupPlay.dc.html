@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التشكيلة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="DressingRoom" mode="{{ worldMode }}" mine="{{ mineCount }}" rival="{{ rivalCount }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="التشكيلة" round="{{ roundLabel }}" segment-no="3" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <section aria-label="الماتش" style="position: absolute; top: 124px; left: 16px; right: 16px; height: 48px; box-sizing: border-box; padding: 0 12px; border-radius: 14px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; align-items: center; gap: 10px">
+    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <span style="font-size: 15px; font-weight: 600; line-height: 1.3">تشكيلة {{ team }}</span>
+      <span style="font-size: 11.5px; color: #93A89A; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ matchLine }}</span>
+    </span>
+    <span style="flex: none; display: flex; flex-direction: column; align-items: flex-end">
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; line-height: 1.1; color: {{ clockColor }}">{{ clockText }}</span>
+      <span style="font-size: 10.5px; color: #93A89A">{{ hintLine }}</span>
+    </span>
+  </section>
+
+  <section aria-label="الملعب" style="position: absolute; top: 180px; left: 16px; width: 358px; height: 340px; box-sizing: border-box; border-radius: 18px; background: rgba(12,26,18,0.94); border: 1px solid rgba(238,243,234,0.12); overflow: hidden">
+    <svg width="358" height="340" viewBox="0 0 358 340" fill="none" aria-hidden="true" style="position: absolute; inset: 0">
+      <g stroke="rgba(238,243,234,0.08)" stroke-width="1.4">
+        <line x1="0" y1="170" x2="358" y2="170"></line>
+        <circle cx="179" cy="170" r="40"></circle>
+        <rect x="99" y="-1" width="160" height="56"></rect>
+        <rect x="99" y="285" width="160" height="56"></rect>
+      </g>
+    </svg>
+    <sc-for list="{{ slots }}" as="slot" hint-placeholder-count="11">
+      <div style="position: absolute; left: {{ slot.left }}; top: {{ slot.top }}; width: 86px; display: flex; flex-direction: column; align-items: center; gap: 3px">
+        <span style="position: relative; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; background: {{ slot.bg }}; border: {{ slot.border }}; display: flex; align-items: center; justify-content: center">
+          <sc-if value="{{ slot.showNum }}" hint-placeholder-val="{{ false }}">
+            <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 16px; color: {{ slot.numColor }}">{{ slot.num }}</span>
+          </sc-if>
+          <sc-if value="{{ slot.showShirt }}" hint-placeholder-val="{{ false }}">
+            <svg width="20" height="20" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M-4.5 -11 Q0 -8 4.5 -11 L11 -7 L9 -2 L6 -3.5 L6 11 L-6 11 L-6 -3.5 L-9 -2 L-11 -7 Z" fill="{{ slot.shirtColor }}"></path></svg>
+          </sc-if>
+          <sc-if value="{{ slot.showHint }}" hint-placeholder-val="{{ false }}">
+            <span style="font-family: Lalezar, sans-serif; font-size: 21px; line-height: 1; color: #FFB21A">{{ slot.letter }}</span>
+          </sc-if>
+          <sc-if value="{{ slot.showEmpty }}" hint-placeholder-val="{{ true }}">
+            <span style="font-family: Lalezar, sans-serif; font-size: 18px; line-height: 1; color: rgba(238,243,234,0.30)">؟</span>
+          </sc-if>
+          <sc-if value="{{ slot.captain }}" hint-placeholder-val="{{ false }}">
+            <span aria-label="الكابتن" style="position: absolute; top: -5px; right: -7px; width: 18px; height: 16px; border-radius: 5px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 10px">C</span>
+          </sc-if>
+        </span>
+        <span style="max-width: 86px; font-size: 11px; font-weight: {{ slot.weight }}; color: {{ slot.labelColor }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ slot.label }}</span>
+      </div>
+    </sc-for>
+  </section>
+
+  <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="3 أسماء من الماتش" style="position: absolute; top: 528px; left: 16px; right: 16px; box-sizing: border-box; padding: 8px 10px; border-radius: 14px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 11.5px">
+        <span style="color: #F3F6EF; font-weight: 600">اتنين أساسيين.. وواحد مندس</span>
+        <span style="color: {{ accuseColor }}">{{ accuseLine }}</span>
+      </div>
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{ shownChips }}" as="chip" hint-placeholder-count="3">
+          <span style="flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: #15261C; border: {{ chip.border }}; display: flex; align-items: center; justify-content: center; gap: 4px">
+            <span style="font-size: 13px; font-weight: 600; color: {{ chip.color }}; text-decoration: {{ chip.strike }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ chip.label }}</span>
+            <sc-if value="{{ chip.hasTag }}" hint-placeholder-val="{{ false }}">
+              <span style="flex: none; padding: 1px 6px; border-radius: 999px; background: {{ chip.tagBg }}; color: #07110C; font-size: 10px; font-weight: 600">{{ chip.tag }}</span>
+            </sc-if>
+          </span>
+        </sc-for>
+      </div>
+    </section>
+
+    <div role="status" style="position: absolute; top: 612px; left: 16px; right: 16px; height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; background: #0E1B14; border: 1px solid {{ feedEdge }}; display: flex; align-items: center; gap: 8px">
+      <span aria-hidden="true" style="flex: none; width: 8px; height: 8px; border-radius: 4px; background: {{ feedColor }}"></span>
+      <span style="flex: 1; min-width: 0; font-size: 12.5px; color: {{ feedColor }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ feedText }}</span>
+      <span style="flex: none; font-size: 11px; color: #93A89A">الجولة: <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #FFB21A">{{ roundMe }}</span> · <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #5BB8FF">{{ roundRival }}</span></span>
+    </div>
+
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <sc-if value="{{ barEven }}" hint-placeholder-val="{{ true }}">
+        <dc-import name="AnswerBar" prompt="{{ barPrompt }}" value="{{ draft }}" placeholder="اسم لاعب" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="{{ barButton }}" accent="{{ barAccent }}" on-input="{{ handleInput }}" on-send="{{ handleSend }}" hint-size="390px,146px"></dc-import>
+      </sc-if>
+      <sc-if value="{{ barOdd }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="AnswerBar" prompt="{{ barPrompt }}" value="{{ draft }}" placeholder="اسم لاعب" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="{{ barButton }}" accent="{{ barAccent }}" on-input="{{ handleInput }}" on-send="{{ handleSend }}" hint-size="390px,146px"></dc-import>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <section role="status" aria-label="نتيجة الجولة" style="position: absolute; top: 528px; left: 16px; right: 16px; bottom: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1px solid {{ resultEdge }}; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 30px; line-height: 1.1; color: {{ resultColor }}">{{ resultHeadline }}</h1>
+        <span style="font-size: 12px; color: #93A89A">{{ endLine }}</span>
+      </div>
+      <div style="display: flex; gap: 6px">
+        <span style="flex: 1; padding: 6px 10px; border-radius: 10px; background: #15261C; display: flex; justify-content: space-between; font-size: 12.5px"><span>أنت</span><span style="font-family: Oswald, sans-serif; font-weight: 700; color: #FFB21A">{{ roundMe }}</span></span>
+        <span style="flex: 1; padding: 6px 10px; border-radius: 10px; background: #15261C; display: flex; justify-content: space-between; font-size: 12.5px"><span>كريم</span><span style="font-family: Oswald, sans-serif; font-weight: 700; color: #5BB8FF">{{ roundRival }}</span></span>
+      </div>
+      <div style="padding: 8px 10px; border-radius: 10px; background: #15261C; border: 1px solid rgba(240,68,58,0.35); display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 600">المندس: {{ fakeName }}</span>
+        <span style="font-size: 11.5px; color: #93A89A">{{ fakeLine }}</span>
+      </div>
+      <span style="font-size: 11.5px; color: #93A89A; line-height: 1.5">{{ missedLine }}</span>
+      <div style="margin-top: auto; display: flex; gap: 8px">
+        <sc-if value="{{ moreRounds }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ nextRound }}" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">الجولة الجاية</button>
+        </sc-if>
+        <sc-if value="{{ lastRound }}" hint-placeholder-val="{{ false }}">
+          <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+        </sc-if>
+        <a href="LineupResult.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">شاشة النتيجة</a>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["opening","midway","lockedOut","unmasked","hints","reveal"],"default":"opening"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  formation() {
+    // 4-3-3 seen from our goal: the goalkeeper at the bottom, the left back on the left.
+    return [
+      { x: 179, y: 288, role: 'حارس' },
+      { x: 40, y: 204, role: 'ظهير شمال' },
+      { x: 134, y: 218, role: 'قلب دفاع' },
+      { x: 224, y: 218, role: 'قلب دفاع' },
+      { x: 318, y: 204, role: 'ظهير يمين' },
+      { x: 82, y: 122, role: 'وسط' },
+      { x: 179, y: 140, role: 'ارتكاز' },
+      { x: 276, y: 122, role: 'وسط' },
+      { x: 62, y: 44, role: 'جناح شمال' },
+      { x: 179, y: 36, role: 'رأس حربة' },
+      { x: 296, y: 44, role: 'جناح يمين' },
+    ];
+  }
+  rounds() {
+    const s = (name, short, num, keys, captain) => ({ name, short, num, keys: [name, short].concat(keys), captain: !!captain });
+    const o = (name, keys) => ({ name, keys: [name].concat(keys) });
+    return [
+      {
+        team: 'ليفربول',
+        matchLine: 'نهائي دوري الأبطال 2019 ضد توتنهام · 2–0',
+        slots: [
+          s('أليسون بيكر', 'أليسون', 13, ['alisson', 'alisson becker']),
+          s('أندرو روبرتسون', 'روبرتسون', 26, ['robertson', 'andy robertson']),
+          s('فيرجيل فان دايك', 'فان دايك', 4, ['van dijk', 'virgil van dijk', 'vvd']),
+          s('جويل ماتيب', 'ماتيب', 32, ['matip', 'joel matip']),
+          s('ترينت ألكسندر-أرنولد', 'أرنولد', 66, ['ترينت', 'ألكسندر أرنولد', 'trent', 'alexander arnold', 'taa']),
+          s('جورجينيو فينالدوم', 'فينالدوم', 5, ['wijnaldum', 'gini wijnaldum']),
+          s('فابينيو', 'فابينيو', 3, ['fabinho']),
+          s('جوردان هندرسون', 'هندرسون', 14, ['henderson', 'jordan henderson'], true),
+          s('ساديو ماني', 'ماني', 10, ['sadio mane', 'mane']),
+          s('روبرتو فيرمينو', 'فيرمينو', 9, ['firmino', 'roberto firmino']),
+          s('محمد صلاح', 'صلاح', 11, ['mohamed salah', 'mo salah', 'salah']),
+        ],
+        shown: [6, 'fake', 3],
+        fake: { name: 'شيردان شاكيري', short: 'شاكيري', keys: ['شيردان شاكيري', 'شاكيري', 'shaqiri', 'xherdan shaqiri'], reason: 'قعد على الدكة طول الماتش' },
+        others: [o('جيمس ميلنر', ['ميلنر', 'milner']), o('ديفوك أوريجي', ['أوريجي', 'origi']), o('جو جوميز', ['جوميز', 'gomez']), o('ديان لوفرين', ['لوفرين', 'lovren']), o('ستيفن جيرارد', ['جيرارد', 'gerrard']), o('فيليب كوتينيو', ['كوتينيو', 'coutinho'])],
+        bot: [{ at: 54, slot: 10 }, { at: 49, slot: 2 }, { at: 45, wrong: 'جيمس ميلنر' }, { at: 40, slot: 7 }, { at: 34, slot: 8 }, { at: 26, slot: 9 }, { at: 19, slot: 0 }, { at: 12, slot: 1 }],
+      },
+      {
+        team: 'ريال مدريد',
+        matchLine: 'نهائي دوري الأبطال 2022 ضد ليفربول · 1–0',
+        slots: [
+          s('تيبو كورتوا', 'كورتوا', 1, ['courtois', 'thibaut courtois']),
+          s('فيرلان ميندي', 'ميندي', 23, ['mendy', 'ferland mendy']),
+          s('ديفيد ألابا', 'ألابا', 4, ['alaba', 'david alaba']),
+          s('إيدير ميليتاو', 'ميليتاو', 3, ['militao', 'eder militao']),
+          s('داني كارفاخال', 'كارفاخال', 2, ['carvajal', 'dani carvajal']),
+          s('توني كروس', 'كروس', 8, ['kroos', 'toni kroos']),
+          s('كاسيميرو', 'كاسيميرو', 14, ['casemiro']),
+          s('لوكا مودريتش', 'مودريتش', 10, ['modric', 'luka modric']),
+          s('فينيسيوس جونيور', 'فينيسيوس', 20, ['فيني', 'vinicius', 'vinicius junior']),
+          s('كريم بنزيما', 'بنزيما', 9, ['benzema', 'karim benzema'], true),
+          s('فيدي فالفيردي', 'فالفيردي', 15, ['valverde', 'fede valverde']),
+        ],
+        shown: [3, 1, 'fake'],
+        fake: { name: 'جاريث بيل', short: 'بيل', keys: ['جاريث بيل', 'بيل', 'bale', 'gareth bale'], reason: 'قعد على الدكة طول الماتش' },
+        others: [o('إدواردو كامافينجا', ['كامافينجا', 'camavinga']), o('رودريجو', ['rodrygo']), o('إيدين هازارد', ['هازارد', 'hazard']), o('مارسيلو', ['marcelo']), o('سيرجيو راموس', ['راموس', 'ramos']), o('كريستيانو رونالدو', ['رونالدو', 'ronaldo'])],
+        bot: [{ at: 55, slot: 7 }, { at: 50, slot: 9 }, { at: 44, slot: 8 }, { at: 36, accuse: true }, { at: 31, slot: 5 }, { at: 24, slot: 0 }, { at: 16, slot: 6 }],
+      },
+      {
+        team: 'برشلونة',
+        matchLine: 'نهائي دوري الأبطال 2015 ضد يوفنتوس · 3–1',
+        slots: [
+          s('مارك-أندريه تير شتيجن', 'تير شتيجن', 1, ['شتيجن', 'ter stegen']),
+          s('جوردي ألبا', 'ألبا', 18, ['alba', 'jordi alba']),
+          s('خافيير ماسكيرانو', 'ماسكيرانو', 14, ['mascherano']),
+          s('جيرارد بيكيه', 'بيكيه', 3, ['pique', 'gerard pique']),
+          s('داني ألفيش', 'ألفيش', 22, ['alves', 'dani alves']),
+          s('أندريس إنييستا', 'إنييستا', 8, ['iniesta', 'andres iniesta'], true),
+          s('سيرجيو بوسكيتس', 'بوسكيتس', 5, ['busquets', 'sergio busquets']),
+          s('إيفان راكيتيتش', 'راكيتيتش', 4, ['rakitic', 'ivan rakitic']),
+          s('نيمار', 'نيمار', 11, ['neymar']),
+          s('لويس سواريز', 'سواريز', 9, ['suarez', 'luis suarez']),
+          s('ليونيل ميسي', 'ميسي', 10, ['messi', 'lionel messi', 'leo messi']),
+        ],
+        shown: ['fake', 1, 7],
+        fake: { name: 'تشافي هيرنانديز', short: 'تشافي', keys: ['تشافي هيرنانديز', 'تشافي', 'xavi', 'xavi hernandez'], reason: 'بدأ الماتش على الدكة' },
+        others: [o('بيدرو', ['pedro']), o('كلاوديو برافو', ['برافو', 'bravo']), o('كارليس بويول', ['بويول', 'puyol']), o('فيكتور فالديز', ['فالديز', 'valdes']), o('سيسك فابريجاس', ['فابريجاس', 'fabregas'])],
+        bot: [{ at: 56, slot: 10 }, { at: 51, slot: 9 }, { at: 46, slot: 8 }, { at: 42, wrong: 'كلاوديو برافو' }, { at: 37, slot: 5 }, { at: 29, slot: 6 }, { at: 21, slot: 3 }],
+      },
+    ];
+  }
+  freshRound(roundNo) {
+    return {
+      roundNo,
+      phase: 'open',
+      clock: 60,
+      placed: {},
+      accused: { me: false, rival: false },
+      fakeBy: null,
+      lockEnd: null,
+      tried: { me: [], rival: [] },
+      pts: { me: 0, rival: 0 },
+      botDone: [],
+      endReason: null,
+      draft: '',
+      feed: { text: 'اكتب أي لاعب من الـ 11.. اللي يكتبه الأول ياخد مكانه', tone: 'muted' },
+    };
+  }
+  initialState() {
+    const start = this.props.start ?? 'opening';
+    const base = Object.assign(this.freshRound(1), { meScore: 0, rivalScore: 0, sends: 0 });
+    if (start === 'opening') return base;
+    // Midway in round 1: كريم has صلاح, فان دايك and the captain; I have three.
+    const midway = Object.assign(base, {
+      clock: 38,
+      placed: { 10: 'rival', 2: 'rival', 7: 'rival', 1: 'me', 8: 'me', 0: 'me' },
+      pts: { me: 3, rival: 4 },
+      tried: { me: [], rival: [this.norm('جيمس ميلنر')] },
+      botDone: [0, 1, 2, 3],
+      feed: { text: 'كريم حط هندرسون · الكابتن +2', tone: 'rival' },
+    });
+    if (start === 'midway') return midway;
+    if (start === 'lockedOut') {
+      return Object.assign(midway, { clock: 36, lockEnd: 34, tried: { me: [this.norm('جو جوميز')], rival: midway.tried.rival }, feed: { text: 'جو جوميز مكانش في الـ 11 · مقفول ثانيتين', tone: 'wrong' } });
+    }
+    if (start === 'unmasked') {
+      return Object.assign(midway, {
+        clock: 31,
+        placed: Object.assign({}, midway.placed, { 6: 'none', 3: 'none' }),
+        accused: { me: true, rival: false },
+        fakeBy: 'me',
+        pts: { me: 6, rival: 4 },
+        botDone: [0, 1, 2, 3, 4],
+        feed: { text: 'كشفت المندس! شاكيري قعد على الدكة · +3', tone: 'win' },
+      });
+    }
+    if (start === 'hints') {
+      return Object.assign(midway, { clock: 29, botDone: [0, 1, 2, 3, 4], feed: { text: 'ظهر أول حرف من كل اسم فاضل', tone: 'hint' } });
+    }
+    return Object.assign(midway, {
+      phase: 'done',
+      clock: 0,
+      placed: { 10: 'rival', 2: 'rival', 7: 'rival', 9: 'rival', 1: 'me', 8: 'me', 0: 'me', 5: 'me', 6: 'none', 3: 'none' },
+      accused: { me: true, rival: false },
+      fakeBy: 'me',
+      pts: { me: 7, rival: 5 },
+      meScore: 7,
+      rivalScore: 5,
+      endReason: 'TIME_UP',
+    });
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  norm(text) {
+    return String(text || '').toLowerCase().trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[-.]/g, ' ').replace(/\s+/g, ' ');
+  }
+  copyOf(s) {
+    return Object.assign({}, s, {
+      placed: Object.assign({}, s.placed),
+      accused: Object.assign({}, s.accused),
+      tried: { me: s.tried.me.slice(), rival: s.tried.rival.slice() },
+      pts: Object.assign({}, s.pts),
+      botDone: s.botDone.slice(),
+    });
+  }
+  findPlayer(lineup, text) {
+    const typed = this.norm(text);
+    const hit = (keys) => keys.some((k) => this.norm(k) === typed);
+    for (let i = 0; i < lineup.slots.length; i++) if (hit(lineup.slots[i].keys)) return { slot: i };
+    if (hit(lineup.fake.keys)) return { fake: true };
+    const other = lineup.others.find((p) => hit(p.keys));
+    return { other: other ? other.name : null };
+  }
+  isComplete(w, lineup) {
+    return lineup.slots.every((_, i) => lineup.shown.includes(i) || w.placed[i]);
+  }
+  // Judges one typed name the way the server would (08 §14.1 step 4) and writes the outcome into w.
+  applyAnswer(w, who, text) {
+    const lineup = this.rounds()[w.roundNo - 1];
+    const typed = this.norm(text);
+    const mine = who === 'me';
+    const say = (meText, rivalText, tone) => {
+      if (mine) w.feed = { text: meText, tone };
+      else if (rivalText) w.feed = { text: rivalText, tone: 'rival' };
+    };
+    if (!typed) return 'EMPTY';
+    if (mine && w.lockEnd !== null && w.clock > w.lockEnd) { say('لسه مقفول.. استنى ثانية', '', 'wrong'); return 'LOCKED_OUT'; }
+    const found = this.findPlayer(lineup, text);
+    if (found.slot !== undefined) {
+      const slot = lineup.slots[found.slot];
+      if (lineup.shown.includes(found.slot)) {
+        if (w.fakeBy) { say(slot.short + ' اتحط خلاص', '', 'muted'); return 'ALREADY_TAKEN'; }
+        if (w.accused[who]) { say('اتهامك في الجولة دي راح خلاص', '', 'muted'); return 'ACCUSATION_USED'; }
+        w.accused[who] = true;
+        w.pts[who] -= 2;
+        say('اتهام غلط: ' + slot.short + ' كان أساسي · −2', 'كريم اتهم اسم غلط · −2', 'wrong');
+        return 'ACCUSED_WRONG';
+      }
+      if (w.placed[found.slot]) {
+        say(w.placed[found.slot] === 'me' ? 'حطيت ' + slot.short + ' قبل كده' : 'كريم سبقك على ' + slot.short, '', 'muted');
+        return 'ALREADY_TAKEN';
+      }
+      w.placed[found.slot] = who;
+      w.pts[who] += slot.captain ? 2 : 1;
+      const gain = slot.captain ? ' · الكابتن +2' : ' · +1';
+      say('حطيت ' + slot.short + gain, 'كريم حط ' + slot.short + gain, 'me');
+      if (this.isComplete(w, lineup)) this.endRound(w, 'LINEUP_COMPLETE');
+      return 'PLACED';
+    }
+    if (found.fake) {
+      if (w.fakeBy) { say('المندس اتكشف خلاص', '', 'muted'); return 'ALREADY_TAKEN'; }
+      if (w.accused[who]) { say('اتهامك في الجولة دي راح خلاص', '', 'muted'); return 'ACCUSATION_USED'; }
+      w.accused[who] = true;
+      w.fakeBy = who;
+      w.pts[who] += 3;
+      lineup.shown.forEach((i) => { if (i !== 'fake' && !w.placed[i]) w.placed[i] = 'none'; });
+      say('كشفت المندس! ' + lineup.fake.short + ' ' + lineup.fake.reason + ' · +3', 'كريم كشف المندس: ' + lineup.fake.short + ' · +3', 'win');
+      if (this.isComplete(w, lineup)) this.endRound(w, 'LINEUP_COMPLETE');
+      return 'ACCUSED_RIGHT';
+    }
+    if (w.tried[who].includes(typed)) { say('جربت الاسم ده قبل كده', '', 'muted'); return 'ALREADY_TRIED'; }
+    w.tried[who].push(typed);
+    if (mine) w.lockEnd = w.clock - 2;
+    say((found.other ? found.other + ' مكانش في الـ 11' : 'الاسم ده مش في التشكيلة') + ' · مقفول ثانيتين', 'كريم كتب ' + (found.other || 'اسم') + ': غلط', 'wrong');
+    return 'WRONG';
+  }
+  endRound(w, reason) {
+    w.phase = 'done';
+    w.endReason = reason;
+    w.meScore += w.pts.me;
+    w.rivalScore += w.pts.rival;
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    if (s.phase === 'done') return;
+    const w = this.copyOf(s);
+    w.clock = s.clock - 1;
+    if (w.clock === 30) w.feed = { text: 'ظهر أول حرف من كل اسم فاضل', tone: 'hint' };
+    const lineup = this.rounds()[w.roundNo - 1];
+    lineup.bot.forEach((move, i) => {
+      if (w.phase === 'done' || w.botDone.includes(i) || move.at < w.clock) return;
+      w.botDone.push(i);
+      if (move.slot !== undefined) {
+        if (!w.placed[move.slot]) this.applyAnswer(w, 'rival', lineup.slots[move.slot].keys[0]);
+      } else if (move.accuse) {
+        if (!w.fakeBy) this.applyAnswer(w, 'rival', lineup.fake.keys[0]);
+      } else {
+        this.applyAnswer(w, 'rival', move.wrong);
+      }
+    });
+    if (w.phase !== 'done' && w.clock <= 0) this.endRound(w, 'TIME_UP');
+    this.setState(w);
+  }
+  handleInput(e) {
+    this.setState({ draft: e && e.target ? e.target.value : '' });
+  }
+  handleSend() {
+    const s = this.current();
+    if (s.phase !== 'open') return;
+    const w = this.copyOf(s);
+    const result = this.applyAnswer(w, 'me', s.draft);
+    if (result !== 'LOCKED_OUT' && result !== 'EMPTY') {
+      w.draft = '';
+      w.sends = s.sends + 1;
+    }
+    this.setState(w);
+  }
+  nextRound() {
+    const s = this.current();
+    if (s.roundNo >= 3) return;
+    this.setState(Object.assign(this.freshRound(s.roundNo + 1), { meScore: s.meScore, rivalScore: s.rivalScore, sends: s.sends + 1 }));
+  }
+  renderVals() {
+    const s = this.current();
+    const lineup = this.rounds()[s.roundNo - 1];
+    const done = s.phase === 'done';
+    const hintsOut = s.clock <= 30;
+    const unmasked = !!s.fakeBy;
+    const locked = !done && s.lockEnd !== null && s.clock > s.lockEnd;
+    const ownerColor = { me: '#FFB21A', rival: '#5BB8FF', none: '#3D4A42' };
+    const pos = this.formation();
+    const slots = lineup.slots.map((slot, i) => {
+      const owner = s.placed[i];
+      // A shown real starter never gets a letter: it would match one of the three shown names and give the fake away.
+      const hint = !done && !owner && hintsOut && !lineup.shown.includes(i);
+      return {
+        left: pos[i].x - 43 + 'px',
+        top: pos[i].y - 22 + 'px',
+        bg: owner ? ownerColor[owner] : done ? '#15261C' : 'rgba(14,27,20,0.95)',
+        border: owner ? '1.5px solid ' + ownerColor[owner] : done ? '1.5px solid rgba(238,243,234,0.25)' : hint ? '1.5px solid rgba(255,178,26,0.6)' : '1.5px dashed rgba(238,243,234,0.35)',
+        showNum: done,
+        num: String(slot.num),
+        numColor: owner === 'me' || owner === 'rival' ? '#07110C' : owner === 'none' ? '#F3F6EF' : '#93A89A',
+        showShirt: !done && !!owner,
+        shirtColor: owner === 'none' ? '#C9D3CB' : '#07110C',
+        showHint: hint,
+        letter: slot.short.charAt(0),
+        showEmpty: !done && !owner && !hint,
+        captain: slot.captain,
+        label: owner || done ? slot.short : pos[i].role,
+        labelColor: owner ? (owner === 'none' ? '#C9D3CB' : ownerColor[owner]) : done ? '#93A89A' : 'rgba(147,168,154,0.8)',
+        weight: owner || done ? 600 : 400,
+      };
+    });
+    const showTruth = unmasked || done;
+    const shownChips = lineup.shown.map((ref) => {
+      const fake = ref === 'fake';
+      return {
+        label: fake ? lineup.fake.short : lineup.slots[ref].short,
+        color: fake && showTruth ? '#F0443A' : '#F3F6EF',
+        strike: fake && showTruth ? 'line-through' : 'none',
+        border: showTruth ? '1px solid ' + (fake ? 'rgba(240,68,58,0.55)' : 'rgba(47,211,107,0.45)') : '1px dashed rgba(255,178,26,0.5)',
+        hasTag: showTruth,
+        tag: fake ? 'مندس' : 'أساسي',
+        tagBg: fake ? '#F0443A' : '#2FD36B',
+      };
+    });
+    const tones = { me: '#FFB21A', rival: '#5BB8FF', wrong: '#F0443A', win: '#2FD36B', hint: '#FFB21A', muted: '#93A89A' };
+    const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+    const count = (who) => Object.keys(s.placed).filter((k) => s.placed[k] === who).length;
+    const roundWinner = s.pts.me > s.pts.rival ? 'me' : s.pts.me < s.pts.rival ? 'rival' : null;
+    const missed = lineup.slots.filter((_, i) => !s.placed[i] && !lineup.shown.includes(i)).map((slot) => slot.short);
+    let worldMode = 'play';
+    if (done) worldMode = roundWinner === 'me' ? 'win' : roundWinner === 'rival' ? 'lose' : 'calm';
+    else if (locked) worldMode = 'wrong';
+    else if (s.feed.tone === 'win') worldMode = 'unmasked';
+    return {
+      worldMode,
+      mineCount: String(count('me')),
+      rivalCount: String(count('rival')),
+      roundLabel: 'جولة ' + s.roundNo + ' من 3',
+      meScore: String(s.meScore),
+      rivalScore: String(s.rivalScore),
+      team: lineup.team,
+      matchLine: lineup.matchLine,
+      clockText: s.clock >= 60 ? '1:00' : '0:' + pad(s.clock),
+      clockColor: s.clock <= 10 && !done ? '#F0443A' : '#F3F6EF',
+      clockShare: String(Math.round((s.clock / 60) * 100)),
+      hintLine: done ? 'خلصت' : hintsOut ? 'الحروف ظهرت' : 'الحروف عند 0:30',
+      slots,
+      isOpen: !done,
+      isDone: done,
+      shownChips,
+      accuseLine: s.accused.me ? 'اتهامك اتستخدم' : 'اكتب المندس: +3 · غلط: −2',
+      accuseColor: s.accused.me ? '#93A89A' : '#FFB21A',
+      feedText: s.feed.text,
+      feedColor: tones[s.feed.tone] || tones.muted,
+      feedEdge: s.feed.tone === 'muted' ? 'rgba(238,243,234,0.12)' : (tones[s.feed.tone] || '#93A89A') + '66',
+      roundMe: String(s.pts.me),
+      roundRival: String(s.pts.rival),
+      barEven: s.sends % 2 === 0,
+      barOdd: s.sends % 2 === 1,
+      draft: s.draft,
+      barPrompt: locked ? 'مقفول ثانيتين.. الاسم كان غلط' : 'لاعب من الـ 11، أو اسم المندس',
+      barButton: locked ? 'مقفول' : 'ابعت',
+      barAccent: locked ? '#F0443A' : '#FFB21A',
+      handleInput: (e) => this.handleInput(e),
+      handleSend: () => this.handleSend(),
+      resultHeadline: roundWinner === 'me' ? 'الجولة ليك' : roundWinner === 'rival' ? 'الجولة لكريم' : 'الجولة تعادل',
+      resultColor: roundWinner === 'me' ? '#2FD36B' : roundWinner === 'rival' ? '#F0443A' : '#F3F6EF',
+      resultEdge: roundWinner === 'me' ? 'rgba(47,211,107,0.45)' : roundWinner === 'rival' ? 'rgba(240,68,58,0.45)' : 'rgba(238,243,234,0.16)',
+      endLine: s.endReason === 'LINEUP_COMPLETE' ? 'التشكيلة اكتملت' : 'الوقت خلص',
+      fakeName: lineup.fake.name,
+      fakeLine: lineup.fake.reason + ' · ' + (s.fakeBy === 'me' ? 'كشفته أنت +3' : s.fakeBy === 'rival' ? 'كشفه كريم +3' : 'محدش كشفه'),
+      missedLine: missed.length ? 'محدش عرف: ' + missed.join('، ') : 'الـ 11 كلهم اتعرفوا',
+      moreRounds: s.roundNo < 3,
+      lastRound: s.roundNo >= 3,
+      nextRound: () => this.nextRound(),
+    };
+  }
+}
+</script>
+</body>
+</html>

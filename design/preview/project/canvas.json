@@ -478,6 +478,81 @@
       "w": 390,
       "x": 0,
       "y": 1244
+    },
+    "LineupIntro.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "lineup",
+      "title": "قبل الفقرة · إزاي تلعب",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "LineupPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "lineup",
+      "title": "التشكيلة · اكتب واكشف المندس (تفاعلية)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "LineupMidway.dc.html": {
+      "h": 844,
+      "page": "lineup",
+      "title": "نص الجولة · الاتنين بيكتبوا",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "LineupLockout.dc.html": {
+      "h": 844,
+      "page": "lineup",
+      "title": "اسم غلط · مقفول ثانيتين",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "LineupUnmasked.dc.html": {
+      "h": 844,
+      "page": "lineup",
+      "title": "المندس اتكشف · +3",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "LineupHints.dc.html": {
+      "h": 844,
+      "page": "lineup",
+      "title": "0:30 · أول حرف من كل اسم",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "LineupReveal.dc.html": {
+      "h": 844,
+      "page": "lineup",
+      "title": "آخر الجولة · كشف الـ 11 بالأرقام",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "LineupResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "lineup",
+      "title": "نتيجة الفقرة · الـ 3 تشكيلات",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "DressingRoom.dc.html": {
+      "h": 844,
+      "page": "lineup",
+      "title": "عالم اللعبة · التشكيلة",
+      "w": 390,
+      "x": 0,
+      "y": 1244
     }
   },
   "createdOnFiles": {
@@ -513,7 +588,10 @@
     "auctionWorld",
     "pressTitle",
     "pressHow",
-    "pressWorld"
+    "pressWorld",
+    "lineupTitle",
+    "lineupHow",
+    "lineupWorld"
   ],
   "notes": {
     "auctionHow": {
@@ -732,6 +810,32 @@
       "x": 0,
       "y": 944,
       "w": 240
+    },
+    "lineupTitle": {
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "lineup",
+      "text": "التشكيلة",
+      "x": 0,
+      "y": -300,
+      "w": 240
+    },
+    "lineupWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "lineup",
+      "text": "عالم اللعبة · غرفة اللبس",
+      "x": 0,
+      "y": 944,
+      "w": 240
+    },
+    "lineupHow": {
+      "fill": "teal",
+      "page": "lineup",
+      "w": 360,
+      "x": 3760,
+      "y": 0,
+      "text": "Rules as designed (08 §14, N5, built in the backend): a famous match's starting XI with 11 empty slots (role and captain's armband only). Both players type at the same time, 60 s per round, 3 rounds. The first to type a starter takes the slot: +1, captain +2. A taken name is refused with no penalty. A wrong name locks you for 2 s (the opponent sees whom it matched, DEC-60). Three names are shown: two real starters and one fake who sat on the bench. Type the fake: +3, it is crossed out and the two real ones go to their slots with no owner. Type a real shown name: −2. One accusation per player per round. At 0:30 the first letter of every empty slot appears. Reveal: the XI with shirt numbers, who placed each, the fake and why.\n\nHow to play: on «اكتب واكشف المندس» type names (Arabic or English: صلاح، فان دايك، روبرتسون، salah…). كريم (simulated) types on a schedule and makes one wrong guess. Find the fake: شاكيري. Rounds 2 and 3: Real Madrid 2022 (he unmasks بيل at 0:36 if you don't) and Barcelona 2015 (تشافي).\n\nFound while designing: the 30 s hint must skip the two shown real starters' slots. With a letter on every empty slot, the shown name whose first letter matches no slot is the fake. The prototype skips them; 08 §14.1 step 5 needs that line (backend check)."
     }
   },
   "order": [
@@ -790,7 +894,16 @@
     "PressRivalProving.dc.html",
     "PressMaxDepth.dc.html",
     "PressResult.dc.html",
-    "HighPress.dc.html"
+    "HighPress.dc.html",
+    "LineupIntro.dc.html",
+    "LineupPlay.dc.html",
+    "LineupMidway.dc.html",
+    "LineupLockout.dc.html",
+    "LineupUnmasked.dc.html",
+    "LineupHints.dc.html",
+    "LineupReveal.dc.html",
+    "LineupResult.dc.html",
+    "DressingRoom.dc.html"
   ],
   "pages": [
     {
@@ -824,6 +937,10 @@
     {
       "id": "press",
       "name": "الضغط العالي"
+    },
+    {
+      "id": "lineup",
+      "name": "التشكيلة"
     }
   ],
   "title": "The Game — screen preview"
