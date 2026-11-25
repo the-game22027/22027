@@ -192,3 +192,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [database/wikidata-mul-labels](database/wikidata-mul-labels.md) | D.1 fix | `mul` = one name for all languages; use it as English only when `en` is missing |
 | [database/youth-years-in-wikidata-careers](database/youth-years-in-wikidata-careers.md) | N1 | Wikidata mixes academy years into senior spells; clip careers to age 17 before building questions |
 | [database/facet-counts-with-unnest](database/facet-counts-with-unnest.md) | P8c | Counts per tag in one query: `unnest(topics)` then `GROUP BY` tag and difficulty |
+| [backend/structured-arrays-over-flat-strings](backend/structured-arrays-over-flat-strings.md) | N3 | Send variable-width slots as `number[]`, never a joined string, to avoid ambiguity and length leaks |
