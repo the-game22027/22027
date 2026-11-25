@@ -4,7 +4,7 @@ import hashlib
 import json
 from collections import Counter, defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import psycopg
@@ -296,6 +296,13 @@ def build_bundle(
     if catalog_min_player_sitelinks is not None:
         entries = _catalog_for_development(
             entries, players, lines, catalog_min_player_sitelinks, press_dataset
+        )
+    if press_dataset is not None:
+        # A facts line is only useful for a player the answer checker can resolve: one in the written catalog.
+        written = {entry["externalRef"] for entry in entries}
+        press_dataset = replace(
+            press_dataset,
+            player_facts=[row for row in press_dataset.player_facts if row["externalRef"] in written],
         )
     graph = None
     if links or one_two_count or bridge_count:
@@ -670,7 +677,7 @@ def _catalog_for_development(
     for line in lines:
         kept.update(_references_of_line(line))
     if press_dataset is not None:
-        kept.update(row["externalRef"] for row in press_dataset.player_facts)
+        kept.update(row["externalRef"] for row in press_dataset.player_facts if row["eligible"])
         kept.update(card["entityRef"] for card in press_dataset.cards if card.get("entityRef"))
     return [entry for entry in entries if entry["externalRef"] in kept]
 

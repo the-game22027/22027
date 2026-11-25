@@ -179,9 +179,18 @@ def test_builds_all_six_groups_with_evidence_and_invariants():
         min_base_pool=2,
     )
 
-    assert len(dataset.player_facts) == 4  # player 5 excluded by sitelinks
     card_by_id = {card["cardId"]: card for card in dataset.cards}
     facts_by_ref = {row["externalRef"]: row for row in dataset.player_facts}
+    # Player 5 is below min_player_sitelinks: a facts line so a proof with him counts, but not eligible.
+    assert [row["externalRef"] for row in dataset.player_facts if row["eligible"]] == [
+        "wikidata:Q2001",
+        "wikidata:Q2002",
+        "wikidata:Q2003",
+        "wikidata:Q2004",
+    ]
+    p5 = facts_by_ref["wikidata:Q2005"]
+    assert p5["eligible"] is False
+    assert "club:Q8682" in p5["cards"] and "league:la-liga" in p5["cards"]
 
     # Import checks from 08 §20.5: every card exists, at most one ERA and one POSITION per player.
     for row in dataset.player_facts:
@@ -398,3 +407,27 @@ def test_league_card_needs_the_club_in_that_league_during_the_spell():
     assert "club:Q8780" in cards_of["wikidata:Q2001"]
     assert "league:la-liga" not in cards_of["wikidata:Q2001"]
     assert "league:la-liga" in cards_of["wikidata:Q2002"]
+
+
+def test_less_known_players_never_create_cards_or_count_for_base_rounds():
+    known = [make_player(i, club=REAL) for i in range(1, 3)]
+    unknown = make_player(9, club=LIVERPOOL, country=EGYPT, sitelinks=5)
+    dataset = build_press_dataset(
+        [*known, unknown],
+        {},
+        SEASON_FACTS,
+        LEAGUES_BY_REF,
+        [],
+        CLUB_NAMES.get,
+        COUNTRY_NAMES.get,
+        "kb-test",
+        config=CONFIG,
+        current_year=CURRENT_YEAR,
+        min_base_pool=2,
+    )
+    card_ids = {card["cardId"] for card in dataset.cards}
+    assert "club:Q1130849" not in card_ids and "origin:country:Q79" not in card_ids
+    unknown_row = next(row for row in dataset.player_facts if row["externalRef"] == "wikidata:Q2009")
+    assert unknown_row["eligible"] is False
+    assert set(unknown_row["cards"]) <= card_ids
+    assert measure_press_dataset(dataset, min_base_pool=2, trials=5).eligible_players == 2

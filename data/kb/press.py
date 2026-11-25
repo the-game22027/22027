@@ -408,13 +408,16 @@ def build_press_dataset(
 ) -> PressDataset:
     """Build `press-cards.jsonl`, `player-facts.jsonl` and `HIGH_PRESS` round lines (08 §20.5).
 
+    Eligible players (at or above `min_player_sitelinks`) decide which cards exist, which base cards make rounds and
+    which players the dealer counts. Every other player still gets a facts line (`eligible: false`) with the cards
+    that exist, so naming a less known player who fits wins the proof (08 §20.2).
+
     Pure and deterministic: identical inputs produce identical sorted outputs.
     """
-    eligible = sorted(
-        (player for player in players if player.sitelinks >= min_player_sitelinks),
-        key=lambda player: player.external_ref,
-    )
+    all_players = sorted(players, key=lambda player: player.external_ref)
+    eligible = [player for player in all_players if player.sitelinks >= min_player_sitelinks]
     eligible_refs = {player.external_ref for player in eligible}
+    others = [player for player in all_players if player.external_ref not in eligible_refs]
     allowed_honour_keys = set(config.honour_keys)
 
     # Index honours per eligible player and competition metadata.
@@ -423,7 +426,7 @@ def build_press_dataset(
     extra_sources: set[str] = set()
     extra_licenses: set[str] = set()
     for win in honour_wins:
-        if win.competition_key not in allowed_honour_keys or win.player_ref not in eligible_refs:
+        if win.competition_key not in allowed_honour_keys:
             continue
         seasons = honours_by_player[win.player_ref][win.competition_key]
         if win.season_label not in seasons:
@@ -432,13 +435,17 @@ def build_press_dataset(
         extra_sources.add(win.source)
         extra_licenses.add(win.license)
 
-    # First pass: collect senior clubs and country counts across eligible players so sparse noise clubs/countries stay out.
+    # First pass: count senior clubs and countries over eligible players so sparse noise clubs/countries stay out.
     club_player_counts: Counter[str] = Counter()
     country_player_counts: Counter[str] = Counter()
-    senior_spells_by_player: dict[str, list[Spell]] = {}
+    senior_spells_by_player = {
+        player.external_ref: _confirmed_senior_spells_of_player(
+            player, club_names_of, season_facts, current_year
+        )
+        for player in all_players
+    }
     for player in eligible:
-        senior = _confirmed_senior_spells_of_player(player, club_names_of, season_facts, current_year)
-        senior_spells_by_player[player.external_ref] = senior
+        senior = senior_spells_by_player[player.external_ref]
         for club_ref in {spell.team_ref for spell in senior}:
             club_player_counts[club_ref] += 1
         for country_ref in set(player.country_refs):
@@ -457,6 +464,7 @@ def build_press_dataset(
     cards_by_id: dict[str, dict] = {}
     facts_rows: list[dict] = []
     players_by_card: dict[str, list[PlayerFacts]] = defaultdict(list)
+    creating_cards = True  # only eligible players create cards; the others only get the cards that exist
 
     def ensure_card(
         card_id: str,
@@ -466,7 +474,7 @@ def build_press_dataset(
         parent_card_id: str | None = None,
         entity_ref: str | None = None,
     ) -> None:
-        if card_id not in cards_by_id:
+        if card_id not in cards_by_id and creating_cards:
             cards_by_id[card_id] = {
                 "cardId": card_id,
                 "group": group,
@@ -475,7 +483,9 @@ def build_press_dataset(
                 "entityRef": entity_ref,
             }
 
-    for player in eligible:
+    for player in eligible + others:
+        is_eligible = player.external_ref in eligible_refs
+        creating_cards = is_eligible
         player_cards: set[str] = set()
         evidence: dict[str, Names] = {}
 
@@ -621,16 +631,22 @@ def build_press_dataset(
             sorted_seasons = sorted(seasons)
             evidence[honour_card_id] = _format_honour_evidence(sorted_seasons)
 
-        ordered_cards = sorted(player_cards)
+        ordered_cards = sorted(card_id for card_id in player_cards if card_id in cards_by_id)
+        if not ordered_cards:
+            continue
         facts_rows.append(
             {
                 "externalRef": player.external_ref,
+                "eligible": is_eligible,
                 "cards": ordered_cards,
                 "evidence": {card_id: evidence[card_id] for card_id in ordered_cards},
             }
         )
-        for card_id in ordered_cards:
-            players_by_card[card_id].append(player)
+        if is_eligible:
+            for card_id in ordered_cards:
+                players_by_card[card_id].append(player)
+
+    facts_rows.sort(key=lambda row: row["externalRef"])
 
     cards = [cards_by_id[card_id] for card_id in sorted(cards_by_id)]
     rounds = _build_base_rounds(
@@ -776,7 +792,8 @@ def measure_press_dataset(
     with_era = 0
     with_origin = 0
     with_honour = 0
-    for index, row in enumerate(dataset.player_facts):
+    eligible_rows = [row for row in dataset.player_facts if row["eligible"]]
+    for index, row in enumerate(eligible_rows):
         bit = 1 << index
         groups = set()
         for cid in row["cards"]:
@@ -869,7 +886,7 @@ def measure_press_dataset(
                 reached_5 += 1
 
     return PressMeasurement(
-        eligible_players=len(dataset.player_facts),
+        eligible_players=len(eligible_rows),
         players_with_position=with_position,
         players_with_era=with_era,
         players_with_origin=with_origin,
