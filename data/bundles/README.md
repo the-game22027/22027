@@ -13,7 +13,7 @@ Importing the same bundle twice changes nothing. A bundle version is never reuse
 
 ## dev-0016 (N10 `HIGH_PRESS` data slice)
 
-dev-0015 plus **80 `HIGH_PRESS` base-card rounds**, **`press-cards.jsonl`** (562 constraint cards across `ORIGIN`, `POSITION`, `ERA`, `CLUB`, `LEAGUE` and `HONOUR`) and **`player-facts.jsonl`** (2,102 eligible players at sitelinks ≥ 40 with localized evidence per card; 08 §20.5, ADR-0027). Requires the N10 backend importer (Step 3 of 08 §20.9) before importing into the app database; use `dev-0015` for the current backend until Step 3 lands.
+dev-0015 plus **80 `HIGH_PRESS` base-card rounds**, **`press-cards.jsonl`** (300 constraint cards: `ORIGIN` 71, `POSITION` 4, `ERA` 3, `CLUB` 206, `LEAGUE` 8, `HONOUR` 8) and **`player-facts.jsonl`** (6,462 catalog players: the 2,102 at sitelinks ≥ 40 are `eligible` and decide the cards and the dealer, the rest only let a less known name win a proof; 08 §20.5, ADR-0027). League cards come from the seasons a club was in the league, and the card rules (eras, honours, minimums) from `config/press.toml`. Requires the N10 backend importer (Step 3 of 08 §20.9) before importing into the app database; use `dev-0015` for the current backend until Step 3 lands.
 
 ```bash
 .venv/bin/python -m kb bundle --version dev-0016 --out bundles/dev-0016 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40

@@ -3,7 +3,7 @@
   "kbVersion": "wikidata-2026-11-24",
   "generatorVersion": "kb-generate-4",
   "questionCount": 769,
-  "checksum": "sha256:07642fc307f55a3bbe94e3dfee2ef4b0055f95287a550dd93d36aa052c017e8f",
+  "checksum": "sha256:33b4f787b2f9c0fe2b78bb40ce9b70b5a623dba7423230301a4d60a5451d9492",
   "catalogChecksum": "sha256:ba1971d8fbd04282836365ce1f999b215af27eeff007923cb5ef39f59b04f1c8",
   "categories": [
     {
@@ -208,8 +208,8 @@
   "linkCount": 22876,
   "linksChecksum": "sha256:bbb46db12fb8de02d046ae6358476dcb8b458a449bf9d9eef2d6816eec06ad7d",
   "linkMatchesChecksum": "sha256:44bc6092aacadbffec2cdd4c73265e19e5f219e54b111139aa65e078feea3af6",
-  "pressCardCount": 562,
-  "pressCardsChecksum": "sha256:74be3e383ad9b5ab1514d7c3a946642963a82cb727d1e30e4b1a7d03d9817172",
-  "playerFactCount": 2102,
-  "playerFactsChecksum": "sha256:5d4fc640f135e01827cd80954e3da0a6937e5f71cfcad05d2f717d8f46ba24ac"
+  "pressCardCount": 300,
+  "pressCardsChecksum": "sha256:8126f2dcce8885f2607e9d29b93265494b4b3950f934594596907ea46c9e8ba9",
+  "playerFactCount": 6462,
+  "playerFactsChecksum": "sha256:abb4aa84f67aea3eaf21722fbedbd78c491b27bf04bebf390e23b713da736d19"
 }
