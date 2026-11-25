@@ -37,6 +37,72 @@
       "x": 470,
       "y": 1244
     },
+    "AuctionAllIn.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "كله يا عم! (بـ 2 نقطة)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "AuctionBid.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "المزايدة · ارفع أو اتفضل ورّيني",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "AuctionHall.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "عالم المزاد · قاعة المزاد",
+      "w": 390,
+      "x": 0,
+      "y": 1244
+    },
+    "AuctionPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "auction",
+      "title": "المزاد · اختار وزايد واثبت (تفاعلية)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "AuctionProve.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "اثبت كلامك · الإجابات مباشر",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "AuctionResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "auction",
+      "title": "نتيجة الجولة · كشف القائمة",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "AuctionRivalProve.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "البوت بيثبت المزايدة (مباشر)",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "AuctionSteal.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "خصمك وقع · فرصة سرقة الجولة",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
     "BattleBar.dc.html": {
       "h": 120,
       "page": "match",
@@ -187,6 +253,64 @@
       "x": 0,
       "y": 0
     },
+    "Minefield.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "عالم لغم · ملعب الألغام",
+      "w": 390,
+      "x": 0,
+      "y": 1244
+    },
+    "MinesBoom.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "بوووم · انفجر اللغم",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "MinesBotTurn.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "دور البوت · انتهاء الوقت",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "MinesDetector.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "كاشف الألغام (−3 ث)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "MinesMyTurn.dc.html": {
+      "h": 844,
+      "page": "mines",
+      "title": "دورك · القلوب والألغام",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "MinesPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mines",
+      "title": "لغم · ادفن والعب (تفاعلية)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "MinesResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mines",
+      "title": "نتيجة الجولة · كشف الألغام",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
     "Nav.dc.html": {
       "h": 118,
       "is_interactive": true,
@@ -238,13 +362,20 @@
       "x": 0,
       "y": 1244
     },
-    "VaultPlay.dc.html": {
+    "Vault.dc.html": {
       "h": 844,
-      "is_interactive": true,
       "page": "vault",
-      "title": "الخزنة · العب (تفاعلية)",
+      "title": "عالم الخزنة · باب الخزنة",
       "w": 390,
       "x": 0,
+      "y": 1244
+    },
+    "VaultLeak.dc.html": {
+      "h": 844,
+      "page": "vault",
+      "title": "رقم اتكشف للاتنين",
+      "w": 390,
+      "x": 940,
       "y": 0
     },
     "VaultLocked.dc.html": {
@@ -253,14 +384,6 @@
       "title": "كود غلط · قفلت عليك",
       "w": 390,
       "x": 470,
-      "y": 0
-    },
-    "VaultLeak.dc.html": {
-      "h": 844,
-      "page": "vault",
-      "title": "رقم اتكشف للاتنين",
-      "w": 390,
-      "x": 940,
       "y": 0
     },
     "VaultOpened.dc.html": {
@@ -272,137 +395,14 @@
       "x": 1410,
       "y": 0
     },
-    "Vault.dc.html": {
+    "VaultPlay.dc.html": {
       "h": 844,
+      "is_interactive": true,
       "page": "vault",
-      "title": "عالم الخزنة · باب الخزنة",
-      "w": 390,
-      "x": 0,
-      "y": 1244
-    },
-    "MinesPlay.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "page": "mines",
-      "title": "لغم · ادفن والعب (تفاعلية)",
+      "title": "الخزنة · العب (تفاعلية)",
       "w": 390,
       "x": 0,
       "y": 0
-    },
-    "MinesMyTurn.dc.html": {
-      "h": 844,
-      "page": "mines",
-      "title": "دورك · القلوب والألغام",
-      "w": 390,
-      "x": 470,
-      "y": 0
-    },
-    "MinesDetector.dc.html": {
-      "h": 844,
-      "page": "mines",
-      "title": "كاشف الألغام (−3 ث)",
-      "w": 390,
-      "x": 940,
-      "y": 0
-    },
-    "MinesBoom.dc.html": {
-      "h": 844,
-      "page": "mines",
-      "title": "بوووم · انفجر اللغم",
-      "w": 390,
-      "x": 1410,
-      "y": 0
-    },
-    "MinesBotTurn.dc.html": {
-      "h": 844,
-      "page": "mines",
-      "title": "دور البوت · انتهاء الوقت",
-      "w": 390,
-      "x": 1880,
-      "y": 0
-    },
-    "MinesResult.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "page": "mines",
-      "title": "نتيجة الجولة · كشف الألغام",
-      "w": 390,
-      "x": 2350,
-      "y": 0
-    },
-    "Minefield.dc.html": {
-      "h": 844,
-      "page": "mines",
-      "title": "عالم لغم · ملعب الألغام",
-      "w": 390,
-      "x": 0,
-      "y": 1244
-    },
-    "AuctionPlay.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "page": "auction",
-      "title": "المزاد · اختار وزايد واثبت (تفاعلية)",
-      "w": 390,
-      "x": 0,
-      "y": 0
-    },
-    "AuctionBid.dc.html": {
-      "h": 844,
-      "page": "auction",
-      "title": "المزايدة · ارفع أو اتفضل ورّيني",
-      "w": 390,
-      "x": 470,
-      "y": 0
-    },
-    "AuctionProve.dc.html": {
-      "h": 844,
-      "page": "auction",
-      "title": "اثبت كلامك · الإجابات مباشر",
-      "w": 390,
-      "x": 940,
-      "y": 0
-    },
-    "AuctionAllIn.dc.html": {
-      "h": 844,
-      "page": "auction",
-      "title": "كله يا عم! (بـ 2 نقطة)",
-      "w": 390,
-      "x": 1410,
-      "y": 0
-    },
-    "AuctionSteal.dc.html": {
-      "h": 844,
-      "page": "auction",
-      "title": "خصمك وقع · فرصة سرقة الجولة",
-      "w": 390,
-      "x": 1880,
-      "y": 0
-    },
-    "AuctionRivalProve.dc.html": {
-      "h": 844,
-      "page": "auction",
-      "title": "البوت بيثبت المزايدة (مباشر)",
-      "w": 390,
-      "x": 2350,
-      "y": 0
-    },
-    "AuctionResult.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "page": "auction",
-      "title": "نتيجة الجولة · كشف القائمة",
-      "w": 390,
-      "x": 2820,
-      "y": 0
-    },
-    "AuctionHall.dc.html": {
-      "h": 844,
-      "page": "auction",
-      "title": "عالم المزاد · قاعة المزاد",
-      "w": 390,
-      "x": 0,
-      "y": 1244
     },
     "PressIntro.dc.html": {
       "h": 844,
@@ -516,22 +516,6 @@
     "pressWorld"
   ],
   "notes": {
-    "auctionTitle": {
-      "kind": "title1",
-      "maxW": 3210,
-      "page": "auction",
-      "text": "المزاد",
-      "x": 0,
-      "y": -300
-    },
-    "auctionWorld": {
-      "kind": "title1",
-      "maxW": 1800,
-      "page": "auction",
-      "text": "عالم اللعبة · قاعة المزاد",
-      "x": 0,
-      "y": 944
-    },
     "auctionHow": {
       "fill": "teal",
       "page": "auction",
@@ -540,67 +524,21 @@
       "x": 3290,
       "y": 0
     },
-    "minesTitle": {
+    "auctionTitle": {
       "kind": "title1",
-      "maxW": 2740,
-      "page": "mines",
-      "text": "لغم",
+      "maxW": 3210,
+      "page": "auction",
+      "text": "المزاد",
+      "w": 240,
       "x": 0,
       "y": -300
     },
-    "minesWorld": {
+    "auctionWorld": {
       "kind": "title1",
       "maxW": 1800,
-      "page": "mines",
-      "text": "عالم اللعبة · ملعب الألغام",
-      "x": 0,
-      "y": 944
-    },
-    "minesHow": {
-      "fill": "teal",
-      "page": "mines",
-      "text": "Rules as built (08 §10): category of 20–40 players (here: ريال مدريد × فرنسا, 24 players from dev-0015). Bury 3 mines in secret (20 s, max 3 wrong tries, auto-filled on timeout). RPS picks first mover; 10 s turns, 3 hearts each. Safe name = +1; opponent's mine explodes (−1 heart, reveals burier); wrong/repeated/timeout = −1 heart. Mine detector once per battle (−3 s, result private to scanner). Round ends on 0 hearts, no safe answers, or maxTurns; all mines + 5 sample answers revealed.\n\nHow to play: on لغم · ادفن والعب, tap ادفن to bury كامافينجا (or type any French Real Madrid player, or a wrong name like ميسي). In turns, try تيو هرنانديز (safe), فاران (your own mine → rejected, clock keeps running), كاشف الألغام on زيدان (private mine warning), or say زيدان to trigger a blast.\n\nPending defaults used: DEC-72 (ownMine: REJECT), DEC-73 (3 mines, 20 s, 3 wrong tries, auto-fill, no swap), DEC-74 (club × nationality/decade), DEC-75 (3 hearts, detector 1/battle −3 s, tie-break hearts → safe → draw), DEC-60 (showWrongAnswers: true), DEC-33 (points 3/1/1 placeholders).",
-      "w": 360,
-      "x": 2820,
-      "y": 0
-    },
-    "vaultTitle": {
-      "kind": "title1",
-      "maxW": 1800,
-      "page": "vault",
-      "text": "الخزنة",
-      "x": 0,
-      "y": -300
-    },
-    "vaultWorld": {
-      "kind": "title1",
-      "maxW": 1800,
-      "page": "vault",
-      "text": "عالم اللعبة · باب الخزنة",
-      "x": 0,
-      "y": 944
-    },
-    "vaultHow": {
-      "fill": "teal",
-      "page": "vault",
-      "text": "Rules as built (08 §12): 4 questions, each answer is one digit of the code. Both players race on the same vault. A try is all right or all wrong, with no hint which digit is off; a wrong try locks you out 3, 6, then 9 s. Nobody in? A digit leaks for both (45 s, then every 15 s). First to open 3 vaults wins.\n\nThe real vault from dev-0015. Play the first screen: type 7 2 2 2 to open it, or anything else to get locked out. A digit leaks after 12 s here (shortened for the preview).",
-      "w": 360,
-      "x": 1880,
-      "y": 0
-    },
-    "buzzerWorld": {
-      "kind": "title1",
-      "maxW": 1800,
-      "page": "buzzer",
-      "text": "عالم اللعبة · الاستوديو بيتفاعل مع اللعب",
-      "x": 0,
-      "y": 944
-    },
-    "gridWorld": {
-      "kind": "title1",
-      "maxW": 2270,
-      "page": "grid",
-      "text": "عالم اللعبة · سبورة التكتيك",
+      "page": "auction",
+      "text": "عالم اللعبة · قاعة المزاد",
+      "w": 240,
       "x": 0,
       "y": 944
     },
@@ -620,6 +558,15 @@
       "w": 240,
       "x": 0,
       "y": -300
+    },
+    "buzzerWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "buzzer",
+      "text": "عالم اللعبة · الاستوديو بيتفاعل مع اللعب",
+      "w": 240,
+      "x": 0,
+      "y": 944
     },
     "flow2": {
       "kind": "title1",
@@ -656,6 +603,15 @@
       "x": 0,
       "y": -300
     },
+    "gridWorld": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "grid",
+      "text": "عالم اللعبة · سبورة التكتيك",
+      "w": 240,
+      "x": 0,
+      "y": 944
+    },
     "howto": {
       "fill": "teal",
       "page": "app",
@@ -690,6 +646,32 @@
       "x": 0,
       "y": -300
     },
+    "minesHow": {
+      "fill": "teal",
+      "page": "mines",
+      "text": "Rules as built (08 §10): category of 20–40 players (here: ريال مدريد × فرنسا, 24 players from dev-0015). Bury 3 mines in secret (20 s, max 3 wrong tries, auto-filled on timeout). RPS picks first mover; 10 s turns, 3 hearts each. Safe name = +1; opponent's mine explodes (−1 heart, reveals burier); wrong/repeated/timeout = −1 heart. Mine detector once per battle (−3 s, result private to scanner). Round ends on 0 hearts, no safe answers, or maxTurns; all mines + 5 sample answers revealed.\n\nHow to play: on لغم · ادفن والعب, tap ادفن to bury كامافينجا (or type any French Real Madrid player, or a wrong name like ميسي). In turns, try تيو هرنانديز (safe), فاران (your own mine → rejected, clock keeps running), كاشف الألغام on زيدان (private mine warning), or say زيدان to trigger a blast.\n\nPending defaults used: DEC-72 (ownMine: REJECT), DEC-73 (3 mines, 20 s, 3 wrong tries, auto-fill, no swap), DEC-74 (club × nationality/decade), DEC-75 (3 hearts, detector 1/battle −3 s, tie-break hearts → safe → draw), DEC-60 (showWrongAnswers: true), DEC-33 (points 3/1/1 placeholders).",
+      "w": 360,
+      "x": 2820,
+      "y": 0
+    },
+    "minesTitle": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "mines",
+      "text": "لغم",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "minesWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "mines",
+      "text": "عالم اللعبة · ملعب الألغام",
+      "w": 240,
+      "x": 0,
+      "y": 944
+    },
     "parts": {
       "kind": "title1",
       "maxW": 1300,
@@ -699,21 +681,40 @@
       "x": 0,
       "y": 2188
     },
+    "vaultHow": {
+      "fill": "teal",
+      "page": "vault",
+      "text": "Rules as built (08 §12): 4 questions, each answer is one digit of the code. Both players race on the same vault. A try is all right or all wrong, with no hint which digit is off; a wrong try locks you out 3, 6, then 9 s. Nobody in? A digit leaks for both (45 s, then every 15 s). First to open 3 vaults wins.\n\nThe real vault from dev-0015. Play the first screen: type 7 2 2 2 to open it, or anything else to get locked out. A digit leaks after 12 s here (shortened for the preview).",
+      "w": 360,
+      "x": 1880,
+      "y": 0
+    },
+    "vaultTitle": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "vault",
+      "text": "الخزنة",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "vaultWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "vault",
+      "text": "عالم اللعبة · باب الخزنة",
+      "w": 240,
+      "x": 0,
+      "y": 944
+    },
     "pressTitle": {
       "kind": "title1",
       "maxW": 3680,
       "page": "press",
       "text": "الضغط العالي",
       "x": 0,
-      "y": -300
-    },
-    "pressWorld": {
-      "kind": "title1",
-      "maxW": 1800,
-      "page": "press",
-      "text": "عالم اللعبة · حلقات الضغط",
-      "x": 0,
-      "y": 944
+      "y": -300,
+      "w": 240
     },
     "pressHow": {
       "fill": "teal",
@@ -722,6 +723,15 @@
       "x": 3760,
       "y": 0,
       "text": "Rules as designed (08 §20, N10, not built yet): a round starts from one base card (a club, a league or an honour). On your turn (12 s) you get 3 cards only you see: one wide, one tight, one razor, tier never shown. Stack one and the pot rises 6, 10, 16, 24, 34 (max 5 cards). «أثبت!» on the opponent's last card: they must type one player who fits every card (15 s). «أنا عارف» (claim): from card 3, once per round, you prove it yourself. Right = the prover takes the pot; wrong, burned or late = the other player does. Turn timeout = the other player takes the pot. Every named player is burned for the battle. The result shows ✓/✗ per card with evidence from our data, and up to 5 players who also fitted.\n\nHow to play: on «حط واضغط وأثبت» tap a card to stack it; كريم (simulated) answers after 3 s: he stacks the tightest card he can prove, or calls «أثبت!» on you. The prototype deals from real facts of 17 Real Madrid players, so every hand stays provable. Try: كورتوا, فاران, روديجر, كاسيميرو, فينيسيوس, رونالدو, بنزيما.\n\nPending defaults used: DEC-89 (a) won = in the winning final's squad, honour cards say from when we hold finals ('من 2014'); (b) pots 6/10/16/24/34; (c) claim from depth 3, once per round; (d) 3 era windows; turn 12 s, prove 15 s, 3 rounds. DEC-60 (examples shown). Points are pots (placeholders, DEC-01)."
+    },
+    "pressWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "press",
+      "text": "عالم اللعبة · حلقات الضغط",
+      "x": 0,
+      "y": 944,
+      "w": 240
     }
   },
   "order": [
