@@ -52,3 +52,4 @@ Built by the plugin's **Build battle games** command; an interactive preview of 
 
 - The app name: `Brand / Wordmark` is a placeholder ("ذا جيم", from `appTitle`).
 - Next flows: home, finding a match, the first game (BUZZER) with its animation spec, results.
+- Sound and haptics for every moment: [sound-and-haptics.md](sound-and-haptics.md) (two product questions open there).
