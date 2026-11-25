@@ -90,6 +90,8 @@ core/models/               # GameType, EntityRef, the public user model
 
 A game never imports another game, and `engine/` reaches a game only through the registry. Events are routed by `gameType`, never by which keys a payload has. `test/architecture/import_rules_test.dart` checks these rules and the feature rule above.
 
+**File length:** no Dart file is longer than 200 lines; aim for about 100 (generated code exempt). `test/architecture/file_length_test.dart` fails on any file over the limit, in `lib/`, `test/` and `test_live/`.
+
 ## How it talks to the backend
 
 | Channel | Source of truth | In the app |

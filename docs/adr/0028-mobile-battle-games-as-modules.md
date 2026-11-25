@@ -33,8 +33,9 @@ Adding a game means editing every one of those files. No battle screens exist ye
    - a game never imports another game;
    - `engine/` never imports `games/` except `game_registry.dart`;
    - only `data/` imports `package:api_client`.
-8. **Folders, not Dart packages.** A game is about 400 lines; folders plus the import test give the same isolation without 13 pubspecs.
-9. **The move is a pure refactor.** Behaviour, the WebSocket contract and the generated client are unchanged. Every step keeps `flutter analyze`, `flutter test` and `test_live` green. Files move with `git mv` so their history follows them.
+8. **Folders, not Dart packages.** A game is about 400 lines in a few files; folders plus the import test give the same isolation without 13 pubspecs.
+9. **No Dart file is longer than 200 lines; aim for about 100** (product owner, 2026-11-26). It covers `lib/`, `test/` and `test_live/`; generated code is exempt. A game's module splits further when it needs to (for example `high_press_events.dart` and `high_press_event_parser.dart`), and its tests split by behaviour. `test/architecture/file_length_test.dart` fails on any file over the limit.
+10. **The move is a pure refactor.** Behaviour, the WebSocket contract and the generated client are unchanged. Every step keeps `flutter analyze`, `flutter test` and `test_live` green. Files move with `git mv` so their history follows them.
 
 ## Alternatives considered
 | Option | Why not |
@@ -50,10 +51,11 @@ Adding a game means editing every one of those files. No battle screens exist ye
   - a game's events, state, commands and tests sit together;
   - wrong-game parsing is impossible;
   - the README's rule is enforced instead of hoped for;
-  - the battles files shrink to about 400 lines each;
+  - every file is at most 200 lines, so a file can be read and reviewed in one sitting;
   - the screens (M2+) get one obvious place per game.
 - **Negative:**
   - `CurrentRound` stops being sealed across games, so a `switch` over rounds is no longer exhaustive. A registry test checks that every known `GameType` has a module, and screens pick their widget through the module instead of a `switch`;
   - a large diff of moved code (mitigated: `git mv`, one game per commit, no logic changes in the same commit);
   - about three days of work.
-- **Revisit:** if a game module passes about 1,500 lines, if games need to be released or tested apart (then packages), or if the registry needs runtime loading (it should not: games ship with the app).
+- **Negative (file limit):** more, smaller files and more imports; a reader follows a game across several files of its one folder.
+- **Revisit:** if a game module passes about 1,500 lines in total, if games need to be released or tested apart (then packages), or if the registry needs runtime loading (it should not: games ship with the app).
