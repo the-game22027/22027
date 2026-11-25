@@ -64,7 +64,7 @@ export interface AuctionList {
   title: LocalizedText;
 }
 
-/** One VAULT question (08 §12.4): its template, its text in each locale, and its digit. */
+/** One VAULT question (08 §12.4): its template, its text in each locale, and its numeric answer. */
 export interface VaultQuestion {
   template: string;
   text: LocalizedText;

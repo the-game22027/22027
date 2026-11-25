@@ -29,6 +29,7 @@ export const MAX_AUCTION_TITLE_LENGTH = 200;
 export const MIN_VAULT_QUESTIONS = 2;
 export const MAX_VAULT_QUESTIONS = 9;
 export const MAX_VAULT_QUESTION_LENGTH = 300;
+export const MAX_VAULT_ANSWER = 9999;
 // A starting XI: football's rule, not a game setting.
 export const LINEUP_STARTERS = 11;
 export const MIN_HEX_SIZE = 3;
@@ -365,11 +366,15 @@ function findGameShapeProblems(content: GameContent): string[] {
         for (const [locale, text] of Object.entries(question.text)) {
           checkText(problems, `vault question ${index + 1} ${locale} text`, text, MAX_VAULT_QUESTION_LENGTH);
         }
-        if (question.answerNumber < 0 || question.answerNumber > 9) {
-          problems.push(`vault question ${index + 1} answer must be a digit 0-9`);
+        if (
+          !Number.isInteger(question.answerNumber) ||
+          question.answerNumber < 0 ||
+          question.answerNumber > MAX_VAULT_ANSWER
+        ) {
+          problems.push(`vault question ${index + 1} answer must be an integer from 0 to ${MAX_VAULT_ANSWER}`);
         }
       });
-      if (answers.length > 0) problems.push('a vault has no answer slots: its digits are in the questions');
+      if (answers.length > 0) problems.push('a vault has no answer slots: its answers are in the questions');
       break;
     }
     case 'MINES': {
