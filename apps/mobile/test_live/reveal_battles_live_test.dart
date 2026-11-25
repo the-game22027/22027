@@ -15,11 +15,8 @@ import 'live_battle.dart';
 void main() {
   setUpAll(stopUnlessLiveBackendIsReachable);
 
-  for (final gameType in [
-    GameType.buzzer,
-    GameType.career,
-    GameType.whoIsPlayer,
-  ]) {
+  // CAREER is switched off in the backend's dev config (DEC-88), so it is not played here.
+  for (final gameType in [GameType.buzzer, GameType.whoIsPlayer]) {
     final code = convertGameTypeToCode(gameType);
     test(
       'a $code battle against the bot, start to finish',
