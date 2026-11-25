@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الخزنة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0A120F; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Vault" mode="{{ worldMode }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="الخزنة" round="خزنة 1 · اللي يفتح 3 يكسب" segment-no="3" me-score="0" rival-score="0" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <section aria-label="كود الخزنة" style="position: absolute; top: 132px; left: 24px; right: 24px; box-sizing: border-box; padding: 12px; border-radius: 18px; background: rgba(10,18,15,0.88); border: 1px solid {{ plateEdge }}; display: flex; flex-direction: column; gap: 10px">
+    <div dir="rtl" style="display: flex; justify-content: center; gap: 10px">
+      <sc-for list="{{ slots }}" as="slot" hint-placeholder-count="4">
+        <span aria-label="{{ slot.aria }}" style="width: 66px; height: 76px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: {{ slot.border }}; display: flex; flex-direction: column; align-items: center; justify-content: center">
+          <span style="font-size: 10px; color: #F6D21E; height: 13px">{{ slot.tag }}</span>
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: {{ slot.color }}">{{ slot.digit }}</span>
+        </span>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px">
+      <span style="color: #93A89A">{{ leakLine }}</span>
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 16px; color: #F3F6EF">{{ roundClock }}</span>
+    </div>
+  </section>
+
+  <sc-if value="{{ leakToast }}" hint-placeholder-val="{{ false }}">
+    <span role="status" style="position: absolute; top: 118px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: #F6D21E; color: #1A1200; font-size: 13px; font-weight: 600; white-space: nowrap">اتكشف الرقم التالت للاتنين!</span>
+  </sc-if>
+
+  <ol aria-label="الأسئلة" style="position: absolute; top: 276px; left: 24px; right: 24px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+    <sc-for list="{{ questions }}" as="question" hint-placeholder-count="4">
+      <li style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(14,27,20,0.92); border: {{ question.border }}">
+        <span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 13px; color: {{ question.numberColor }}">{{ question.no }}</span>
+        <span style="flex: 1; font-size: 12.5px; line-height: 1.45">{{ question.text }}</span>
+        <sc-if value="{{ question.leaked }}" hint-placeholder-val="{{ false }}">
+          <span style="flex: none; padding: 2px 8px; border-radius: 999px; background: #F6D21E; color: #1A1200; font-family: Oswald, sans-serif; font-weight: 700; font-size: 13px">= 2</span>
+        </sc-if>
+      </li>
+    </sc-for>
+  </ol>
+
+  <div style="position: absolute; top: 508px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: center; font-size: 12px">
+    <span style="color: #93A89A">محاولاتك الغلط: {{ tries }}</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #15261C; color: #5BB8FF">
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: #5BB8FF"></span>
+      كريم جرّب مرتين
+    </span>
+  </div>
+
+  <div dir="ltr" style="position: absolute; top: 540px; left: 24px; right: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ keys }}" as="key" hint-placeholder-count="12">
+      <button type="button" onClick="{{ key.press }}" aria-label="{{ key.aria }}" style="height: 46px; border-radius: 12px; border: 1px solid rgba(238,243,234,0.12); background: {{ key.background }}; color: #F3F6EF; font-family: {{ key.font }}; font-weight: 600; font-size: {{ key.size }}; cursor: pointer; visibility: {{ key.visibility }}">{{ key.label }}</button>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: 24px; right: 24px; top: 758px">
+    <sc-if value="{{ canOpen }}" hint-placeholder-val="{{ false }}">
+      <a href="VaultOpened.dc.html" style="height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">افتح الخزنة</a>
+    </sc-if>
+    <sc-if value="{{ canTryWrong }}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{ tryWrong }}" style="width: 100%; height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 16px 'Readex Pro', sans-serif; cursor: pointer">افتح الخزنة</button>
+    </sc-if>
+    <sc-if value="{{ notReady }}" hint-placeholder-val="{{ true }}">
+      <span style="height: 52px; border-radius: 14px; background: #15261C; color: #93A89A; display: flex; align-items: center; justify-content: center; font-size: 15px">كمّل الأربع أرقام</span>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ isLocked }}" hint-placeholder-val="{{ false }}">
+    <div role="alert" style="position: absolute; top: 532px; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 24px; background: rgba(10,18,15,0.93); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center">
+      <span aria-hidden="true" style="width: 22px; height: 30px; border-radius: 4px; background: #F0443A; transform: rotate(-10deg)"></span>
+      <span style="font-family: Lalezar, sans-serif; font-size: 28px; line-height: 1.2">الكود غلط.. الخزنة قفلت عليك</span>
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 44px; line-height: 1; color: #F0443A">{{ lockedLeft }}</span>
+      <span style="font-size: 13px; color: #93A89A">مفيش حاجة بتقولك أنهي رقم غلط. القفلة الجاية أطول.</span>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["typing","locked","leak"],"default":"typing"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  initialState() {
+    const start = this.props.start ?? 'typing';
+    return {
+      code: start === 'typing' ? ['7', null, null, null] : [null, null, null, null],
+      leaked: start === 'leak',
+      leakToast: start === 'leak' ? 3 : 0,
+      leakIn: start === 'leak' ? 15 : 12,
+      roundLeft: start === 'leak' ? 73 : 92,
+      locked: start === 'locked' ? 3 : 0,
+      tries: start === 'locked' ? 1 : 0,
+    };
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    const next = { roundLeft: Math.max(0, s.roundLeft - 1), locked: Math.max(0, s.locked - 1), leakToast: Math.max(0, s.leakToast - 1) };
+    if (s.leakIn <= 1 && !s.leaked) {
+      const code = s.code.slice();
+      code[2] = '2';
+      Object.assign(next, { leaked: true, leakToast: 3, leakIn: 15, code });
+    } else {
+      next.leakIn = Math.max(0, s.leakIn - 1);
+    }
+    this.setState(next);
+  }
+  pressDigit(digit) {
+    const s = this.current();
+    if (s.locked > 0) return;
+    const code = s.code.slice();
+    const index = code.findIndex((value, i) => value === null && !(s.leaked && i === 2));
+    if (index === -1) return;
+    code[index] = digit;
+    this.setState({ code });
+  }
+  removeLastDigit() {
+    const s = this.current();
+    if (s.locked > 0) return;
+    const code = s.code.slice();
+    for (let i = 3; i >= 0; i--) {
+      if (code[i] !== null && !(s.leaked && i === 2)) {
+        code[i] = null;
+        break;
+      }
+    }
+    this.setState({ code });
+  }
+  tryWrongCode() {
+    const s = this.current();
+    const ladder = [3, 6, 9];
+    const code = s.leaked ? [null, null, '2', null] : [null, null, null, null];
+    this.setState({ locked: ladder[Math.min(s.tries, 2)], tries: s.tries + 1, code });
+  }
+  renderVals() {
+    const s = this.current();
+    const pad = (n) => String(n).padStart(2, '0');
+    const activeIndex = s.code.findIndex((value, i) => value === null && !(s.leaked && i === 2));
+    const complete = s.code.every((value) => value !== null);
+    const isRight = complete && s.code.join('') === '7222';
+    const texts = [
+      'بأي رقم قميص لعب محمود تريزيجيه مع منتخب مصر في دور الـ16 كأس الأمم الإفريقية 2025؟',
+      'بأي رقم قميص لعب آرون وان بيساكا مع منتخب الكونغو الديمقراطية في دور الـ16 كأس الأمم الإفريقية 2025؟',
+      'كم هدفًا سجل كاسبر دولبرغ في مرمى ويلز في دور الـ16 أمم أوروبا 2020؟',
+      'كم هدفًا سجل هاريس سيفيروفيتش في مرمى فرنسا في دور الـ16 أمم أوروبا 2020؟',
+    ];
+    const slots = s.code.map((digit, i) => {
+      const leaked = s.leaked && i === 2;
+      const active = i === activeIndex && s.locked === 0;
+      return {
+        digit: digit === null ? '' : digit,
+        tag: leaked ? 'اتكشف' : '',
+        color: leaked ? '#F3F6EF' : '#FFB21A',
+        border: s.locked > 0 ? '1.5px solid rgba(240,68,58,0.6)' : active ? '2px solid #FFB21A' : leaked ? '1.5px solid #F6D21E' : '1px solid rgba(238,243,234,0.16)',
+        aria: 'الرقم ' + (i + 1) + (digit === null ? ': فاضي' : ': ' + digit),
+      };
+    });
+    const questions = texts.map((text, i) => ({
+      no: String(i + 1),
+      text,
+      leaked: s.leaked && i === 2,
+      border: i === activeIndex && s.locked === 0 ? '1px solid rgba(255,178,26,0.7)' : '1px solid rgba(238,243,234,0.08)',
+      numberColor: i === activeIndex ? '#FFB21A' : '#93A89A',
+    }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'none'].map((key) => {
+      if (key === 'del') return { label: 'مسح', aria: 'امسح آخر رقم', press: () => this.removeLastDigit(), background: '#15261C', font: "'Readex Pro', sans-serif", size: '14px', visibility: 'visible' };
+      if (key === 'none') return { label: '', aria: '', press: undefined, background: 'transparent', font: 'inherit', size: '14px', visibility: 'hidden' };
+      return { label: key, aria: 'الرقم ' + key, press: () => this.pressDigit(key), background: '#15261C', font: 'Oswald, sans-serif', size: '22px', visibility: 'visible' };
+    });
+    return {
+      slots,
+      questions,
+      keys,
+      tries: String(s.tries),
+      roundClock: pad(Math.floor(s.roundLeft / 60)) + ':' + pad(s.roundLeft % 60),
+      leakLine: s.leaked ? 'رقم كمان هيتكشف بعد 00:' + pad(s.leakIn) : 'رقم هيتكشف للاتنين بعد 00:' + pad(s.leakIn),
+      leakToast: s.leakToast > 0,
+      isLocked: s.locked > 0,
+      lockedLeft: String(s.locked),
+      canOpen: isRight && s.locked === 0,
+      canTryWrong: complete && !isRight && s.locked === 0,
+      notReady: !complete,
+      worldMode: s.locked > 0 ? 'locked' : 'play',
+      plateEdge: s.locked > 0 ? 'rgba(240,68,58,0.5)' : 'rgba(200,215,205,0.18)',
+      tryWrong: () => this.tryWrongCode(),
+    };
+  }
+}
+</script>
+</body>
+</html>

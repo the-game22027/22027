@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نهاية الماتش</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Pitch" lights="On" hint-size="390px,844px"></dc-import>
+  </div>
+
+  <div style="position: absolute; top: 96px; left: 24px; right: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+    <span style="font-size: 13px; color: #93A89A">صفارة النهاية</span>
+    <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 48px; line-height: 1.15; color: #FFB21A">كسبت الماتش!</h1>
+    <div style="display: flex; align-items: center; gap: 16px; margin-top: 4px">
+      <span style="display: flex; flex-direction: column; align-items: center">
+        <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; color: #FFB21A">2</span>
+        <span style="font-size: 12px; color: #93A89A">أنت</span>
+      </span>
+      <span aria-hidden="true" style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 32px; color: #5E7366">-</span>
+      <span style="display: flex; flex-direction: column; align-items: center">
+        <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; color: #5BB8FF">1</span>
+        <span style="font-size: 12px; color: #93A89A">كريم سامي</span>
+      </span>
+    </div>
+    <span style="margin-top: 4px; padding: 4px 12px; border-radius: 999px; background: #FFB21A; color: #1A1200; font-size: 13px; font-weight: 600">+12 نقطة في ترتيب الماتشات</span>
+  </div>
+
+  <section aria-label="الفقرات" style="position: absolute; top: 400px; left: 24px; right: 24px; padding: 8px 16px; border-radius: 22px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.16); display: flex; flex-direction: column">
+    <sc-for list="{{ segments }}" as="segment" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0">
+        <span style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 14px; color: #93A89A">{{ segment.no }}</span>
+        <span style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-size: 15px; font-weight: 600">{{ segment.name }}</span>
+          <span style="font-size: 12px; color: #93A89A">{{ segment.detail }}</span>
+        </span>
+        <span style="flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #15261C; font-size: 13px; font-weight: 500; color: {{ segment.color }}">
+          <span style="width: 6px; height: 6px; border-radius: 3px; background: {{ segment.color }}"></span>
+          {{ segment.result }}
+        </span>
+      </div>
+    </sc-for>
+  </section>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 34px; display: flex; flex-direction: column; gap: 12px">
+    <a href="ArenaSearching.dc.html" style="height: 56px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">ماتش تاني</a>
+    <a href="ArenaHome.dc.html" style="height: 56px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">رجوع للملعب</a>
+    <button type="button" style="min-height: 36px; background: none; border: 0; color: #93A89A; font: 500 13px 'Readex Pro', sans-serif">في سؤال غلط؟ بلّغ عنه</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      segments: [
+        { no: '1', name: 'البازر', detail: 'جاوبت 2 من 3 قبله', result: 'كسبت', color: '#2FD36B' },
+        { no: '2', name: 'إكس أو', detail: 'تلاتة في صف: بنزيما، جريزمان، بوجبا', result: 'كسبت', color: '#2FD36B' },
+        { no: '3', name: 'الخزنة', detail: 'فتح الكود قبلك بـ 4 ثواني', result: 'خسرت', color: '#F0443A' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

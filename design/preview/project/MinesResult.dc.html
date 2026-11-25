@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لغم · نتيجة الجولة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Minefield" mode="{{ worldMode }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="لغم" round="الجولة 1 من 1 · انتهت" segment-no="1" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <div style="position: absolute; top: 124px; left: 20px; right: 20px; display: flex; justify-content: center; gap: 6px">
+    <button type="button" onClick="{{ showWin }}" style="min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ winTabBg }}; color: {{ winTabColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">فوز بآخر قلب</button>
+    <button type="button" onClick="{{ showDraw }}" style="min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ drawTabBg }}; color: {{ drawTabColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">تعادل (خلصت الإجابات)</button>
+  </div>
+
+  <div role="status" style="position: absolute; top: 174px; left: 20px; right: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+    <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.1; color: {{ headlineColor }}">{{ headline }}</h1>
+    <span style="font-size: 13px; color: #93A89A">{{ reasonLine }}</span>
+    <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 22px; color: #FFB21A">{{ pointsLine }}</span>
+  </div>
+
+  <section aria-label="كشف الألغام" style="position: absolute; top: 288px; left: 20px; right: 20px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.14); display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 13px; font-weight: 600">كشف كل الألغام · ريال مدريد × فرنسا</span>
+      <span style="font-size: 11px; color: #93A89A">اتكشفوا بعد النهاية</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 600; color: #FFB21A">ألغامك (أنت)</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ myMines }}" as="mine" hint-placeholder-count="3">
+          <span style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 10px; background: {{ mine.bg }}; border: {{ mine.border }}; font-size: 12px; font-weight: 500; color: {{ mine.color }}">
+            {{ mine.name }}
+            <span style="font-size: 10px; opacity: 0.85">{{ mine.tag }}</span>
+          </span>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(238,243,234,0.08)">
+      <span style="font-size: 12px; font-weight: 600; color: #5BB8FF">ألغام كريم سامي</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ rivalMines }}" as="mine" hint-placeholder-count="3">
+          <span style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 10px; background: {{ mine.bg }}; border: {{ mine.border }}; font-size: 12px; font-weight: 500; color: {{ mine.color }}">
+            {{ mine.name }}
+            <span style="font-size: 10px; opacity: 0.85">{{ mine.tag }}</span>
+          </span>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="إجابات محدش قالها" style="position: absolute; top: 530px; left: 20px; right: 20px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; font-weight: 600; color: #93A89A">إجابات آمنة محدش قالها (5 أمثلة)</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{ samples }}" as="sample" hint-placeholder-count="5">
+        <span style="padding: 5px 10px; border-radius: 999px; background: #15261C; border: 1px dashed rgba(238,243,234,0.18); font-size: 12px; color: #F3F6EF">{{ sample }}</span>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 26px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; gap: 8px">
+      <a href="MinesPlay.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">جولة تانية</a>
+      <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">كمّل الماتش</a>
+    </div>
+    <button type="button" style="min-height: 44px; background: none; border: 0; color: #93A89A; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer">في تصنيف أو لاعب فيه غلط؟ بلّغ</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const view = (this.state && this.state.view) || 'win';
+    const isWin = view === 'win';
+    return {
+      worldMode: isWin ? 'win' : 'play',
+      meScore: isWin ? '6' : '4',
+      rivalScore: isWin ? '2' : '4',
+      winTabBg: isWin ? '#FFB21A' : '#15261C',
+      winTabColor: isWin ? '#1A1200' : '#93A89A',
+      drawTabBg: !isWin ? '#FFB21A' : '#15261C',
+      drawTabColor: !isWin ? '#1A1200' : '#93A89A',
+      headline: isWin ? 'كسبت الجولة!' : 'تعادل في الملعب!',
+      headlineColor: isWin ? '#2FD36B' : '#FFB21A',
+      reasonLine: isWin ? 'كريم خسر آخر قلب على لغم فاران · فاضلك قلبين' : 'مفيش إجابات آمنة فاضلة · نفس القلوب (2-2) ونفس الإجابات (3-3)',
+      pointsLine: isWin ? '+6 (3 فوز + 3 آمن)' : '+4 (1 تعادل + 3 آمن)',
+      myMines: [
+        { name: 'رافاييل فاران', tag: 'انفجر', bg: 'rgba(240,68,58,0.16)', border: '1px solid rgba(240,68,58,0.55)', color: '#F0443A' },
+        { name: 'كلود ماكيليلي', tag: 'سليم', bg: '#1D3326', border: '1px solid rgba(255,178,26,0.45)', color: '#FFB21A' },
+        { name: 'إدواردو كامافينجا', tag: 'تلقائي', bg: '#15261C', border: '1px dashed rgba(255,178,26,0.45)', color: '#F3F6EF' },
+      ],
+      rivalMines: [
+        { name: 'زين الدين زيدان', tag: 'انفجر', bg: 'rgba(240,68,58,0.16)', border: '1px solid rgba(240,68,58,0.55)', color: '#F0443A' },
+        { name: 'أوريلين تشواميني', tag: 'سليم', bg: '#15261C', border: '1px solid rgba(91,184,255,0.45)', color: '#5BB8FF' },
+        { name: 'نيكولا أنيلكا', tag: 'سليم', bg: '#15261C', border: '1px solid rgba(91,184,255,0.45)', color: '#5BB8FF' },
+      ],
+      samples: ['تيو هرنانديز', 'فيرلاند ميندي', 'ريمون كوبا', 'كريستيان كاريمبو', 'ألفونس أريولا'],
+      showWin: () => this.setState({ view: 'win' }),
+      showDraw: () => this.setState({ view: 'draw' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

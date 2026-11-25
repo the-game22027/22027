@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لغم · ملعب الألغام</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: -120px; top: -220px; width: 630px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, {{ topGlow }}, rgba(7,17,12,0) 100%)"></div>
+  <div style="position: absolute; left: -90px; top: 220px; width: 570px; height: 480px; border-radius: 50%; background: radial-gradient(closest-side, {{ centerGlow }}, rgba(7,17,12,0) 100%)"></div>
+
+  <div style="position: absolute; left: 26px; top: 190px; width: 150px; height: 96px; border-radius: 50%; background: radial-gradient(closest-side, rgba(21,38,28,0.55), rgba(7,17,12,0))"></div>
+  <div style="position: absolute; right: 14px; top: 470px; width: 170px; height: 110px; border-radius: 50%; background: radial-gradient(closest-side, rgba(21,38,28,0.50), rgba(7,17,12,0))"></div>
+  <div style="position: absolute; left: 72px; top: 610px; width: 190px; height: 100px; border-radius: 50%; background: radial-gradient(closest-side, rgba(21,38,28,0.45), rgba(7,17,12,0))"></div>
+
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 0">
+    <g stroke="{{ pitchLine }}" stroke-width="1.4">
+      <rect x="18" y="108" width="354" height="680" rx="12"></rect>
+      <line x1="18" y1="448" x2="372" y2="448"></line>
+      <circle cx="195" cy="448" r="76"></circle>
+      <rect x="95" y="108" width="200" height="92"></rect>
+      <rect x="95" y="696" width="200" height="92"></rect>
+    </g>
+
+    <g stroke="{{ radarRing }}" stroke-width="1.2">
+      <circle cx="195" cy="410" r="118" stroke-dasharray="6 8"></circle>
+      <circle cx="195" cy="410" r="176" stroke-dasharray="4 10"></circle>
+      <circle cx="195" cy="410" r="236"></circle>
+    </g>
+
+    <g stroke="{{ mineStroke }}" stroke-width="1.6">
+      <circle cx="88" cy="288" r="11"></circle>
+      <circle cx="88" cy="288" r="22" stroke-dasharray="3 5"></circle>
+      <path d="M88 272v-5 M88 304v5 M72 288h-5 M104 288h5 M77 277l-4-4 M99 299l4 4 M99 277l4-4 M77 299l-4 4"></path>
+
+      <circle cx="304" cy="364" r="11"></circle>
+      <circle cx="304" cy="364" r="24" stroke-dasharray="3 5"></circle>
+      <path d="M304 348v-5 M304 380v5 M288 364h-5 M320 364h5 M293 353l-4-4 M315 375l4 4 M315 353l4-4 M293 375l-4 4"></path>
+
+      <circle cx="122" cy="596" r="10"></circle>
+      <circle cx="122" cy="596" r="20" stroke-dasharray="3 5"></circle>
+      <path d="M122 581v-4 M122 611v4 M107 596h-4 M137 596h4"></path>
+
+      <circle cx="286" cy="656" r="10"></circle>
+      <circle cx="286" cy="656" r="20" stroke-dasharray="3 5"></circle>
+      <path d="M286 641v-4 M286 671v4 M271 656h-4 M301 656h4"></path>
+    </g>
+
+    <g stroke="{{ blastStroke }}" stroke-width="2">
+      <circle cx="195" cy="410" r="56"></circle>
+      <path d="M195 326v20 M195 474v20 M111 410h20 M259 410h20 M136 351l14 14 M240 455l14 14 M254 351l-14 14 M150 455l-14 14"></path>
+    </g>
+  </svg>
+
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 280px; background: linear-gradient(to top, rgba(7,17,12,0.96) 45%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["bury","play","rival","scan","boom","win"],"default":"play"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'play';
+    const looks = {
+      bury: {
+        topGlow: 'rgba(255,178,26,0.12)',
+        centerGlow: 'rgba(255,178,26,0.06)',
+        pitchLine: 'rgba(238,243,234,0.07)',
+        radarRing: 'rgba(255,178,26,0.12)',
+        mineStroke: 'rgba(255,178,26,0.22)',
+        blastStroke: 'rgba(0,0,0,0)',
+        tint: 'rgba(0,0,0,0)',
+      },
+      play: {
+        topGlow: 'rgba(255,178,26,0.08)',
+        centerGlow: 'rgba(238,243,234,0.04)',
+        pitchLine: 'rgba(238,243,234,0.06)',
+        radarRing: 'rgba(238,243,234,0.07)',
+        mineStroke: 'rgba(238,243,234,0.10)',
+        blastStroke: 'rgba(0,0,0,0)',
+        tint: 'rgba(0,0,0,0)',
+      },
+      rival: {
+        topGlow: 'rgba(91,184,255,0.13)',
+        centerGlow: 'rgba(91,184,255,0.06)',
+        pitchLine: 'rgba(238,243,234,0.06)',
+        radarRing: 'rgba(91,184,255,0.14)',
+        mineStroke: 'rgba(91,184,255,0.16)',
+        blastStroke: 'rgba(0,0,0,0)',
+        tint: 'rgba(0,0,0,0)',
+      },
+      scan: {
+        topGlow: 'rgba(246,210,30,0.14)',
+        centerGlow: 'rgba(246,210,30,0.12)',
+        pitchLine: 'rgba(238,243,234,0.06)',
+        radarRing: 'rgba(246,210,30,0.28)',
+        mineStroke: 'rgba(246,210,30,0.24)',
+        blastStroke: 'rgba(0,0,0,0)',
+        tint: 'rgba(246,210,30,0.03)',
+      },
+      boom: {
+        topGlow: 'rgba(240,68,58,0.20)',
+        centerGlow: 'rgba(240,68,58,0.20)',
+        pitchLine: 'rgba(240,68,58,0.10)',
+        radarRing: 'rgba(240,68,58,0.26)',
+        mineStroke: 'rgba(240,68,58,0.34)',
+        blastStroke: 'rgba(240,68,58,0.38)',
+        tint: 'rgba(240,68,58,0.06)',
+      },
+      win: {
+        topGlow: 'rgba(47,211,107,0.20)',
+        centerGlow: 'rgba(255,178,26,0.14)',
+        pitchLine: 'rgba(238,243,234,0.12)',
+        radarRing: 'rgba(47,211,107,0.24)',
+        mineStroke: 'rgba(255,178,26,0.28)',
+        blastStroke: 'rgba(0,0,0,0)',
+        tint: 'rgba(0,0,0,0)',
+      },
+    };
+    return looks[mode] || looks.play;
+  }
+}
+</script>
+</body>
+</html>

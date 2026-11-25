@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Grid board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" role="grid" aria-label="لوحة إكس أو" style="width: 342px; display: grid; grid-template-columns: 64px repeat(3, 86px); gap: 6px; font-family: 'Readex Pro', sans-serif; color: #F3F6EF">
+  <span aria-hidden="true"></span>
+  <sc-for list="{{ cols }}" as="col" hint-placeholder-count="3">
+    <span role="columnheader" style="height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+      <span style="width: 32px; height: 32px; border-radius: 16px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #93A89A">{{ col.code }}</span>
+      <span style="font-size: 11px; font-weight: 500">{{ col.name }}</span>
+    </span>
+  </sc-for>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="3">
+    <span role="rowheader" style="height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+      <span style="width: 32px; height: 32px; border-radius: 16px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #93A89A">{{ row.code }}</span>
+      <span style="font-size: 11px; font-weight: 500; text-align: center">{{ row.name }}</span>
+    </span>
+    <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="3">
+      <span role="gridcell" aria-label="{{ cell.aria }}" style="height: 86px; box-sizing: border-box; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; background: {{ cell.background }}; border: {{ cell.border }}; box-shadow: {{ cell.glow }}; color: {{ cell.color }}">
+        <span style="font-size: 10px; font-weight: 500; opacity: 0.85">{{ cell.top }}</span>
+        <span style="font-size: 13px; font-weight: 600; line-height: 1.25">{{ cell.label }}</span>
+      </span>
+    </sc-for>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stage":{"editor":"enum","options":["rivalMissed","myTurn","result"],"default":"myTurn"},"$preview":{"width":342,"height":340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stage = this.props.stage ?? 'myTurn';
+    const rows = [['ريال مدريد', 'RMA'], ['برشلونة', 'BAR'], ['يوفنتوس', 'JUV']];
+    const cols = [['البرازيل', 'BR'], ['فرنسا', 'FR'], ['الأرجنتين', 'AR']];
+    const owned = {
+      '0,0': ['rival', 'مارسيلو'],
+      '2,0': ['rival', 'دانيلو'],
+      '0,1': ['mine', 'بنزيما'],
+      '1,1': ['mine', 'جريزمان'],
+    };
+    if (stage === 'rivalMissed') owned['1,0'] = ['missed', 'كاكا'];
+    if (stage === 'myTurn') owned['2,1'] = ['selected', '؟'];
+    if (stage === 'result') {
+      owned['2,1'] = ['mine', 'بوجبا'];
+      for (const key of ['0,1', '1,1', '2,1']) owned[key] = ['win', owned[key][1]];
+      owned['1,0'] = ['sample', 'نيمار'];
+      owned['0,2'] = ['sample', 'دي ماريا'];
+      owned['1,2'] = ['sample', 'ميسي'];
+      owned['2,2'] = ['sample', 'ديبالا'];
+    }
+    const looks = {
+      empty: { background: '#15261C', border: '1px solid rgba(238,243,234,0.16)', glow: 'none', color: '#F3F6EF', top: '' },
+      selected: { background: '#1D3326', border: '2px solid #FFB21A', glow: '0 0 16px rgba(255,178,26,0.35)', color: '#FFB21A', top: 'اخترتها' },
+      mine: { background: '#FFB21A', border: '0', glow: 'none', color: '#1A1200', top: 'أنت' },
+      win: { background: '#FFB21A', border: '0', glow: '0 0 18px rgba(255,178,26,0.6)', color: '#1A1200', top: 'أنت' },
+      rival: { background: '#5BB8FF', border: '0', glow: 'none', color: '#04121F', top: 'كريم' },
+      missed: { background: '#15261C', border: '2px solid #F0443A', glow: 'none', color: '#F0443A', top: 'غلط' },
+      sample: { background: 'transparent', border: '1px dashed rgba(238,243,234,0.16)', glow: 'none', color: '#93A89A', top: 'مثلاً' },
+    };
+    return {
+      cols: cols.map(([name, code]) => ({ name, code })),
+      rows: rows.map(([rowName, code], r) => ({
+        name: rowName,
+        code,
+        cells: cols.map(([colName], c) => {
+          const [kind, label] = owned[r + ',' + c] || ['empty', ''];
+          return Object.assign({ label, aria: rowName + ' × ' + colName + (label ? ': ' + label : '') }, looks[kind]);
+        }),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

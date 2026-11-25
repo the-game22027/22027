@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المزاد</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="AuctionHall" mode="{{ worldMode }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="المزاد" round="{{ roundLabel }}" segment-no="2" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" turn="{{ barTurn }}" rival-bot="{{ isBot }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <sc-if value="{{ isPicking }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="اختيار القائمة" style="position: absolute; top: 128px; left: 20px; right: 20px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(255,178,26,0.45); display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #FFB21A; color: #1A1200; font-size: 12px; font-weight: 600">دورك تختار القائمة</span>
+        <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 22px; color: {{ clockColor }}">{{ phaseClock }}</span>
+      </div>
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 26px; line-height: 1.2">اختار قائمة من التلاتة للمزاد</h1>
+      <span style="font-size: 12px; color: #93A89A">اللي بيختار بيفتح المزاد الأول. لو الوقت خلص، السيرفر بيختار عشوائي.</span>
+    </section>
+
+    <div aria-label="القوائم المتاحة" style="position: absolute; top: 266px; left: 20px; right: 20px; display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{ listCards }}" as="card" hint-placeholder-count="3">
+        <button type="button" onClick="{{ card.pick }}" style="width: 100%; min-height: 112px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; text-align: right; display: flex; flex-direction: column; gap: 8px; font-family: 'Readex Pro', sans-serif; cursor: pointer">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 12px; font-weight: 600; color: #93A89A">قائمة {{ card.no }}</span>
+            <span style="padding: 3px 10px; border-radius: 999px; background: #1D3326; color: #FFB21A; font-family: Oswald, sans-serif; font-weight: 700; font-size: 14px">{{ card.countLabel }}</span>
+          </div>
+          <span style="font-size: 16px; font-weight: 600; line-height: 1.45">{{ card.title }}</span>
+          <span style="font-size: 12px; color: #93A89A">{{ card.sub }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="position: absolute; left: 20px; right: 20px; bottom: 28px; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.10); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #93A89A">
+      <span>عدد الإجابات باين للاتنين · أقل فتح للمزاد 1</span>
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #FFB21A">أول 3</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isBidding }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="القائمة المختارة" style="position: absolute; top: 126px; left: 20px; right: 20px; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.14); display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="font-size: 12px; color: #93A89A">قائمة الجولة</span>
+        <span style="padding: 2px 10px; border-radius: 999px; background: #1D3326; color: #FFB21A; font-family: Oswald, sans-serif; font-weight: 700; font-size: 13px">{{ listCount }} اسم في القائمة</span>
+      </div>
+      <span style="font-size: 15px; font-weight: 600; line-height: 1.45">{{ listTitle }}</span>
+    </section>
+
+    <section aria-label="لوحة المزايدة" style="position: absolute; top: 224px; left: 20px; right: 20px; box-sizing: border-box; padding: 16px; border-radius: 20px; background: #0E1B14; border: 1.5px solid {{ bidBoardBorder }}; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: {{ bidTurnBg }}; color: {{ bidTurnColor }}; font-size: 13px; font-weight: 600">{{ bidTurnText }}</span>
+        <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 22px; color: {{ clockColor }}">{{ phaseClock }}</span>
+      </div>
+
+      <span style="font-size: 13px; color: #93A89A">{{ bidHeaderLabel }}</span>
+      <div style="display: flex; align-items: baseline; gap: 8px">
+        <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 64px; line-height: 1; color: {{ currentBidColor }}">{{ currentBidDisplay }}</span>
+        <span style="font-family: Oswald, sans-serif; font-weight: 600; font-size: 22px; color: #93A89A">/ {{ listCount }}</span>
+      </div>
+      <span style="font-size: 12px; color: #93A89A">{{ currentBidderLine }}</span>
+
+      <div style="width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(238,243,234,0.08)">
+        <sc-for list="{{ bidHistory }}" as="entry" hint-placeholder-count="3">
+          <span style="padding: 3px 10px; border-radius: 999px; background: #15261C; border: {{ entry.border }}; color: {{ entry.color }}; font-size: 12px; font-weight: 600">{{ entry.label }}</span>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-if value="{{ isMyBidTurn }}" hint-placeholder-val="{{ true }}">
+      <section aria-label="أزرار المزايدة" style="position: absolute; left: 20px; right: 20px; bottom: 26px; box-sizing: border-box; padding: 14px; border-radius: 20px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.14); display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <button type="button" onClick="{{ stepDown }}" aria-label="قلّل المزايدة" style="width: 48px; height: 48px; border-radius: 12px; border: 1px solid rgba(238,243,234,0.16); background: #15261C; color: #F3F6EF; font: 700 22px 'Readex Pro', sans-serif; cursor: pointer">−</button>
+            <span style="min-width: 42px; text-align: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 34px; color: #FFB21A">{{ draftBid }}</span>
+            <button type="button" onClick="{{ stepUp }}" aria-label="زوّد المزايدة" style="width: 48px; height: 48px; border-radius: 12px; border: 1px solid rgba(238,243,234,0.16); background: #15261C; color: #F3F6EF; font: 700 22px 'Readex Pro', sans-serif; cursor: pointer">+</button>
+          </div>
+          <button type="button" onClick="{{ pickAllIn }}" style="min-height: 48px; padding: 0 12px; border-radius: 12px; background: #1D3326; border: 1.5px solid #F6D21E; color: #F6D21E; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">كله يا عم! ({{ listCount }})</button>
+        </div>
+
+        <button type="button" onClick="{{ placeBid }}" style="width: 100%; height: 52px; border-radius: 14px; border: 0; background: {{ bidBtnBg }}; color: #1A1200; font: 600 16px 'Readex Pro', sans-serif; cursor: pointer">{{ bidBtnLabel }}</button>
+
+        <sc-if value="{{ canCall }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ callOpponent }}" style="width: 100%; height: 48px; border-radius: 14px; background: #15261C; border: 1px solid rgba(91,184,255,0.45); color: #F3F6EF; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">اتفضل ورّيني (خليه يثبت {{ currentBidDisplay }})</button>
+        </sc-if>
+
+        <span style="font-size: 11.5px; color: #93A89A; text-align: center">{{ bidTimeoutHint }}</span>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isRivalBidTurn }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 20px; right: 20px; bottom: 26px; box-sizing: border-box; padding: 16px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(91,184,255,0.40); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 14px; font-weight: 600; color: #5BB8FF">{{ rivalLabel }} بيفكر يزايد ولا يقولك اتفضل ورّيني…</span>
+        <button type="button" onClick="{{ simRivalBid }}" style="height: 48px; border-radius: 12px; border: 0; background: #15261C; color: #F3F6EF; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">شوف رد خصمك</button>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isProving }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="إثبات المزايدة" style="position: absolute; top: 124px; left: 20px; right: 20px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1.5px solid {{ proofBorder }}; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: {{ proofPillBg }}; color: {{ proofPillColor }}; font-size: 12px; font-weight: 600">{{ proofPillText }}</span>
+        <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 22px; color: {{ clockColor }}">{{ phaseClock }}</span>
+      </div>
+      <span style="font-size: 13.5px; font-weight: 600; line-height: 1.4">{{ listTitle }}</span>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgba(238,243,234,0.08)">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="font-size: 12px; color: #93A89A">المطلوب:</span>
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: #2FD36B">{{ foundCount }} / {{ targetBid }}</span>
+        </div>
+        <div aria-label="الأخطاء" style="display: flex; align-items: center; gap: 6px">
+          <span style="font-size: 12px; color: #93A89A">أخطاء:</span>
+          <sc-for list="{{ strikeCards }}" as="card" hint-placeholder-count="3">
+            <span style="width: 12px; height: 18px; border-radius: 3px; background: {{ card.bg }}; border: {{ card.border }}; transform: rotate(-8deg)"></span>
+          </sc-for>
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 14px; color: {{ strikeTextColor }}">{{ strikesCount }}/{{ maxWrong }}</span>
+        </div>
+      </div>
+    </section>
+
+    <sc-if value="{{ hasProofBanner }}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="position: absolute; top: 266px; left: 20px; right: 20px; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; background: #0E1B14; border: 1px solid {{ proofBannerBorder }}; display: flex; align-items: flex-start; gap: 10px">
+        <span aria-hidden="true" style="flex: none; width: 13px; height: 18px; border-radius: 3px; background: {{ proofBannerCard }}; transform: rotate(-10deg); margin-top: 2px"></span>
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 13.5px; font-weight: 600">{{ proofBannerTitle }}</span>
+          <span style="font-size: 12px; color: #93A89A; line-height: 1.4">{{ proofBannerBody }}</span>
+        </span>
+      </div>
+    </sc-if>
+
+    <section aria-label="الأسماء اللي اتقالت" style="position: absolute; top: {{ proofFeedTop }}; left: 20px; right: 20px; bottom: {{ proofFeedBottom }}; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; flex-direction: column; gap: 8px; overflow-y: auto">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 12px; font-weight: 600; color: #93A89A">الإجابات مباشر للاتنين</span>
+        <span style="font-size: 11px; color: #93A89A">{{ proofSubHint }}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ proofFeed }}" as="row" hint-placeholder-count="4">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #15261C; border: {{ row.border }}">
+            <span style="font-size: 14px; font-weight: 600">{{ row.name }}</span>
+            <span style="flex: none; padding: 2px 9px; border-radius: 999px; background: {{ row.badgeBg }}; color: {{ row.badgeColor }}; font-size: 11px; font-weight: 600">{{ row.badge }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-if value="{{ showProverBar }}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; left: 0; right: 0; bottom: 0">
+        <dc-import name="AnswerBar" prompt="{{ provePrompt }}" value="{{ draftName }}" placeholder="اكتب اسم لاعب من القائمة" timer-text="{{ phaseClock }}" timer-share="{{ proofShare }}" button-label="ابعت" accent="{{ proveAccent }}" on-input="{{ handleNameInput }}" on-send="{{ handleNameSubmit }}" hint-size="390px,160px"></dc-import>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showRivalProverCard }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 20px; right: 20px; bottom: 26px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(91,184,255,0.40); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13.5px; font-weight: 600; color: #5BB8FF">{{ rivalLabel }} بيثبت المزايدة.. لو وقع ليك فرصة تسرق الجولة</span>
+        <div style="display: flex; gap: 8px">
+          <button type="button" onClick="{{ simRivalBust }}" style="flex: 1; min-height: 44px; border-radius: 12px; border: 0; background: #FFB21A; color: #1A1200; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">وقع! اسرق الجولة</button>
+          <a href="AuctionResult.dc.html" style="flex: 1; min-height: 44px; border-radius: 12px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-decoration: none">نتيجة الجولة</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isProvedWin }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 20px; right: 20px; bottom: 26px">
+        <a href="AuctionResult.dc.html" style="height: 56px; border-radius: 14px; background: #2FD36B; color: #07110C; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">أثبتّها! شوف النتيجة والقائمة كاملة</a>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isStealing }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="فرصة سرقة الجولة" style="position: absolute; top: 126px; left: 20px; right: 20px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1.5px solid #FFB21A; display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="padding: 3px 10px; border-radius: 999px; background: #FFB21A; color: #1A1200; font-size: 12px; font-weight: 600">فرصة سرقة الجولة!</span>
+        <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 24px; color: {{ clockColor }}">{{ phaseClock }}</span>
+      </div>
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.15; color: #FFB21A">{{ stealHeadline }}</h1>
+      <span style="font-size: 12.5px; color: #93A89A; line-height: 1.5">هات اسم واحد بس محدش قاله من القائمة. لو غلط أو الوقت خلص، محدش يكسب الجولة.</span>
+    </section>
+
+    <section aria-label="أسماء اتقالت خلاص" style="position: absolute; top: 274px; left: 20px; right: 20px; bottom: 174px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
+      <span style="font-size: 13px; font-weight: 600">{{ listTitle }}</span>
+      <span style="font-size: 12px; color: #93A89A">اتقال قبل كده (ممنوع التكرار):</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ stealUsedChips }}" as="chip" hint-placeholder-count="4">
+          <span style="padding: 5px 10px; border-radius: 999px; background: #15261C; border: 1px solid rgba(91,184,255,0.40); color: #5BB8FF; font-size: 12px; font-weight: 500">{{ chip }}</span>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasStealResult }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="margin-top: 6px; padding: 12px; border-radius: 14px; background: #15261C; border: 1px solid {{ stealResBorder }}; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 14px; font-weight: 600; color: {{ stealResColor }}">{{ stealResTitle }}</span>
+          <a href="AuctionResult.dc.html" style="height: 46px; border-radius: 12px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; text-decoration: none">شوف نتيجة الجولة وكشف القائمة</a>
+        </div>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{ showStealBar }}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; left: 0; right: 0; bottom: 0">
+        <dc-import name="AnswerBar" prompt="اسم واحد محدش قاله لسرقة الجولة" value="{{ draftName }}" placeholder="اكتب اسم اللاعب" timer-text="{{ phaseClock }}" timer-share="{{ stealShare }}" button-label="اسرق!" accent="#FFB21A" on-input="{{ handleNameInput }}" on-send="{{ handleNameSubmit }}" hint-size="390px,160px"></dc-import>
+      </div>
+    </sc-if>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["pick","bid","prove","allin","steal","rivalProve"],"default":"pick"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  listsData() {
+    return [
+      {
+        title: 'صانعو أهداف ليفربول في دوري أبطال أوروبا 2018-19',
+        players: [
+          { name: 'محمد صلاح', keys: ['صلاح', 'محمد صلاح'] },
+          { name: 'ساديو ماني', keys: ['ماني', 'ساديو ماني'] },
+          { name: 'جوردان هندرسون', keys: ['هندرسون', 'جوردان هندرسون'] },
+          { name: 'فيرجيل فان دايك', keys: ['فان دايك', 'فيرجيل فان دايك', 'فاندايك'] },
+          { name: 'روبرتو فيرمينو', keys: ['فيرمينو', 'روبرتو فيرمينو'] },
+          { name: 'شيردان شاكيري', keys: ['شاكيري', 'شيردان شاكيري'] },
+          { name: 'ترنت ألكسندر-أرنولد', keys: ['ارنولد', 'ترينت', 'ترنت ارنولد', 'ترنت الكسندر ارنولد'] },
+          { name: 'جيمس ميلنر', keys: ['ميلنر', 'جيمس ميلنر'] },
+          { name: 'دانييل ستوريدج', keys: ['ستوريدج', 'دانييل ستوريدج'] },
+          { name: 'جورجينيو فينالدوم', keys: ['فينالدوم', 'جورجينيو فينالدوم'] },
+          { name: 'أندرو روبرتسون', keys: ['روبرتسون', 'اندرو روبرتسون'] },
+          { name: 'جويل ماتيب', keys: ['ماتيب', 'جويل ماتيب'] },
+        ],
+      },
+      {
+        title: 'صانعو أهداف يوفنتوس في دوري أبطال أوروبا 2015-16',
+        players: [
+          { name: 'بول بوغبا', keys: ['بوغبا', 'بوجبا', 'بول بوغبا', 'بول بوجبا'] },
+          { name: 'ماريو ماندجوكيتش', keys: ['ماندجوكيتش', 'ماريو ماندجوكيتش'] },
+          { name: 'ألفارو موراتا', keys: ['موراتا', 'الفارو موراتا'] },
+          { name: 'أندريا بارزالي', keys: ['بارزالي', 'اندريا بارزالي'] },
+          { name: 'ستيفان ليختشتاينر', keys: ['ليختشتاينر', 'ستيفان ليختشتاينر'] },
+          { name: 'ألكس ساندرو', keys: ['ساندرو', 'الكس ساندرو', 'اليكس ساندرو'] },
+        ],
+      },
+      {
+        title: 'صانعو أهداف إيه سي ميلان في الدوري الإيطالي 2020-21',
+        players: [
+          { name: 'زلاتان إبراهيموفيتش', keys: ['زلاتان', 'ابراهيموفيتش', 'زلاتان ابراهيموفيتش'] },
+          { name: 'رفائيل لياو', keys: ['لياو', 'رفائيل لياو', 'رافائيل لياو'] },
+          { name: 'خاقان جال خان أوغلي', keys: ['تشالهان اوغلو', 'جال خان اوغلي', 'هاكان'] },
+          { name: 'سيمون كيير', keys: ['كيير', 'سيمون كيير'] },
+          { name: 'إبراهيم دياز', keys: ['ابراهيم دياز', 'دياز'] },
+          { name: 'فرانك كيسي', keys: ['كيسي', 'فرانك كيسي'] },
+          { name: 'تيو هرنانديز', keys: ['تيو', 'تيو هرنانديز'] },
+          { name: 'أنته ريبيتش', keys: ['ريبيتش', 'انته ريبيتش'] },
+          { name: 'ديوغو دالوت', keys: ['دالوت', 'ديوغو دالوت'] },
+          { name: 'أليسيو رومانيولي', keys: ['رومانيولي', 'اليسيو رومانيولي'] },
+          { name: 'ألكس سايليمايكرس', keys: ['سايليمايكرس', 'الكس سايليمايكرس'] },
+          { name: 'دافيد كالابريا', keys: ['كالابريا', 'دافيد كالابريا'] },
+          { name: 'إسماعيل بن ناصر', keys: ['بن ناصر', 'اسماعيل بن ناصر'] },
+          { name: 'رادي كرونيتش', keys: ['كرونيتش', 'رادي كرونيتش'] },
+        ],
+      },
+    ];
+  }
+  norm(text) {
+    return String(text || '')
+      .trim()
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ');
+  }
+  initialState() {
+    const start = this.props.start ?? 'pick';
+    if (start === 'bid') {
+      return {
+        phase: 'BIDDING',
+        listIndex: 0,
+        secondsLeft: 7,
+        meScore: 1,
+        rivalScore: 1,
+        bids: [{ who: 'me', amount: 3 }, { who: 'rival', amount: 4 }],
+        bidTurn: 'me',
+        draftBid: 5,
+        prover: 'me',
+        targetBid: 5,
+        allIn: false,
+        proofFeed: [],
+        usedNames: [],
+        strikes: 0,
+        proofBanner: null,
+        stealResult: null,
+        draftName: 'محمد صلاح',
+      };
+    }
+    if (start === 'prove') {
+      return {
+        phase: 'PROVING',
+        listIndex: 0,
+        secondsLeft: 28,
+        meScore: 1,
+        rivalScore: 1,
+        bids: [{ who: 'me', amount: 5 }],
+        bidTurn: 'me',
+        draftBid: 5,
+        prover: 'me',
+        targetBid: 5,
+        allIn: false,
+        proofFeed: [
+          { name: 'دييغو جوتا', outcome: 'WRONG' },
+          { name: 'روبرتو فيرمينو', outcome: 'CORRECT' },
+          { name: 'ساديو ماني', outcome: 'CORRECT' },
+          { name: 'محمد صلاح', outcome: 'CORRECT' },
+        ],
+        usedNames: ['محمد صلاح', 'ساديو ماني', 'روبرتو فيرمينو'],
+        strikes: 1,
+        proofBanner: { kind: 'red', title: 'دييغو جوتا مش في القائمة · غلطة 1 من 3', body: 'جوتا انضم لليفربول في 2020. فاضلك غلطتين وتقع.' },
+        stealResult: null,
+        draftName: 'فان دايك',
+      };
+    }
+    if (start === 'allin') {
+      return {
+        phase: 'PROVING',
+        listIndex: 1,
+        secondsLeft: 34,
+        meScore: 1,
+        rivalScore: 2,
+        bids: [{ who: 'me', amount: 6 }],
+        bidTurn: 'me',
+        draftBid: 6,
+        prover: 'me',
+        targetBid: 6,
+        allIn: true,
+        proofFeed: [
+          { name: 'ألفارو موراتا', outcome: 'CORRECT' },
+          { name: 'ماريو ماندجوكيتش', outcome: 'CORRECT' },
+          { name: 'بول بوغبا', outcome: 'CORRECT' },
+        ],
+        usedNames: ['بول بوغبا', 'ماريو ماندجوكيتش', 'ألفارو موراتا'],
+        strikes: 0,
+        proofBanner: { kind: 'gold', title: 'كله يا عم! بـ 2 نقطة كاملة', body: 'المزاد اتقفل علطول. غلطة واحدة بس وتخسر الجولة لفرصة سرقة.' },
+        stealResult: null,
+        draftName: 'ساندرو',
+      };
+    }
+    if (start === 'steal') {
+      return {
+        phase: 'STEALING',
+        listIndex: 0,
+        secondsLeft: 8,
+        meScore: 1,
+        rivalScore: 1,
+        bids: [{ who: 'rival', amount: 6 }],
+        bidTurn: 'me',
+        draftBid: 6,
+        prover: 'rival',
+        targetBid: 6,
+        allIn: false,
+        proofFeed: [],
+        usedNames: ['محمد صلاح', 'ساديو ماني', 'روبرتو فيرمينو', 'ترنت ألكسندر-أرنولد'],
+        strikes: 3,
+        proofBanner: null,
+        stealResult: null,
+        draftName: 'فان دايك',
+      };
+    }
+    if (start === 'rivalProve') {
+      return {
+        phase: 'PROVING',
+        listIndex: 0,
+        secondsLeft: 21,
+        meScore: 1,
+        rivalScore: 0,
+        bids: [{ who: 'rival', amount: 6 }],
+        bidTurn: 'rival',
+        draftBid: 6,
+        prover: 'rival',
+        targetBid: 6,
+        allIn: false,
+        proofFeed: [
+          { name: 'فيليبي كوتينيو', outcome: 'WRONG' },
+          { name: 'ترنت ألكسندر-أرنولد', outcome: 'CORRECT' },
+          { name: 'روبرتو فيرمينو', outcome: 'CORRECT' },
+          { name: 'ساديو ماني', outcome: 'CORRECT' },
+          { name: 'محمد صلاح', outcome: 'CORRECT' },
+        ],
+        usedNames: ['محمد صلاح', 'ساديو ماني', 'روبرتو فيرمينو', 'ترنت ألكسندر-أرنولد'],
+        strikes: 2,
+        proofBanner: { kind: 'red', title: 'البوت المحترف قال كوتينيو · غلطة 2 من 3', body: 'غلط واحد كمان للبوت وهتفتحلك فرصة سرقة الجولة في 10 ثواني.' },
+        stealResult: null,
+        draftName: 'فان دايك',
+      };
+    }
+    return {
+      phase: 'PICKING',
+      listIndex: 0,
+      secondsLeft: 9,
+      meScore: 0,
+      rivalScore: 0,
+      bids: [],
+      bidTurn: 'me',
+      draftBid: 3,
+      prover: 'me',
+      targetBid: 3,
+      allIn: false,
+      proofFeed: [],
+      usedNames: [],
+      strikes: 0,
+      proofBanner: null,
+      stealResult: null,
+      draftName: 'محمد صلاح',
+    };
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    if (s.stealResult) return;
+    if (s.phase === 'PROVING' && s.usedNames.length >= s.targetBid) return;
+    if (s.secondsLeft > 1) {
+      this.setState({ secondsLeft: s.secondsLeft - 1 });
+      return;
+    }
+    if (s.phase === 'PICKING') {
+      this.pickList(0);
+    } else if (s.phase === 'BIDDING') {
+      if (s.bids.length === 0) this.submitBid(1);
+      else this.startProof(s.bids[s.bids.length - 1].who, s.bids[s.bids.length - 1].amount, false, 'الوقت خلص في المزايدة');
+    } else if (s.phase === 'PROVING') {
+      this.setState({ phase: 'STEALING', secondsLeft: 10, draftName: 'فان دايك' });
+    } else if (s.phase === 'STEALING') {
+      this.setState({ stealResult: { kind: 'bust', title: 'الوقت خلص! محدش كسب الجولة (BUST)' } });
+    }
+  }
+  pickList(index) {
+    const list = this.listsData()[index];
+    this.setState({
+      phase: 'BIDDING',
+      listIndex: index,
+      secondsLeft: 8,
+      bids: [],
+      bidTurn: 'me',
+      draftBid: Math.min(3, list.players.length),
+    });
+  }
+  stepBid(delta) {
+    const s = this.current();
+    const list = this.listsData()[s.listIndex];
+    const last = s.bids.length ? s.bids[s.bids.length - 1].amount : 0;
+    const min = last === 0 ? 1 : last + 1;
+    const next = Math.max(min, Math.min(list.players.length, s.draftBid + delta));
+    this.setState({ draftBid: next });
+  }
+  pickAllIn() {
+    const s = this.current();
+    const list = this.listsData()[s.listIndex];
+    this.setState({ draftBid: list.players.length });
+  }
+  submitBid(explicitAmount) {
+    const s = this.current();
+    const list = this.listsData()[s.listIndex];
+    const amount = typeof explicitAmount === 'number' ? explicitAmount : s.draftBid;
+    const nextBids = s.bids.concat([{ who: 'me', amount }]);
+    if (amount >= list.players.length) {
+      this.startProof('me', list.players.length, true, 'كله يا عم! بـ 2 نقطة كاملة · غلطة واحدة بس');
+      return;
+    }
+    this.setState({ bids: nextBids, bidTurn: 'rival', secondsLeft: 8 });
+  }
+  simulateRivalBid() {
+    const s = this.current();
+    const list = this.listsData()[s.listIndex];
+    const last = s.bids[s.bids.length - 1].amount;
+    if (last >= Math.min(5, list.players.length - 1)) {
+      this.startProof('me', last, false, 'كريم قالك: اتفضل ورّيني!');
+      return;
+    }
+    const rivalAmount = last + 1;
+    this.setState({
+      bids: s.bids.concat([{ who: 'rival', amount: rivalAmount }]),
+      bidTurn: 'me',
+      draftBid: Math.min(list.players.length, rivalAmount + 1),
+      secondsLeft: 8,
+    });
+  }
+  callOpponent() {
+    const s = this.current();
+    if (!s.bids.length) return;
+    const last = s.bids[s.bids.length - 1];
+    this.startProof(last.who, last.amount, false, 'قلتله: اتفضل ورّيني!');
+  }
+  startProof(prover, amount, allIn, bannerTitle) {
+    const list = this.listsData()[this.current().listIndex];
+    this.setState({
+      phase: 'PROVING',
+      prover,
+      targetBid: amount,
+      allIn,
+      secondsLeft: 45,
+      proofFeed: [],
+      usedNames: [],
+      strikes: 0,
+      proofBanner: {
+        kind: allIn ? 'gold' : 'amber',
+        title: bannerTitle,
+        body: allIn ? 'المطلوب كل القائمة (' + amount + ') · غلطة واحدة وتقع.' : 'معاك 45 ثانية تثبت ' + amount + ' أسماء · مسموح بـ 3 غلطات بس.',
+      },
+      draftName: list.players[0].name,
+    });
+  }
+  handleNameInput(e) {
+    this.setState({ draftName: e && e.target ? e.target.value : '' });
+  }
+  handleNameSubmit() {
+    const s = this.current();
+    const list = this.listsData()[s.listIndex];
+    const text = String(s.draftName || '').trim();
+    if (!text) return;
+    const clean = this.norm(text);
+    const match = list.players.find((p) => p.keys.some((k) => this.norm(k) === clean)) || null;
+    if (s.phase === 'STEALING') {
+      if (match && !s.usedNames.includes(match.name)) {
+        this.setState({
+          usedNames: s.usedNames.concat([match.name]),
+          meScore: s.meScore + 1,
+          stealResult: { kind: 'win', title: 'سرقت الجولة بـ ' + match.name + '! (+1 نقطة)' },
+        });
+      } else {
+        this.setState({
+          stealResult: { kind: 'bust', title: text + ' غلط أو متكرر.. محدش كسب الجولة (BUST)' },
+        });
+      }
+      return;
+    }
+    if (s.phase !== 'PROVING' || s.prover !== 'me') return;
+    const maxWrong = s.allIn ? 1 : 3;
+    if (match && !s.usedNames.includes(match.name)) {
+      const nextUsed = s.usedNames.concat([match.name]);
+      const nextUnused = list.players.find((p) => !nextUsed.includes(p.name));
+      this.setState({
+        usedNames: nextUsed,
+        proofFeed: [{ name: match.name, outcome: 'CORRECT' }].concat(s.proofFeed),
+        proofBanner: nextUsed.length >= s.targetBid ? { kind: 'win', title: 'أثبتّها! كسبت الجولة', body: s.allIn ? 'كسبت +2 نقطة (كله يا عم!).' : 'كسبت +1 نقطة.' } : null,
+        draftName: nextUnused ? nextUnused.name : '',
+      });
+    } else {
+      const outcome = match ? 'REPEATED' : 'WRONG';
+      const nextStrikes = s.strikes + 1;
+      const nextFeed = [{ name: match ? match.name : text, outcome }].concat(s.proofFeed);
+      if (nextStrikes >= maxWrong) {
+        this.setState({
+          strikes: nextStrikes,
+          proofFeed: nextFeed,
+          phase: 'STEALING',
+          prover: 'me',
+          secondsLeft: 10,
+          stealResult: { kind: 'bust', title: 'وقعت في الإثبات! خصمك معاه 10 ثواني يسرق الجولة باسم واحد.' },
+        });
+      } else {
+        this.setState({
+          strikes: nextStrikes,
+          proofFeed: nextFeed,
+          proofBanner: {
+            kind: 'red',
+            title: (match ? match.name + ' اتقال قبل كده' : text + ' مش في القائمة') + ' · غلطة ' + nextStrikes + ' من ' + maxWrong,
+            body: 'فاضلك ' + (maxWrong - nextStrikes) + ' غلطات قبل ما تقع.',
+          },
+        });
+      }
+    }
+  }
+  renderVals() {
+    const s = this.current();
+    const lists = this.listsData();
+    const list = lists[s.listIndex];
+    const pad = (n) => String(n).padStart(2, '0');
+    const isBot = (this.props.start ?? 'pick') === 'rivalProve';
+    const rivalLabel = isBot ? 'البوت المحترف' : 'كريم';
+    const isPicking = s.phase === 'PICKING';
+    const isBidding = s.phase === 'BIDDING';
+    const isProving = s.phase === 'PROVING';
+    const isStealing = s.phase === 'STEALING';
+    const maxWrong = s.allIn ? 1 : 3;
+    const lastBid = s.bids.length ? s.bids[s.bids.length - 1] : null;
+    const isProvedWin = isProving && s.prover === 'me' && s.usedNames.length >= s.targetBid;
+
+    let worldMode = 'bid';
+    if (isPicking) worldMode = 'pick';
+    else if (isProving) worldMode = isProvedWin ? 'win' : s.allIn ? 'allin' : 'prove';
+    else if (isStealing) worldMode = s.stealResult && s.stealResult.kind === 'bust' ? 'bust' : s.stealResult && s.stealResult.kind === 'win' ? 'win' : 'steal';
+
+    const listCards = lists.map((item, idx) => ({
+      no: String(idx + 1),
+      title: item.title,
+      countLabel: item.players.length + ' لاعب',
+      sub: 'زايد من 1 لحد ' + item.players.length + ' · كله يا عم = +2',
+      pick: () => this.pickList(idx),
+    }));
+
+    const bidHistory = s.bids.length
+      ? s.bids.map((b) => ({
+          label: (b.who === 'me' ? 'أنت: ' : rivalLabel + ': ') + b.amount,
+          color: b.who === 'me' ? '#FFB21A' : '#5BB8FF',
+          border: b.who === 'me' ? '1px solid rgba(255,178,26,0.4)' : '1px solid rgba(91,184,255,0.4)',
+        }))
+      : [{ label: 'المزاد لسه مفتوح · ابدأ بأي رقم من 1', color: '#93A89A', border: '1px solid rgba(238,243,234,0.12)' }];
+
+    const isDraftAllIn = s.draftBid >= list.players.length;
+    const strikeCards = Array.from({ length: maxWrong }, (_, i) => ({
+      bg: i < s.strikes ? '#F0443A' : '#15261C',
+      border: i < s.strikes ? '1px solid #F0443A' : '1px solid rgba(238,243,234,0.22)',
+    }));
+
+    const proofFeed = s.proofFeed.map((row) => {
+      if (row.outcome === 'CORRECT') {
+        return { name: row.name, badge: 'صح', badgeBg: '#1D3326', badgeColor: '#2FD36B', border: '1px solid rgba(47,211,107,0.25)' };
+      }
+      return {
+        name: row.name,
+        badge: row.outcome === 'REPEATED' ? 'متكرر · غلطة' : 'غلط · مش في القائمة',
+        badgeBg: 'rgba(240,68,58,0.16)',
+        badgeColor: '#F0443A',
+        border: '1px solid rgba(240,68,58,0.45)',
+      };
+    });
+
+    const pb = s.proofBanner;
+    const pbBorder = !pb ? '#FFB21A' : pb.kind === 'red' ? '#F0443A' : pb.kind === 'gold' ? '#F6D21E' : pb.kind === 'win' ? '#2FD36B' : '#FFB21A';
+
+    const sr = s.stealResult;
+    const showStealBar = isStealing && !sr;
+
+    return {
+      worldMode,
+      isBot,
+      rivalLabel,
+      roundLabel: 'جولة 1 · أول 3 يكسب',
+      meScore: String(s.meScore),
+      rivalScore: String(s.rivalScore),
+      barTurn: isPicking ? 'me' : isBidding ? s.bidTurn : isProving ? s.prover : 'me',
+      isPicking,
+      isBidding,
+      isProving,
+      isStealing,
+      phaseClock: '00:' + pad(s.secondsLeft),
+      clockColor: s.secondsLeft <= 5 ? '#F0443A' : s.allIn ? '#F6D21E' : '#FFB21A',
+      listCards,
+      listTitle: list.title,
+      listCount: String(list.players.length),
+      bidBoardBorder: s.bidTurn === 'me' ? 'rgba(255,178,26,0.65)' : 'rgba(91,184,255,0.55)',
+      bidTurnBg: s.bidTurn === 'me' ? '#FFB21A' : '#15261C',
+      bidTurnColor: s.bidTurn === 'me' ? '#1A1200' : '#5BB8FF',
+      bidTurnText: s.bidTurn === 'me' ? 'دورك في المزاد' : 'دور ' + rivalLabel,
+      bidHeaderLabel: lastBid ? 'أعلى مزايدة دلوقتي' : 'افتح المزاد (أقل رقم 1)',
+      currentBidDisplay: lastBid ? String(lastBid.amount) : '—',
+      currentBidColor: !lastBid ? '#93A89A' : lastBid.who === 'me' ? '#FFB21A' : '#5BB8FF',
+      currentBidderLine: lastBid ? (lastBid.who === 'me' ? 'مزايدتك.. مستني رد خصمك' : 'مزايدة ' + rivalLabel + ' · ارفع أو قوله اتفضل ورّيني') : 'اختار رقم وافتح المزاد',
+      bidHistory,
+      isMyBidTurn: isBidding && s.bidTurn === 'me',
+      isRivalBidTurn: isBidding && s.bidTurn === 'rival',
+      draftBid: String(s.draftBid),
+      bidBtnBg: isDraftAllIn ? '#F6D21E' : '#FFB21A',
+      bidBtnLabel: isDraftAllIn ? 'كله يا عم! (' + s.draftBid + ') · بـ 2 نقطة' : 'زايد بـ ' + s.draftBid,
+      canCall: !!lastBid,
+      bidTimeoutHint: lastBid ? 'لو الوقت خلص بيتحسب «اتفضل ورّيني» تلقائي' : 'لو الوقت خلص بتفتح بأقل رقم (1)',
+      proofBorder: s.allIn ? '#F6D21E' : s.prover === 'me' ? 'rgba(255,178,26,0.55)' : 'rgba(91,184,255,0.55)',
+      proofPillBg: s.allIn ? '#F6D21E' : s.prover === 'me' ? '#FFB21A' : '#15261C',
+      proofPillColor: s.allIn || s.prover === 'me' ? '#1A1200' : '#5BB8FF',
+      proofPillText: s.allIn ? 'كله يا عم! · +2 نقطة' : s.prover === 'me' ? 'اثبت كلامك (' + s.targetBid + ' أسماء)' : rivalLabel + ' بيثبت ' + s.targetBid + ' أسماء',
+      foundCount: String(s.usedNames.length),
+      targetBid: String(s.targetBid),
+      strikeCards,
+      strikesCount: String(s.strikes),
+      maxWrong: String(maxWrong),
+      strikeTextColor: s.strikes > 0 ? '#F0443A' : '#93A89A',
+      hasProofBanner: !!pb,
+      proofBannerBorder: pbBorder,
+      proofBannerCard: pbBorder,
+      proofBannerTitle: pb ? pb.title : '',
+      proofBannerBody: pb ? pb.body : '',
+      proofFeedTop: pb ? '348px' : '266px',
+      proofFeedBottom: s.prover === 'me' && !isProvedWin ? '170px' : '124px',
+      proofSubHint: s.allIn ? 'غلطة واحدة وتقع' : 'مسموح بـ 3 غلطات',
+      proofFeed,
+      showProverBar: isProving && s.prover === 'me' && !isProvedWin,
+      showRivalProverCard: isProving && s.prover === 'rival',
+      isProvedWin,
+      provePrompt: s.allIn ? 'كله يا عم! باقي ' + Math.max(0, s.targetBid - s.usedNames.length) + ' أسماء' : 'هات ' + Math.max(0, s.targetBid - s.usedNames.length) + ' أسماء كمان من القائمة',
+      proveAccent: s.allIn ? '#F6D21E' : '#FFB21A',
+      proofShare: String(Math.round((s.secondsLeft / 45) * 100)),
+      stealHeadline: rivalLabel + ' وقع عند ' + s.usedNames.length + ' من ' + s.targetBid + '!',
+      stealUsedChips: s.usedNames,
+      hasStealResult: !!sr,
+      stealResBorder: sr && sr.kind === 'win' ? '#2FD36B' : '#F0443A',
+      stealResColor: sr && sr.kind === 'win' ? '#2FD36B' : '#F0443A',
+      stealResTitle: sr ? sr.title : '',
+      showStealBar,
+      stealShare: String(Math.round((s.secondsLeft / 10) * 100)),
+      draftName: s.draftName,
+      stepDown: () => this.stepBid(-1),
+      stepUp: () => this.stepBid(1),
+      pickAllIn: () => this.pickAllIn(),
+      placeBid: () => this.submitBid(),
+      callOpponent: () => this.callOpponent(),
+      simRivalBid: () => this.simulateRivalBid(),
+      simRivalBust: () => this.setState({ phase: 'STEALING', secondsLeft: 10, draftName: 'فان دايك' }),
+      handleNameInput: (e) => this.handleNameInput(e),
+      handleNameSubmit: () => this.handleNameSubmit(),
+    };
+  }
+}
+</script>
+</body>
+</html>

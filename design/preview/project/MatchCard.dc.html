@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Match card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 342px; box-sizing: border-box; padding: 14px 16px; background: #0E1B14; border: 1px solid {{ border }}; border-radius: 22px; display: flex; flex-direction: column; gap: 12px; opacity: {{ opacity }}; font-family: 'Readex Pro', sans-serif; color: #F3F6EF">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <span style="font-size: 13px; font-weight: 500; color: #93A89A">{{ kickoff }}</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #15261C; font-size: 13px; font-weight: 500; color: {{ pillColor }}">
+      <sc-if value="{{ dot }}" hint-placeholder-val="{{ false }}">
+        <span style="width: 6px; height: 6px; border-radius: 3px; background: {{ pillColor }}"></span>
+      </sc-if>
+      {{ pill }}
+    </span>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="width: 96px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <div style="width: 40px; height: 40px; border-radius: 20px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: #93A89A">{{ homeCode }}</div>
+      <div style="font-size: 13px; font-weight: 500; text-align: center">{{ home }}</div>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: center">
+      <sc-if value="{{ steppers }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <button type="button" onClick="{{ plusHome }}" aria-label="{{ labelPlusHome }}" style="width: 44px; height: 32px; border: 0; border-radius: 8px; background: #1D3326; color: #F3F6EF; font: 600 18px 'Readex Pro', sans-serif; padding: 0; cursor: pointer">+</button>
+            <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: {{ digitColor }}">{{ homeScore }}</span>
+            <button type="button" onClick="{{ minusHome }}" aria-label="{{ labelMinusHome }}" style="width: 44px; height: 32px; border: 0; border-radius: 8px; background: #1D3326; color: #F3F6EF; font: 600 18px 'Readex Pro', sans-serif; padding: 0; cursor: pointer">−</button>
+          </div>
+          <span aria-hidden="true" style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 28px; color: #5E7366">-</span>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <button type="button" onClick="{{ plusAway }}" aria-label="{{ labelPlusAway }}" style="width: 44px; height: 32px; border: 0; border-radius: 8px; background: #1D3326; color: #F3F6EF; font: 600 18px 'Readex Pro', sans-serif; padding: 0; cursor: pointer">+</button>
+            <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: {{ digitColor }}">{{ awayScore }}</span>
+            <button type="button" onClick="{{ minusAway }}" aria-label="{{ labelMinusAway }}" style="width: 44px; height: 32px; border: 0; border-radius: 8px; background: #1D3326; color: #F3F6EF; font: 600 18px 'Readex Pro', sans-serif; padding: 0; cursor: pointer">−</button>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ scoreOnly }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: {{ digitColor }}">{{ homeScore }}</span>
+          <span aria-hidden="true" style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 28px; color: #5E7366">-</span>
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: {{ digitColor }}">{{ awayScore }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ versus }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 16px; font-weight: 600; color: #93A89A">ضد</span>
+      </sc-if>
+    </div>
+
+    <div style="width: 96px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <div style="width: 40px; height: 40px; border-radius: 20px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: #93A89A">{{ awayCode }}</div>
+      <div style="font-size: 13px; font-weight: 500; text-align: center">{{ away }}</div>
+    </div>
+  </div>
+
+  <p style="margin: 0; font-size: 12px; line-height: 1.5; color: {{ footerColor }}">{{ footer }}</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["Open","Predicted","Live","Finished","Postponed","Cancelled"],"default":"Open"},"home":{"editor":null},"away":{"editor":null},"homeCode":{"editor":null},"awayCode":{"editor":null},"kickoff":{"editor":null},"homeScore":{"editor":null},"awayScore":{"editor":null},"footer":{"editor":null},"onPlusHome":{"editor":null},"onMinusHome":{"editor":null},"onPlusAway":{"editor":null},"onMinusAway":{"editor":null},"$preview":{"width":342,"height":230}}'>
+class Component extends DCLogic {
+  stateConfig(state) {
+    const edge = 'rgba(238,243,234,0.16)';
+    const configs = {
+      Open: { pill: 'مفتوح للتوقع', pillColor: '#93A89A', dot: false, steppers: true, digitColor: '#5E7366', border: edge, homeScore: '–', awayScore: '–', footer: 'دوس + عشان تتوقع.. التوقع بيتحفظ لوحده', footerColor: '#93A89A', opacity: 1 },
+      Predicted: { pill: 'اتحفظ', pillColor: '#2FD36B', dot: true, steppers: true, digitColor: '#FFB21A', border: edge, homeScore: '2', awayScore: '1', footer: 'يقفل بعد 05:32:10 · تقدر تغيّره لحد البداية', footerColor: '#93A89A', opacity: 1 },
+      Live: { pill: "مباشر 67'", pillColor: '#F0443A', dot: true, scoreOnly: true, digitColor: '#F3F6EF', border: '#F0443A', homeScore: '1', awayScore: '1', footer: 'توقعك: سيتي يكسب 2-0 · 3 من صحابك توقعوا', footerColor: '#93A89A', opacity: 1 },
+      Finished: { pill: 'انتهت', pillColor: '#93A89A', dot: false, scoreOnly: true, digitColor: '#F3F6EF', border: edge, homeScore: '2', awayScore: '1', footer: 'توقعك: أتلتيكو يكسب 2-0 · +1 نقطة (جبت الفايز)', footerColor: '#FFB21A', opacity: 1 },
+      Postponed: { pill: 'اتأجل', pillColor: '#F6D21E', dot: false, versus: true, border: edge, footer: 'التوقع متشال لحد الميعاد الجديد', footerColor: '#F6D21E', opacity: 1 },
+      Cancelled: { pill: 'اتلغى', pillColor: '#93A89A', dot: false, versus: true, border: edge, footer: 'الماتش اتلغى.. التوقع ملغي', footerColor: '#93A89A', opacity: 0.6 },
+    };
+    return configs[state] || configs.Open;
+  }
+  renderVals() {
+    const props = this.props;
+    const config = this.stateConfig(props.state ?? 'Open');
+    const home = props.home ?? 'برشلونة';
+    const away = props.away ?? 'بايرن ميونخ';
+    return {
+      pill: config.pill,
+      pillColor: config.pillColor,
+      dot: !!config.dot,
+      steppers: !!config.steppers,
+      scoreOnly: !!config.scoreOnly,
+      versus: !!config.versus,
+      digitColor: config.digitColor || '#F3F6EF',
+      border: config.border,
+      opacity: config.opacity,
+      home,
+      away,
+      homeCode: props.homeCode ?? 'BAR',
+      awayCode: props.awayCode ?? 'BAY',
+      kickoff: props.kickoff ?? '10:00 م',
+      homeScore: props.homeScore ?? config.homeScore,
+      awayScore: props.awayScore ?? config.awayScore,
+      footer: props.footer ?? config.footer,
+      footerColor: config.footerColor,
+      plusHome: props.onPlusHome,
+      minusHome: props.onMinusHome,
+      plusAway: props.onPlusAway,
+      minusAway: props.onMinusAway,
+      labelPlusHome: 'زوّد أهداف ' + home,
+      labelMinusHome: 'قلّل أهداف ' + home,
+      labelPlusAway: 'زوّد أهداف ' + away,
+      labelMinusAway: 'قلّل أهداف ' + away,
+    };
+  }
+}
+</script>
+</body>
+</html>

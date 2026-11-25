@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المندس · الترابيزة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: {{ beamLeft }}; top: {{ beamTop }}; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, {{ beam }}, rgba(7,17,12,0) 100%)"></div>
+
+  <div style="position: absolute; left: 75px; top: 350px; width: 240px; height: 240px; box-sizing: border-box; border-radius: 50%; background: #0B1A12; border: 1.5px solid {{ tableEdge }}"></div>
+  <div style="position: absolute; left: 135px; top: 410px; width: 120px; height: 120px; box-sizing: border-box; border-radius: 50%; border: 1px dashed rgba(238,243,234,0.08)"></div>
+
+  <sc-for list="{{ seats }}" as="seat" hint-placeholder-count="5">
+    <div style="position: absolute; left: {{ seat.left }}; top: {{ seat.top }}; width: 30px; height: 30px; box-sizing: border-box; border-radius: 15px; background: {{ seat.fill }}; border: {{ seat.border }}; box-shadow: {{ seat.shadow }}"></div>
+  </sc-for>
+
+  <div style="position: absolute; left: 190px; top: 0; width: 10px; height: 96px; background: linear-gradient(to bottom, rgba(238,243,234,0.10), rgba(238,243,234,0.02))"></div>
+  <div style="position: absolute; left: 165px; top: 92px; width: 60px; height: 22px; border-radius: 30px 30px 6px 6px; background: #15261C; border: 1px solid rgba(238,243,234,0.12)"></div>
+
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 280px; background: linear-gradient(to top, rgba(7,17,12,0.97) 50%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["calm","clue","vote","win","lose"],"default":"clue"},"seats":{"editor":"enum","options":["4","5","6","7","8"],"default":"5"},"focus":{"editor":"enum","options":["-1","0","1","2","3","4","5","6","7"],"default":"0"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'clue';
+    const count = Math.max(4, Math.min(8, Number(this.props.seats ?? 5)));
+    const focus = Number(this.props.focus ?? 0);
+    const looks = {
+      calm: { light: '255,242,209', beam: 0.10, tint: 'rgba(0,0,0,0)' },
+      clue: { light: '255,178,26', beam: 0.16, tint: 'rgba(0,0,0,0)' },
+      vote: { light: '240,68,58', beam: 0.12, tint: 'rgba(240,68,58,0.03)' },
+      win: { light: '47,211,107', beam: 0.20, tint: 'rgba(0,0,0,0)' },
+      lose: { light: '240,68,58', beam: 0.20, tint: 'rgba(240,68,58,0.05)' },
+    };
+    const look = looks[mode] || looks.clue;
+    // Seats around the table, the first one (me) at the bottom.
+    const seats = [];
+    for (let i = 0; i < count; i++) {
+      const angle = Math.PI / 2 + (Math.PI * 2 * i) / count;
+      const x = 195 + 150 * Math.cos(angle);
+      const y = 470 + 150 * Math.sin(angle);
+      const lit = i === focus;
+      seats.push({
+        x, y,
+        left: Math.round(x - 15) + 'px',
+        top: Math.round(y - 15) + 'px',
+        fill: lit ? 'rgba(' + look.light + ',0.85)' : '#0E1B14',
+        border: lit ? '2px solid rgba(' + look.light + ',1)' : '1px solid rgba(238,243,234,0.16)',
+        shadow: lit ? '0 0 24px rgba(' + look.light + ',0.6)' : 'none',
+      });
+    }
+    const target = seats[focus] || { x: 195, y: 470 };
+    return {
+      seats,
+      beam: 'rgba(' + look.light + ',' + look.beam + ')',
+      beamLeft: Math.round(target.x - 210) + 'px',
+      beamTop: Math.round(target.y - 210) + 'px',
+      tableEdge: 'rgba(' + look.light + ',0.20)',
+      tint: look.tint,
+    };
+  }
+}
+</script>
+</body>
+</html>

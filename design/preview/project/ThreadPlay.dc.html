@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الخيط</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="ThreadLine" mode="{{ worldMode }}" me="{{ meRoomText }}" rival="{{ rivalRoomText }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="الخيط" round="{{ roundLabel }}" segment-no="1" me-score="{{ meWins }}" rival-score="{{ rivalWins }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <section aria-label="{{ raceAria }}" style="position: absolute; top: 124px; left: 16px; right: 16px; height: 78px; box-sizing: border-box; padding: 6px 12px; border-radius: 16px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; align-items: center; gap: 10px">
+    <div style="flex: 1; position: relative; height: 64px">
+      <div aria-hidden="true" style="position: absolute; left: 12px; right: 12px; top: 31px; height: 2px; background: rgba(238,243,234,0.12)"></div>
+      <div style="position: absolute; inset: 0; display: flex; justify-content: space-between">
+        <sc-for list="{{ stops }}" as="stop" hint-placeholder-count="6">
+          <div style="width: 28px; display: flex; flex-direction: column; align-items: center; gap: 3px">
+            <span style="height: 14px; font-size: 9.5px; font-weight: 600; color: #FFB21A; opacity: {{ stop.meOn }}">أنت</span>
+            <span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 13px; background: {{ stop.bg }}; border: {{ stop.border }}; color: {{ stop.color }}; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 12px">
+              <sc-if value="{{ stop.isRoom }}" hint-placeholder-val="{{ true }}"><span>{{ stop.label }}</span></sc-if>
+              <sc-if value="{{ stop.isEnd }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="{{ stop.flag }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="آخر الخيط"><path d="M3 11 V1.5 H10 L8 4 L10 6.5 H3"></path></svg></sc-if>
+            </span>
+            <span style="height: 14px; font-size: 9.5px; font-weight: 600; color: #5BB8FF; opacity: {{ stop.rivalOn }}">كريم</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <span style="flex: none; width: 52px; text-align: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ clockColor }}">{{ clockText }}</span>
+  </section>
+
+  <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}">
+    <div aria-label="خيطك لحد دلوقتي" style="position: absolute; top: 210px; left: 16px; right: 16px; height: 34px; display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap">
+      <span style="flex: none; font-size: 11.5px; color: #93A89A">خيطك:</span>
+      <sc-if value="{{ pathEmpty }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 11.5px; color: #93A89A">لسه فاضي.. أول إجابة بتشد الخيط</span>
+      </sc-if>
+      <sc-for list="{{ path }}" as="knot" hint-placeholder-count="2">
+        <span style="flex: none; display: inline-flex; align-items: center; gap: 6px">
+          <span style="padding: 3px 9px; border-radius: 999px; background: {{ knot.bg }}; color: {{ knot.color }}; border: {{ knot.border }}; font-size: 12px; font-weight: 600">{{ knot.label }}</span>
+          <span aria-hidden="true" style="color: rgba(255,178,26,0.7); font-size: 12px">←</span>
+        </span>
+      </sc-for>
+    </div>
+
+    <section aria-live="polite" style="position: absolute; top: 252px; left: 16px; right: 16px; height: 250px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: {{ cardBorder }}; box-shadow: {{ cardShadow }}; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600; color: {{ roomTitleColor }}">{{ roomTitle }}</span>
+        <span style="flex: none; padding: 2px 10px; border-radius: 999px; background: {{ hopBg }}; border: {{ hopBorder }}; color: {{ hopColor }}; font-size: 11px">{{ hopBadge }}</span>
+      </div>
+      <p style="margin: 0; font-size: 21px; font-weight: 600; line-height: 1.55">{{ question }}</p>
+      <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="font-size: 12px; color: #93A89A">{{ nextLockLine }}</span>
+        <sc-if value="{{ meLocked }}" hint-placeholder-val="{{ false }}">
+          <span role="alert" style="flex: none; padding: 6px 12px; border-radius: 999px; background: rgba(240,68,58,0.16); border: 1px solid rgba(240,68,58,0.55); color: #F0443A; font-size: 12.5px; font-weight: 600">مقفول <span style="font-family: Oswald, sans-serif; font-weight: 700">{{ lockLeft }}</span> ث</span>
+        </sc-if>
+      </div>
+    </section>
+
+    <div style="position: absolute; top: 512px; left: 16px; right: 16px; height: 52px">
+      <sc-if value="{{ canJump }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ jump }}" style="width: 100%; height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1.5px solid #FFB21A; background: #0E1B14; color: #F3F6EF; display: flex; align-items: center; gap: 10px; font-family: 'Readex Pro', sans-serif; text-align: right; cursor: pointer">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#FFB21A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16 C 6 4, 14 4, 17 13"></path><path d="M13 12 L17 13 L18 9"></path></svg>
+          <span style="flex: 1; display: flex; flex-direction: column">
+            <span style="font-size: 15px; font-weight: 600; color: #FFB21A">القفزة</span>
+            <span style="font-size: 11px; color: #93A89A">سؤال أصعب بيعدّيك أوضتين · مرة واحدة في الخيط</span>
+          </span>
+        </button>
+      </sc-if>
+      <sc-if value="{{ cannotJump }}" hint-placeholder-val="{{ false }}">
+        <div style="height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: {{ jumpNoteBorder }}; background: #0E1B14; display: flex; align-items: center; gap: 10px">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="{{ jumpNoteIcon }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16 C 6 4, 14 4, 17 13"></path><path d="M13 12 L17 13 L18 9"></path></svg>
+          <span style="font-size: 13px; color: {{ jumpNoteColor }}">{{ jumpNote }}</span>
+        </div>
+      </sc-if>
+    </div>
+
+    <div role="status" style="position: absolute; top: 574px; left: 16px; right: 16px; height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; background: #0E1B14; border: 1px solid rgba(91,184,255,0.35); display: flex; align-items: center; gap: 8px">
+      <span aria-hidden="true" style="flex: none; width: 8px; height: 8px; border-radius: 4px; background: #5BB8FF"></span>
+      <span style="flex: 1; font-size: 12.5px; color: #F3F6EF">كريم في <b style="color: #5BB8FF">{{ rivalRoomLine }}</b></span>
+      <span style="flex: none; font-size: 11.5px; color: {{ rivalStateColor }}">{{ rivalState }}</span>
+    </div>
+
+    <div role="status" style="position: absolute; top: 622px; left: 16px; right: 16px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 600; color: {{ feedColor }}">{{ feedText }}</div>
+
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <sc-if value="{{ barEven }}" hint-placeholder-val="{{ true }}">
+        <dc-import name="AnswerBar" prompt="{{ barPrompt }}" value="{{ draft }}" placeholder="{{ barPlaceholder }}" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="{{ barButton }}" accent="{{ barAccent }}" on-input="{{ handleInput }}" on-send="{{ handleSend }}" hint-size="390px,146px"></dc-import>
+      </sc-if>
+      <sc-if value="{{ barOdd }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="AnswerBar" prompt="{{ barPrompt }}" value="{{ draft }}" placeholder="{{ barPlaceholder }}" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="{{ barButton }}" accent="{{ barAccent }}" on-input="{{ handleInput }}" on-send="{{ handleSend }}" hint-size="390px,146px"></dc-import>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <section role="status" aria-label="الخيط كامل" style="position: absolute; top: 210px; left: 16px; right: 16px; bottom: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1px solid {{ resultEdge }}; display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 30px; line-height: 1.1; color: {{ resultColor }}">{{ resultHeadline }}</h1>
+      <span style="font-size: 12.5px; color: #93A89A; line-height: 1.5">{{ resultLine }}</span>
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px">
+        <sc-for list="{{ reveal }}" as="room" hint-placeholder-count="5">
+          <li style="box-sizing: border-box; padding: 7px 10px; border-radius: 10px; background: #15261C; border: {{ room.border }}; display: flex; gap: 10px; align-items: flex-start">
+            <span style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: {{ room.noBg }}; color: {{ room.noColor }}; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 12px">{{ room.no }}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 11px; color: #93A89A; line-height: 1.4">{{ room.question }}</span>
+              <span style="font-size: 14px; font-weight: 600">{{ room.answer }}</span>
+              <span style="font-size: 10.5px; color: #93A89A">{{ room.source }}</span>
+            </span>
+            <sc-if value="{{ room.jumped }}" hint-placeholder-val="{{ false }}">
+              <span style="flex: none; padding: 1px 6px; border-radius: 999px; background: rgba(255,178,26,0.16); color: #FFB21A; font-size: 10px; font-weight: 600">قفزتها</span>
+            </sc-if>
+          </li>
+        </sc-for>
+      </ol>
+      <div style="margin-top: auto; display: flex; gap: 8px">
+        <sc-if value="{{ moreRounds }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ nextRound }}" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">الخيط الجاي</button>
+        </sc-if>
+        <sc-if value="{{ lastRound }}" hint-placeholder-val="{{ false }}">
+          <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+        </sc-if>
+        <a href="ThreadResult.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">شاشة النتيجة</a>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["opening","room2","locked","rivalAhead","jump","reveal"],"default":"opening"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  threads() {
+    // isNew marks the three hops proposed on 2026-11-25 (الحارس، جول الفوز، جاب جولين): not in the generator yet.
+    const NEW_HOPS = ['الحارس', 'جول الفوز', 'جاب جولين'];
+    const r = (hop, question, jump, answer, short, keys, source) => ({ hop, isNew: NEW_HOPS.includes(hop), question, jump, answer, short, keys: [answer, short].concat(keys), source });
+    return [
+      {
+        title: 'نهائي الأبطال 2015',
+        rooms: [
+          r('كسب النهائي', 'مين كسب نهائي دوري أبطال أوروبا 2015؟', 'مين جاب أول جول للي كسب نهائي الأبطال 2015؟', 'برشلونة', 'برشلونة', ['برسا', 'barcelona', 'barca'], 'برلين 2015 · برشلونة 3–1 يوفنتوس'),
+          r('أول جول', 'مين جاب أول جول ليهم الليلة دي؟', 'مين صنع أول جول ليهم الليلة دي؟', 'إيفان راكيتيتش', 'راكيتيتش', ['rakitic', 'ivan rakitic'], 'الدقيقة 4'),
+          r('صنع الجول', 'مين صنع له الجول ده؟', 'اللي صنع الجول ده جاب جول في نهائي كأس العالم 2010.. في مين؟', 'أندريس إنييستا', 'إنييستا', ['انيستا', 'iniesta', 'andres iniesta'], 'إنييستا مرر لراكيتيتش'),
+          r('جول في نهائي', 'جاب جول في نهائي كأس العالم 2010.. في مين؟', 'مين كان حارس المنتخب اللي اتجاب فيه الجول في نهائي 2010؟', 'هولندا', 'هولندا', ['netherlands', 'holland'], 'جوهانسبرج 2010 · إسبانيا 1–0 هولندا، إنييستا في الدقيقة 116'),
+          r('الحارس', 'مين كان حارسهم في الماتش ده؟', null, 'مارتن ستيكلنبورج', 'ستيكلنبورج', ['stekelenburg', 'maarten stekelenburg'], 'حارس هولندا في النهائي'),
+        ],
+        bot: [{ t: 7, ok: true }, { t: 19, ok: true }, { t: 28, ok: false }, { t: 43, ok: true }, { t: 62, ok: true }, { t: 80, ok: true }],
+      },
+      {
+        title: 'نهائي الأبطال 2014',
+        rooms: [
+          r('كسب النهائي', 'مين كسب نهائي دوري أبطال أوروبا 2014؟', 'مين جاب جول الفوز للي كسب نهائي الأبطال 2014؟', 'ريال مدريد', 'ريال مدريد', ['الريال', 'ريال', 'real madrid', 'real'], 'لشبونة 2014 · ريال مدريد 4–1 أتلتيكو مدريد بعد الوقت الإضافي'),
+          r('جول الفوز', 'مين جاب جول الفوز ليهم الليلة دي؟', 'اللي جاب جول الفوز جاب جول في نهائي الأبطال 2018.. في مين؟', 'جاريث بيل', 'بيل', ['bale', 'gareth bale'], 'راسية في الدقيقة 110 خلّت النتيجة 2–1 ومرجعتش'),
+          r('جول في نهائي', 'جاب جول في نهائي الأبطال 2018.. في مين؟', 'مين كان حارس الفريق اللي جاب فيه جول في نهائي 2018؟', 'ليفربول', 'ليفربول', ['liverpool'], 'كييف 2018 · ريال مدريد 3–1 ليفربول، بيل جاب جولين'),
+          r('الحارس', 'مين كان حارسهم في الماتش ده؟', 'حارسهم في الماتش ده من أنهي بلد؟', 'لوريس كاريوس', 'كاريوس', ['karius', 'loris karius'], 'حارس ليفربول في كييف'),
+          r('الجنسية', 'من أنهي بلد؟', null, 'ألمانيا', 'ألمانيا', ['germany'], 'ألماني'),
+        ],
+        bot: [{ t: 6, ok: true }, { t: 17, ok: true }, { t: 29, ok: true }, { t: 41, ok: false }, { t: 52, ok: true }, { t: 66, ok: true }],
+      },
+      {
+        title: 'نهائي الأبطال 2017',
+        rooms: [
+          r('كسب النهائي', 'مين كسب نهائي دوري أبطال أوروبا 2017؟', 'مين جاب جولين للي كسب نهائي الأبطال 2017؟', 'ريال مدريد', 'ريال مدريد', ['الريال', 'ريال', 'real madrid', 'real'], 'كارديف 2017 · ريال مدريد 4–1 يوفنتوس'),
+          r('جاب جولين', 'مين جاب جولين ليهم الليلة دي؟', 'اللي جاب جولين جاب جول في نهائي الأبطال 2014.. في مين؟', 'كريستيانو رونالدو', 'رونالدو', ['كريستيانو', 'ronaldo', 'cristiano ronaldo', 'cr7'], 'الدقيقة 20 و64'),
+          r('جول في نهائي', 'جاب جول في نهائي الأبطال 2014.. في مين؟', 'مين كان كابتن الفريق اللي جاب فيه جول في نهائي 2014؟', 'أتلتيكو مدريد', 'أتلتيكو', ['اتلتيكو', 'atletico', 'atletico madrid', 'atleti'], 'لشبونة 2014 · ضربة جزاء في الدقيقة 120'),
+          r('الكابتن', 'مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', 'كابتنهم في الماتش ده من أنهي بلد؟', 'جابي', 'جابي', ['جابي فرنانديز', 'gabi', 'gabi fernandez'], 'كابتن أتلتيكو في لشبونة'),
+          r('الجنسية', 'من أنهي بلد؟', null, 'إسبانيا', 'إسبانيا', ['spain'], 'إسباني'),
+        ],
+        bot: [{ t: 6, ok: true }, { t: 15, ok: true }, { t: 24, ok: false }, { t: 40, ok: true }, { t: 55, ok: true }, { t: 70, ok: true }],
+      },
+    ];
+  }
+  ladder() {
+    return [3, 6, 9];
+  }
+  freshRound(roundNo) {
+    return {
+      roundNo,
+      phase: 'open',
+      clock: 150,
+      me: { room: 0, jumping: false, level: 0, lockEnd: null, jumpsLeft: 1, jumpedRoom: null },
+      rival: { room: 0, level: 0, lockEnd: null, step: 0 },
+      feed: { text: 'جاوب صح وتعدّي للأوضة اللي بعدها', tone: 'muted' },
+      winner: null,
+      endReason: null,
+      draft: '',
+    };
+  }
+  initialState() {
+    const start = this.props.start ?? 'opening';
+    const base = Object.assign(this.freshRound(1), { wins: { me: 0, rival: 0 }, sends: 0 });
+    if (start === 'opening') return base;
+    const me = (fields) => Object.assign({}, base.me, fields);
+    const rival = (fields) => Object.assign({}, base.rival, fields);
+    if (start === 'room2') {
+      return Object.assign(base, { clock: 138, me: me({ room: 1 }), rival: rival({ room: 1, step: 1 }), draft: 'راكيتيتش', feed: { text: 'صح! برشلونة · الأوضة 2', tone: 'right' } });
+    }
+    if (start === 'locked') {
+      return Object.assign(base, { clock: 120, me: me({ room: 2, level: 1, lockEnd: 117 }), rival: rival({ room: 2, step: 3, level: 1, lockEnd: 119 }), feed: { text: 'غلط · مقفول 3 ثواني، والجاية 6', tone: 'wrong' } });
+    }
+    if (start === 'rivalAhead') {
+      return Object.assign(base, { clock: 104, me: me({ room: 2, level: 1, lockEnd: 117 }), rival: rival({ room: 3, step: 4, level: 1, lockEnd: 119 }), feed: { text: 'كريم سبقك للأوضة 4', tone: 'rival' } });
+    }
+    if (start === 'jump') {
+      return Object.assign(base, { clock: 112, me: me({ room: 2, level: 1, lockEnd: 117, jumping: true }), rival: rival({ room: 2, step: 3, level: 1, lockEnd: 119 }), feed: { text: 'القفزة: جاوب صح وتعدّي أوضتين', tone: 'jump' } });
+    }
+    return Object.assign(base, {
+      phase: 'done',
+      clock: 78,
+      me: me({ room: 5, level: 1, jumpsLeft: 0, jumpedRoom: 2 }),
+      rival: rival({ room: 4, step: 5, level: 1 }),
+      winner: 'me',
+      endReason: 'THREAD_COMPLETE',
+      wins: { me: 1, rival: 0 },
+    });
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  norm(text) {
+    return String(text || '').toLowerCase().trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[-.]/g, ' ').replace(/\s+/g, ' ');
+  }
+  copyOf(s) {
+    return Object.assign({}, s, { me: Object.assign({}, s.me), rival: Object.assign({}, s.rival), wins: Object.assign({}, s.wins) });
+  }
+  isLocked(player, clock) {
+    return player.lockEnd !== null && clock > player.lockEnd;
+  }
+  lockFor(player, clock) {
+    const ladder = this.ladder();
+    const seconds = ladder[Math.min(player.level, ladder.length - 1)];
+    player.lockEnd = clock - seconds;
+    player.level += 1;
+    return seconds;
+  }
+  endThread(w, winner, reason) {
+    w.phase = 'done';
+    w.winner = winner;
+    w.endReason = reason;
+    if (winner) w.wins[winner] += 1;
+  }
+  // Judges my answer for my current room (or its jump question), as the server would (08 §17.1 step 3).
+  answer(w, text) {
+    const thread = this.threads()[w.roundNo - 1];
+    const me = w.me;
+    if (!this.norm(text)) return 'EMPTY';
+    if (this.isLocked(me, w.clock)) { w.feed = { text: 'لسه مقفول.. استنى', tone: 'wrong' }; return 'LOCKED_OUT'; }
+    const target = me.jumping ? me.room + 1 : me.room;
+    const room = thread.rooms[target];
+    const right = room.keys.some((k) => this.norm(k) === this.norm(text));
+    if (right) {
+      if (me.jumping) me.jumpedRoom = me.room;
+      me.room = target + 1;
+      me.jumping = false;
+      w.feed = { text: me.room >= 5 ? 'وصلت لآخر الخيط!' : 'صح! ' + room.answer + ' · الأوضة ' + (me.room + 1), tone: 'right' };
+      if (me.room >= 5) this.endThread(w, 'me', 'THREAD_COMPLETE');
+      return 'RIGHT';
+    }
+    const seconds = this.lockFor(me, w.clock);
+    const next = this.ladder()[Math.min(me.level, 2)];
+    if (me.jumping) {
+      me.jumping = false;
+      me.jumpsLeft = 0;
+      w.feed = { text: 'القفزة غلط وراحت · مقفول ' + seconds + ' ثواني', tone: 'wrong' };
+    } else {
+      w.feed = { text: 'غلط · مقفول ' + seconds + ' ثواني، والجاية ' + next, tone: 'wrong' };
+    }
+    return 'WRONG';
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    if (s.phase === 'done') return;
+    const w = this.copyOf(s);
+    w.clock = s.clock - 1;
+    const thread = this.threads()[w.roundNo - 1];
+    const elapsed = 150 - w.clock;
+    const move = thread.bot[w.rival.step];
+    if (move && elapsed >= move.t && !this.isLocked(w.rival, w.clock)) {
+      w.rival.step += 1;
+      if (move.ok) {
+        w.rival.room += 1;
+        if (w.rival.room >= 5) this.endThread(w, 'rival', 'THREAD_COMPLETE');
+        else if (w.rival.room > w.me.room) w.feed = { text: 'كريم سبقك للأوضة ' + (w.rival.room + 1), tone: 'rival' };
+      } else {
+        this.lockFor(w.rival, w.clock);
+      }
+    }
+    if (w.phase !== 'done' && w.clock <= 0) {
+      const winner = w.me.room > w.rival.room ? 'me' : w.me.room < w.rival.room ? 'rival' : null;
+      this.endThread(w, winner, 'TIME_UP');
+    }
+    this.setState(w);
+  }
+  handleInput(e) {
+    this.setState({ draft: e && e.target ? e.target.value : '' });
+  }
+  handleSend() {
+    const s = this.current();
+    if (s.phase !== 'open') return;
+    const w = this.copyOf(s);
+    const result = this.answer(w, s.draft);
+    if (result !== 'LOCKED_OUT' && result !== 'EMPTY') {
+      w.draft = '';
+      w.sends = s.sends + 1;
+    }
+    this.setState(w);
+  }
+  jump() {
+    const s = this.current();
+    if (s.phase !== 'open' || s.me.jumpsLeft < 1 || s.me.jumping || s.me.room >= 4) return;
+    const w = this.copyOf(s);
+    w.me.jumping = true;
+    w.feed = { text: 'القفزة: جاوب صح وتعدّي أوضتين', tone: 'jump' };
+    this.setState(w);
+  }
+  isBattleOver(s) {
+    return s.wins.me >= 2 || s.wins.rival >= 2 || s.roundNo >= 3;
+  }
+  nextRound() {
+    const s = this.current();
+    if (s.phase !== 'done' || this.isBattleOver(s)) return;
+    this.setState(Object.assign(this.freshRound(s.roundNo + 1), { wins: s.wins, sends: s.sends + 1 }));
+  }
+  renderVals() {
+    const s = this.current();
+    const thread = this.threads()[s.roundNo - 1];
+    const done = s.phase === 'done';
+    const me = s.me;
+    const rival = s.rival;
+    const locked = !done && this.isLocked(me, s.clock);
+    const target = me.jumping ? me.room + 1 : Math.min(me.room, 4);
+    const room = thread.rooms[target];
+    const asked = me.jumping ? thread.rooms[me.room] : room;
+    const minutes = Math.floor(Math.max(0, s.clock) / 60);
+    const clockText = minutes + ':' + String(Math.max(0, s.clock) % 60).padStart(2, '0');
+    const stops = [];
+    for (let i = 0; i <= 5; i++) {
+      const passed = me.room > i;
+      const here = me.room === i;
+      stops.push({
+        label: String(i + 1),
+        isEnd: i === 5,
+        isRoom: i < 5,
+        flag: passed || here ? (passed ? '#1A1200' : '#F3F6EF') : '#93A89A',
+        bg: passed ? '#FFB21A' : '#15261C',
+        border: here ? '1.5px solid #F3F6EF' : passed ? '1.5px solid #FFB21A' : '1px solid rgba(238,243,234,0.16)',
+        color: passed ? '#1A1200' : here ? '#F3F6EF' : '#93A89A',
+        meOn: me.room === i ? 1 : 0,
+        rivalOn: rival.room === i ? 1 : 0,
+      });
+    }
+    // The last three knots of my thread; older ones fold into the first chip.
+    const path = [];
+    const firstShown = Math.max(0, Math.min(me.room, 5) - 3);
+    if (firstShown > 0) path.push({ label: '+' + firstShown, bg: '#15261C', color: '#93A89A', border: '1px solid rgba(238,243,234,0.16)' });
+    for (let i = firstShown; i < Math.min(me.room, 5); i++) {
+      const skipped = me.jumpedRoom === i;
+      path.push({
+        label: skipped ? 'قفزة' : thread.rooms[i].short,
+        bg: skipped ? 'rgba(255,178,26,0.12)' : '#15261C',
+        color: skipped ? '#FFB21A' : '#F3F6EF',
+        border: skipped ? '1px dashed rgba(255,178,26,0.6)' : '1px solid rgba(255,178,26,0.45)',
+      });
+    }
+    const tones = { right: '#2FD36B', wrong: '#F0443A', rival: '#5BB8FF', jump: '#FFB21A', muted: '#93A89A' };
+    const rivalLocked = !done && this.isLocked(rival, s.clock);
+    const lastRoom = me.room >= 4;
+    let jumpNote = 'القفزة اتستخدمت في الخيط ده';
+    if (me.jumping) jumpNote = 'القفزة شغالة: غلطة واحدة وتروح';
+    else if (lastRoom && me.jumpsLeft > 0) jumpNote = 'مفيش قفزة في آخر أوضة';
+    let worldMode = 'play';
+    if (done) worldMode = s.winner === 'me' ? 'win' : s.winner === 'rival' ? 'lose' : 'calm';
+    else if (locked) worldMode = 'wrong';
+    else if (me.jumping) worldMode = 'jump';
+    else if (s.feed.tone === 'right') worldMode = 'right';
+    const battleOver = this.isBattleOver(s);
+    const reached = (room) => (room >= 5 ? 'آخر الخيط' : 'الأوضة ' + (room + 1));
+    let resultLine = s.winner === 'me' ? 'وصلت الأول · كريم كان في ' + reached(rival.room) : s.winner === 'rival' ? 'كريم وصل الأول · أنت كنت في ' + reached(me.room) : 'الوقت خلص وانتو الاتنين في ' + reached(me.room);
+    if (s.endReason === 'TIME_UP' && s.winner) resultLine = 'الوقت خلص · ' + (s.winner === 'me' ? 'أنت' : 'كريم') + ' في أوضة أعلى';
+    return {
+      worldMode,
+      meRoomText: String(Math.min(me.room, 5)),
+      rivalRoomText: String(Math.min(rival.room, 5)),
+      roundLabel: 'خيط ' + s.roundNo + ' · أول واحد يكسب 2',
+      meWins: String(s.wins.me),
+      rivalWins: String(s.wins.rival),
+      raceAria: 'أنت في ' + reached(me.room) + '، كريم في ' + reached(rival.room),
+      stops,
+      clockText,
+      clockColor: s.clock <= 20 && !done ? '#F0443A' : '#F3F6EF',
+      clockShare: String(Math.round((s.clock / 150) * 100)),
+      isOpen: !done,
+      isDone: done,
+      path,
+      pathEmpty: path.length === 0,
+      roomTitle: me.jumping ? 'القفزة · من الأوضة ' + (me.room + 1) + ' للأوضة ' + (me.room + 3) : 'الأوضة ' + (target + 1) + ' من 5',
+      roomTitleColor: me.jumping ? '#FFB21A' : '#F3F6EF',
+      hopBadge: room.isNew ? room.hop + ' · جديد' : room.hop,
+      hopBg: room.isNew ? 'rgba(255,178,26,0.14)' : '#1D3326',
+      hopBorder: room.isNew ? '1px solid rgba(255,178,26,0.55)' : '1px solid transparent',
+      hopColor: room.isNew ? '#FFB21A' : '#93A89A',
+      question: me.jumping ? asked.jump : room.question,
+      cardBorder: locked ? '1.5px solid rgba(240,68,58,0.7)' : me.jumping ? '1.5px dashed #FFB21A' : '1px solid rgba(238,243,234,0.14)',
+      cardShadow: me.jumping ? '0 0 28px rgba(255,178,26,0.18)' : 'none',
+      nextLockLine: locked ? '' : 'غلطة = قفل ' + this.ladder()[Math.min(me.level, 2)] + ' ثواني',
+      meLocked: locked,
+      lockLeft: String(Math.max(0, s.clock - (me.lockEnd ?? s.clock))),
+      canJump: !done && me.jumpsLeft > 0 && !me.jumping && !lastRoom,
+      cannotJump: !(!done && me.jumpsLeft > 0 && !me.jumping && !lastRoom),
+      jumpNote,
+      jumpNoteColor: me.jumping ? '#FFB21A' : '#93A89A',
+      jumpNoteIcon: me.jumping ? '#FFB21A' : '#3D4A42',
+      jumpNoteBorder: me.jumping ? '1.5px solid rgba(255,178,26,0.55)' : '1px solid rgba(238,243,234,0.10)',
+      jump: () => this.jump(),
+      rivalRoomLine: reached(rival.room),
+      rivalState: rivalLocked ? 'مقفول ' + (s.clock - rival.lockEnd) + ' ث' : rival.level === 0 ? 'لسه مغلطش' : 'غلط ' + rival.level + ' مرة',
+      rivalStateColor: rivalLocked ? '#F0443A' : '#93A89A',
+      feedText: s.feed.text,
+      feedColor: tones[s.feed.tone] || tones.muted,
+      barEven: s.sends % 2 === 0,
+      barOdd: s.sends % 2 === 1,
+      draft: s.draft,
+      barPrompt: locked ? 'مقفول.. استنى' : me.jumping ? 'إجابة القفزة: الأوضة ' + (target + 1) : 'إجابة الأوضة ' + (target + 1),
+      barPlaceholder: 'اكتب الإجابة',
+      barButton: locked ? 'مقفول' : 'ابعت',
+      barAccent: locked ? '#F0443A' : '#FFB21A',
+      handleInput: (e) => this.handleInput(e),
+      handleSend: () => this.handleSend(),
+      resultHeadline: s.winner === 'me' ? 'الخيط ليك' : s.winner === 'rival' ? 'الخيط لكريم' : 'تعادل',
+      resultColor: s.winner === 'me' ? '#2FD36B' : s.winner === 'rival' ? '#F0443A' : '#F3F6EF',
+      resultEdge: s.winner === 'me' ? 'rgba(47,211,107,0.45)' : s.winner === 'rival' ? 'rgba(240,68,58,0.45)' : 'rgba(238,243,234,0.16)',
+      resultLine,
+      reveal: thread.rooms.map((r, i) => ({
+        no: String(i + 1),
+        question: r.question,
+        answer: r.answer,
+        source: r.source,
+        jumped: me.jumpedRoom === i,
+        noBg: me.room > i ? '#FFB21A' : '#1D3326',
+        noColor: me.room > i ? '#1A1200' : '#93A89A',
+        border: me.room > i ? '1px solid rgba(255,178,26,0.35)' : '1px solid rgba(238,243,234,0.08)',
+      })),
+      moreRounds: !battleOver,
+      lastRound: battleOver,
+      nextRound: () => this.nextRound(),
+    };
+  }
+}
+</script>
+</body>
+</html>
