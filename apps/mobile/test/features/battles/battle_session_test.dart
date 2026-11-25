@@ -451,7 +451,7 @@ void main() {
           'roundNo': 1,
           'gameType': 'VAULT',
           'questions': ['q1', 'q2', 'q3', 'q4'],
-          'digits': 4,
+          'slots': 4,
           'roundDeadlineAt': '2026-11-12T10:02:00.000Z',
           'firstLeakAt': '2026-11-12T10:00:45.000Z',
         }),
@@ -466,11 +466,11 @@ void main() {
           'tries': 1,
         },
       });
-      await controller.tryVaultCode('7652');
+      await controller.tryVaultAnswers([11, 6, 23, 2]);
 
       final (event, payload) = socket.sentCommands.last;
       expect(event, 'vault:try');
-      expect(payload['code'], '7652');
+      expect(payload['answers'], [11, 6, 23, 2]);
       expect(payload['roundNo'], 1);
       final round =
           container.read(battleSessionProvider).battle!.currentRound!

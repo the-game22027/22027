@@ -604,10 +604,10 @@ class LiveBattleRun {
   }
 
   /// VAULT has no turns, so this loop runs for the whole round: one blind try at once, one try
-  /// while locked out (once per battle), then, like the bot, only when at most one digit is
-  /// still unknown, cycling that digit and waiting out each lockout.
+  /// while locked out (once per battle), then, like the bot, only when at most one slot is
+  /// still unknown, cycling candidate numbers and waiting out each lockout.
   Future<void> _tryVaultCodesUntilClosed(int roundNo) async {
-    final triedDigits = <int>{};
+    final triedValues = <int>{};
     var hasTriedBlind = false;
     while (_isMoving) {
       final battle = session.battle;
@@ -624,10 +624,10 @@ class LiveBattleRun {
         continue;
       }
       final known = {
-        for (final leak in round.leakedDigits) leak.position: leak.digit,
+        for (final leak in round.leakedAnswers) leak.position: leak.answer,
       };
       final unknown = [
-        for (var position = 0; position < round.digits; position++)
+        for (var position = 0; position < round.slots; position++)
           if (!known.containsKey(position)) position,
       ];
       final isLockedOut =
@@ -638,26 +638,26 @@ class LiveBattleRun {
           Duration.zero;
       final shouldTryWhileLockedOut = isLockedOut && !_hasTriedWhileLockedOut;
       final untried = [
-        for (var digit = 0; digit <= 9; digit++)
-          if (!triedDigits.contains(digit)) digit,
+        for (var value = 0; value <= 99; value++)
+          if (!triedValues.contains(value)) value,
       ];
-      final canGuessLastDigit =
+      final canGuessLastSlot =
           !isLockedOut && unknown.length <= 1 && untried.isNotEmpty;
-      if (hasTriedBlind && !shouldTryWhileLockedOut && !canGuessLastDigit) {
+      if (hasTriedBlind && !shouldTryWhileLockedOut && !canGuessLastSlot) {
         await Future<void>.delayed(_vaultPollEvery);
         continue;
       }
       if (shouldTryWhileLockedOut) _hasTriedWhileLockedOut = true;
       final guess = unknown.isEmpty || !hasTriedBlind ? 0 : untried.first;
-      if (hasTriedBlind && !shouldTryWhileLockedOut) triedDigits.add(guess);
+      if (hasTriedBlind && !shouldTryWhileLockedOut) triedValues.add(guess);
       hasTriedBlind = true;
-      final code = [
-        for (var position = 0; position < round.digits; position++)
+      final answers = [
+        for (var position = 0; position < round.slots; position++)
           known[position] ?? guess,
-      ].join();
-      final result = await controller.tryVaultCode(code);
+      ];
+      final result = await controller.tryVaultAnswers(answers);
       log.add(
-        'vault try $code round $roundNo: ${describeCommandResult(result)}',
+        'vault try ${answers.join('-')} round $roundNo: ${describeCommandResult(result)}',
       );
       switch (result) {
         case BattleCommandAccepted(:final ack):
@@ -692,7 +692,7 @@ class LiveBattleRun {
     }
     if (event is RockPaperScissorsResult) rockPaperScissorsResults.add(event);
     if (event is AuctionProofStarted) auctionProofReasons.add(event.reason);
-    if (event is VaultDigitLeaked) vaultLeaks++;
+    if (event is VaultAnswerLeaked) vaultLeaks++;
     if (event is HexRaceStarted) {
       hexRaces++;
       if (event.wasCleared) hexClearedRaces++;
@@ -885,12 +885,12 @@ String describeBattleEvent(BattleServerEvent event) {
     HexCellClaimed(:final cell, :final participantId, :final player) =>
       'cell $cell $participantId ${player.name}',
     HexRaceExpired(:final cell) => 'cell $cell',
-    VaultRoundStarted(:final roundNo, :final digits) =>
-      'round $roundNo, $digits digits',
+    VaultRoundStarted(:final roundNo, :final slots) =>
+      'round $roundNo, $slots slots',
     VaultTried(:final participantId, :final tries) =>
       '$participantId tries $tries',
-    VaultDigitLeaked(:final position, :final digit) =>
-      'position $position is $digit',
+    VaultAnswerLeaked(:final position, :final answer) =>
+      'position $position is $answer',
     GridCellClaimed(:final cell, :final player) =>
       '(${cell.row},${cell.col}) ${player.name}',
     GridTurnMissed(:final hasTimedOut, :final wasSkipped) =>

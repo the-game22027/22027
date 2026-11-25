@@ -1532,7 +1532,7 @@ class BridgeLineDrawn extends BattleServerEvent {
   final Map<String, int> scores;
 }
 
-/// `round:start` of a `VAULT` round: one question per digit of the code (`08` §12.1).
+/// `round:start` of a `VAULT` round: one question per answer slot (`08` §12.1).
 class VaultRoundStarted extends BattleServerEvent {
   const VaultRoundStarted({
     required super.serverTime,
@@ -1540,23 +1540,23 @@ class VaultRoundStarted extends BattleServerEvent {
     required super.seq,
     required this.roundNo,
     required this.questions,
-    required this.digits,
+    required this.slots,
     required this.roundDeadlineAt,
     this.firstLeakAt,
   });
 
   final int roundNo;
 
-  /// The questions in the viewer's language; question `i` answers digit `i`.
+  /// The questions in the viewer's language; question `i` answers slot `i`.
   final List<String> questions;
-  final int digits;
+  final int slots;
   final DateTime roundDeadlineAt;
 
   /// `null` when the round has no leaks.
   final DateTime? firstLeakAt;
 }
 
-/// `vault:tried`: a player's wrong try. Only the count: never the code (`08` §12.2).
+/// `vault:tried`: a player's wrong try. Only the count: never the answers (`08` §12.2).
 class VaultTried extends BattleServerEvent {
   const VaultTried({
     required super.serverTime,
@@ -1572,15 +1572,15 @@ class VaultTried extends BattleServerEvent {
   final int tries;
 }
 
-/// `vault:leak`: one digit revealed to everyone.
-class VaultDigitLeaked extends BattleServerEvent {
-  const VaultDigitLeaked({
+/// `vault:leak`: one slot's answer revealed to everyone.
+class VaultAnswerLeaked extends BattleServerEvent {
+  const VaultAnswerLeaked({
     required super.serverTime,
     required super.battleId,
     required super.seq,
     required this.roundNo,
     required this.position,
-    required this.digit,
+    required this.answer,
     this.nextLeakAt,
   });
 
@@ -1588,7 +1588,7 @@ class VaultDigitLeaked extends BattleServerEvent {
 
   /// 0-based, in question order.
   final int position;
-  final int digit;
+  final int answer;
 
   /// `null` after the last leak.
   final DateTime? nextLeakAt;
@@ -2044,7 +2044,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
           seq: sequence,
           roundNo: data.readInt('roundNo'),
           questions: data.readStringList('questions'),
-          digits: data.readInt('digits'),
+          slots: data.readInt('slots'),
           roundDeadlineAt: data.readTimestamp('roundDeadlineAt'),
           firstLeakAt: data.readOptionalTimestamp('firstLeakAt'),
         );
@@ -2527,13 +2527,13 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         tries: data.readInt('tries'),
       );
     case 'vault:leak':
-      return VaultDigitLeaked(
+      return VaultAnswerLeaked(
         serverTime: serverTime,
         battleId: id,
         seq: sequence,
         roundNo: data.readInt('roundNo'),
         position: data.readInt('position'),
-        digit: data.readInt('digit'),
+        answer: data.readInt('answer'),
         nextLeakAt: data.readOptionalTimestamp('nextLeakAt'),
       );
     case 'auction:steal':
