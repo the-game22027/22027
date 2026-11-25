@@ -337,6 +337,72 @@
       "w": 390,
       "x": 0,
       "y": 1244
+    },
+    "AuctionPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "auction",
+      "title": "المزاد · اختار وزايد واثبت (تفاعلية)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "AuctionBid.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "المزايدة · ارفع أو اتفضل ورّيني",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "AuctionProve.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "اثبت كلامك · الإجابات مباشر",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "AuctionAllIn.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "كله يا عم! (بـ 2 نقطة)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "AuctionSteal.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "خصمك وقع · فرصة سرقة الجولة",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "AuctionRivalProve.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "البوت بيثبت المزايدة (مباشر)",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "AuctionResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "auction",
+      "title": "نتيجة الجولة · كشف القائمة",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "AuctionHall.dc.html": {
+      "h": 844,
+      "page": "auction",
+      "title": "عالم المزاد · قاعة المزاد",
+      "w": 390,
+      "x": 0,
+      "y": 1244
     }
   },
   "createdOnFiles": {
@@ -366,9 +432,36 @@
     "vaultWorld",
     "minesTitle",
     "minesHow",
-    "minesWorld"
+    "minesWorld",
+    "auctionTitle",
+    "auctionHow",
+    "auctionWorld"
   ],
   "notes": {
+    "auctionTitle": {
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "auction",
+      "text": "المزاد",
+      "x": 0,
+      "y": -300
+    },
+    "auctionWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "auction",
+      "text": "عالم اللعبة · قاعة المزاد",
+      "x": 0,
+      "y": 944
+    },
+    "auctionHow": {
+      "fill": "teal",
+      "page": "auction",
+      "text": "Rules as built (08 §11): lot of 3 real lists from dev-0015 (titles and exact answer counts shown, DEC-76). RPS winner picks in round 1 (10 s, auto-picked on timeout); loser picks later rounds (after a BUST, pick passes). Bidding turns (8 s): open >= 1 (DEC-76), raise higher, call (اتفضل ورّيني) from turn 2, or bid full count for all-in (كله يا عم!). Proving (45 s): public live feed, 3 wrong/repeated strikes normal (1 on all-in). Bust opens 10 s steal for 1 unsaid name (DEC-76): right = STOLEN (+1), wrong/timeout = BUST (no winner). Proved = +1, proved all-in = +2. First to 3 (max 7 rounds).\n\nHow to play: on المزاد · اختار وزايد واثبت, pick one of the 3 lists (e.g. Liverpool 2018-19 UCL assisters, 12 players), raise or tap كله يا عم!, then type real names (صلاح، ماني، فيرمينو، فان دايك، أرنولد…) or a wrong name to trigger strikes and steal.\n\nPending defaults used: DEC-71 (firstMoverAfterRound1: LOSER_STARTS), DEC-77 (failed steal = BUST no winner; allIn.maxWrong: 1; first to 3, max 7 rounds; timers 10/8/45/10 s), DEC-60 (showWrongAnswers: true), DEC-33 (points 1 / 2 placeholders).",
+      "w": 360,
+      "x": 3290,
+      "y": 0
+    },
     "minesTitle": {
       "kind": "title1",
       "maxW": 2740,
@@ -568,7 +661,15 @@
     "MinesBoom.dc.html",
     "MinesBotTurn.dc.html",
     "MinesResult.dc.html",
-    "Minefield.dc.html"
+    "Minefield.dc.html",
+    "AuctionPlay.dc.html",
+    "AuctionBid.dc.html",
+    "AuctionProve.dc.html",
+    "AuctionAllIn.dc.html",
+    "AuctionSteal.dc.html",
+    "AuctionRivalProve.dc.html",
+    "AuctionResult.dc.html",
+    "AuctionHall.dc.html"
   ],
   "pages": [
     {
@@ -594,6 +695,10 @@
     {
       "id": "mines",
       "name": "لغم"
+    },
+    {
+      "id": "auction",
+      "name": "المزاد"
     }
   ],
   "title": "The Game — screen preview"
