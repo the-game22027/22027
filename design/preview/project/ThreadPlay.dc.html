@@ -58,7 +58,7 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
     <section aria-live="polite" style="position: absolute; top: 252px; left: 16px; right: 16px; height: 250px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: {{ cardBorder }}; box-shadow: {{ cardShadow }}; display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
         <span style="font-size: 13px; font-weight: 600; color: {{ roomTitleColor }}">{{ roomTitle }}</span>
-        <span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #1D3326; color: #93A89A; font-size: 11px">{{ hopBadge }}</span>
+        <span style="flex: none; padding: 2px 10px; border-radius: 999px; background: {{ hopBg }}; border: {{ hopBorder }}; color: {{ hopColor }}; font-size: 11px">{{ hopBadge }}</span>
       </div>
       <p style="margin: 0; font-size: 21px; font-weight: 600; line-height: 1.55">{{ question }}</p>
       <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px">
@@ -152,38 +152,40 @@ class Component extends DCLogic {
     clearInterval(this.tick);
   }
   threads() {
-    const r = (hop, question, jump, answer, short, keys, source) => ({ hop, question, jump, answer, short, keys: [answer, short].concat(keys), source });
+    // isNew marks the three hops proposed on 2026-11-25 (الحارس، جول الفوز، جاب جولين): not in the generator yet.
+    const NEW_HOPS = ['الحارس', 'جول الفوز', 'جاب جولين'];
+    const r = (hop, question, jump, answer, short, keys, source) => ({ hop, isNew: NEW_HOPS.includes(hop), question, jump, answer, short, keys: [answer, short].concat(keys), source });
     return [
       {
         title: 'نهائي الأبطال 2015',
         rooms: [
           r('كسب النهائي', 'مين كسب نهائي دوري أبطال أوروبا 2015؟', 'مين جاب أول جول للي كسب نهائي الأبطال 2015؟', 'برشلونة', 'برشلونة', ['برسا', 'barcelona', 'barca'], 'برلين 2015 · برشلونة 3–1 يوفنتوس'),
-          r('أول جول', 'مين جاب أول جول ليهم الليلة دي؟', 'مين صنع أول جول ليهم الليلة دي؟', 'إيفان راكيتيتش', 'راكيتيتش', ['راكيتيتش', 'rakitic', 'ivan rakitic'], 'الدقيقة 4'),
-          r('صنع الجول', 'مين صنع له الجول ده؟', 'اللي صنع الجول ده جاب جول في نهائي كأس العالم 2010.. في مين؟', 'أندريس إنييستا', 'إنييستا', ['إنييستا', 'انيستا', 'iniesta', 'andres iniesta'], 'إنييستا مرر لراكيتيتش'),
-          r('جول في نهائي', 'جاب جول في نهائي كأس العالم 2010.. في مين؟', 'مين كان كابتن المنتخب اللي اتجاب فيه الجول في نهائي 2010؟', 'هولندا', 'هولندا', ['netherlands', 'holland'], 'جوهانسبرج 2010 · إسبانيا 1–0 هولندا، إنييستا في الدقيقة 116'),
-          r('الكابتن', 'مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', null, 'جيوفاني فان برونكهورست', 'فان برونكهورست', ['فان برونكهورست', 'برونكهورست', 'van bronckhorst', 'gio van bronckhorst'], 'كابتن هولندا في النهائي'),
+          r('أول جول', 'مين جاب أول جول ليهم الليلة دي؟', 'مين صنع أول جول ليهم الليلة دي؟', 'إيفان راكيتيتش', 'راكيتيتش', ['rakitic', 'ivan rakitic'], 'الدقيقة 4'),
+          r('صنع الجول', 'مين صنع له الجول ده؟', 'اللي صنع الجول ده جاب جول في نهائي كأس العالم 2010.. في مين؟', 'أندريس إنييستا', 'إنييستا', ['انيستا', 'iniesta', 'andres iniesta'], 'إنييستا مرر لراكيتيتش'),
+          r('جول في نهائي', 'جاب جول في نهائي كأس العالم 2010.. في مين؟', 'مين كان حارس المنتخب اللي اتجاب فيه الجول في نهائي 2010؟', 'هولندا', 'هولندا', ['netherlands', 'holland'], 'جوهانسبرج 2010 · إسبانيا 1–0 هولندا، إنييستا في الدقيقة 116'),
+          r('الحارس', 'مين كان حارسهم في الماتش ده؟', null, 'مارتن ستيكلنبورج', 'ستيكلنبورج', ['stekelenburg', 'maarten stekelenburg'], 'حارس هولندا في النهائي'),
         ],
         bot: [{ t: 7, ok: true }, { t: 19, ok: true }, { t: 28, ok: false }, { t: 43, ok: true }, { t: 62, ok: true }, { t: 80, ok: true }],
       },
       {
         title: 'نهائي الأبطال 2014',
         rooms: [
-          r('كسب النهائي', 'مين كسب نهائي دوري أبطال أوروبا 2014؟', 'مين جاب آخر جول للي كسب نهائي الأبطال 2014؟', 'ريال مدريد', 'ريال مدريد', ['الريال', 'ريال', 'real madrid', 'real'], 'لشبونة 2014 · ريال مدريد 4–1 أتلتيكو مدريد'),
-          r('آخر جول', 'مين جاب آخر جول ليهم الليلة دي؟', 'اللي جاب آخر جول ليهم جاب جول في نهائي الأبطال 2017.. في مين؟', 'كريستيانو رونالدو', 'رونالدو', ['رونالدو', 'كريستيانو', 'ronaldo', 'cristiano ronaldo', 'cr7'], 'ضربة جزاء في الدقيقة 120'),
-          r('جول في نهائي', 'جاب جول في نهائي الأبطال 2017.. في مين؟', 'مين كان كابتن الفريق اللي جاب فيه جول في نهائي 2017؟', 'يوفنتوس', 'يوفنتوس', ['اليوفي', 'يوفي', 'juventus', 'juve'], 'كارديف 2017 · ريال مدريد 4–1 يوفنتوس، رونالدو جاب جولين'),
-          r('الكابتن', 'مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', 'كابتنهم في الماتش ده من أنهي بلد؟', 'جانلويجي بوفون', 'بوفون', ['بوفون', 'جيانلويجي بوفون', 'buffon', 'gianluigi buffon'], 'كابتن يوفنتوس في كارديف'),
-          r('الجنسية', 'من أنهي بلد؟', null, 'إيطاليا', 'إيطاليا', ['italy'], 'إيطالي'),
+          r('كسب النهائي', 'مين كسب نهائي دوري أبطال أوروبا 2014؟', 'مين جاب جول الفوز للي كسب نهائي الأبطال 2014؟', 'ريال مدريد', 'ريال مدريد', ['الريال', 'ريال', 'real madrid', 'real'], 'لشبونة 2014 · ريال مدريد 4–1 أتلتيكو مدريد بعد الوقت الإضافي'),
+          r('جول الفوز', 'مين جاب جول الفوز ليهم الليلة دي؟', 'اللي جاب جول الفوز جاب جول في نهائي الأبطال 2018.. في مين؟', 'جاريث بيل', 'بيل', ['bale', 'gareth bale'], 'راسية في الدقيقة 110 خلّت النتيجة 2–1 ومرجعتش'),
+          r('جول في نهائي', 'جاب جول في نهائي الأبطال 2018.. في مين؟', 'مين كان حارس الفريق اللي جاب فيه جول في نهائي 2018؟', 'ليفربول', 'ليفربول', ['liverpool'], 'كييف 2018 · ريال مدريد 3–1 ليفربول، بيل جاب جولين'),
+          r('الحارس', 'مين كان حارسهم في الماتش ده؟', 'حارسهم في الماتش ده من أنهي بلد؟', 'لوريس كاريوس', 'كاريوس', ['karius', 'loris karius'], 'حارس ليفربول في كييف'),
+          r('الجنسية', 'من أنهي بلد؟', null, 'ألمانيا', 'ألمانيا', ['germany'], 'ألماني'),
         ],
         bot: [{ t: 6, ok: true }, { t: 17, ok: true }, { t: 29, ok: true }, { t: 41, ok: false }, { t: 52, ok: true }, { t: 66, ok: true }],
       },
       {
-        title: 'نهائي الأبطال 2022',
+        title: 'نهائي الأبطال 2017',
         rooms: [
-          r('كسب النهائي', 'مين كسب نهائي دوري أبطال أوروبا 2022؟', 'مين كان كابتن اللي كسب نهائي الأبطال 2022 في الماتش ده؟', 'ريال مدريد', 'ريال مدريد', ['الريال', 'ريال', 'real madrid', 'real'], 'باريس 2022 · ريال مدريد 1–0 ليفربول'),
-          r('الكابتن', 'مين كان لابس شارة الكابتن بتاعتهم الليلة دي؟', 'كابتنهم الليلة دي جاب جول في نهائي الأبطال 2018.. في مين؟', 'كريم بنزيما', 'بنزيما', ['بنزيما', 'benzema', 'karim benzema'], 'كابتن الريال في باريس'),
-          r('جول في نهائي', 'جاب جول في نهائي الأبطال 2018.. في مين؟', 'مين كان كابتن الفريق اللي جاب فيه جول في نهائي 2018؟', 'ليفربول', 'ليفربول', ['liverpool'], 'كييف 2018 · ريال مدريد 3–1 ليفربول'),
-          r('الكابتن', 'مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', 'كابتنهم في الماتش ده من أنهي بلد؟', 'جوردان هندرسون', 'هندرسون', ['هندرسون', 'henderson', 'jordan henderson'], 'كابتن ليفربول في كييف'),
-          r('الجنسية', 'من أنهي بلد؟', null, 'إنجلترا', 'إنجلترا', ['england'], 'إنجليزي'),
+          r('كسب النهائي', 'مين كسب نهائي دوري أبطال أوروبا 2017؟', 'مين جاب جولين للي كسب نهائي الأبطال 2017؟', 'ريال مدريد', 'ريال مدريد', ['الريال', 'ريال', 'real madrid', 'real'], 'كارديف 2017 · ريال مدريد 4–1 يوفنتوس'),
+          r('جاب جولين', 'مين جاب جولين ليهم الليلة دي؟', 'اللي جاب جولين جاب جول في نهائي الأبطال 2014.. في مين؟', 'كريستيانو رونالدو', 'رونالدو', ['كريستيانو', 'ronaldo', 'cristiano ronaldo', 'cr7'], 'الدقيقة 20 و64'),
+          r('جول في نهائي', 'جاب جول في نهائي الأبطال 2014.. في مين؟', 'مين كان كابتن الفريق اللي جاب فيه جول في نهائي 2014؟', 'أتلتيكو مدريد', 'أتلتيكو', ['اتلتيكو', 'atletico', 'atletico madrid', 'atleti'], 'لشبونة 2014 · ضربة جزاء في الدقيقة 120'),
+          r('الكابتن', 'مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', 'كابتنهم في الماتش ده من أنهي بلد؟', 'جابي', 'جابي', ['جابي فرنانديز', 'gabi', 'gabi fernandez'], 'كابتن أتلتيكو في لشبونة'),
+          r('الجنسية', 'من أنهي بلد؟', null, 'إسبانيا', 'إسبانيا', ['spain'], 'إسباني'),
         ],
         bot: [{ t: 6, ok: true }, { t: 15, ok: true }, { t: 24, ok: false }, { t: 40, ok: true }, { t: 55, ok: true }, { t: 70, ok: true }],
       },
@@ -339,7 +341,7 @@ class Component extends DCLogic {
   }
   nextRound() {
     const s = this.current();
-    if (this.isBattleOver(s)) return;
+    if (s.phase !== 'done' || this.isBattleOver(s)) return;
     this.setState(Object.assign(this.freshRound(s.roundNo + 1), { wins: s.wins, sends: s.sends + 1 }));
   }
   renderVals() {
@@ -419,7 +421,10 @@ class Component extends DCLogic {
       pathEmpty: path.length === 0,
       roomTitle: me.jumping ? 'القفزة · من الأوضة ' + (me.room + 1) + ' للأوضة ' + (me.room + 3) : 'الأوضة ' + (target + 1) + ' من 5',
       roomTitleColor: me.jumping ? '#FFB21A' : '#F3F6EF',
-      hopBadge: room.hop,
+      hopBadge: room.isNew ? room.hop + ' · جديد' : room.hop,
+      hopBg: room.isNew ? 'rgba(255,178,26,0.14)' : '#1D3326',
+      hopBorder: room.isNew ? '1px solid rgba(255,178,26,0.55)' : '1px solid transparent',
+      hopColor: room.isNew ? '#FFB21A' : '#93A89A',
       question: me.jumping ? asked.jump : room.question,
       cardBorder: locked ? '1.5px solid rgba(240,68,58,0.7)' : me.jumping ? '1.5px dashed #FFB21A' : '1px solid rgba(238,243,234,0.14)',
       cardShadow: me.jumping ? '0 0 28px rgba(255,178,26,0.18)' : 'none',

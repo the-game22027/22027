@@ -46,7 +46,7 @@ body{margin:0}
           <span style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: #1D3326; color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 12px">{{ room.no }}</span>
           <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
             <span style="font-size: 11px; color: #93A89A; line-height: 1.4">{{ room.question }}</span>
-            <span style="font-size: 14px; font-weight: 600">{{ room.answer }}</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 600">{{ room.answer }}</span><sc-if value="{{ room.isNew }}" hint-placeholder-val="{{ false }}"><span style="padding: 0 6px; border-radius: 999px; border: 1px solid rgba(255,178,26,0.55); color: #FFB21A; font-size: 9.5px">سؤال جديد</span></sc-if></span>
             <span style="font-size: 10.5px; color: #93A89A">{{ room.source }}</span>
           </span>
           <span style="flex: none; display: flex; flex-direction: column; gap: 3px">
@@ -70,7 +70,7 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   threads() {
-    const r = (question, answer, source) => ({ question, answer, source });
+    const r = (question, answer, source, isNew) => ({ question, answer, source, isNew: !!isNew });
     return [
       {
         title: 'نهائي 2015', winner: 'me', me: 5, rival: 4, jumped: 2, time: 'خلص في 1:12',
@@ -80,29 +80,29 @@ class Component extends DCLogic {
           r('مين جاب أول جول ليهم الليلة دي؟', 'إيفان راكيتيتش', 'الدقيقة 4'),
           r('مين صنع له الجول ده؟', 'أندريس إنييستا', 'إنييستا مرر لراكيتيتش'),
           r('جاب جول في نهائي كأس العالم 2010.. في مين؟', 'هولندا', 'جوهانسبرج 2010 · إسبانيا 1–0 هولندا'),
-          r('مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', 'جيوفاني فان برونكهورست', 'كابتن هولندا في النهائي'),
+          r('مين كان حارسهم في الماتش ده؟', 'مارتن ستيكلنبورج', 'حارس هولندا في النهائي', true),
         ],
       },
       {
         title: 'نهائي 2014', winner: 'rival', me: 3, rival: 5, jumped: null, time: 'خلص في 1:06',
-        summary: 'كريم وصل الأول · وقفت عند بوفون',
+        summary: 'كريم وصل الأول · وقفت عند الحارس',
         rooms: [
           r('مين كسب نهائي دوري أبطال أوروبا 2014؟', 'ريال مدريد', 'لشبونة 2014 · ريال مدريد 4–1 أتلتيكو مدريد'),
-          r('مين جاب آخر جول ليهم الليلة دي؟', 'كريستيانو رونالدو', 'ضربة جزاء في الدقيقة 120'),
-          r('جاب جول في نهائي الأبطال 2017.. في مين؟', 'يوفنتوس', 'كارديف 2017 · ريال مدريد 4–1 يوفنتوس'),
-          r('مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', 'جانلويجي بوفون', 'كابتن يوفنتوس في كارديف'),
-          r('من أنهي بلد؟', 'إيطاليا', 'إيطالي'),
+          r('مين جاب جول الفوز ليهم الليلة دي؟', 'جاريث بيل', 'راسية في الدقيقة 110 خلّت النتيجة 2–1', true),
+          r('جاب جول في نهائي الأبطال 2018.. في مين؟', 'ليفربول', 'كييف 2018 · ريال مدريد 3–1 ليفربول'),
+          r('مين كان حارسهم في الماتش ده؟', 'لوريس كاريوس', 'حارس ليفربول في كييف', true),
+          r('من أنهي بلد؟', 'ألمانيا', 'ألماني'),
         ],
       },
       {
-        title: 'نهائي 2022', winner: 'me', me: 5, rival: 3, jumped: null, time: 'خلص في 0:58',
+        title: 'نهائي 2017', winner: 'me', me: 5, rival: 3, jumped: null, time: 'خلص في 0:58',
         summary: 'وصلت الأول من غير قفزة',
         rooms: [
-          r('مين كسب نهائي دوري أبطال أوروبا 2022؟', 'ريال مدريد', 'باريس 2022 · ريال مدريد 1–0 ليفربول'),
-          r('مين كان لابس شارة الكابتن بتاعتهم الليلة دي؟', 'كريم بنزيما', 'كابتن الريال في باريس'),
-          r('جاب جول في نهائي الأبطال 2018.. في مين؟', 'ليفربول', 'كييف 2018 · ريال مدريد 3–1 ليفربول'),
-          r('مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', 'جوردان هندرسون', 'كابتن ليفربول في كييف'),
-          r('من أنهي بلد؟', 'إنجلترا', 'إنجليزي'),
+          r('مين كسب نهائي دوري أبطال أوروبا 2017؟', 'ريال مدريد', 'كارديف 2017 · ريال مدريد 4–1 يوفنتوس'),
+          r('مين جاب جولين ليهم الليلة دي؟', 'كريستيانو رونالدو', 'الدقيقة 20 و64', true),
+          r('جاب جول في نهائي الأبطال 2014.. في مين؟', 'أتلتيكو مدريد', 'لشبونة 2014 · ضربة جزاء في الدقيقة 120'),
+          r('مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', 'جابي', 'كابتن أتلتيكو في لشبونة'),
+          r('من أنهي بلد؟', 'إسبانيا', 'إسباني'),
         ],
       },
     ];
