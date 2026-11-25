@@ -21,14 +21,17 @@ export interface VaultConfig {
   points: { vaultOpened: number };
 }
 
+/** Sanity upper bound for a single vault slot answer (08 §12.3). */
+export const MAX_VAULT_ANSWER = 9999;
+
 export interface VaultRoundState {
   roundNo: number;
   participants: ParticipantId[];
-  /** The digits of the code, in question order. Never sent before a leak or the reveal. */
+  /** The numeric answers in question order. Never sent before a leak or the reveal. */
   code: readonly number[];
   startedAt: Date;
   deadline: Date;
-  /** Positions of leaked digits, in the order they leaked. */
+  /** Positions of leaked slots, in the order they leaked. */
   leaked: number[];
   lockouts: Lockouts;
   tries: Record<ParticipantId, number>;
@@ -38,18 +41,18 @@ export interface VaultRoundState {
 }
 
 export type VaultEvent =
-  | { type: 'ROUND_STARTED'; roundNo: number; digits: number; roundDeadlineAt: Date; firstLeakAt: Date | null }
+  | { type: 'ROUND_STARTED'; roundNo: number; slots: number; roundDeadlineAt: Date; firstLeakAt: Date | null }
   | { type: 'TRIED'; roundNo: number; participantId: ParticipantId; tries: number }
-  | { type: 'LEAKED'; roundNo: number; position: number; digit: number; nextLeakAt: Date | null };
+  | { type: 'LEAKED'; roundNo: number; position: number; answer: number; nextLeakAt: Date | null };
 
-export type VaultCommand = { type: 'VAULT_TRY'; code: string };
+export type VaultCommand = { type: 'VAULT_TRY'; answers: number[] };
 
 type Step = RulesStep<VaultRoundState, VaultEvent>;
 
 export const ROUND_TIMER = 'round';
 export const LEAK_TIMER = 'leak';
 
-/** الخزنة: everyone races on the same code at once (08 §12). Pure: no I/O; time and randomness are passed in. */
+/** الخزنة: everyone races on the same numeric code at once (08 §12). Pure: no I/O; time and randomness are passed in. */
 export class VaultRules {
   constructor(private readonly config: VaultConfig) {}
 
@@ -74,7 +77,7 @@ export class VaultRules {
       effects: [
         {
           type: 'EMIT',
-          event: { type: 'ROUND_STARTED', roundNo, digits: code.length, roundDeadlineAt, firstLeakAt },
+          event: { type: 'ROUND_STARTED', roundNo, slots: code.length, roundDeadlineAt, firstLeakAt },
         },
         { type: 'SCHEDULE', timer: ROUND_TIMER, at: this.after(roundDeadlineAt, this.config.latencyGraceMs) },
         ...(firstLeakAt ? [{ type: 'SCHEDULE', timer: LEAK_TIMER, at: firstLeakAt } as const] : []),
@@ -86,9 +89,9 @@ export class VaultRules {
     if (state.phase === 'CLOSED') return reject('ROUND_CLOSED');
     if (!state.participants.includes(from)) return reject('PARTICIPANT_FORFEITED');
     if (now.getTime() > state.deadline.getTime() + this.config.latencyGraceMs) return reject('ROUND_CLOSED');
-    if (!this.isWellFormedCode(state, command.code)) return reject('INVALID_CODE');
+    if (!this.areWellFormedAnswers(state, command.answers)) return reject('INVALID_CODE');
     if (findLockedUntil(state.lockouts, from, now)) return reject('LOCKED_OUT');
-    const opened = command.code === state.code.join('');
+    const opened = command.answers.every((value, index) => value === state.code[index]);
     const tries = (state.tries[from] ?? 0) + 1;
     const tried: VaultRoundState = { ...state, tries: { ...state.tries, [from]: tries } };
     const record: Effect<VaultEvent> = {
@@ -96,7 +99,7 @@ export class VaultRules {
       action: {
         participantId: from,
         kind: 'VAULT_TRY',
-        answer: { entityId: null, text: command.code },
+        answer: { entityId: null, text: command.answers.join('-') },
         isCorrect: opened,
         points: opened ? this.config.points.vaultOpened : 0,
         at: now,
@@ -126,7 +129,7 @@ export class VaultRules {
       effects: [
         {
           type: 'EMIT',
-          event: { type: 'LEAKED', roundNo: state.roundNo, position, digit: state.code[position] ?? 0, nextLeakAt },
+          event: { type: 'LEAKED', roundNo: state.roundNo, position, answer: state.code[position] ?? 0, nextLeakAt },
         },
         ...(nextLeakAt ? [{ type: 'SCHEDULE', timer: LEAK_TIMER, at: nextLeakAt } as const] : []),
       ],
@@ -185,8 +188,12 @@ export class VaultRules {
     return Math.min(this.config.leaks.max, state.code.length);
   }
 
-  private isWellFormedCode(state: VaultRoundState, code: unknown): code is string {
-    return typeof code === 'string' && code.length === state.code.length && /^[0-9]+$/.test(code);
+  private areWellFormedAnswers(state: VaultRoundState, answers: unknown): answers is number[] {
+    return (
+      Array.isArray(answers) &&
+      answers.length === state.code.length &&
+      answers.every((value) => Number.isInteger(value) && value >= 0 && value <= MAX_VAULT_ANSWER)
+    );
   }
 
   private after(now: Date, ms: number): Date {

@@ -45,8 +45,13 @@ export const hexPickCommand = z.object({
   cell: z.number().int().min(0),
   clear: z.boolean().optional(),
 });
-/** The code is checked against the round's digit count by the rules (`INVALID_CODE`). */
-export const vaultTryCommand = z.object({ clientMsgId, battleId, roundNo, code: z.string().regex(/^[0-9]{1,9}$/) });
+/** The answer count is checked against the round's slots by the rules (`INVALID_CODE`). */
+export const vaultTryCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  answers: z.array(z.number().int().min(0).max(9999)).min(1).max(9),
+});
 /** `mines:bury`, `mines:answer` and `mines:scan` share one shape (08 §10.3); so does `auction:answer`. */
 export const oneTwoPassCommand = z.object({ clientMsgId, battleId, roundNo, passType: z.enum(ONE_TWO_PASS_TYPES) });
 /** The line is checked against the board by the rules (`INVALID_LINE`); `bridge:answer` uses `minesTextCommand`. */

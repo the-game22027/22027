@@ -22,7 +22,7 @@ export type PlayerCommand =
   | { type: 'AUCTION_BID'; amount: number }
   | { type: 'AUCTION_CALL' }
   | { type: 'AUCTION_ANSWER'; answer: { text: string } | BotAnswer }
-  | { type: 'VAULT_TRY'; code: string }
+  | { type: 'VAULT_TRY'; answers: number[] }
   | { type: 'HEX_PICK'; cell: number; clear: boolean }
   | { type: 'HEX_ANSWER'; answer: { text: string } | BotAnswer }
   | { type: 'LINEUP_ANSWER'; answer: { text: string } | BotAnswer }

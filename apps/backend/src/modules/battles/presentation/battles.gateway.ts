@@ -415,14 +415,14 @@ export class BattlesGateway
   }
 
   @SubscribeMessage('vault:try')
-  tryVaultCode(socket: Socket, body: unknown): Promise<Ack> {
+  tryVaultAnswers(socket: Socket, body: unknown): Promise<Ack> {
     return this.withPayload(vaultTryCommand, body, (command) =>
       this.engine.sendVaultTry(
         command.battleId,
         userIdOf(socket),
         socket.id,
         command.roundNo,
-        command.code,
+        command.answers,
         command.clientMsgId,
       ),
     );
