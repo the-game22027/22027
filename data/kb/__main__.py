@@ -112,6 +112,30 @@ def main(argv: list[str] | None = None) -> int:
     )
     bundle.add_argument("--imposters", type=int, default=0, help="IMPOSTER (المندس) secrets, one player each")
     bundle.add_argument(
+        "--press-rounds",
+        type=int,
+        default=0,
+        help="HIGH_PRESS (الضغط العالي) base-card rounds; also writes press-cards.jsonl and player-facts.jsonl",
+    )
+    bundle.add_argument(
+        "--press-min-player-sitelinks",
+        type=int,
+        default=40,
+        help="how known a player must be to enter player-facts.jsonl for HIGH_PRESS (08 §20.5)",
+    )
+    bundle.add_argument(
+        "--press-min-base-pool",
+        type=int,
+        default=40,
+        help="fewest eligible players a HIGH_PRESS base card must fit (08 §20.1)",
+    )
+    bundle.add_argument(
+        "--press-min-club-players",
+        type=int,
+        default=5,
+        help="fewest eligible players a club needs to become a HIGH_PRESS card",
+    )
+    bundle.add_argument(
         "--topic-board-share",
         type=float,
         default=0.5,
@@ -219,12 +243,32 @@ def main(argv: list[str] | None = None) -> int:
                 threads_per_final=args.threads_per_final,
                 imposter_count=args.imposters,
                 imposter_min_sitelinks=args.imposter_min_sitelinks,
+                press_rounds=args.press_rounds,
+                press_min_player_sitelinks=args.press_min_player_sitelinks,
+                press_min_base_pool=args.press_min_base_pool,
+                press_min_club_players=args.press_min_club_players,
                 topic_board_share=args.topic_board_share,
             )
             print(
                 f"{args.version}: {summary.question_count} rounds {summary.by_game_type}, "
                 f"catalog {summary.catalog_size} entities, {summary.link_count} links → {args.out}"
             )
+            if summary.press_measurement is not None:
+                m = summary.press_measurement
+                print(
+                    f"high-press: {m.eligible_players} eligible players "
+                    f"(position {m.players_with_position}, era {m.players_with_era}, "
+                    f"origin {m.players_with_origin}, honour {m.players_with_honour}), "
+                    f"cards {m.cards_by_group}, base cards >= {args.press_min_base_pool}: "
+                    f"{m.total_base_cards} {m.base_cards_by_group}"
+                )
+                print(
+                    f"high-press provability (1000 trials): "
+                    f"random 4-card stacks uniform {m.random_4_card_stacks_provable_share:.1%} / "
+                    f"group-balanced {m.group_balanced_4_card_stacks_provable_share:.1%}; "
+                    f"dealer reached depth 4: {m.dealer_4_card_stacks_reached_share:.1%}, "
+                    f"depth 5: {m.dealer_5_card_stacks_reached_share:.1%}"
+                )
             print(f"rounds per topic: {dict(sorted(summary.rounds_by_topic.items()))}")
         elif args.command == "link":
             client = WikidataClient(connection, refresh=args.refresh)
