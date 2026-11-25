@@ -1,4 +1,6 @@
-"""HIGH_PRESS (الضغط العالي) content: constraint cards, player facts and base rounds (08 §20, ADR-0027). Pure: no I/O.
+"""HIGH_PRESS (الضغط العالي) content: constraint cards, player facts and base rounds (08 §20, ADR-0027).
+
+Pure apart from `load_press_config`, which reads `config/press.toml` (the open DEC-89 rules).
 
 Builds:
 - `press-cards.jsonl`: constraint cards across ORIGIN, POSITION, ERA, CLUB, LEAGUE and HONOUR;
@@ -7,9 +9,11 @@ Builds:
   eligible players.
 """
 
+import tomllib
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from pathlib import Path
 from random import Random
 from statistics import median_low
 
@@ -51,21 +55,7 @@ POSITION_EVIDENCE_ROLE: dict[str, Names] = {
     "FWD": {"en": "Forward", "ar": "مهاجم"},
 }
 
-# Fixed birth-year windows (08 §20.2, DEC-89 d): inclusive bounds, None means open-ended.
-DEFAULT_ERA_WINDOWS: tuple[tuple[str, int | None, int | None, Names], ...] = (
-    ("era:before-1985", None, 1984, {"en": "Born before 1985", "ar": "مواليد قبل 1985"}),
-    ("era:1985-1990", 1985, 1990, {"en": "Born 1985–1990", "ar": "مواليد 1985–1990"}),
-    ("era:after-1990", 1991, None, {"en": "Born after 1990", "ar": "مواليد بعد 1990"}),
-)
-
-# Honours from finals with lineups (08 §20.5, DEC-89 a).
-HONOUR_COMPETITION_KEYS: tuple[str, ...] = (
-    "champions-league",
-    "world-cup",
-    "euro",
-    "africa-cup-of-nations",
-    "copa-america",
-)
+PRESS_CONFIG_FILE = Path(__file__).resolve().parent.parent / "config" / "press.toml"
 
 CONTINENT_LABELS: dict[str, Names] = {
     "africa": {"en": "African", "ar": "أفريقي"},
@@ -287,6 +277,52 @@ COUNTRY_CONTINENT: dict[str, str] = {
 
 
 @dataclass(frozen=True)
+class EraWindow:
+    """One ERA card: players born from `from_year` to `to_year`, both inclusive; None is open-ended."""
+
+    card_id: str
+    from_year: int | None
+    to_year: int | None
+    labels: Names
+
+
+@dataclass(frozen=True)
+class PressConfig:
+    """The open DEC-89 generator rules, from `config/press.toml` (08 §20.2)."""
+
+    eras: tuple[EraWindow, ...]
+    honour_keys: tuple[str, ...]
+    min_club_players: int
+    min_country_players: int
+    stable_league_seasons: int
+
+
+def load_press_config(path: Path = PRESS_CONFIG_FILE) -> PressConfig:
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    eras = tuple(
+        EraWindow(
+            card_id=entry["card_id"],
+            from_year=entry.get("from_year"),
+            to_year=entry.get("to_year"),
+            labels={"en": entry["name_en"], "ar": entry["name_ar"]},
+        )
+        for entry in data["eras"]
+    )
+    for earlier, later in zip(eras, eras[1:], strict=False):
+        if earlier.to_year is None or later.from_year is None or later.from_year != earlier.to_year + 1:
+            raise ValueError(
+                f"{path}: eras must follow each other without gaps or overlaps ({earlier.card_id})"
+            )
+    return PressConfig(
+        eras=eras,
+        honour_keys=tuple(data["honours"]),
+        min_club_players=data["min_club_players"],
+        min_country_players=data["min_country_players"],
+        stable_league_seasons=data["stable_league_seasons"],
+    )
+
+
+@dataclass(frozen=True)
 class HonourWin:
     """One player being in the winning squad of a competition final (08 §20.2, DEC-89 a)."""
 
@@ -364,13 +400,10 @@ def build_press_dataset(
     country_names_of: Callable[[str], Names | None],
     kb_version: str,
     *,
+    config: PressConfig,
     current_year: int,
-    stable_league_seasons: int = 3,
     min_player_sitelinks: int = 40,
     min_base_pool: int = 40,
-    min_club_players: int = 5,
-    min_country_players: int = 3,
-    honour_keys: Iterable[str] = HONOUR_COMPETITION_KEYS,
     round_count: int | None = None,
 ) -> PressDataset:
     """Build `press-cards.jsonl`, `player-facts.jsonl` and `HIGH_PRESS` round lines (08 §20.5).
@@ -382,7 +415,7 @@ def build_press_dataset(
         key=lambda player: player.external_ref,
     )
     eligible_refs = {player.external_ref for player in eligible}
-    allowed_honour_keys = set(honour_keys)
+    allowed_honour_keys = set(config.honour_keys)
 
     # Index honours per eligible player and competition metadata.
     honours_by_player: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
@@ -416,8 +449,10 @@ def build_press_dataset(
             ):
                 country_player_counts[country_ref] += 1
 
-    kept_clubs = {ref for ref, count in club_player_counts.items() if count >= min_club_players}
-    kept_countries = {ref for ref, count in country_player_counts.items() if count >= min_country_players}
+    kept_clubs = {ref for ref, count in club_player_counts.items() if count >= config.min_club_players}
+    kept_countries = {
+        ref for ref, count in country_player_counts.items() if count >= config.min_country_players
+    }
 
     cards_by_id: dict[str, dict] = {}
     facts_rows: list[dict] = []
@@ -498,7 +533,7 @@ def build_press_dataset(
             }
 
         # 3. ERA: fixed birth-year window (at most one per player).
-        era = era_window_of_birth_year(player.birth_year)
+        era = era_window_of_birth_year(player.birth_year, config.eras)
         if era is not None and player.birth_year is not None:
             era_card_id, era_labels = era
             ensure_card(era_card_id, ERA, era_labels)
@@ -536,7 +571,11 @@ def build_press_dataset(
                     for spell in club_spells
                     if any(
                         was_club_in_league(
-                            season_facts, club_ref, league_ref, season, stable_seasons=stable_league_seasons
+                            season_facts,
+                            club_ref,
+                            league_ref,
+                            season,
+                            stable_seasons=config.stable_league_seasons,
                         )
                         for season in seasons_of_spell(spell.from_year, spell.to_year, current_year)
                     )
@@ -573,7 +612,7 @@ def build_press_dataset(
                 honour_card_id,
                 HONOUR,
                 {
-                    "en": f"Won {competition_names['en']}",
+                    "en": f"Won the {competition_names['en']}",
                     "ar": f"كسب {competition_names['ar']}",
                 },
                 entity_ref=competition_ref,
@@ -621,15 +660,16 @@ def dominant_position_line(position_counts: Counter[str]) -> tuple[str, int] | N
 
 
 def era_window_of_birth_year(
-    birth_year: int | None,
-    windows: tuple[tuple[str, int | None, int | None, Names], ...] = DEFAULT_ERA_WINDOWS,
+    birth_year: int | None, windows: tuple[EraWindow, ...]
 ) -> tuple[str, Names] | None:
-    """The single fixed birth-year era card for `birth_year`, or None if unknown."""
+    """The single birth-year era card for `birth_year`, or None if unknown."""
     if birth_year is None:
         return None
-    for card_id, low, high, labels in windows:
-        if (low is None or birth_year >= low) and (high is None or birth_year <= high):
-            return card_id, labels
+    for window in windows:
+        if (window.from_year is None or birth_year >= window.from_year) and (
+            window.to_year is None or birth_year <= window.to_year
+        ):
+            return window.card_id, window.labels
     return None
 
 

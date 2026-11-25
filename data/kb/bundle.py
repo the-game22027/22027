@@ -29,12 +29,14 @@ from kb.lineup_rounds import LineupPlayer, SourcedLineup, lineup_rounds, without
 from kb.links import LinkGraph, LinkMatch, build_link_graph, one_two_rounds
 from kb.mines import mines_rounds
 from kb.press import (
+    PRESS_CONFIG_FILE,
     HonourWin,
     LeagueInfo,
     PressDataset,
     PressMeasurement,
     SeasonFacts,
     build_press_dataset,
+    load_press_config,
     measure_press_dataset,
 )
 from kb.threads import FinalGoal, collect_thread_facts, thread_rounds
@@ -119,7 +121,7 @@ def build_bundle(
     press_rounds: int = 0,
     press_min_player_sitelinks: int = 40,
     press_min_base_pool: int = 40,
-    press_min_club_players: int = 5,
+    press_config_path: Path = PRESS_CONFIG_FILE,
     topic_board_share: float = 0.5,
 ) -> BundleSummary:
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
@@ -281,10 +283,10 @@ def build_bundle(
             club_names_of,
             country_names_of,
             kb_version,
+            config=load_press_config(press_config_path),
             current_year=_year_of_kb_version(kb_version),
             min_player_sitelinks=press_min_player_sitelinks,
             min_base_pool=press_min_base_pool,
-            min_club_players=press_min_club_players,
             round_count=press_rounds,
         )
         press_measurement = measure_press_dataset(press_dataset, min_base_pool=press_min_base_pool)

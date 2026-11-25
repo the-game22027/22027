@@ -14,6 +14,7 @@ from kb.ingest import collect_snapshot
 from kb.lineups import ingest_lineups
 from kb.linking import link_transfermarkt
 from kb.matches import ingest_matches
+from kb.press import PRESS_CONFIG_FILE
 from kb.sources import download_source_file, load_file_into_raw, load_source_registry
 from kb.store import replace_knowledge_base_contents
 from kb.wikidata import WikidataClient
@@ -130,10 +131,10 @@ def main(argv: list[str] | None = None) -> int:
         help="fewest eligible players a HIGH_PRESS base card must fit (08 §20.1)",
     )
     bundle.add_argument(
-        "--press-min-club-players",
-        type=int,
-        default=5,
-        help="fewest eligible players a club needs to become a HIGH_PRESS card",
+        "--press-config",
+        type=Path,
+        default=PRESS_CONFIG_FILE,
+        help="HIGH_PRESS card rules: eras, honours, club and country minimums (default config/press.toml)",
     )
     bundle.add_argument(
         "--topic-board-share",
@@ -246,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
                 press_rounds=args.press_rounds,
                 press_min_player_sitelinks=args.press_min_player_sitelinks,
                 press_min_base_pool=args.press_min_base_pool,
-                press_min_club_players=args.press_min_club_players,
+                press_config_path=args.press_config,
                 topic_board_share=args.topic_board_share,
             )
             print(

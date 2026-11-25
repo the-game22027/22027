@@ -10,8 +10,10 @@ from kb.press import (
     LEAGUE,
     ORIGIN,
     POSITION,
+    EraWindow,
     HonourWin,
     LeagueInfo,
+    PressConfig,
     SeasonFacts,
     build_press_dataset,
     deal_press_cards_python,
@@ -19,6 +21,7 @@ from kb.press import (
     era_window_of_birth_year,
     is_card_compatible_with_stack,
     is_spell_confirmed_by_lineups,
+    load_press_config,
     measure_press_dataset,
     seasons_of_spell,
     was_club_in_league,
@@ -57,6 +60,19 @@ SEASON_FACTS = SeasonFacts(
     lineup_clubs_of_player={},
 )
 CURRENT_YEAR = 2026
+ERAS = (
+    EraWindow("era:before-1985", None, 1984, {"en": "Born before 1985", "ar": "مواليد قبل 1985"}),
+    EraWindow("era:1985-1990", 1985, 1990, {"en": "Born 1985–1990", "ar": "مواليد 1985–1990"}),
+    EraWindow("era:after-1990", 1991, None, {"en": "Born after 1990", "ar": "مواليد بعد 1990"}),
+)
+# Small thresholds so a handful of test players make cards.
+CONFIG = PressConfig(
+    eras=ERAS,
+    honour_keys=("champions-league", "world-cup"),
+    min_club_players=1,
+    min_country_players=1,
+    stable_league_seasons=3,
+)
 
 
 def make_player(
@@ -91,11 +107,30 @@ def test_dominant_position_line_picks_most_frequent_line_and_handles_missing():
 
 
 def test_era_window_boundaries_match_dec_89():
-    assert era_window_of_birth_year(1984)[0] == "era:before-1985"
-    assert era_window_of_birth_year(1985)[0] == "era:1985-1990"
-    assert era_window_of_birth_year(1990)[0] == "era:1985-1990"
-    assert era_window_of_birth_year(1991)[0] == "era:after-1990"
-    assert era_window_of_birth_year(None) is None
+    assert era_window_of_birth_year(1984, ERAS)[0] == "era:before-1985"
+    assert era_window_of_birth_year(1985, ERAS)[0] == "era:1985-1990"
+    assert era_window_of_birth_year(1990, ERAS)[0] == "era:1985-1990"
+    assert era_window_of_birth_year(1991, ERAS)[0] == "era:after-1990"
+    assert era_window_of_birth_year(None, ERAS) is None
+
+
+def test_press_config_file_loads_and_rejects_gapped_eras(tmp_path):
+    config = load_press_config()
+    assert config.eras == ERAS
+    assert "europa-league" in config.honour_keys
+    gapped = tmp_path / "press.toml"
+    gapped.write_text(
+        "min_club_players = 1\nmin_country_players = 1\nstable_league_seasons = 3\nhonours = []\n"
+        '[[eras]]\ncard_id = "a"\nto_year = 1984\nname_en = "A"\nname_ar = "A"\n'
+        '[[eras]]\ncard_id = "b"\nfrom_year = 1986\nname_en = "B"\nname_ar = "B"\n',
+        encoding="utf-8",
+    )
+    try:
+        load_press_config(gapped)
+    except ValueError as error:
+        assert "without gaps" in str(error)
+    else:
+        raise AssertionError("a gap between eras must be refused")
 
 
 def test_builds_all_six_groups_with_evidence_and_invariants():
@@ -138,11 +173,10 @@ def test_builds_all_six_groups_with_evidence_and_invariants():
         CLUB_NAMES.get,
         COUNTRY_NAMES.get,
         "kb-test",
+        config=CONFIG,
         current_year=CURRENT_YEAR,
         min_player_sitelinks=40,
         min_base_pool=2,
-        min_club_players=1,
-        min_country_players=1,
     )
 
     assert len(dataset.player_facts) == 4  # player 5 excluded by sitelinks
@@ -254,11 +288,10 @@ def test_measure_press_dataset_runs_deterministically():
         CLUB_NAMES.get,
         COUNTRY_NAMES.get,
         "kb-test",
+        config=CONFIG,
         current_year=CURRENT_YEAR,
         min_player_sitelinks=40,
         min_base_pool=5,
-        min_club_players=1,
-        min_country_players=1,
     )
     m1 = measure_press_dataset(dataset, min_base_pool=5, trials=50, seed=1)
     m2 = measure_press_dataset(dataset, min_base_pool=5, trials=50, seed=1)
@@ -357,10 +390,9 @@ def test_league_card_needs_the_club_in_that_league_during_the_spell():
         {espanyol: {"en": "RCD Espanyol", "ar": "إسبانيول"}}.get,
         COUNTRY_NAMES.get,
         "kb-test",
+        config=CONFIG,
         current_year=CURRENT_YEAR,
         min_base_pool=1,
-        min_club_players=1,
-        min_country_players=1,
     )
     cards_of = {row["externalRef"]: row["cards"] for row in dataset.player_facts}
     assert "club:Q8780" in cards_of["wikidata:Q2001"]
