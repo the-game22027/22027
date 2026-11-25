@@ -11,7 +11,15 @@ npm run cli -- questions:publish dev-0015 --include-drafts   # development only:
 
 Importing the same bundle twice changes nothing. A bundle version is never reused: a changed bundle gets a new folder and a new `bundleVersion`.
 
-## dev-0015 (use this one)
+## dev-0016 (N10 `HIGH_PRESS` data slice)
+
+dev-0015 plus **80 `HIGH_PRESS` base-card rounds**, **`press-cards.jsonl`** (562 constraint cards across `ORIGIN`, `POSITION`, `ERA`, `CLUB`, `LEAGUE` and `HONOUR`) and **`player-facts.jsonl`** (2,102 eligible players at sitelinks ≥ 40 with localized evidence per card; 08 §20.5, ADR-0027). Requires the N10 backend importer (Step 3 of 08 §20.9) before importing into the app database; use `dev-0015` for the current backend until Step 3 lands.
+
+```bash
+.venv/bin/python -m kb bundle --version dev-0016 --out bundles/dev-0016 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40
+```
+
+## dev-0015 (current backend bundle)
 
 dev-0014 with **topic tags** (07 §5.9, P8c): every line has `topics`, and the manifest lists the 14 topics at least one line uses (`copa-america` has none). Same 689 rounds, catalog and link graph: importing over dev-0014 leaves every round unchanged and only retags them. 529 rounds have a topic; 160 have none and play only under General: every `BRIDGE` and 29 of 30 `HEX` (no league holds half the board's clubs), 68 `THREAD` (finals of competitions outside `topics.toml`), 12 `VAULT`, 11 `MINES`. Rounds per topic: premier-league 240, serie-a 212, ligue-1 167, national-teams 169, la-liga 163, bundesliga 159, primeira-liga 74, champions-league 67, saudi-pro-league 64, eredivisie 46, euro 40, world-cup 18, afcon 14, egyptian-premier-league 6.
 
