@@ -267,8 +267,17 @@ def main(argv: list[str] | None = None) -> int:
                     f"high-press provability (1000 trials): "
                     f"random 4-card stacks uniform {m.random_4_card_stacks_provable_share:.1%} / "
                     f"group-balanced {m.group_balanced_4_card_stacks_provable_share:.1%}; "
-                    f"dealer reached depth 4: {m.dealer_4_card_stacks_reached_share:.1%}, "
-                    f"depth 5: {m.dealer_5_card_stacks_reached_share:.1%}"
+                    f"dealer rounds (3-round battles, names burned) reached depth 4: "
+                    f"{m.dealer_4_card_stacks_reached_share:.1%}, depth 5: {m.dealer_5_card_stacks_reached_share:.1%}; "
+                    "full hand by depth: "
+                    + ", ".join(
+                        f"{depth}: {share:.1%}" for depth, share in m.full_hand_share_by_depth.items()
+                    )
+                )
+            if summary.press_countries_without_continent:
+                print(
+                    "high-press warning: countries without a continent in kb/press.py COUNTRY_CONTINENT "
+                    f"(eligible players): {summary.press_countries_without_continent}"
                 )
             print(f"rounds per topic: {dict(sorted(summary.rounds_by_topic.items()))}")
         elif args.command == "link":

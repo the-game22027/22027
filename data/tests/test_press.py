@@ -431,3 +431,79 @@ def test_less_known_players_never_create_cards_or_count_for_base_rounds():
     assert unknown_row["eligible"] is False
     assert set(unknown_row["cards"]) <= card_ids
     assert measure_press_dataset(dataset, min_base_pool=2, trials=5).eligible_players == 2
+
+
+def test_winner_of_a_final_comes_from_goals_then_the_shootout():
+    from kb.match_resolution import winner_ref_of_result
+
+    assert winner_ref_of_result("H", "A", 2, 1, None) == "H"
+    assert winner_ref_of_result("H", "A", 0, 1, None) == "A"
+    assert winner_ref_of_result("H", "A", 1, 1, "A") == "A"  # level after extra time: the shootout decides
+    assert winner_ref_of_result("H", "A", 1, 1, None) is None
+
+
+def test_dealer_ignores_burned_players():
+    cards = {
+        "league:la-liga": {"cardId": "league:la-liga", "group": LEAGUE, "parentCardId": None},
+        "club:Q8682": {"cardId": "club:Q8682", "group": CLUB, "parentCardId": None},
+        "pos:FWD": {"cardId": "pos:FWD", "group": POSITION, "parentCardId": None},
+    }
+    masks = {"league:la-liga": 0b111, "club:Q8682": 0b001, "pos:FWD": 0b110}
+    assert set(deal_press_cards_python(["league:la-liga"], cards, masks, Random(1))) == {
+        "club:Q8682",
+        "pos:FWD",
+    }
+    # Player 0 was named earlier in the battle: Real Madrid now fits nobody and is never dealt.
+    assert deal_press_cards_python(["league:la-liga"], cards, masks, Random(1), burned_mask=0b001) == []
+
+
+def test_base_rounds_take_turns_over_difficulties():
+    clubs = {
+        f"wikidata:Q{9000 + index}": {"en": f"Club {index}", "ar": f"نادي {index}"} for index in range(4)
+    }
+    players = [
+        make_player(index * 10 + member, club=club, sitelinks=sitelinks)
+        for index, (club, sitelinks) in enumerate(zip(clubs, (300, 300, 41, 41), strict=True))
+        for member in range(3)
+    ]
+    dataset = build_press_dataset(
+        players,
+        {},
+        SEASON_FACTS,
+        LEAGUES_BY_REF,
+        [],
+        clubs.get,
+        COUNTRY_NAMES.get,
+        "kb-test",
+        config=CONFIG,
+        current_year=CURRENT_YEAR,
+        min_base_pool=3,
+        round_count=2,
+    )
+    club_rounds = [line for line in dataset.rounds if line["content"]["baseCardId"].startswith("club:")]
+    # Only two rounds: one easy (famous players) and one hard, not the two easiest.
+    assert len({line["difficulty"] for line in club_rounds}) == 2
+
+
+def test_measurement_reports_full_hands_per_depth_and_missing_continents():
+    players = [
+        make_player(i, club=REAL, country=FRANCE if i % 2 == 0 else EGYPT, birth_year=1980 + i)
+        for i in range(10)
+    ] + [make_player(20, country="wikidata:Q999999")]
+    dataset = build_press_dataset(
+        players,
+        {},
+        SEASON_FACTS,
+        LEAGUES_BY_REF,
+        [],
+        CLUB_NAMES.get,
+        COUNTRY_NAMES.get,
+        "kb-test",
+        config=CONFIG,
+        current_year=CURRENT_YEAR,
+        min_base_pool=5,
+    )
+    assert dataset.countries_without_continent == {"wikidata:Q999999": 1}
+    measurement = measure_press_dataset(dataset, min_base_pool=5, trials=20, seed=3)
+    assert 1 in measurement.full_hand_share_by_depth
+    assert all(0.0 <= share <= 1.0 for share in measurement.full_hand_share_by_depth.values())

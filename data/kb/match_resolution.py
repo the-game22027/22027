@@ -404,3 +404,12 @@ def infer_finals_from_last_match(
             ):
                 result[on_last_day[0]] = with_inferred_final(last)
     return result
+
+
+def winner_ref_of_result(
+    home_ref: str, away_ref: str, home_goals: int, away_goals: int, shootout_winner_ref: str | None
+) -> str | None:
+    """The team that won a resolved match (goals after extra time, then the shootout), or None for a draw."""
+    if home_goals != away_goals:
+        return home_ref if home_goals > away_goals else away_ref
+    return shootout_winner_ref

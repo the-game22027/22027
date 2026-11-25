@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from kb.auctions import shorten_team_names
 from kb.generate import LICENSES, SOURCES, Names
+from kb.match_resolution import winner_ref_of_result
 from kb.topics import TOPIC_PIECES_KEY, topic_pieces
 
 TEAM_GOALS = "TEAM_GOALS"
@@ -287,9 +288,9 @@ def _title_facts(
 
 
 def _winner_of(match: VaultMatch) -> str | None:
-    if match.home_goals != match.away_goals:
-        return match.home_ref if match.home_goals > match.away_goals else match.away_ref
-    return match.shootout_winner_ref
+    return winner_ref_of_result(
+        match.home_ref, match.away_ref, match.home_goals, match.away_goals, match.shootout_winner_ref
+    )
 
 
 def _match_names(

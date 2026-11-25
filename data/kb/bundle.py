@@ -27,6 +27,7 @@ from kb.hexes import hex_rounds, letter_lists
 from kb.imposters import imposter_rounds
 from kb.lineup_rounds import LineupPlayer, SourcedLineup, lineup_rounds, without_sort_fields
 from kb.links import LinkGraph, LinkMatch, build_link_graph, one_two_rounds
+from kb.match_resolution import winner_ref_of_result
 from kb.mines import mines_rounds
 from kb.press import (
     PRESS_CONFIG_FILE,
@@ -76,6 +77,7 @@ class BundleSummary:
     press_card_count: int = 0
     player_fact_count: int = 0
     press_measurement: PressMeasurement | None = None
+    press_countries_without_continent: dict[str, int] = field(default_factory=dict)
     # Rounds per topic slug (07 §5.9), to see before import which topics can fill a battle.
     rounds_by_topic: dict[str, int] = field(default_factory=dict)
 
@@ -406,36 +408,48 @@ def load_press_season_facts(connection: psycopg.Connection, league_refs: list[st
 
 
 def load_final_honour_wins(connection: psycopg.Connection) -> list[HonourWin]:
-    """Every linked player in the winning squad of a usable final with stored lineups (08 §20.2, DEC-89 a)."""
+    """Every linked player in the winning squad of a usable final with stored lineups (08 §20.2, DEC-89 a).
+
+    A two-legged final has no single winning match, so finals with a leg are left out (none in the honours today).
+    """
     rows = connection.execute(
-        """SELECT DISTINCT s.player_ref, co.key, co.competition_ref, co.name_en, co.name_ar,
-                  e.season_label, s.source, s.license
+        """SELECT DISTINCT s.player_ref, s.team_ref, co.key, co.competition_ref, co.name_en, co.name_ar,
+                  e.season_label, s.source, s.license,
+                  m.home_team_ref, m.away_team_ref, m.home_goals, m.away_goals, m.shootout_winner_ref
            FROM core.match m
            JOIN core.edition e ON e.id = m.edition_id
            JOIN core.competition co ON co.competition_ref = e.competition_ref
            JOIN core.lineup_slot s ON s.match_id = m.id
-           WHERE m.usable AND m.stage = 'FINAL' AND s.player_ref IS NOT NULL
-             AND s.team_ref = CASE
-               WHEN m.home_goals > m.away_goals THEN m.home_team_ref
-               WHEN m.away_goals > m.home_goals THEN m.away_team_ref
-               WHEN m.shootout_winner_ref IS NOT NULL THEN m.shootout_winner_ref
-               WHEN m.shootout_home > m.shootout_away THEN m.home_team_ref
-               WHEN m.shootout_away > m.shootout_home THEN m.away_team_ref
-               ELSE NULL
-             END
-           ORDER BY 1, 2, 6"""
+           WHERE m.usable AND m.stage = 'FINAL' AND m.leg IS NULL AND s.player_ref IS NOT NULL
+           ORDER BY 1, 3, 7"""
     ).fetchall()
     return [
         HonourWin(
-            player_ref=row[0],
-            competition_key=row[1],
-            competition_ref=row[2],
-            competition_names={"en": row[3], "ar": row[4]},
-            season_label=row[5],
-            source=row[6],
-            license=row[7],
+            player_ref=player_ref,
+            competition_key=competition_key,
+            competition_ref=competition_ref,
+            competition_names={"en": name_en, "ar": name_ar},
+            season_label=season_label,
+            source=source,
+            license=license_name,
         )
-        for row in rows
+        for (
+            player_ref,
+            team_ref,
+            competition_key,
+            competition_ref,
+            name_en,
+            name_ar,
+            season_label,
+            source,
+            license_name,
+            home_ref,
+            away_ref,
+            home_goals,
+            away_goals,
+            shootout_winner_ref,
+        ) in rows
+        if team_ref == winner_ref_of_result(home_ref, away_ref, home_goals, away_goals, shootout_winner_ref)
     ]
 
 
@@ -769,6 +783,7 @@ def _write_bundle(
         len(press_dataset.cards) if press_dataset else 0,
         len(press_dataset.player_facts) if press_dataset else 0,
         press_measurement,
+        press_dataset.countries_without_continent if press_dataset else {},
         rounds_by_topic,
     )
 

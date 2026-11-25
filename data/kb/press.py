@@ -12,14 +12,21 @@ Builds:
 import tomllib
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from random import Random
 from statistics import median_low
 
 from kb.auctions import shorten_team_names
 from kb.careers import Spell, merge_consecutive_spells_at_same_club
-from kb.generate import LICENSES, SOURCES, Names, PlayerFacts, difficulty_from_sitelinks
+from kb.generate import (
+    LICENSES,
+    SOURCES,
+    Names,
+    PlayerFacts,
+    difficulty_from_sitelinks,
+    pick_spread_over_difficulties,
+)
 from kb.grids import EXCLUDED_GRID_COUNTRIES
 from kb.lineup_rounds import LINES, POSITIONS
 from kb.mines import has_spell_ended_before_senior_age
@@ -369,6 +376,9 @@ class PressDataset:
     cards: list[dict]
     player_facts: list[dict]
     rounds: list[dict]
+    # Countries of eligible players missing from COUNTRY_CONTINENT → how many players: they get no ORIGIN card for
+    # that country, so the bundle command prints them to add to the map.
+    countries_without_continent: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -385,8 +395,11 @@ class PressMeasurement:
     total_base_cards: int
     random_4_card_stacks_provable_share: float
     group_balanced_4_card_stacks_provable_share: float
+    # Dealer-walked battles of `rounds_per_battle` rounds, each proof burning one fitting player (08 §20.1 step 6).
     dealer_4_card_stacks_reached_share: float
     dealer_5_card_stacks_reached_share: float
+    # depth → share of turns at that depth dealt a full hand (`cards_per_turn` cards)
+    full_hand_share_by_depth: dict[int, float]
     sample_base_cards: list[tuple[str, int]]
 
 
@@ -438,6 +451,7 @@ def build_press_dataset(
     # First pass: count senior clubs and countries over eligible players so sparse noise clubs/countries stay out.
     club_player_counts: Counter[str] = Counter()
     country_player_counts: Counter[str] = Counter()
+    countries_without_continent: Counter[str] = Counter()
     senior_spells_by_player = {
         player.external_ref: _confirmed_senior_spells_of_player(
             player, club_names_of, season_facts, current_year
@@ -449,6 +463,8 @@ def build_press_dataset(
         for club_ref in {spell.team_ref for spell in senior}:
             club_player_counts[club_ref] += 1
         for country_ref in set(player.country_refs):
+            if country_ref not in COUNTRY_CONTINENT:
+                countries_without_continent[country_ref] += 1
             if (
                 country_ref not in HISTORICAL_OR_DUPLICATE_COUNTRIES
                 and country_ref in COUNTRY_CONTINENT
@@ -659,7 +675,12 @@ def build_press_dataset(
         extra_licenses=sorted(extra_licenses),
         round_count=round_count,
     )
-    return PressDataset(cards=cards, player_facts=facts_rows, rounds=rounds)
+    return PressDataset(
+        cards=cards,
+        player_facts=facts_rows,
+        rounds=rounds,
+        countries_without_continent=dict(sorted(countries_without_continent.items())),
+    )
 
 
 def dominant_position_line(position_counts: Counter[str]) -> tuple[str, int] | None:
@@ -733,10 +754,14 @@ def deal_press_cards_python(
     tight_min: int = 2,
     tight_max: int = 4,
     razor_max: int = 1,
+    burned_mask: int = 0,
 ) -> list[str]:
-    """Reference dealer matching 08 §20.2 (hidden tiers: wide 5+, tight 2–4, razor 1) for §20.5 measurement."""
+    """Reference dealer matching 08 §20.2 (hidden tiers: wide 5+, tight 2–4, razor 1) for §20.5 measurement.
+
+    Players in `burned_mask` (named earlier in the battle) do not count: a card only they fit is not provable.
+    """
     stack_cards = [card_by_id[cid] for cid in stack_ids]
-    pool_mask = bitmask_by_card[stack_ids[0]]
+    pool_mask = bitmask_by_card[stack_ids[0]] & ~burned_mask
     for cid in stack_ids[1:]:
         pool_mask &= bitmask_by_card[cid]
     pool_size = pool_mask.bit_count()
@@ -782,6 +807,9 @@ def measure_press_dataset(
     min_base_pool: int = 40,
     trials: int = 1000,
     seed: int = 20261125,
+    rounds_per_battle: int = 3,
+    max_depth: int = 5,
+    cards_per_turn: int = 3,
 ) -> PressMeasurement:
     """Measure eligible players, cards per group, base cards >= 40, and 4-card stack provability (08 §20.5)."""
     card_by_id = {card["cardId"]: card for card in dataset.cards}
@@ -864,26 +892,42 @@ def measure_press_dataset(
             if mask != 0:
                 group_balanced_provable += 1
 
-    # 2. Share of dealer-walked games (avoiding early 1-player razor picks) reaching depth 4 and depth 5.
+    # 2. Dealer-walked battles: distinct base cards, a stacker who avoids a 1-player card while another is dealt,
+    # and each round's proof burning one fitting player for the rest of the battle.
+    rounds_walked = 0
     reached_4 = 0
     reached_5 = 0
+    turns_at_depth: Counter[int] = Counter()
+    full_hands_at_depth: Counter[int] = Counter()
     if base_cards:
         for _ in range(trials):
-            base_id = rng.choice(base_cards)[0]
-            stack = [base_id]
-            mask = bitmask_by_card[base_id]
-            for _step in range(4):
-                dealt = deal_press_cards_python(stack, card_by_id, bitmask_by_card, rng)
-                if not dealt:
-                    break
-                non_razor = [cid for cid in dealt if (mask & bitmask_by_card[cid]).bit_count() >= 2]
-                chosen = rng.choice(non_razor) if non_razor else rng.choice(dealt)
-                stack.append(chosen)
-                mask &= bitmask_by_card[chosen]
-            if len(stack) >= 4:
-                reached_4 += 1
-            if len(stack) >= 5:
-                reached_5 += 1
+            burned = 0
+            for base_id, _size in rng.sample(base_cards, min(rounds_per_battle, len(base_cards))):
+                stack = [base_id]
+                mask = bitmask_by_card[base_id] & ~burned
+                rounds_walked += 1
+                while len(stack) < max_depth:
+                    dealt = deal_press_cards_python(
+                        stack,
+                        card_by_id,
+                        bitmask_by_card,
+                        rng,
+                        cards_per_turn=cards_per_turn,
+                        burned_mask=burned,
+                    )
+                    turns_at_depth[len(stack)] += 1
+                    full_hands_at_depth[len(stack)] += len(dealt) == cards_per_turn
+                    if not dealt:
+                        break
+                    non_razor = [cid for cid in dealt if (mask & bitmask_by_card[cid]).bit_count() >= 2]
+                    chosen = rng.choice(non_razor) if non_razor else rng.choice(dealt)
+                    stack.append(chosen)
+                    mask &= bitmask_by_card[chosen]
+                reached_4 += len(stack) >= 4
+                reached_5 += len(stack) >= 5
+                fitting = [index for index in range(mask.bit_length()) if mask >> index & 1]
+                if fitting:
+                    burned |= 1 << rng.choice(fitting)
 
     return PressMeasurement(
         eligible_players=len(eligible_rows),
@@ -896,8 +940,11 @@ def measure_press_dataset(
         total_base_cards=len(base_cards),
         random_4_card_stacks_provable_share=random_provable / trials if base_cards else 0.0,
         group_balanced_4_card_stacks_provable_share=group_balanced_provable / trials if base_cards else 0.0,
-        dealer_4_card_stacks_reached_share=reached_4 / trials if base_cards else 0.0,
-        dealer_5_card_stacks_reached_share=reached_5 / trials if base_cards else 0.0,
+        dealer_4_card_stacks_reached_share=reached_4 / rounds_walked if rounds_walked else 0.0,
+        dealer_5_card_stacks_reached_share=reached_5 / rounds_walked if rounds_walked else 0.0,
+        full_hand_share_by_depth={
+            depth: full_hands_at_depth[depth] / turns_at_depth[depth] for depth in sorted(turns_at_depth)
+        },
         sample_base_cards=base_cards[:15],
     )
 
@@ -1012,18 +1059,14 @@ def _build_base_rounds(
 ) -> list[dict]:
     sources = sorted({*SOURCES, *extra_sources})
     licenses = sorted({*LICENSES, *extra_licenses})
-    candidates: list[tuple[int, int, dict]] = []
+    candidates: list[tuple[int, str, dict]] = []
     for card in cards:
         if card["group"] not in BASE_GROUPS:
             continue
         pool = players_by_card.get(card["cardId"], [])
         if len(pool) < min_base_pool:
             continue
-        typical_sitelinks = median_low(player.sitelinks for player in pool)
-        difficulty = difficulty_from_sitelinks(typical_sitelinks)
-        # Larger base pools give more room to stack and prove, so bump very tight bases one step harder.
-        if len(pool) < 60:
-            difficulty = min(5, difficulty + 1)
+        difficulty = difficulty_from_sitelinks(median_low(player.sitelinks for player in pool))
         piece = _topic_piece_for_base_card(card, leagues_by_ref)
         line = {
             "externalKey": f"high-press:{card['cardId']}",
@@ -1045,12 +1088,11 @@ def _build_base_rounds(
         }
         if piece is not None:
             line[TOPIC_PIECES_KEY] = [piece]
-        candidates.append((difficulty, -len(pool), line))
+        candidates.append((-len(pool), line["externalKey"], line))
 
-    candidates.sort(key=lambda item: (item[0], item[1], item[2]["externalKey"]))
-    picked = [line for _, _, line in candidates]
-    if round_count is not None:
-        picked = picked[:round_count]
+    # Widest bases first within each difficulty, then take turns over difficulties like every other generator.
+    lines = [line for _, _, line in sorted(candidates, key=lambda item: item[:2])]
+    picked = pick_spread_over_difficulties(lines, len(lines) if round_count is None else round_count)
     return sorted(picked, key=lambda line: line["externalKey"])
 
 
