@@ -1,14 +1,14 @@
 import { type EngineContent, MAX_VAULT_ANSWER } from '@modules/question-bank';
 import { type Effect, isRejection, type ParticipantId } from '../../domain/games/game-rules';
 import { type VaultEvent, VaultRules, type VaultRoundState } from '../../domain/games/vault-rules';
+import { buildVaultBotGuesses } from '../../domain/bots/vault-bot';
 import { randomIntegerBetween } from '../../domain/random-source';
 import type { VaultGameSettings } from '../battle-settings';
 import type { LiveParticipant } from '../live-participant';
 import type { PlayerCommand, RoundCommandOutcome, RoundHost, RoundRunner } from './round-runner';
 
-// A bot tries the vault once at most this many slots are still unknown to it; it guesses from a nearby pool (08 §12.5).
+// A bot tries the vault once at most this many slots are still unknown to it (08 §12.5).
 const BOT_MAX_GUESS_SLOTS = 1;
-const BOT_GUESS_WINDOW_SIZE = 10;
 
 /** A الخزنة round (08 §12). */
 export class VaultRoundRunner implements RoundRunner {
@@ -208,7 +208,10 @@ export class VaultRoundRunner implements RoundRunner {
     });
   }
 
-  /** Answers to try, or null while too many slots are unknown to the bot (it waits for the next leak). */
+  /**
+   * Answers to try, or null while too many slots are unknown to the bot (it waits for the next leak) or it has run out
+   * of plausible guesses for one (it gives up, as a player would).
+   */
   private botAnswersFor(participantId: ParticipantId): number[] | null {
     const state = this.state;
     const knowledge = this.botKnowledge.get(participantId);
@@ -217,29 +220,21 @@ export class VaultRoundRunner implements RoundRunner {
       .map((_, position) => position)
       .filter((position) => !knowledge.known.has(position) && !state.leaked.includes(position));
     if (unknown.length > BOT_MAX_GUESS_SLOTS) return null;
-    return state.code.map((answer, position) => {
-      if (!unknown.includes(position)) return answer;
+    const answers: number[] = [];
+    for (const [position, answer] of state.code.entries()) {
+      if (!unknown.includes(position)) {
+        answers.push(answer);
+        continue;
+      }
       let pool = knowledge.guessPools.get(position);
       if (!pool) {
-        pool = this.buildBotGuessPool(answer);
+        pool = buildVaultBotGuesses(this.body.questions[position]?.template ?? '', this.host.random);
         knowledge.guessPools.set(position, pool);
       }
-      return pool.pop() ?? answer;
-    });
-  }
-
-  /** A shuffled 10-number window containing `trueAnswer` so multi-digit guesses take ~5 tries on average. */
-  private buildBotGuessPool(trueAnswer: number): number[] {
-    const offset = randomIntegerBetween(this.host.random, 0, BOT_GUESS_WINDOW_SIZE - 1);
-    const maxStart = Math.max(0, MAX_VAULT_ANSWER - BOT_GUESS_WINDOW_SIZE + 1);
-    const start = Math.min(Math.max(0, trueAnswer - offset), maxStart);
-    const pool = Array.from({ length: BOT_GUESS_WINDOW_SIZE }, (_, index) => start + index);
-    for (let index = pool.length - 1; index > 0; index -= 1) {
-      const swapIndex = randomIntegerBetween(this.host.random, 0, index);
-      const current = pool[index];
-      pool[index] = pool[swapIndex];
-      pool[swapIndex] = current;
+      const guess = pool.pop();
+      if (guess === undefined) return null;
+      answers.push(guess);
     }
-    return pool;
+    return answers;
   }
 }
