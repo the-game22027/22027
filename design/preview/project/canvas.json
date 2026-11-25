@@ -1,0 +1,504 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AnswerBar.dc.html": {
+      "h": 190,
+      "page": "match",
+      "title": "Battle / Answer bar",
+      "w": 390,
+      "x": 470,
+      "y": 1244
+    },
+    "ArenaHome.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "title": "الملعب · الرئيسية",
+      "w": 390,
+      "x": 0,
+      "y": 1244
+    },
+    "ArenaLeave.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "title": "هتلغي البحث؟",
+      "w": 390,
+      "x": 940,
+      "y": 1244
+    },
+    "ArenaSearching.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "title": "بندوّر على خصم",
+      "w": 390,
+      "x": 470,
+      "y": 1244
+    },
+    "BattleBar.dc.html": {
+      "h": 120,
+      "page": "match",
+      "title": "Battle / Top bar",
+      "w": 390,
+      "x": 0,
+      "y": 1244
+    },
+    "BattleEnd.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "match",
+      "title": "نهاية الماتش",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "BuzzerAnswering.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "buzzer",
+      "title": "دوست بازر · اكتب الإجابة",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "BuzzerResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "buzzer",
+      "title": "إجابة صح",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "BuzzerReveal.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "buzzer",
+      "title": "السؤال بيتكشف",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "BuzzerRivalWrong.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "buzzer",
+      "title": "خصمك جاوب غلط",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Details.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "title": "تفاصيل الماتش · التصويت مفتوح",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "GridBoard.dc.html": {
+      "h": 340,
+      "page": "match",
+      "title": "Grid / Board",
+      "w": 342,
+      "x": 940,
+      "y": 1244
+    },
+    "GridMyTurn.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "grid",
+      "title": "دورك",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "GridResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "grid",
+      "title": "كسبت الجولة",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "GridRivalMissed.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "grid",
+      "title": "دور خصمك · إجابة غلط",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "GridRps.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "grid",
+      "title": "مين يبدأ؟ (حجرة ورقة مقص)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "GridRpsResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "grid",
+      "title": "أنت اللي هتبدأ",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Invite.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "title": "عزومة على أوضة",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "title": "الماتشات · النهارده",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "MatchCard.dc.html": {
+      "h": 230,
+      "page": "app",
+      "title": "Card / Match",
+      "w": 342,
+      "x": 470,
+      "y": 2488
+    },
+    "MatchFound.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "match",
+      "title": "لقينالك خصم",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Nav.dc.html": {
+      "h": 118,
+      "is_interactive": true,
+      "page": "app",
+      "title": "Nav / Tab bar",
+      "w": 390,
+      "x": 0,
+      "y": 2488
+    },
+    "NoMatches.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "title": "مفيش ماتشات اليوم ده",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Pitch.dc.html": {
+      "h": 844,
+      "page": "app",
+      "title": "Background / Pitch at night",
+      "w": 390,
+      "x": 892,
+      "y": 2488
+    },
+    "SegmentIntro.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "match",
+      "title": "الفقرة الجاية",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Studio.dc.html": {
+      "h": 844,
+      "page": "buzzer",
+      "title": "عالم البازر · الاستوديو",
+      "w": 390,
+      "x": 0,
+      "y": 1244
+    },
+    "TacticsBoard.dc.html": {
+      "h": 844,
+      "page": "grid",
+      "title": "عالم إكس أو · سبورة التكتيك",
+      "w": 390,
+      "x": 0,
+      "y": 1244
+    },
+    "VaultPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "vault",
+      "title": "الخزنة · العب (تفاعلية)",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "VaultLocked.dc.html": {
+      "h": 844,
+      "page": "vault",
+      "title": "كود غلط · قفلت عليك",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "VaultLeak.dc.html": {
+      "h": 844,
+      "page": "vault",
+      "title": "رقم اتكشف للاتنين",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "VaultOpened.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "vault",
+      "title": "فتحت الخزنة",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Vault.dc.html": {
+      "h": 844,
+      "page": "vault",
+      "title": "عالم الخزنة · باب الخزنة",
+      "w": 390,
+      "x": 0,
+      "y": 1244
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-24T21:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "flow2",
+    "flow3",
+    "parts",
+    "howto",
+    "matchTitle",
+    "matchParts",
+    "matchHow",
+    "gridTitle",
+    "gridHow",
+    "buzzerTitle",
+    "buzzerHow",
+    "buzzerWorld",
+    "gridWorld",
+    "vaultTitle",
+    "vaultHow",
+    "vaultWorld"
+  ],
+  "notes": {
+    "vaultTitle": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "vault",
+      "text": "الخزنة",
+      "x": 0,
+      "y": -300
+    },
+    "vaultWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "vault",
+      "text": "عالم اللعبة · باب الخزنة",
+      "x": 0,
+      "y": 944
+    },
+    "vaultHow": {
+      "fill": "teal",
+      "page": "vault",
+      "text": "Rules as built (08 §12): 4 questions, each answer is one digit of the code. Both players race on the same vault. A try is all right or all wrong, with no hint which digit is off; a wrong try locks you out 3, 6, then 9 s. Nobody in? A digit leaks for both (45 s, then every 15 s). First to open 3 vaults wins.\n\nThe real vault from dev-0015. Play the first screen: type 7 2 2 2 to open it, or anything else to get locked out. A digit leaks after 12 s here (shortened for the preview).",
+      "w": 360,
+      "x": 1880,
+      "y": 0
+    },
+    "buzzerWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "buzzer",
+      "text": "عالم اللعبة · الاستوديو بيتفاعل مع اللعب",
+      "x": 0,
+      "y": 944
+    },
+    "gridWorld": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "grid",
+      "text": "عالم اللعبة · سبورة التكتيك",
+      "x": 0,
+      "y": 944
+    },
+    "buzzerHow": {
+      "fill": "teal",
+      "page": "buzzer",
+      "text": "Rules as built (08 §3.1): the question appears piece by piece; the first buzz pauses it; a wrong answer locks that player out and the reveal goes on. An early right answer is worth more: 10 + 2 for every piece still hidden.\n\nPlay from السؤال بيتكشف: the pieces appear by themselves → press بازر → answer.",
+      "w": 360,
+      "x": 1880,
+      "y": 0
+    },
+    "buzzerTitle": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "buzzer",
+      "text": "البازر",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "flow2": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "app",
+      "text": "Flow 2 · الماتشات والتوقعات",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "flow3": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "app",
+      "text": "Flow 3 · الملعب",
+      "w": 240,
+      "x": 0,
+      "y": 944
+    },
+    "gridHow": {
+      "fill": "teal",
+      "page": "grid",
+      "text": "Rules as built (08 §3.2): rock-paper-scissors picks who starts; turns alternate; a cell needs a player who fits its row AND column; 3 in a line wins the round; a full board is a draw.\n\nPlay from مين يبدأ؟: pick → you start → type a player → the opponent misses → you win the round.",
+      "w": 360,
+      "x": 2350,
+      "y": 0
+    },
+    "gridTitle": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "grid",
+      "text": "إكس أو 3×3",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "howto": {
+      "fill": "teal",
+      "page": "app",
+      "text": "Preview of the Figma screens in HTML (same tokens and copy as the plugin).\n\nPress Play on الماتشات:\n• + / − on برشلونة × بايرن saves by itself\n• tap the finished match → details, vote for Man of the Match\n• the amber ball in the nav → battle mode\n• الأربع 25 in the date strip → empty day",
+      "w": 360,
+      "x": 1880,
+      "y": 0
+    },
+    "matchHow": {
+      "fill": "teal",
+      "page": "match",
+      "text": "A battle is several games in a row (الفقرات). These screens wrap every game:\n• لقينالك خصم: who you play, which games, the ready countdown\n• الفقرة الجاية: the game's name and its rule in one line\n• نهاية الماتش: place, points, every game's result\n\nMe = amber, my opponent = blue, on every screen.",
+      "w": 360,
+      "x": 1410,
+      "y": 0
+    },
+    "matchParts": {
+      "kind": "title1",
+      "maxW": 1290,
+      "page": "match",
+      "text": "Battle components",
+      "w": 240,
+      "x": 0,
+      "y": 944
+    },
+    "matchTitle": {
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "match",
+      "text": "الماتش · اللي كل الألعاب بتشاركه",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "parts": {
+      "kind": "title1",
+      "maxW": 1300,
+      "page": "app",
+      "text": "Components",
+      "w": 240,
+      "x": 0,
+      "y": 2188
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Details.dc.html",
+    "NoMatches.dc.html",
+    "Invite.dc.html",
+    "ArenaHome.dc.html",
+    "ArenaSearching.dc.html",
+    "ArenaLeave.dc.html",
+    "Nav.dc.html",
+    "MatchCard.dc.html",
+    "Pitch.dc.html",
+    "MatchFound.dc.html",
+    "SegmentIntro.dc.html",
+    "BattleEnd.dc.html",
+    "BattleBar.dc.html",
+    "AnswerBar.dc.html",
+    "GridBoard.dc.html",
+    "GridRps.dc.html",
+    "GridRpsResult.dc.html",
+    "GridMyTurn.dc.html",
+    "GridRivalMissed.dc.html",
+    "GridResult.dc.html",
+    "BuzzerReveal.dc.html",
+    "BuzzerAnswering.dc.html",
+    "BuzzerRivalWrong.dc.html",
+    "BuzzerResult.dc.html",
+    "Studio.dc.html",
+    "TacticsBoard.dc.html",
+    "VaultPlay.dc.html",
+    "VaultLocked.dc.html",
+    "VaultLeak.dc.html",
+    "VaultOpened.dc.html",
+    "Vault.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "app",
+      "name": "التطبيق"
+    },
+    {
+      "id": "match",
+      "name": "الماتش (مشترك)"
+    },
+    {
+      "id": "grid",
+      "name": "إكس أو 3×3"
+    },
+    {
+      "id": "buzzer",
+      "name": "البازر"
+    },
+    {
+      "id": "vault",
+      "name": "الخزنة"
+    }
+  ],
+  "title": "The Game — screen preview"
+}
