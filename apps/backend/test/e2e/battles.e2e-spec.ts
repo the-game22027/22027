@@ -741,7 +741,22 @@ describe('battles over WebSocket (e2e)', () => {
         const inRound = (event: { data: Record<string, unknown> }) => event.data['roundNo'] === roundNo;
         const start = await player.waitFor('round:start', inRound);
         expect(start.data).toMatchObject({ slots: 4, questions: expect.arrayContaining(['سؤال الخزنة 1؟']) });
-        expect(JSON.stringify(start.data)).not.toContain('23');
+        // No answer before a leak (08 §12.2): no answer-like key anywhere, and none of the distinctive answers as a
+        // number. Timestamps are strings, so they can never match by accident.
+        const keysAndNumbersIn = (value: unknown): { keys: string[]; numbers: number[] } => {
+          if (typeof value === 'number') return { keys: [], numbers: [value] };
+          if (!value || typeof value !== 'object') return { keys: [], numbers: [] };
+          const found = { keys: Array.isArray(value) ? [] : Object.keys(value), numbers: [] as number[] };
+          for (const child of Object.values(value)) {
+            const inner = keysAndNumbersIn(child);
+            found.keys.push(...inner.keys);
+            found.numbers.push(...inner.numbers);
+          }
+          return found;
+        };
+        const { keys, numbers } = keysAndNumbersIn(start.data);
+        expect(keys.filter((key) => /answer|code/i.test(key))).toEqual([]);
+        expect(numbers.filter((value) => value === 11 || value === 23)).toEqual([]);
         const attempt = (answers: number[]) => player.send('vault:try', { battleId, roundNo, answers });
         if (roundNo === 1) {
           const leak = await player.waitFor('vault:leak', inRound);
