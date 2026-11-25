@@ -1425,10 +1425,10 @@ stateDiagram-v2
 |---|---|---|---|
 | `ORIGIN` | أفريقي, أمريكا الجنوبية, فرنسا, مصر | 1, or a continent then one of its countries | `core.player_country` |
 | `POSITION` | حارس, دفاع, وسط, هجوم | 1 | the player's most frequent line in `core.lineup_slot`; a player with no lineup has no position and never fits one |
-| `ERA` | مواليد قبل 1985, 1985–1990, بعد 1990 | 1 | birth year in `core.entity`; windows from config (`eraWindows`) |
-| `CLUB` | لعب في ريال مدريد | up to `maxClubTags` (2) | `core.career_spell`, senior spells only |
-| `LEAGUE` | لعب في الدوري الإنجليزي | any | the league of a spell's club (`core.club_league`) |
-| `HONOUR` | كسب دوري الأبطال, كأس العالم, اليورو, أمم أفريقيا | any | finals in `core.match` with their lineups: in the winning team's final squad (DEC-89 (a)); the Ballon d'Or needs a hand-curated table and comes later |
+| `ERA` | مواليد قبل 1985, 1985–1990, بعد 1990 | 1 | birth year in `core.entity`; windows in the generator config (`data/config/press.toml`, DEC-89 (d)) |
+| `CLUB` | لعب في ريال مدريد | up to `maxClubTags` (2) | `core.career_spell`, senior spells our lineups do not contradict: an undated spell needs a league lineup for the club, and a club whose lineups never show the player while other clubs' do (a loan) does not count; clubs with at least `min_club_players` (15) eligible players |
+| `LEAGUE` | لعب في الدوري الإنجليزي | any | a spell at a club during a season the club was in that league, from league matches in `core.match` (2012-13 on). Before that, only a club in the league in each of the first `stable_league_seasons` (3) seasons counts; after the last season, the last season counts; a league without matches (the Egyptian league today) has no card. Never the club's league today (`core.club_league`): Monza 2010–2013 was in Serie C |
+| `HONOUR` | كسب دوري الأبطال, الدوري الأوروبي, كأس العالم, كأس الاتحاد الإنجليزي | any | finals in `core.match` with their lineups: in the winning team's final squad (DEC-89 (a)); the list is `honours` in `data/config/press.toml`. Euro and AFCON finals have no lineups yet, so they make no card until those lineups are loaded; the Ballon d'Or needs a hand-curated table and comes later |
 
 - **No teammate group** ("played with Messi"): dropped at the owner's request.
 - **A card is dealt only if it narrows the stack and keeps it provable:** with the stack plus the card, at least 1 eligible, not-yet-burned player fits, and fewer than fit now. A card that changes nothing (the Spanish league after Real Madrid) or empties the pool is never dealt. The server never claims that nobody in history fits.
@@ -1466,8 +1466,8 @@ stateDiagram-v2
 |---|---|---|
 | `HIGH_PRESS` | `{ baseCardId }` | none stored: the player facts table (§20.6, ADR-0027) |
 
-- **New bundle files** (07 §5.4): `press-cards.jsonl`, one card per line (`cardId`, `group`, `parentCardId` for a country's continent, labels in `ar` and `en`, optional `entityRef` of the club, league or competition); and `player-facts.jsonl`, one eligible player per line (`externalRef`, `cards: cardId[]`, `evidence: { cardId: { ar, en } }`).
-- **Generator** (`kb bundle --press-rounds N`, new `kb/press.py`): writes the cards, the facts of every player at or above `--press-min-player-sitelinks` (40), and `N` round lines, one per base card with at least `minBasePool` eligible players. Honours come from finals with lineups: UEFA Champions League, World Cup, Euro, AFCON and Copa América finals in `core.match` (Transfermarkt since 2012-13, Fjelstul World Cups, the curated 2000–2011 Champions League finals when they land).
+- **New bundle files** (07 §5.4): `press-cards.jsonl`, one card per line (`cardId`, `group`, `parentCardId` for a country's continent, labels in `ar` and `en`, optional `entityRef` of the club, league or competition); and `player-facts.jsonl`, one catalog player per line (`externalRef`, `eligible`, `cards: cardId[]`, `evidence: { cardId: { ar, en } }`). Only `eligible` players (sitelinks at or above `minPlayerSitelinks`) create cards, count for base cards and feed the dealer; the others carry the cards that exist, so naming a less known player who fits still wins a proof.
+- **Generator** (`kb bundle --press-rounds N`, new `kb/press.py`): writes the cards, the facts of every catalog player (eligible at or above `--press-min-player-sitelinks`, 40), and `N` round lines, base cards with at least `minBasePool` eligible players spread over difficulties. The card rules (eras, honours, club and country minimums, the stable-seasons rule) are `data/config/press.toml` (`--press-config`), because the cards are bundle data, not server config. Honours come from finals with lineups in `core.match`: Champions League, Europa League, World Cup, Copa América, FA Cup, Copa del Rey, Coppa Italia and DFB-Pokal today (Transfermarkt since 2012-13, Fjelstul World Cups, the curated 2000–2011 Champions League finals when they land); Euro and AFCON are listed and wait for their final lineups.
 - **Import checks:** every card of a fact is in `press-cards.jsonl`; at most one `ERA` and one `POSITION` card per player; a round's base card exists and at least `minBasePool` imported players fit it.
 - **Measure before the backend:** the data step must report eligible players, cards per group, base cards with 40+ players, and the share of random 4-card stacks that stay provable. If too few stacks stay provable, widen the groups before writing engine code.
 
@@ -1500,7 +1500,7 @@ stateDiagram-v2
 | `claimsPerRound`, `claimMinDepth` | 1, 3 | DEC-89 (c) |
 | `tiers` | `wide` 5+, `tight` 2–4, `razor` 1 | DEC-89 |
 | `minBasePool`, `minPlayerSitelinks` | 40, 40 | DEC-89 |
-| `maxClubTags`, `eraWindows` | 2, `[<1985, 1985–1990, >1990]` | DEC-89 (d) |
+| `maxClubTags` | 2 | DEC-89 (d); the era windows are generator config (`data/config/press.toml`), not battle config |
 | `burnScope` | `BATTLE` | DEC-89 |
 | `turnTimeout` | `OPPONENT_WINS_POT` | DEC-89 |
 | `revealExamples`, `showWrongAnswers` | 5, true | DEC-60 |
