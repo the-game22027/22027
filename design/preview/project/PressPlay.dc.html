@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الضغط العالي</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="HighPress" mode="{{ worldMode }}" depth="{{ depthText }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="الضغط العالي" round="{{ roundLabel }}" segment-no="2" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" turn="{{ barTurn }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <section aria-label="الجايزة" style="position: absolute; top: 124px; left: 16px; right: 16px; box-sizing: border-box; padding: 8px 12px; border-radius: 16px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; align-items: center; gap: 10px">
+    <span style="flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: {{ phaseChipBg }}; color: {{ phaseChipColor }}; font-size: 12px; font-weight: 600">{{ phaseChip }}</span>
+    <span aria-label="{{ potAria }}" style="flex: 1; display: flex; justify-content: center; gap: 4px">
+      <sc-for list="{{ potChips }}" as="chip" hint-placeholder-count="5">
+        <span style="min-width: 32px; height: 28px; box-sizing: border-box; padding: 0 4px; border-radius: 8px; background: {{ chip.bg }}; border: {{ chip.border }}; color: {{ chip.color }}; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 14px">{{ chip.value }}</span>
+      </sc-for>
+    </span>
+    <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ clockColor }}">{{ clockText }}</span>
+  </section>
+
+  <sc-if value="{{ showStack }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="الكروت على الترابيزة" style="position: absolute; top: 180px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: #93A89A">
+        <span>لاعب واحد لازم ينطبق عليه كل الكروت دي</span>
+        <span>كارت <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #F3F6EF">{{ depthText }}</span> من <span style="font-family: Oswald, sans-serif; font-weight: 700">5</span></span>
+      </div>
+      <sc-for list="{{ stackRows }}" as="row" hint-placeholder-count="5">
+        <div style="height: 46px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; background: {{ row.bg }}; border: {{ row.border }}; display: flex; align-items: center; gap: 10px">
+          <span style="flex: none; min-width: 42px; padding: 2px 8px; box-sizing: border-box; border-radius: 999px; background: #1D3326; color: #93A89A; font-size: 11px; text-align: center">{{ row.badge }}</span>
+          <span style="flex: 1; font-size: 14px; font-weight: 600; color: {{ row.labelColor }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.label }}</span>
+          <span style="flex: none; font-size: 11px; font-weight: 600; color: {{ row.byColor }}">{{ row.by }}</span>
+        </div>
+      </sc-for>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isMyTurn }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="كروتك" style="position: absolute; top: 474px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 12px">
+        <span style="font-weight: 600; color: #FFB21A">كروتك · محدش شايفها غيرك</span>
+        <span style="color: #93A89A">كل كارت بيكبّر الجايزة لـ <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #F3F6EF">{{ nextPot }}</span></span>
+      </div>
+      <sc-if value="{{ hasHand }}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{ handCards }}" as="card" hint-placeholder-count="3">
+          <button type="button" onClick="{{ card.press }}" style="height: 52px; box-sizing: border-box; padding: 0 12px; border-radius: 14px; background: #15261C; border: 1.5px solid rgba(255,178,26,0.55); color: #F3F6EF; display: flex; align-items: center; gap: 10px; font-family: 'Readex Pro', sans-serif; text-align: right; cursor: pointer">
+            <span style="flex: none; min-width: 42px; padding: 2px 8px; box-sizing: border-box; border-radius: 999px; background: #1D3326; color: #93A89A; font-size: 11px; text-align: center">{{ card.badge }}</span>
+            <span style="flex: 1; font-size: 14px; font-weight: 600">{{ card.label }}</span>
+            <span style="flex: none; font-size: 12px; color: #FFB21A">حط</span>
+          </button>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{ noHand }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="box-sizing: border-box; padding: 14px; border-radius: 14px; background: #15261C; border: 1px dashed rgba(255,178,26,0.5); display: flex; flex-direction: column; gap: 4px; text-align: center">
+          <span style="font-family: Lalezar, sans-serif; font-size: 22px; color: #FFB21A">الضغط وصل للآخر</span>
+          <span style="font-size: 12.5px; color: #93A89A; line-height: 1.5">{{ noHandLine }}</span>
+        </div>
+      </sc-if>
+    </section>
+
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 54px; display: flex; gap: 8px">
+      <sc-if value="{{ canChallenge }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ challenge }}" style="flex: 1; height: 54px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 400 24px Lalezar, sans-serif; cursor: pointer">أثبت!</button>
+      </sc-if>
+      <sc-if value="{{ cannotChallenge }}" hint-placeholder-val="{{ false }}">
+        <span style="flex: 1; height: 54px; border-radius: 14px; background: #15261C; color: #93A89A; display: flex; align-items: center; justify-content: center; font: 400 24px Lalezar, sans-serif">أثبت!</span>
+      </sc-if>
+      <sc-if value="{{ canClaim }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ claim }}" style="flex: 1; height: 54px; border-radius: 14px; border: 1.5px solid #FFB21A; background: #0E1B14; color: #FFB21A; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">أنا عارف · هثبت</button>
+      </sc-if>
+      <sc-if value="{{ cannotClaim }}" hint-placeholder-val="{{ false }}">
+        <span style="flex: 1; height: 54px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgba(238,243,234,0.12); background: #0E1B14; color: #93A89A; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">أنا عارف · هثبت</span>
+      </sc-if>
+    </div>
+    <p style="position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; font-size: 11.5px; line-height: 1.4; color: #93A89A; text-align: center">{{ actionHint }}</p>
+  </sc-if>
+
+  <sc-if value="{{ isRivalTurn }}" hint-placeholder-val="{{ false }}">
+    <section role="status" aria-label="دور كريم" style="position: absolute; top: 474px; left: 16px; right: 16px; box-sizing: border-box; padding: 16px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(91,184,255,0.40); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+      <span style="font-size: 14px; font-weight: 600; color: #5BB8FF">كريم بيختار من كروته..</span>
+      <div aria-hidden="true" style="display: flex; gap: 8px">
+        <span style="width: 64px; height: 84px; border-radius: 10px; background: repeating-linear-gradient(135deg, #15261C 0 6px, #1D3326 6px 12px); border: 1.5px solid rgba(91,184,255,0.45)"></span>
+        <span style="width: 64px; height: 84px; border-radius: 10px; background: repeating-linear-gradient(135deg, #15261C 0 6px, #1D3326 6px 12px); border: 1.5px solid rgba(91,184,255,0.45); transform: translateY(-6px)"></span>
+        <span style="width: 64px; height: 84px; border-radius: 10px; background: repeating-linear-gradient(135deg, #15261C 0 6px, #1D3326 6px 12px); border: 1.5px solid rgba(91,184,255,0.45)"></span>
+      </div>
+      <span style="font-size: 12px; color: #93A89A; line-height: 1.5">يا يحط كارت ويكبّر الجايزة، يا يقولك «أثبت!» على كارتك. كروته مستخبية عنك.</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ iAmProving }}" hint-placeholder-val="{{ false }}">
+    <section role="alert" style="position: absolute; top: 474px; left: 16px; right: 16px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1.5px solid #F3F6EF; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: Lalezar, sans-serif; font-size: 26px; line-height: 1.2">{{ proveTitle }}</span>
+      <span style="font-size: 12.5px; color: #93A89A; line-height: 1.5">اسم واحد بس ينطبق عليه كل الكروت. صح: الجايزة ليك. غلط أو الوقت خلص: تروح لكريم.</span>
+      <span style="font-size: 13px">على المحك: <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: #FFB21A">{{ potText }}</span> نقطة</span>
+    </section>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <dc-import name="AnswerBar" prompt="اسم لاعب ينطبق عليه كل الكروت" value="{{ draft }}" placeholder="اكتب اسم اللاعب" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="أثبت" accent="#FFB21A" on-input="{{ handleInput }}" on-send="{{ handleSend }}" hint-size="390px,160px"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ rivalIsProving }}" hint-placeholder-val="{{ false }}">
+    <section role="status" style="position: absolute; top: 474px; left: 16px; right: 16px; box-sizing: border-box; padding: 16px; border-radius: 18px; background: #0E1B14; border: 1.5px solid rgba(91,184,255,0.55); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <span style="font-family: Lalezar, sans-serif; font-size: 26px; line-height: 1.2">{{ rivalProveTitle }}</span>
+      <span aria-hidden="true" style="display: flex; gap: 6px">
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: #5BB8FF"></span>
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: rgba(91,184,255,0.6)"></span>
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: rgba(91,184,255,0.3)"></span>
+      </span>
+      <span style="font-size: 12.5px; color: #93A89A; line-height: 1.5">كريم بيكتب اسم. لو غلط أو الوقت خلص، الـ <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #FFB21A">{{ potText }}</span> نقطة ليك.</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <section role="status" aria-label="نتيجة الجولة" style="position: absolute; top: 180px; left: 16px; right: 16px; bottom: 16px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1px solid {{ resultEdge }}; display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 30px; line-height: 1.15; color: {{ resultColor }}">{{ resultHeadline }}</h1>
+      <span style="font-size: 12.5px; color: #93A89A; line-height: 1.5">{{ resultLine }}</span>
+      <sc-if value="{{ hasNamed }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 12px; background: #15261C">
+          <span style="font-size: 12px; color: #93A89A">{{ namedBy }}</span>
+          <span style="font-size: 15px; font-weight: 600">{{ namedPlayer }}</span>
+        </div>
+      </sc-if>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{ checks }}" as="check" hint-placeholder-count="4">
+          <li style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #15261C; border: {{ check.border }}">
+            <span aria-label="{{ check.markAria }}" style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: {{ check.markBg }}; display: flex; align-items: center; justify-content: center">
+              <sc-if value="{{ check.fits }}" hint-placeholder-val="{{ true }}">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#07110C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5 L5 9 L10 3"></path></svg>
+              </sc-if>
+              <sc-if value="{{ check.misses }}" hint-placeholder-val="{{ false }}">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#07110C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3 L9 9 M9 3 L3 9"></path></svg>
+              </sc-if>
+            </span>
+            <span style="flex: 1; font-size: 12.5px; font-weight: 600">{{ check.label }}</span>
+            <span style="flex: none; max-width: 150px; font-size: 11px; color: #93A89A; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ check.evidence }}</span>
+          </li>
+        </sc-for>
+      </ul>
+      <span style="font-size: 12px; color: #93A89A; line-height: 1.5">{{ examplesLine }}</span>
+      <div style="margin-top: auto; display: flex; gap: 8px">
+        <sc-if value="{{ moreRounds }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ nextRound }}" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">الجولة الجاية</button>
+        </sc-if>
+        <sc-if value="{{ lastRound }}" hint-placeholder-val="{{ false }}">
+          <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+        </sc-if>
+        <a href="PressResult.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">شاشة النتيجة</a>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["opening","myTurn","rivalTurn","challenged","rivalProving","maxPress"],"default":"opening"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  cards() {
+    return {
+      real: { group: 'CLUB', badge: 'نادي', label: 'لعب في ريال مدريد' },
+      juve: { group: 'CLUB', badge: 'نادي', label: 'لعب في يوفنتوس' },
+      chelsea: { group: 'CLUB', badge: 'نادي', label: 'لعب في تشيلسي' },
+      pl: { group: 'LEAGUE', badge: 'دوري', label: 'لعب في الدوري الإنجليزي' },
+      ucl: { group: 'HONOUR', badge: 'بطولة', label: 'كسب دوري أبطال أوروبا (من 2014)' },
+      wc: { group: 'HONOUR', badge: 'بطولة', label: 'كسب كأس العالم (من 2002)' },
+      europe: { group: 'ORIGIN', badge: 'أصل', label: 'أوروبي' },
+      africa: { group: 'ORIGIN', badge: 'أصل', label: 'أفريقي' },
+      southam: { group: 'ORIGIN', badge: 'أصل', label: 'من أمريكا الجنوبية' },
+      france: { group: 'ORIGIN', badge: 'أصل', label: 'من فرنسا', parent: 'europe' },
+      germany: { group: 'ORIGIN', badge: 'أصل', label: 'من ألمانيا', parent: 'europe' },
+      brazil: { group: 'ORIGIN', badge: 'أصل', label: 'من البرازيل', parent: 'southam' },
+      gk: { group: 'POSITION', badge: 'مركز', label: 'حارس مرمى' },
+      def: { group: 'POSITION', badge: 'مركز', label: 'مدافع' },
+      mid: { group: 'POSITION', badge: 'مركز', label: 'لاعب وسط' },
+      fwd: { group: 'POSITION', badge: 'مركز', label: 'مهاجم أو جناح' },
+      before85: { group: 'ERA', badge: 'جيل', label: 'مواليد قبل 1985' },
+      y8590: { group: 'ERA', badge: 'جيل', label: 'مواليد 1985–1990' },
+      after90: { group: 'ERA', badge: 'جيل', label: 'مواليد بعد 1990' },
+    };
+  }
+  players() {
+    // Best known first: the bot names the best-known player it knows.
+    const p = (name, keys, known, facts) => ({ name, keys, known, facts });
+    const ucl = (years) => 'نهائي ' + years;
+    return [
+      p('كريستيانو رونالدو', ['كريستيانو رونالدو', 'رونالدو', 'كريستيانو', 'cristiano ronaldo', 'ronaldo', 'cr7'], true, { real: 'ريال مدريد 2009–2018', europe: 'البرتغال', fwd: 'أساسي في الهجوم', y8590: 'مواليد 1985', pl: 'مانشستر يونايتد 2003–2009', juve: 'يوفنتوس 2018–2021', ucl: ucl('2014، 2016، 2017، 2018') }),
+      p('كيليان مبابي', ['كيليان مبابي', 'مبابي', 'kylian mbappe', 'mbappe'], true, { real: 'ريال مدريد 2024–', europe: 'فرنسا', france: 'فرنسا', fwd: 'أساسي في الهجوم', after90: 'مواليد 1998', wc: 'نهائي 2018' }),
+      p('لوكا مودريتش', ['لوكا مودريتش', 'مودريتش', 'luka modric', 'modric'], true, { real: 'ريال مدريد 2012–2025', europe: 'كرواتيا', mid: 'أساسي في الوسط', y8590: 'مواليد 1985', pl: 'توتنهام 2008–2012', ucl: ucl('2014، 2016، 2017، 2018، 2022') }),
+      p('فينيسيوس جونيور', ['فينيسيوس جونيور', 'فينيسيوس', 'فيني', 'vinicius junior', 'vinicius'], true, { real: 'ريال مدريد 2018–', southam: 'البرازيل', brazil: 'البرازيل', fwd: 'أساسي في الهجوم', after90: 'مواليد 2000', ucl: ucl('2022، 2024') }),
+      p('كريم بنزيما', ['كريم بنزيما', 'بنزيما', 'karim benzema', 'benzema'], true, { real: 'ريال مدريد 2009–2023', europe: 'فرنسا', france: 'فرنسا', fwd: 'أساسي في الهجوم', y8590: 'مواليد 1987', ucl: ucl('2014، 2016، 2017، 2018، 2022') }),
+      p('توني كروس', ['توني كروس', 'كروس', 'toni kroos', 'kroos'], true, { real: 'ريال مدريد 2014–2024', europe: 'ألمانيا', germany: 'ألمانيا', mid: 'أساسي في الوسط', y8590: 'مواليد 1990', wc: 'نهائي 2014', ucl: ucl('2016، 2017، 2018، 2022، 2024') }),
+      p('جاريث بيل', ['جاريث بيل', 'بيل', 'gareth bale', 'bale'], true, { real: 'ريال مدريد 2013–2022', europe: 'ويلز', fwd: 'أساسي في الهجوم', y8590: 'مواليد 1989', pl: 'توتنهام 2007–2013', ucl: ucl('2014، 2016، 2017، 2018') }),
+      p('جود بيلينجهام', ['جود بيلينجهام', 'بيلينجهام', 'jude bellingham', 'bellingham'], true, { real: 'ريال مدريد 2023–', europe: 'إنجلترا', mid: 'أساسي في الوسط', after90: 'مواليد 2003', ucl: ucl('2024') }),
+      p('تيبو كورتوا', ['تيبو كورتوا', 'كورتوا', 'thibaut courtois', 'courtois'], true, { real: 'ريال مدريد 2018–', europe: 'بلجيكا', gk: 'أساسي في المرمى', after90: 'مواليد 1992', pl: 'تشيلسي 2014–2018', chelsea: 'تشيلسي 2011–2018', ucl: ucl('2022، 2024') }),
+      p('كاسيميرو', ['كاسيميرو', 'casemiro'], true, { real: 'ريال مدريد 2013–2022', southam: 'البرازيل', brazil: 'البرازيل', mid: 'أساسي في الوسط', after90: 'مواليد 1992', pl: 'مانشستر يونايتد 2022–', ucl: ucl('2016، 2017، 2018، 2022') }),
+      p('مارسيلو', ['مارسيلو', 'marcelo'], true, { real: 'ريال مدريد 2007–2022', southam: 'البرازيل', brazil: 'البرازيل', def: 'أساسي في الدفاع', y8590: 'مواليد 1988', ucl: ucl('2014، 2016، 2017، 2018، 2022') }),
+      p('رافائيل فاران', ['رافائيل فاران', 'فاران', 'raphael varane', 'varane'], true, { real: 'ريال مدريد 2011–2021', europe: 'فرنسا', france: 'فرنسا', def: 'أساسي في الدفاع', after90: 'مواليد 1993', wc: 'نهائي 2018', pl: 'مانشستر يونايتد 2021–2024', ucl: ucl('2014، 2017، 2018') }),
+      p('زين الدين زيدان', ['زين الدين زيدان', 'زيدان', 'zinedine zidane', 'zidane'], true, { real: 'ريال مدريد 2001–2006', europe: 'فرنسا', france: 'فرنسا', mid: 'أساسي في الوسط', before85: 'مواليد 1972', juve: 'يوفنتوس 1996–2001' }),
+      p('أنطونيو روديجر', ['أنطونيو روديجر', 'روديجر', 'antonio rudiger', 'rudiger'], false, { real: 'ريال مدريد 2022–', europe: 'ألمانيا', germany: 'ألمانيا', def: 'أساسي في الدفاع', after90: 'مواليد 1993', pl: 'تشيلسي 2017–2022', chelsea: 'تشيلسي 2017–2022', ucl: ucl('2021، 2024') }),
+      p('سامي خضيرة', ['سامي خضيرة', 'خضيرة', 'sami khedira', 'khedira'], false, { real: 'ريال مدريد 2010–2015', europe: 'ألمانيا', germany: 'ألمانيا', mid: 'أساسي في الوسط', y8590: 'مواليد 1987', juve: 'يوفنتوس 2015–2021', wc: 'نهائي 2014', ucl: ucl('2014') }),
+      p('أشرف حكيمي', ['أشرف حكيمي', 'حكيمي', 'achraf hakimi', 'hakimi'], false, { real: 'ريال مدريد 2017–2020', africa: 'المغرب', def: 'أساسي في الدفاع', after90: 'مواليد 1998', ucl: ucl('2025') }),
+      p('مايكل إيسيان', ['مايكل إيسيان', 'إيسيان', 'ايسيان', 'michael essien', 'essien'], false, { real: 'ريال مدريد 2012–2013', africa: 'غانا', mid: 'أساسي في الوسط', before85: 'مواليد 1982', pl: 'تشيلسي 2005–2014', chelsea: 'تشيلسي 2005–2014' }),
+    ];
+  }
+  pots() {
+    return [6, 10, 16, 24, 34];
+  }
+  initialState() {
+    const start = this.props.start ?? 'opening';
+    const base = { meScore: 0, rivalScore: 0, roundNo: 1, claims: { me: 1, rival: 1 }, burned: [], draft: '', result: null, prover: null, caller: null, kind: null, firstTurn: 'me' };
+    const stacks = {
+      opening: [{ id: 'real', by: 'base' }],
+      myTurn: [{ id: 'real', by: 'base' }, { id: 'ucl', by: 'me' }, { id: 'after90', by: 'rival' }],
+      rivalTurn: [{ id: 'real', by: 'base' }, { id: 'ucl', by: 'me' }],
+      challenged: [{ id: 'real', by: 'base' }, { id: 'ucl', by: 'me' }, { id: 'after90', by: 'rival' }, { id: 'pl', by: 'me' }],
+      rivalProving: [{ id: 'real', by: 'base' }, { id: 'ucl', by: 'me' }, { id: 'after90', by: 'rival' }, { id: 'pl', by: 'me' }, { id: 'def', by: 'rival' }],
+      maxPress: [{ id: 'real', by: 'base' }, { id: 'ucl', by: 'me' }, { id: 'after90', by: 'rival' }, { id: 'pl', by: 'me' }, { id: 'chelsea', by: 'rival' }],
+    };
+    const stack = stacks[start] || stacks.opening;
+    if (start === 'rivalTurn') return Object.assign(base, { phase: 'turn', turn: 'rival', stack, clock: 12, hand: [] });
+    if (start === 'challenged') return Object.assign(base, { phase: 'prove', turn: 'rival', stack, clock: 11, prover: 'me', caller: 'rival', kind: 'CHALLENGE', draft: 'رافائيل فاران' });
+    if (start === 'rivalProving') return Object.assign(base, { phase: 'prove', turn: 'me', stack, clock: 13, prover: 'rival', caller: 'me', kind: 'CHALLENGE' });
+    return Object.assign(base, { phase: 'turn', turn: 'me', stack, clock: 12, hand: this.dealHand(stack, []) });
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  norm(text) {
+    return String(text || '').toLowerCase().trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+  }
+  fitting(stackIds, burned) {
+    return this.players().filter((p) => !burned.includes(p.name) && stackIds.every((id) => p.facts[id]));
+  }
+  canJoin(stackIds, id) {
+    const cards = this.cards();
+    const group = cards[id].group;
+    const same = stackIds.filter((other) => cards[other].group === group);
+    if (group === 'POSITION' || group === 'ERA') return same.length === 0;
+    if (group === 'CLUB') return same.length < 2;
+    if (group === 'ORIGIN') {
+      if (same.length === 0) return true;
+      if (same.length > 1) return false;
+      return cards[id].parent === same[0] || cards[same[0]].parent === id;
+    }
+    return true;
+  }
+  dealable(stack, burned) {
+    const ids = stack.map((c) => c.id);
+    const pool = this.fitting(ids, burned).length;
+    return Object.keys(this.cards())
+      .filter((id) => !ids.includes(id) && this.canJoin(ids, id))
+      .map((id) => ({ id, fit: this.fitting(ids.concat([id]), burned).length }))
+      .filter((c) => c.fit > 0 && c.fit < pool);
+  }
+  dealHand(stack, burned) {
+    if (stack.length >= 5) return [];
+    // One hidden tier each: wide (5+), tight (2-4), razor (1). The tier is never shown (08 §20.2).
+    const options = this.dealable(stack, burned);
+    const turn = stack.length;
+    const rotate = (list) => list.slice(turn % Math.max(1, list.length)).concat(list.slice(0, turn % Math.max(1, list.length)));
+    const wide = rotate(options.filter((c) => c.fit >= 5));
+    const tight = rotate(options.filter((c) => c.fit >= 2 && c.fit <= 4));
+    const razor = rotate(options.filter((c) => c.fit === 1));
+    const cards = this.cards();
+    const hand = [];
+    // Each tier's card comes from a group the hand does not have yet, when it can.
+    for (const tier of [wide, tight, razor]) {
+      const groups = hand.map((c) => cards[c.id].group);
+      const pick = tier.find((c) => !groups.includes(cards[c.id].group)) || tier[0];
+      if (pick) hand.push(pick);
+    }
+    for (const c of wide.concat(tight, razor)) {
+      if (hand.length >= 3) break;
+      if (!hand.includes(c)) hand.push(c);
+    }
+    return hand.map((c) => c.id).sort((a, b) => (a < b ? -1 : 1));
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    if (s.phase === 'done') return;
+    const clock = s.clock - 1;
+    if (s.phase === 'turn' && s.turn === 'rival' && clock <= 9) return this.botTakesTurn(s);
+    if (s.phase === 'prove' && s.prover === 'rival' && clock <= 11) return this.botProves(s);
+    if (clock <= 0) {
+      if (s.phase === 'turn') return this.finish(s, { outcome: 'TURN_TIMEOUT', winner: s.turn === 'me' ? 'rival' : 'me' });
+      return this.judge(s, s.prover === 'me' ? s.draft : '');
+    }
+    this.setState({ clock });
+  }
+  stackCard(id) {
+    const s = this.current();
+    if (s.phase !== 'turn' || s.turn !== 'me' || !s.hand.includes(id)) return;
+    this.setState({ stack: s.stack.concat([{ id, by: 'me' }]), turn: 'rival', clock: 12, hand: [] });
+  }
+  challenge() {
+    const s = this.current();
+    const last = s.stack[s.stack.length - 1];
+    if (s.phase !== 'turn' || s.turn !== 'me' || last.by !== 'rival') return;
+    this.setState({ phase: 'prove', prover: 'rival', caller: 'me', kind: 'CHALLENGE', clock: 15 });
+  }
+  claim() {
+    const s = this.current();
+    if (s.phase !== 'turn' || s.turn !== 'me' || s.stack.length < 3 || s.claims.me < 1) return;
+    this.setState({ phase: 'prove', prover: 'me', caller: 'me', kind: 'CLAIM', clock: 15, draft: '', claims: { me: 0, rival: s.claims.rival } });
+  }
+  botTakesTurn(s) {
+    const ids = s.stack.map((c) => c.id);
+    const last = s.stack[s.stack.length - 1];
+    const pool = this.fitting(ids, s.burned);
+    const knowsOne = pool.some((p) => p.known);
+    const options = s.stack.length < 5 ? this.dealable(s.stack, s.burned) : [];
+    if (last.by === 'me' && (!knowsOne || pool.length <= 2 || options.length === 0)) {
+      return this.setState({ phase: 'prove', prover: 'me', caller: 'rival', kind: 'CHALLENGE', clock: 15, draft: '' });
+    }
+    if (options.length === 0) {
+      return this.setState({ phase: 'prove', prover: 'rival', caller: 'rival', kind: 'CLAIM', clock: 15, claims: { me: s.claims.me, rival: 0 } });
+    }
+    // The bot stacks the tightest card it can still prove itself.
+    const provable = options.filter((c) => this.fitting(ids.concat([c.id]), s.burned).some((p) => p.known));
+    const pick = (provable.length ? provable : options).sort((a, b) => a.fit - b.fit || (a.id < b.id ? -1 : 1))[0];
+    const stack = s.stack.concat([{ id: pick.id, by: 'rival' }]);
+    this.setState({ stack, turn: 'me', clock: 12, hand: this.dealHand(stack, s.burned) });
+  }
+  botProves(s) {
+    const ids = s.stack.map((c) => c.id);
+    const known = this.players().filter((p) => p.known && !s.burned.includes(p.name));
+    const right = known.find((p) => ids.every((id) => p.facts[id]));
+    const closest = known.slice().sort((a, b) => ids.filter((id) => b.facts[id]).length - ids.filter((id) => a.facts[id]).length)[0];
+    this.judge(s, (right || closest).name);
+  }
+  judge(s, text) {
+    const clean = this.norm(text);
+    const player = clean ? this.players().find((p) => p.keys.some((k) => this.norm(k) === clean)) || null : null;
+    const ids = s.stack.map((c) => c.id);
+    const wasBurned = player ? s.burned.includes(player.name) : false;
+    const right = !!player && !wasBurned && ids.every((id) => player.facts[id]);
+    const other = s.prover === 'me' ? 'rival' : 'me';
+    this.finish(s, {
+      outcome: right ? 'PROVEN' : 'FAILED_PROOF',
+      winner: right ? s.prover : other,
+      player,
+      typed: text,
+      wasBurned,
+      burned: player && !s.burned.includes(player.name) ? s.burned.concat([player.name]) : s.burned,
+    });
+  }
+  finish(s, outcome) {
+    const pot = this.pots()[s.stack.length - 1];
+    const meScore = s.meScore + (outcome.winner === 'me' ? pot : 0);
+    const rivalScore = s.rivalScore + (outcome.winner === 'rival' ? pot : 0);
+    this.setState({ phase: 'done', result: Object.assign({ pot, kind: s.kind, prover: s.prover }, outcome), meScore, rivalScore, burned: outcome.burned || s.burned, clock: 0 });
+  }
+  nextRound() {
+    const s = this.current();
+    // The seats alternate after round 1; each round has its own base card.
+    const firstTurn = s.firstTurn === 'me' ? 'rival' : 'me';
+    const stack = [{ id: s.roundNo === 1 ? 'ucl' : 'pl', by: 'base' }];
+    this.setState({
+      roundNo: s.roundNo + 1,
+      phase: 'turn',
+      turn: firstTurn,
+      firstTurn,
+      stack,
+      clock: 12,
+      hand: firstTurn === 'me' ? this.dealHand(stack, s.burned) : [],
+      claims: { me: 1, rival: 1 },
+      result: null,
+      prover: null,
+      caller: null,
+      kind: null,
+      draft: '',
+    });
+  }
+  handleInput(e) {
+    this.setState({ draft: e && e.target ? e.target.value : '' });
+  }
+  handleSend() {
+    const s = this.current();
+    if (s.phase !== 'prove' || s.prover !== 'me' || !String(s.draft || '').trim()) return;
+    this.judge(s, s.draft);
+  }
+  renderVals() {
+    const s = this.current();
+    const cards = this.cards();
+    const pots = this.pots();
+    const depth = s.stack.length;
+    const pot = pots[depth - 1];
+    const last = s.stack[s.stack.length - 1];
+    const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+    const byText = { base: 'الأساس', me: 'أنت', rival: 'كريم' };
+    const byColor = { base: '#93A89A', me: '#FFB21A', rival: '#5BB8FF' };
+    const stackRows = [];
+    for (let i = 0; i < 5; i++) {
+      const c = s.stack[i];
+      if (c) {
+        stackRows.push({ badge: cards[c.id].badge, label: cards[c.id].label, by: byText[c.by], byColor: byColor[c.by], labelColor: '#F3F6EF', bg: '#15261C', border: i === depth - 1 ? '1.5px solid ' + byColor[c.by] : '1px solid rgba(238,243,234,0.10)' });
+      } else {
+        stackRows.push({ badge: '؟', label: 'كارت ' + (i + 1) + ' · الجايزة ' + pots[i], by: '', byColor: '#93A89A', labelColor: '#93A89A', bg: 'rgba(14,27,20,0.6)', border: '1px dashed rgba(238,243,234,0.14)' });
+      }
+    }
+    const potChips = pots.map((value, i) => ({
+      value: String(value),
+      bg: i === depth - 1 ? '#FFB21A' : i < depth - 1 ? '#1D3326' : 'transparent',
+      color: i === depth - 1 ? '#1A1200' : i < depth - 1 ? '#93A89A' : 'rgba(243,246,239,0.55)',
+      border: i === depth - 1 ? '1px solid #FFB21A' : '1px solid rgba(238,243,234,0.14)',
+    }));
+    const isMyTurn = s.phase === 'turn' && s.turn === 'me';
+    const isRivalTurn = s.phase === 'turn' && s.turn === 'rival';
+    const iAmProving = s.phase === 'prove' && s.prover === 'me';
+    const rivalIsProving = s.phase === 'prove' && s.prover === 'rival';
+    const isDone = s.phase === 'done';
+    const canChallenge = isMyTurn && last.by === 'rival';
+    const canClaim = isMyTurn && depth >= 3 && s.claims.me > 0;
+    let actionHint = '«أثبت!»: كريم لازم يقول اسم ينطبق على كل الكروت. «أنا عارف»: تثبت انت وتاخد الجايزة.';
+    if (isMyTurn && !canChallenge) actionHint = last.by === 'base' ? '«أثبت!» بتشتغل على كارت كريم بس، مش على كارت الأساس.' : '«أثبت!» بتشتغل على كارت كريم بس.';
+    if (isMyTurn && depth < 3) actionHint += ' «أنا عارف» من الكارت 3.';
+    else if (isMyTurn && s.claims.me < 1) actionHint += ' «أنا عارف» اتستخدمت الجولة دي.';
+    let phaseChip = 'دورك';
+    let phaseChipBg = '#FFB21A';
+    let phaseChipColor = '#1A1200';
+    if (isRivalTurn) { phaseChip = 'دور كريم'; phaseChipBg = '#5BB8FF'; phaseChipColor = '#07110C'; }
+    if (iAmProving || rivalIsProving) { phaseChip = 'أثبت!'; phaseChipBg = '#F3F6EF'; phaseChipColor = '#07110C'; }
+    if (isDone) { phaseChip = 'خلصت'; phaseChipBg = '#15261C'; phaseChipColor = '#93A89A'; }
+    const r = s.result;
+    let worldMode = isMyTurn ? 'myTurn' : isRivalTurn ? 'rivalTurn' : 'prove';
+    const vals = {
+      checks: [],
+      hasNamed: false,
+      namedBy: '',
+      namedPlayer: '',
+      resultHeadline: '',
+      resultLine: '',
+      resultColor: '#F3F6EF',
+      resultEdge: 'rgba(238,243,234,0.14)',
+      examplesLine: '',
+    };
+    if (isDone && r) {
+      worldMode = r.winner === 'me' ? 'win' : 'lose';
+      const ids = s.stack.map((c) => c.id);
+      if (r.outcome === 'TURN_TIMEOUT') {
+        vals.resultHeadline = r.winner === 'me' ? 'كريم اتجمّد.. الجايزة ليك' : 'الوقت خلص عليك';
+        vals.resultLine = (r.winner === 'me' ? 'محطش كارت ولا قال أثبت في الوقت' : 'محطتش كارت ولا قلت أثبت في الوقت') + ' · +' + r.pot + ' ' + (r.winner === 'me' ? 'ليك' : 'لكريم');
+      } else {
+        vals.hasNamed = true;
+        vals.namedBy = r.prover === 'me' ? 'انت قلت' : 'كريم قال';
+        vals.namedPlayer = r.player ? r.player.name : r.typed ? r.typed : 'ولا اسم';
+        const won = r.winner === 'me';
+        if (r.outcome === 'PROVEN') {
+          vals.resultHeadline = won ? (r.kind === 'CLAIM' ? 'عرفتها وخدت الجايزة!' : 'أثبتّها! الجايزة ليك') : r.kind === 'CLAIM' ? 'كريم عرفها وخد الجايزة' : 'كريم أثبتها.. الجايزة ليه';
+        } else {
+          vals.resultHeadline = won ? 'كريم وقع.. الجايزة ليك' : r.kind === 'CLAIM' ? 'غامرت ووقعت' : 'مقدرتش تثبت';
+        }
+        const why = !r.player ? (r.typed ? 'الاسم ده مش في سجلاتنا' : 'الوقت خلص من غير اسم') : r.wasBurned ? 'الاسم ده اتقال قبل كده في الماتش (اتحرق)' : r.outcome === 'PROVEN' ? 'ينطبق عليه كل الكروت' : 'مش كل الكروت بتنطبق عليه';
+        vals.resultLine = why + ' · +' + r.pot + ' ' + (won ? 'ليك' : 'لكريم');
+        vals.checks = ids.map((id) => {
+          const fact = r.player ? r.player.facts[id] : null;
+          return {
+            label: cards[id].label,
+            fits: !!fact,
+            misses: !fact,
+            markAria: fact ? 'ينطبق' : 'لا ينطبق',
+            markBg: fact ? '#2FD36B' : '#F0443A',
+            evidence: fact || (r.player ? 'مش في سجلاتنا' : ''),
+            border: fact ? '1px solid rgba(47,211,107,0.35)' : '1px solid rgba(240,68,58,0.35)',
+          };
+        });
+      }
+      vals.resultColor = r.winner === 'me' ? '#2FD36B' : '#F0443A';
+      vals.resultEdge = r.winner === 'me' ? 'rgba(47,211,107,0.45)' : 'rgba(240,68,58,0.45)';
+      const examples = this.fitting(ids, s.burned).map((p) => p.name).filter((name) => !r.player || name !== r.player.name).slice(0, 3);
+      vals.examplesLine = examples.length ? 'كانوا ينفعوا كمان: ' + examples.join('، ') : 'محدش تاني كان ينفع.. كان كارت حاد';
+      if (r.outcome === 'TURN_TIMEOUT') {
+        vals.checks = ids.map((id) => ({ label: cards[id].label, fits: false, misses: false, markAria: '', markBg: '#1D3326', evidence: '', border: '1px solid rgba(238,243,234,0.10)' }));
+      }
+    }
+    const hand = isMyTurn ? s.hand : [];
+    return Object.assign(vals, {
+      worldMode,
+      depthText: String(depth),
+      roundLabel: 'جولة ' + s.roundNo + ' من 3',
+      meScore: String(s.meScore),
+      rivalScore: String(s.rivalScore),
+      barTurn: isMyTurn || iAmProving ? 'me' : isRivalTurn || rivalIsProving ? 'rival' : 'none',
+      phaseChip,
+      phaseChipBg,
+      phaseChipColor,
+      potChips,
+      potAria: 'الجايزة دلوقتي ' + pot + ' نقطة',
+      potText: String(pot),
+      nextPot: depth < 5 ? String(pots[depth]) : String(pot),
+      clockText: isDone ? '00:00' : '00:' + pad(s.clock),
+      clockColor: !isDone && s.clock <= 4 ? '#F0443A' : '#F3F6EF',
+      clockShare: String(Math.round((Math.max(0, s.clock) / 15) * 100)),
+      showStack: !isDone,
+      stackRows,
+      isMyTurn,
+      isRivalTurn,
+      iAmProving,
+      rivalIsProving,
+      isDone,
+      hasHand: hand.length > 0,
+      noHand: isMyTurn && hand.length === 0,
+      noHandLine: depth >= 5 ? '5 كروت على الترابيزة. يا تقول «أثبت!» على كارت كريم، يا تثبت انت.' : 'مفيش كارت يضيّق أكتر من كده. يا تقول «أثبت!»، يا تثبت انت.',
+      handCards: hand.map((id) => ({ badge: cards[id].badge, label: cards[id].label, press: () => this.stackCard(id) })),
+      canChallenge,
+      cannotChallenge: !canChallenge,
+      canClaim,
+      cannotClaim: !canClaim,
+      actionHint,
+      challenge: () => this.challenge(),
+      claim: () => this.claim(),
+      proveTitle: s.kind === 'CLAIM' ? 'قلت إنك عارف.. ورّينا' : 'كريم قالك: أثبت!',
+      rivalProveTitle: s.kind === 'CLAIM' ? 'كريم قال إنه عارف' : 'قلت لكريم: أثبت!',
+      draft: s.draft,
+      handleInput: (e) => this.handleInput(e),
+      handleSend: () => this.handleSend(),
+      moreRounds: isDone && s.roundNo < 3,
+      lastRound: isDone && s.roundNo >= 3,
+      nextRound: () => this.nextRound(),
+    });
+  }
+}
+</script>
+</body>
+</html>

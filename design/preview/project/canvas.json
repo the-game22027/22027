@@ -403,6 +403,81 @@
       "w": 390,
       "x": 0,
       "y": 1244
+    },
+    "PressIntro.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "press",
+      "title": "قبل الفقرة · إزاي تلعب",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "PressPlay.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "press",
+      "title": "الضغط العالي · حط واضغط وأثبت (تفاعلية)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "PressMyTurn.dc.html": {
+      "h": 844,
+      "page": "press",
+      "title": "دورك · 3 كروت مستخبية",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "PressRivalTurn.dc.html": {
+      "h": 844,
+      "page": "press",
+      "title": "دور كريم · كروته مقلوبة",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "PressChallenged.dc.html": {
+      "h": 844,
+      "page": "press",
+      "title": "كريم قالك أثبت! · 15 ثانية",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "PressRivalProving.dc.html": {
+      "h": 844,
+      "page": "press",
+      "title": "قلت لكريم أثبت! · بيكتب",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "PressMaxDepth.dc.html": {
+      "h": 844,
+      "page": "press",
+      "title": "الضغط وصل للآخر · 5 كروت",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "PressResult.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "press",
+      "title": "نتيجة الجولة · الإثبات بالدليل",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "HighPress.dc.html": {
+      "h": 844,
+      "page": "press",
+      "title": "عالم اللعبة · الضغط العالي",
+      "w": 390,
+      "x": 0,
+      "y": 1244
     }
   },
   "createdOnFiles": {
@@ -435,7 +510,10 @@
     "minesWorld",
     "auctionTitle",
     "auctionHow",
-    "auctionWorld"
+    "auctionWorld",
+    "pressTitle",
+    "pressHow",
+    "pressWorld"
   ],
   "notes": {
     "auctionTitle": {
@@ -620,6 +698,30 @@
       "w": 240,
       "x": 0,
       "y": 2188
+    },
+    "pressTitle": {
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "press",
+      "text": "الضغط العالي",
+      "x": 0,
+      "y": -300
+    },
+    "pressWorld": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "press",
+      "text": "عالم اللعبة · حلقات الضغط",
+      "x": 0,
+      "y": 944
+    },
+    "pressHow": {
+      "fill": "teal",
+      "page": "press",
+      "w": 360,
+      "x": 3760,
+      "y": 0,
+      "text": "Rules as designed (08 §20, N10, not built yet): a round starts from one base card (a club, a league or an honour). On your turn (12 s) you get 3 cards only you see: one wide, one tight, one razor, tier never shown. Stack one and the pot rises 6, 10, 16, 24, 34 (max 5 cards). «أثبت!» on the opponent's last card: they must type one player who fits every card (15 s). «أنا عارف» (claim): from card 3, once per round, you prove it yourself. Right = the prover takes the pot; wrong, burned or late = the other player does. Turn timeout = the other player takes the pot. Every named player is burned for the battle. The result shows ✓/✗ per card with evidence from our data, and up to 5 players who also fitted.\n\nHow to play: on «حط واضغط وأثبت» tap a card to stack it; كريم (simulated) answers after 3 s: he stacks the tightest card he can prove, or calls «أثبت!» on you. The prototype deals from real facts of 17 Real Madrid players, so every hand stays provable. Try: كورتوا, فاران, روديجر, كاسيميرو, فينيسيوس, رونالدو, بنزيما.\n\nPending defaults used: DEC-89 (a) won = in the winning final's squad, honour cards say from when we hold finals ('من 2014'); (b) pots 6/10/16/24/34; (c) claim from depth 3, once per round; (d) 3 era windows; turn 12 s, prove 15 s, 3 rounds. DEC-60 (examples shown). Points are pots (placeholders, DEC-01)."
     }
   },
   "order": [
@@ -669,7 +771,16 @@
     "AuctionSteal.dc.html",
     "AuctionRivalProve.dc.html",
     "AuctionResult.dc.html",
-    "AuctionHall.dc.html"
+    "AuctionHall.dc.html",
+    "PressIntro.dc.html",
+    "PressPlay.dc.html",
+    "PressMyTurn.dc.html",
+    "PressRivalTurn.dc.html",
+    "PressChallenged.dc.html",
+    "PressRivalProving.dc.html",
+    "PressMaxDepth.dc.html",
+    "PressResult.dc.html",
+    "HighPress.dc.html"
   ],
   "pages": [
     {
@@ -699,6 +810,10 @@
     {
       "id": "auction",
       "name": "المزاد"
+    },
+    {
+      "id": "press",
+      "name": "الضغط العالي"
     }
   ],
   "title": "The Game — screen preview"
