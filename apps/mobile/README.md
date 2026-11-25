@@ -75,6 +75,21 @@ openapi/openapi.json       # snapshot of the backend contract
 
 **Rule:** a feature imports `core/` and `packages/api_client`, never another feature. Only `app/` (the router) knows every feature. If two features need the same thing, it moves to `core/`.
 
+**Battles (ADR-0028, Proposed; the move is in progress):**
+
+```
+features/battles/
+├── engine/                # game-agnostic: envelope, seq/resync, BattleState shell, socket, clock, controller core
+├── lobby/                 # how a battle is created: matchmaking, rooms, play-state
+└── games/
+    ├── game_registry.dart # GameType → GameModule; the only file that knows every game
+    └── <game>/            # <game>_events.dart, <game>_round.dart, <game>_commands.dart, <game>_module.dart
+core/json/                 # the JSON reader for event payloads
+core/models/               # GameType, EntityRef, the public user model
+```
+
+A game never imports another game, and `engine/` reaches a game only through the registry. Events are routed by `gameType`, never by which keys a payload has. `test/architecture/import_rules_test.dart` checks these rules and the feature rule above.
+
 ## How it talks to the backend
 
 | Channel | Source of truth | In the app |

@@ -49,7 +49,7 @@ the-game/
 ├── docs/                     # architecture, API contract, decisions, ADRs, roadmap
 ├── apps/mobile/              # Flutter app (ADR-0014); README.md explains how it talks to the backend
 │   ├── openapi/openapi.json  # snapshot of the backend contract; the REST client is generated from it
-│   └── lib/                  # app code, one folder per feature (structure set by M0)
+│   └── lib/                  # app code, one folder per feature (structure set by M0); battles: engine/, lobby/, games/<game>/ (ADR-0028)
 ├── apps/backend/             # NestJS modular monolith (api + worker entrypoints)
 │   ├── src/main.api.ts       # HTTP + WebSocket process
 │   ├── src/main.worker.ts    # BullMQ processors + schedulers

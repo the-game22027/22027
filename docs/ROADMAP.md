@@ -200,6 +200,11 @@ Each mobile phase starts once the backend phase it consumes is merged. The API c
 - **Exit:** each feature has tested repositories and use cases, and a run against the local backend reads matches, submits a prediction and plays a battle against the bot without a screen (the catalog download was removed by ADR-0021).
 - **Exit check, automated:** `fvm flutter test test_live` (`apps/mobile/test_live/README.md`) runs the data layer against the local backend: REST through every repository (profile, sessions with device sign-out and logout, token refresh, account deletion, football, a prediction, friends, blocks, directory, leaderboards, play-state, a question report), one battle against the bot for `BUZZER`, `CAREER`, `WHO_IS_PLAYER`, `GRID`, `MINES`, `AUCTION`, `VAULT` and `HEX` (rock-paper-scissors, burying and the detector, bids, all-in, proofs and steals, vault lockouts and leaks, hex races and the clear included), `battle:resync` after a dropped socket (mid-round, during rock-paper-scissors, during burying, during bidding, after a vault try, during a hex race), and a resume through play-state.
 
+### M1.6 — Battle games as modules (ADR-0028, Proposed 2026-11-26)
+- A pure refactor before any battle screen: one folder per game behind a `GameModule` registry, dispatch by `gameType` instead of payload keys, `engine/` and `lobby/` for the shared parts, shared models in `core/`, and an import-rule test. No contract or behaviour change.
+- **Steps (one PR each):** (1) shared models to `core/`, rooms into `lobby/`, import-rule test; (2) `engine/` and the registry, dispatch by `gameType`; (3) the games moved one per commit, HIGH_PRESS first as the template; (4) docs as built and a learn card.
+- **Exit:** `flutter analyze`, `flutter test` and `test_live` pass at every step; no file under `features/battles/` above about 600 lines; the import-rule test passes.
+
 ### M2 — Matches, predictions, leaderboards (after P3 + P4)
 - Fixtures by date and competition, prediction editor locked by server `predictable` + `serverTime`, own history with scores, the four leaderboard periods, my rank.
 - **Exit:** full predict → simulate match → see points and rank flow on a device.
