@@ -168,6 +168,7 @@ const _$UpdateBattleRoomDtoGameTypeEnumEnumMap = {
   UpdateBattleRoomDtoGameTypeEnum.BRIDGE: 'BRIDGE',
   UpdateBattleRoomDtoGameTypeEnum.THREAD: 'THREAD',
   UpdateBattleRoomDtoGameTypeEnum.IMPOSTER: 'IMPOSTER',
+  UpdateBattleRoomDtoGameTypeEnum.HIGH_PRESS: 'HIGH_PRESS',
   UpdateBattleRoomDtoGameTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

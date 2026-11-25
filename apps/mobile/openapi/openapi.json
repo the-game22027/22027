@@ -67,7 +67,8 @@
               "ONE_TWO",
               "BRIDGE",
               "THREAD",
-              "IMPOSTER"
+              "IMPOSTER",
+              "HIGH_PRESS"
             ],
             "type": "string"
           },
@@ -293,7 +294,8 @@
               "ONE_TWO",
               "BRIDGE",
               "THREAD",
-              "IMPOSTER"
+              "IMPOSTER",
+              "HIGH_PRESS"
             ],
             "type": "string"
           }
@@ -525,7 +527,8 @@
               "ONE_TWO",
               "BRIDGE",
               "THREAD",
-              "IMPOSTER"
+              "IMPOSTER",
+              "HIGH_PRESS"
             ],
             "type": "string"
           }
@@ -822,7 +825,8 @@
               "ONE_TWO",
               "BRIDGE",
               "THREAD",
-              "IMPOSTER"
+              "IMPOSTER",
+              "HIGH_PRESS"
             ],
             "nullable": true,
             "type": "string"
@@ -1163,7 +1167,8 @@
               "ONE_TWO",
               "BRIDGE",
               "THREAD",
-              "IMPOSTER"
+              "IMPOSTER",
+              "HIGH_PRESS"
             ],
             "type": "string"
           },
@@ -1193,7 +1198,8 @@
               "ONE_TWO",
               "BRIDGE",
               "THREAD",
-              "IMPOSTER"
+              "IMPOSTER",
+              "HIGH_PRESS"
             ],
             "type": "string"
           },
@@ -1396,7 +1402,8 @@
               "ONE_TWO",
               "BRIDGE",
               "THREAD",
-              "IMPOSTER"
+              "IMPOSTER",
+              "HIGH_PRESS"
             ],
             "type": "string"
           },
@@ -2118,7 +2125,8 @@
                 "ONE_TWO",
                 "BRIDGE",
                 "THREAD",
-                "IMPOSTER"
+                "IMPOSTER",
+                "HIGH_PRESS"
               ],
               "type": "string"
             }

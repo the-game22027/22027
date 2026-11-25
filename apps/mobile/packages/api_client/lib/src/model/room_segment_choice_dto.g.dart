@@ -112,6 +112,7 @@ const _$RoomSegmentChoiceDtoGameTypeEnumEnumMap = {
   RoomSegmentChoiceDtoGameTypeEnum.BRIDGE: 'BRIDGE',
   RoomSegmentChoiceDtoGameTypeEnum.THREAD: 'THREAD',
   RoomSegmentChoiceDtoGameTypeEnum.IMPOSTER: 'IMPOSTER',
+  RoomSegmentChoiceDtoGameTypeEnum.HIGH_PRESS: 'HIGH_PRESS',
   RoomSegmentChoiceDtoGameTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };
