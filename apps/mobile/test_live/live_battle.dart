@@ -576,13 +576,13 @@ class LiveBattleRun {
           orElse: () => const BridgeLine(line: -1, from: 0, to: 0),
         );
         if (open.line < 0) return;
-        final pick = await controller.pickBridgeLine(open.line);
+        final pick = await controller.bridge.pickLine(open.line);
         log.add(
           'bridge pick ${open.line} round ${round.roundNo}: '
           '${describeCommandResult(pick)}',
         );
       case BridgePhase.answering:
-        final answer = await controller.answerOnBridge(_guess);
+        final answer = await controller.bridge.answer(_guess);
         log.add(
           'bridge answer $_guess line ${round.line}: '
           '${describeCommandResult(answer)}',

@@ -4,10 +4,11 @@ library;
 
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/engine/data/parsers/game_module.dart';
+import 'package:the_game/features/battles/games/bridge/data/parsers/bridge_module.dart';
 import 'package:the_game/features/battles/games/imposter/data/parsers/imposter_module.dart';
 import 'package:the_game/features/battles/games/thread/data/parsers/thread_module.dart';
 
-const gameModules = <GameModule>[threadModule, imposterModule];
+const gameModules = <GameModule>[bridgeModule, threadModule, imposterModule];
 
 GameModule? findGameModuleForType(GameType gameType) =>
     gameModules.where((module) => module.gameType == gameType).firstOrNull;

@@ -9,6 +9,7 @@ import 'package:the_game/features/battles/data/battle_events.dart';
 import 'package:the_game/features/battles/data/battle_socket_connection.dart';
 import 'package:the_game/features/battles/data/play_state_repository.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/games/bridge/presentation/actions/bridge_actions.dart';
 import 'package:the_game/features/battles/games/imposter/presentation/actions/imposter_actions.dart';
 import 'package:the_game/features/battles/games/thread/presentation/actions/thread_actions.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
@@ -84,6 +85,7 @@ class BattleSessionController extends Notifier<BattleSessionState>
     implements RoundCommandSender {
   /// Each game's commands live in its module (ADR-0028).
   late final imposter = ImposterActions(this);
+  late final bridge = BridgeActions(this);
   late final thread = ThreadActions(this);
 
   static const _clockSampleCount = 5;
@@ -353,18 +355,6 @@ class BattleSessionController extends Notifier<BattleSessionState>
   /// `BURNED`; everyone learns the outcome from `oneTwo:returned` or `oneTwo:missed`.
   Future<BattleCommandResult> answerInOneTwo(String text) =>
       _sendRoundCommand('oneTwo:answer', {
-        'answer': {'text': text},
-      });
-
-  /// `bridge:pick`: the player on turn picks an open line of the board (`08` §16.1). The server
-  /// refuses a drawn line (`LINE_TAKEN`) or one off the board (`INVALID_LINE`).
-  Future<BattleCommandResult> pickBridgeLine(int line) =>
-      _sendRoundCommand('bridge:pick', {'line': line});
-
-  /// `bridge:answer`: the one try for the picked line: a player who scored against both clubs. The
-  /// ack's `data.result` is `RIGHT`, `WRONG` or `USED`; everyone sees the line in `bridge:drawn`.
-  Future<BattleCommandResult> answerOnBridge(String text) =>
-      _sendRoundCommand('bridge:answer', {
         'answer': {'text': text},
       });
 
