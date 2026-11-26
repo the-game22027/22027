@@ -42,8 +42,14 @@ List<String> findImportRuleViolations(String libPath, List<String> imports) {
 
     if (from.layer == 'domain') {
       final sameModuleDomain = to.module == from.module && to.layer == 'domain';
+      // A game's domain builds on the engine's domain and on the pieces games share.
+      final sharedBattleDomain =
+          _gameOf(from.module) != null &&
+          to.layer == 'domain' &&
+          (to.module == 'battles/engine' ||
+              to.module == 'battles/games/shared');
       final allowedCore = _coreAreasAllowedInDomain.contains(to.coreArea);
-      if (!sameModuleDomain && !allowedCore) {
+      if (!sameModuleDomain && !allowedCore && !sharedBattleDomain) {
         add('DOMAIN_IMPORTS_LAYER', import);
       }
     }

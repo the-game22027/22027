@@ -1,0 +1,16 @@
+/// Every game the app can play, for the engine's parser (ADR-0028). The only file that knows
+/// every game: adding a game is one folder and one line here.
+library;
+
+import 'package:the_game/core/models/game_type.dart';
+import 'package:the_game/features/battles/engine/data/parsers/game_module.dart';
+import 'package:the_game/features/battles/games/imposter/data/parsers/imposter_module.dart';
+
+const gameModules = <GameModule>[imposterModule];
+
+GameModule? findGameModuleForType(GameType gameType) =>
+    gameModules.where((module) => module.gameType == gameType).firstOrNull;
+
+GameModule? findGameModuleForEvent(String eventName) => gameModules
+    .where((module) => module.eventNames.contains(eventName))
+    .firstOrNull;

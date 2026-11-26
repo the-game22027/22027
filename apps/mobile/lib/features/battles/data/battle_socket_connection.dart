@@ -7,6 +7,10 @@ import 'package:socket_io_client/socket_io_client.dart' as socket_io;
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/session/session_controller.dart';
 import 'package:the_game/features/battles/data/battle_events.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
+
+// Until the engine move (ADR-0028): callers still read the result type through this file.
+export 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 
 enum BattleSocketStatus {
   disconnected,
@@ -15,29 +19,6 @@ enum BattleSocketStatus {
 
   /// The handshake was refused (`UNAUTHENTICATED`): the token must be refreshed first.
   refused,
-}
-
-/// The acknowledgement of a command (`WEBSOCKET.md` §2), or a failure to get one.
-sealed class BattleCommandResult {
-  const BattleCommandResult();
-}
-
-class BattleCommandAccepted extends BattleCommandResult {
-  const BattleCommandAccepted(this.ack);
-
-  /// The whole ack, for commands that return data (`time:sync`, `battle:resync`).
-  final Map<String, Object?> ack;
-}
-
-class BattleCommandRejected extends BattleCommandResult {
-  const BattleCommandRejected(this.code);
-
-  /// The server's code (`BUZZ_TAKEN`, `PLAYER_BUSY`, …), or [notConnected] / [noAck] when the
-  /// command did not get an answer.
-  final String code;
-
-  static const notConnected = 'NOT_CONNECTED';
-  static const noAck = 'NO_ACK';
 }
 
 /// The `/battles` namespace as a transport: connect, receive parsed events, send commands

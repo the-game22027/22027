@@ -1,4 +1,11 @@
 import 'package:the_game/features/battles/data/battle_events.dart';
+import 'package:the_game/features/battles/engine/domain/events/game_round_event.dart';
+import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
+import 'package:the_game/features/battles/engine/domain/models/round_context.dart';
+import 'package:the_game/features/battles/games/game_registry.dart';
+
+// Until the engine move (ADR-0028): screens and tests still read the round type through here.
+export 'package:the_game/features/battles/engine/domain/models/current_round.dart';
 
 /// What a battle screen shows, rebuilt from server events only (the server is authoritative,
 /// CLAUDE.md §2.6). [applyBattleEvent] and [applyBattleSnapshot] are pure, so every rule
@@ -66,12 +73,6 @@ class FirstMoverDuel {
     hasPicked: hasPicked ?? this.hasPicked,
     results: results ?? this.results,
   );
-}
-
-sealed class CurrentRound {
-  const CurrentRound(this.roundNo);
-
-  final int roundNo;
 }
 
 /// A reveal-and-buzz round (`BUZZER`, `CAREER`, `WHO_IS_PLAYER`).
@@ -458,92 +459,6 @@ class ThreadRound extends CurrentRound {
         ? yourLockedUntil()
         : this.yourLockedUntil,
     isClosed: isClosed,
-  );
-}
-
-enum ImposterPhase { clues, voting, guessing, closed }
-
-/// An `IMPOSTER` round (`08` §18): clues in turn, a hidden vote, then a caught imposter's last guess.
-/// [secret] is null for the imposter and is never inferred: the server never sends it to them.
-class ImposterRound extends CurrentRound {
-  const ImposterRound({
-    required int roundNo,
-    required this.order,
-    required this.clueRounds,
-    required this.maxClueLength,
-    required this.isImposter,
-    this.secret,
-    this.phase = ImposterPhase.clues,
-    this.turn,
-    this.clues = const [],
-    this.votedParticipantIds = const [],
-    this.yourVote,
-    this.voteDeadlineAt,
-    this.imposterId,
-    this.votes,
-    this.isCaught,
-    this.guessDeadlineAt,
-  }) : super(roundNo);
-
-  final List<String> order;
-  final int clueRounds;
-  final int maxClueLength;
-  final bool isImposter;
-  final EntityRef? secret;
-  final ImposterPhase phase;
-
-  /// Whose clue it is; null outside the clue phase.
-  final ImposterTurnView? turn;
-  final List<ImposterClue> clues;
-
-  /// Who has voted, not for whom: that stays hidden until the reveal.
-  final List<String> votedParticipantIds;
-
-  /// Your own vote: set when the server accepts your `imposter:vote`, and from a snapshot after a
-  /// reconnect. The server tells nobody else's before the reveal.
-  final String? yourVote;
-  final DateTime? voteDeadlineAt;
-
-  /// From the reveal on.
-  final String? imposterId;
-
-  /// Voter to the player they voted for (`null`: no vote), from the reveal on.
-  final Map<String, String?>? votes;
-  final bool? isCaught;
-
-  /// When a caught imposter's last guess closes.
-  final DateTime? guessDeadlineAt;
-
-  ImposterRound copyWith({
-    ImposterPhase? phase,
-    ImposterTurnView? Function()? turn,
-    List<ImposterClue>? clues,
-    List<String>? votedParticipantIds,
-    String? Function()? yourVote,
-    DateTime? voteDeadlineAt,
-    String? imposterId,
-    Map<String, String?>? votes,
-    bool? isCaught,
-    DateTime? Function()? guessDeadlineAt,
-  }) => ImposterRound(
-    roundNo: roundNo,
-    order: order,
-    clueRounds: clueRounds,
-    maxClueLength: maxClueLength,
-    isImposter: isImposter,
-    secret: secret,
-    phase: phase ?? this.phase,
-    turn: turn != null ? turn() : this.turn,
-    clues: clues ?? this.clues,
-    votedParticipantIds: votedParticipantIds ?? this.votedParticipantIds,
-    yourVote: yourVote != null ? yourVote() : this.yourVote,
-    voteDeadlineAt: voteDeadlineAt ?? this.voteDeadlineAt,
-    imposterId: imposterId ?? this.imposterId,
-    votes: votes ?? this.votes,
-    isCaught: isCaught ?? this.isCaught,
-    guessDeadlineAt: guessDeadlineAt != null
-        ? guessDeadlineAt()
-        : this.guessDeadlineAt,
   );
 }
 
@@ -1036,6 +951,19 @@ BattleState applyBattleEvent(BattleState state, BattleServerEvent event) {
 
 BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
   final round = state.currentRound;
+  if (event is GameRoundEvent) {
+    final next = event.applyTo(round, _contextOf(state));
+    if (event is GameRoundStarted) {
+      return state.copyWith(
+        phase: BattlePhase.inProgress,
+        firstMoverDuel: () => null,
+        currentRound: () => next,
+      );
+    }
+    return identical(next, round)
+        ? state
+        : state.copyWith(currentRound: () => next);
+  }
   switch (event) {
     case BattleStarted(:final players):
       return state.copyWith(phase: BattlePhase.inProgress, players: players);
@@ -1286,55 +1214,6 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
             isJumping: yourRoom.isJumping,
             letter: event.letter,
           ),
-        ),
-      );
-    case ImposterRoundStarted():
-      return state.copyWith(
-        phase: BattlePhase.inProgress,
-        firstMoverDuel: () => null,
-        currentRound: () => ImposterRound(
-          roundNo: event.roundNo,
-          order: event.order,
-          clueRounds: event.clueRounds,
-          maxClueLength: event.maxClueLength,
-          isImposter: event.isImposter,
-          secret: event.secret,
-        ),
-      );
-    case ImposterTurnStarted() when round is ImposterRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(turn: () => event.turn),
-      );
-    case ImposterClueGiven() when round is ImposterRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(clues: [...round.clues, event.clue]),
-      );
-    case ImposterVoteOpened() when round is ImposterRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          phase: ImposterPhase.voting,
-          turn: () => null,
-          voteDeadlineAt: event.voteDeadlineAt,
-        ),
-      );
-    case ImposterVoted() when round is ImposterRound:
-      if (round.votedParticipantIds.contains(event.participantId)) return state;
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          votedParticipantIds: [
-            ...round.votedParticipantIds,
-            event.participantId,
-          ],
-        ),
-      );
-    case ImposterRevealed() when round is ImposterRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          phase: event.isCaught ? ImposterPhase.guessing : ImposterPhase.closed,
-          imposterId: event.imposterId,
-          votes: event.votes,
-          isCaught: event.isCaught,
-          guessDeadlineAt: () => event.guessDeadlineAt,
         ),
       );
     case BridgeRoundStarted():
@@ -1742,6 +1621,11 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
 
 /// A battle known only by its id, for example after an app restart (`GET /v1/me/play-state`).
 /// Everything else comes from the first snapshot, so it starts out waiting for one.
+RoundContext _contextOf(BattleState state) => RoundContext(
+  youParticipantId: state.youParticipantId,
+  participantIds: [for (final player in state.players) player.participantId],
+);
+
 BattleState createBattleStateToResume(String battleId) => BattleState(
   battleId: battleId,
   gameType: GameType.unknown,
@@ -1808,7 +1692,17 @@ BattleState applyBattleSnapshot(
     firstMoverParticipantId: firstMover?.readOptionalString('participantId'),
     currentRound: roundJson == null
         ? null
-        : _readSnapshotRound(roundJson, state.currentRound),
+        : _readSnapshotRound(
+            roundJson,
+            state.currentRound,
+            findGameTypeByCode(snapshot.readString('gameType')),
+            RoundContext(
+              youParticipantId: youParticipantId,
+              participantIds: [
+                for (final player in players) player.participantId,
+              ],
+            ),
+          ),
     scores: {for (final score in scores) score.participantId: score.score},
     // Past rounds keep the details the app saw; the snapshot only lists winners.
     finishedRounds: state.finishedRounds,
@@ -1836,11 +1730,12 @@ FirstMoverDuel _readSnapshotDuel(JsonObjectReader duel) => FirstMoverDuel(
 CurrentRound? _readSnapshotRound(
   JsonObjectReader round,
   CurrentRound? previous,
+  GameType gameType,
+  RoundContext context,
 ) {
+  final module = findGameModuleForType(gameType);
+  if (module != null) return module.readSnapshotRound(round, previous, context);
   final roundNo = round.readInt('roundNo');
-  if (round.json.containsKey('isImposter')) {
-    return _readSnapshotImposterRound(round);
-  }
   if (round.json.containsKey('roomCount')) {
     return _readSnapshotThreadRound(round);
   }
@@ -2079,45 +1974,6 @@ LineupRound _readSnapshotLineupRound(JsonObjectReader round) {
     fakeUnmaskedBy: fake?.readOptionalString('unmaskedBy'),
     yourLockedUntil: round.readOptionalTimestamp('lockedUntil'),
     hasUsedYourAccusation: round.readOptionalBool('accusationUsed') ?? false,
-  );
-}
-
-/// The snapshot has what was already revealed: the secret only for non-imposters, the votes and the
-/// imposter only after the reveal, and your own vote.
-ImposterRound _readSnapshotImposterRound(JsonObjectReader round) {
-  final secret = round.readOptionalObject('secret');
-  final votes = round.readOptionalObject('votes');
-  final turn = round.readOptionalObject('turn');
-  return ImposterRound(
-    roundNo: round.readInt('roundNo'),
-    order: round.readStringList('order'),
-    clueRounds: round.readInt('clueRounds'),
-    maxClueLength: round.readInt('maxClueLength'),
-    isImposter: round.readBool('isImposter'),
-    secret: secret == null ? null : readEntityRef(secret),
-    phase: switch (round.readString('phase')) {
-      'VOTING' => ImposterPhase.voting,
-      'GUESSING' => ImposterPhase.guessing,
-      'CLOSED' => ImposterPhase.closed,
-      _ => ImposterPhase.clues,
-    },
-    turn: turn == null
-        ? null
-        : ImposterTurnView(
-            participantId: turn.readString('participantId'),
-            clueRound: turn.readInt('clueRound'),
-            clueDeadlineAt: turn.readTimestamp('clueDeadlineAt'),
-          ),
-    clues: [
-      for (final clue in round.readObjectList('clues')) readImposterClue(clue),
-    ],
-    votedParticipantIds: round.readStringList('voted'),
-    yourVote: round.readOptionalString('myVote'),
-    voteDeadlineAt: round.readOptionalTimestamp('voteDeadlineAt'),
-    imposterId: round.readOptionalString('imposterId'),
-    votes: votes == null ? null : readImposterVotes(votes),
-    isCaught: round.readOptionalBool('caught'),
-    guessDeadlineAt: round.readOptionalTimestamp('guessDeadlineAt'),
   );
 }
 

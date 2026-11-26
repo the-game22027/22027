@@ -8,6 +8,8 @@ import 'package:the_game/features/battles/application/server_clock.dart';
 import 'package:the_game/features/battles/data/battle_events.dart';
 import 'package:the_game/features/battles/data/battle_socket_connection.dart';
 import 'package:the_game/features/battles/data/play_state_repository.dart';
+import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/games/imposter/presentation/actions/imposter_actions.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
 import 'package:the_game/features/rooms/data/rooms_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -77,7 +79,11 @@ final deviceClockProvider = Provider<DateTime Function()>(
 
 /// The use cases of live play. Commands return the server's ack: the server decides
 /// (a buzz can be `BUZZ_TAKEN`), and the result of an answer arrives as an event.
-class BattleSessionController extends Notifier<BattleSessionState> {
+class BattleSessionController extends Notifier<BattleSessionState>
+    implements RoundCommandSender {
+  /// Each game's commands live in its module (ADR-0028).
+  late final imposter = ImposterActions(this);
+
   static const _clockSampleCount = 5;
   final _uuid = const Uuid();
   bool _hasRetriedRefusedHandshake = false;
@@ -361,40 +367,6 @@ class BattleSessionController extends Notifier<BattleSessionState> {
   Future<BattleCommandResult> jumpInThread(int room) =>
       _sendRoundCommand('thread:jump', {'room': room});
 
-  /// `imposter:clue`: your clue on your turn (`08` §18.2). The server refuses an empty or too long
-  /// clue and any clue naming a player (`CLUE_NAMES_A_PLAYER`); try again within your turn.
-  Future<BattleCommandResult> giveImposterClue(String text) =>
-      _sendRoundCommand('imposter:clue', {'text': text});
-
-  /// `imposter:vote`: whom you think the imposter is; changeable until the vote closes. An accepted
-  /// vote becomes the round's `yourVote`, since `imposter:voted` tells everyone only that you voted.
-  Future<BattleCommandResult> voteForImposter(String participantId) async {
-    final result = await _sendRoundCommand('imposter:vote', {
-      'participantId': participantId,
-    });
-    final battle = state.battle;
-    final round = battle?.currentRound;
-    if (!ref.mounted ||
-        battle == null ||
-        round is! ImposterRound ||
-        result is! BattleCommandAccepted) {
-      return result;
-    }
-    state = state.copyWith(
-      battle: () => battle.copyWith(
-        currentRound: () => round.copyWith(yourVote: () => participantId),
-      ),
-    );
-    return result;
-  }
-
-  /// `imposter:guess`: a caught imposter's one last guess at the secret. The ack's `data.result` is
-  /// `RIGHT` or `WRONG`.
-  Future<BattleCommandResult> guessImposterSecret(String text) =>
-      _sendRoundCommand('imposter:guess', {
-        'answer': {'text': text},
-      });
-
   /// `bridge:pick`: the player on turn picks an open line of the board (`08` §16.1). The server
   /// refuses a drawn line (`LINE_TAKEN`) or one off the board (`INVALID_LINE`).
   Future<BattleCommandResult> pickBridgeLine(int line) =>
@@ -598,6 +570,24 @@ class BattleSessionController extends Notifier<BattleSessionState> {
         clock: ServerClock(estimateServerClockOffset(samples)),
       );
     }
+  }
+
+  @override
+  Future<BattleCommandResult> sendRoundCommand(
+    String event,
+    Map<String, Object?> fields,
+  ) => _sendRoundCommand(event, fields);
+
+  @override
+  CurrentRound? get currentRound => state.battle?.currentRound;
+
+  @override
+  void replaceCurrentRound(CurrentRound round) {
+    final battle = state.battle;
+    if (!ref.mounted || battle == null) return;
+    state = state.copyWith(
+      battle: () => battle.copyWith(currentRound: () => round),
+    );
   }
 
   Future<BattleCommandResult> _sendRoundCommand(

@@ -302,7 +302,6 @@ class LiveBattleRun {
             await _answerThreadRoom(round);
           case LineupRound():
           case OneTwoRound():
-          case ImposterRound():
           case null:
             break;
         }
