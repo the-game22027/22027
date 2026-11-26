@@ -12,6 +12,7 @@ import 'fake_battle_socket_connection.dart';
 /// A signed-in battle session over a fake socket, for tests that send commands.
 class BattleSessionHarness {
   final socket = FakeBattleSocketConnection();
+
   /// Replace it before [createContainer] to answer REST calls differently.
   FakeHttpAdapter adapter = FakeHttpAdapter((_) => jsonResponse(meJson));
   final deviceNow = DateTime.utc(2026, 11, 12, 10);
