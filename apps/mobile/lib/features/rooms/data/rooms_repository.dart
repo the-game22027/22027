@@ -4,6 +4,7 @@ import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
 import 'package:the_game/core/network/public_user_mapper.dart';
+import 'package:the_game/core/network/send_request.dart';
 import 'package:the_game/core/time/parse_server_timestamp.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
 

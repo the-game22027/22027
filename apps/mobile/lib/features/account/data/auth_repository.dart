@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
+import 'package:the_game/core/network/send_request.dart';
 import 'package:the_game/core/storage/token_storage.dart';
 
 /// The result of a sign-in, before the app decides to keep it.

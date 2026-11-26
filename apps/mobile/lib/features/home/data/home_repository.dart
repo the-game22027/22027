@@ -1,8 +1,8 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
+import 'package:the_game/core/network/send_request.dart';
 
 /// What the home screen shows about the signed-in player.
 class PlayerProfile {
