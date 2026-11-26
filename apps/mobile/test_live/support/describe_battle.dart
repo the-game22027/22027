@@ -76,6 +76,14 @@ String describeBattleEvent(BattleServerEvent event) {
     GridTurnMissed(:final hasTimedOut, :final wasSkipped) =>
       hasTimedOut ? 'timeout' : (wasSkipped ? 'skipped' : 'wrong'),
     WrongAnswerGiven(:final hasTimedOut) => hasTimedOut ? 'timeout' : 'wrong',
+    HighPressRoundStarted(:final roundNo, :final base) =>
+      'round $roundNo base ${base.cardId}',
+    HighPressTurnStarted(:final participantId, :final depth, :final cards) =>
+      '$participantId at depth $depth, ${cards.length} cards dealt',
+    HighPressCardStacked(:final participantId, :final card, :final pot) =>
+      '$participantId ${card.cardId}, pot $pot',
+    HighPressProofStarted(:final kind, :final proverId) =>
+      '${kind.name}: $proverId proves',
     BattleCompleted(:final endReason) => endReason,
     _ => '',
   };

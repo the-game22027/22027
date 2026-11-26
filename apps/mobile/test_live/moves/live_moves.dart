@@ -4,6 +4,7 @@ import 'bridge_moves.dart';
 import 'first_mover_moves.dart';
 import 'grid_moves.dart';
 import 'hex_moves.dart';
+import 'high_press_moves.dart';
 import 'live_game_moves.dart';
 import 'mines_moves.dart';
 import 'reveal_moves.dart';
@@ -22,7 +23,8 @@ class LiveMoves {
       vault = VaultMoves(context),
       hex = HexMoves(context),
       bridge = BridgeMoves(context),
-      thread = ThreadMoves(context);
+      thread = ThreadMoves(context),
+      highPress = HighPressMoves(context);
 
   final FirstMoverMoves firstMover;
   final RevealMoves reveal;
@@ -33,6 +35,7 @@ class LiveMoves {
   final HexMoves hex;
   final BridgeMoves bridge;
   final ThreadMoves thread;
+  final HighPressMoves highPress;
 
   late final _games = <LiveGameMoves>[
     reveal,
@@ -43,6 +46,7 @@ class LiveMoves {
     hex,
     bridge,
     thread,
+    highPress,
   ];
 
   /// Rock-paper-scissors before the first round, then the move of whichever game is playing.
