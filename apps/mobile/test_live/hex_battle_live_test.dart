@@ -13,6 +13,8 @@ import 'package:the_game/core/models/game_type.dart';
 
 import 'live_backend.dart';
 import 'live_battle.dart';
+import 'support/battle_completion_checks.dart';
+import 'support/battle_session_waits.dart';
 import 'support/game_types.dart';
 
 void main() {
@@ -95,13 +97,13 @@ Future<bool> _startUnlessNoHexContent(LiveBattleRun run) async {
 /// Races happened; a wrong name of this device was followed by the `LOCKED_OUT` refusal of the
 /// answer sent at once; a clear, when sent, raced the cleared cell; the board revealed its end.
 void _expectHexRacesAndReveal(LiveBattleRun run, BattleSessionState result) {
-  expect(run.hexRaces, greaterThan(0), reason: 'no race started');
-  if (run.hexWrongAnswers > 0) {
-    expect(run.hexRefusals, contains('LOCKED_OUT'));
+  expect(run.moves.hex.races, greaterThan(0), reason: 'no race started');
+  if (run.moves.hex.wrongAnswers > 0) {
+    expect(run.moves.hex.refusals, contains('LOCKED_OUT'));
   }
-  if (run.hexClearResult is BattleCommandAccepted) {
+  if (run.moves.hex.clearResult is BattleCommandAccepted) {
     expect(
-      run.hexClearedRaces,
+      run.moves.hex.clearedRaces,
       greaterThan(0),
       reason: 'the clear raced no cell',
     );
@@ -115,5 +117,5 @@ void _expectHexRacesAndReveal(LiveBattleRun run, BattleSessionState result) {
 String _summarizeHex(LiveBattleRun run, BattleSessionState result) =>
     '${run.summarize(result)}, '
     'outcome ${result.battle!.finishedRounds.single.reveal['outcome']}, '
-    'races ${run.hexRaces} (cleared ${run.hexClearedRaces}), '
-    'your wrong names ${run.hexWrongAnswers}, refusals ${run.hexRefusals.join('/')}';
+    'races ${run.moves.hex.races} (cleared ${run.moves.hex.clearedRaces}), '
+    'your wrong names ${run.moves.hex.wrongAnswers}, refusals ${run.moves.hex.refusals.join('/')}';

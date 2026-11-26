@@ -11,6 +11,8 @@ import 'package:the_game/features/battles/engine/data/repositories/question_repo
 
 import 'live_backend.dart';
 import 'live_battle.dart';
+import 'support/battle_completion_checks.dart';
+import 'support/battle_session_waits.dart';
 
 void main() {
   setUpAll(stopUnlessLiveBackendIsReachable);

@@ -12,6 +12,8 @@ import 'package:the_game/core/models/game_type.dart';
 
 import 'live_backend.dart';
 import 'live_battle.dart';
+import 'support/battle_completion_checks.dart';
+import 'support/battle_session_waits.dart';
 import 'support/game_types.dart';
 
 void main() {
@@ -92,8 +94,12 @@ Future<bool> _startUnlessNoVaultContent(LiveBattleRun run) async {
 /// A wrong try was acked to this device only, the try sent while locked out was refused, and
 /// each closed round revealed the answers array and every question's answer.
 void _expectVaultTriesAndReveals(LiveBattleRun run, BattleSessionState result) {
-  expect(run.vaultWrongTries, greaterThan(0), reason: 'no wrong try acked');
-  expect(run.vaultRefusals, contains('LOCKED_OUT'));
+  expect(
+    run.moves.vault.wrongTries,
+    greaterThan(0),
+    reason: 'no wrong try acked',
+  );
+  expect(run.moves.vault.refusals, contains('LOCKED_OUT'));
   for (final round in result.battle!.finishedRounds) {
     final reveal = round.reveal;
     final code = reveal['code'];
@@ -114,5 +120,5 @@ void _expectVaultTriesAndReveals(LiveBattleRun run, BattleSessionState result) {
 String _summarizeVault(LiveBattleRun run, BattleSessionState result) =>
     '${run.summarize(result)}, '
     'outcomes ${result.battle!.finishedRounds.map((round) => round.reveal['outcome']).join('/')}, '
-    'wrong tries ${run.vaultWrongTries}, refusals ${run.vaultRefusals.join('/')}, '
-    'leaks ${run.vaultLeaks}';
+    'wrong tries ${run.moves.vault.wrongTries}, refusals ${run.moves.vault.refusals.join('/')}, '
+    'leaks ${run.moves.vault.leaks}';

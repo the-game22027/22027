@@ -9,6 +9,5 @@ const fileLengthAllowlist = <String, int>{
   'test/features/account/profile_test.dart': 261,
   'test/features/predictions/predictions_test.dart': 280,
   'test/features/social/social_test.dart': 445,
-  'test_live/live_battle.dart': 900,
   'test_live/rest_checks_live_test.dart': 294,
 };

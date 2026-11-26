@@ -51,3 +51,9 @@ once and call, type guesses in a proof or a steal, try a vault code (one blind t
 locked out, then the last unknown digit once the leaks leave one), pick the first open hex cell (or clear
 one of the bot's once) and type a famous name with the cell's letter, pick rock-paper-scissors. Rule values (`roundCount`, timers)
 come from `battle:found.config`.
+
+Each game's moves live in `moves/<game>_moves.dart` (a `LiveGameMoves`: `play` reacts to its
+round, `record` counts the events its test checks); `moves/live_moves.dart` is the only file
+that knows every game, so `live_battle.dart` (the run: socket, joining, a drop on purpose,
+teardown) knows none. The shared waits, the end-of-battle checks and the log lines are in
+`support/`.
