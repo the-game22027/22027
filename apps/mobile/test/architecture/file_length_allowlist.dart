@@ -4,7 +4,7 @@ const fileLengthAllowlist = <String, int>{
   'lib/features/account/presentation/account_screen.dart': 252,
   'lib/features/battles/application/battle_session_controller.dart': 712,
   'lib/features/battles/application/battle_state.dart': 2225,
-  'lib/features/battles/data/battle_events.dart': 2954,
+  'lib/features/battles/data/battle_events.dart': 2896,
   'test/core/network/interceptors_test.dart': 225,
   'test/core/network/token_refresh_test.dart': 218,
   'test/features/account/account_deletion_test.dart': 230,
