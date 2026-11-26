@@ -428,7 +428,7 @@ class LiveBattleRun {
           return;
         }
         final list = (round.roundNo - 1) % round.lists.length;
-        final pick = await controller.pickAuctionList(list);
+        final pick = await controller.auction.pickList(list);
         log.add(
           'auction pick $list round ${round.roundNo}: '
           '${describeCommandResult(pick)}',
@@ -467,14 +467,14 @@ class LiveBattleRun {
           : answerCount;
       _hasGoneAllIn = true;
       move = 'open $amount of $answerCount';
-      result = await controller.bidInAuction(amount);
+      result = await controller.auction.bid(amount);
     } else if (currentBid + 1 < answerCount &&
         _raisedAuctionRounds.add(round.roundNo)) {
       move = 'raise to ${currentBid + 1}';
-      result = await controller.bidInAuction(currentBid + 1);
+      result = await controller.auction.bid(currentBid + 1);
     } else {
       move = 'call $currentBid';
-      result = await controller.callAuctionBid();
+      result = await controller.auction.callBid();
     }
     log.add(
       'auction $move round ${round.roundNo}: ${describeCommandResult(result)}',
@@ -490,7 +490,7 @@ class LiveBattleRun {
     final guess = verdicts < _nameGuesses.length
         ? _nameGuesses[verdicts]
         : 'Not A Footballer $verdicts';
-    final answer = await controller.answerInAuction(guess);
+    final answer = await controller.auction.answer(guess);
     log.add(
       'auction $phase $guess round ${round.roundNo}: '
       '${describeCommandResult(answer)}',

@@ -1,6 +1,9 @@
 /// Every game module's events, round state and actions, for the live checks (ADR-0028).
 library;
 
+export 'package:the_game/features/battles/games/auction/domain/events/auction_events.dart';
+export 'package:the_game/features/battles/games/auction/domain/models/auction_round.dart';
+export 'package:the_game/features/battles/games/auction/presentation/actions/auction_actions.dart';
 export 'package:the_game/features/battles/games/bridge/domain/events/bridge_events.dart';
 export 'package:the_game/features/battles/games/bridge/domain/models/bridge_round.dart';
 export 'package:the_game/features/battles/games/bridge/presentation/actions/bridge_actions.dart';
