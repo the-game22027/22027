@@ -13,10 +13,10 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/config/app_config.dart';
+import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/session/session_controller.dart';
-import 'package:the_game/core/storage/token_storage.dart';
-import 'package:the_game/features/account/application/dev_sign_in_controller.dart';
-import 'package:the_game/features/account/data/profile_repository.dart';
+import 'package:the_game/features/account/account_providers.dart';
+import 'package:the_game/features/account/presentation/view_models/dev_sign_in_view_model.dart';
 import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/battles/engine/data/services/socket_io_battle_connection.dart';
 
@@ -120,11 +120,11 @@ Future<LivePlayer> _signInLivePlayer({
   final container = await _createLiveContainer(null, unreadableEvents);
   await container.read(sessionControllerProvider.future);
 
-  final keepAlive = container.listen(devSignInControllerProvider, (_, _) {});
+  final keepAlive = container.listen(devSignInViewModelProvider, (_, _) {});
   await container
-      .read(devSignInControllerProvider.notifier)
+      .read(devSignInViewModelProvider.notifier)
       .signIn(subject: subject, displayName: displayName);
-  final signIn = container.read(devSignInControllerProvider);
+  final signIn = container.read(devSignInViewModelProvider);
   keepAlive.close();
   if (signIn.hasError) {
     fail('dev sign-in failed: ${signIn.error}');
