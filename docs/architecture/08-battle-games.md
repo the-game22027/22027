@@ -22,7 +22,7 @@ Every number in this file is configuration (per game type), never a constant. Na
 | `THREAD` (الخيط) | Simultaneous chained race (N7) | Five rooms, each question pointing at the previous answer | Each room's single answer | 2; 2..`maxPlayers` in rooms (§18.1) |
 | `ONE_TWO` (وان تو) | Turn-based rally on a link graph (N8) | A seed name, then each answer as the next ball | A name linked to the ball by the pass type the opponent picked | 2 |
 | `BRIDGE` (الكوبري) | Dots and boxes on a board of clubs (N9) | Nothing: the whole board is shown | A player who scored against both clubs of the picked line | 2 |
-| `HIGH_PRESS` (الضغط العالي) | Stacked constraints with a pot, challenge or claim (N10, §20; backend built, mobile next) | A base card, then each card a player adds | One player who fits every card on the stack | 2 |
+| `HIGH_PRESS` (الضغط العالي) | Stacked constraints with a pot, challenge or claim (N10, §20; backend and mobile data layer built, screens next) | A base card, then each card a player adds | One player who fits every card on the stack | 2 |
 
 The new game types (DEC-68, plus `ONE_TWO` chosen on 2026-11-20) are designed one by one in track N; §9 holds what they share. A battle has **one** game type, chosen when it is created: by the queue the player joined (DEC-59), or by the host in a room. A battle is `roundCount` rounds of that game (DEC-31, per game type).
 
@@ -1387,7 +1387,7 @@ Topic filters in random matchmaking (DEC-65), a player choosing games in random 
 
 ## 20. `HIGH_PRESS` (الضغط العالي, N10)
 
-Designed 2026-11-25 (demo page with a playable round: https://claude.ai/artifact/4DTQQBNizLVdeYa6owakZg). The first brief came from another agent; the product owner asked for a more competitive version, and this section is that version. **Backend built 2026-11-25 (§20.9 step 3); mobile and screens next.**
+Designed 2026-11-25 (demo page with a playable round: https://claude.ai/artifact/4DTQQBNizLVdeYa6owakZg). The first brief came from another agent; the product owner asked for a more competitive version, and this section is that version. **Backend built 2026-11-25 (§20.9 step 3), mobile data layer 2026-11-26 (step 4); screens next.**
 
 Football poker on stacked constraints. Players take turns adding a constraint card ("played in the Bundesliga", "won the Champions League", "African") to a shared stack, and every card raises the pot. On their turn a player may instead call **«أثبت!»**: whoever added the last card must type one real footballer who fits every card on the stack. Right, they win the pot; wrong or late, the challenger wins it. A player who knows a fitting name may also **claim** the pot by naming it themselves. Bluffing is part of the game: a card only guarantees that *someone* in our data fits, not that its player knows who.
 
@@ -1512,7 +1512,7 @@ Eligibility (`--press-min-player-sitelinks`, 40) and the base pool (`--press-min
 1. **Data** (`data/`): `kb/press.py`, the two bundle files, a dev bundle, and the measurement in §20.5. Stop and report the numbers.
 2. **Contract:** `api/WEBSOCKET.md` (§20.4), 07 §5.4 (the two files), ADR-0027 accepted.
 3. **Backend (built 2026-11-25):** the `question-bank` import and `PlayerFactsQuery`; the rules, dealer, runner and bot in `battles`; config; unit tests (dealer tiers, stacking rules, burn, claim depth, timeouts, bot) and an e2e battle against the bot. `dev-0016` imports: 300 cards, 55,082 facts of 6,462 players, 80 rounds.
-4. **Mobile:** the data layer (events, state, commands) and a `test_live` battle.
+4. **Mobile (built 2026-11-26):** the data layer as the `games/high_press/` module (events, a freezed round state, snapshot, actions; ADR-0028) and a `test_live` battle against the bot.
 5. **Screens:** a `high-press` page in `design/preview` (the design agent prompt), reviewed before any Flutter UI.
 
 Rough effort: data 1.5 days, backend 2.5 days, mobile 1 day.

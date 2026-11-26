@@ -53,6 +53,28 @@ No battle screens exist yet (UI waits for Figma), so the structure can change no
 9. **Folders, not Dart packages.** A game is a few hundred lines; folders plus the import test isolate it without 13 pubspecs.
 10. **The move is a pure refactor:** no contract or behaviour change. Every commit keeps `flutter analyze` and `flutter test` green (and `test_live` at the end of each PR). Files move with `git mv`.
 
+## As built: battles (2026-11-26, ROADMAP M1.6 steps 3 and 4)
+Where this differs from decision 5, this section wins.
+
+1. **The engine contract** (`engine/domain/`):
+   - `BattleServerEvent` is the base of every event.
+   - A game's events extend `GameRoundEvent` and implement `applyTo(round, RoundContext)` through the game's own pure reducer, so the engine reducer handles only battle-level events, `seq` and the round-start shell. `RoundContext` gives a game you, the participants and the active (not forfeited) ones.
+   - A `round:start` implements `GameRoundStarted`; `GameRoundStartedWithFirstMover` also names who moves first, and the engine keeps it on the battle.
+2. **`GameModule`** (`engine/data/parsers/game_module.dart`) is `gameType`, `eventNames`, `parseRoundStart`, `parseEvent` and `readSnapshotRound`. `round:start` and the snapshot round are routed by `gameType`, other events by name, and an unknown game's `round:start` becomes an `UnknownBattleEvent`. The 3 reveal games are 3 modules over one parser. `game_registry_test.dart` stands in for exhaustiveness: one module per known `GameType`, one parser per event name.
+3. **Ports** (`engine/domain/ports/`):
+   - `BattleSocketConnection`, implemented by the Socket.IO service in `engine/data/services/`;
+   - `RoundCommandSender`, implemented by the view model and used by every game's actions;
+   - `ReadBattleSnapshot`, provided by `battleSnapshotReaderProvider`, so the view model never imports `data/`. The room readers it needs moved to `lobby/domain/`.
+   - `battles_providers.dart` is the composition root for all three battle modules.
+4. **The view model:** `BattleSessionViewModel` is a `Notifier` composed of mixins, each in its own file: command sending, clock sync, lobby commands, battle lifecycle.
+5. **Commands sit in presentation, not data.** A game's commands are `<Game>Actions` in `games/<game>/presentation/actions/`, built on the `RoundCommandSender` port. An extension on the view model, in the game's folder, adds them (`session.highPress.stack(id)`), so the engine imports no game.
+6. **freezed:** new round states and models use it (HIGH_PRESS). A freezed round `implements CurrentRound`, so the 11 older hand-written rounds did not have to change in the same step; converting them is a follow-up.
+7. **Tests mirror the modules:**
+   - `test/features/battles/{engine,lobby,games/<game>}/`, with fixtures and a session harness in `support/`;
+   - `test_live/moves/<game>_moves.dart`, one `LiveGameMoves` per game, with `moves/live_moves.dart` as the test-side registry;
+   - two barrel files export every battles type for tests only (`test/features/battles/support/battle_types.dart`, `test_live/support/game_types.dart`); `lib/` files import only what they use.
+8. **Deviation from decision 10:** HIGH_PRESS (N10) joined in step 4 as a new game module, with the OpenAPI snapshot and client regenerated from the backend contract of PR #110. It is new behaviour, not a moved one. Everything else in the battles move is a pure refactor.
+
 ## Alternatives considered
 | Option | Why not |
 |---|---|

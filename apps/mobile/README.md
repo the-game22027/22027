@@ -59,7 +59,7 @@ Free, about 20 minutes, done once by the project owner in [Google Cloud Console]
 
 ## Code layout
 
-Clean architecture in every feature (ADR-0028). The move from the old `data/`, `application/`, `presentation/` folders is in progress (ROADMAP M1.6).
+Clean architecture in every feature (ADR-0028). Battles and football are moved; the other features still have the old `data/`, `application/`, `presentation/` folders (ROADMAP M1.6).
 
 ```
 lib/
@@ -72,11 +72,12 @@ lib/
 │   ├── presentation/      # view_models (Riverpod Notifier, one immutable state), views, widgets
 │   └── <feature>_providers.dart   # composition root: the service and repository providers (a view model's provider sits next to it)
 ├── features/battles/
-│   ├── engine/            # game-agnostic: envelope, seq/resync, BattleState shell, socket, clock, session view model
+│   ├── battles_providers.dart     # composition root: socket, repositories, snapshot reader, device clock
+│   ├── engine/            # game-agnostic: events and ports, BattleState and its reducer, parsers, socket, clock, session view model
 │   ├── lobby/             # how a battle is created: matchmaking, rooms, play-state
 │   └── games/
 │       ├── game_registry.dart     # GameType → GameModule; the only file that knows every game
-│       └── <game>/{domain,data,presentation}/
+│       └── <game>/{domain,data,presentation}/   # events, round, reducer · parser, snapshot reader, module · actions
 └── l10n/                  # app_en.arb, app_ar.arb (+ generated/, not committed)
 packages/api_client/       # generated REST client (never edit by hand)
 openapi/openapi.json       # snapshot of the backend contract
@@ -88,6 +89,8 @@ openapi/openapi.json       # snapshot of the backend contract
 - `presentation/`: `view_models`, `views`, `widgets`, and for battles `actions`.
 
 In battles, every module (`engine/`, `lobby/`, `games/shared/`, `games/<game>/`) has the same three layers; `games/shared/` holds pieces several games use, and any game may import it.
+
+**Adding a game** (the contract is in ADR-0028 "As built"; `learn/mobile/game-modules-and-a-registry.md` explains it): its events extend `GameRoundEvent` and apply themselves through the game's pure reducer; `data/parsers/` has its parser, snapshot reader and `GameModule`; `presentation/actions/` has its commands on the `RoundCommandSender` port plus an extension on `BattleSessionViewModel`. Outside the folder only two lines change: the `GameType` code in `core/models/game_type.dart` and the module in `game_registry.dart`. Tests go in `test/features/battles/games/<game>/`, and the live moves in `test_live/moves/`.
 
 **Rules** (`test/architecture/import_rules_test.dart`):
 - `presentation → domain ← data`. Domain imports only Dart, `freezed_annotation`, its own feature's domain and `core/models`, `core/errors`, `core/json` (the typed JSON reader, plain Dart): never Flutter, Riverpod, dio, `api_client` or socket code. Presentation never imports `data/`; data never imports `presentation/`.
