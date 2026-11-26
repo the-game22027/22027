@@ -47,6 +47,13 @@ export 'package:the_game/features/battles/games/hex/domain/events/hex_events.dar
 export 'package:the_game/features/battles/games/hex/domain/models/hex_round.dart';
 export 'package:the_game/features/battles/games/hex/domain/reducers/hex_reducer.dart';
 export 'package:the_game/features/battles/games/hex/presentation/actions/hex_actions.dart';
+export 'package:the_game/features/battles/games/high_press/data/parsers/high_press_parser.dart';
+export 'package:the_game/features/battles/games/high_press/data/parsers/press_card_reader.dart';
+export 'package:the_game/features/battles/games/high_press/domain/events/high_press_events.dart';
+export 'package:the_game/features/battles/games/high_press/domain/models/high_press_round.dart';
+export 'package:the_game/features/battles/games/high_press/domain/models/press_card.dart';
+export 'package:the_game/features/battles/games/high_press/domain/reducers/high_press_reducer.dart';
+export 'package:the_game/features/battles/games/high_press/presentation/actions/high_press_actions.dart';
 export 'package:the_game/features/battles/games/imposter/data/parsers/imposter_parser.dart';
 export 'package:the_game/features/battles/games/imposter/domain/events/imposter_events.dart';
 export 'package:the_game/features/battles/games/imposter/domain/models/imposter_round.dart';

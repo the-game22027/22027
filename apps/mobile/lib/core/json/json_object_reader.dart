@@ -53,6 +53,10 @@ class JsonObjectReader {
 
   List<String> readStringList(String key) =>
       _read<List<Object?>>(key).cast<String>();
+
+  List<int> readIntList(String key) => [
+    for (final value in _read<List<Object?>>(key).cast<num>()) value.toInt(),
+  ];
 }
 
 Map<String, int> readIntMap(JsonObjectReader values) => {
