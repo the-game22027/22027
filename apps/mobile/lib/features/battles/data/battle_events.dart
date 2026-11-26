@@ -6,8 +6,8 @@ import 'package:the_game/core/json/entity_ref_reader.dart';
 import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/core/models/game_type.dart';
+import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
-import 'package:the_game/features/social/data/social_models.dart';
 
 export 'package:the_game/core/json/entity_ref_reader.dart';
 // Until this file is split (ADR-0028): the battle code still reads JSON through it.

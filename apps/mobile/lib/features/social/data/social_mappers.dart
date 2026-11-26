@@ -1,15 +1,9 @@
 import 'package:api_client/api_client.dart';
 
+import 'package:the_game/core/network/public_user_mapper.dart';
 import 'package:the_game/core/paging/cursor_page.dart';
 import 'package:the_game/core/time/parse_server_timestamp.dart';
 import 'package:the_game/features/social/data/social_models.dart';
-
-PublicUser convertPublicUser(PublicUserDto user) => PublicUser(
-  id: user.id,
-  displayName: user.displayName,
-  username: user.username,
-  avatarUrl: user.avatarUrl,
-);
 
 FriendRequest convertFriendRequest(FriendRequestDto request) => FriendRequest(
   id: request.id,

@@ -3,7 +3,7 @@
 library;
 
 import 'package:the_game/core/models/game_type.dart';
-import 'package:the_game/features/social/data/social_models.dart';
+import 'package:the_game/core/models/public_user.dart';
 
 enum RoomStatus { lobby, inBattle, closed, unknown }
 

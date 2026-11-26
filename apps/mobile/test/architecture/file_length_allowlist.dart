@@ -14,7 +14,7 @@ const fileLengthAllowlist = <String, int>{
   'test/features/battles/battle_session_test.dart': 1094,
   'test/features/battles/battle_state_test.dart': 1715,
   'test/features/football/football_test.dart': 234,
-  'test/features/predictions/predictions_test.dart': 281,
+  'test/features/predictions/predictions_test.dart': 280,
   'test/features/social/social_test.dart': 445,
   'test_live/live_battle.dart': 907,
   'test_live/rest_checks_live_test.dart': 294,
