@@ -11,6 +11,7 @@ import 'package:the_game/features/battles/data/play_state_repository.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
 import 'package:the_game/features/battles/games/bridge/presentation/actions/bridge_actions.dart';
 import 'package:the_game/features/battles/games/imposter/presentation/actions/imposter_actions.dart';
+import 'package:the_game/features/battles/games/one_two/presentation/actions/one_two_actions.dart';
 import 'package:the_game/features/battles/games/thread/presentation/actions/thread_actions.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
 import 'package:the_game/features/rooms/data/rooms_repository.dart';
@@ -85,6 +86,7 @@ class BattleSessionController extends Notifier<BattleSessionState>
     implements RoundCommandSender {
   /// Each game's commands live in its module (ADR-0028).
   late final imposter = ImposterActions(this);
+  late final oneTwo = OneTwoActions(this);
   late final bridge = BridgeActions(this);
   late final thread = ThreadActions(this);
 
@@ -345,18 +347,6 @@ class BattleSessionController extends Notifier<BattleSessionState>
     }
     return result;
   }
-
-  /// `oneTwo:pass`: the passer picks one of the offered pass types for the receiver (`08` §15.1).
-  /// The server refuses a type it did not offer (`NOT_OFFERED`).
-  Future<BattleCommandResult> passInOneTwo(String passType) =>
-      _sendRoundCommand('oneTwo:pass', {'passType': passType});
-
-  /// `oneTwo:answer`: the receiver's one try. The ack's `data.result` is `RETURNED`, `WRONG` or
-  /// `BURNED`; everyone learns the outcome from `oneTwo:returned` or `oneTwo:missed`.
-  Future<BattleCommandResult> answerInOneTwo(String text) =>
-      _sendRoundCommand('oneTwo:answer', {
-        'answer': {'text': text},
-      });
 
   /// `vault:try`: all slot answers in question order (`08` §12.1). A wrong try's ack tells only
   /// you, with when you may try again; the others see your try count only.

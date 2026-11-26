@@ -6,9 +6,15 @@ import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/engine/data/parsers/game_module.dart';
 import 'package:the_game/features/battles/games/bridge/data/parsers/bridge_module.dart';
 import 'package:the_game/features/battles/games/imposter/data/parsers/imposter_module.dart';
+import 'package:the_game/features/battles/games/one_two/data/parsers/one_two_module.dart';
 import 'package:the_game/features/battles/games/thread/data/parsers/thread_module.dart';
 
-const gameModules = <GameModule>[bridgeModule, threadModule, imposterModule];
+const gameModules = <GameModule>[
+  onetwoModule,
+  bridgeModule,
+  threadModule,
+  imposterModule,
+];
 
 GameModule? findGameModuleForType(GameType gameType) =>
     gameModules.where((module) => module.gameType == gameType).firstOrNull;
