@@ -10,6 +10,7 @@ import 'package:the_game/features/battles/data/battle_socket_connection.dart';
 import 'package:the_game/features/battles/data/play_state_repository.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
 import 'package:the_game/features/battles/games/imposter/presentation/actions/imposter_actions.dart';
+import 'package:the_game/features/battles/games/thread/presentation/actions/thread_actions.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
 import 'package:the_game/features/rooms/data/rooms_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -83,6 +84,7 @@ class BattleSessionController extends Notifier<BattleSessionState>
     implements RoundCommandSender {
   /// Each game's commands live in its module (ADR-0028).
   late final imposter = ImposterActions(this);
+  late final thread = ThreadActions(this);
 
   static const _clockSampleCount = 5;
   final _uuid = const Uuid();
@@ -353,19 +355,6 @@ class BattleSessionController extends Notifier<BattleSessionState>
       _sendRoundCommand('oneTwo:answer', {
         'answer': {'text': text},
       });
-
-  /// `thread:answer`: an answer to your current [room] (`08` §17.1). The ack's `data.result` is
-  /// `RIGHT` or `WRONG` with `lockedUntil`; your next room arrives in `thread:progress`.
-  Future<BattleCommandResult> answerInThread(int room, String text) =>
-      _sendRoundCommand('thread:answer', {
-        'room': room,
-        'answer': {'text': text},
-      });
-
-  /// `thread:jump`: once per thread, swap [room]'s question for its jump question (the ack's
-  /// `data.question`); a right answer skips two rooms.
-  Future<BattleCommandResult> jumpInThread(int room) =>
-      _sendRoundCommand('thread:jump', {'room': room});
 
   /// `bridge:pick`: the player on turn picks an open line of the board (`08` §16.1). The server
   /// refuses a drawn line (`LINE_TAKEN`) or one off the board (`INVALID_LINE`).

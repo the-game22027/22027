@@ -15,6 +15,7 @@ import 'package:the_game/features/battles/data/battle_socket_connection.dart';
 import 'package:the_game/features/battles/data/play_state_repository.dart';
 
 import 'live_backend.dart';
+import 'support/game_types.dart';
 
 /// A guess that is probably wrong, so wrong answers and misses are exercised too.
 const _guess = 'Messi';
@@ -300,8 +301,6 @@ class LiveBattleRun {
             await _pickOrAnswerBridge(battle, round);
           case final ThreadRound round:
             await _answerThreadRoom(round);
-          case LineupRound():
-          case OneTwoRound():
           case null:
             break;
         }
@@ -552,7 +551,7 @@ class LiveBattleRun {
     if (room == null || !_answeredThreadRooms.add((round.roundNo, room.room))) {
       return;
     }
-    final answer = await controller.answerInThread(room.room, _guess);
+    final answer = await controller.thread.answer(room.room, _guess);
     log.add(
       'thread answer $_guess room ${room.room} round ${round.roundNo}: '
       '${describeCommandResult(answer)}',
