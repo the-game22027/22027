@@ -301,8 +301,6 @@ class LiveBattleRun {
             await _pickOrAnswerBridge(battle, round);
           case final ThreadRound round:
             await _answerThreadRoom(round);
-          case null:
-            break;
         }
       case BattlePhase.waitingReady:
       case BattlePhase.cancelled:
@@ -516,8 +514,10 @@ class LiveBattleRun {
         );
         final canClear = (round.clearsLeft[you] ?? 0) > 0;
         if (hexClearResult == null && canClear && opponentCell >= 0) {
-          final clear = await controller.pickHexCell(opponentCell, clear: true);
-          hexClearResult = clear;
+          final clear = hexClearResult = await controller.hex.pickCell(
+            opponentCell,
+            clear: true,
+          );
           log.add(
             'hex clear $opponentCell round ${round.roundNo}: '
             '${describeCommandResult(clear)}',
@@ -526,7 +526,7 @@ class LiveBattleRun {
         }
         final openCell = round.owners.indexOf(null);
         if (openCell < 0) return;
-        final pick = await controller.pickHexCell(openCell);
+        final pick = await controller.hex.pickCell(openCell);
         log.add(
           'hex pick $openCell round ${round.roundNo}: '
           '${describeCommandResult(pick)}',
@@ -593,7 +593,7 @@ class LiveBattleRun {
   }
 
   Future<void> _answerHex(HexRound round, String guess) async {
-    final answer = await controller.answerInHex(guess);
+    final answer = await controller.hex.answer(guess);
     log.add(
       'hex answer $guess cell ${round.racingCell}: '
       '${describeCommandResult(answer)}',

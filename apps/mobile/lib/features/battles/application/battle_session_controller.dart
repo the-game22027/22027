@@ -10,6 +10,7 @@ import 'package:the_game/features/battles/data/battle_socket_connection.dart';
 import 'package:the_game/features/battles/data/play_state_repository.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
 import 'package:the_game/features/battles/games/bridge/presentation/actions/bridge_actions.dart';
+import 'package:the_game/features/battles/games/hex/presentation/actions/hex_actions.dart';
 import 'package:the_game/features/battles/games/imposter/presentation/actions/imposter_actions.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/actions/lineup_actions.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/actions/one_two_actions.dart';
@@ -88,6 +89,7 @@ class BattleSessionController extends Notifier<BattleSessionState>
     implements RoundCommandSender {
   /// Each game's commands live in its module (ADR-0028).
   late final imposter = ImposterActions(this);
+  late final hex = HexActions(this);
   late final vault = VaultActions(this);
   late final lineup = LineupActions(this);
   late final oneTwo = OneTwoActions(this);
@@ -305,18 +307,6 @@ class BattleSessionController extends Notifier<BattleSessionState>
   /// `auction:answered`.
   Future<BattleCommandResult> answerInAuction(String text) =>
       _sendRoundCommand('auction:answer', {
-        'answer': {'text': text},
-      });
-
-  /// `hex:pick`: the player on turn picks an open cell (`08` §13.1). With [clear], an opponent's cell
-  /// goes back to open and is raced at once ("شيلها", once per battle).
-  Future<BattleCommandResult> pickHexCell(int cell, {bool clear = false}) =>
-      _sendRoundCommand('hex:pick', {'cell': cell, if (clear) 'clear': true});
-
-  /// `hex:answer`: a name during the race. It must start with the cell's letter in your language;
-  /// a right name with another first letter is refused `WRONG_LETTER` without a lockout.
-  Future<BattleCommandResult> answerInHex(String text) =>
-      _sendRoundCommand('hex:answer', {
         'answer': {'text': text},
       });
 

@@ -14,3 +14,10 @@ abstract class GameRoundEvent extends BattleServerEvent {
 /// A game's `round:start`, implemented next to the game's own event base class. Besides the new
 /// round, the engine leaves rock-paper-scissors and marks the battle in progress.
 abstract interface class GameRoundStarted implements GameRoundEvent {}
+
+/// A `round:start` that also names who moves first in the round (the rock-paper-scissors
+/// winner or the next seat); the engine keeps it on the battle.
+abstract interface class GameRoundStartedWithFirstMover
+    implements GameRoundStarted {
+  String get firstMoverParticipantId;
+}

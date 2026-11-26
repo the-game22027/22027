@@ -5,6 +5,7 @@ library;
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/engine/data/parsers/game_module.dart';
 import 'package:the_game/features/battles/games/bridge/data/parsers/bridge_module.dart';
+import 'package:the_game/features/battles/games/hex/data/parsers/hex_module.dart';
 import 'package:the_game/features/battles/games/imposter/data/parsers/imposter_module.dart';
 import 'package:the_game/features/battles/games/lineup/data/parsers/lineup_module.dart';
 import 'package:the_game/features/battles/games/one_two/data/parsers/one_two_module.dart';
@@ -12,6 +13,7 @@ import 'package:the_game/features/battles/games/thread/data/parsers/thread_modul
 import 'package:the_game/features/battles/games/vault/data/parsers/vault_module.dart';
 
 const gameModules = <GameModule>[
+  hexModule,
   vaultModule,
   lineupModule,
   onetwoModule,
