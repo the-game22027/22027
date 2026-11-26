@@ -2,7 +2,7 @@
 /// (`03` §3.4). The same shape comes over REST and in `room:updated`.
 library;
 
-import 'package:the_game/features/battles/data/battle_events.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/social/data/social_models.dart';
 
 enum RoomStatus { lobby, inBattle, closed, unknown }

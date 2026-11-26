@@ -1,10 +1,9 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:the_game/core/errors/app_error.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
 import 'package:the_game/core/time/parse_server_timestamp.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
 import 'package:the_game/features/social/data/social_mappers.dart';
 
