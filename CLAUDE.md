@@ -135,6 +135,9 @@ fvm flutter test test_live                    # live check, backend on :3000; ne
 # REST contract
 tool/update_openapi.sh                       # backend running: snapshot /docs-json into openapi/openapi.json
 tool/generate_api_client.sh                  # Docker: regenerate packages/api_client from the snapshot
+
+# freezed models (domain, round and view-model states; output committed, ADR-0028)
+fvm dart run build_runner build --delete-conflicting-outputs
 ```
 
 Football simulator, development only (from `apps/backend`; `npm run cli -- --help` lists every command):

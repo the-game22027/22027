@@ -88,6 +88,8 @@ openapi/openapi.json       # snapshot of the backend contract
 - A game never imports another game; `engine/` reaches a game only through the registry, and events are routed by `gameType`, never by which keys a payload has.
 - Only `data/` and `core/network/` import `package:api_client`.
 
+**Generated models:** domain models, round states and view-model states use `freezed`. After changing one, run `fvm dart run build_runner build --delete-conflicting-outputs`; the generated `*.freezed.dart` and `*.g.dart` files are committed (like `packages/api_client`) and never edited by hand.
+
 **File length:** no Dart file is longer than 200 lines; aim for about 100. Generated code (`packages/api_client`, `lib/l10n/generated`, `*.g.dart`, `*.freezed.dart`) is exempt. `test/architecture/file_length_test.dart` fails on any file over the limit, in `lib/`, `test/` and `test_live/`.
 
 ## How it talks to the backend
