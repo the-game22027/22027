@@ -315,6 +315,7 @@ const _$BattleRoomDtoGameTypeEnumEnumMap = {
   BattleRoomDtoGameTypeEnum.BRIDGE: 'BRIDGE',
   BattleRoomDtoGameTypeEnum.THREAD: 'THREAD',
   BattleRoomDtoGameTypeEnum.IMPOSTER: 'IMPOSTER',
+  BattleRoomDtoGameTypeEnum.HIGH_PRESS: 'HIGH_PRESS',
   BattleRoomDtoGameTypeEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };
 

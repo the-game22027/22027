@@ -38,9 +38,27 @@ void main() {
       expect(check(model, 'package:freezed_annotation/x.dart'), isEmpty);
       expect(check(model, '../../data/football_service.dart'), hasLength(1));
       expect(check(model, 'package:the_game/core/models/x.dart'), isEmpty);
+      expect(check(model, 'package:the_game/core/json/x.dart'), isEmpty);
       expect(
         check(model, 'package:the_game/core/network/x.dart'),
         hasLength(1),
+      );
+    });
+
+    test('a game\'s domain builds on the engine and shared domains only', () {
+      const event = 'lib/features/battles/games/hex/domain/events/x.dart';
+      for (final allowed in [
+        'package:the_game/features/battles/engine/domain/models/current_round.dart',
+        'package:the_game/features/battles/games/shared/domain/models/y.dart',
+      ]) {
+        expect(check(event, allowed), isEmpty, reason: allowed);
+      }
+      expect(
+        check(
+          event,
+          'package:the_game/features/battles/engine/data/parsers/y.dart',
+        ),
+        contains(startsWith('DOMAIN_IMPORTS_LAYER')),
       );
     });
 

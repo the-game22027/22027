@@ -6,12 +6,14 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/battles/application/battle_state.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/battles/data/battle_socket_connection.dart';
+import 'package:the_game/core/models/game_type.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 
 import 'live_backend.dart';
 import 'live_battle.dart';
+import 'support/battle_completion_checks.dart';
+import 'support/battle_session_waits.dart';
 
 void main() {
   setUpAll(stopUnlessLiveBackendIsReachable);
@@ -75,7 +77,7 @@ void _expectOwnPickReachedTheServer(
   LiveBattleRun run,
   String youParticipantId,
 ) {
-  final results = run.rockPaperScissorsResults;
+  final results = run.moves.firstMover.results;
   expect(results, isNotEmpty);
   final firstPicks = results.first.picks;
   expect(

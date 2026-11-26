@@ -198,6 +198,8 @@ enum BattleRoomDtoGameTypeEnum {
   THREAD(r'THREAD'),
   @JsonValue(r'IMPOSTER')
   IMPOSTER(r'IMPOSTER'),
+  @JsonValue(r'HIGH_PRESS')
+  HIGH_PRESS(r'HIGH_PRESS'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 

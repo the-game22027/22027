@@ -2,7 +2,7 @@
 
 `test/` checks the data and application layers against fakes. This folder runs the same
 code against a **locally running backend**, with no screen (ROADMAP M1.5): REST through the
-repositories, and one battle against the bot per game type through `BattleSessionController`
+repositories, and one battle against the bot per game type through `BattleSessionViewModel`
 and the state reducer. Every test signs in fresh dev users, so runs never depend on each other.
 
 ## Run it
@@ -35,6 +35,7 @@ fvm flutter test test_live
 | `auction_battle_live_test.dart` | a full `AUCTION` battle (pick a list, an all-in, raise, call, proofs and steals, first to `targetScore`); a socket dropped during bidding. Reported as skipped when the server answers `NO_CONTENT` |
 | `vault_battle_live_test.dart` | a full `VAULT` battle (no first mover, wrong tries, a try refused `LOCKED_OUT`, leaks, the code revealed); a socket dropped after a wrong try. Reported as skipped when the server answers `NO_CONTENT` |
 | `hex_battle_live_test.dart` | a full `HEX` board (rock-paper-scissors for the first pick, picks, races with a lockout, one clear when the bot owns a cell, `CONNECTED` or `MAX_PICKS`); a socket dropped during a race. Reported as skipped when the server answers `NO_CONTENT` |
+| `high_press_battle_live_test.dart` | a full `HIGH_PRESS` battle (rock-paper-scissors for the first turn, dealt cards stacked, a claim once per battle and «أثبت!» challenges, the prover's one name). Needs bundle `dev-0016`; reported as skipped when the server answers `NO_CONTENT` |
 
 The account checks use a revoked session's refresh token: access tokens stay valid until they
 expire (15 minutes, `docs/architecture/04-auth.md`), so the next request would still pass.
@@ -51,3 +52,9 @@ once and call, type guesses in a proof or a steal, try a vault code (one blind t
 locked out, then the last unknown digit once the leaks leave one), pick the first open hex cell (or clear
 one of the bot's once) and type a famous name with the cell's letter, pick rock-paper-scissors. Rule values (`roundCount`, timers)
 come from `battle:found.config`.
+
+Each game's moves live in `moves/<game>_moves.dart` (a `LiveGameMoves`: `play` reacts to its
+round, `record` counts the events its test checks); `moves/live_moves.dart` is the only file
+that knows every game, so `live_battle.dart` (the run: socket, joining, a drop on purpose,
+teardown) knows none. The shared waits, the end-of-battle checks and the log lines are in
+`support/`.

@@ -17,7 +17,8 @@ import 'package:the_game/core/session/session_controller.dart';
 import 'package:the_game/core/storage/token_storage.dart';
 import 'package:the_game/features/account/application/dev_sign_in_controller.dart';
 import 'package:the_game/features/account/data/profile_repository.dart';
-import 'package:the_game/features/battles/data/battle_socket_connection.dart';
+import 'package:the_game/features/battles/battles_providers.dart';
+import 'package:the_game/features/battles/engine/data/services/socket_io_battle_connection.dart';
 
 import '../test/helpers/in_memory_token_storage.dart';
 import '../test/helpers/test_overrides.dart';

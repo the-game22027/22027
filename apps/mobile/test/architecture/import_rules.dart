@@ -12,8 +12,9 @@ const _packagesAllowedInDomain = {
   'package:collection/',
 };
 
-/// `core/` areas the domain layer may use: plain-Dart models and errors.
-const _coreAreasAllowedInDomain = {'models', 'errors'};
+/// `core/` areas the domain layer may use: plain-Dart models, errors, and the typed JSON
+/// reader (no framework), so a model can sit next to the function that reads it.
+const _coreAreasAllowedInDomain = {'models', 'errors', 'json'};
 
 const engineToRegistry = 'lib/features/battles/games/game_registry.dart';
 
@@ -42,8 +43,14 @@ List<String> findImportRuleViolations(String libPath, List<String> imports) {
 
     if (from.layer == 'domain') {
       final sameModuleDomain = to.module == from.module && to.layer == 'domain';
+      // A game's (or the lobby's) domain builds on the engine's domain and on shared pieces.
+      final sharedBattleDomain =
+          (_gameOf(from.module) != null || from.module == 'battles/lobby') &&
+          to.layer == 'domain' &&
+          (to.module == 'battles/engine' ||
+              to.module == 'battles/games/shared');
       final allowedCore = _coreAreasAllowedInDomain.contains(to.coreArea);
-      if (!sameModuleDomain && !allowedCore) {
+      if (!sameModuleDomain && !allowedCore && !sharedBattleDomain) {
         add('DOMAIN_IMPORTS_LAYER', import);
       }
     }
@@ -76,9 +83,10 @@ List<String> findImportRuleViolations(String libPath, List<String> imports) {
 /// `high_press` for `battles/games/high_press`, otherwise null.
 String? _gameOf(String? module) {
   const prefix = 'battles/games/';
-  return module != null && module.startsWith(prefix)
-      ? module.substring(prefix.length)
-      : null;
+  if (module == null || !module.startsWith(prefix)) return null;
+  final game = module.substring(prefix.length);
+  // `games/shared/` holds pieces several games use; any game may import it.
+  return game == 'shared' ? null : game;
 }
 
 /// Every violation in `lib/`, sorted, for the test and for refreshing the allowlist.

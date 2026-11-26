@@ -14,6 +14,7 @@ enum GameType {
   bridge,
   thread,
   imposter,
+  highPress,
   unknown,
 }
 
@@ -31,6 +32,7 @@ GameType findGameTypeByCode(String code) => switch (code) {
   'BRIDGE' => GameType.bridge,
   'THREAD' => GameType.thread,
   'IMPOSTER' => GameType.imposter,
+  'HIGH_PRESS' => GameType.highPress,
   _ => GameType.unknown,
 };
 
@@ -48,5 +50,6 @@ String convertGameTypeToCode(GameType gameType) => switch (gameType) {
   GameType.bridge => 'BRIDGE',
   GameType.thread => 'THREAD',
   GameType.imposter => 'IMPOSTER',
+  GameType.highPress => 'HIGH_PRESS',
   GameType.unknown => throw ArgumentError('unknown game type has no code'),
 };
