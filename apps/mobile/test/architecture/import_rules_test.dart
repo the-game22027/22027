@@ -38,6 +38,7 @@ void main() {
       expect(check(model, 'package:freezed_annotation/x.dart'), isEmpty);
       expect(check(model, '../../data/football_service.dart'), hasLength(1));
       expect(check(model, 'package:the_game/core/models/x.dart'), isEmpty);
+      expect(check(model, 'package:the_game/core/json/x.dart'), isEmpty);
       expect(
         check(model, 'package:the_game/core/network/x.dart'),
         hasLength(1),

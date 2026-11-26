@@ -16,6 +16,9 @@ export 'package:the_game/features/battles/games/imposter/presentation/actions/im
 export 'package:the_game/features/battles/games/lineup/domain/events/lineup_events.dart';
 export 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 export 'package:the_game/features/battles/games/lineup/presentation/actions/lineup_actions.dart';
+export 'package:the_game/features/battles/games/mines/domain/events/mines_events.dart';
+export 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
+export 'package:the_game/features/battles/games/mines/presentation/actions/mines_actions.dart';
 export 'package:the_game/features/battles/games/one_two/domain/events/one_two_events.dart';
 export 'package:the_game/features/battles/games/one_two/domain/models/one_two_round.dart';
 export 'package:the_game/features/battles/games/one_two/presentation/actions/one_two_actions.dart';

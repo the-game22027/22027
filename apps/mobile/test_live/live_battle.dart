@@ -386,7 +386,7 @@ class LiveBattleRun {
         if (scanResult == null && (round.detectorUsesLeft ?? 1) > 0) {
           await _scanOnce(round);
         }
-        final answer = await controller.answerMines(_guess);
+        final answer = await controller.mines.answer(_guess);
         log.add(
           'mines answer turn ${round.turnNo}: ${describeCommandResult(answer)}',
         );
@@ -406,7 +406,7 @@ class LiveBattleRun {
           round.yourMines.length >= minesPerPlayer) {
         return;
       }
-      final bury = await controller.buryMine(guess);
+      final bury = await controller.mines.bury(guess);
       log.add('bury $guess: ${describeCommandResult(bury)}');
       if (bury case BattleCommandRejected(
         code: 'NO_TRIES_LEFT' || 'ALL_MINES_BURIED' || 'BURY_WINDOW_CLOSED',
@@ -672,7 +672,7 @@ class LiveBattleRun {
 
   /// Uses the detector, then waits for its private answer to reach the state.
   Future<void> _scanOnce(MinesRound round) async {
-    final scan = await controller.scanForMine(_guess);
+    final scan = await controller.mines.scan(_guess);
     log.add('mines scan turn ${round.turnNo}: ${describeCommandResult(scan)}');
     if (scan is! BattleCommandAccepted) return;
     final scanned = await waitForBattleSession(player, (session) {

@@ -4,8 +4,12 @@ class RoundContext {
   const RoundContext({
     required this.youParticipantId,
     required this.participantIds,
+    required this.activeParticipantIds,
   });
 
   final String youParticipantId;
   final List<String> participantIds;
+
+  /// The players who have not forfeited.
+  final List<String> activeParticipantIds;
 }

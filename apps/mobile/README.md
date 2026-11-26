@@ -90,7 +90,7 @@ openapi/openapi.json       # snapshot of the backend contract
 In battles, every module (`engine/`, `lobby/`, `games/shared/`, `games/<game>/`) has the same three layers; `games/shared/` holds pieces several games use, and any game may import it.
 
 **Rules** (`test/architecture/import_rules_test.dart`):
-- `presentation → domain ← data`. Domain imports only Dart, `freezed_annotation`, its own feature's domain and `core/models`/`core/errors`: never Flutter, Riverpod, dio, `api_client` or socket code. Presentation never imports `data/`; data never imports `presentation/`.
+- `presentation → domain ← data`. Domain imports only Dart, `freezed_annotation`, its own feature's domain and `core/models`, `core/errors`, `core/json` (the typed JSON reader, plain Dart): never Flutter, Riverpod, dio, `api_client` or socket code. Presentation never imports `data/`; data never imports `presentation/`.
 - A feature never imports another feature; shared things move to `core/`. Only `app/` (the router) knows every feature.
 - A game never imports another game; `engine/` reaches a game only through the registry, and events are routed by `gameType`, never by which keys a payload has.
 - Only `data/` and `core/network/` import `package:api_client`.

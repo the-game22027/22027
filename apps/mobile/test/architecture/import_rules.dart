@@ -12,8 +12,9 @@ const _packagesAllowedInDomain = {
   'package:collection/',
 };
 
-/// `core/` areas the domain layer may use: plain-Dart models and errors.
-const _coreAreasAllowedInDomain = {'models', 'errors'};
+/// `core/` areas the domain layer may use: plain-Dart models, errors, and the typed JSON
+/// reader (no framework), so a model can sit next to the function that reads it.
+const _coreAreasAllowedInDomain = {'models', 'errors', 'json'};
 
 const engineToRegistry = 'lib/features/battles/games/game_registry.dart';
 

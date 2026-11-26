@@ -14,6 +14,7 @@ import 'package:the_game/features/battles/data/battle_socket_connection.dart';
 
 import 'live_backend.dart';
 import 'live_battle.dart';
+import 'support/game_types.dart';
 
 void main() {
   setUpAll(stopUnlessLiveBackendIsReachable);
