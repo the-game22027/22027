@@ -59,7 +59,7 @@ Free, about 20 minutes, done once by the project owner in [Google Cloud Console]
 
 ## Code layout
 
-Clean architecture in every feature (ADR-0028). Battles and football are moved; the other features still have the old `data/`, `application/`, `presentation/` folders (ROADMAP M1.6).
+Clean architecture in every feature (ADR-0028). Battles, football and account are moved; the other features still have the old `data/`, `application/`, `presentation/` folders (ROADMAP M1.6).
 
 ```
 lib/
