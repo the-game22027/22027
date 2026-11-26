@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/errors/known_problem_error.dart';
 import 'package:the_game/core/models/game_type.dart';
-import 'package:the_game/features/account/data/profile_repository.dart';
-import 'package:the_game/features/account/data/sessions_repository.dart';
+import 'package:the_game/features/account/account_providers.dart';
+import 'package:the_game/features/account/domain/models/player_account_profile.dart';
 import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/football/domain/models/football_codes.dart';
 import 'package:the_game/features/football/football_providers.dart';
@@ -41,7 +41,7 @@ void main() {
 
     final newName = '${player.displayName} renamed';
     final saved = await profiles.updatePlayerAccountProfile(
-      displayName: newName,
+      ProfileChanges(displayName: newName),
     );
     expect(saved.displayName, newName);
     expect((await profiles.fetchPlayerAccountProfile()).displayName, newName);

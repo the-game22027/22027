@@ -10,9 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/session/access_token_refresher.dart';
 import 'package:the_game/core/session/session_controller.dart';
-import 'package:the_game/features/account/data/api_access_token_refresher.dart';
-import 'package:the_game/features/account/data/profile_repository.dart';
-import 'package:the_game/features/account/data/sessions_repository.dart';
+import 'package:the_game/features/account/account_providers.dart';
 
 import 'live_backend.dart';
 

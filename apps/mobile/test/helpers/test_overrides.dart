@@ -11,7 +11,7 @@ import 'package:the_game/core/network/api_client_provider.dart';
 import 'package:the_game/core/session/access_token_refresher.dart';
 import 'package:the_game/core/session/session_controller.dart';
 import 'package:the_game/core/storage/token_storage.dart';
-import 'package:the_game/features/account/data/api_access_token_refresher.dart';
+import 'package:the_game/features/account/account_providers.dart';
 
 import 'in_memory_token_storage.dart';
 
