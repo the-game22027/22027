@@ -13,8 +13,8 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/config/app_config.dart';
+import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/session/session_controller.dart';
-import 'package:the_game/core/storage/token_storage.dart';
 import 'package:the_game/features/account/application/dev_sign_in_controller.dart';
 import 'package:the_game/features/account/data/profile_repository.dart';
 import 'package:the_game/features/battles/battles_providers.dart';

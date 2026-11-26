@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
+import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/session/access_token_refresher.dart';
-import 'package:the_game/core/storage/token_storage.dart';
 
 /// Sends the bearer token on routes the OpenAPI document marks as secured, and handles a `401`
 /// by refreshing the tokens once and retrying (ADR-0017).

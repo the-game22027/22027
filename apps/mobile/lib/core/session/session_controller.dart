@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/storage/token_storage.dart';
 
 /// The player's session. Loading = still reading storage at startup,

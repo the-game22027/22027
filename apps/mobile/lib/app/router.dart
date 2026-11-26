@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/config/app_config.dart';
+import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/core/session/session_controller.dart';
-import 'package:the_game/core/storage/token_storage.dart';
 import 'package:the_game/features/account/presentation/account_screen.dart';
 import 'package:the_game/features/account/presentation/dev_sign_in_screen.dart';
 import 'package:the_game/features/account/presentation/profile_screen.dart';
