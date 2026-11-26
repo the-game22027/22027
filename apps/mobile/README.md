@@ -82,6 +82,13 @@ packages/api_client/       # generated REST client (never edit by hand)
 openapi/openapi.json       # snapshot of the backend contract
 ```
 
+**Fixed folders** (`test/architecture/folder_rules_test.dart`): a feature holds only `domain/`, `data/`, `presentation/` and its `<feature>_providers.dart`, and every Dart file sits in one of its layer's folders:
+- `domain/`: `models`, `repositories`, `use_cases`, and for battles `events`, `reducers`, `ports`;
+- `data/`: `services`, `mappers`, `repositories`, and for battles `parsers`;
+- `presentation/`: `view_models`, `views`, `widgets`, and for battles `actions`.
+
+In battles, every module (`engine/`, `lobby/`, `games/shared/`, `games/<game>/`) has the same three layers; `games/shared/` holds pieces several games use, and any game may import it.
+
 **Rules** (`test/architecture/import_rules_test.dart`):
 - `presentation → domain ← data`. Domain imports only Dart, `freezed_annotation`, its own feature's domain and `core/models`/`core/errors`: never Flutter, Riverpod, dio, `api_client` or socket code. Presentation never imports `data/`; data never imports `presentation/`.
 - A feature never imports another feature; shared things move to `core/`. Only `app/` (the router) knows every feature.

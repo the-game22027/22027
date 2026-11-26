@@ -76,9 +76,10 @@ List<String> findImportRuleViolations(String libPath, List<String> imports) {
 /// `high_press` for `battles/games/high_press`, otherwise null.
 String? _gameOf(String? module) {
   const prefix = 'battles/games/';
-  return module != null && module.startsWith(prefix)
-      ? module.substring(prefix.length)
-      : null;
+  if (module == null || !module.startsWith(prefix)) return null;
+  final game = module.substring(prefix.length);
+  // `games/shared/` holds pieces several games use; any game may import it.
+  return game == 'shared' ? null : game;
 }
 
 /// Every violation in `lib/`, sorted, for the test and for refreshing the allowlist.

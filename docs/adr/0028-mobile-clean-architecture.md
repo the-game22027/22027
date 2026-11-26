@@ -43,9 +43,10 @@ No battle screens exist yet (UI waits for Figma), so the structure can change no
    - `core/json/`: the JSON reader;
    - `core/models/`: `GameType`, `EntityRef`, the public user;
    - `core/errors/app_error.dart` becomes plain Dart, and its dio mapping moves to `core/network/`.
-7. **Two tests enforce the rules** (plain Dart, no new dependency, run with `flutter test` in CI):
+7. **Three tests enforce the rules** (the folder test added 2026-11-27, product owner) (plain Dart, no new dependency, run with `flutter test` in CI):
    - `test/architecture/import_rules_test.dart`: rules 2 and 5, no feature imports another, no game imports another, `engine/` reaches a game only through the registry, and only `data/` and `core/network/` import `package:api_client`;
-   - `test/architecture/file_length_test.dart`: no Dart file over 200 lines in `lib/`, `test/` or `test_live/`.
+   - `test/architecture/file_length_test.dart`: no Dart file over 200 lines in `lib/`, `test/` or `test_live/`;
+   - `test/architecture/folder_rules_test.dart`: a feature (and each battle module) holds only its three layers and its `<feature>_providers.dart`, and each layer only its own folders (listed in `apps/mobile/README.md`).
 
    Each test keeps an allowlist of today's violators that may only shrink. CI stays green during the move, and no new file can break a rule.
 8. **Tests mirror the layers:** domain and mappers get unit tests, repositories are tested through the existing fake HTTP adapter, and view models with fake repositories.
