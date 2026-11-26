@@ -59,38 +59,36 @@ Free, about 20 minutes, done once by the project owner in [Google Cloud Console]
 
 ## Code layout
 
+Clean architecture in every feature (ADR-0028). The move from the old `data/`, `application/`, `presentation/` folders is in progress (ROADMAP M1.6).
+
 ```
 lib/
 ├── main.dart              # reads config, sets up ProviderScope overrides
 ├── app/                   # root widget, router (with the session guard), theme
-├── core/                  # shared plumbing: config, network, errors, session, storage, l10n, routing
+├── core/                  # shared: config, network, errors, json, models, session, storage, time, l10n, routing, widgets
 ├── features/<feature>/
-│   ├── data/              # the only layer that calls the generated REST client
-│   ├── application/       # Riverpod providers / controllers
-│   └── presentation/      # screens and widgets
+│   ├── domain/            # plain Dart: models (freezed), repository interfaces, use cases when needed
+│   ├── data/              # services (generated API or socket), mappers (DTO → domain), repository implementations
+│   ├── presentation/      # view_models (Riverpod Notifier, one immutable state), views, widgets
+│   └── <feature>_providers.dart   # the only place providers are declared: service → repository → view model
+├── features/battles/
+│   ├── engine/            # game-agnostic: envelope, seq/resync, BattleState shell, socket, clock, session view model
+│   ├── lobby/             # how a battle is created: matchmaking, rooms, play-state
+│   └── games/
+│       ├── game_registry.dart     # GameType → GameModule; the only file that knows every game
+│       └── <game>/{domain,data,presentation}/
 └── l10n/                  # app_en.arb, app_ar.arb (+ generated/, not committed)
 packages/api_client/       # generated REST client (never edit by hand)
 openapi/openapi.json       # snapshot of the backend contract
 ```
 
-**Rule:** a feature imports `core/` and `packages/api_client`, never another feature. Only `app/` (the router) knows every feature. If two features need the same thing, it moves to `core/`.
+**Rules** (`test/architecture/import_rules_test.dart`):
+- `presentation → domain ← data`. Domain imports only Dart, `freezed_annotation`, its own feature's domain and `core/models`/`core/errors`: never Flutter, Riverpod, dio, `api_client` or socket code. Presentation never imports `data/`; data never imports `presentation/`.
+- A feature never imports another feature; shared things move to `core/`. Only `app/` (the router) knows every feature.
+- A game never imports another game; `engine/` reaches a game only through the registry, and events are routed by `gameType`, never by which keys a payload has.
+- Only `data/` and `core/network/` import `package:api_client`.
 
-**Battles (ADR-0028, Proposed; the move is in progress):**
-
-```
-features/battles/
-├── engine/                # game-agnostic: envelope, seq/resync, BattleState shell, socket, clock, controller core
-├── lobby/                 # how a battle is created: matchmaking, rooms, play-state
-└── games/
-    ├── game_registry.dart # GameType → GameModule; the only file that knows every game
-    └── <game>/            # <game>_events.dart, <game>_round.dart, <game>_commands.dart, <game>_module.dart
-core/json/                 # the JSON reader for event payloads
-core/models/               # GameType, EntityRef, the public user model
-```
-
-A game never imports another game, and `engine/` reaches a game only through the registry. Events are routed by `gameType`, never by which keys a payload has. `test/architecture/import_rules_test.dart` checks these rules and the feature rule above.
-
-**File length:** no Dart file is longer than 200 lines; aim for about 100 (generated code exempt). `test/architecture/file_length_test.dart` fails on any file over the limit, in `lib/`, `test/` and `test_live/`.
+**File length:** no Dart file is longer than 200 lines; aim for about 100. Generated code (`packages/api_client`, `lib/l10n/generated`, `*.g.dart`, `*.freezed.dart`) is exempt. `test/architecture/file_length_test.dart` fails on any file over the limit, in `lib/`, `test/` and `test_live/`.
 
 ## How it talks to the backend
 
