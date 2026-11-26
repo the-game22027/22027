@@ -81,29 +81,6 @@ class BattleRoom {
   bool isHostedBy(String userId) => host.id == userId;
 }
 
-RoomStatus findRoomStatusByCode(String code) => switch (code) {
-  'LOBBY' => RoomStatus.lobby,
-  'IN_BATTLE' => RoomStatus.inBattle,
-  'CLOSED' => RoomStatus.closed,
-  _ => RoomStatus.unknown,
-};
-
-RoomDifficultyLevel findRoomDifficultyLevelByCode(String code) =>
-    switch (code) {
-      'EASY' => RoomDifficultyLevel.easy,
-      'MEDIUM' => RoomDifficultyLevel.medium,
-      'HARD' => RoomDifficultyLevel.hard,
-      _ => RoomDifficultyLevel.mixed,
-    };
-
-String convertRoomDifficultyLevelToCode(RoomDifficultyLevel level) =>
-    switch (level) {
-      RoomDifficultyLevel.mixed => 'MIXED',
-      RoomDifficultyLevel.easy => 'EASY',
-      RoomDifficultyLevel.medium => 'MEDIUM',
-      RoomDifficultyLevel.hard => 'HARD',
-    };
-
 /// A topic a room host can pick for one game (API `BattleTopic`, 08 §8.1), named in the
 /// player's language. [roundCounts] says how many rounds each room level draws from; hide a
 /// choice whose count cannot fill the game. A start can still fail with `NOT_ENOUGH_CONTENT`

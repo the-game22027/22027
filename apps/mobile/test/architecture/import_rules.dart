@@ -43,9 +43,9 @@ List<String> findImportRuleViolations(String libPath, List<String> imports) {
 
     if (from.layer == 'domain') {
       final sameModuleDomain = to.module == from.module && to.layer == 'domain';
-      // A game's domain builds on the engine's domain and on the pieces games share.
+      // A game's (or the lobby's) domain builds on the engine's domain and on shared pieces.
       final sharedBattleDomain =
-          _gameOf(from.module) != null &&
+          (_gameOf(from.module) != null || from.module == 'battles/lobby') &&
           to.layer == 'domain' &&
           (to.module == 'battles/engine' ||
               to.module == 'battles/games/shared');

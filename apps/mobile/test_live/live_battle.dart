@@ -10,9 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/features/battles/application/battle_session_controller.dart';
 import 'package:the_game/features/battles/application/battle_state.dart';
+import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/battles/data/battle_events.dart';
 import 'package:the_game/features/battles/data/battle_socket_connection.dart';
-import 'package:the_game/features/battles/data/play_state_repository.dart';
 
 import 'live_backend.dart';
 import 'support/game_types.dart';

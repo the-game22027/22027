@@ -18,8 +18,6 @@ const folderRuleAllowlist = <String>{
   'FILE_DIRECTLY_IN_LAYER: lib/features/leaderboards/data/leaderboards_repository.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/predictions/data/prediction_models.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/predictions/data/predictions_repository.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/rooms/data/battle_room.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/rooms/data/rooms_repository.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/server_status/data/health_repository.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/server_status/presentation/server_status_screen.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/settings/presentation/settings_screen.dart',
@@ -47,6 +45,5 @@ const folderRuleAllowlist = <String>{
   'NOT_IN_A_MODULE: lib/features/battles/application/server_clock.dart',
   'NOT_IN_A_MODULE: lib/features/battles/data/battle_events.dart',
   'NOT_IN_A_MODULE: lib/features/battles/data/battle_socket_connection.dart',
-  'NOT_IN_A_MODULE: lib/features/battles/data/play_state_repository.dart',
   'NOT_IN_A_MODULE: lib/features/battles/data/question_reports_repository.dart',
 };

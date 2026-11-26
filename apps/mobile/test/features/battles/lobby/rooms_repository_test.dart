@@ -3,12 +3,11 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/errors/app_error.dart';
+import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/rooms/data/battle_room.dart';
-import 'package:the_game/features/rooms/data/rooms_repository.dart';
 
-import '../../helpers/fake_http_adapter.dart';
-import '../../helpers/test_overrides.dart';
+import '../../../helpers/fake_http_adapter.dart';
+import '../../../helpers/test_overrides.dart';
 
 const _serverTime = '2026-11-24T10:00:00.000Z';
 

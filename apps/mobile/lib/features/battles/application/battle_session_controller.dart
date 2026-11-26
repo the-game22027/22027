@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_game/core/session/fresh_access_token.dart';
 import 'package:the_game/features/battles/application/battle_state.dart';
 import 'package:the_game/features/battles/application/server_clock.dart';
+import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/battles/data/battle_events.dart';
 import 'package:the_game/features/battles/data/battle_socket_connection.dart';
-import 'package:the_game/features/battles/data/play_state_repository.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
 import 'package:the_game/features/battles/games/auction/presentation/actions/auction_actions.dart';
 import 'package:the_game/features/battles/games/bridge/presentation/actions/bridge_actions.dart';
@@ -20,8 +20,6 @@ import 'package:the_game/features/battles/games/one_two/presentation/actions/one
 import 'package:the_game/features/battles/games/reveal/presentation/actions/reveal_actions.dart';
 import 'package:the_game/features/battles/games/thread/presentation/actions/thread_actions.dart';
 import 'package:the_game/features/battles/games/vault/presentation/actions/vault_actions.dart';
-import 'package:the_game/features/rooms/data/battle_room.dart';
-import 'package:the_game/features/rooms/data/rooms_repository.dart';
 import 'package:uuid/uuid.dart';
 
 /// Everything about live play for the signed-in player: the socket, matchmaking, the

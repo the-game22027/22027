@@ -2,9 +2,9 @@
 /// then. Each may only shrink, and leaves this list once it fits (ROADMAP M1.6).
 const fileLengthAllowlist = <String, int>{
   'lib/features/account/presentation/account_screen.dart': 252,
-  'lib/features/battles/application/battle_session_controller.dart': 526,
+  'lib/features/battles/application/battle_session_controller.dart': 524,
   'lib/features/battles/application/battle_state.dart': 486,
-  'lib/features/battles/data/battle_events.dart': 758,
+  'lib/features/battles/data/battle_events.dart': 636,
   'test/core/network/interceptors_test.dart': 225,
   'test/core/network/token_refresh_test.dart': 218,
   'test/features/account/account_deletion_test.dart': 230,

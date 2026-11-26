@@ -4,11 +4,10 @@ library;
 
 import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/core/models/game_type.dart';
-import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/battles/engine/data/parsers/battle_event_header.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
 import 'package:the_game/features/battles/games/game_registry.dart';
-import 'package:the_game/features/rooms/data/battle_room.dart';
+import 'package:the_game/features/battles/lobby/data/parsers/lobby_event_parser.dart';
 
 export 'package:the_game/core/json/entity_ref_reader.dart';
 // Until this file is split (ADR-0028): the battle code still reads JSON through it.
@@ -16,6 +15,10 @@ export 'package:the_game/core/json/json_object_reader.dart';
 export 'package:the_game/core/models/entity_ref.dart';
 export 'package:the_game/core/models/game_type.dart';
 export 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
+export 'package:the_game/features/battles/lobby/data/parsers/lobby_event_parser.dart';
+export 'package:the_game/features/battles/lobby/domain/events/lobby_events.dart';
+export 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
+export 'package:the_game/features/battles/lobby/domain/models/play_state.dart';
 
 enum BattlePlayerKind { human, bot, unknown }
 
@@ -96,61 +99,6 @@ class RockPaperScissorsPick {
 
   /// The player did not pick in time, so the server picked (`auto`).
   final bool wasPickedByServer;
-}
-
-/// `room:updated`: any lobby change (join, leave, host change, back to the lobby after a battle).
-/// [version] grows with every change, so an older one can be dropped.
-class RoomUpdated extends BattleServerEvent {
-  const RoomUpdated({
-    required super.serverTime,
-    required this.roomId,
-    required this.version,
-    required this.room,
-  });
-
-  final String roomId;
-  final int version;
-  final BattleRoom room;
-}
-
-/// `room:removed`: the host removed you from the room.
-class RoomRemoved extends BattleServerEvent {
-  const RoomRemoved({required super.serverTime, required this.roomId});
-
-  final String roomId;
-}
-
-/// `room:closed`: [reason] is `HOST_CLOSED`, `EMPTY` or `IDLE`.
-class RoomClosed extends BattleServerEvent {
-  const RoomClosed({
-    required super.serverTime,
-    required this.roomId,
-    required this.reason,
-  });
-
-  final String roomId;
-  final String reason;
-}
-
-class MatchmakingQueued extends BattleServerEvent {
-  const MatchmakingQueued({
-    required super.serverTime,
-    required this.ticketId,
-    required this.queuedAt,
-    this.gameType,
-    this.botFallbackAt,
-  });
-
-  final String ticketId;
-  final GameType? gameType;
-  final DateTime queuedAt;
-
-  /// When a bot takes the free seat; absent when bots are off (DEC-39).
-  final DateTime? botFallbackAt;
-}
-
-class MatchmakingTimedOut extends BattleServerEvent {
-  const MatchmakingTimedOut({required super.serverTime});
 }
 
 /// One player's line in `segment:end`: raw points in the segment, the place they give and the
@@ -445,39 +393,10 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
   final envelope = JsonObjectReader(payload, eventName);
   final serverTime = envelope.readTimestamp('serverTime');
   final data = envelope.readObject('data');
+  final lobbyEvent = parseLobbyEvent(eventName, serverTime, envelope, data);
+  if (lobbyEvent != null) return lobbyEvent;
 
   switch (eventName) {
-    case 'matchmaking:queued':
-      return MatchmakingQueued(
-        serverTime: serverTime,
-        ticketId: data.readString('ticketId'),
-        gameType: switch (data.readOptionalString('gameType')) {
-          final code? => findGameTypeByCode(code),
-          null => null,
-        },
-        queuedAt: data.readTimestamp('queuedAt'),
-        botFallbackAt: data.readOptionalTimestamp('botFallbackAt'),
-      );
-    case 'matchmaking:timeout':
-      return MatchmakingTimedOut(serverTime: serverTime);
-    case 'room:updated':
-      return RoomUpdated(
-        serverTime: serverTime,
-        roomId: envelope.readString('roomId'),
-        version: envelope.readInt('version'),
-        room: readBattleRoom(data.readObject('room')),
-      );
-    case 'room:removed':
-      return RoomRemoved(
-        serverTime: serverTime,
-        roomId: data.readString('roomId'),
-      );
-    case 'room:closed':
-      return RoomClosed(
-        serverTime: serverTime,
-        roomId: data.readString('roomId'),
-        reason: data.readString('reason'),
-      );
     case 'error':
       return BattleServerError(
         serverTime: serverTime,
@@ -715,44 +634,3 @@ List<SegmentResult> readSegmentResults(List<JsonObjectReader> results) => [
       placePoints: line.readInt('placePoints'),
     ),
 ];
-
-BattleRoom readBattleRoom(JsonObjectReader room) => BattleRoom(
-  id: room.readString('id'),
-  code: room.readString('code'),
-  status: findRoomStatusByCode(room.readString('status')),
-  host: _readPublicUser(room.readObject('host')),
-  members: [
-    for (final member in room.readObjectList('members'))
-      BattleRoomMember(
-        user: _readPublicUser(member.readObject('user')),
-        joinedAt: member.readTimestamp('joinedAt'),
-      ),
-  ],
-  maxPlayers: room.readInt('maxPlayers'),
-  gameType: findGameTypeByCode(room.readString('gameType')),
-  segments: room.json.containsKey('segments')
-      ? [
-          for (final segment in room.readObjectList('segments'))
-            RoomSegment(
-              gameType: findGameTypeByCode(segment.readString('gameType')),
-              roundCount: segment.readInt('roundCount'),
-            ),
-        ]
-      : const [],
-  expiresAt: room.readTimestamp('expiresAt'),
-  createdAt: room.readTimestamp('createdAt'),
-  difficultyLevel: findRoomDifficultyLevelByCode(
-    room.readOptionalString('difficultyLevel') ?? 'MIXED',
-  ),
-  topics: room.json.containsKey('topics')
-      ? room.readStringList('topics')
-      : const [],
-  currentBattleId: room.readOptionalString('currentBattleId'),
-);
-
-PublicUser _readPublicUser(JsonObjectReader user) => PublicUser(
-  id: user.readString('id'),
-  displayName: user.readString('displayName'),
-  username: user.readOptionalString('username'),
-  avatarUrl: user.readOptionalString('avatarUrl'),
-);
