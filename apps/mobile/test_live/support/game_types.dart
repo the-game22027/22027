@@ -25,6 +25,9 @@ export 'package:the_game/features/battles/games/mines/presentation/actions/mines
 export 'package:the_game/features/battles/games/one_two/domain/events/one_two_events.dart';
 export 'package:the_game/features/battles/games/one_two/domain/models/one_two_round.dart';
 export 'package:the_game/features/battles/games/one_two/presentation/actions/one_two_actions.dart';
+export 'package:the_game/features/battles/games/reveal/domain/events/reveal_events.dart';
+export 'package:the_game/features/battles/games/reveal/domain/models/reveal_round.dart';
+export 'package:the_game/features/battles/games/reveal/presentation/actions/reveal_actions.dart';
 export 'package:the_game/features/battles/games/thread/domain/events/thread_events.dart';
 export 'package:the_game/features/battles/games/thread/domain/models/thread_round.dart';
 export 'package:the_game/features/battles/games/thread/presentation/actions/thread_actions.dart';

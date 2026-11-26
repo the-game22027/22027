@@ -2,9 +2,7 @@
 /// their envelope. Screens and the battle state reducer use these, never raw maps.
 library;
 
-import 'package:the_game/core/json/entity_ref_reader.dart';
 import 'package:the_game/core/json/json_object_reader.dart';
-import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/battles/engine/data/parsers/battle_event_header.dart';
@@ -42,24 +40,6 @@ class BattlePlayer {
   final String? userId;
   final String? avatarUrl;
   final bool hasForfeited;
-}
-
-/// An answer as shown back by the server: an entity, or a number for `NUMBER` rounds.
-class ShownAnswer {
-  const ShownAnswer({this.entity, this.number});
-
-  final EntityRef? entity;
-  final num? number;
-}
-
-/// What the round expects: a name of one kind (`PLAYER`, `CLUB`, …), typed as text, or a
-/// number. Screens use it for the hint and the keyboard.
-class RoundAnswerKind {
-  const RoundAnswerKind(this.code);
-
-  final String code;
-
-  bool get expectsNumber => code == 'NUMBER';
 }
 
 class ParticipantScore {
@@ -338,90 +318,6 @@ class RockPaperScissorsResult extends BattleServerEvent {
   final String? decidedBy;
 }
 
-/// `round:start` of a reveal-and-buzz game (`BUZZER`, `CAREER`, `WHO_IS_PLAYER`).
-class RevealRoundStarted extends BattleServerEvent {
-  const RevealRoundStarted({
-    required super.serverTime,
-    required super.battleId,
-    required super.seq,
-    required this.roundNo,
-    required this.answerKind,
-    required this.stepCount,
-  });
-
-  final int roundNo;
-  final RoundAnswerKind answerKind;
-  final int stepCount;
-}
-
-class ClueRevealed extends BattleServerEvent {
-  const ClueRevealed({
-    required super.serverTime,
-    required super.battleId,
-    required super.seq,
-    required this.roundNo,
-    required this.index,
-    required this.clue,
-    this.nextClueAt,
-  });
-
-  final int roundNo;
-
-  /// 1-based step number.
-  final int index;
-  final String clue;
-
-  /// For animations only; `null` after the last step (final window).
-  final DateTime? nextClueAt;
-}
-
-class RoundBuzzed extends BattleServerEvent {
-  const RoundBuzzed({
-    required super.serverTime,
-    required super.battleId,
-    required super.seq,
-    required this.roundNo,
-    required this.participantId,
-    required this.answerDeadlineAt,
-  });
-
-  final int roundNo;
-  final String participantId;
-  final DateTime answerDeadlineAt;
-}
-
-class WrongAnswerGiven extends BattleServerEvent {
-  const WrongAnswerGiven({
-    required super.serverTime,
-    required super.battleId,
-    required super.seq,
-    required this.roundNo,
-    required this.participantId,
-    required this.hasTimedOut,
-    this.answer,
-  });
-
-  final int roundNo;
-  final String participantId;
-
-  /// Present only when wrong answers are shown (DEC-60).
-  final ShownAnswer? answer;
-  final bool hasTimedOut;
-}
-
-class RevealResumed extends BattleServerEvent {
-  const RevealResumed({
-    required super.serverTime,
-    required super.battleId,
-    required super.seq,
-    required this.roundNo,
-    this.nextClueAt,
-  });
-
-  final int roundNo;
-  final DateTime? nextClueAt;
-}
-
 class RoundEnded extends BattleServerEvent {
   const RoundEnded({
     required super.serverTime,
@@ -672,60 +568,6 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         winnerId: data.readOptionalString('winnerId'),
         decidedBy: data.readOptionalString('decidedBy'),
       );
-    case 'round:start':
-      if (data.json.containsKey('stepCount')) {
-        return RevealRoundStarted(
-          serverTime: serverTime,
-          battleId: id,
-          seq: sequence,
-          roundNo: data.readInt('roundNo'),
-          answerKind: RoundAnswerKind(data.readString('answerKind')),
-          stepCount: data.readInt('stepCount'),
-        );
-      }
-      return UnknownBattleEvent(
-        serverTime: serverTime,
-        battleId: id,
-        seq: sequence,
-        type: eventName,
-      );
-    case 'round:clue':
-      return ClueRevealed(
-        serverTime: serverTime,
-        battleId: id,
-        seq: sequence,
-        roundNo: data.readInt('roundNo'),
-        index: data.readInt('index'),
-        clue: data.readString('clue'),
-        nextClueAt: data.readOptionalTimestamp('nextClueAt'),
-      );
-    case 'round:buzzed':
-      return RoundBuzzed(
-        serverTime: serverTime,
-        battleId: id,
-        seq: sequence,
-        roundNo: data.readInt('roundNo'),
-        participantId: data.readString('participantId'),
-        answerDeadlineAt: data.readTimestamp('answerDeadlineAt'),
-      );
-    case 'round:wrong':
-      return WrongAnswerGiven(
-        serverTime: serverTime,
-        battleId: id,
-        seq: sequence,
-        roundNo: data.readInt('roundNo'),
-        participantId: data.readString('participantId'),
-        answer: _readShownAnswer(data.readOptionalObject('answer')),
-        hasTimedOut: data.readBool('timedOut'),
-      );
-    case 'round:resumed':
-      return RevealResumed(
-        serverTime: serverTime,
-        battleId: id,
-        seq: sequence,
-        roundNo: data.readInt('roundNo'),
-        nextClueAt: data.readOptionalTimestamp('nextClueAt'),
-      );
     case 'round:result':
       return RoundEnded(
         serverTime: serverTime,
@@ -914,11 +756,3 @@ PublicUser _readPublicUser(JsonObjectReader user) => PublicUser(
   username: user.readOptionalString('username'),
   avatarUrl: user.readOptionalString('avatarUrl'),
 );
-
-ShownAnswer? _readShownAnswer(JsonObjectReader? answer) {
-  if (answer == null) return null;
-  if (answer.json.containsKey('number')) {
-    return ShownAnswer(number: answer.readNumber('number'));
-  }
-  return ShownAnswer(entity: readEntityRef(answer));
-}

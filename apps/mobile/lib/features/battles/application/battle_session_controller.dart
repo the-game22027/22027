@@ -17,6 +17,7 @@ import 'package:the_game/features/battles/games/imposter/presentation/actions/im
 import 'package:the_game/features/battles/games/lineup/presentation/actions/lineup_actions.dart';
 import 'package:the_game/features/battles/games/mines/presentation/actions/mines_actions.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/actions/one_two_actions.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/actions/reveal_actions.dart';
 import 'package:the_game/features/battles/games/thread/presentation/actions/thread_actions.dart';
 import 'package:the_game/features/battles/games/vault/presentation/actions/vault_actions.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
@@ -92,6 +93,7 @@ class BattleSessionController extends Notifier<BattleSessionState>
     implements RoundCommandSender {
   /// Each game's commands live in its module (ADR-0028).
   late final imposter = ImposterActions(this);
+  late final reveal = RevealActions(this);
   late final grid = GridActions(this);
   late final mines = MinesActions(this);
   late final auction = AuctionActions(this);
@@ -271,21 +273,6 @@ class BattleSessionController extends Notifier<BattleSessionState>
     }
     return result;
   }
-
-  Future<BattleCommandResult> buzz() =>
-      _sendRoundCommand('round:buzz', const {});
-
-  /// Sends what the player typed. The server judges it, typos included (ADR-0021); a blank
-  /// answer comes back as `EMPTY_ANSWER`, the verdict arrives as an event.
-  Future<BattleCommandResult> answerWithText(String text) =>
-      _sendRoundCommand('round:answer', {
-        'answer': {'text': text},
-      });
-
-  Future<BattleCommandResult> answerWithNumber(num number) =>
-      _sendRoundCommand('round:answer', {
-        'answer': {'number': number},
-      });
 
   /// Leaves the battle for good (last place, DEC-33).
   Future<BattleCommandResult> forfeitBattle() =>

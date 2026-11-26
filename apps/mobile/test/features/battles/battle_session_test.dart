@@ -255,7 +255,7 @@ void main() {
     final controller = controllerOf(container);
 
     expect(
-      await controller.buzz(),
+      await controller.reveal.buzz(),
       isA<BattleCommandRejected>().having((r) => r.code, 'code', 'NO_ROUND'),
     );
 
@@ -271,8 +271,8 @@ void main() {
       }),
     );
     await pumpEventQueue();
-    await controller.buzz();
-    await controller.answerWithText('رونالدوو');
+    await controller.reveal.buzz();
+    await controller.reveal.answerWithText('رونالدوو');
 
     expect(socket.sentEventNames, [
       'battle:ready',

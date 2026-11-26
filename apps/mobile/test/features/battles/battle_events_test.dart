@@ -50,34 +50,6 @@ void main() {
     expect(event.publicConfig['roundCount'], 5);
   });
 
-  test('round:wrong reads an entity answer, a number, or none', () {
-    WrongAnswerGiven parse(Map<String, Object?> extra) =>
-        parseBattleServerEvent(
-              'round:wrong',
-              battleEnvelope('round:wrong', 7, {
-                'roundNo': 1,
-                'participantId': 'p-bot',
-                'timedOut': false,
-                ...extra,
-              }),
-            )
-            as WrongAnswerGiven;
-
-    expect(
-      parse({
-        'answer': {'entityId': 'e-1', 'name': 'Nani'},
-      }).answer?.entity?.name,
-      'Nani',
-    );
-    expect(
-      parse({
-        'answer': {'number': 2010},
-      }).answer?.number,
-      2010,
-    );
-    expect(parse({}).answer, isNull);
-  });
-
   test(
     'round:result and battle:completed as the backend sends them: scores, placements, '
     'the question id to report and the leaderboard points',

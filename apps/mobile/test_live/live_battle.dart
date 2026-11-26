@@ -338,12 +338,12 @@ class LiveBattleRun {
         !_buzzedRounds.add(round.roundNo)) {
       return;
     }
-    final buzz = await controller.buzz();
+    final buzz = await controller.reveal.buzz();
     log.add('buzz round ${round.roundNo}: ${describeCommandResult(buzz)}');
     if (buzz is! BattleCommandAccepted) return;
     final answer = (round.answerKind?.expectsNumber ?? false)
-        ? await controller.answerWithNumber(0)
-        : await controller.answerWithText(_guess);
+        ? await controller.reveal.answerWithNumber(0)
+        : await controller.reveal.answerWithText(_guess);
     log.add('answer round ${round.roundNo}: ${describeCommandResult(answer)}');
   }
 

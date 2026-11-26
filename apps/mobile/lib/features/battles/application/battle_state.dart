@@ -75,59 +75,6 @@ class FirstMoverDuel {
   );
 }
 
-/// A reveal-and-buzz round (`BUZZER`, `CAREER`, `WHO_IS_PLAYER`).
-class RevealRound extends CurrentRound {
-  const RevealRound({
-    required int roundNo,
-    required this.answerKind,
-    required this.stepCount,
-    this.revealedClues = const [],
-    this.nextClueAt,
-    this.buzzHolderParticipantId,
-    this.answerDeadlineAt,
-    this.lockedOutParticipantIds = const {},
-    this.lastWrongAnswer,
-  }) : super(roundNo);
-
-  /// `null` when it is not known (a snapshot does not carry it).
-  final RoundAnswerKind? answerKind;
-  final int stepCount;
-
-  /// Shown in order of arrival, in the viewer's language.
-  final List<String> revealedClues;
-  final DateTime? nextClueAt;
-  final String? buzzHolderParticipantId;
-  final DateTime? answerDeadlineAt;
-  final Set<String> lockedOutParticipantIds;
-  final WrongAnswerGiven? lastWrongAnswer;
-
-  bool get isFinalWindow => revealedClues.length >= stepCount;
-
-  RevealRound copyWith({
-    List<String>? revealedClues,
-    DateTime? Function()? nextClueAt,
-    String? Function()? buzzHolderParticipantId,
-    DateTime? Function()? answerDeadlineAt,
-    Set<String>? lockedOutParticipantIds,
-    WrongAnswerGiven? lastWrongAnswer,
-  }) => RevealRound(
-    roundNo: roundNo,
-    answerKind: answerKind,
-    stepCount: stepCount,
-    revealedClues: revealedClues ?? this.revealedClues,
-    nextClueAt: nextClueAt == null ? this.nextClueAt : nextClueAt(),
-    buzzHolderParticipantId: buzzHolderParticipantId == null
-        ? this.buzzHolderParticipantId
-        : buzzHolderParticipantId(),
-    answerDeadlineAt: answerDeadlineAt == null
-        ? this.answerDeadlineAt
-        : answerDeadlineAt(),
-    lockedOutParticipantIds:
-        lockedOutParticipantIds ?? this.lockedOutParticipantIds,
-    lastWrongAnswer: lastWrongAnswer ?? this.lastWrongAnswer,
-  );
-}
-
 class BattleState {
   const BattleState({
     required this.battleId,
@@ -357,46 +304,6 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
         ),
         firstMoverParticipantId: event.winnerId,
       );
-    case RevealRoundStarted():
-      return state.copyWith(
-        currentRound: () => RevealRound(
-          roundNo: event.roundNo,
-          answerKind: event.answerKind,
-          stepCount: event.stepCount,
-        ),
-      );
-    case ClueRevealed() when round is RevealRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          revealedClues: [...round.revealedClues, event.clue],
-          nextClueAt: () => event.nextClueAt,
-        ),
-      );
-    case RoundBuzzed() when round is RevealRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          buzzHolderParticipantId: () => event.participantId,
-          answerDeadlineAt: () => event.answerDeadlineAt,
-          // The reveal is paused while someone holds the buzz.
-          nextClueAt: () => null,
-        ),
-      );
-    case WrongAnswerGiven() when round is RevealRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          buzzHolderParticipantId: () => null,
-          answerDeadlineAt: () => null,
-          lockedOutParticipantIds: {
-            ...round.lockedOutParticipantIds,
-            event.participantId,
-          },
-          lastWrongAnswer: event,
-        ),
-      );
-    case RevealResumed() when round is RevealRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(nextClueAt: () => event.nextClueAt),
-      );
     case RoundEnded():
       return state.copyWith(
         scores: {
@@ -575,26 +482,5 @@ CurrentRound? _readSnapshotRound(
 ) {
   final module = findGameModuleForType(gameType);
   if (module != null) return module.readSnapshotRound(round, previous, context);
-  if (!round.json.containsKey('stepCount')) return null;
-  return _readSnapshotRevealRound(round, previous);
-}
-
-RevealRound _readSnapshotRevealRound(
-  JsonObjectReader round,
-  CurrentRound? previous,
-) {
-  final roundNo = round.readInt('roundNo');
-  final deadlines = round.readOptionalObject('deadlines');
-  return RevealRound(
-    roundNo: roundNo,
-    answerKind: previous is RevealRound && previous.roundNo == roundNo
-        ? previous.answerKind
-        : null,
-    stepCount: round.readInt('stepCount'),
-    revealedClues: round.readStringList('revealedClues'),
-    nextClueAt: deadlines?.readOptionalTimestamp('nextClueAt'),
-    buzzHolderParticipantId: round.readOptionalString('buzzHolder'),
-    answerDeadlineAt: deadlines?.readOptionalTimestamp('answerDeadlineAt'),
-    lockedOutParticipantIds: round.readStringList('lockedOut').toSet(),
-  );
+  return null;
 }

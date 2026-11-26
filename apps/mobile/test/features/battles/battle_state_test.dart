@@ -119,77 +119,6 @@ void main() {
     );
   });
 
-  test('a reveal round: clues, a wrong buzz, a resume, a result', () {
-    final state = applyAll(foundBattle(), [
-      event('battle:started', 2, {
-        'startedAt': '2026-11-12T10:00:03.000Z',
-        'players': [humanPlayerJson, botPlayerJson],
-      }),
-      event('round:start', 3, {
-        'roundNo': 1,
-        'gameType': 'BUZZER',
-        'answerKind': 'PLAYER',
-        'stepCount': 3,
-      }),
-      event('round:clue', 4, {
-        'roundNo': 1,
-        'index': 1,
-        'clue': 'first',
-        'nextClueAt': '2026-11-12T10:00:08.000Z',
-      }),
-      event('round:buzzed', 5, {
-        'roundNo': 1,
-        'participantId': 'p-bot',
-        'answerDeadlineAt': '2026-11-12T10:00:12.000Z',
-      }),
-    ]);
-
-    final buzzed = state.currentRound! as RevealRound;
-    expect(state.phase, BattlePhase.inProgress);
-    expect(buzzed.answerKind?.code, 'PLAYER');
-    expect(buzzed.revealedClues, ['first']);
-    expect(buzzed.buzzHolderParticipantId, 'p-bot');
-    expect(buzzed.nextClueAt, isNull, reason: 'the reveal pauses on a buzz');
-
-    final afterWrong = applyAll(state, [
-      event('round:wrong', 6, {
-        'roundNo': 1,
-        'participantId': 'p-bot',
-        'timedOut': true,
-      }),
-      event('round:resumed', 7, {
-        'roundNo': 1,
-        'nextClueAt': '2026-11-12T10:00:15.000Z',
-      }),
-    ]);
-    final resumed = afterWrong.currentRound! as RevealRound;
-    expect(resumed.buzzHolderParticipantId, isNull);
-    expect(resumed.lockedOutParticipantIds, {'p-bot'});
-    expect(resumed.nextClueAt, DateTime.utc(2026, 11, 12, 10, 0, 15));
-
-    final ended = applyBattleEvent(
-      afterWrong,
-      event('round:result', 8, {
-        'roundNo': 1,
-        'questionId': 'q-1',
-        'winnerParticipantIds': ['p-human'],
-        'reveal': <String, Object?>{},
-        'points': [
-          {'participantId': 'p-human', 'points': 10},
-        ],
-        'scores': [
-          {'participantId': 'p-human', 'score': 10},
-          {'participantId': 'p-bot', 'score': 0},
-        ],
-      }),
-    );
-    expect(ended.currentRound, isNull);
-    expect(ended.scores, {'p-human': 10, 'p-bot': 0});
-    expect(ended.finishedRounds.single.winnerParticipantIds, ['p-human']);
-    expect(ended.finishedRounds.single.questionId, 'q-1');
-    expect(ended.lastSeq, 8);
-  });
-
   test('a repeated seq is ignored', () {
     final started = event('battle:started', 2, {
       'startedAt': '2026-11-12T10:00:03.000Z',
@@ -225,54 +154,6 @@ void main() {
     expect(state.needsResync, isTrue);
     expect(state.lastSeq, 1);
     expect(state.phase, BattlePhase.waitingReady);
-  });
-
-  test('a snapshot replaces the live state and clears the resync flag', () {
-    final waiting = applyBattleEvent(
-      foundBattle(),
-      event('round:clue', 9, {'roundNo': 1, 'index': 2, 'clue': 'x'}),
-    );
-    expect(waiting.needsResync, isTrue);
-
-    final state = applyBattleSnapshot(waiting, {
-      'status': 'IN_PROGRESS',
-      'gameType': 'BUZZER',
-      'mode': 'MATCHMAKING',
-      'players': [humanPlayerJson, botPlayerJson],
-      'currentRound': {
-        'roundNo': 1,
-        'phase': 'REVEALING',
-        'stepCount': 3,
-        'revealedClues': ['first', 'second'],
-        'buzzHolder': null,
-        'lockedOut': ['p-bot'],
-        'deadlines': {
-          'answerDeadlineAt': null,
-          'nextClueAt': '2026-11-12T10:00:20.000Z',
-        },
-      },
-      'rounds': <Object>[],
-      'scores': [
-        {'participantId': 'p-human', 'score': 0},
-        {'participantId': 'p-bot', 'score': 0},
-      ],
-      'seq': 9,
-    });
-
-    final round = state.currentRound! as RevealRound;
-    expect(state.needsResync, isFalse);
-    expect(state.lastSeq, 9);
-    expect(state.phase, BattlePhase.inProgress);
-    expect(round.revealedClues, ['first', 'second']);
-    expect(round.lockedOutParticipantIds, {'p-bot'});
-    expect(round.answerKind, isNull, reason: 'a snapshot has no answer kind');
-
-    // Events continue right after the snapshot's seq.
-    final next = applyBattleEvent(
-      state,
-      event('round:clue', 10, {'roundNo': 1, 'index': 3, 'clue': 'third'}),
-    );
-    expect((next.currentRound! as RevealRound).revealedClues, hasLength(3));
   });
 
   test(
