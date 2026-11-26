@@ -9,7 +9,7 @@
 - A reconnect snapshot carries the same flags and, for the player on turn only, the same cards, so a restored screen looks exactly like the live one.
 - A button the server would refuse anyway still gets a refusal code (`CLAIM_TOO_EARLY`); the flag only avoids showing it.
 
-**In our code:** [battle_events.dart](../../apps/mobile/lib/features/battles/data/battle_events.dart) (`HighPressTurnStarted`), [battle_state.dart](../../apps/mobile/lib/features/battles/application/battle_state.dart) (`HighPressRound`, `_readSnapshotHighPressRound`), [high-press-round-runner.ts](../../apps/backend/src/modules/battles/application/rounds/high-press-round-runner.ts) (`snapshotFor`, `emitEvent`), `WEBSOCKET.md` §8c.
+**In our code:** [high_press_events.dart](../../apps/mobile/lib/features/battles/games/high_press/domain/events/high_press_events.dart) (`HighPressTurnStarted`), [high_press_reducer.dart](../../apps/mobile/lib/features/battles/games/high_press/domain/reducers/high_press_reducer.dart) (`_withoutTurnActions`), [high_press_snapshot_reader.dart](../../apps/mobile/lib/features/battles/games/high_press/data/parsers/high_press_snapshot_reader.dart), [high-press-round-runner.ts](../../apps/backend/src/modules/battles/application/rounds/high-press-round-runner.ts) (`snapshotFor`, `emitEvent`), `WEBSOCKET.md` §8c.
 
 **Watch out:**
 - Never derive a flag from other state ("depth ≥ 3 so claim is on"). If the flag is missing, the button is off.
