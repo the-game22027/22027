@@ -26,12 +26,12 @@ No battle screens exist yet (UI waits for Figma), so the structure can change no
      domain/        models/ · repositories/ (abstract interfaces) · use_cases/ (only for complex or reused logic)
      data/          services/ · mappers/ · repositories/ (implementations)
      presentation/  view_models/ · views/ · widgets/
-     <feature>_providers.dart     # composition: service → repository → view model
+     <feature>_providers.dart     # composition root: service → repository
    ```
 2. **The dependency rule:** `presentation → domain ← data`. Domain is plain Dart: it never imports Flutter, Riverpod, dio, `package:api_client`, `socket_io_client`, `data/` or `presentation/`. Presentation never imports `data/`. Data never imports `presentation/`. This is the backend's rule (CLAUDE.md §3) on the phone.
 3. **The skill's pieces on our stack:**
    - a **view model** is a Riverpod `Notifier` or `AsyncNotifier` exposing one immutable state and command methods (the skill's `ChangeNotifier` is not our state library);
-   - **dependency injection** is Riverpod providers, declared only in `<feature>_providers.dart`. A repository provider is typed as the domain interface, so tests override it with a fake;
+   - **dependency injection** is Riverpod providers. The service and repository providers sit only in `<feature>_providers.dart`, the feature's composition root; a repository provider is typed as the domain interface, so tests override it with a fake. A view model's own provider sits next to the view model, which would otherwise import the composition root while the root imports it;
    - a **service** wraps one generated API class or the socket and returns DTOs; a **mapper** is a pure function from DTO to domain model; a **repository** combines them and turns failures into `AppError`.
 4. **`freezed` for immutable models** (domain models, round states, view-model states, event unions): it writes `copyWith`, `==` and `hashCode`, which are about a third of today's battle state code. `*.freezed.dart` and `*.g.dart` are generated and exempt from the line limit.
 5. **Battles:**
