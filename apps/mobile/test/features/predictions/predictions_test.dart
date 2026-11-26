@@ -8,7 +8,6 @@ import 'package:the_game/core/errors/known_problem_error.dart';
 import 'package:the_game/features/predictions/application/own_prediction_controller.dart';
 import 'package:the_game/features/predictions/data/prediction_models.dart';
 import 'package:the_game/features/predictions/data/predictions_repository.dart';
-import 'package:the_game/features/social/data/social_models.dart';
 
 import '../../helpers/fake_http_adapter.dart';
 import '../../helpers/test_overrides.dart';
@@ -269,10 +268,10 @@ void main() {
             .read(predictionsRepositoryProvider)
             .fetchPredictionsOfUser('u-2'),
         throwsA(
-          isA<KnownProblemError<SocialFailureReason>>().having(
+          isA<KnownProblemError<VisiblePredictionsFailureReason>>().having(
             (error) => error.reason,
             'reason',
-            SocialFailureReason.userNotFound,
+            VisiblePredictionsFailureReason.userNotFound,
           ),
         ),
       );

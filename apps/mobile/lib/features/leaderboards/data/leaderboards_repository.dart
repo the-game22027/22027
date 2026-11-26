@@ -2,12 +2,12 @@ import 'package:api_client/api_client.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/known_problem_error.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
+import 'package:the_game/core/network/public_user_mapper.dart';
+import 'package:the_game/core/network/send_request.dart';
 import 'package:the_game/core/time/parse_server_timestamp.dart';
 import 'package:the_game/features/leaderboards/data/leaderboard_models.dart';
-import 'package:the_game/features/social/data/social_mappers.dart';
 
 /// Leaderboards (API §6.8). A malformed or unknown period key is
 /// `KnownProblemError<LeaderboardFailureReason>` (`PERIOD_NOT_FOUND`).

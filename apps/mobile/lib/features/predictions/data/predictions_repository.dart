@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/known_problem_error.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
+import 'package:the_game/core/network/public_user_mapper.dart';
+import 'package:the_game/core/network/send_request.dart';
 import 'package:the_game/core/paging/cursor_page.dart';
 import 'package:the_game/core/time/parse_server_timestamp.dart';
 import 'package:the_game/features/predictions/data/prediction_models.dart';
-import 'package:the_game/features/social/data/social_mappers.dart';
-import 'package:the_game/features/social/data/social_models.dart';
 
 /// The player's own predictions (API §6.4).
 class PredictionsRepository {
@@ -85,7 +85,7 @@ class PredictionsRepository {
   }
 
   /// `GET /v1/users/{userId}/predictions`: another player's visible predictions.
-  /// `404 USER_NOT_FOUND` (as `KnownProblemError<SocialFailureReason>`) when the player is
+  /// `404 USER_NOT_FOUND` (as `KnownProblemError<VisiblePredictionsFailureReason>`) when the player is
   /// not a friend, is blocked, or does not exist.
   Future<CursorPage<VisiblePrediction>> fetchPredictionsOfUser(
     String userId, {
@@ -100,7 +100,8 @@ class PredictionsRepository {
           cursor: cursor,
         ),
       ),
-      (problem) => findReasonByCode(problem, socialFailureReasonsByCode),
+      (problem) =>
+          findReasonByCode(problem, visiblePredictionsFailureReasonsByCode),
     );
     return CursorPage(
       items: [

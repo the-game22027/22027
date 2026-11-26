@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/core/paging/cursor_page.dart';
 import 'package:the_game/features/social/data/blocks_repository.dart';
 import 'package:the_game/features/social/data/friends_repository.dart';

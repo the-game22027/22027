@@ -1,7 +1,7 @@
 /// Leaderboards (API §6.8): projections of the points ledger, computed by the server.
 library;
 
-import 'package:the_game/features/social/data/social_models.dart';
+import 'package:the_game/core/models/public_user.dart';
 
 enum LeaderboardKind {
   weekly('WEEKLY'),

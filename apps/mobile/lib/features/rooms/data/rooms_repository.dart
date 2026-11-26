@@ -1,12 +1,12 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:the_game/core/errors/app_error.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
+import 'package:the_game/core/network/public_user_mapper.dart';
+import 'package:the_game/core/network/send_request.dart';
 import 'package:the_game/core/time/parse_server_timestamp.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
-import 'package:the_game/features/social/data/social_mappers.dart';
 
 /// Private rooms over REST (API §6, `/v1/battle-rooms`). Lobby changes arrive on the battles
 /// socket as `room:updated`, `room:removed` and `room:closed`; the battle itself as `battle:found`.

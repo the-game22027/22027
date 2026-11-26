@@ -2,59 +2,18 @@
 /// their envelope. Screens and the battle state reducer use these, never raw maps.
 library;
 
+import 'package:the_game/core/json/entity_ref_reader.dart';
+import 'package:the_game/core/json/json_object_reader.dart';
+import 'package:the_game/core/models/entity_ref.dart';
+import 'package:the_game/core/models/game_type.dart';
+import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
-import 'package:the_game/features/social/data/social_models.dart';
 
-enum GameType {
-  buzzer,
-  career,
-  whoIsPlayer,
-  grid,
-  mines,
-  auction,
-  vault,
-  hex,
-  lineup,
-  oneTwo,
-  bridge,
-  thread,
-  imposter,
-  unknown,
-}
-
-GameType findGameTypeByCode(String code) => switch (code) {
-  'BUZZER' => GameType.buzzer,
-  'CAREER' => GameType.career,
-  'WHO_IS_PLAYER' => GameType.whoIsPlayer,
-  'GRID' => GameType.grid,
-  'MINES' => GameType.mines,
-  'AUCTION' => GameType.auction,
-  'VAULT' => GameType.vault,
-  'HEX' => GameType.hex,
-  'LINEUP' => GameType.lineup,
-  'ONE_TWO' => GameType.oneTwo,
-  'BRIDGE' => GameType.bridge,
-  'THREAD' => GameType.thread,
-  'IMPOSTER' => GameType.imposter,
-  _ => GameType.unknown,
-};
-
-String convertGameTypeToCode(GameType gameType) => switch (gameType) {
-  GameType.buzzer => 'BUZZER',
-  GameType.career => 'CAREER',
-  GameType.whoIsPlayer => 'WHO_IS_PLAYER',
-  GameType.grid => 'GRID',
-  GameType.mines => 'MINES',
-  GameType.auction => 'AUCTION',
-  GameType.vault => 'VAULT',
-  GameType.hex => 'HEX',
-  GameType.lineup => 'LINEUP',
-  GameType.oneTwo => 'ONE_TWO',
-  GameType.bridge => 'BRIDGE',
-  GameType.thread => 'THREAD',
-  GameType.imposter => 'IMPOSTER',
-  GameType.unknown => throw ArgumentError('unknown game type has no code'),
-};
+export 'package:the_game/core/json/entity_ref_reader.dart';
+// Until this file is split (ADR-0028): the battle code still reads JSON through it.
+export 'package:the_game/core/json/json_object_reader.dart';
+export 'package:the_game/core/models/entity_ref.dart';
+export 'package:the_game/core/models/game_type.dart';
 
 enum BattlePlayerKind { human, bot, unknown }
 
@@ -79,14 +38,6 @@ class BattlePlayer {
   final String? userId;
   final String? avatarUrl;
   final bool hasForfeited;
-}
-
-/// An entity named in the viewer's language, for example a wrong answer or a claimed player.
-class EntityRef {
-  const EntityRef({required this.entityId, required this.name});
-
-  final String entityId;
-  final String name;
 }
 
 /// An answer as shown back by the server: an entity, or a number for `NUMBER` rounds.
@@ -1966,7 +1917,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
           clueRounds: data.readInt('clueRounds'),
           maxClueLength: data.readInt('maxClueLength'),
           isImposter: data.readBool('isImposter'),
-          secret: secret == null ? null : _readEntityRef(secret),
+          secret: secret == null ? null : readEntityRef(secret),
         );
       }
       if (data.json.containsKey('roomCount')) {
@@ -1990,7 +1941,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
           size: data.readInt('size'),
           clubs: [
             for (final club in data.readObjectList('clubs'))
-              _readEntityRef(club),
+              readEntityRef(club),
           ],
           lines: readBridgeLines(data.readObjectList('lines')),
           firstPickerId: data.readString('firstPickerId'),
@@ -2003,7 +1954,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
           battleId: id,
           seq: sequence,
           roundNo: data.readInt('roundNo'),
-          seed: _readEntityRef(data.readObject('seed')),
+          seed: readEntityRef(data.readObject('seed')),
           passerId: data.readString('passerId'),
         );
       }
@@ -2017,7 +1968,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
           slots: readLineupSlots(data.readObjectList('slots')),
           shown: [
             for (final name in data.readObjectList('shown'))
-              _readEntityRef(name),
+              readEntityRef(name),
           ],
           roundDeadlineAt: data.readTimestamp('roundDeadlineAt'),
           hintsAt: data.readOptionalTimestamp('hintsAt'),
@@ -2148,7 +2099,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         roundNo: data.readInt('roundNo'),
         cell: _readCell(data.readObject('cell')),
         participantId: data.readString('participantId'),
-        player: _readEntityRef(data.readObject('player')),
+        player: readEntityRef(data.readObject('player')),
       );
     case 'grid:missed':
       final cell = data.readOptionalObject('cell');
@@ -2160,7 +2111,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         roundNo: data.readInt('roundNo'),
         cell: cell == null ? null : _readCell(cell),
         participantId: data.readString('participantId'),
-        answer: answer == null ? null : _readEntityRef(answer),
+        answer: answer == null ? null : readEntityRef(answer),
         hasTimedOut: data.readBool('timedOut'),
         wasSkipped: data.readBool('skipped'),
       );
@@ -2232,7 +2183,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
           'REPEATED' => AuctionAnswerOutcome.repeated,
           _ => AuctionAnswerOutcome.unknown,
         },
-        player: answeredPlayer == null ? null : _readEntityRef(answeredPlayer),
+        player: answeredPlayer == null ? null : readEntityRef(answeredPlayer),
         found: data.readInt('found'),
         strikes: data.readInt('strikes'),
       );
@@ -2268,7 +2219,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         roundNo: data.readInt('roundNo'),
         participantId: data.readString('participantId'),
         lockedUntil: data.readTimestamp('lockedUntil'),
-        player: wrongPlayer == null ? null : _readEntityRef(wrongPlayer),
+        player: wrongPlayer == null ? null : readEntityRef(wrongPlayer),
       );
     case 'hex:claimed':
       return HexCellClaimed(
@@ -2278,10 +2229,10 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         roundNo: data.readInt('roundNo'),
         cell: data.readInt('cell'),
         participantId: data.readString('participantId'),
-        player: _readEntityRef(data.readObject('player')),
+        player: readEntityRef(data.readObject('player')),
         rightNames: [
           for (final name in data.readObjectList('rightNames'))
-            _readEntityRef(name),
+            readEntityRef(name),
         ],
       );
     case 'hex:expired':
@@ -2293,7 +2244,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         cell: data.readInt('cell'),
         rightNames: [
           for (final name in data.readObjectList('rightNames'))
-            _readEntityRef(name),
+            readEntityRef(name),
         ],
       );
     case 'oneTwo:offer':
@@ -2302,7 +2253,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         battleId: id,
         seq: sequence,
         roundNo: data.readInt('roundNo'),
-        ball: _readEntityRef(data.readObject('ball')),
+        ball: readEntityRef(data.readObject('ball')),
         passerId: data.readString('passerId'),
         passTypes: data.readStringList('passTypes'),
         pickDeadlineAt: data.readTimestamp('pickDeadlineAt'),
@@ -2324,7 +2275,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         battleId: id,
         seq: sequence,
         roundNo: data.readInt('roundNo'),
-        entity: _readEntityRef(data.readObject('entity')),
+        entity: readEntityRef(data.readObject('entity')),
         passType: data.readString('passType'),
         evidence: data.readString('evidence'),
         participantId: data.readString('participantId'),
@@ -2338,7 +2289,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         roundNo: data.readInt('roundNo'),
         participantId: data.readString('participantId'),
         reason: data.readString('reason'),
-        entity: entity == null ? null : _readEntityRef(entity),
+        entity: entity == null ? null : readEntityRef(entity),
       );
     case 'thread:progress':
       return ThreadProgressed(
@@ -2360,7 +2311,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         roundNo: data.readInt('roundNo'),
         participantId: data.readString('participantId'),
         lockedUntil: data.readTimestamp('lockedUntil'),
-        entity: matched == null ? null : _readEntityRef(matched),
+        entity: matched == null ? null : readEntityRef(matched),
         question: readThreadRoomView(data.readOptionalObject('question')),
       );
     case 'thread:jumped':
@@ -2447,7 +2398,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         roundNo: data.readInt('roundNo'),
         line: data.readInt('line'),
         clubs: [
-          for (final club in data.readObjectList('clubs')) _readEntityRef(club),
+          for (final club in data.readObjectList('clubs')) readEntityRef(club),
         ],
         wasPickedByServer: data.readBool('auto'),
         answerDeadlineAt: data.readTimestamp('answerDeadlineAt'),
@@ -2464,11 +2415,11 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         participantId: data.readString('participantId'),
         isRight: data.readBool('right'),
         result: data.readString('result'),
-        scorer: scorer == null ? null : _readEntityRef(scorer),
+        scorer: scorer == null ? null : readEntityRef(scorer),
         evidence: data.json.containsKey('evidence')
             ? data.readStringList('evidence')
             : const [],
-        entity: matched == null ? null : _readEntityRef(matched),
+        entity: matched == null ? null : readEntityRef(matched),
         closedSquares: [
           for (final square in data.readObjectList('squares'))
             BridgeSquareClosed(
@@ -2485,7 +2436,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         seq: sequence,
         roundNo: data.readInt('roundNo'),
         slot: data.readInt('slot'),
-        player: _readEntityRef(data.readObject('player')),
+        player: readEntityRef(data.readObject('player')),
         participantId: data.readOptionalString('participantId'),
       );
     case 'lineup:wrong':
@@ -2496,7 +2447,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         seq: sequence,
         roundNo: data.readInt('roundNo'),
         participantId: data.readString('participantId'),
-        player: wrongName == null ? null : _readEntityRef(wrongName),
+        player: wrongName == null ? null : readEntityRef(wrongName),
       );
     case 'lineup:accused':
       final fake = data.readOptionalObject('player');
@@ -2507,7 +2458,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         roundNo: data.readInt('roundNo'),
         participantId: data.readString('participantId'),
         isRight: data.readBool('right'),
-        player: fake == null ? null : _readEntityRef(fake),
+        player: fake == null ? null : readEntityRef(fake),
       );
     case 'lineup:hint':
       return LineupHintsGiven(
@@ -2568,7 +2519,7 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         roundNo: data.readInt('roundNo'),
         participantId: data.readString('participantId'),
         outcome: findMinesAnswerOutcomeByCode(data.readString('outcome')),
-        player: player == null ? null : _readEntityRef(player),
+        player: player == null ? null : readEntityRef(player),
         buriedByParticipantId: data.readOptionalString('buriedBy'),
         heartsByParticipant: readCountsByParticipant(
           data.readObjectList('hearts'),
@@ -2726,7 +2677,7 @@ List<GridCriterion> readGridCriteria(List<JsonObjectReader> criteria) => [
         'COMPETITION_WON' => GridCriterionKind.competitionWon,
         _ => GridCriterionKind.unknown,
       },
-      entity: _readEntityRef(criterion.readObject('entity')),
+      entity: readEntityRef(criterion.readObject('entity')),
     ),
 ];
 
@@ -2812,11 +2763,6 @@ List<BridgeLine> readBridgeLines(List<JsonObjectReader> lines) => [
     ),
 ];
 
-Map<String, int> readIntMap(JsonObjectReader values) => {
-  for (final key in values.json.keys)
-    key.toString(): values.readInt(key.toString()),
-};
-
 List<AuctionListOffer> readAuctionListOffers(List<JsonObjectReader> lists) => [
   for (final list in lists)
     AuctionListOffer(
@@ -2835,7 +2781,7 @@ List<MinesCriterion> readMinesCriteria(List<JsonObjectReader> criteria) => [
         _ => MinesCriterionKind.unknown,
       },
       entity: switch (criterion.readOptionalObject('entity')) {
-        final entity? => _readEntityRef(entity),
+        final entity? => readEntityRef(entity),
         null => null,
       },
       fromYear: criterion.readOptionalInt('fromYear'),
@@ -2846,7 +2792,7 @@ List<MinesCriterion> readMinesCriteria(List<JsonObjectReader> criteria) => [
 List<MineRef> readMines(List<JsonObjectReader> mines) => [
   for (final mine in mines)
     MineRef(
-      player: _readEntityRef(mine.readObject('player')),
+      player: readEntityRef(mine.readObject('player')),
       wasBuriedByServer: mine.readBool('auto'),
       hasExploded: mine.readOptionalBool('exploded') ?? false,
     ),
@@ -2860,8 +2806,6 @@ Map<String, int> readCountsByParticipant(
   for (final count in counts)
     count.readString('participantId'): count.readInt(field),
 };
-
-EntityRef readEntityRef(JsonObjectReader entity) => _readEntityRef(entity);
 
 List<LineupSlotSpec> readLineupSlots(List<JsonObjectReader> slots) => [
   for (final slot in slots)
@@ -2883,72 +2827,10 @@ GridCell readGridCell(JsonObjectReader cell) => _readCell(cell);
 GridCell _readCell(JsonObjectReader cell) =>
     GridCell(row: cell.readInt('row'), col: cell.readInt('col'));
 
-EntityRef _readEntityRef(JsonObjectReader entity) => EntityRef(
-  entityId: entity.readString('entityId'),
-  name: entity.readString('name'),
-);
-
 ShownAnswer? _readShownAnswer(JsonObjectReader? answer) {
   if (answer == null) return null;
   if (answer.json.containsKey('number')) {
     return ShownAnswer(number: answer.readNumber('number'));
   }
-  return ShownAnswer(entity: _readEntityRef(answer));
-}
-
-/// Reads typed fields from a decoded JSON object and names the event and field in every
-/// [FormatException], so a contract break is easy to find in logs.
-class JsonObjectReader {
-  JsonObjectReader(Object? value, this.context)
-    : json = value is Map
-          ? value.cast<String, Object?>()
-          : throw FormatException('$context: expected a JSON object');
-
-  final Map<String, Object?> json;
-  final String context;
-
-  T _read<T>(String key) {
-    final value = json[key];
-    if (value is T) return value;
-    throw FormatException('$context: "$key" should be $T, got $value');
-  }
-
-  T? _readOptional<T>(String key) {
-    final value = json[key];
-    if (value == null || value is T) return value as T?;
-    throw FormatException('$context: "$key" should be $T, got $value');
-  }
-
-  String readString(String key) => _read<String>(key);
-  String? readOptionalString(String key) => _readOptional<String>(key);
-  int readInt(String key) => _read<num>(key).toInt();
-  int? readOptionalInt(String key) => _readOptional<num>(key)?.toInt();
-  num readNumber(String key) => _read<num>(key);
-  bool readBool(String key) => _read<bool>(key);
-  bool? readOptionalBool(String key) => _readOptional<bool>(key);
-
-  DateTime readTimestamp(String key) {
-    final timestamp = DateTime.tryParse(readString(key));
-    if (timestamp == null) {
-      throw FormatException('$context: "$key" is not a timestamp');
-    }
-    return timestamp.toUtc();
-  }
-
-  DateTime? readOptionalTimestamp(String key) =>
-      json[key] == null ? null : readTimestamp(key);
-
-  JsonObjectReader readObject(String key) =>
-      JsonObjectReader(json[key], '$context.$key');
-
-  JsonObjectReader? readOptionalObject(String key) =>
-      json[key] == null ? null : readObject(key);
-
-  List<JsonObjectReader> readObjectList(String key) => [
-    for (final (index, item) in _read<List<Object?>>(key).indexed)
-      JsonObjectReader(item, '$context.$key[$index]'),
-  ];
-
-  List<String> readStringList(String key) =>
-      _read<List<Object?>>(key).cast<String>();
+  return ShownAnswer(entity: readEntityRef(answer));
 }

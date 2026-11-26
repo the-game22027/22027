@@ -1,19 +1,7 @@
 /// Friends, blocks and user search (API §5 "Social", §6.9).
 library;
 
-class PublicUser {
-  const PublicUser({
-    required this.id,
-    required this.displayName,
-    this.username,
-    this.avatarUrl,
-  });
-
-  final String id;
-  final String displayName;
-  final String? username;
-  final String? avatarUrl;
-}
+import 'package:the_game/core/models/public_user.dart';
 
 enum UserRelationship {
   self,

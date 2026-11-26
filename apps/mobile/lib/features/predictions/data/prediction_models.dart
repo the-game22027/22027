@@ -1,7 +1,7 @@
 /// The player's own prediction for a match (API §5, "Predictions").
 library;
 
-import 'package:the_game/features/social/data/social_models.dart';
+import 'package:the_game/core/models/public_user.dart';
 
 enum MatchOutcome { home, draw, away, unknown }
 
@@ -106,3 +106,10 @@ class VisiblePrediction {
   ExactScorePick? get exactScore =>
       picks.whereType<ExactScorePick>().firstOrNull;
 }
+
+/// Why another player's predictions cannot be read (`GET /v1/users/{userId}/predictions`).
+enum VisiblePredictionsFailureReason { userNotFound }
+
+const visiblePredictionsFailureReasonsByCode = {
+  'USER_NOT_FOUND': VisiblePredictionsFailureReason.userNotFound,
+};
