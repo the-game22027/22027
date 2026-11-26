@@ -11,6 +11,9 @@ abstract interface class RoundCommandSender {
     Map<String, Object?> fields,
   );
 
+  /// Who you are in this battle, to tell your own data from everyone's.
+  String get youParticipantId;
+
   /// The round now, after the command's await (it may have changed meanwhile).
   CurrentRound? get currentRound;
 

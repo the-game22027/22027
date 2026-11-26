@@ -338,58 +338,6 @@ class HexRound extends CurrentRound {
   );
 }
 
-/// An answer slot of a `VAULT` round revealed to everyone.
-class VaultLeakedAnswer {
-  const VaultLeakedAnswer({required this.position, required this.answer});
-
-  final int position;
-  final int answer;
-}
-
-/// A `VAULT` round (`08` §12): everyone races to submit every slot's answer; a wrong try locks only you out.
-class VaultRound extends CurrentRound {
-  const VaultRound({
-    required int roundNo,
-    required this.questions,
-    required this.slotCount,
-    required this.roundDeadlineAt,
-    this.leakedAnswers = const [],
-    this.triesByParticipant = const {},
-    this.yourLockedUntil,
-    this.nextLeakAt,
-  }) : super(roundNo);
-
-  final List<String> questions;
-  final int slotCount;
-  final DateTime roundDeadlineAt;
-  final List<VaultLeakedAnswer> leakedAnswers;
-
-  /// Wrong tries per participant: all a player ever sees of the others' tries.
-  final Map<String, int> triesByParticipant;
-
-  /// From your last wrong try's ack; the server refuses `LOCKED_OUT` until then.
-  final DateTime? yourLockedUntil;
-  final DateTime? nextLeakAt;
-
-  VaultRound copyWith({
-    List<VaultLeakedAnswer>? leakedAnswers,
-    Map<String, int>? triesByParticipant,
-    DateTime? Function()? yourLockedUntil,
-    DateTime? Function()? nextLeakAt,
-  }) => VaultRound(
-    roundNo: roundNo,
-    questions: questions,
-    slotCount: slotCount,
-    roundDeadlineAt: roundDeadlineAt,
-    leakedAnswers: leakedAnswers ?? this.leakedAnswers,
-    triesByParticipant: triesByParticipant ?? this.triesByParticipant,
-    yourLockedUntil: yourLockedUntil != null
-        ? yourLockedUntil()
-        : this.yourLockedUntil,
-    nextLeakAt: nextLeakAt != null ? nextLeakAt() : this.nextLeakAt,
-  );
-}
-
 enum MinesPhase { burying, turns, closed }
 
 /// A name said in a `MINES` round; [player] is missing when the server hides it.
@@ -821,37 +769,6 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
           lastRightNames: event.rightNames,
         ),
       );
-    case VaultRoundStarted():
-      return state.copyWith(
-        phase: BattlePhase.inProgress,
-        firstMoverDuel: () => null,
-        currentRound: () => VaultRound(
-          roundNo: event.roundNo,
-          questions: event.questions,
-          slotCount: event.slotCount,
-          roundDeadlineAt: event.roundDeadlineAt,
-          nextLeakAt: event.firstLeakAt,
-        ),
-      );
-    case VaultTried() when round is VaultRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          triesByParticipant: {
-            ...round.triesByParticipant,
-            event.participantId: event.tries,
-          },
-        ),
-      );
-    case VaultAnswerLeaked() when round is VaultRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          leakedAnswers: [
-            ...round.leakedAnswers,
-            VaultLeakedAnswer(position: event.position, answer: event.answer),
-          ],
-          nextLeakAt: () => event.nextLeakAt,
-        ),
-      );
     case AuctionRoundStarted():
       return state.copyWith(
         phase: BattlePhase.inProgress,
@@ -1227,9 +1144,6 @@ CurrentRound? _readSnapshotRound(
   if (module != null) return module.readSnapshotRound(round, previous, context);
   final roundNo = round.readInt('roundNo');
   if (round.json.containsKey('sides')) return _readSnapshotHexRound(round);
-  if (round.json.containsKey('questions')) {
-    return _readSnapshotVaultRound(round);
-  }
   if (round.json.containsKey('lists')) return _readSnapshotAuctionRound(round);
   if (round.json.containsKey('criteria')) return _readSnapshotMinesRound(round);
   if (round.json.containsKey('rows')) {
@@ -1365,31 +1279,6 @@ AuctionRound _readSnapshotAuctionRound(JsonObjectReader round) {
     ],
     strikes: round.readOptionalInt('strikes') ?? 0,
     stealerParticipantId: round.readOptionalString('stealer'),
-  );
-}
-
-VaultRound _readSnapshotVaultRound(JsonObjectReader round) {
-  final tries = round.readOptionalObject('tries');
-  return VaultRound(
-    roundNo: round.readInt('roundNo'),
-    questions: round.readStringList('questions'),
-    slotCount: round.readInt('slotCount'),
-    roundDeadlineAt: round.readTimestamp('roundDeadlineAt'),
-    leakedAnswers: [
-      if (round.json.containsKey('leaked'))
-        for (final leak in round.readObjectList('leaked'))
-          VaultLeakedAnswer(
-            position: leak.readInt('position'),
-            answer: leak.readInt('answer'),
-          ),
-    ],
-    triesByParticipant: {
-      if (tries != null)
-        for (final participantId in tries.json.keys)
-          participantId.toString(): tries.readInt(participantId.toString()),
-    },
-    yourLockedUntil: round.readOptionalTimestamp('lockedUntil'),
-    nextLeakAt: round.readOptionalTimestamp('nextLeakAt'),
   );
 }
 

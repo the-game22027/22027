@@ -9,8 +9,10 @@ import 'package:the_game/features/battles/games/imposter/data/parsers/imposter_m
 import 'package:the_game/features/battles/games/lineup/data/parsers/lineup_module.dart';
 import 'package:the_game/features/battles/games/one_two/data/parsers/one_two_module.dart';
 import 'package:the_game/features/battles/games/thread/data/parsers/thread_module.dart';
+import 'package:the_game/features/battles/games/vault/data/parsers/vault_module.dart';
 
 const gameModules = <GameModule>[
+  vaultModule,
   lineupModule,
   onetwoModule,
   bridgeModule,

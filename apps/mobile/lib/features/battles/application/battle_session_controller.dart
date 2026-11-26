@@ -14,6 +14,7 @@ import 'package:the_game/features/battles/games/imposter/presentation/actions/im
 import 'package:the_game/features/battles/games/lineup/presentation/actions/lineup_actions.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/actions/one_two_actions.dart';
 import 'package:the_game/features/battles/games/thread/presentation/actions/thread_actions.dart';
+import 'package:the_game/features/battles/games/vault/presentation/actions/vault_actions.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
 import 'package:the_game/features/rooms/data/rooms_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -87,6 +88,7 @@ class BattleSessionController extends Notifier<BattleSessionState>
     implements RoundCommandSender {
   /// Each game's commands live in its module (ADR-0028).
   late final imposter = ImposterActions(this);
+  late final vault = VaultActions(this);
   late final lineup = LineupActions(this);
   late final oneTwo = OneTwoActions(this);
   late final bridge = BridgeActions(this);
@@ -318,33 +320,6 @@ class BattleSessionController extends Notifier<BattleSessionState>
         'answer': {'text': text},
       });
 
-  /// `vault:try`: all slot answers in question order (`08` §12.1). A wrong try's ack tells only
-  /// you, with when you may try again; the others see your try count only.
-  Future<BattleCommandResult> tryVaultAnswers(List<int> answers) async {
-    final result = await _sendRoundCommand('vault:try', {'answers': answers});
-    final battle = state.battle;
-    final round = battle?.currentRound;
-    if (!ref.mounted || battle == null || round is! VaultRound) return result;
-    if (result case BattleCommandAccepted(:final ack)) {
-      if (ack['data'] case final Map<Object?, Object?> data) {
-        final reader = JsonObjectReader(data, 'vault:try ack');
-        state = state.copyWith(
-          battle: () => battle.copyWith(
-            currentRound: () => round.copyWith(
-              yourLockedUntil: () =>
-                  reader.readOptionalTimestamp('lockedUntil'),
-              triesByParticipant: {
-                ...round.triesByParticipant,
-                battle.youParticipantId: reader.readInt('tries'),
-              },
-            ),
-          ),
-        );
-      }
-    }
-    return result;
-  }
-
   /// `mines:bury`: buries one mine in secret (`08` §10.1). The ack carries your mines so far,
   /// which only you ever see; a name outside the category uses one of your wrong tries.
   Future<BattleCommandResult> buryMine(String text) async {
@@ -516,6 +491,9 @@ class BattleSessionController extends Notifier<BattleSessionState>
     String event,
     Map<String, Object?> fields,
   ) => _sendRoundCommand(event, fields);
+
+  @override
+  String get youParticipantId => state.battle?.youParticipantId ?? '';
 
   @override
   CurrentRound? get currentRound => state.battle?.currentRound;

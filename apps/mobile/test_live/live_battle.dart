@@ -657,7 +657,7 @@ class LiveBattleRun {
         for (var position = 0; position < round.slotCount; position++)
           known[position] ?? guess,
       ];
-      final result = await controller.tryVaultAnswers(answers);
+      final result = await controller.vault.tryAnswers(answers);
       log.add(
         'vault try ${answers.join('-')} round $roundNo: ${describeCommandResult(result)}',
       );
