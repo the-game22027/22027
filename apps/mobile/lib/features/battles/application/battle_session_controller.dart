@@ -11,6 +11,7 @@ import 'package:the_game/features/battles/data/play_state_repository.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
 import 'package:the_game/features/battles/games/bridge/presentation/actions/bridge_actions.dart';
 import 'package:the_game/features/battles/games/imposter/presentation/actions/imposter_actions.dart';
+import 'package:the_game/features/battles/games/lineup/presentation/actions/lineup_actions.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/actions/one_two_actions.dart';
 import 'package:the_game/features/battles/games/thread/presentation/actions/thread_actions.dart';
 import 'package:the_game/features/rooms/data/battle_room.dart';
@@ -86,6 +87,7 @@ class BattleSessionController extends Notifier<BattleSessionState>
     implements RoundCommandSender {
   /// Each game's commands live in its module (ADR-0028).
   late final imposter = ImposterActions(this);
+  late final lineup = LineupActions(this);
   late final oneTwo = OneTwoActions(this);
   late final bridge = BridgeActions(this);
   late final thread = ThreadActions(this);
@@ -315,38 +317,6 @@ class BattleSessionController extends Notifier<BattleSessionState>
       _sendRoundCommand('hex:answer', {
         'answer': {'text': text},
       });
-
-  /// `lineup:answer`: a name for the XI (`08` §14.1). The server decides what it was: a starter
-  /// (placed), a shown name (your one accusation) or a wrong name (a short lockout). The ack tells
-  /// only you, in `data.result`.
-  Future<BattleCommandResult> answerInLineup(String text) async {
-    final result = await _sendRoundCommand('lineup:answer', {
-      'answer': {'text': text},
-    });
-    final battle = state.battle;
-    final round = battle?.currentRound;
-    if (!ref.mounted || battle == null || round is! LineupRound) return result;
-    if (result case BattleCommandAccepted(:final ack)) {
-      if (ack['data'] case final Map<Object?, Object?> data) {
-        final reader = JsonObjectReader(data, 'lineup:answer ack');
-        final answerResult = reader.readOptionalString('result');
-        state = state.copyWith(
-          battle: () => battle.copyWith(
-            currentRound: () => round.copyWith(
-              yourLockedUntil: () =>
-                  reader.readOptionalTimestamp('lockedUntil'),
-              hasUsedYourAccusation:
-                  answerResult == 'ACCUSED_RIGHT' ||
-                      answerResult == 'ACCUSED_WRONG'
-                  ? true
-                  : null,
-            ),
-          ),
-        );
-      }
-    }
-    return result;
-  }
 
   /// `vault:try`: all slot answers in question order (`08` §12.1). A wrong try's ack tells only
   /// you, with when you may try again; the others see your try count only.
