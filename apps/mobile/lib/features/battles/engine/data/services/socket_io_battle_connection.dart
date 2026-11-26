@@ -1,46 +1,13 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:socket_io_client/socket_io_client.dart' as socket_io;
 
-import 'package:the_game/core/config/app_config.dart';
-import 'package:the_game/core/session/session_controller.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
+import 'package:the_game/features/battles/engine/data/parsers/battle_event_parser.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
-
-// Until the engine move (ADR-0028): callers still read the result type through this file.
-export 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
-
-enum BattleSocketStatus {
-  disconnected,
-  connecting,
-  connected,
-
-  /// The handshake was refused (`UNAUTHENTICATED`): the token must be refreshed first.
-  refused,
-}
-
-/// The `/battles` namespace as a transport: connect, receive parsed events, send commands
-/// with an ack. An interface so the session logic is tested without a server.
-abstract interface class BattleSocketConnection {
-  Stream<BattleServerEvent> get events;
-  Stream<BattleSocketStatus> get statuses;
-  BattleSocketStatus get status;
-
-  /// Connects with the current access token, read again on every reconnect attempt.
-  void connect();
-  void disconnect();
-
-  /// Sends [payload] and waits for the ack. A command is never queued while disconnected:
-  /// a buzz sent late is worse than no buzz.
-  Future<BattleCommandResult> sendCommand(
-    String event,
-    Map<String, Object?> payload,
-  );
-
-  void dispose();
-}
+import 'package:the_game/features/battles/engine/domain/models/battle_socket_status.dart';
+import 'package:the_game/features/battles/engine/domain/ports/battle_socket_connection.dart';
 
 /// Called with an event the app could not read: the server broke the contract, or the app
 /// reads it wrong.
@@ -166,13 +133,3 @@ class SocketIoBattleConnection implements BattleSocketConnection {
     _statuses.add(status);
   }
 }
-
-final battleSocketConnectionProvider = Provider<BattleSocketConnection>((ref) {
-  final connection = SocketIoBattleConnection(
-    apiBaseUrl: ref.watch(appConfigProvider).apiBaseUrl,
-    readAccessToken: () =>
-        ref.read(sessionControllerProvider).value?.accessToken,
-  );
-  ref.onDispose(connection.dispose);
-  return connection;
-});

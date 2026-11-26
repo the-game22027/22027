@@ -1,5 +1,8 @@
-import 'package:the_game/features/battles/application/battle_state.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
+import 'package:the_game/features/battles/engine/data/parsers/battle_event_parser.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_lifecycle_events.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
+import 'package:the_game/features/battles/engine/domain/reducers/battle_reducer.dart';
 
 import '../battle_fixtures.dart';
 

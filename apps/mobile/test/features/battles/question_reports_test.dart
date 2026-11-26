@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/errors/known_problem_error.dart';
-import 'package:the_game/features/battles/data/question_reports_repository.dart';
+import 'package:the_game/features/battles/engine/data/repositories/question_reports_repository.dart';
 
 import '../../helpers/fake_http_adapter.dart';
 import '../../helpers/test_overrides.dart';

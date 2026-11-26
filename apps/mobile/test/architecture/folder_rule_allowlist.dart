@@ -41,9 +41,4 @@ const folderRuleAllowlist = <String>{
   'FOLDER_OUTSIDE_LAYERS: lib/features/social/application/social_actions.dart',
   'FOLDER_OUTSIDE_LAYERS: lib/features/social/application/social_providers.dart',
   'NOT_IN_A_MODULE: lib/features/battles/application/battle_session_controller.dart',
-  'NOT_IN_A_MODULE: lib/features/battles/application/battle_state.dart',
-  'NOT_IN_A_MODULE: lib/features/battles/application/server_clock.dart',
-  'NOT_IN_A_MODULE: lib/features/battles/data/battle_events.dart',
-  'NOT_IN_A_MODULE: lib/features/battles/data/battle_socket_connection.dart',
-  'NOT_IN_A_MODULE: lib/features/battles/data/question_reports_repository.dart',
 };

@@ -1,7 +1,10 @@
 import 'dart:async';
 
-import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/battles/data/battle_socket_connection.dart';
+import 'package:the_game/features/battles/engine/data/parsers/battle_event_parser.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_socket_status.dart';
+import 'package:the_game/features/battles/engine/domain/ports/battle_socket_connection.dart';
 
 /// The socket as a test controls it: received events are pushed in, sent commands recorded.
 class FakeBattleSocketConnection implements BattleSocketConnection {

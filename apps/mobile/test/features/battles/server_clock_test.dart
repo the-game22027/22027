@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:the_game/features/battles/application/server_clock.dart';
+import 'package:the_game/features/battles/engine/domain/models/server_clock.dart';
 
 void main() {
   final deviceStart = DateTime.utc(2026, 11, 12, 10);

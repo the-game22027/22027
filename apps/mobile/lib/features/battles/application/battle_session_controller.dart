@@ -2,13 +2,23 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/json/json_object_reader.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/session/fresh_access_token.dart';
-import 'package:the_game/features/battles/application/battle_state.dart';
-import 'package:the_game/features/battles/application/server_clock.dart';
 import 'package:the_game/features/battles/battles_providers.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/battles/data/battle_socket_connection.dart';
+import 'package:the_game/features/battles/engine/data/parsers/battle_snapshot_reader.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_lifecycle_events.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_socket_status.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
+import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
+import 'package:the_game/features/battles/engine/domain/models/rock_paper_scissors.dart';
+import 'package:the_game/features/battles/engine/domain/models/server_clock.dart';
+import 'package:the_game/features/battles/engine/domain/ports/battle_socket_connection.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/engine/domain/reducers/battle_reducer.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_state.dart';
 import 'package:the_game/features/battles/games/auction/presentation/actions/auction_actions.dart';
 import 'package:the_game/features/battles/games/bridge/presentation/actions/bridge_actions.dart';
 import 'package:the_game/features/battles/games/grid/presentation/actions/grid_actions.dart';
@@ -20,70 +30,11 @@ import 'package:the_game/features/battles/games/one_two/presentation/actions/one
 import 'package:the_game/features/battles/games/reveal/presentation/actions/reveal_actions.dart';
 import 'package:the_game/features/battles/games/thread/presentation/actions/thread_actions.dart';
 import 'package:the_game/features/battles/games/vault/presentation/actions/vault_actions.dart';
+import 'package:the_game/features/battles/lobby/data/parsers/lobby_event_parser.dart';
+import 'package:the_game/features/battles/lobby/domain/events/lobby_events.dart';
+import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
+import 'package:the_game/features/battles/lobby/domain/models/play_state.dart';
 import 'package:uuid/uuid.dart';
-
-/// Everything about live play for the signed-in player: the socket, matchmaking, the
-/// current battle and the server clock.
-class BattleSessionState {
-  const BattleSessionState({
-    this.connection = BattleSocketStatus.disconnected,
-    this.queuedTicket,
-    this.battle,
-    this.clock = ServerClock.unsynchronized,
-    this.lastServerError,
-    this.room,
-    this.roomVersion = -1,
-    this.roomEndReason,
-  });
-
-  final BattleSocketStatus connection;
-
-  /// Set while waiting in the matchmaking queue.
-  final MatchmakingQueued? queuedTicket;
-  final BattleState? battle;
-  final ServerClock clock;
-
-  /// The last `error` event, for example `NO_CONTENT` (no battle could start).
-  final BattleServerError? lastServerError;
-
-  /// The private room you are in (also while it plays a battle); null outside rooms.
-  final BattleRoom? room;
-
-  /// The [room]'s version from the last `room:updated`; older updates are dropped.
-  final int roomVersion;
-
-  /// Why you are no longer in a room: `REMOVED`, or the `room:closed` reason.
-  final String? roomEndReason;
-
-  bool get isQueued => queuedTicket != null;
-
-  BattleSessionState copyWith({
-    BattleSocketStatus? connection,
-    MatchmakingQueued? Function()? queuedTicket,
-    BattleState? Function()? battle,
-    ServerClock? clock,
-    BattleServerError? Function()? lastServerError,
-    BattleRoom? Function()? room,
-    int? roomVersion,
-    String? Function()? roomEndReason,
-  }) => BattleSessionState(
-    connection: connection ?? this.connection,
-    queuedTicket: queuedTicket == null ? this.queuedTicket : queuedTicket(),
-    battle: battle == null ? this.battle : battle(),
-    clock: clock ?? this.clock,
-    lastServerError: lastServerError == null
-        ? this.lastServerError
-        : lastServerError(),
-    room: room == null ? this.room : room(),
-    roomVersion: roomVersion ?? this.roomVersion,
-    roomEndReason: roomEndReason == null ? this.roomEndReason : roomEndReason(),
-  );
-}
-
-/// The device clock, replaceable in tests.
-final deviceClockProvider = Provider<DateTime Function()>(
-  (ref) => DateTime.now,
-);
 
 /// The use cases of live play. Commands return the server's ack: the server decides
 /// (a buzz can be `BUZZ_TAKEN`), and the result of an answer arrives as an event.

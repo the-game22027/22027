@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/errors/app_error.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/battles_providers.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
+import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../../../helpers/test_overrides.dart';

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/battles/application/battle_state.dart';
+import 'package:the_game/features/battles/engine/data/parsers/battle_snapshot_reader.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
+import 'package:the_game/features/battles/engine/domain/reducers/battle_reducer.dart';
 import 'package:the_game/features/battles/games/reveal/domain/models/reveal_round.dart';
 
 import '../../battle_fixtures.dart';

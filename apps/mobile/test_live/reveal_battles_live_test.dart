@@ -6,8 +6,8 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/errors/known_problem_error.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/battles/data/question_reports_repository.dart';
+import 'package:the_game/core/models/game_type.dart';
+import 'package:the_game/features/battles/engine/data/repositories/question_reports_repository.dart';
 
 import 'live_backend.dart';
 import 'live_battle.dart';

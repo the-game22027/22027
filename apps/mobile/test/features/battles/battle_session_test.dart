@@ -2,16 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:the_game/features/battles/application/battle_session_controller.dart';
-import 'package:the_game/features/battles/application/battle_state.dart';
-import 'package:the_game/features/battles/battles_providers.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/battles/data/battle_socket_connection.dart';
+import 'package:the_game/core/models/game_type.dart';
 
 import '../../helpers/fake_http_adapter.dart';
 import '../../helpers/test_overrides.dart';
 import 'battle_fixtures.dart';
+import 'support/battle_types.dart';
 import 'support/fake_battle_socket_connection.dart';
 
 void main() {

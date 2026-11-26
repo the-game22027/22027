@@ -1,10 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:the_game/features/battles/application/battle_state.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
+import 'package:the_game/core/models/game_type.dart';
 
 import 'battle_fixtures.dart';
 import 'support/battle_state_helpers.dart';
+import 'support/battle_types.dart';
 
 void main() {
   group('a battle of several games (08 §19)', () {

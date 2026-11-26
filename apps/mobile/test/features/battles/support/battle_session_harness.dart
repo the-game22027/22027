@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/features/battles/application/battle_session_controller.dart';
-import 'package:the_game/features/battles/data/battle_socket_connection.dart';
+import 'package:the_game/features/battles/battles_providers.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../../../helpers/test_overrides.dart';

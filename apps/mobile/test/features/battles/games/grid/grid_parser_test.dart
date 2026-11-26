@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/battles/data/battle_events.dart';
+import 'package:the_game/features/battles/engine/data/parsers/battle_event_parser.dart';
 import 'package:the_game/features/battles/games/grid/domain/events/grid_events.dart';
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
 import 'package:the_game/features/battles/games/reveal/domain/events/reveal_events.dart';

@@ -4,7 +4,11 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
+import 'package:the_game/core/session/session_controller.dart';
+import 'package:the_game/features/battles/engine/data/services/socket_io_battle_connection.dart';
+import 'package:the_game/features/battles/engine/domain/ports/battle_socket_connection.dart';
 import 'package:the_game/features/battles/lobby/data/repositories/api_play_state_repository.dart';
 import 'package:the_game/features/battles/lobby/data/repositories/api_rooms_repository.dart';
 import 'package:the_game/features/battles/lobby/data/services/play_state_service.dart';
@@ -31,3 +35,18 @@ final playStateRepositoryProvider = Provider<PlayStateRepository>((ref) {
     ),
   );
 });
+
+final battleSocketConnectionProvider = Provider<BattleSocketConnection>((ref) {
+  final connection = SocketIoBattleConnection(
+    apiBaseUrl: ref.watch(appConfigProvider).apiBaseUrl,
+    readAccessToken: () =>
+        ref.read(sessionControllerProvider).value?.accessToken,
+  );
+  ref.onDispose(connection.dispose);
+  return connection;
+});
+
+/// The device clock, replaceable in tests.
+final deviceClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
