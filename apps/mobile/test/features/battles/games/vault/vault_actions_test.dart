@@ -5,7 +5,7 @@ import 'package:the_game/features/battles/engine/presentation/view_models/battle
 import 'package:the_game/features/battles/games/vault/domain/models/vault_round.dart';
 import 'package:the_game/features/battles/games/vault/presentation/actions/vault_actions.dart';
 
-import '../../battle_fixtures.dart';
+import '../../support/battle_fixtures.dart';
 import '../../support/battle_session_harness.dart';
 
 void main() {

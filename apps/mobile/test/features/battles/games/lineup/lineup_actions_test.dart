@@ -5,7 +5,7 @@ import 'package:the_game/features/battles/engine/presentation/view_models/battle
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/actions/lineup_actions.dart';
 
-import '../../battle_fixtures.dart';
+import '../../support/battle_fixtures.dart';
 import '../../support/battle_session_harness.dart';
 
 void main() {

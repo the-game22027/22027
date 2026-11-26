@@ -5,7 +5,7 @@ import 'package:the_game/features/battles/games/grid/domain/events/grid_events.d
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
 import 'package:the_game/features/battles/games/reveal/domain/events/reveal_events.dart';
 
-import '../../battle_fixtures.dart';
+import '../../support/battle_fixtures.dart';
 
 void main() {
   test('round:start is a reveal round or a grid round by its fields', () {

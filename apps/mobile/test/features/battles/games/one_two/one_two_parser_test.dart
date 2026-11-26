@@ -4,7 +4,7 @@ import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/engine/data/parsers/battle_event_parser.dart';
 import 'package:the_game/features/battles/games/one_two/domain/events/one_two_events.dart';
 
-import '../../battle_fixtures.dart';
+import '../../support/battle_fixtures.dart';
 
 void main() {
   test(

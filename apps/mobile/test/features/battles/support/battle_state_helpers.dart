@@ -4,7 +4,7 @@ import 'package:the_game/features/battles/engine/domain/events/battle_server_eve
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/domain/reducers/battle_reducer.dart';
 
-import '../battle_fixtures.dart';
+import 'battle_fixtures.dart';
 
 /// A battle event parsed from its payload, as the socket would deliver it.
 BattleServerEvent event(String type, int seq, Map<String, Object?> data) =>

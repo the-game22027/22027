@@ -4,7 +4,7 @@ import 'package:the_game/features/battles/engine/data/parsers/battle_snapshot_re
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/games/one_two/domain/models/one_two_round.dart';
 
-import '../../battle_fixtures.dart';
+import '../../support/battle_fixtures.dart';
 import '../../support/battle_state_helpers.dart';
 
 void main() {

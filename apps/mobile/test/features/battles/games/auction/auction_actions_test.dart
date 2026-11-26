@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:the_game/features/battles/games/auction/presentation/actions/auction_actions.dart';
 
-import '../../battle_fixtures.dart';
+import '../../support/battle_fixtures.dart';
 import '../../support/battle_session_harness.dart';
 
 void main() {

@@ -7,8 +7,6 @@ const fileLengthAllowlist = <String, int>{
   'test/features/account/account_deletion_test.dart': 230,
   'test/features/account/google_sign_in_test.dart': 263,
   'test/features/account/profile_test.dart': 261,
-  'test/features/battles/battle_session_test.dart': 586,
-  'test/features/battles/battle_state_test.dart': 296,
   'test/features/predictions/predictions_test.dart': 280,
   'test/features/social/social_test.dart': 445,
   'test_live/live_battle.dart': 900,

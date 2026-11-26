@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_game/features/battles/engine/data/parsers/battle_snapshot_reader.dart';
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
 
-import '../../battle_fixtures.dart';
+import '../../support/battle_fixtures.dart';
 import '../../support/battle_state_helpers.dart';
 
 void main() {
