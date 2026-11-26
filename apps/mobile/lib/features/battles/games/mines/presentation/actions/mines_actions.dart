@@ -1,6 +1,7 @@
 import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
 
 /// The `MINES` commands (`08` §10, `WEBSOCKET.md` §3).
@@ -50,4 +51,9 @@ class MinesActions {
       _sender.sendRoundCommand('mines:scan', {
         'answer': {'text': text},
       });
+}
+
+/// `session.mines.…`: the game's commands on the battles session (ADR-0028).
+extension MinesActionsOfSession on BattleSessionViewModel {
+  MinesActions get mines => MinesActions(this);
 }

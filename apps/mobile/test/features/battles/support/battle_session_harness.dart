@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/battles/application/battle_session_controller.dart';
 import 'package:the_game/features/battles/battles_providers.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../../../helpers/test_overrides.dart';
@@ -27,7 +27,7 @@ class BattleSessionHarness {
     return container;
   }
 
-  BattleSessionController controllerOf(ProviderContainer container) =>
+  BattleSessionViewModel controllerOf(ProviderContainer container) =>
       container.read(battleSessionProvider.notifier);
 
   /// `battle:found` of a BUZZER matchmaking battle between `p-human` (you) and `p-bot`.

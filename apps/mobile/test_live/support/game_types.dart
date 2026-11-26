@@ -1,7 +1,6 @@
 /// Every battles type the live checks need, in one import.
 library;
 
-export 'package:the_game/features/battles/application/battle_session_controller.dart';
 export 'package:the_game/features/battles/battles_providers.dart';
 export 'package:the_game/features/battles/engine/data/parsers/battle_event_parser.dart';
 export 'package:the_game/features/battles/engine/data/parsers/battle_snapshot_reader.dart';
@@ -19,10 +18,15 @@ export 'package:the_game/features/battles/engine/domain/models/current_round.dar
 export 'package:the_game/features/battles/engine/domain/models/rock_paper_scissors.dart';
 export 'package:the_game/features/battles/engine/domain/models/round_context.dart';
 export 'package:the_game/features/battles/engine/domain/models/server_clock.dart';
+export 'package:the_game/features/battles/engine/domain/ports/battle_snapshot_reader.dart';
 export 'package:the_game/features/battles/engine/domain/ports/battle_socket_connection.dart';
 export 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
 export 'package:the_game/features/battles/engine/domain/reducers/battle_reducer.dart';
+export 'package:the_game/features/battles/engine/presentation/view_models/battle_lifecycle_commands.dart';
 export 'package:the_game/features/battles/engine/presentation/view_models/battle_session_state.dart';
+export 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
+export 'package:the_game/features/battles/engine/presentation/view_models/server_clock_sync.dart';
+export 'package:the_game/features/battles/engine/presentation/view_models/session_command_sending.dart';
 export 'package:the_game/features/battles/games/auction/data/parsers/auction_parser.dart';
 export 'package:the_game/features/battles/games/auction/domain/events/auction_events.dart';
 export 'package:the_game/features/battles/games/auction/domain/models/auction_round.dart';
@@ -81,6 +85,9 @@ export 'package:the_game/features/battles/games/vault/presentation/actions/vault
 export 'package:the_game/features/battles/lobby/data/parsers/lobby_event_parser.dart';
 export 'package:the_game/features/battles/lobby/domain/events/lobby_events.dart';
 export 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
+export 'package:the_game/features/battles/lobby/domain/models/battle_room_reader.dart';
 export 'package:the_game/features/battles/lobby/domain/models/play_state.dart';
+export 'package:the_game/features/battles/lobby/domain/models/room_codes.dart';
 export 'package:the_game/features/battles/lobby/domain/repositories/play_state_repository.dart';
 export 'package:the_game/features/battles/lobby/domain/repositories/rooms_repository.dart';
+export 'package:the_game/features/battles/lobby/presentation/view_models/lobby_commands.dart';

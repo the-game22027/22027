@@ -32,7 +32,7 @@ void main() {
     return container;
   }
 
-  BattleSessionController controllerOf(ProviderContainer container) =>
+  BattleSessionViewModel controllerOf(ProviderContainer container) =>
       container.read(battleSessionProvider.notifier);
 
   Map<String, Object?> foundData() => {

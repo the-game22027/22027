@@ -1,5 +1,6 @@
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/games/imposter/domain/models/imposter_round.dart';
 
 /// The `IMPOSTER` commands (`08` §18.2, `WEBSOCKET.md` §3).
@@ -35,4 +36,9 @@ class ImposterActions {
       _sender.sendRoundCommand('imposter:guess', {
         'answer': {'text': text},
       });
+}
+
+/// `session.imposter.…`: the game's commands on the battles session (ADR-0028).
+extension ImposterActionsOfSession on BattleSessionViewModel {
+  ImposterActions get imposter => ImposterActions(this);
 }

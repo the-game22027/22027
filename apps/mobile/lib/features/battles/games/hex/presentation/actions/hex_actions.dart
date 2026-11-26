@@ -1,5 +1,6 @@
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 
 /// The `HEX` commands (`08 §13`, `WEBSOCKET.md` §3).
 class HexActions {
@@ -21,4 +22,9 @@ class HexActions {
       _sender.sendRoundCommand('hex:answer', {
         'answer': {'text': text},
       });
+}
+
+/// `session.hex.…`: the game's commands on the battles session (ADR-0028).
+extension HexActionsOfSession on BattleSessionViewModel {
+  HexActions get hex => HexActions(this);
 }

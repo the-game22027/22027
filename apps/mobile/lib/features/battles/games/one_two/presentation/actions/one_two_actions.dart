@@ -1,5 +1,6 @@
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 
 /// The `ONE_TWO` commands (`08 §15`, `WEBSOCKET.md` §3).
 class OneTwoActions {
@@ -18,4 +19,9 @@ class OneTwoActions {
       _sender.sendRoundCommand('oneTwo:answer', {
         'answer': {'text': text},
       });
+}
+
+/// `session.oneTwo.…`: the game's commands on the battles session (ADR-0028).
+extension OneTwoActionsOfSession on BattleSessionViewModel {
+  OneTwoActions get oneTwo => OneTwoActions(this);
 }

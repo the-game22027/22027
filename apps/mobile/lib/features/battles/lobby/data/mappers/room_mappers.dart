@@ -6,9 +6,9 @@ import 'package:api_client/api_client.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/network/public_user_mapper.dart';
 import 'package:the_game/core/time/parse_server_timestamp.dart';
-import 'package:the_game/features/battles/lobby/data/mappers/room_codes.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/domain/models/play_state.dart';
+import 'package:the_game/features/battles/lobby/domain/models/room_codes.dart';
 
 BattleRoom convertBattleRoom(BattleRoomDto room) => BattleRoom(
   id: room.id,

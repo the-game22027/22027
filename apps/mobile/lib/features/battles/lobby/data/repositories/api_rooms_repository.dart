@@ -1,10 +1,10 @@
 import 'package:api_client/api_client.dart';
 
 import 'package:the_game/core/models/game_type.dart';
-import 'package:the_game/features/battles/lobby/data/mappers/room_codes.dart';
 import 'package:the_game/features/battles/lobby/data/mappers/room_mappers.dart';
 import 'package:the_game/features/battles/lobby/data/services/rooms_service.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
+import 'package:the_game/features/battles/lobby/domain/models/room_codes.dart';
 import 'package:the_game/features/battles/lobby/domain/repositories/rooms_repository.dart';
 
 /// [RoomsRepository] over the REST API: domain values become request DTOs, answers become

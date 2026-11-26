@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/battles/application/battle_session_controller.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/games/imposter/domain/models/imposter_round.dart';
+import 'package:the_game/features/battles/games/imposter/presentation/actions/imposter_actions.dart';
 
 import '../../battle_fixtures.dart';
 import '../../support/battle_session_harness.dart';

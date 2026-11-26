@@ -144,7 +144,7 @@ class LiveBattleRun {
   String? _youParticipantId;
   int _lastSeenSeq = 0;
 
-  BattleSessionController get controller =>
+  BattleSessionViewModel get controller =>
       player.read(battleSessionProvider.notifier);
   BattleSessionState get session => player.read(battleSessionProvider);
   bool get hasDroppedSocket => _hasDroppedSocket;

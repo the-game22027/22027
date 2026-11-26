@@ -1,6 +1,7 @@
 import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 
 /// The `LINEUP` commands (`08 §14`, `WEBSOCKET.md` §3).
@@ -36,4 +37,9 @@ class LineupActions {
     }
     return result;
   }
+}
+
+/// `session.lineup.…`: the game's commands on the battles session (ADR-0028).
+extension LineupActionsOfSession on BattleSessionViewModel {
+  LineupActions get lineup => LineupActions(this);
 }

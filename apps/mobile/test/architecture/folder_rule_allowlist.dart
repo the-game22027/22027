@@ -40,5 +40,4 @@ const folderRuleAllowlist = <String>{
   'FOLDER_OUTSIDE_LAYERS: lib/features/server_status/application/server_health_provider.dart',
   'FOLDER_OUTSIDE_LAYERS: lib/features/social/application/social_actions.dart',
   'FOLDER_OUTSIDE_LAYERS: lib/features/social/application/social_providers.dart',
-  'NOT_IN_A_MODULE: lib/features/battles/application/battle_session_controller.dart',
 };

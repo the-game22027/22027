@@ -2,7 +2,7 @@
 
 `test/` checks the data and application layers against fakes. This folder runs the same
 code against a **locally running backend**, with no screen (ROADMAP M1.5): REST through the
-repositories, and one battle against the bot per game type through `BattleSessionController`
+repositories, and one battle against the bot per game type through `BattleSessionViewModel`
 and the state reducer. Every test signs in fresh dev users, so runs never depend on each other.
 
 ## Run it

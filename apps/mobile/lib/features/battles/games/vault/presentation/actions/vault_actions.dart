@@ -1,6 +1,7 @@
 import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/games/vault/domain/models/vault_round.dart';
 
 /// The `VAULT` commands (`08 §12`, `WEBSOCKET.md` §3).
@@ -33,4 +34,9 @@ class VaultActions {
     }
     return result;
   }
+}
+
+/// `session.vault.…`: the game's commands on the battles session (ADR-0028).
+extension VaultActionsOfSession on BattleSessionViewModel {
+  VaultActions get vault => VaultActions(this);
 }

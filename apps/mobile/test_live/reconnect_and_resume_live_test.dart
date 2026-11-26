@@ -7,10 +7,10 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/models/game_type.dart';
-import 'package:the_game/features/battles/application/battle_session_controller.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_socket_status.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 
 import 'live_backend.dart';
 import 'live_battle.dart';

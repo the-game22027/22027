@@ -1,5 +1,6 @@
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 
 /// The `BRIDGE` commands (`08 §16`, `WEBSOCKET.md` §3).
 class BridgeActions {
@@ -18,4 +19,9 @@ class BridgeActions {
       _sender.sendRoundCommand('bridge:answer', {
         'answer': {'text': text},
       });
+}
+
+/// `session.bridge.…`: the game's commands on the battles session (ADR-0028).
+extension BridgeActionsOfSession on BattleSessionViewModel {
+  BridgeActions get bridge => BridgeActions(this);
 }
