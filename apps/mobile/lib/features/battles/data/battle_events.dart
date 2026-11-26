@@ -52,30 +52,6 @@ class ShownAnswer {
   final num? number;
 }
 
-/// A grid cell; `row` and `col` go from 0 to 2.
-class GridCell {
-  const GridCell({required this.row, required this.col});
-
-  final int row;
-  final int col;
-
-  @override
-  bool operator ==(Object other) =>
-      other is GridCell && other.row == row && other.col == col;
-
-  @override
-  int get hashCode => Object.hash(row, col);
-}
-
-enum GridCriterionKind { club, nationality, competitionWon, unknown }
-
-class GridCriterion {
-  const GridCriterion({required this.kind, required this.entity});
-
-  final GridCriterionKind kind;
-  final EntityRef entity;
-}
-
 /// What the round expects: a name of one kind (`PLAYER`, `CLUB`, …), typed as text, or a
 /// number. Screens use it for the hint and the keyboard.
 class RoundAnswerKind {
@@ -378,24 +354,6 @@ class RevealRoundStarted extends BattleServerEvent {
   final int stepCount;
 }
 
-/// `round:start` of a `GRID` round.
-class GridRoundStarted extends BattleServerEvent {
-  const GridRoundStarted({
-    required super.serverTime,
-    required super.battleId,
-    required super.seq,
-    required this.roundNo,
-    required this.rows,
-    required this.cols,
-    required this.firstTurnParticipantId,
-  });
-
-  final int roundNo;
-  final List<GridCriterion> rows;
-  final List<GridCriterion> cols;
-  final String firstTurnParticipantId;
-}
-
 class ClueRevealed extends BattleServerEvent {
   const ClueRevealed({
     required super.serverTime,
@@ -462,61 +420,6 @@ class RevealResumed extends BattleServerEvent {
 
   final int roundNo;
   final DateTime? nextClueAt;
-}
-
-class GridTurnStarted extends BattleServerEvent {
-  const GridTurnStarted({
-    required super.serverTime,
-    required super.battleId,
-    required super.seq,
-    required this.roundNo,
-    required this.participantId,
-    required this.turnDeadlineAt,
-    required this.attemptsLeft,
-  });
-
-  final int roundNo;
-  final String participantId;
-  final DateTime turnDeadlineAt;
-  final int attemptsLeft;
-}
-
-class GridCellClaimed extends BattleServerEvent {
-  const GridCellClaimed({
-    required super.serverTime,
-    required super.battleId,
-    required super.seq,
-    required this.roundNo,
-    required this.cell,
-    required this.participantId,
-    required this.player,
-  });
-
-  final int roundNo;
-  final GridCell cell;
-  final String participantId;
-  final EntityRef player;
-}
-
-class GridTurnMissed extends BattleServerEvent {
-  const GridTurnMissed({
-    required super.serverTime,
-    required super.battleId,
-    required super.seq,
-    required this.roundNo,
-    required this.participantId,
-    required this.hasTimedOut,
-    required this.wasSkipped,
-    this.cell,
-    this.answer,
-  });
-
-  final int roundNo;
-  final GridCell? cell;
-  final String participantId;
-  final EntityRef? answer;
-  final bool hasTimedOut;
-  final bool wasSkipped;
 }
 
 class RoundEnded extends BattleServerEvent {
@@ -770,24 +673,21 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         decidedBy: data.readOptionalString('decidedBy'),
       );
     case 'round:start':
-      if (data.json.containsKey('rows')) {
-        return GridRoundStarted(
+      if (data.json.containsKey('stepCount')) {
+        return RevealRoundStarted(
           serverTime: serverTime,
           battleId: id,
           seq: sequence,
           roundNo: data.readInt('roundNo'),
-          rows: readGridCriteria(data.readObjectList('rows')),
-          cols: readGridCriteria(data.readObjectList('cols')),
-          firstTurnParticipantId: data.readString('firstTurnParticipantId'),
+          answerKind: RoundAnswerKind(data.readString('answerKind')),
+          stepCount: data.readInt('stepCount'),
         );
       }
-      return RevealRoundStarted(
+      return UnknownBattleEvent(
         serverTime: serverTime,
         battleId: id,
         seq: sequence,
-        roundNo: data.readInt('roundNo'),
-        answerKind: RoundAnswerKind(data.readString('answerKind')),
-        stepCount: data.readInt('stepCount'),
+        type: eventName,
       );
     case 'round:clue':
       return ClueRevealed(
@@ -825,40 +725,6 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         seq: sequence,
         roundNo: data.readInt('roundNo'),
         nextClueAt: data.readOptionalTimestamp('nextClueAt'),
-      );
-    case 'grid:turn':
-      return GridTurnStarted(
-        serverTime: serverTime,
-        battleId: id,
-        seq: sequence,
-        roundNo: data.readInt('roundNo'),
-        participantId: data.readString('participantId'),
-        turnDeadlineAt: data.readTimestamp('turnDeadlineAt'),
-        attemptsLeft: data.readInt('attemptsLeft'),
-      );
-    case 'grid:claimed':
-      return GridCellClaimed(
-        serverTime: serverTime,
-        battleId: id,
-        seq: sequence,
-        roundNo: data.readInt('roundNo'),
-        cell: _readCell(data.readObject('cell')),
-        participantId: data.readString('participantId'),
-        player: readEntityRef(data.readObject('player')),
-      );
-    case 'grid:missed':
-      final cell = data.readOptionalObject('cell');
-      final answer = data.readOptionalObject('answer');
-      return GridTurnMissed(
-        serverTime: serverTime,
-        battleId: id,
-        seq: sequence,
-        roundNo: data.readInt('roundNo'),
-        cell: cell == null ? null : _readCell(cell),
-        participantId: data.readString('participantId'),
-        answer: answer == null ? null : readEntityRef(answer),
-        hasTimedOut: data.readBool('timedOut'),
-        wasSkipped: data.readBool('skipped'),
       );
     case 'round:result':
       return RoundEnded(
@@ -983,19 +849,6 @@ List<BattlePlayer> readBattlePlayers(List<JsonObjectReader> players) => [
 List<BattlePlayer> _readPlayers(JsonObjectReader data) =>
     readBattlePlayers(data.readObjectList('players'));
 
-List<GridCriterion> readGridCriteria(List<JsonObjectReader> criteria) => [
-  for (final criterion in criteria)
-    GridCriterion(
-      kind: switch (criterion.readString('kind')) {
-        'CLUB' => GridCriterionKind.club,
-        'NATIONALITY' => GridCriterionKind.nationality,
-        'COMPETITION_WON' => GridCriterionKind.competitionWon,
-        _ => GridCriterionKind.unknown,
-      },
-      entity: readEntityRef(criterion.readObject('entity')),
-    ),
-];
-
 /// A room as the socket sends it (`room:updated`, the `room:resync` ack).
 /// `segments` of `battle:found` or a snapshot; empty when the server sends none.
 List<BattleSegment> readBattleSegments(JsonObjectReader data) => [
@@ -1061,11 +914,6 @@ PublicUser _readPublicUser(JsonObjectReader user) => PublicUser(
   username: user.readOptionalString('username'),
   avatarUrl: user.readOptionalString('avatarUrl'),
 );
-
-GridCell readGridCell(JsonObjectReader cell) => _readCell(cell);
-
-GridCell _readCell(JsonObjectReader cell) =>
-    GridCell(row: cell.readInt('row'), col: cell.readInt('col'));
 
 ShownAnswer? _readShownAnswer(JsonObjectReader? answer) {
   if (answer == null) return null;

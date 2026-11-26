@@ -7,6 +7,9 @@ export 'package:the_game/features/battles/games/auction/presentation/actions/auc
 export 'package:the_game/features/battles/games/bridge/domain/events/bridge_events.dart';
 export 'package:the_game/features/battles/games/bridge/domain/models/bridge_round.dart';
 export 'package:the_game/features/battles/games/bridge/presentation/actions/bridge_actions.dart';
+export 'package:the_game/features/battles/games/grid/domain/events/grid_events.dart';
+export 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
+export 'package:the_game/features/battles/games/grid/presentation/actions/grid_actions.dart';
 export 'package:the_game/features/battles/games/hex/domain/events/hex_events.dart';
 export 'package:the_game/features/battles/games/hex/domain/models/hex_round.dart';
 export 'package:the_game/features/battles/games/hex/presentation/actions/hex_actions.dart';

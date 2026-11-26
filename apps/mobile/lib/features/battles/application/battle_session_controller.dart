@@ -11,6 +11,7 @@ import 'package:the_game/features/battles/data/play_state_repository.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
 import 'package:the_game/features/battles/games/auction/presentation/actions/auction_actions.dart';
 import 'package:the_game/features/battles/games/bridge/presentation/actions/bridge_actions.dart';
+import 'package:the_game/features/battles/games/grid/presentation/actions/grid_actions.dart';
 import 'package:the_game/features/battles/games/hex/presentation/actions/hex_actions.dart';
 import 'package:the_game/features/battles/games/imposter/presentation/actions/imposter_actions.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/actions/lineup_actions.dart';
@@ -91,6 +92,7 @@ class BattleSessionController extends Notifier<BattleSessionState>
     implements RoundCommandSender {
   /// Each game's commands live in its module (ADR-0028).
   late final imposter = ImposterActions(this);
+  late final grid = GridActions(this);
   late final mines = MinesActions(this);
   late final auction = AuctionActions(this);
   late final hex = HexActions(this);
@@ -284,15 +286,6 @@ class BattleSessionController extends Notifier<BattleSessionState>
       _sendRoundCommand('round:answer', {
         'answer': {'number': number},
       });
-
-  Future<BattleCommandResult> claimGridCell(GridCell cell, String text) =>
-      _sendRoundCommand('grid:claim', {
-        'cell': {'row': cell.row, 'col': cell.col},
-        'answer': {'text': text},
-      });
-
-  Future<BattleCommandResult> skipGridTurn() =>
-      _sendRoundCommand('grid:skip', const {});
 
   /// Leaves the battle for good (last place, DEC-33).
   Future<BattleCommandResult> forfeitBattle() =>

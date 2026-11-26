@@ -128,47 +128,6 @@ class RevealRound extends CurrentRound {
   );
 }
 
-/// A `GRID` round: a 3×3 board claimed turn by turn.
-class GridRound extends CurrentRound {
-  const GridRound({
-    required int roundNo,
-    required this.rows,
-    required this.cols,
-    this.cellOwners = const {},
-    this.turnParticipantId,
-    this.turnDeadlineAt,
-    this.attemptsLeft,
-    this.lastMiss,
-  }) : super(roundNo);
-
-  final List<GridCriterion> rows;
-  final List<GridCriterion> cols;
-
-  /// Claimed cells and who claimed them.
-  final Map<GridCell, String> cellOwners;
-  final String? turnParticipantId;
-  final DateTime? turnDeadlineAt;
-  final int? attemptsLeft;
-  final GridTurnMissed? lastMiss;
-
-  GridRound copyWith({
-    Map<GridCell, String>? cellOwners,
-    String? turnParticipantId,
-    DateTime? turnDeadlineAt,
-    int? attemptsLeft,
-    GridTurnMissed? lastMiss,
-  }) => GridRound(
-    roundNo: roundNo,
-    rows: rows,
-    cols: cols,
-    cellOwners: cellOwners ?? this.cellOwners,
-    turnParticipantId: turnParticipantId ?? this.turnParticipantId,
-    turnDeadlineAt: turnDeadlineAt ?? this.turnDeadlineAt,
-    attemptsLeft: attemptsLeft ?? this.attemptsLeft,
-    lastMiss: lastMiss ?? this.lastMiss,
-  );
-}
-
 class BattleState {
   const BattleState({
     required this.battleId,
@@ -406,18 +365,6 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
           stepCount: event.stepCount,
         ),
       );
-    case GridRoundStarted():
-      return state.copyWith(
-        phase: BattlePhase.inProgress,
-        firstMoverDuel: () => null,
-        firstMoverParticipantId: event.firstTurnParticipantId,
-        currentRound: () => GridRound(
-          roundNo: event.roundNo,
-          rows: event.rows,
-          cols: event.cols,
-          turnParticipantId: event.firstTurnParticipantId,
-        ),
-      );
     case ClueRevealed() when round is RevealRound:
       return state.copyWith(
         currentRound: () => round.copyWith(
@@ -449,24 +396,6 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
     case RevealResumed() when round is RevealRound:
       return state.copyWith(
         currentRound: () => round.copyWith(nextClueAt: () => event.nextClueAt),
-      );
-    case GridTurnStarted() when round is GridRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          turnParticipantId: event.participantId,
-          turnDeadlineAt: event.turnDeadlineAt,
-          attemptsLeft: event.attemptsLeft,
-        ),
-      );
-    case GridCellClaimed() when round is GridRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(
-          cellOwners: {...round.cellOwners, event.cell: event.participantId},
-        ),
-      );
-    case GridTurnMissed() when round is GridRound:
-      return state.copyWith(
-        currentRound: () => round.copyWith(lastMiss: event),
       );
     case RoundEnded():
       return state.copyWith(
@@ -646,31 +575,15 @@ CurrentRound? _readSnapshotRound(
 ) {
   final module = findGameModuleForType(gameType);
   if (module != null) return module.readSnapshotRound(round, previous, context);
-  final roundNo = round.readInt('roundNo');
-  if (round.json.containsKey('rows')) {
-    final grid = GridRound(
-      roundNo: roundNo,
-      rows: readGridCriteria(round.readObjectList('rows')),
-      cols: readGridCriteria(round.readObjectList('cols')),
-    );
-    if (!round.json.containsKey('board')) return grid;
-    final deadlines = round.readOptionalObject('deadlines');
-    return GridRound(
-      roundNo: roundNo,
-      rows: grid.rows,
-      cols: grid.cols,
-      cellOwners: {
-        for (final cell in round.readObjectList('board'))
-          readGridCell(cell.readObject('cell')): ?cell.readOptionalString(
-            'owner',
-          ),
-      },
-      turnParticipantId: round.readOptionalString('turnOf'),
-      turnDeadlineAt: deadlines?.readOptionalTimestamp('turnDeadlineAt'),
-      attemptsLeft: round.readOptionalInt('attemptsLeft'),
-    );
-  }
   if (!round.json.containsKey('stepCount')) return null;
+  return _readSnapshotRevealRound(round, previous);
+}
+
+RevealRound _readSnapshotRevealRound(
+  JsonObjectReader round,
+  CurrentRound? previous,
+) {
+  final roundNo = round.readInt('roundNo');
   final deadlines = round.readOptionalObject('deadlines');
   return RevealRound(
     roundNo: roundNo,

@@ -360,14 +360,14 @@ class LiveBattleRun {
     }
     final freeCell = _findFirstFreeCell(round);
     if (freeCell != null && _playedGridTurns.length.isOdd) {
-      final claim = await controller.claimGridCell(freeCell, _guess);
+      final claim = await controller.grid.claimCell(freeCell, _guess);
       log.add(
         'claim (${freeCell.row},${freeCell.col}) round ${round.roundNo}: '
         '${describeCommandResult(claim)}',
       );
       if (claim is BattleCommandAccepted) return;
     }
-    final skip = await controller.skipGridTurn();
+    final skip = await controller.grid.skipTurn();
     log.add('skip round ${round.roundNo}: ${describeCommandResult(skip)}');
   }
 

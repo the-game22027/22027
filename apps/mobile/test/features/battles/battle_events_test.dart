@@ -50,49 +50,6 @@ void main() {
     expect(event.publicConfig['roundCount'], 5);
   });
 
-  test('round:start is a reveal round or a grid round by its fields', () {
-    final reveal =
-        parseBattleServerEvent(
-              'round:start',
-              battleEnvelope('round:start', 3, {
-                'roundNo': 1,
-                'gameType': 'CAREER',
-                'answerKind': 'PLAYER',
-                'stepCount': 6,
-              }),
-            )
-            as RevealRoundStarted;
-    final grid =
-        parseBattleServerEvent(
-              'round:start',
-              battleEnvelope('round:start', 3, {
-                'roundNo': 1,
-                'gameType': 'GRID',
-                'rows': [
-                  for (final name in ['A', 'B', 'C'])
-                    {
-                      'kind': 'CLUB',
-                      'entity': {'entityId': 'c-$name', 'name': name},
-                    },
-                ],
-                'cols': [
-                  for (final name in ['X', 'Y', 'Z'])
-                    {
-                      'kind': 'NATIONALITY',
-                      'entity': {'entityId': 'n-$name', 'name': name},
-                    },
-                ],
-                'firstTurnParticipantId': 'p-bot',
-              }),
-            )
-            as GridRoundStarted;
-
-    expect(reveal.answerKind.code, 'PLAYER');
-    expect(reveal.stepCount, 6);
-    expect(grid.cols.first.kind, GridCriterionKind.nationality);
-    expect(grid.firstTurnParticipantId, 'p-bot');
-  });
-
   test('round:wrong reads an entity answer, a number, or none', () {
     WrongAnswerGiven parse(Map<String, Object?> extra) =>
         parseBattleServerEvent(
