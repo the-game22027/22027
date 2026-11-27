@@ -28,7 +28,7 @@ Prototype flows start at **1 · First launch (Android)**, **2 · Returning playe
 
 Built by the plugin in `design/figma-plugin/` (see its README), because the Figma MCP tools on the Starter plan allow about 20 calls a month.
 
-- **Nav:** 5 slots, right to left: الماتشات (opens first) · الترتيب · **الملعب** (center, not a tab) · الشلة · حسابي. Man of the Match voting lives on the match, settings under حسابي.
+- **Nav:** 5 slots, right to left: الماتشات (opens first) · الترتيب · **العب** (center, not a tab; renamed from الملعب by the product owner, 2026-11-27: an action, not a place) · الشلة · حسابي. Man of the Match voting lives on the match, settings under حسابي.
 - **Battle mode is its own app:** the center button walks out of the tunnel (lights off → on) into a full-screen arena with no nav bar; leaving asks only when it costs something (searching, or a running battle).
 - **Matches tab:** date strip (time runs right to left), competition chips, match cards in every state: open, predicted, live, finished, postponed, cancelled. A prediction is `+ / −` per team and **saves itself** (product owner, 2026-11-24); the server locks it at kickoff.
 - **Match details:** scoreboard, my pick and points with "ليه؟", friends' picks (after kickoff, DEC-21), Man of the Match vote with its one-hour countdown.
