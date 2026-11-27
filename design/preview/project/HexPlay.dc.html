@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الهجمة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="HexField" mode="{{ worldMode }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="الهجمة" round="لوحة 1 من 1" segment-no="2" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" turn="{{ barTurn }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <section aria-label="حالة اللوحة" style="position: absolute; top: 122px; left: 16px; right: 16px; height: 44px; box-sizing: border-box; padding: 0 10px; border-radius: 14px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; align-items: center; gap: 8px">
+    <span style="flex: none; padding: 4px 10px; border-radius: 999px; background: {{ phaseChipBg }}; color: {{ phaseChipColor }}; font-size: 12px; font-weight: 600">{{ phaseChip }}</span>
+    <span style="flex: 1; font-size: 11.5px; color: #93A89A; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ statusMiddle }}</span>
+    <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ clockColor }}">{{ clockText }}</span>
+  </section>
+
+  <section aria-label="لوحة الهجمة 5 في 5" style="position: absolute; top: 172px; left: 16px; right: 16px; height: 282px; box-sizing: border-box; border-radius: 18px; background: #0E1B14; border: 1.5px solid {{ boardBorder }}; overflow: hidden">
+    <div dir="ltr" style="position: relative; width: 358px; height: 282px">
+      <span style="position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 600; color: #5BB8FF; opacity: {{ nsOpacity }}">كريم · من خط التماس للتماس</span>
+      <div style="position: absolute; top: 18px; left: 44px; right: 44px; height: 5px; border-radius: 3px; background: #5BB8FF; box-shadow: 0 0 10px rgba(91,184,255,0.45); opacity: {{ nsOpacity }}"></div>
+      <div style="position: absolute; bottom: 16px; left: 44px; right: 44px; height: 5px; border-radius: 3px; background: #5BB8FF; box-shadow: 0 0 10px rgba(91,184,255,0.45); opacity: {{ nsOpacity }}"></div>
+      <div style="position: absolute; left: 12px; top: 28px; bottom: 26px; width: 6px; border-radius: 3px; background: #FFB21A; box-shadow: 0 0 10px rgba(255,178,26,0.48); opacity: {{ weOpacity }}"></div>
+      <div style="position: absolute; right: 12px; top: 28px; bottom: 26px; width: 6px; border-radius: 3px; background: #FFB21A; box-shadow: 0 0 10px rgba(255,178,26,0.48); opacity: {{ weOpacity }}"></div>
+
+      <sc-for list="{{ hexCells }}" as="cell" hint-placeholder-count="25">
+        <button type="button" onClick="{{ cell.press }}" aria-label="{{ cell.aria }}" style="position: absolute; left: {{ cell.left }}; top: {{ cell.top }}; width: 50px; height: 54px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: {{ cell.cursor }}">
+          <svg width="50" height="54" viewBox="0 0 50 54" fill="none" style="position: absolute; inset: 0">
+            <polygon points="25,2 48,14 48,40 25,52 2,40 2,14" fill="{{ cell.fill }}" stroke="{{ cell.stroke }}" stroke-width="{{ cell.strokeWidth }}" stroke-dasharray="{{ cell.dash }}"></polygon>
+          </svg>
+          <span style="position: relative; font-family: Lalezar, sans-serif; font-size: 21px; line-height: 1; color: {{ cell.textColor }}">{{ cell.letter }}</span>
+        </button>
+      </sc-for>
+
+      <sc-if value="{{ hasWinPath }}" hint-placeholder-val="{{ false }}">
+        <svg width="358" height="282" viewBox="0 0 358 282" fill="none" style="position: absolute; inset: 0; pointer-events: none">
+          <polyline points="{{ winPathPoints }}" stroke="#F3F6EF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></polyline>
+        </svg>
+      </sc-if>
+    </div>
+  </section>
+
+  <sc-if value="{{ isMyPick }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="اختيار الخلية" style="position: absolute; top: 462px; left: 16px; right: 16px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1.5px solid {{ pickCardBorder }}; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="font-size: 15px; font-weight: 600; color: {{ pickTitleColor }}">{{ pickTitle }}</span>
+        <span style="font-size: 11.5px; color: #93A89A">يمين ↔ شمال</span>
+      </div>
+      <p style="margin: 0; font-size: 12.5px; line-height: 1.55; color: #93A89A">{{ pickHint }}</p>
+
+      <div style="display: flex; gap: 8px; align-items: center">
+        <sc-if value="{{ canUseClear }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ toggleClear }}" style="flex: 1; min-height: 48px; box-sizing: border-box; padding: 0 12px; border-radius: 14px; background: {{ clearBtnBg }}; border: 1.5px solid {{ clearBtnBorder }}; color: {{ clearBtnColor }}; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <polygon points="9,1.5 16,5.5 16,12.5 9,16.5 2,12.5 2,5.5" stroke="currentColor" stroke-width="1.6"></polygon>
+              <line x1="6" y1="6" x2="12" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></line>
+              <line x1="12" y1="6" x2="6" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></line>
+            </svg>
+            <span>{{ clearBtnLabel }}</span>
+          </button>
+        </sc-if>
+        <sc-if value="{{ noClearLeft }}" hint-placeholder-val="{{ false }}">
+          <div style="flex: 1; min-height: 48px; box-sizing: border-box; padding: 0 12px; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.10); color: #93A89A; display: flex; align-items: center; justify-content: center; font-size: 12.5px">«شيلها» اتلعبت (0/1)</div>
+        </sc-if>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 4px; border-top: 1px solid rgba(238,243,234,0.08); font-size: 11.5px; color: #93A89A">
+        <span>خلاياك: <b style="font-family: Oswald, sans-serif; color: #FFB21A">{{ meCellCount }}</b> · كريم: <b style="font-family: Oswald, sans-serif; color: #5BB8FF">{{ rivalCellCount }}</b></span>
+        <span>شيلها كريم: <b style="font-family: Oswald, sans-serif; color: #5BB8FF">{{ rivalClearsLeft }}</b>/1</span>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isRivalPick }}" hint-placeholder-val="{{ false }}">
+    <section role="status" style="position: absolute; top: 462px; left: 16px; right: 16px; box-sizing: border-box; padding: 16px; border-radius: 18px; background: #0E1B14; border: 1.5px solid rgba(91,184,255,0.45); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <span style="font-size: 15px; font-weight: 600; color: #5BB8FF">كريم بيختار خلية..</span>
+      <span aria-hidden="true" style="display: flex; gap: 6px">
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: #5BB8FF"></span>
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: rgba(91,184,255,0.55)"></span>
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: rgba(91,184,255,0.25)"></span>
+      </span>
+      <span style="font-size: 12.5px; color: #93A89A; line-height: 1.55">خليك جاهز تكتب أول ما السؤال ينزل — الاتنين بيتسابقوا في نفس الثانية.</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isRace }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="سؤال السباق" style="position: absolute; top: 462px; left: 16px; right: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1.5px solid {{ raceCardBorder }}; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="flex: none; width: 44px; height: 48px; position: relative; display: flex; align-items: center; justify-content: center">
+          <svg width="44" height="48" viewBox="0 0 44 48" fill="none" style="position: absolute; inset: 0">
+            <polygon points="22,2 42,13 42,35 22,46 2,35 2,13" fill="#FFB21A" stroke="#FFF1CC" stroke-width="2"></polygon>
+          </svg>
+          <span style="position: relative; font-family: Lalezar, sans-serif; font-size: 24px; line-height: 1; color: #1A1200">{{ activeLetter }}</span>
+        </div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11.5px; font-weight: 600; color: {{ raceSubColor }}">{{ raceSubLabel }}</span>
+          <span style="font-family: Lalezar, sans-serif; font-size: 21px; line-height: 1.25; color: #F3F6EF">{{ raceQuestion }}</span>
+        </div>
+      </div>
+
+      <sc-if value="{{ hasNotice }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="padding: 8px 10px; border-radius: 12px; background: {{ noticeBg }}; border: 1px solid {{ noticeBorder }}; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 12px; line-height: 1.45; color: {{ noticeColor }}">{{ noticeText }}</span>
+          <sc-if value="{{ hasNoticeBadge }}" hint-placeholder-val="{{ false }}">
+            <span style="flex: none; padding: 2px 7px; border-radius: 999px; background: rgba(7,17,12,0.45); font-family: Oswald, sans-serif; font-weight: 700; font-size: 12px; color: {{ noticeColor }}">{{ noticeBadge }}</span>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ rivalLocked }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size: 11.5px; color: #5BB8FF; text-align: center">كريم جاوب غلط ومقفول {{ rivalLockLeft }}ث · فرصتك!</div>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{ notMeLocked }}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; left: 0; right: 0; bottom: 0">
+        <dc-import name="AnswerBar" prompt="{{ answerPrompt }}" value="{{ draft }}" placeholder="{{ answerPlaceholder }}" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="ابعت" accent="#FFB21A" on-input="{{ handleInput }}" on-send="{{ handleSend }}" hint-size="390px,164px"></dc-import>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ meLocked }}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 14px 20px 34px; background: #1B0E0E; border-top: 2px solid #F0443A; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 14px; font-weight: 600; color: #F0443A">مقفول · الإجابة غلط</span>
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: #F0443A">{{ meLockClock }}</span>
+        </div>
+        <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: rgba(240,68,58,0.20); overflow: hidden">
+          <div style="height: 4px; width: {{ meLockWidth }}; background: #F0443A"></div>
+        </div>
+        <div style="height: 52px; border-radius: 14px; background: #15261C; border: 1px solid rgba(240,68,58,0.35); color: #93A89A; display: flex; align-items: center; justify-content: center; font-size: 13px">الكتابة مقفولة {{ meLockLeft }}ث · كريم لسه يقدر يجاوب</div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isOutcome }}" hint-placeholder-val="{{ false }}">
+    <section role="status" aria-label="نتيجة السباق" style="position: absolute; top: 462px; left: 16px; right: 16px; bottom: 24px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1.5px solid {{ outcomeBorder }}; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+        <span style="font-family: Lalezar, sans-serif; font-size: 26px; line-height: 1.1; color: {{ outcomeColor }}">{{ outcomeHeadline }}</span>
+        <span style="padding: 3px 9px; border-radius: 999px; background: #15261C; font-size: 11.5px; color: #93A89A">حرف «{{ activeLetter }}»</span>
+      </div>
+      <span style="font-size: 13px; color: #F3F6EF; line-height: 1.5">{{ outcomeSub }}</span>
+      <div style="padding: 10px 12px; border-radius: 12px; background: #15261C; border: 1px dashed rgba(238,243,234,0.18); display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 11.5px; font-weight: 600; color: #93A89A">أسماء تانية كانت تنفع بحرف «{{ activeLetter }}»</span>
+        <span style="font-size: 12.5px; line-height: 1.6; color: #F3F6EF">{{ otherAnswersText }}</span>
+      </div>
+      <button type="button" onClick="{{ continueAfterOutcome }}" style="margin-top: auto; height: 50px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">{{ continueLabel }}</button>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <section role="status" aria-label="نهاية اللوحة" style="position: absolute; top: 462px; left: 16px; right: 16px; bottom: 24px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1.5px solid {{ doneBorder }}; display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 32px; line-height: 1.1; color: {{ doneColor }}">{{ doneHeadline }}</h1>
+      <span style="font-size: 13px; color: #93A89A; line-height: 1.5">{{ doneSummary }}</span>
+      <span style="font-size: 12px; color: #F3F6EF">خلاياك: <b style="font-family: Oswald, sans-serif; color: #FFB21A">{{ meCellCount }}</b> · خلايا كريم: <b style="font-family: Oswald, sans-serif; color: #5BB8FF">{{ rivalCellCount }}</b></span>
+      <div style="margin-top: auto; display: flex; gap: 8px">
+        <button type="button" onClick="{{ restartBoard }}" style="flex: 1; height: 50px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">لوحة جديدة</button>
+        <a href="HexResult.dc.html" style="flex: 1; height: 50px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">شاشة النتيجة</a>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["opening","myPick","race","wrongLetter","locked","clear","claimed"],"default":"opening"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  cellsData() {
+    const a = (name, keys) => ({ name, keys: keys || [name] });
+    const c = (letter, qs) => ({ letter, qs });
+    return [
+      c('أ', [
+        { title: 'لعبوا لريال مدريد في نهائي أبطال أوروبا', right: [a('إيكر كاسياس', ['إيكر كاسياس', 'ايكر كاسياس', 'إيكر']), a('أنخيل دي ماريا', ['أنخيل دي ماريا', 'انخيل دي ماريا']), a('إدواردو كامافينجا', ['إدواردو كامافينجا', 'ادواردو كامافينجا']), a('أوريلين تشواميني', ['أوريلين تشواميني', 'اوريلين تشواميني'])], other: [a('كريم بنزيما', ['بنزيما', 'كريم بنزيما']), a('سيرجيو راموس', ['راموس', 'سيرجيو راموس'])] },
+        { title: 'فازوا بكأس العالم مع منتخب بلادهم', right: [a('أندريس إنييستا', ['أندريس إنييستا', 'اندريس انييستا']), a('أنطوان جريزمان', ['أنطوان جريزمان', 'انطوان جريزمان']), a('إيميليانو مارتينيز', ['إيميليانو مارتينيز', 'اميليانو مارتينيز'])], other: [a('ليونيل ميسي', ['ميسي', 'ليونيل ميسي'])] },
+      ]),
+      c('ت', [
+        { title: 'لعبوا لريال مدريد في أبطال أوروبا', right: [a('توني كروس', ['توني كروس', 'توني']), a('تيبو كورتوا', ['تيبو كورتوا', 'تيبو'])], other: [a('لوكا مودريتش', ['مودريتش', 'لوكا مودريتش'])] },
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('تييري هنري', ['تييري هنري', 'تيري هنري']), a('ترينت ألكسندر أرنولد', ['ترينت ألكسندر أرنولد', 'ترينت']), a('تياجو سيلفا', ['تياجو سيلفا', 'تياجو'])], other: [a('محمد صلاح', ['صلاح', 'محمد صلاح'])] },
+      ]),
+      c('ج', [
+        { title: 'لعبوا في نهائي دوري أبطال أوروبا', right: [a('جاريث بيل', ['جاريث بيل', 'جاريث']), a('جود بيلينجهام', ['جود بيلينجهام', 'جود']), a('جوردان هندرسون', ['جوردان هندرسون', 'جوردان']), a('جيرارد بيكيه', ['جيرارد بيكيه', 'جيرارد'])], other: [a('كريستيانو رونالدو', ['رونالدو', 'كريستيانو رونالدو'])] },
+        { title: 'هدافين في الدوري الإنجليزي', right: [a('جيمي فاردي', ['جيمي فاردي', 'جيمي']), a('جابرييل جيسوس', ['جابرييل جيسوس', 'جابرييل']), a('جيرارد', ['جيرارد'])], other: [a('ستيفن جيرارد', ['ستيفن جيرارد']), a('هاري كين', ['هاري كين', 'كين'])] },
+      ]),
+      c('ح', [
+        { title: 'نجوم منتخب مصر', right: [a('حسام حسن', ['حسام حسن']), a('حسام غالي', ['حسام غالي']), a('حازم إمام', ['حازم إمام', 'حازم امام']), a('حسين الشحات', ['حسين الشحات'])], other: [a('محمد أبو تريكة', ['أبو تريكة', 'ابو تريكة', 'محمد أبو تريكة'])] },
+        { title: 'نجوم عرب لعبوا في أوروبا', right: [a('حكيم زياش', ['حكيم زياش', 'حكيم']), a('حنبعل المجبري', ['حنبعل المجبري', 'حنبعل'])], other: [a('رياض محرز', ['محرز', 'رياض محرز'])] },
+      ]),
+      c('خ', [
+        { title: 'لعبوا في الدوري الإسباني', right: [a('خافيير ماسكيرانو', ['خافيير ماسكيرانو', 'خافيير']), a('خاميس رودريجيز', ['خاميس رودريجيز', 'خاميس']), a('خوردي ألبا', ['خوردي ألبا', 'خوردي البا', 'خوردي']), a('خوانفران', ['خوانفران'])], other: [a('ليونيل ميسي', ['ميسي', 'ليونيل ميسي'])] },
+        { title: 'لعبوا لمنتخب الأرجنتين', right: [a('خوليان ألفاريز', ['خوليان ألفاريز', 'خوليان الفاريز', 'خوليان']), a('خافيير زانيتي', ['خافيير زانيتي']), a('خافيير سافيولا', ['خافيير سافيولا'])], other: [a('أنخيل دي ماريا', ['دي ماريا', 'أنخيل دي ماريا'])] },
+      ]),
+      c('د', [
+        { title: 'لعبوا في الدوري الإسباني', right: [a('داني كارفاخال', ['داني كارفاخال']), a('داني ألفيش', ['داني ألفيش', 'داني الفيش']), a('دافيد فيا', ['دافيد فيا']), a('دافيد سيلفا', ['دافيد سيلفا'])], other: [a('كريم بنزيما', ['بنزيما', 'كريم بنزيما'])] },
+        { title: 'نجوم أمريكا الجنوبية في أوروبا', right: [a('دييجو مارادونا', ['دييجو مارادونا', 'دييجو']), a('دييجو جودين', ['دييجو جودين']), a('دييجو كوستا', ['دييجو كوستا']), a('دييجو فورلان', ['دييجو فورلان'])], other: [a('نيمار', ['نيمار'])] },
+      ]),
+      c('ر', [
+        { title: 'لعبوا لريال مدريد أو برشلونة', right: [a('رونالدينيو', ['رونالدينيو']), a('روبرت ليفاندوفسكي', ['روبرت ليفاندوفسكي', 'روبرت']), a('رودريجو', ['رودريجو']), a('رافائيل فاران', ['رافائيل فاران']), a('راؤول', ['راؤول', 'راوول'])], other: [a('فينيسيوس جونيور', ['فينيسيوس', 'فينيسيوس جونيور'])] },
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('روبرتو فيرمينو', ['روبرتو فيرمينو', 'روبرتو']), a('روبن دياز', ['روبن دياز']), a('رياض محرز', ['رياض محرز', 'رياض']), a('ريو فرديناند', ['ريو فرديناند'])], other: [a('كيفين دي بروين', ['دي بروين', 'كيفين دي بروين'])] },
+      ]),
+      c('ز', [
+        { title: 'أساطير الكرة الأوروبية', right: [a('زين الدين زيدان', ['زين الدين زيدان', 'زيدان']), a('زلاتان إبراهيموفيتش', ['زلاتان إبراهيموفيتش', 'زلاتان ابراهيموفيتش', 'زلاتان'])], other: [a('باولو مالديني', ['مالديني', 'باولو مالديني'])] },
+        { title: 'لعبوا في الدوري الإيطالي أو الإنجليزي', right: [a('زلاتان إبراهيموفيتش', ['زلاتان', 'زلاتان إبراهيموفيتش']), a('زولا', ['زولا']), a('زاباليتا', ['زاباليتا'])], other: [a('أندريا بيرلو', ['بيرلو', 'أندريا بيرلو'])] },
+      ]),
+      c('س', [
+        { title: 'لعبوا لريال مدريد أو برشلونة', right: [a('سيرجيو راموس', ['سيرجيو راموس']), a('سيرجيو بوسكيتس', ['سيرجيو بوسكيتس']), a('سامي خضيرة', ['سامي خضيرة']), a('سيسك فابريجاس', ['سيسك فابريجاس'])], other: [a('توني كروس', ['كروس', 'توني كروس'])] },
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('ساديو ماني', ['ساديو ماني']), a('سيرجيو أجويرو', ['سيرجيو أجويرو', 'سيرجيو اجويرو']), a('سون هيونج مين', ['سون هيونج مين', 'سون']), a('ستيفن جيرارد', ['ستيفن جيرارد'])], other: [a('محمد صلاح', ['صلاح', 'محمد صلاح'])] },
+      ]),
+      c('ف', [
+        { title: 'لعبوا في نهائي أبطال أوروبا', right: [a('فينيسيوس جونيور', ['فينيسيوس جونيور', 'فينيسيوس']), a('فيرجيل فان دايك', ['فيرجيل فان دايك', 'فان دايك']), a('فيدي فالفيردي', ['فيدي فالفيردي', 'فالفيردي']), a('فرانك ريبيري', ['فرانك ريبيري'])], other: [a('كريم بنزيما', ['بنزيما', 'كريم بنزيما'])] },
+        { title: 'لعبوا في الدوري الإسباني', right: [a('فرناندو توريس', ['فرناندو توريس']), a('فرينكي دي يونج', ['فرينكي دي يونج']), a('فابيو كانافارو', ['فابيو كانافارو']), a('فيليبي لويس', ['فيليبي لويس'])], other: [a('لوكا مودريتش', ['مودريتش', 'لوكا مودريتش'])] },
+      ]),
+      c('ب', [
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('برونو فرنانديز', ['برونو فرنانديز', 'برونو']), a('بوكايو ساكا', ['بوكايو ساكا']), a('بيرناردو سيلفا', ['بيرناردو سيلفا', 'برناردو سيلفا']), a('بول بوجبا', ['بول بوجبا', 'بوجبا'])], other: [a('هاري كين', ['هاري كين', 'كين'])] },
+        { title: 'لعبوا لبرشلونة أو ريال مدريد', right: [a('بيدري', ['بيدري']), a('بيدرو', ['بيدرو']), a('بيبي', ['بيبي']), a('بنزيما', ['بنزيما'])], other: [a('ليونيل ميسي', ['ميسي', 'ليونيل ميسي'])] },
+      ]),
+      c('ك', [
+        { title: 'لعبوا لريال مدريد', right: [a('كريستيانو رونالدو', ['كريستيانو رونالدو', 'كريستيانو']), a('كريم بنزيما', ['كريم بنزيما']), a('كاسيميرو', ['كاسيميرو']), a('كيلور نافاس', ['كيلور نافاس']), a('كيليان مبابي', ['كيليان مبابي'])], other: [a('لوكا مودريتش', ['مودريتش', 'لوكا مودريتش'])] },
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('كيفين دي بروين', ['كيفين دي بروين']), a('كول بالمر', ['كول بالمر']), a('كايل ووكر', ['كايل ووكر']), a('كانتي', ['كانتي'])], other: [a('إيرلينج هالاند', ['هالاند', 'إيرلينج هالاند'])] },
+      ]),
+      c('م', [
+        { title: 'لعبوا لليفربول في أوروبا', right: [a('محمد صلاح', ['محمد صلاح']), a('ماك أليستر', ['ماك أليستر', 'ماك اليستر']), a('ميلنر', ['ميلنر']), a('ماتيب', ['ماتيب']), a('مايكل أوين', ['مايكل أوين', 'مايكل اوين'])], other: [a('روبرتو فيرمينو', ['فيرمينو', 'روبرتو فيرمينو']), a('ساديو ماني', ['ساديو ماني']), a('أليسون', ['أليسون', 'اليسون'])] },
+        { title: 'لعبوا لريال مدريد', right: [a('مارسيلو', ['مارسيلو']), a('مسعود أوزيل', ['مسعود أوزيل', 'مسعود اوزيل']), a('مودريتش', ['مودريتش']), a('ماتيو كوفاسيتش', ['ماتيو كوفاسيتش'])], other: [a('توني كروس', ['توني كروس', 'كروس'])] },
+      ]),
+      c('ع', [
+        { title: 'نجوم منتخب مصر', right: [a('عمر مرموش', ['عمر مرموش']), a('عصام الحضري', ['عصام الحضري']), a('عماد متعب', ['عماد متعب']), a('عمرو زكي', ['عمرو زكي'])], other: [a('محمد صلاح', ['صلاح', 'محمد صلاح'])] },
+        { title: 'لعبوا في الدوريات الأوروبية الكبرى', right: [a('عثمان ديمبيلي', ['عثمان ديمبيلي']), a('عمر مرموش', ['عمر مرموش']), a('عز الدين أوناحي', ['عز الدين أوناحي', 'عز الدين اوناحي'])], other: [a('كيليان مبابي', ['مبابي', 'كيليان مبابي'])] },
+      ]),
+      c('ل', [
+        { title: 'لعبوا لبرشلونة أو ريال مدريد', right: [a('ليونيل ميسي', ['ليونيل ميسي']), a('لوكا مودريتش', ['لوكا مودريتش']), a('لويس سواريز', ['لويس سواريز']), a('لامين يامال', ['لامين يامال']), a('لويس فيجو', ['لويس فيجو'])], other: [a('نيمار', ['نيمار'])] },
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('لويس دياز', ['لويس دياز']), a('لامبارد', ['لامبارد']), a('لوريس', ['لوريس']), a('لويس سواريز', ['لويس سواريز'])], other: [a('محمد صلاح', ['صلاح', 'محمد صلاح'])] },
+      ]),
+      c('ن', [
+        { title: 'لعبوا في الدوري الإسباني أو الفرنسي', right: [a('نيمار', ['نيمار']), a('ناتشو', ['ناتشو']), a('نونو مينديش', ['نونو مينديش', 'نونو']), a('نافاس', ['نافاس'])], other: [a('ليونيل ميسي', ['ميسي', 'ليونيل ميسي'])] },
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('نجولو كانتي', ['نجولو كانتي']), a('نيمانيا فيديتش', ['نيمانيا فيديتش']), a('نيكولاس أنيلكا', ['نيكولاس أنيلكا', 'نيكولاس انيلكا'])], other: [a('واين روني', ['روني', 'واين روني'])] },
+      ]),
+      c('ص', [
+        { title: 'نجوم الكرة الأفريقية في أوروبا', right: [a('صامويل إيتو', ['صامويل إيتو', 'صامويل ايتو']), a('صلاح', ['صلاح'])], other: [a('ديدييه دروجبا', ['دروجبا', 'ديدييه دروجبا'])] },
+        { title: 'لعبوا في الدوري المصري', right: [a('صالح جمعة', ['صالح جمعة', 'صالح جمعه']), a('صلاح محسن', ['صلاح محسن'])], other: [a('أحمد زيزو', ['زيزو', 'أحمد زيزو'])] },
+      ]),
+      c('ش', [
+        { title: 'نجوم الكرة الأوروبية', right: [a('شابي هيرنانديز', ['شابي هيرنانديز', 'شابي']), a('شابي ألونسو', ['شابي ألونسو', 'شابي الونسو']), a('شيفشينكو', ['شيفشينكو']), a('شيرار', ['شيرار'])], other: [a('أندريس إنييستا', ['إنييستا', 'انييستا'])] },
+        { title: 'نجوم الدوري المصري', right: [a('شيكابالا', ['شيكابالا']), a('شريف إكرامي', ['شريف إكرامي', 'شريف اكرامي'])], other: [a('محمد الشناوي', ['الشناوي', 'محمد الشناوي'])] },
+      ]),
+      c('غ', [
+        { title: 'لعبوا في الدوري الإسباني أو الإنجليزي', right: [a('غاريث بيل', ['غاريث بيل']), a('غافي', ['غافي']), a('غريزمان', ['غريزمان']), a('غوندوجان', ['غوندوجان'])], other: [a('بيدري', ['بيدري'])] },
+        { title: 'مهاجمين من أمريكا الجنوبية', right: [a('غابرييل باتيستوتا', ['غابرييل باتيستوتا']), a('غونزالو هيجواين', ['غونزالو هيجواين'])], other: [a('سيرجيو أجويرو', ['أجويرو', 'اجويرو'])] },
+      ]),
+      c('ه', [
+        { title: 'مهاجمين في الدوري الإنجليزي', right: [a('هاري كين', ['هاري كين']), a('هالاند', ['هالاند']), a('هنري', ['هنري'])], other: [a('محمد صلاح', ['صلاح', 'محمد صلاح'])] },
+        { title: 'لعبوا في دوري أبطال أوروبا', right: [a('هندرسون', ['هندرسون']), a('هوميلز', ['هوميلز']), a('هيرنان كريسبو', ['هيرنان كريسبو'])], other: [a('مانويل نوير', ['نوير', 'مانويل نوير'])] },
+      ]),
+      c('و', [
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('واين روني', ['واين روني']), a('ويليان', ['ويليان']), a('والكوت', ['والكوت'])], other: [a('فرانك لامبارد', ['لامبارد', 'فرانك لامبارد'])] },
+        { title: 'نجوم الدوري المصري', right: [a('وائل جمعة', ['وائل جمعة', 'وائل جمعه']), a('وليد سليمان', ['وليد سليمان']), a('وسام أبو علي', ['وسام أبو علي', 'وسام ابو علي'])], other: [a('إمام عاشور', ['إمام عاشور', 'امام عاشور'])] },
+      ]),
+      c('ي', [
+        { title: 'لعبوا في الدوري الإسباني', right: [a('يان أوبلاك', ['يان أوبلاك', 'يان اوبلاك']), a('يانيك كاراسكو', ['يانيك كاراسكو']), a('يوهان كرويف', ['يوهان كرويف'])], other: [a('أنطوان جريزمان', ['جريزمان', 'أنطوان جريزمان'])] },
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('يايا توريه', ['يايا توريه', 'يايا']), a('يوشكو جفارديول', ['يوشكو جفارديول'])], other: [a('دافيد سيلفا', ['دافيد سيلفا'])] },
+      ]),
+      c('ث', [
+        { title: 'لعبوا في الدوريات الأوروبية الكبرى', right: [a('ثيو هيرنانديز', ['ثيو هيرنانديز', 'ثيو هرنانديز', 'ثيو']), a('ثيو والكوت', ['ثيو والكوت']), a('ثورغان هازارد', ['ثورغان هازارد'])], other: [a('إيدين هازارد', ['هازارد', 'إيدين هازارد'])] },
+        { title: 'لعبوا لمنتخب فرنسا أو إنجلترا', right: [a('ثيو هيرنانديز', ['ثيو هيرنانديز']), a('ثيو والكوت', ['ثيو والكوت'])], other: [a('بوكايو ساكا', ['ساكا', 'بوكايو ساكا'])] },
+      ]),
+      c('م', [
+        { title: 'لعبوا في الدوري الإنجليزي', right: [a('محمد صلاح', ['محمد صلاح']), a('ماركوس راشفورد', ['ماركوس راشفورد']), a('مارتن أوديجارد', ['مارتن أوديجارد', 'مارتن اوديجارد']), a('مايكل كاريك', ['مايكل كاريك'])], other: [a('بوكايو ساكا', ['ساكا', 'بوكايو ساكا'])] },
+        { title: 'فازوا بكأس العالم', right: [a('مانويل نوير', ['مانويل نوير']), a('ماريو جوتزه', ['ماريو جوتزه']), a('ميسي', ['ميسي'])], other: [a('كيليان مبابي', ['مبابي', 'كيليان مبابي'])] },
+      ]),
+      c('س', [
+        { title: 'لعبوا لمانشستر سيتي أو أرسنال', right: [a('سيرجيو أجويرو', ['سيرجيو أجويرو', 'سيرجيو اجويرو']), a('سمير نصري', ['سمير نصري']), a('سيسك فابريجاس', ['سيسك فابريجاس']), a('سول كامبل', ['سول كامبل'])], other: [a('كيفين دي بروين', ['دي بروين', 'كيفين دي بروين'])] },
+        { title: 'لعبوا في الدوري الإيطالي', right: [a('ساندرو تونالي', ['ساندرو تونالي']), a('سيموني إنزاجي', ['سيموني إنزاجي', 'سيموني انزاجي'])], other: [a('لاوتارو مارتينيز', ['لاوتارو', 'لاوتارو مارتينيز'])] },
+      ]),
+    ];
+  }
+  norm(text) {
+    return String(text || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/[^\u0621-\u064Aa-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  editDistance(a, b) {
+    if (a === b) return 0;
+    if (Math.abs(a.length - b.length) > 1) return 2;
+    const dp = Array.from({ length: a.length + 1 }, (_, i) => i);
+    for (let j = 1; j <= b.length; j += 1) {
+      let prev = dp[0];
+      dp[0] = j;
+      for (let i = 1; i <= a.length; i += 1) {
+        const tmp = dp[i];
+        dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+        prev = tmp;
+      }
+    }
+    return dp[a.length];
+  }
+  matchesItem(typedNorm, item) {
+    for (const k of item.keys) {
+      const kn = this.norm(k);
+      if (!kn) continue;
+      if (typedNorm === kn) return true;
+      if (kn.length >= 4 && this.editDistance(typedNorm, kn) <= 1) return true;
+    }
+    return false;
+  }
+  neighboursOf(cell) {
+    const size = 5;
+    const row = Math.floor(cell / size);
+    const col = cell % size;
+    const shift = row % 2 === 0 ? -1 : 0;
+    const raw = [
+      [row, col - 1],
+      [row, col + 1],
+      [row - 1, col + shift],
+      [row - 1, col + shift + 1],
+      [row + 1, col + shift],
+      [row + 1, col + shift + 1],
+    ];
+    return raw.filter(([r, c]) => r >= 0 && r < size && c >= 0 && c < size).map(([r, c]) => r * size + c);
+  }
+  findShortestPath(side, costOf) {
+    const size = 5;
+    const isStart = (cell) => (side === 'WEST_EAST' ? cell % size === 0 : cell < size);
+    const isEnd = (cell) => (side === 'WEST_EAST' ? cell % size === size - 1 : cell >= size * (size - 1));
+    const dist = new Map();
+    const prev = new Map();
+    const q = [];
+    for (let cell = 0; cell < 25; cell += 1) {
+      const cost = costOf(cell);
+      if (!isStart(cell) || cost === null) continue;
+      dist.set(cell, cost);
+      if (cost === 0) q.unshift(cell);
+      else q.push(cell);
+    }
+    while (q.length > 0) {
+      const cell = q.shift();
+      const here = dist.get(cell);
+      for (const next of this.neighboursOf(cell)) {
+        const cost = costOf(next);
+        if (cost === null) continue;
+        const through = here + cost;
+        if (through >= (dist.has(next) ? dist.get(next) : 999)) continue;
+        dist.set(next, through);
+        prev.set(next, cell);
+        if (cost === 0) q.unshift(next);
+        else q.push(next);
+      }
+    }
+    let best = null;
+    for (const [cell, cost] of dist) {
+      if (isEnd(cell) && (best === null || cost < dist.get(best))) best = cell;
+    }
+    if (best === null) return [];
+    const path = [best];
+    while (prev.has(path[0])) path.unshift(prev.get(path[0]));
+    return path;
+  }
+  findConnection(owners, who) {
+    const side = who === 'me' ? 'WEST_EAST' : 'NORTH_SOUTH';
+    const path = this.findShortestPath(side, (cell) => (owners[cell] === who ? 0 : null));
+    return path.length > 0 ? path : null;
+  }
+  initialState() {
+    const start = this.props.start || 'opening';
+    const empty = Array(25).fill(null);
+    const qOf = Array(25).fill(0);
+    const base = {
+      owners: empty.slice(),
+      questionOf: qOf.slice(),
+      phase: 'myPick',
+      picker: 'me',
+      activeCell: null,
+      clearedThisRace: false,
+      clearMode: false,
+      meClears: 1,
+      rivalClears: 1,
+      picks: 0,
+      clock: 5,
+      meLock: 0,
+      rivalLock: 0,
+      botEta: 0,
+      draft: '',
+      notice: null,
+      outcome: null,
+      winPath: [],
+      winner: null,
+      doneReason: null,
+    };
+    if (start === 'opening') return base;
+    const mid = empty.slice();
+    mid[10] = 'me';
+    mid[11] = 'me';
+    mid[6] = 'me';
+    mid[13] = 'me';
+    mid[2] = 'rival';
+    mid[7] = 'rival';
+    mid[17] = 'rival';
+    mid[8] = 'rival';
+    if (start === 'myPick') {
+      return Object.assign({}, base, { owners: mid, picks: 8, clock: 4 });
+    }
+    if (start === 'clear') {
+      mid[12] = 'rival';
+      return Object.assign({}, base, { owners: mid, picks: 9, clock: 4, clearMode: true });
+    }
+    if (start === 'race') {
+      return Object.assign({}, base, { owners: mid, picks: 9, phase: 'race', activeCell: 12, clock: 11, botEta: 6 });
+    }
+    if (start === 'wrongLetter') {
+      return Object.assign({}, base, {
+        owners: mid,
+        picks: 9,
+        phase: 'race',
+        activeCell: 12,
+        clock: 9,
+        draft: 'فيرمينو',
+        notice: { kind: 'letter', text: '«فيرمينو» صح بس مبيبدأش بحرف «م» · جرب تاني من غير قفل', badge: 'حرف غلط' },
+      });
+    }
+    if (start === 'locked') {
+      return Object.assign({}, base, {
+        owners: mid,
+        picks: 9,
+        phase: 'race',
+        activeCell: 12,
+        clock: 8,
+        meLock: 3,
+        notice: { kind: 'wrong', text: '«هالاند» غلط · اتقفلت 3 ثواني', badge: '3ث' },
+      });
+    }
+    if (start === 'claimed') {
+      mid[12] = 'me';
+      return Object.assign({}, base, {
+        owners: mid,
+        picks: 9,
+        phase: 'outcome',
+        activeCell: 12,
+        outcome: { winner: 'me', answer: 'محمد صلاح', cleared: false, expired: false },
+      });
+    }
+    return base;
+  }
+  current() {
+    return (this.state && this.state.game) || this.initialState();
+  }
+  setGame(next) {
+    this.setState({ game: next });
+  }
+  toggleClear() {
+    const g = this.current();
+    if (g.phase !== 'myPick' || g.meClears <= 0) return;
+    const hasRivalCell = g.owners.some((o) => o === 'rival');
+    if (!hasRivalCell) return;
+    this.setGame(Object.assign({}, g, { clearMode: !g.clearMode }));
+  }
+  startRaceOn(g, cell, by, cleared, auto) {
+    const owners = g.owners.slice();
+    const qOf = g.questionOf.slice();
+    let meClears = g.meClears;
+    let rivalClears = g.rivalClears;
+    if (cleared) {
+      owners[cell] = null;
+      qOf[cell] = (qOf[cell] + 1) % 2;
+      if (by === 'me') meClears = Math.max(0, meClears - 1);
+      else rivalClears = Math.max(0, rivalClears - 1);
+    }
+    const notice = cleared
+      ? { kind: 'clear', text: (by === 'me' ? 'شلت خلية كريم!' : 'كريم شال خليتك بـ«شيلها»!') + ' · سؤال جديد للاتنين', badge: 'شيلها' }
+      : auto
+        ? { kind: 'info', text: 'الوقت خلص · السيرفر اختار الخلية عشوائي', badge: 'تلقائي' }
+        : null;
+    this.setGame(Object.assign({}, g, {
+      owners,
+      questionOf: qOf,
+      phase: 'race',
+      picker: by,
+      activeCell: cell,
+      clearedThisRace: cleared,
+      clearMode: false,
+      meClears,
+      rivalClears,
+      picks: g.picks + 1,
+      clock: 15,
+      meLock: 0,
+      rivalLock: 0,
+      botEta: 6 + (cell % 4),
+      draft: '',
+      notice,
+      outcome: null,
+    }));
+  }
+  pressCell(cell) {
+    const g = this.current();
+    if (g.phase !== 'myPick') return;
+    if (g.clearMode) {
+      if (g.owners[cell] !== 'rival') return;
+      this.startRaceOn(g, cell, 'me', true, false);
+      return;
+    }
+    if (g.owners[cell] !== null) return;
+    this.startRaceOn(g, cell, 'me', false, false);
+  }
+  handleInput(e) {
+    const g = this.current();
+    const value = e && e.target ? e.target.value : '';
+    this.setGame(Object.assign({}, g, { draft: value }));
+  }
+  claimCell(g, who, answerName) {
+    const owners = g.owners.slice();
+    owners[g.activeCell] = who;
+    const conn = this.findConnection(owners, who);
+    if (conn) {
+      this.setGame(Object.assign({}, g, {
+        owners,
+        phase: 'done',
+        winner: who,
+        doneReason: 'CONNECTED',
+        winPath: conn,
+        clock: 0,
+        draft: '',
+        notice: null,
+      }));
+      return;
+    }
+    this.setGame(Object.assign({}, g, {
+      owners,
+      phase: 'outcome',
+      clock: 0,
+      draft: '',
+      notice: null,
+      outcome: { winner: who, answer: answerName, cleared: g.clearedThisRace, expired: false },
+    }));
+  }
+  handleSend() {
+    const g = this.current();
+    if (g.phase !== 'race' || g.meLock > 0) return;
+    const typed = this.norm(g.draft);
+    if (!typed) return;
+    const cellObj = this.cellsData()[g.activeCell];
+    const q = cellObj.qs[g.questionOf[g.activeCell] % cellObj.qs.length];
+    const expectedFirst = this.norm(cellObj.letter)[0];
+    const typedFirst = typed[0];
+    const hitRight = q.right.find((item) => this.matchesItem(typed, item));
+    if (hitRight && typedFirst === expectedFirst) {
+      this.claimCell(g, 'me', hitRight.name);
+      return;
+    }
+    const hitOther = q.other.find((item) => this.matchesItem(typed, item));
+    if (hitOther || (hitRight && typedFirst !== expectedFirst)) {
+      const shown = (hitOther || hitRight).name;
+      this.setGame(Object.assign({}, g, {
+        draft: '',
+        notice: {
+          kind: 'letter',
+          text: '«' + shown + '» صح بس مبيبدأش بحرف «' + cellObj.letter + '» · جرب تاني من غير قفل',
+          badge: 'حرف غلط',
+        },
+      }));
+      return;
+    }
+    this.setGame(Object.assign({}, g, {
+      draft: '',
+      meLock: 3,
+      notice: { kind: 'wrong', text: '«' + g.draft.trim() + '» غلط · اتقفلت 3 ثواني', badge: '3ث' },
+    }));
+  }
+  continueAfterOutcome() {
+    const g = this.current();
+    if (g.picks >= 60) {
+      this.setGame(Object.assign({}, g, { phase: 'done', winner: null, doneReason: 'MAX_PICKS', winPath: [] }));
+      return;
+    }
+    const nextPicker = g.picker === 'me' ? 'rival' : 'me';
+    this.setGame(Object.assign({}, g, {
+      phase: nextPicker === 'me' ? 'myPick' : 'rivalPick',
+      picker: nextPicker,
+      activeCell: null,
+      clearedThisRace: false,
+      clearMode: false,
+      clock: nextPicker === 'me' ? 5 : 2,
+      meLock: 0,
+      rivalLock: 0,
+      notice: null,
+      outcome: null,
+    }));
+  }
+  botPick(g) {
+    // 0-1 BFS matching hex-rules.ts §13.6: clear if opponent needs <= 2 open cells, else own shortest path.
+    const mePath = this.findShortestPath('WEST_EAST', (cell) => (g.owners[cell] === 'me' ? 0 : g.owners[cell] === null ? 1 : null));
+    const meOpen = mePath.filter((cell) => g.owners[cell] === null).length;
+    if (g.rivalClears > 0 && mePath.length > 0 && meOpen <= 2) {
+      const target = mePath.find((cell) => g.owners[cell] === 'me');
+      if (typeof target === 'number') {
+        this.startRaceOn(g, target, 'rival', true, false);
+        return;
+      }
+    }
+    const botPath = this.findShortestPath('NORTH_SOUTH', (cell) => (g.owners[cell] === 'rival' ? 0 : g.owners[cell] === null ? 1 : null));
+    const pick = botPath.find((cell) => g.owners[cell] === null);
+    if (typeof pick === 'number') {
+      this.startRaceOn(g, pick, 'rival', false, false);
+      return;
+    }
+    const anyOpen = g.owners.findIndex((o) => o === null);
+    if (anyOpen >= 0) this.startRaceOn(g, anyOpen, 'rival', false, false);
+  }
+  advanceOneSecond() {
+    const g = this.current();
+    if (g.phase === 'done' || g.phase === 'outcome') return;
+    if (g.phase === 'myPick') {
+      if (g.clock > 1) {
+        this.setGame(Object.assign({}, g, { clock: g.clock - 1 }));
+      } else {
+        const open = [];
+        g.owners.forEach((o, i) => { if (o === null) open.push(i); });
+        if (open.length > 0) {
+          this.startRaceOn(g, open[g.picks % open.length], 'me', false, true);
+        }
+      }
+      return;
+    }
+    if (g.phase === 'rivalPick') {
+      if (g.clock > 1) {
+        this.setGame(Object.assign({}, g, { clock: g.clock - 1 }));
+      } else {
+        this.botPick(g);
+      }
+      return;
+    }
+    if (g.phase === 'race') {
+      const nextMeLock = Math.max(0, g.meLock - 1);
+      const nextRivalLock = Math.max(0, g.rivalLock - 1);
+      const nextClock = Math.max(0, g.clock - 1);
+      const nextBotEta = Math.max(0, g.botEta - 1);
+      if (nextBotEta === 0 && nextRivalLock === 0 && nextClock > 0) {
+        const cellObj = this.cellsData()[g.activeCell];
+        const q = cellObj.qs[g.questionOf[g.activeCell] % cellObj.qs.length];
+        this.claimCell(g, 'rival', q.right[0].name);
+        return;
+      }
+      if (nextClock === 0) {
+        const qOf = g.questionOf.slice();
+        qOf[g.activeCell] = (qOf[g.activeCell] + 1) % 2;
+        this.setGame(Object.assign({}, g, {
+          questionOf: qOf,
+          phase: 'outcome',
+          clock: 0,
+          meLock: 0,
+          rivalLock: 0,
+          notice: null,
+          outcome: { winner: null, answer: '', cleared: g.clearedThisRace, expired: true },
+        }));
+        return;
+      }
+      this.setGame(Object.assign({}, g, {
+        clock: nextClock,
+        meLock: nextMeLock,
+        rivalLock: nextRivalLock,
+        botEta: nextBotEta,
+      }));
+    }
+  }
+  restartBoard() {
+    this.setGame(this.initialState());
+  }
+  renderVals() {
+    const g = this.current();
+    const data = this.cellsData();
+    const isMyPick = g.phase === 'myPick';
+    const isRivalPick = g.phase === 'rivalPick';
+    const isRace = g.phase === 'race';
+    const isOutcome = g.phase === 'outcome';
+    const isDone = g.phase === 'done';
+    const pad = (n) => (n < 10 ? '0' + n : '' + n);
+
+    const winSet = new Set(g.winPath || []);
+    const cellXY = (idx) => {
+      const r = Math.floor(idx / 5);
+      const c = idx % 5;
+      const x = 32 + c * 54 + (r % 2 === 1 ? 27 : 0);
+      const y = 30 + r * 43;
+      return [x, y];
+    };
+
+    const hexCells = data.map((item, idx) => {
+      const [x, y] = cellXY(idx);
+      const owner = g.owners[idx];
+      const isRacing = (isRace || isOutcome) && g.activeCell === idx;
+      const isTargetClear = isMyPick && g.clearMode && owner === 'rival';
+      const isPickableOpen = isMyPick && !g.clearMode && owner === null;
+      const inWin = isDone && winSet.has(idx);
+
+      let fill = '#15261C';
+      let stroke = 'rgba(238,243,234,0.18)';
+      let strokeWidth = '1.4';
+      let dash = 'none';
+      let textColor = '#F3F6EF';
+      let cursor = 'default';
+
+      if (owner === 'me') {
+        fill = inWin ? '#FFB21A' : '#FFB21A';
+        stroke = inWin ? '#FFF1CC' : '#FFE099';
+        strokeWidth = inWin ? '2.8' : '1.4';
+        textColor = '#1A1200';
+      } else if (owner === 'rival') {
+        fill = '#5BB8FF';
+        stroke = inWin ? '#E3F4FF' : '#9AD3FF';
+        strokeWidth = inWin ? '2.8' : '1.4';
+        textColor = '#04121F';
+      }
+
+      if (isTargetClear) {
+        fill = 'rgba(91,184,255,0.28)';
+        stroke = '#FFB21A';
+        strokeWidth = '2.4';
+        dash = '4 3';
+        textColor = '#FFB21A';
+        cursor = 'pointer';
+      } else if (isPickableOpen) {
+        fill = '#193023';
+        stroke = 'rgba(255,178,26,0.34)';
+        strokeWidth = '1.5';
+        cursor = 'pointer';
+      }
+
+      if (isRacing && isRace) {
+        fill = '#253C2C';
+        stroke = '#FFB21A';
+        strokeWidth = '2.8';
+        textColor = '#FFB21A';
+      }
+
+      if (isDone && !inWin && owner !== null) {
+        fill = owner === 'me' ? 'rgba(255,178,26,0.35)' : 'rgba(91,184,255,0.32)';
+        textColor = '#F3F6EF';
+      }
+
+      const whoAr = owner === 'me' ? 'ليك' : owner === 'rival' ? 'لكريم' : 'فاضية';
+      return {
+        left: x + 'px',
+        top: y + 'px',
+        letter: item.letter,
+        fill,
+        stroke,
+        strokeWidth,
+        dash,
+        textColor,
+        cursor,
+        aria: 'خلية حرف ' + item.letter + ' (' + whoAr + ')',
+        press: () => this.pressCell(idx),
+      };
+    });
+
+    const winPathPoints = (g.winPath || []).map((idx) => {
+      const [x, y] = cellXY(idx);
+      return (x + 25) + ',' + (y + 27);
+    }).join(' ');
+
+    let worldMode = 'myPick';
+    if (isMyPick && g.clearMode) worldMode = 'clear';
+    else if (isRivalPick) worldMode = 'rivalPick';
+    else if (isRace && g.meLock > 0) worldMode = 'locked';
+    else if (isRace && g.clearedThisRace) worldMode = 'clear';
+    else if (isRace) worldMode = 'race';
+    else if (isOutcome && g.outcome) worldMode = g.outcome.winner === 'me' ? 'claimedMe' : g.outcome.winner === 'rival' ? 'claimedRival' : 'calm';
+    else if (isDone) worldMode = g.winner === 'me' ? 'win' : g.winner === 'rival' ? 'loss' : 'calm';
+
+    let phaseChip = 'دورك تختار';
+    let phaseChipBg = '#FFB21A';
+    let phaseChipColor = '#1A1200';
+    let statusMiddle = 'اختار خلية فاضية · 5 ثواني';
+    if (isMyPick && g.clearMode) {
+      phaseChip = 'شيلها مفعّلة';
+      phaseChipBg = '#FFB21A';
+      phaseChipColor = '#1A1200';
+      statusMiddle = 'دوس على خلية من خلايا كريم';
+    } else if (isRivalPick) {
+      phaseChip = 'دور كريم';
+      phaseChipBg = '#5BB8FF';
+      phaseChipColor = '#04121F';
+      statusMiddle = 'كريم بيختار خلية';
+    } else if (isRace) {
+      phaseChip = g.meLock > 0 ? 'مقفول' : 'سباق!';
+      phaseChipBg = g.meLock > 0 ? '#F0443A' : '#FFB21A';
+      phaseChipColor = g.meLock > 0 ? '#F3F6EF' : '#1A1200';
+      statusMiddle = 'اختارها ' + (g.picker === 'me' ? 'أنت' : 'كريم') + ' · الاتنين بيجاوبوا';
+    } else if (isOutcome) {
+      phaseChip = 'نتيجة السباق';
+      phaseChipBg = '#15261C';
+      phaseChipColor = '#93A89A';
+      statusMiddle = 'الدور الجاي على ' + (g.picker === 'me' ? 'كريم' : 'أنت');
+    } else if (isDone) {
+      phaseChip = 'خلصت اللوحة';
+      phaseChipBg = '#15261C';
+      phaseChipColor = '#93A89A';
+      statusMiddle = g.doneReason === 'CONNECTED' ? 'توصيل كامل!' : 'الحد الأقصى 60 اختيار';
+    }
+
+    const activeObj = typeof g.activeCell === 'number' ? data[g.activeCell] : data[12];
+    const activeQ = activeObj.qs[(typeof g.activeCell === 'number' ? g.questionOf[g.activeCell] : 0) % activeObj.qs.length];
+    const otherNames = activeQ.right
+      .map((item) => item.name)
+      .filter((name) => !g.outcome || name !== g.outcome.answer)
+      .slice(0, 4);
+
+    const meCellCount = g.owners.filter((o) => o === 'me').length;
+    const rivalCellCount = g.owners.filter((o) => o === 'rival').length;
+    const hasRivalCells = rivalCellCount > 0;
+
+    let noticeBg = '#15261C';
+    let noticeBorder = 'rgba(238,243,234,0.18)';
+    let noticeColor = '#F3F6EF';
+    if (g.notice) {
+      if (g.notice.kind === 'letter') {
+        noticeBg = 'rgba(255,178,26,0.14)';
+        noticeBorder = 'rgba(255,178,26,0.55)';
+        noticeColor = '#FFB21A';
+      } else if (g.notice.kind === 'wrong') {
+        noticeBg = 'rgba(240,68,58,0.16)';
+        noticeBorder = 'rgba(240,68,58,0.55)';
+        noticeColor = '#F0443A';
+      } else if (g.notice.kind === 'clear') {
+        noticeBg = 'rgba(255,178,26,0.14)';
+        noticeBorder = 'rgba(255,178,26,0.45)';
+        noticeColor = '#FFB21A';
+      }
+    }
+
+    const o = g.outcome;
+    let outcomeHeadline = '';
+    let outcomeSub = '';
+    let outcomeColor = '#F3F6EF';
+    let outcomeBorder = 'rgba(238,243,234,0.18)';
+    if (o) {
+      if (o.expired) {
+        outcomeHeadline = 'الوقت خلص · الخلية لسه فاضية';
+        outcomeSub = 'محدش جاوب في 15 ثانية. لو حد اختارها تاني هييجي عليها سؤال جديد.';
+      } else if (o.winner === 'me') {
+        outcomeHeadline = 'خدت الخلية! · ' + o.answer;
+        outcomeSub = 'سبقت كريم على سؤال «' + activeQ.title + '».';
+        outcomeColor = '#2FD36B';
+        outcomeBorder = 'rgba(47,211,107,0.45)';
+      } else {
+        outcomeHeadline = 'كريم سبقك · ' + o.answer;
+        outcomeSub = 'كريم خد خلية «' + activeObj.letter + '» على سؤال «' + activeQ.title + '».';
+        outcomeColor = '#5BB8FF';
+        outcomeBorder = 'rgba(91,184,255,0.45)';
+      }
+    }
+
+    const doneHeadline = g.winner === 'me' ? 'جووول! وصّلت الهجمة' : g.winner === 'rival' ? 'كريم وصّل هجمته' : 'خلصت الاختيارات · تعادل';
+    const doneColor = g.winner === 'me' ? '#2FD36B' : g.winner === 'rival' ? '#F0443A' : '#F3F6EF';
+    const doneBorder = g.winner === 'me' ? 'rgba(47,211,107,0.45)' : g.winner === 'rival' ? 'rgba(240,68,58,0.45)' : 'rgba(238,243,234,0.22)';
+    const doneSummary = g.winner === 'me'
+      ? 'وصلت من المرمى للمرمى بمسار من ' + g.winPath.length + ' خلايا.'
+      : g.winner === 'rival'
+        ? 'كريم وصّل من خط التماس للتماس بمسار من ' + g.winPath.length + ' خلايا.'
+        : 'عدّى 60 اختيار من غير توصيل. مفيش فايز للوحة دي.';
+
+    return {
+      worldMode,
+      meScore: isDone && g.winner === 'me' ? '1' : '0',
+      rivalScore: isDone && g.winner === 'rival' ? '1' : '0',
+      barTurn: isMyPick ? 'me' : isRivalPick ? 'rival' : 'none',
+      phaseChip,
+      phaseChipBg,
+      phaseChipColor,
+      statusMiddle,
+      clockText: isOutcome || isDone ? '00:00' : '00:' + pad(g.clock),
+      clockColor: (isMyPick && g.clock <= 2) || (isRace && g.clock <= 4) ? '#F0443A' : '#F3F6EF',
+      clockShare: String(Math.round((Math.max(0, g.clock) / 15) * 100)),
+      boardBorder: isMyPick && g.clearMode ? '#FFB21A' : isRace ? 'rgba(255,178,26,0.45)' : 'rgba(238,243,234,0.14)',
+      weOpacity: isRivalPick ? '0.45' : '1',
+      nsOpacity: isMyPick ? '0.45' : '1',
+      hexCells,
+      hasWinPath: isDone && (g.winPath || []).length > 1,
+      winPathPoints,
+      isMyPick,
+      isRivalPick,
+      isRace,
+      isOutcome,
+      isDone,
+      pickCardBorder: g.clearMode ? '#FFB21A' : 'rgba(255,178,26,0.42)',
+      pickTitle: g.clearMode ? 'وضع «شيلها» · اختار خلية من كريم' : 'دورك تختار خلية من اللوحة',
+      pickTitleColor: '#FFB21A',
+      pickHint: g.clearMode
+        ? 'الخلايا المتخططة بالأصفر هي خلايا كريم. دوس على واحدة تشيلها وتفتح سباق فوري بسؤال جديد.'
+        : 'دوس على أي خلية فاضية تبني هجمتك من المرمى للمرمى. لو الوقت خلص السيرفر يختار عشوائي.',
+      canUseClear: g.meClears > 0 && hasRivalCells,
+      noClearLeft: g.meClears <= 0,
+      clearBtnBg: g.clearMode ? '#FFB21A' : '#15261C',
+      clearBtnBorder: g.clearMode ? '#FFB21A' : 'rgba(255,178,26,0.55)',
+      clearBtnColor: g.clearMode ? '#1A1200' : '#FFB21A',
+      clearBtnLabel: g.clearMode ? 'إلغاء «شيلها»' : 'شيلها · شيل خلية من كريم (1/1)',
+      toggleClear: () => this.toggleClear(),
+      meCellCount: String(meCellCount),
+      rivalCellCount: String(rivalCellCount),
+      rivalClearsLeft: String(g.rivalClears),
+      activeLetter: activeObj.letter,
+      raceCardBorder: g.meLock > 0 ? '#F0443A' : g.clearedThisRace ? '#FFB21A' : 'rgba(255,178,26,0.55)',
+      raceSubLabel: g.clearedThisRace ? 'اتشالت بـ«شيلها» · سؤال جديد بحرف «' + activeObj.letter + '»' : 'إجابة تبدأ بحرف «' + activeObj.letter + '» · أول صح ياخد الخلية',
+      raceSubColor: g.clearedThisRace ? '#FFB21A' : '#93A89A',
+      raceQuestion: activeQ.title,
+      hasNotice: !!g.notice,
+      noticeBg,
+      noticeBorder,
+      noticeColor,
+      noticeText: g.notice ? g.notice.text : '',
+      hasNoticeBadge: !!(g.notice && g.notice.badge),
+      noticeBadge: g.notice && g.notice.badge ? g.notice.badge : '',
+      rivalLocked: g.rivalLock > 0,
+      rivalLockLeft: String(g.rivalLock),
+      meLocked: g.meLock > 0,
+      notMeLocked: g.meLock <= 0,
+      meLockLeft: String(g.meLock),
+      meLockClock: '00:0' + g.meLock,
+      meLockWidth: String(Math.round((g.meLock / 3) * 100)) + '%',
+      answerPrompt: 'اكتب اسم يبدأ بحرف «' + activeObj.letter + '»',
+      answerPlaceholder: 'اسم يبدأ بحرف ' + activeObj.letter + '...',
+      draft: g.draft,
+      handleInput: (e) => this.handleInput(e),
+      handleSend: () => this.handleSend(),
+      outcomeHeadline,
+      outcomeSub,
+      outcomeColor,
+      outcomeBorder,
+      otherAnswersText: otherNames.join('، '),
+      continueAfterOutcome: () => this.continueAfterOutcome(),
+      continueLabel: g.picker === 'me' ? 'الدور الجاي: كريم يختار' : 'الدور الجاي: أنت تختار',
+      doneHeadline,
+      doneColor,
+      doneBorder,
+      doneSummary,
+      restartBoard: () => this.restartBoard(),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مضروبة · مكتب التزوير</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes forged-scan{from{transform:translateY(-160px)}to{transform:translateY(900px)}}
+@keyframes forged-sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@media (prefers-reduced-motion: reduce){.forged-move{animation:none !important}}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: {{ glowLeft }}; top: {{ glowTop }}; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(closest-side, {{ glow }}, rgba(7,17,12,0) 100%)"></div>
+
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 0">
+    <defs>
+      <linearGradient id="forgedLamp" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="{{ lampColor }}" stop-opacity="{{ lampOpacity }}"></stop>
+        <stop offset="1" stop-color="{{ lampColor }}" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+    <g stroke="rgba(238,243,234,0.05)" stroke-width="1.4">
+      <rect x="18" y="96" width="354" height="700" rx="2"></rect>
+      <line x1="18" y1="446" x2="372" y2="446"></line>
+      <circle cx="195" cy="446" r="64"></circle>
+    </g>
+    <path d="M300 0 L 360 0 L 390 300 L 120 760 Z" fill="url(#forgedLamp)"></path>
+    <g transform="rotate(-5 195 430)">
+      <rect x="44" y="196" width="302" height="470" rx="16" fill="rgba(14,27,20,0.45)" stroke="{{ sheetEdge }}" stroke-width="1.2"></rect>
+    </g>
+    <g transform="rotate(3.5 195 430)">
+      <rect x="44" y="196" width="302" height="470" rx="16" fill="rgba(14,27,20,0.55)" stroke="{{ sheetEdge }}" stroke-width="1.2"></rect>
+      <g stroke="rgba(238,243,234,0.05)" stroke-width="1">
+        <line x1="70" y1="270" x2="320" y2="270"></line>
+        <line x1="70" y1="310" x2="290" y2="310"></line>
+        <line x1="70" y1="350" x2="306" y2="350"></line>
+        <line x1="70" y1="390" x2="270" y2="390"></line>
+      </g>
+    </g>
+    <g stroke="{{ penColor }}" stroke-width="2.2">
+      <line x1="372" y1="604" x2="292" y2="700"></line>
+      <path d="M292 700 L 283 716 L 299 706 Z" fill="{{ penColor }}"></path>
+    </g>
+    <circle cx="280" cy="724" r="3" fill="{{ inkColor }}"></circle>
+    <circle cx="266" cy="732" r="2" fill="{{ inkColor }}"></circle>
+    <g stroke="{{ lensColor }}" stroke-width="2.4">
+      <circle cx="96" cy="636" r="54"></circle>
+      <line x1="58" y1="676" x2="26" y2="712" stroke-width="7"></line>
+    </g>
+  </svg>
+
+  <div class="forged-move" style="position: absolute; left: 0; right: 0; top: 0; height: 140px; background: linear-gradient(to bottom, rgba(91,184,255,0), {{ scanColor }}, rgba(91,184,255,0)); animation: {{ scanAnimation }}"></div>
+
+  <div style="position: absolute; left: 60px; top: 360px; width: 270px; display: flex; justify-content: center; transform: rotate(-12deg)">
+    <span class="forged-move" style="padding: 0 22px; border: 5px solid {{ stampColor }}; border-radius: 18px; color: {{ stampColor }}; font-family: Lalezar, sans-serif; font-size: 70px; line-height: 1.25; animation: {{ stampAnimation }}">{{ stampText }}</span>
+  </div>
+
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(to top, rgba(7,17,12,0.97) 50%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["calm","forge","investigate","found","clean","fooled"],"default":"forge"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'forge';
+    // forge: a desk lamp from my side and the pen. investigate: a cold scan line and the lens.
+    // found/clean: green stamp. fooled: red stamp, the lie got through.
+    const looks = {
+      calm: { glow: 'rgba(238,243,234,0.05)', at: ['-125px', '110px'], lamp: '#FFB21A', lampOn: '0.03', pen: 0.10, lens: 0.08, scan: false, stamp: 'مضروبة', stampColor: 'rgba(238,243,234,0.05)', tint: 'rgba(0,0,0,0)' },
+      forge: { glow: 'rgba(255,178,26,0.10)', at: ['-20px', '-120px'], lamp: '#FFB21A', lampOn: '0.11', pen: 0.45, lens: 0.06, scan: false, stamp: 'مضروبة', stampColor: 'rgba(255,178,26,0.06)', tint: 'rgba(0,0,0,0)' },
+      investigate: { glow: 'rgba(91,184,255,0.09)', at: ['-125px', '110px'], lamp: '#5BB8FF', lampOn: '0.03', pen: 0.06, lens: 0.40, scan: true, stamp: '؟', stampColor: 'rgba(91,184,255,0.05)', tint: 'rgba(0,0,0,0)' },
+      found: { glow: 'rgba(47,211,107,0.16)', at: ['-125px', '90px'], lamp: '#2FD36B', lampOn: '0.05', pen: 0.06, lens: 0.30, scan: false, stamp: 'اتكشفت', stampColor: 'rgba(47,211,107,0.16)', tint: 'rgba(0,0,0,0)' },
+      clean: { glow: 'rgba(47,211,107,0.14)', at: ['-125px', '90px'], lamp: '#2FD36B', lampOn: '0.05', pen: 0.06, lens: 0.30, scan: false, stamp: 'نضيف', stampColor: 'rgba(47,211,107,0.16)', tint: 'rgba(0,0,0,0)' },
+      fooled: { glow: 'rgba(240,68,58,0.15)', at: ['-125px', '90px'], lamp: '#F0443A', lampOn: '0.05', pen: 0.30, lens: 0.06, scan: false, stamp: 'مضروبة', stampColor: 'rgba(240,68,58,0.22)', tint: 'rgba(240,68,58,0.04)' },
+    };
+    const look = looks[mode] || looks.forge;
+    const settled = mode === 'found' || mode === 'clean' || mode === 'fooled';
+    return {
+      glow: look.glow,
+      glowLeft: look.at[0],
+      glowTop: look.at[1],
+      lampColor: look.lamp,
+      lampOpacity: look.lampOn,
+      sheetEdge: mode === 'forge' ? 'rgba(255,178,26,0.16)' : mode === 'investigate' ? 'rgba(91,184,255,0.16)' : 'rgba(238,243,234,0.08)',
+      penColor: 'rgba(255,178,26,' + look.pen + ')',
+      inkColor: 'rgba(255,178,26,' + (look.pen * 0.8).toFixed(2) + ')',
+      lensColor: 'rgba(91,184,255,' + look.lens + ')',
+      scanColor: look.scan ? 'rgba(91,184,255,0.09)' : 'rgba(91,184,255,0)',
+      scanAnimation: look.scan ? 'forged-scan 4.5s linear infinite' : 'none',
+      stampText: look.stamp,
+      stampColor: look.stampColor,
+      stampAnimation: settled ? 'none' : 'forged-sway 7s ease-in-out infinite',
+      tint: look.tint,
+    };
+  }
+}
+</script>
+</body>
+</html>

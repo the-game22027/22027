@@ -1,16 +1,16 @@
 # Screen preview (design canvas source)
 
-**This folder is the single source of truth for the app's screens.** Every agent and person edits the screens here, in git, and nowhere else.
+**The app's screens are designed on the canvas, and the app follows it** (product owner, 2026-11-27): <https://claude.ai/artifact/8FEMWMkapvsvYy44orw8HD>. The product owner reviews and approves screens there.
 
-The interactive preview at <https://claude.ai/artifact/8FEMWMkapvsvYy44orw8HD> is a published copy of this folder. Do not edit the canvas by hand. A Claude Code session publishes this folder to that link, because only Claude can write to a claude.ai artifact. If someone edits the canvas anyway, the next publish first pulls that edit back into this folder, so nothing is lost and the folder stays the source.
+**This folder is the canvas in git**, so every agent can read the design without access to the canvas (see [AGENTS.md](../../AGENTS.md)). A Claude Code session keeps the two in step: after every change on the canvas it copies the canvas here, and a design change made here is published to the canvas. Only Claude can write to a claude.ai artifact.
 
-The Figma file is a copy too: `design/figma-plugin/` builds it. A screen changes here first, then in the plugin.
+The Figma file (`design/figma-plugin/`) is an older copy. When it disagrees with the canvas, the canvas wins.
 
-Copied from published version `1795642401-28f0` on 2026-11-25.
+Synced from published version `1795792548-dc12` on 2026-11-27. Not published yet: the rename of the center button to العب (`Nav`, `ArenaHome`, `ArenaSearching`, `NoMatches`, `BattleEnd`, two titles in `canvas.json`), which this folder already has.
 
 ## What is here
 
-- `project/canvas.json` is the index. It lists every artboard (`boards`: file name → position `x`, `y`, size `w`, `h`, `title`, `page`), the back-to-front `order`, the canvas `pages` (التطبيق, الماتش, إكس أو, البازر, الخزنة) and the sticky `notes`.
+- `project/canvas.json` is the index. It lists every artboard (`boards`: file name → position `x`, `y`, size `w`, `h`, `title`, `page`), the back-to-front `order`, the canvas `pages` (أول مرة, التطبيق, الماتش, and one page per game) and the sticky `notes`.
 - `project/<Name>.dc.html` holds one artboard each: a phone screen (390 × 844) or a component (top bar, answer bar, board, game world).
 
 ## Rules for editing
@@ -42,6 +42,6 @@ The `.dc.html` files render only inside the canvas, because `support.js` comes f
 
 ## Publishing (Claude Code only)
 
-1. Read the live canvas first. If its version is newer than the one above, merge the live changes into this folder. People also edit the canvas by hand.
+1. Read the live canvas first. If its version is newer than the one above, copy the live changes into this folder and commit them. People also edit the canvas by hand.
 2. Publish to the same URL with `root` = this folder: changed artboards as files, and `project/canvas.json` only if the index changed.
-3. Update the version line above.
+3. Update the version line above and commit.
