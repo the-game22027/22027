@@ -34,6 +34,7 @@ GameRoundEvent parseRevealEvent(
         index: data.readInt('index'),
         clue: data.readString('clue'),
         nextClueAt: data.readOptionalTimestamp('nextClueAt'),
+        pointsIfCorrect: data.readOptionalInt('pointsIfCorrect'),
       );
     case 'round:buzzed':
       return RoundBuzzed(

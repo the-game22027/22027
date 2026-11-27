@@ -32,6 +32,7 @@ class RevealRound extends CurrentRound {
     this.answerDeadlineAt,
     this.lockedOutParticipantIds = const {},
     this.lastWrongAnswer,
+    this.pointsIfCorrect,
   }) : super(roundNo);
 
   /// `null` when it is not known (a snapshot does not carry it).
@@ -46,6 +47,9 @@ class RevealRound extends CurrentRound {
   final Set<String> lockedOutParticipantIds;
   final WrongAnswerGiven? lastWrongAnswer;
 
+  /// What a correct answer scores with the clues shown so far (server, `round:clue`).
+  final int? pointsIfCorrect;
+
   bool get isFinalWindow => revealedClues.length >= stepCount;
 
   RevealRound copyWith({
@@ -55,6 +59,7 @@ class RevealRound extends CurrentRound {
     DateTime? Function()? answerDeadlineAt,
     Set<String>? lockedOutParticipantIds,
     WrongAnswerGiven? lastWrongAnswer,
+    int? Function()? pointsIfCorrect,
   }) => RevealRound(
     roundNo: roundNo,
     answerKind: answerKind,
@@ -70,5 +75,8 @@ class RevealRound extends CurrentRound {
     lockedOutParticipantIds:
         lockedOutParticipantIds ?? this.lockedOutParticipantIds,
     lastWrongAnswer: lastWrongAnswer ?? this.lastWrongAnswer,
+    pointsIfCorrect: pointsIfCorrect == null
+        ? this.pointsIfCorrect
+        : pointsIfCorrect(),
   );
 }

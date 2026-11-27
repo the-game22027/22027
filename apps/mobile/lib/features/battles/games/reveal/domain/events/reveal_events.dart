@@ -38,6 +38,7 @@ class ClueRevealed extends RevealEvent {
     required this.index,
     required this.clue,
     this.nextClueAt,
+    this.pointsIfCorrect,
   });
 
   final int roundNo;
@@ -48,6 +49,9 @@ class ClueRevealed extends RevealEvent {
 
   /// For animations only; `null` after the last step (final window).
   final DateTime? nextClueAt;
+
+  /// What a correct answer scores now, from the server (null from an older server).
+  final int? pointsIfCorrect;
 }
 
 class RoundBuzzed extends RevealEvent {
