@@ -14,11 +14,15 @@ class ProfileViewModel extends AsyncNotifier<PlayerAccountProfile> {
   Future<bool> saveChangedFields({
     required String displayName,
     required String username,
+    String? favouriteTeamId,
+    bool updateFavouriteTeam = false,
   }) async {
     final profile = state.requireValue;
     final hasNewDisplayName = displayName != profile.displayName;
     final hasNewUsername = username != (profile.username ?? '');
-    if (!hasNewDisplayName && !hasNewUsername) return false;
+    final hasNewTeam =
+        updateFavouriteTeam && favouriteTeamId != profile.favouriteTeamId;
+    if (!hasNewDisplayName && !hasNewUsername && !hasNewTeam) return false;
     final saved = await ref
         .read(profileRepositoryProvider)
         .updatePlayerAccountProfile(
@@ -26,6 +30,8 @@ class ProfileViewModel extends AsyncNotifier<PlayerAccountProfile> {
             displayName: hasNewDisplayName ? displayName : null,
             username: hasNewUsername && username.isNotEmpty ? username : null,
             removeUsername: hasNewUsername && username.isEmpty,
+            favouriteTeamId: hasNewTeam ? favouriteTeamId : null,
+            removeFavouriteTeam: hasNewTeam && favouriteTeamId == null,
           ),
         );
     if (ref.mounted) state = AsyncData(saved);

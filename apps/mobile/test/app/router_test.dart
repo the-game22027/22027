@@ -9,7 +9,7 @@ import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/account/presentation/views/dev_sign_in_screen.dart';
 import 'package:the_game/features/account/presentation/views/sign_in_screen.dart';
-import 'package:the_game/features/home/presentation/home_screen.dart';
+import 'package:the_game/features/home/presentation/views/home_screen.dart';
 
 import '../helpers/fake_http_adapter.dart';
 import '../helpers/in_memory_token_storage.dart';
@@ -175,7 +175,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.text('Hello, Alice'), findsOneWidget);
+      expect(find.text('Matches'), findsWidgets);
     });
   });
 }

@@ -3,9 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/account/presentation/views/account_screen.dart';
 import 'package:the_game/features/account/presentation/views/dev_sign_in_screen.dart';
+import 'package:the_game/features/account/presentation/views/player_card_setup_screen.dart';
 import 'package:the_game/features/account/presentation/views/profile_screen.dart';
 import 'package:the_game/features/account/presentation/views/sessions_screen.dart';
 import 'package:the_game/features/account/presentation/views/sign_in_screen.dart';
+
+/// First-time player card setup path owned by the account feature.
+const playerCardSetupRoute = '/account/setup';
 
 /// The account tab (Neon's track, screens-plan §3.3).
 final List<RouteBase> accountTabRoutes = [
@@ -33,6 +37,10 @@ List<RouteBase> buildAccountRoutes({required bool isDevFlavor}) => [
   GoRoute(
     path: AppRoutes.accountProfile,
     builder: (context, state) => const ProfileScreen(),
+  ),
+  GoRoute(
+    path: playerCardSetupRoute,
+    builder: (context, state) => const PlayerCardSetupScreen(),
   ),
   GoRoute(
     path: AppRoutes.accountSessions,

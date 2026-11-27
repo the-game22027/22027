@@ -128,6 +128,165 @@
   "@commonTabSquad": {
     "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
   },
+  "accountDeleteLabel": "Delete my account",
+  "accountEditButton": "Edit",
+  "accountLinkedAccountsLabel": "Linked accounts",
+  "accountLinkedAccountsNone": "None",
+  "accountManageSectionTitle": "Account",
+  "accountOfflineBanner": "Offline.. trying to reconnect",
+  "accountSessionsEmptyMessage": "There are no active signed-in devices to show right now.",
+  "accountSessionsEmptyTitle": "No devices",
+  "accountSettingsTooltip": "Settings",
+  "accountSignOutLabel": "Sign out",
+  "accountSignedInDevices": "Signed-in devices",
+  "accountTabTitle": "Me",
+  "friendsAcceptButton": "Accept",
+  "friendsAcceptShort": "Accept",
+  "friendsAddButton": "Add",
+  "friendsAddedStatus": "Friend",
+  "friendsBlockButton": "Block",
+  "friendsBlockConfirmBody": "Blocking removes them from your friends, and they will not match with you or join your room.",
+  "friendsBlockConfirmTitle": "Block {name}?",
+  "@friendsBlockConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "friendsBlockExplanation": "Blocking removes them from your friends, and they will not match with you or join your room.",
+  "friendsCancelButton": "Cancel",
+  "friendsCancelRequestButton": "Cancel request",
+  "friendsDeclineButton": "Decline",
+  "friendsDeclineTooltip": "Decline request from {name}",
+  "@friendsDeclineTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karima"
+      }
+    }
+  },
+  "friendsOfflineBanner": "Offline.. trying to reconnect",
+  "friendsPendingReply": "Waiting for reply",
+  "friendsPlayWithButton": "Play with",
+  "friendsRemoveButton": "Remove friend",
+  "friendsRemoveConfirmBody": "They will be removed from your friends list. You can add them again later.",
+  "friendsRemoveConfirmTitle": "Remove {name} from friends?",
+  "@friendsRemoveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "friendsRequestReceivedBadge": "Sent you a request",
+  "friendsRequestSentBadge": "Sent",
+  "friendsRequestsDeclineNote": "When you decline a request, the sender is not notified. If someone bothers you, you can block them from their profile.",
+  "friendsRequestsEmptyMessage": "Incoming and sent friend requests will appear here.",
+  "friendsRequestsEmptyTitle": "No requests right now",
+  "friendsRequestsIncomingHeading": "Incoming · {count}",
+  "@friendsRequestsIncomingHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "friendsRequestsOutgoingHeading": "Sent · {count}",
+  "@friendsRequestsOutgoingHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "friendsRequestsTitle": "Friend requests",
+  "friendsSearchEmpty": "Nobody matched that search. Try their username instead.",
+  "friendsSearchEmptyTitle": "No results",
+  "friendsSearchPlaceholder": "Name or username",
+  "friendsSearchShortHint": "Type at least 2 characters. Searching by username (like @karim_10) is easiest.",
+  "friendsSearchTitle": "Find a friend",
+  "settingsAccountRow": "My account",
+  "settingsAccountSectionTitle": "Account",
+  "settingsDeleteAccountRow": "Delete my account",
+  "settingsDevicesRow": "Signed-in devices",
+  "settingsFooterLine": "Terms · Privacy Policy · Data sources · v0.1.0",
+  "settingsLanguageArabic": "العربي",
+  "@settingsLanguageArabic": {
+    "description": "Always written in Arabic, matching Settings.dc.html."
+  },
+  "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": {
+    "description": "Always written in English, matching Settings.dc.html."
+  },
+  "settingsLanguageSectionTitle": "Language",
+  "settingsLinkedAccountsRow": "Linked accounts",
+  "settingsSignOutRow": "Sign out",
+  "signInContinueWithFacebook": "Sign in with Facebook",
+  "signInContinueWithGoogle": "Sign in with Google",
+  "signInContinueWithX": "Sign in with X",
+  "signInFavouriteTeamLabel": "Who do you support?",
+  "signInFavouriteTeamPlaceholder": "Search for your club...",
+  "signInFavouriteTeamSearchHint": "Type a club name...",
+  "signInFirstTimeHint": "First time? The same button creates your account in a second.",
+  "signInLegalAnd": " and ",
+  "signInLegalPrefix": "By signing in, you agree to the ",
+  "signInLegalPrivacy": "Privacy Policy",
+  "signInLegalTerms": "Terms",
+  "signInNameLabel": "Your name",
+  "signInNamePlaceholder": "Your name",
+  "signInNoUsername": "No username",
+  "signInOptionalTag": "(optional)",
+  "signInPlayerCardTitle": "Create your card",
+  "signInStartButton": "Let's go",
+  "signInSupportsTeam": "Supports {teamName}",
+  "@signInSupportsTeam": {
+    "placeholders": {
+      "teamName": {
+        "type": "String",
+        "example": "Zamalek"
+      }
+    }
+  },
+  "signInTagline": "Predict, play, and beat your squad.",
+  "signInUsernameFormatError": "No spaces — English letters, numbers and _ only.",
+  "signInUsernameLabel": "Username",
+  "signInUsernameOptionalHint": "(optional, friends find you with it)",
+  "signInUsernameRuleHint": "3 to 20 English letters, numbers or _.",
+  "squadEmptyMessage": "Search for friends by name or username to build your squad.",
+  "squadEmptyTitle": "Your squad is empty",
+  "squadFriendsSection": "Your friends · {count}",
+  "@squadFriendsSection": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "squadInviteDismissTooltip": "Not now",
+  "squadInviteJoinButton": "Join",
+  "squadInviteTitle": "{name} invites you to a room",
+  "@squadInviteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Mohamed Adel"
+      }
+    }
+  },
+  "squadLeaguesEmptyMessage": "Private leagues collect prediction or battle points between you and your friends. Coming soon.",
+  "squadLeaguesEmptyTitle": "Leagues coming soon",
+  "squadRequestsRow": "Friend requests",
+  "squadSearchTooltip": "Find a friend",
+  "squadTabFriends": "Friends",
+  "squadTabLeagues": "Leagues",
+  "squadTitle": "Squad",
   "playAuctionName": "The auction",
   "@playAuctionName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
@@ -459,6 +618,504 @@
   "playWithFriendsButton": "Play it with friends",
   "@playWithFriendsButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "matchesCardCancelledFooter": "Match cancelled.. prediction voided",
+  "@matchesCardCancelledFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardCancelledPill": "Cancelled",
+  "@matchesCardCancelledPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardDecrementGoals": "Decrease {team} goals",
+  "@matchesCardDecrementGoals": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesCardFinishedPill": "Finished",
+  "@matchesCardFinishedPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardIncrementGoals": "Increase {team} goals",
+  "@matchesCardIncrementGoals": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesCardLivePill": "Live {minute}'",
+  "@matchesCardLivePill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "minute": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesCardOpenFooter": "Tap + to predict.. saves automatically",
+  "@matchesCardOpenFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardOpenPill": "Open to predict",
+  "@matchesCardOpenPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardPostponedFooter": "Prediction kept for the new kickoff",
+  "@matchesCardPostponedFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardPostponedPill": "Postponed",
+  "@matchesCardPostponedPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardPredictedFooter": "Locks in {countdown} · edit until kickoff",
+  "@matchesCardPredictedFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesCardPredictedPill": "Saved",
+  "@matchesCardPredictedPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardVersus": "vs",
+  "@matchesCardVersus": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayFri": "Fri",
+  "@matchesDateDayFri": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayMon": "Mon",
+  "@matchesDateDayMon": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDaySat": "Sat",
+  "@matchesDateDaySat": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDaySun": "Sun",
+  "@matchesDateDaySun": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayThu": "Thu",
+  "@matchesDateDayThu": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayTue": "Tue",
+  "@matchesDateDayTue": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayWed": "Wed",
+  "@matchesDateDayWed": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateToday": "Today",
+  "@matchesDateToday": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDetailsBackTooltip": "Back",
+  "@matchesDetailsBackTooltip": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyDayBody": "You can still play.. a quick trivia battle.",
+  "@matchesEmptyDayBody": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyDayTitle": "No matches on this day",
+  "@matchesEmptyDayTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyFilteredTitle": "No matches in this competition today",
+  "@matchesEmptyFilteredTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyPlayButton": "Play",
+  "@matchesEmptyPlayButton": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesFilterAll": "All",
+  "@matchesFilterAll": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesHeaderTitle": "Matches",
+  "@matchesHeaderTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesKickoffWas": "Was {time}",
+  "@matchesKickoffWas": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesLiveFriendsPredictedFooter": "{ownPick} · {count} friends predicted",
+  "@matchesLiveFriendsPredictedFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "ownPick": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchesMotmRuleCaption": "Voting closes one hour after full-time, and the winner appears once it closes.",
+  "@matchesMotmRuleCaption": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesMotmTitle": "Vote Man of the Match",
+  "@matchesMotmTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesMotmVotedConfirmation": "Voted for {player} · change anytime until voting closes",
+  "@matchesMotmVotedConfirmation": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesPointsPill": "{points} pts",
+  "@matchesPointsPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingBattleAnswerLabel": "Your answer",
+  "@onboardingBattleAnswerLabel": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleAnswerPlaceholder": "Type the answer",
+  "@onboardingBattleAnswerPlaceholder": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleBody": "Against a real opponent, and you type the answer yourself. No multiple choice to guess from.",
+  "@onboardingBattleBody": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleClue1": "Won the Champions League",
+  "@onboardingBattleClue1": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleClue2": "with 3 different clubs",
+  "@onboardingBattleClue2": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleDefaultAnswer": "Seedorf",
+  "@onboardingBattleDefaultAnswer": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameAuction": "The auction",
+  "@onboardingBattleGameAuction": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameBuzzer": "Buzzer",
+  "@onboardingBattleGameBuzzer": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameGrid": "Tiki Taka Toe",
+  "@onboardingBattleGameGrid": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameLineup": "The lineup",
+  "@onboardingBattleGameLineup": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameMines": "Mines",
+  "@onboardingBattleGameMines": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameMore": "And more",
+  "@onboardingBattleGameMore": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameVault": "The vault",
+  "@onboardingBattleGameVault": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattlePrompt": "Who is the player?",
+  "@onboardingBattlePrompt": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleRivalName": "Karim",
+  "@onboardingBattleRivalName": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleRoundLabel": "Buzzer · Round 2",
+  "@onboardingBattleRoundLabel": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleSubmitTooltip": "Send answer",
+  "@onboardingBattleSubmitTooltip": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleTitle": "Live trivia match",
+  "@onboardingBattleTitle": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleVerdictIdle": "Try it: send the answer",
+  "@onboardingBattleVerdictIdle": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleVerdictRight": "Right! Clarence Seedorf: Ajax, Real Madrid, and Milan.",
+  "@onboardingBattleVerdictRight": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleVerdictWrong": "Wrong.. try again. (Typos are accepted too)",
+  "@onboardingBattleVerdictWrong": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeagueBody": "Create a private league with your friends. Prediction and battle points add up in weekly and monthly rankings.",
+  "@onboardingLeagueBody": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeagueName": "Café Squad",
+  "@onboardingLeagueName": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePeriodAll": "All-time",
+  "@onboardingLeaguePeriodAll": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePeriodMonth": "Month",
+  "@onboardingLeaguePeriodMonth": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePeriodWeek": "Week",
+  "@onboardingLeaguePeriodWeek": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePlayerKarim": "Karim Sami",
+  "@onboardingLeaguePlayerKarim": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePlayerOmar": "Omar",
+  "@onboardingLeaguePlayerOmar": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePlayerYoussef": "Youssef",
+  "@onboardingLeaguePlayerYoussef": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePrizePill": "Monthly #1 wins a prize",
+  "@onboardingLeaguePrizePill": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeagueTitle": "Top your squad's table",
+  "@onboardingLeagueTitle": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingNextButton": "Next",
+  "@onboardingNextButton": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictAwayTeam": "Barcelona",
+  "@onboardingPredictAwayTeam": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictBody1": "Top leagues and national teams. Your prediction saves automatically and stays editable until kickoff.",
+  "@onboardingPredictBody1": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictBody2": "After the final whistle, vote for Man of the Match with everyone.",
+  "@onboardingPredictBody2": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictHintOpen": "Try it: tap + on either team",
+  "@onboardingPredictHintOpen": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictHintSaved": "Saved.. hidden from friends until kickoff",
+  "@onboardingPredictHintSaved": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictHomeTeam": "Real Madrid",
+  "@onboardingPredictHomeTeam": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictKickoff": "Sat · 10:00 PM",
+  "@onboardingPredictKickoff": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictTitle": "Predict before kickoff",
+  "@onboardingPredictTitle": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingSkipButton": "Skip",
+  "@onboardingSkipButton": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingStartButton": "Let's go",
+  "@onboardingStartButton": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingYouLabel": "You",
+  "@onboardingYouLabel": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "predictionsDrawOutcome": "Draw {home}-{away}",
+  "@predictionsDrawOutcome": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "home": {
+        "type": "int"
+      },
+      "away": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsFriendExactPoints": "+{points} · Exact",
+  "@predictionsFriendExactPoints": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsFriendPoints": "+{points}",
+  "@predictionsFriendPoints": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsFriendsHeading": "Friends predicted",
+  "@predictionsFriendsHeading": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsNoPickYet": "No prediction submitted",
+  "@predictionsNoPickYet": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsPointsEarnedPill": "+{points} pts",
+  "@predictionsPointsEarnedPill": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsSavedToastBody": "You can change it until kickoff",
+  "@predictionsSavedToastBody": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsSavedToastTitle": "Prediction saved",
+  "@predictionsSavedToastTitle": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsTeamWinsOutcome": "{team} wins {winnerGoals}-{loserGoals}",
+  "@predictionsTeamWinsOutcome": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "winnerGoals": {
+        "type": "int"
+      },
+      "loserGoals": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsYourPickLabel": "Your pick: {outcome}",
+  "@predictionsYourPickLabel": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingBoardBattles": "Trivia battles",
+  "@rankingBoardBattles": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingBoardPredictions": "Predictions",
+  "@rankingBoardPredictions": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingEmptyMessage": "Play a battle or predict a match to appear on the board.",
+  "@rankingEmptyMessage": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingEmptyTitle": "No players on this board yet",
+  "@rankingEmptyTitle": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingMonthlyPrizeBanner": "Monthly #1 wins a prize.",
+  "@rankingMonthlyPrizeBanner": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingNoPointsYet": "No points in this period yet",
+  "@rankingNoPointsYet": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodAllTime": "All-time",
+  "@rankingPeriodAllTime": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodMonth": "Month",
+  "@rankingPeriodMonth": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodSeason": "Season",
+  "@rankingPeriodSeason": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodWeek": "Week",
+  "@rankingPeriodWeek": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPointsToPass": "{points} pts behind #{rank}",
+  "@rankingPointsToPass": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingTitle": "Ranking",
+  "@rankingTitle": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingYouLabel": "You",
+  "@rankingYouLabel": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingYouLead": "You lead the board",
+  "@rankingYouLead": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "splashTagline": "Predict, play, and beat your squad.",
+  "@splashTagline": {
+    "description": "Splash (Carbon's splash block, screens-plan §4)."
   },
   "roomCloseButton": "Close the room",
   "@roomCloseButton": {
