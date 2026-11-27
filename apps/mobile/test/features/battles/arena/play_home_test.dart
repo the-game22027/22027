@@ -2,35 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/arena/presentation/views/game_guide_screen.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
-import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The arena routes alone, opened at [location], on a phone [height] points tall.
+import '../support/battle_session_harness.dart';
+import 'arena_harness.dart';
+
 Future<GoRouter> _pumpArena(
   WidgetTester tester, {
   String location = AppRoutes.play,
   Locale locale = const Locale('ar'),
   double height = 844,
 }) async {
-  tester.view
-    ..physicalSize = Size(780, height * 2)
-    ..devicePixelRatio = 2;
-  addTearDown(tester.view.reset);
-  final router = GoRouter(initialLocation: location, routes: battlesRoutes);
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      theme: buildNightMatchTheme(),
-      locale: locale,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      routerConfig: router,
-    ),
+  final router = await pumpArena(
+    tester,
+    BattleSessionHarness(),
+    location: location,
+    locale: locale,
+    height: height,
   );
   await tester.pumpAndSettle();
   return router;
