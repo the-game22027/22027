@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/app/app.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
-import 'package:the_game/core/widgets/screen_coming_soon.dart';
 import 'package:the_game/features/account/presentation/views/account_screen.dart';
 import 'package:the_game/features/battles/arena/presentation/views/play_home_screen.dart';
 import 'package:the_game/features/home/presentation/home_screen.dart';
+import 'package:the_game/features/leaderboards/presentation/views/leaderboard_screen.dart';
 
 import '../helpers/component_golden.dart';
 import '../helpers/fake_http_adapter.dart';
@@ -43,7 +43,7 @@ void main() {
     await _pumpSignedInApp(tester);
     await tester.tap(find.text('Ranking'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(ScreenComingSoon, 'Ranking'), findsOneWidget);
+    expect(find.byType(LeaderboardScreen), findsOneWidget);
 
     await tester.tap(find.text('Me'));
     await tester.pumpAndSettle();
