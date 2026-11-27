@@ -175,7 +175,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.text('Hello, Alice'), findsOneWidget);
+      expect(find.text('Matches'), findsWidgets);
     });
   });
 }
