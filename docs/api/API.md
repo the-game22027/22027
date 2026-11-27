@@ -177,6 +177,9 @@ interface BattleRoom { id: string; code: string; status: 'LOBBY' | 'IN_BATTLE' |
   maxPlayers: number; gameType: GameType; expiresAt: string; currentBattleId?: string | null; createdAt: string;
   topics: string[]; difficultyLevel: 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' }   // ADR-0020; topics [] = General; IMPOSTER ignores the level (08 §18.7)
 // P8d (08 §19.7): segments: { gameType: GameType; roundCount: number }[] is the host's list of games; gameType stays as the first segment's game. PATCH takes segments: { gameType, roundCount? }[]
+// P8e (designed, 03 §3.6): BattleRoom gains inviteUrl: string, the room link https://<links host>/r/<code>
+interface RoomInvite { inviteId: string; roomId: string; code: string; inviteUrl: string; inviter: PublicUser;   // P8e (designed)
+  segments: { gameType: GameType; roundCount: number }[]; memberCount: number; maxPlayers: number; expiresAt: string }
 interface BattleTopic { slug: string; name: string; counts: { MIXED: number; EASY: number; MEDIUM: number; HARD: number } }   // name in the caller's locale
 interface BattleSummary { id: string; gameType: GameType; mode: 'MATCHMAKING' | 'ROOM'; hasBot: boolean; status: string;
   players: BattlePlayer[]; myScore: number; myPlacement?: number | null;
@@ -231,7 +234,7 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 |---|---|---|---|---|
 | ✅ | GET | `/v1/me` | U | `Me` |
 | ✅ | PATCH | `/v1/me` | U | displayName, username (`null` clears), avatarUrl (`https`, `null` clears), locale, favouriteTeamId (`null` clears) → `Me` |
-| 🔜 | PATCH | `/v1/me/privacy` | U | Future privacy settings. Prediction visibility is fixed in v1.0 (DEC-21: friends after kickoff) |
+| 🔜 | PATCH | `/v1/me/privacy` | U | **P8e (designed):** `{ showOnlineStatus: boolean }` → `200 { showOnlineStatus }` (default `true`, DEC-91). Prediction visibility stays fixed in v1.0 (DEC-21: friends after kickoff) |
 | ✅ | DELETE | `/v1/me` | U (recent sign-in) | Request deletion → `202`; signs out every device; signing in during the grace period cancels it. `403 RECENT_SIGN_IN_REQUIRED` when the sign-in is too old |
 | ✅ | GET | `/v1/users/{userId}` | U | `PublicUser` + `relationship` (`SELF`, `NONE`, `FRIENDS`, `REQUEST_SENT`, `REQUEST_RECEIVED`, + `requestId`); a block → `404` (03 §7.1) |
 | ✅ | GET | `/v1/users?query=&cursor=` | U | Search: username prefix or display name containing `query` (2..50 chars); 30/min per user; excludes you and blocks both ways |
@@ -292,7 +295,9 @@ Matchmaking can also be joined over WS (`matchmaking:join`). Room lifecycle is R
 | ✅ | DELETE | `/v1/battle-rooms/{roomId}` | U (host) | Close the room (`204`) |
 | ✅ | GET | `/v1/battles/{battleId}` | U (participant) | `BattleSummary` while running; `BattleDetail` after completion |
 | ✅ | GET | `/v1/me/battles?mode=&cursor=` | U | History (`BattleSummary[]`) |
-| 🔜 | POST | `/v1/battle-rooms/{roomId}/invites` | U (member) | Invite friends directly (push notification), in addition to sharing the code |
+| 🔜 | POST | `/v1/battle-rooms/{roomId}/invites` | U (member) | **P8e (designed, 03 §3.6):** `{userIds}` (at most `rooms.invites.maxPerRequest`) while in `LOBBY` → `200 { results: [{ userId, result: 'INVITED' \| 'ALREADY_INVITED' \| 'ALREADY_MEMBER' \| 'NOT_AVAILABLE' }] }` (`409 ROOM_NOT_IN_LOBBY`). `NOT_AVAILABLE` = not a friend, blocked either way, or deleted. Invitees get WS `room:invite`; push notifications come in step two |
+| 🔜 | GET | `/v1/me/room-invites` | U | **P8e (designed):** `{ items: RoomInvite[] }`: my pending invites that have not expired, to rooms still open, newest first. Accept = `POST /v1/battle-rooms/join {code}` |
+| 🔜 | DELETE | `/v1/me/room-invites/{inviteId}` | U | **P8e (designed):** decline → `204`; repeated or someone else's invite also `204`; the inviter is not told (DEC-90) |
 
 ### 6.8 Leaderboards
 
@@ -331,6 +336,7 @@ Matchmaking can also be joined over WS (`matchmaking:join`). Room lifecycle is R
 | ✅ | POST | `/v1/friend-requests/{requestId}/decline` | U (addressee) | |
 | ✅ | DELETE | `/v1/friend-requests/{requestId}` | U (requester) | Cancel |
 | ✅ | GET | `/v1/me/friends?cursor=` | U | Friends |
+| 🔜 | GET | `/v1/me/friends/online` | U | **P8e (designed, 03 §3.6):** `{ items: PublicUser[], hidden: boolean }`: friends who are online and show it. `hidden: true` with no items when I hide my own status (DEC-91) |
 | ✅ | DELETE | `/v1/me/friends/{userId}` | U | Unfriend |
 | ✅ | PUT | `/v1/me/blocks/{userId}` | U | Block (removes friendship and pending requests) |
 | ✅ | DELETE | `/v1/me/blocks/{userId}` | U | Unblock |
@@ -360,6 +366,7 @@ Mock match control and question import are **CLI commands**, not HTTP endpoints,
 | Prediction PUT | 60/min per user |
 | `POST /battle-rooms/join` | 10/min and 60/hour per user; 30/min per IP (code guessing). **Built (P8a):** 10/min per user (`RATE_LIMIT_ROOM_JOINS_PER_MINUTE`); the hourly and per-IP limits are not built yet |
 | `POST /battle-rooms` | 20/hour per user |
+| `POST /battle-rooms/{roomId}/invites` | 30/hour per user (P8e, designed) |
 | Matchmaking join (REST + WS) | 30/min per user |
 
 ## 8. Versioning and compatibility
