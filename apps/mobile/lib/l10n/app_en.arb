@@ -1157,8 +1157,99 @@
   "@roomHostBadge": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
+  "roomInviteBannerJoin": "Join",
+  "@roomInviteBannerJoin": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteBannerPlayers": "{count} players waiting for you",
+  "@roomInviteBannerPlayers": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomInviteBannerTitle": "{name} invites you to a room",
+  "@roomInviteBannerTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomInviteClose": "Close",
+  "@roomInviteClose": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteDone": "Done, back to the room",
+  "@roomInviteDone": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteErrorFull": "The room is full, you cannot invite anyone else.",
+  "@roomInviteErrorFull": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteErrorTooMany": "Too many at once, pick fewer.",
+  "@roomInviteErrorTooMany": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteFindsItLater": "Sees it when they open the app",
+  "@roomInviteFindsItLater": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
   "roomInviteFriendsButton": "Invite friends",
   "@roomInviteFriendsButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteLoadFailed": "We could not load your friends.",
+  "@roomInviteLoadFailed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteNoFriends": "No friends yet. Send them the room link.",
+  "@roomInviteNoFriends": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteNoMatch": "No friend has this name.",
+  "@roomInviteNoMatch": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInvitePickFriends": "Pick friends to invite",
+  "@roomInvitePickFriends": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultAlreadyInvited": "Already invited",
+  "@roomInviteResultAlreadyInvited": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultAlreadyMember": "In the room",
+  "@roomInviteResultAlreadyMember": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultInvited": "Invited",
+  "@roomInviteResultInvited": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultNotAvailable": "Not available",
+  "@roomInviteResultNotAvailable": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteSearchHint": "Search your friends",
+  "@roomInviteSearchHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteSend": "Send the invite ({count})",
+  "@roomInviteSend": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomInviteTitle": "Invite friends",
+  "@roomInviteTitle": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
   "roomJoinButton": "Join",
