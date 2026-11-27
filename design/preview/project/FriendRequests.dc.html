@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>طلبات الصداقة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <dc-import name="ScreenHeader" title="طلبات الصداقة" back-href="Squad.dc.html" hint-size="390px,104px"></dc-import>
+
+  <div style="box-sizing: border-box; padding: 4px 16px 0; display: flex; flex-direction: column; gap: 18px">
+    <section aria-label="جالك" style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0 0 2px; font-size: 13px; font-weight: 500; color: #93A89A">جالك · 2</h2>
+      <sc-for list="{{ incoming }}" as="person" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #0E1B14">
+          <span style="width: 38px; height: 38px; flex: none; border-radius: 19px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">{{ person.initials }}</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+            <span style="font-size: 14px; font-weight: 600">{{ person.name }}</span>
+            <span style="font-size: 12px; color: #93A89A">{{ person.when }}</span>
+          </span>
+          <button type="button" style="min-height: 36px; padding: 0 14px; border-radius: 10px; border: 0; background: #FFB21A; color: #1A1200; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">اقبل</button>
+          <button type="button" aria-label="{{ person.declineLabel }}" style="width: 36px; height: 36px; border-radius: 10px; border: 0; background: #15261C; color: #93A89A; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-label="بعته" style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0 0 2px; font-size: 13px; font-weight: 500; color: #93A89A">بعته · 1</h2>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #0E1B14">
+        <span style="width: 38px; height: 38px; flex: none; border-radius: 19px; background: #15261C; color: #93A89A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">ك م</span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 14px; font-weight: 600">كريم مصطفى</span>
+          <span style="font-size: 12px; color: #93A89A">مستني يرد</span>
+        </span>
+        <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(238,243,234,0.16); background: none; color: #93A89A; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">الغي</button>
+      </div>
+    </section>
+
+    <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #93A89A">لما ترفض طلب، اللي بعته مش بيعرف. ولو حد بيضايقك تقدر تعمله بلوك من البروفايل بتاعه.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      incoming: [
+        { initials: 'ك ع', name: 'كريمة علي', when: 'من ساعتين', declineLabel: 'ارفض طلب كريمة علي' },
+        { initials: 'ح', name: 'حسن', when: 'امبارح', declineLabel: 'ارفض طلب حسن' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

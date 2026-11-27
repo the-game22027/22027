@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الهجمة · ملعب الهجمة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: -140px; top: 110px; width: 670px; height: 580px; border-radius: 50%; background: radial-gradient(closest-side, {{ mainGlow }}, rgba(7,17,12,0) 100%)"></div>
+  <div style="position: absolute; left: -90px; top: 200px; width: 220px; height: 340px; border-radius: 50%; background: radial-gradient(closest-side, {{ westEastGlow }}, rgba(7,17,12,0) 100%)"></div>
+  <div style="position: absolute; right: -90px; top: 200px; width: 220px; height: 340px; border-radius: 50%; background: radial-gradient(closest-side, {{ westEastGlow }}, rgba(7,17,12,0) 100%)"></div>
+  <div style="position: absolute; left: 65px; top: 50px; width: 260px; height: 180px; border-radius: 50%; background: radial-gradient(closest-side, {{ northSouthGlow }}, rgba(7,17,12,0) 100%)"></div>
+
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 0">
+    <g stroke="{{ pitchLines }}" stroke-width="1.2">
+      <rect x="16" y="92" width="358" height="700" rx="4"></rect>
+      <line x1="195" y1="92" x2="195" y2="792"></line>
+      <circle cx="195" cy="442" r="56"></circle>
+      <rect x="16" y="292" width="52" height="300"></rect>
+      <rect x="322" y="292" width="52" height="300"></rect>
+    </g>
+
+    <g stroke="{{ hexMesh }}" stroke-width="1">
+      <polygon points="95,150 135,173 135,219 95,242 55,219 55,173"></polygon>
+      <polygon points="175,150 215,173 215,219 175,242 135,219 135,173"></polygon>
+      <polygon points="255,150 295,173 295,219 255,242 215,219 215,173"></polygon>
+      <polygon points="335,150 375,173 375,219 335,242 295,219 295,173"></polygon>
+      <polygon points="55,219 95,242 95,288 55,311 15,288 15,242"></polygon>
+      <polygon points="135,219 175,242 175,288 135,311 95,288 95,242"></polygon>
+      <polygon points="215,219 255,242 255,288 215,311 175,288 175,242"></polygon>
+      <polygon points="295,219 335,242 335,288 295,311 255,288 255,242"></polygon>
+      <polygon points="95,288 135,311 135,357 95,380 55,357 55,311"></polygon>
+      <polygon points="175,288 215,311 215,357 175,380 135,357 135,311"></polygon>
+      <polygon points="255,288 295,311 295,357 255,380 215,357 215,311"></polygon>
+      <polygon points="335,288 375,311 375,357 335,380 295,357 295,311"></polygon>
+      <polygon points="55,357 95,380 95,426 55,449 15,426 15,380"></polygon>
+      <polygon points="135,357 175,380 175,426 135,449 95,426 95,380"></polygon>
+      <polygon points="215,357 255,380 255,426 215,449 175,426 175,380"></polygon>
+      <polygon points="295,357 335,380 335,426 295,449 255,426 255,380"></polygon>
+    </g>
+
+    <path d="M22 330 L95 330 L135 265 L215 265 L255 330 L368 330" stroke="{{ attackVector }}" stroke-width="2.2" stroke-dasharray="{{ attackDash }}"></path>
+    <path d="M195 102 L195 196 L175 265 L215 334 L195 456" stroke="{{ rivalVector }}" stroke-width="2" stroke-dasharray="5 9"></path>
+
+    <sc-if value="{{ showClearRing }}" hint-placeholder-val="{{ false }}">
+      <circle cx="195" cy="316" r="78" stroke="rgba(255,178,26,0.42)" stroke-width="1.6" stroke-dasharray="6 6"></circle>
+      <circle cx="195" cy="316" r="108" stroke="rgba(255,178,26,0.18)" stroke-width="1.2" stroke-dasharray="3 9"></circle>
+    </sc-if>
+  </svg>
+
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 290px; background: linear-gradient(to top, rgba(7,17,12,0.98) 46%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["calm","myPick","rivalPick","race","clear","locked","claimedMe","claimedRival","win","loss"],"default":"myPick"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'myPick';
+    const looks = {
+      calm: {
+        mainGlow: 'rgba(255,178,26,0.08)',
+        westEastGlow: 'rgba(255,178,26,0.12)',
+        northSouthGlow: 'rgba(91,184,255,0.10)',
+        hexMesh: 'rgba(238,243,234,0.07)',
+        attackVector: 'rgba(255,178,26,0.34)',
+        rivalVector: 'rgba(91,184,255,0.26)',
+        attackDash: '7 7',
+        tint: 'rgba(0,0,0,0)',
+      },
+      myPick: {
+        mainGlow: 'rgba(255,178,26,0.11)',
+        westEastGlow: 'rgba(255,178,26,0.18)',
+        northSouthGlow: 'rgba(91,184,255,0.05)',
+        hexMesh: 'rgba(255,178,26,0.08)',
+        attackVector: 'rgba(255,178,26,0.38)',
+        rivalVector: 'rgba(91,184,255,0.12)',
+        attackDash: '6 6',
+        tint: 'rgba(0,0,0,0)',
+      },
+      rivalPick: {
+        mainGlow: 'rgba(91,184,255,0.11)',
+        westEastGlow: 'rgba(255,178,26,0.05)',
+        northSouthGlow: 'rgba(91,184,255,0.18)',
+        hexMesh: 'rgba(91,184,255,0.08)',
+        attackVector: 'rgba(255,178,26,0.12)',
+        rivalVector: 'rgba(91,184,255,0.38)',
+        attackDash: '8 8',
+        tint: 'rgba(0,0,0,0)',
+      },
+      race: {
+        mainGlow: 'rgba(255,178,26,0.14)',
+        westEastGlow: 'rgba(255,178,26,0.12)',
+        northSouthGlow: 'rgba(91,184,255,0.12)',
+        hexMesh: 'rgba(238,243,234,0.08)',
+        attackVector: 'rgba(255,178,26,0.28)',
+        rivalVector: 'rgba(91,184,255,0.28)',
+        attackDash: '2 6',
+        tint: 'rgba(0,0,0,0)',
+      },
+      clear: {
+        mainGlow: 'rgba(255,178,26,0.18)',
+        westEastGlow: 'rgba(255,178,26,0.22)',
+        northSouthGlow: 'rgba(91,184,255,0.10)',
+        hexMesh: 'rgba(255,178,26,0.11)',
+        attackVector: 'rgba(255,178,26,0.52)',
+        rivalVector: 'rgba(91,184,255,0.18)',
+        attackDash: '3 5',
+        tint: 'rgba(255,178,26,0.03)',
+      },
+      locked: {
+        mainGlow: 'rgba(240,68,58,0.16)',
+        westEastGlow: 'rgba(240,68,58,0.12)',
+        northSouthGlow: 'rgba(91,184,255,0.10)',
+        hexMesh: 'rgba(240,68,58,0.08)',
+        attackVector: 'rgba(240,68,58,0.30)',
+        rivalVector: 'rgba(91,184,255,0.22)',
+        attackDash: '4 8',
+        tint: 'rgba(240,68,58,0.05)',
+      },
+      claimedMe: {
+        mainGlow: 'rgba(47,211,107,0.16)',
+        westEastGlow: 'rgba(255,178,26,0.20)',
+        northSouthGlow: 'rgba(91,184,255,0.06)',
+        hexMesh: 'rgba(47,211,107,0.09)',
+        attackVector: 'rgba(47,211,107,0.55)',
+        rivalVector: 'rgba(91,184,255,0.12)',
+        attackDash: '0',
+        tint: 'rgba(0,0,0,0)',
+      },
+      claimedRival: {
+        mainGlow: 'rgba(91,184,255,0.16)',
+        westEastGlow: 'rgba(255,178,26,0.06)',
+        northSouthGlow: 'rgba(91,184,255,0.22)',
+        hexMesh: 'rgba(91,184,255,0.10)',
+        attackVector: 'rgba(255,178,26,0.12)',
+        rivalVector: 'rgba(91,184,255,0.55)',
+        attackDash: '0',
+        tint: 'rgba(0,0,0,0)',
+      },
+      win: {
+        mainGlow: 'rgba(47,211,107,0.22)',
+        westEastGlow: 'rgba(255,178,26,0.26)',
+        northSouthGlow: 'rgba(91,184,255,0.04)',
+        hexMesh: 'rgba(47,211,107,0.12)',
+        attackVector: 'rgba(255,178,26,0.75)',
+        rivalVector: 'rgba(91,184,255,0.10)',
+        attackDash: '0',
+        tint: 'rgba(47,211,107,0.03)',
+      },
+      loss: {
+        mainGlow: 'rgba(240,68,58,0.18)',
+        westEastGlow: 'rgba(255,178,26,0.05)',
+        northSouthGlow: 'rgba(91,184,255,0.24)',
+        hexMesh: 'rgba(91,184,255,0.10)',
+        attackVector: 'rgba(255,178,26,0.10)',
+        rivalVector: 'rgba(91,184,255,0.72)',
+        attackDash: '0',
+        tint: 'rgba(240,68,58,0.04)',
+      },
+    };
+    const look = looks[mode] || looks.myPick;
+    return Object.assign({}, look, {
+      pitchLines: 'rgba(238,243,234,0.055)',
+      showClearRing: mode === 'clear',
+    });
+  }
+}
+</script>
+</body>
+</html>

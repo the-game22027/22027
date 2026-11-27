@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مضروبة · ملف القضية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="ForgedDesk" mode="{{ worldMode }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="مضروبة" round="خلصت الفقرة" segment-no="3" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <div role="tablist" style="position: absolute; top: 124px; left: 16px; right: 16px; display: flex; gap: 6px">
+    <button type="button" role="tab" onClick="{{ showWon }}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ wonBg }}; color: {{ wonColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">كسبت الفقرة</button>
+    <button type="button" role="tab" onClick="{{ showLost }}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ lostBg }}; color: {{ lostColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">كريم كسب</button>
+  </div>
+
+  <div role="status" style="position: absolute; top: 178px; left: 16px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+    <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 36px; line-height: 1.1; color: {{ headlineColor }}">{{ headline }}</h1>
+    <span style="font-size: 13px; color: #93A89A; line-height: 1.5">{{ summaryLine }}</span>
+  </div>
+
+  <section aria-label="كدبة الماتش" style="position: absolute; top: 262px; left: 16px; right: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1.5px solid rgba(240,68,58,0.55); display: flex; flex-direction: column; gap: 6px; overflow: hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 12px; font-weight: 600; color: #F0443A">كدبة الماتش</span>
+      <span style="font-size: 11px; color: #93A89A">{{ lieMatch }}</span>
+    </div>
+    <span style="font-family: Lalezar, sans-serif; font-size: 22px; line-height: 1.35">{{ lieLine }}</span>
+    <span style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+      <span style="text-decoration: line-through; text-decoration-thickness: 2px; color: #F0443A">{{ lieFake }}</span>
+      <span style="color: #93A89A">الحقيقة:</span>
+      <span style="font-weight: 600; color: #2FD36B">{{ lieTruth }}</span>
+    </span>
+    <span style="font-size: 12px; color: #93A89A">{{ lieWho }}</span>
+    <div aria-hidden="true" style="position: absolute; left: 14px; top: 10px; padding: 0 8px; border: 2px solid rgba(240,68,58,0.55); border-radius: 8px; color: rgba(240,68,58,0.70); font-family: Lalezar, sans-serif; font-size: 16px; transform: rotate(-12deg)">مضروبة</div>
+  </section>
+
+  <section aria-label="ملف القضية" style="position: absolute; top: 432px; left: 16px; right: 16px; bottom: 134px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto">
+    <span style="font-size: 12px; font-weight: 600">ملف القضية · جولة بجولة</span>
+    <sc-for list="{{ rows }}" as="row" hint-placeholder-count="6">
+      <div style="display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 12px; background: #15261C; border: 1px solid rgba(238,243,234,0.10)">
+        <span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #1D3326; color: {{ row.byColor }}; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 12px">{{ row.no }}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 12.5px; font-weight: 600; line-height: 1.4">{{ row.what }}</span>
+          <span style="font-size: 11px; color: #93A89A; line-height: 1.4">{{ row.call }}</span>
+        </span>
+        <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 15px; color: {{ row.pointsColor }}">{{ row.points }}</span>
+      </div>
+    </sc-for>
+  </section>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; gap: 8px">
+      <button type="button" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">شير كدبة الماتش</button>
+      <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+    </div>
+    <button type="button" style="min-height: 44px; background: none; border: 0; color: #93A89A; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer">في معلومة غلط في كارت؟ بلّغ</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const view = (this.state && this.state.view) || 'won';
+    const me = { color: '#FFB21A', points: '#FFB21A' };
+    const rival = { color: '#5BB8FF', points: '#5BB8FF' };
+    // Each round has two lines: my lie on كريم's card, and كريم's lie on mine.
+    const row = (no, who, what, call, points) => ({
+      no: String(no),
+      byColor: who === 'me' ? me.color : rival.color,
+      what,
+      call,
+      points: points.text,
+      pointsColor: points.who === 'me' ? me.points : rival.points,
+    });
+    const views = {
+      won: {
+        worldMode: 'found', meScore: '10', rivalScore: '5',
+        headline: 'كسبت 10-5', headlineColor: '#2FD36B',
+        summaryLine: 'كشفت «إيسكو»، وعرفت إن كارت 2012 نضيف، وكدبتين ليك عدّوا على كريم',
+        lieMatch: 'نهائي كأس العالم 2022',
+        lieLine: 'كريم صدّق إن إنزو فرنانديز هو اللي صنع جول دي ماريا',
+        lieFake: 'إنزو فرنانديز', lieTruth: 'ماك أليستر',
+        lieWho: 'كدبتك · كريم شك في «دي بول» وساب المضروب',
+        rows: [
+          row(1, 'me', 'زوّرت لكريم: صانع جول دي ماريا بقى «إنزو فرنانديز»', 'كريم شك في «دي بول»', { who: 'me', text: '+2' }),
+          row(1, 'rival', 'كريم زوّرلك: «إيسكو» أساسي بدل «خضيرة»', 'انت كشفتها وكتبت «خضيرة»', { who: 'me', text: '+3' }),
+          row(2, 'me', 'زوّرت لكريم: صانع جول كريسبو التاني بقى «سيدورف»', 'كريم كشفها وكتب «كاكا»', { who: 'rival', text: '+3' }),
+          row(2, 'rival', 'كريم ساب كارت نهائي 2012 نضيف', 'انت قلت «نضيف»', { who: 'me', text: '+3' }),
+          row(3, 'me', 'زوّرت لكريم: كابتن ليفربول بقى «فان دايك»', 'كريم قال الكارت نضيف', { who: 'me', text: '+2' }),
+          row(3, 'rival', 'كريم زوّرلك: «توريس» أساسي بدل «بيدرو»', 'انت شكيت في «فيا»', { who: 'rival', text: '+2' }),
+        ],
+      },
+      lost: {
+        worldMode: 'fooled', meScore: '2', rivalScore: '10',
+        headline: 'كريم كسب 10-2', headlineColor: '#F0443A',
+        summaryLine: 'كريم ضحك عليك 3 مرات، ومعدّاش عليه غير الكارت اللي سبته نضيف',
+        lieMatch: 'نهائي كأس العالم 2010',
+        lieLine: 'صدّقت إن فرناندو توريس لعب أساسي في نهائي 2010',
+        lieFake: 'توريس', lieTruth: 'بيدرو',
+        lieWho: 'كدبة كريم · انت شكيت في «فيا» وسبت المضروب',
+        rows: [
+          row(1, 'me', 'زوّرت لكريم: صانع جول دي ماريا بقى «إنزو فرنانديز»', 'كريم كشفها وكتب «ماك أليستر»', { who: 'rival', text: '+3' }),
+          row(1, 'rival', 'كريم زوّرلك: «إيسكو» أساسي بدل «خضيرة»', 'انت شكيت في صانع جول بيل', { who: 'rival', text: '+2' }),
+          row(2, 'me', 'سبت كارت نهائي 2005 نضيف', 'كريم شك في «جيرارد»', { who: 'me', text: '+2' }),
+          row(2, 'rival', 'كريم ساب كارت نهائي 2012 نضيف', 'انت شكيت في «ماتا» وكتبت «لامبارد»', { who: 'rival', text: '+2' }),
+          row(3, 'me', 'زوّرت لكريم: كابتن ليفربول بقى «فان دايك»', 'كريم لقيه بس كتب «ميلنر»', { who: 'rival', text: '+1' }),
+          row(3, 'rival', 'كريم زوّرلك: «توريس» أساسي بدل «بيدرو»', 'انت شكيت في «فيا»', { who: 'rival', text: '+2' }),
+        ],
+      },
+    };
+    const v = views[view] || views.won;
+    const on = { bg: '#F3F6EF', color: '#07110C' };
+    const off = { bg: '#15261C', color: '#F3F6EF' };
+    return Object.assign({}, v, {
+      wonBg: view === 'won' ? on.bg : off.bg,
+      wonColor: view === 'won' ? on.color : off.color,
+      lostBg: view === 'lost' ? on.bg : off.bg,
+      lostColor: view === 'lost' ? on.color : off.color,
+      showWon: () => this.setState({ view: 'won' }),
+      showLost: () => this.setState({ view: 'lost' }),
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مضروبة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+@keyframes forged-blink{50%{opacity:.25}}
+@keyframes forged-stamp{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.forged-move{animation:none !important}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="ForgedDesk" mode="{{ worldMode }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="مضروبة" round="{{ roundLabel }}" segment-no="3" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="الحالة" style="position: absolute; top: 124px; left: 16px; right: 16px; height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 16px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; align-items: center; gap: 10px">
+      <span style="flex: none; padding: 4px 10px; border-radius: 999px; background: {{ phaseChipBg }}; color: {{ phaseChipColor }}; font-size: 12px; font-weight: 600">{{ phaseChip }}</span>
+      <span role="status" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #93A89A">
+        <span class="forged-move" style="width: 8px; height: 8px; border-radius: 4px; background: {{ rivalDot }}; animation: {{ rivalDotAnimation }}"></span>
+        {{ rivalLine }}
+      </span>
+      <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ clockColor }}">{{ clockText }}</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isReveal }}" hint-placeholder-val="{{ false }}">
+    <section role="status" style="position: absolute; top: 122px; left: 16px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 32px; line-height: 1.15; color: {{ verdictColor }}">{{ verdictTitle }}</h1>
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ verdictPointsColor }}">{{ verdictPoints }}</span>
+      <span style="font-size: 12.5px; line-height: 1.5; color: #93A89A">{{ verdictLine }}</span>
+    </section>
+  </sc-if>
+
+  <section aria-label="{{ cardLabel }}" style="position: absolute; top: {{ cardTop }}; bottom: {{ cardBottom }}; left: 16px; right: 16px; overflow-y: auto; border-radius: 18px">
+    <div style="position: relative; background: #0E1B14; border: 1.5px solid {{ cardEdge }}; border-radius: 18px; overflow: hidden">
+      <div style="background: #15261C; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 11px; color: #93A89A">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2"></rect><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"></path></svg>
+          <span>{{ comp }} · <span style="font-family: Oswald, sans-serif">{{ year }}</span> · {{ city }}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 10px">
+          <span style="font-size: 15px; font-weight: 600; line-height: 1.3">{{ homeName }}</span>
+          <span dir="ltr" style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 26px; line-height: 1; padding: 4px 12px; border-radius: 10px; background: #07110C; display: flex; gap: 8px">{{ awayGoals }}<span style="color: #93A89A">-</span>{{ homeGoals }}</span>
+          <span style="font-size: 15px; font-weight: 600; line-height: 1.3; text-align: left">{{ awayName }}</span>
+        </div>
+        <span style="font-size: 11px; color: #93A89A; text-align: center">{{ extra }}</span>
+      </div>
+
+      <div style="padding: 8px 12px; border-top: 1px solid rgba(238,243,234,0.10); display: flex; flex-direction: column; gap: 4px; opacity: {{ goalsOpacity }}">
+        <span style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #93A89A"><span>الأهداف</span><span>الدقايق مقفولة</span></span>
+        <sc-for list="{{ goalRows }}" as="g" hint-placeholder-count="4">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 46px">
+            <span dir="ltr" style="flex: none; min-width: 38px; font-family: Oswald, sans-serif; font-weight: 600; font-size: 13px; color: #93A89A; text-align: right">{{ g.min }}'</span>
+            <button type="button" onClick="{{ g.sPress }}" aria-label="{{ g.sLabel }}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; background: {{ g.sBg }}; border: 1.5px solid {{ g.sBorder }}; color: {{ g.sColor }}; box-shadow: {{ g.sShadow }}; font: 500 14px 'Readex Pro', sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer">
+              <span style="text-decoration: {{ g.sDeco }}; text-decoration-thickness: 2px">{{ g.sText }}</span>
+              <span style="display: {{ g.sTruthDisplay }}; color: #2FD36B; font-weight: 600">{{ g.sTruth }}</span>
+            </button>
+            <span style="font-size: 11px; color: #93A89A">{{ g.note }}</span>
+            <span style="display: {{ g.aDisplay }}; font-size: 11px; color: #93A89A">صناعة</span>
+            <button type="button" onClick="{{ g.aPress }}" aria-label="{{ g.aLabel }}" style="display: {{ g.aFlex }}; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; background: {{ g.aBg }}; border: 1.5px solid {{ g.aBorder }}; color: {{ g.aColor }}; box-shadow: {{ g.aShadow }}; font: 500 13px 'Readex Pro', sans-serif; align-items: center; gap: 6px; cursor: pointer">
+              <span style="text-decoration: {{ g.aDeco }}; text-decoration-thickness: 2px">{{ g.aText }}</span>
+              <span style="display: {{ g.aTruthDisplay }}; color: #2FD36B; font-weight: 600">{{ g.aTruth }}</span>
+            </button>
+            <span style="margin-right: auto; font-size: 11px; color: #93A89A">{{ g.team }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="padding: 8px 12px 10px; border-top: 1px solid rgba(238,243,234,0.10); display: flex; flex-direction: column; gap: 8px; opacity: {{ xiOpacity }}">
+        <span style="font-size: 11px; font-weight: 600; color: #93A89A">التشكيلة الأساسية</span>
+        <div role="tablist" style="display: flex; gap: 6px">
+          <button type="button" role="tab" onClick="{{ showHome }}" style="flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid {{ homeTabEdge }}; background: {{ homeTabBg }}; color: {{ homeTabColor }}; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">{{ homeName }}</button>
+          <button type="button" role="tab" onClick="{{ showAway }}" style="flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid {{ awayTabEdge }}; background: {{ awayTabBg }}; color: {{ awayTabColor }}; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">{{ awayName }}</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{ xiChips }}" as="c" hint-placeholder-count="11">
+            <button type="button" onClick="{{ c.press }}" aria-label="{{ c.label }}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; background: {{ c.bg }}; border: 1.5px solid {{ c.border }}; color: {{ c.color }}; box-shadow: {{ c.shadow }}; font: 500 13px 'Readex Pro', sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer">
+              <span style="text-decoration: {{ c.deco }}; text-decoration-thickness: 2px">{{ c.text }}</span>
+              <span style="display: {{ c.truthDisplay }}; color: #2FD36B; font-weight: 600">{{ c.truth }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="padding: 8px 12px 12px; border-top: 1px solid rgba(238,243,234,0.10); display: flex; flex-direction: column; gap: 6px; opacity: {{ capOpacity }}">
+        <span style="font-size: 11px; font-weight: 600; color: #93A89A">الكابتن</span>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+          <sc-for list="{{ capChips }}" as="c" hint-placeholder-count="2">
+            <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+              <span style="font-size: 11px; color: #93A89A">{{ c.team }}</span>
+              <button type="button" onClick="{{ c.press }}" aria-label="{{ c.label }}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; background: {{ c.bg }}; border: 1.5px solid {{ c.border }}; color: {{ c.color }}; box-shadow: {{ c.shadow }}; font: 500 13px 'Readex Pro', sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
+                <span style="text-decoration: {{ c.deco }}; text-decoration-thickness: 2px">{{ c.text }}</span>
+                <span style="display: {{ c.truthDisplay }}; color: #2FD36B; font-weight: 600">{{ c.truth }}</span>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{ isReveal }}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: 12px; top: 58px; transform: rotate(-10deg); pointer-events: none">
+          <span class="forged-move" style="display: block; padding: 0 12px; border: 3px solid {{ stampColor }}; border-radius: 10px; background: rgba(7,17,12,0.82); color: {{ stampColor }}; font-family: Lalezar, sans-serif; font-size: 28px; line-height: 1.3; animation: forged-stamp .35s cubic-bezier(.3,1.6,.5,1)">{{ stampText }}</span>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+
+  <sc-if value="{{ forgeIdle }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 14px 24px 34px; background: #0E1B14; border-top: 1px solid rgba(238,243,234,0.16); display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; font-weight: 500; line-height: 1.5">ده الكارت الحقيقي اللي رايح لكريم. <span style="color: #93A89A; font-weight: 400">دوس على اسم وغيّره.</span></span>
+      <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: rgba(238,243,234,0.10); overflow: hidden"><div style="height: 4px; width: {{ clockWidth }}; background: {{ clockBar }}"></div></div>
+      <button type="button" onClick="{{ leaveClean }}" style="min-height: 48px; border-radius: 14px; border: 1.5px dashed {{ cleanEdge }}; background: #15261C; color: {{ cleanColor }}; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">{{ cleanLabel }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ forgeTyping }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
+      <p role="alert" style="position: absolute; left: 16px; right: 16px; bottom: 208px; margin: 0; padding: 6px 12px; border-radius: 12px; background: rgba(240,68,58,0.14); border: 1px solid rgba(240,68,58,0.45); color: #FF8A84; font-size: 12.5px; line-height: 1.5">{{ error }}</p>
+    </sc-if>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <dc-import name="AnswerBar" prompt="{{ answerPrompt }}" value="{{ draft }}" placeholder="الاسم المضروب" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="زوّر" accent="#FFB21A" show-skip="{{ yes }}" skip-label="اختار اسم تاني" on-input="{{ handleInput }}" on-send="{{ handleSend }}" on-skip="{{ unselect }}" hint-size="390px,200px"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ investigateIdle }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 14px 24px 34px; background: #0E1B14; border-top: 1px solid rgba(238,243,234,0.16); display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; font-weight: 500; line-height: 1.5">ده الكارت اللي كريم زوّرهولك. <span style="color: #93A89A; font-weight: 400">دوّر على الاسم المضروب.</span></span>
+      <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: rgba(238,243,234,0.10); overflow: hidden"><div style="height: 4px; width: {{ clockWidth }}; background: {{ clockBar }}"></div></div>
+      <sc-if value="{{ hasLens }}" hint-placeholder-val="{{ false }}">
+        <span role="status" style="font-size: 13px; font-weight: 600; color: #FFB21A">{{ lensLine }}</span>
+      </sc-if>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+        <button type="button" onClick="{{ callClean }}" style="min-height: 48px; border-radius: 14px; border: 1px solid rgba(47,211,107,0.45); background: #15261C; color: #2FD36B; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">الكارت نضيف</button>
+        <button type="button" onClick="{{ useLens }}" style="min-height: 48px; border-radius: 14px; border: 1.5px dashed {{ lensEdge }}; background: #15261C; color: {{ lensColor }}; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">{{ lensLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ investigateTyping }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
+      <p role="alert" style="position: absolute; left: 16px; right: 16px; bottom: 208px; margin: 0; padding: 6px 12px; border-radius: 12px; background: rgba(240,68,58,0.14); border: 1px solid rgba(240,68,58,0.45); color: #FF8A84; font-size: 12.5px; line-height: 1.5">{{ error }}</p>
+    </sc-if>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <dc-import name="AnswerBar" prompt="{{ answerPrompt }}" value="{{ draft }}" placeholder="{{ answerPlaceholder }}" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="مضروبة!" accent="#FFB21A" show-skip="{{ yes }}" skip-label="اختار اسم تاني" on-input="{{ handleInput }}" on-send="{{ handleSend }}" on-skip="{{ unselect }}" hint-size="390px,200px"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isReveal }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; display: flex; flex-direction: column; gap: 8px">
+      <div style="padding: 10px 12px; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.12); display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; line-height: 1.5">
+        <span style="font-size: 11px; color: #93A89A">{{ otherTitle }}</span>
+        <span><b style="font-weight: 600; color: #FFB21A">{{ otherMeBy }}</b> {{ otherMe }}</span>
+        <span><b style="font-weight: 600; color: #5BB8FF">كريم:</b> {{ otherRival }}</span>
+        <span style="font-weight: 600; color: {{ otherResultColor }}">{{ otherResult }}</span>
+      </div>
+      <sc-if value="{{ moreRounds }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ nextRound }}" style="height: 52px; border-radius: 14px; border: 0; background: #1D3326; color: #F3F6EF; font: 600 16px 'Readex Pro', sans-serif; cursor: pointer">الجولة الجاية</button>
+      </sc-if>
+      <sc-if value="{{ segmentOver }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 8px">
+          <a href="ForgedResult.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">{{ finalLabel }}</a>
+          <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["forge","forgeRejected","investigate","lens","revealFound","revealFooled"],"default":"forge"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  config() {
+    // Every number here is a pending default (the pitch's open decisions): seconds, points, the bot's odds.
+    return {
+      rounds: 3,
+      forgeSeconds: 25,
+      investigateSeconds: 35,
+      points: { found: 3, sniffed: 1, fooled: 2, cleanCalled: 3 },
+      botKnows: { scorer: 0.85, captain: 0.6, starter: 0.5, assist: 0.45 },
+      botForgeWeight: { starter: 1, assist: 6, captain: 4, scorer: 3 },
+    };
+  }
+  finals() {
+    // Real finals, written by hand. The first 11 of each squad started; the rest came off the bench.
+    // goals: [minute, side, scorer, assist, note].
+    return [
+      { comp: 'نهائي دوري أبطال أوروبا', year: 2005, city: 'إسطنبول', extra: 'بعد وقت إضافي · ليفربول كسب بالترجيح 3-2',
+        home: ['ميلان', 'ديدا|dida', 'كافو|cafu', 'ستام|stam', 'نيستا|nesta', 'مالديني|maldini', 'جاتوزو|gattuso', 'بيرلو|pirlo', 'سيدورف|seedorf', 'كاكا|kaka', 'شيفتشينكو|shevchenko|شيفشينكو', 'كريسبو|crespo', 'روي كوستا|rui costa', 'سيرجينيو|serginho', 'توماسون|tomasson'],
+        away: ['ليفربول', 'دوديك|dudek', 'فينان|finnan', 'كاراجر|carragher|كاراغر', 'هيبيا|hyypia', 'تراوري|traore', 'ريسه|riise|ريزه', 'جيرارد|gerrard', 'تشابي ألونسو|alonso|xabi alonso', 'لويس جارسيا|luis garcia', 'كيويل|kewell', 'باروش|baros', 'شميتسر|smicer|سميتشر', 'هامان|hamann', 'سيسيه|cisse'],
+        goals: [['1', 'h', 'مالديني', 'بيرلو'], ['39', 'h', 'كريسبو', 'شيفتشينكو'], ['44', 'h', 'كريسبو', 'كاكا'], ['54', 'a', 'جيرارد', 'ريسه'], ['56', 'a', 'شميتسر', null], ['60', 'a', 'تشابي ألونسو', null]],
+        cap: ['مالديني', 'جيرارد'] },
+      { comp: 'نهائي كأس العالم', year: 2010, city: 'جوهانسبرج', extra: 'بعد وقت إضافي',
+        home: ['هولندا', 'ستيكلنبرج|stekelenburg', 'فان دير فيل|van der wiel', 'هيتينجا|heitinga', 'ماتيسن|mathijsen', 'فان برونكهورست|van bronckhorst|برونكهورست', 'فان بوميل|van bommel|بوميل', 'دي يونج|de jong', 'روبن|robben', 'شنايدر|sneijder', 'كاوت|kuyt|كويت', 'فان بيرسي|van persie|بيرسي', 'إيليا|elia', 'فان دير فارت|van der vaart', 'برافهايد|braafheid'],
+        away: ['إسبانيا', 'كاسياس|casillas', 'راموس|ramos', 'بيكيه|pique', 'بويول|puyol', 'كابديفيلا|capdevila', 'بوسكيتس|busquets', 'تشابي ألونسو|alonso|xabi alonso', 'تشافي|xavi', 'إنييستا|iniesta|انيستا', 'بيدرو|pedro', 'فيا|villa|دافيد فيا', 'فابريجاس|fabregas', 'نافاس|navas|خيسوس نافاس', 'توريس|torres'],
+        goals: [['116', 'a', 'إنييستا', 'فابريجاس']],
+        cap: ['فان برونكهورست', 'كاسياس'] },
+      { comp: 'نهائي دوري أبطال أوروبا', year: 2012, city: 'ميونخ', extra: 'بعد وقت إضافي · تشيلسي كسب بالترجيح 4-3',
+        home: ['بايرن ميونخ', 'نوير|neuer', 'لام|lahm', 'بواتينج|boateng', 'تيموشوك|tymoshchuk', 'كونتينتو|contento', 'شفاينشتايجر|schweinsteiger', 'كروس|kroos', 'روبن|robben', 'مولر|muller', 'ريبيري|ribery', 'جوميز|gomez', 'أوليتش|olic', 'فان بويتن|van buyten'],
+        away: ['تشيلسي', 'تشيك|cech|شيك', 'بوسينجوا|bosingwa', 'كاهيل|cahill', 'ديفيد لويز|david luiz', 'آشلي كول|ashley cole|كول', 'ميكيل|mikel|جون أوبي ميكيل', 'لامبارد|lampard', 'كالو|kalou', 'ماتا|mata', 'برتراند|bertrand', 'دروجبا|drogba', 'مالودا|malouda', 'توريس|torres'],
+        goals: [['83', 'h', 'مولر', 'كروس'], ['88', 'a', 'دروجبا', 'ماتا']],
+        cap: ['لام', 'لامبارد'] },
+      { comp: 'نهائي دوري أبطال أوروبا', year: 2014, city: 'لشبونة', extra: 'بعد وقت إضافي',
+        home: ['ريال مدريد', 'كاسياس|casillas', 'كارفاخال|carvajal', 'فاران|varane', 'راموس|ramos', 'كوينتراو|coentrao', 'خضيرة|khedira|خضيره', 'مودريتش|modric', 'دي ماريا|di maria', 'بيل|bale', 'بنزيما|benzema|بنزيمه', 'رونالدو|ronaldo|كريستيانو', 'مارسيلو|marcelo', 'إيسكو|isco', 'موراتا|morata'],
+        away: ['أتلتيكو مدريد', 'كورتوا|courtois', 'خوانفران|juanfran', 'ميراندا|miranda', 'جودين|godin', 'فيليبي لويس|filipe luis', 'تياجو|tiago', 'جابي|gabi', 'كوكي|koke', 'راؤول جارسيا|raul garcia', 'فيا|villa|دافيد فيا', 'دييجو كوستا|diego costa|كوستا', 'أدريان|adrian', 'ألدرفيريلد|alderweireld', 'سوسا|sosa'],
+        goals: [['36', 'a', 'جودين', null], ['90+3', 'h', 'راموس', 'مودريتش'], ['110', 'h', 'بيل', 'دي ماريا'], ['118', 'h', 'مارسيلو', null], ['120', 'h', 'رونالدو', null, '(جزاء)']],
+        cap: ['كاسياس', 'جابي'] },
+      { comp: 'نهائي دوري أبطال أوروبا', year: 2019, city: 'مدريد', extra: '',
+        home: ['توتنهام', 'لوريس|lloris', 'تريبير|trippier', 'ألدرفيريلد|alderweireld', 'فيرتونجن|vertonghen', 'روز|rose|داني روز', 'سيسوكو|sissoko', 'وينكس|winks', 'ديلي آلي|dele alli|آلي', 'إريكسن|eriksen', 'سون|son', 'كين|kane', 'لوكاس مورا|lucas moura|مورا', 'داير|dier', 'ليورينتي|llorente'],
+        away: ['ليفربول', 'أليسون|alisson', 'ألكسندر أرنولد|alexander arnold|أرنولد', 'ماتيب|matip', 'فان دايك|van dijk', 'روبرتسون|robertson', 'هندرسون|henderson', 'فابينيو|fabinho', 'فينالدوم|wijnaldum', 'صلاح|salah', 'فيرمينو|firmino', 'ماني|mane', 'أوريجي|origi', 'ميلنر|milner', 'جو جوميز|joe gomez|جوميز'],
+        goals: [['2', 'a', 'صلاح', null, '(جزاء)'], ['87', 'a', 'أوريجي', 'ماتيب']],
+        cap: ['لوريس', 'هندرسون'] },
+      { comp: 'نهائي كأس العالم', year: 2022, city: 'لوسيل', extra: 'بعد وقت إضافي · الأرجنتين كسبت بالترجيح 4-2',
+        home: ['الأرجنتين', 'إيميليانو مارتينيز|emiliano martinez|ديبو|dibu', 'مولينا|molina', 'كريستيان روميرو|cristian romero|روميرو', 'أوتاميندي|otamendi', 'تاليافيكو|tagliafico', 'دي بول|de paul', 'إنزو فرنانديز|enzo fernandez|إنزو', 'ماك أليستر|mac allister|ماكاليستر', 'دي ماريا|di maria', 'ميسي|messi', 'جوليان ألفاريز|julian alvarez|ألفاريز', 'أكونيا|acuna', 'مونتييل|montiel', 'لاوتارو مارتينيز|lautaro|لاوتارو', 'باريديس|paredes'],
+        away: ['فرنسا', 'لوريس|lloris', 'كوندي|kounde', 'فاران|varane', 'أوباميكانو|upamecano', 'تيو هيرنانديز|theo hernandez|تيو', 'تشواميني|tchouameni', 'رابيو|rabiot', 'جريزمان|griezmann', 'ديمبيلي|dembele', 'مبابي|mbappe', 'جيرو|giroud', 'تورام|thuram|ماركوس تورام', 'كولو مواني|kolo muani', 'كومان|coman', 'كامافينجا|camavinga'],
+        goals: [['23', 'h', 'ميسي', null, '(جزاء)'], ['36', 'h', 'دي ماريا', 'ماك أليستر'], ['80', 'a', 'مبابي', null, '(جزاء)'], ['81', 'a', 'مبابي', 'تورام'], ['108', 'h', 'ميسي', null], ['118', 'a', 'مبابي', null, '(جزاء)']],
+        cap: ['ميسي', 'لوريس'] },
+    ];
+  }
+  /** Each round: [the card I forge for كريم, the card كريم forges for me], and what كريم did to mine (null = left it clean). */
+  rounds() {
+    return [
+      { forBot: 5, forMe: 3, botForgery: { fieldId: 'xi.h.5', fake: 'إيسكو' } },
+      { forBot: 0, forMe: 2, botForgery: null },
+      { forBot: 4, forMe: 1, botForgery: { fieldId: 'xi.a.9', fake: 'توريس' } },
+    ];
+  }
+  norm(text) {
+    return String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  }
+  distance(a, b) {
+    const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = d[0];
+      d[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const t = d[j];
+        d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = t;
+      }
+    }
+    return d[b.length];
+  }
+  buildSquad(list) {
+    const skip = ['فان', 'van', 'دي', 'de', 'دير', 'der', 'di', 'جو', 'joe'];
+    const players = list.map((entry, i) => {
+      const [name, ...aliases] = entry.split('|');
+      return { name, aliases: [name].concat(aliases), starter: i < 11 };
+    });
+    const owners = {};
+    players.forEach((p, i) => {
+      const forms = new Set();
+      p.aliases.forEach((a) => {
+        const n = this.norm(a);
+        forms.add(n);
+        const words = n.split(' ');
+        if (words.length > 1) words.forEach((w) => { if (!skip.includes(w) && w.length > 2) forms.add(w); });
+      });
+      forms.forEach((f) => { owners[f] = Array.from(new Set((owners[f] || []).concat([i]))); });
+    });
+    // A spelling two players share (لوكاس, جوميز) counts for nobody.
+    const spellings = Object.keys(owners).filter((f) => owners[f].length === 1).map((f) => [f, owners[f][0]]);
+    return { players, spellings };
+  }
+  /** Typo-tolerant match against one team's squad, like the server's judge: index or -1. */
+  findInSquad(squad, raw) {
+    const s = this.norm(raw);
+    if (!s) return -1;
+    let best = -1;
+    let bestDistance = 99;
+    for (const [form, i] of squad.spellings) {
+      if (form === s) return i;
+      const limit = s.length >= 9 ? 2 : s.length >= 5 ? 1 : 0;
+      const d = this.distance(s, form);
+      if (d <= limit && d < bestDistance) { best = i; bestDistance = d; }
+    }
+    return best;
+  }
+  sheets() {
+    if (this.cachedSheets) return this.cachedSheets;
+    const order = (m) => { const [base, plus] = m.split('+').map(Number); return base + (plus || 0) / 100; };
+    this.cachedSheets = this.finals().map((raw) => {
+      const sheet = { raw, teams: { h: { name: raw.home[0], squad: this.buildSquad(raw.home.slice(1)) }, a: { name: raw.away[0], squad: this.buildSquad(raw.away.slice(1)) } }, fields: {}, truth: {} };
+      const add = (id, kind, side, value, goal) => { sheet.fields[id] = { id, kind, side, goal }; sheet.truth[id] = value; };
+      raw.goals.forEach(([, side, scorer, assist], i) => { add('g' + i + '.s', 'scorer', side, scorer, i); if (assist) add('g' + i + '.a', 'assist', side, assist, i); });
+      ['h', 'a'].forEach((side) => sheet.teams[side].squad.players.forEach((p, i) => { if (p.starter) add('xi.' + side + '.' + i, 'starter', side, p.name, null); }));
+      add('cap.h', 'captain', 'h', raw.cap[0], null);
+      add('cap.a', 'captain', 'a', raw.cap[1], null);
+      sheet.order = raw.goals.map((_, i) => i).sort((a, b) => order(raw.goals[a][0]) - order(raw.goals[b][0]));
+      sheet.homeGoals = raw.goals.filter((g) => g[1] === 'h').length;
+      sheet.awayGoals = raw.goals.length - sheet.homeGoals;
+      return sheet;
+    });
+    return this.cachedSheets;
+  }
+  kindLabel(kind) {
+    return { scorer: 'صاحب الهدف', assist: 'صانع الهدف', starter: 'لاعب أساسي', captain: 'الكابتن' }[kind];
+  }
+  partOf(kind) {
+    return { scorer: 'goals', assist: 'goals', starter: 'xi', captain: 'captain' }[kind];
+  }
+  startersShown(sheet, values, side) {
+    return Object.values(sheet.fields).filter((f) => f.kind === 'starter' && f.side === side).map((f) => values[f.id]);
+  }
+  /** The server's forgery rules: a believable lie only, a name from the same team in this match. */
+  checkForgery(sheet, fieldId, raw) {
+    const values = sheet.truth;
+    const field = sheet.fields[fieldId];
+    const truth = sheet.truth[fieldId];
+    const team = sheet.teams[field.side];
+    if (!String(raw || '').trim()) return { error: 'اكتب الاسم المضروب الأول.' };
+    const i = this.findInSquad(team.squad, raw);
+    if (i < 0) return { error: 'لازم يكون لاعب من ' + team.name + ' في الماتش ده.' };
+    const p = team.squad.players[i];
+    if (p.name === truth) return { error: 'ده الاسم الحقيقي. اختار حد تاني.' };
+    if (field.kind === 'starter') {
+      if (truth === values['cap.' + field.side]) return { error: 'ده الكابتن. لو عايز تزوّر الشارة غيّرها من سطر الكابتن.' };
+      if (this.startersShown(sheet, values, field.side).includes(p.name)) return { error: p.name + ' أساسي أصلاً. اختار حد من الدكة.' };
+    }
+    if (field.kind === 'captain' && !this.startersShown(sheet, values, field.side).includes(p.name)) return { error: 'الكابتن لازم يكون من الأساسيين.' };
+    if (field.kind === 'assist' && p.name === values['g' + field.goal + '.s']) return { error: 'مينفعش يصنع لنفسه.' };
+    if (field.kind === 'scorer' && p.name === values['g' + field.goal + '.a']) return { error: 'ده صانع الهدف نفسه، اختار حد تاني.' };
+    return { value: p.name };
+  }
+  isTruthTyped(sheet, fieldId, raw) {
+    const field = sheet.fields[fieldId];
+    const squad = sheet.teams[field.side].squad;
+    const i = this.findInSquad(squad, raw);
+    return i >= 0 && squad.players[i].name === sheet.truth[fieldId];
+  }
+  /** A stable 0..1 number per key, so the bot is the same on every replay of the prototype. */
+  chance(key) {
+    let h = 2166136261;
+    for (const c of String(key)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return ((h >>> 0) % 10000) / 10000;
+  }
+  pickOne(list, key) {
+    return list[Math.floor(this.chance(key) * list.length) % list.length];
+  }
+  /** The forgery the server makes when the forger runs out of time (pending default: a random legal lie). */
+  randomForgery(sheet, key) {
+    const weights = this.config().botForgeWeight;
+    const pool = [];
+    Object.values(sheet.fields).forEach((f) => { for (let i = 0; i < weights[f.kind]; i++) pool.push(f); });
+    for (let tries = 0; tries < 60; tries++) {
+      const f = this.pickOne(pool, key + ':f' + tries);
+      const players = sheet.teams[f.side].squad.players;
+      const candidates = f.kind === 'starter' ? players.filter((p) => !p.starter) : players;
+      const check = this.checkForgery(sheet, f.id, this.pickOne(candidates, key + ':p' + tries).name);
+      if (check.value) return { fieldId: f.id, fake: check.value };
+    }
+    return null;
+  }
+  /** كريم investigates my card: he knows scorers best, assists least. */
+  botInvestigates(sheet, forgery, key) {
+    const ids = Object.keys(sheet.fields);
+    if (!forgery) return this.chance(key + ':clean') < 0.45 ? { pick: 'clean' } : { pick: this.pickOne(ids, key + ':any'), typed: '' };
+    const f = sheet.fields[forgery.fieldId];
+    if (this.chance(key + ':knows') < this.config().botKnows[f.kind]) return { pick: f.id, typed: sheet.truth[f.id] };
+    if (this.chance(key + ':bluff') < 0.2) return { pick: 'clean' };
+    const others = ids.filter((id) => id !== f.id);
+    return { pick: this.pickOne(others, key + ':miss'), typed: '' };
+  }
+  /** Points for the investigator and the forger of one card. */
+  judge(sheet, forgery, call) {
+    const p = this.config().points;
+    if (call.pick === 'timeout') return { kind: 'timeout', investigator: 0, forger: p.fooled };
+    if (!forgery) return call.pick === 'clean' ? { kind: 'cleanRight', investigator: p.cleanCalled, forger: 0 } : { kind: 'bluffed', investigator: 0, forger: p.fooled };
+    if (call.pick === 'clean') return { kind: 'cleanWrong', investigator: 0, forger: p.fooled };
+    if (call.pick !== forgery.fieldId) return { kind: 'missed', investigator: 0, forger: p.fooled };
+    return this.isTruthTyped(sheet, forgery.fieldId, call.typed) ? { kind: 'found', investigator: p.found, forger: 0 } : { kind: 'sniffed', investigator: p.sniffed, forger: 0 };
+  }
+  roundStart(round, scores) {
+    const plan = this.rounds()[(round - 1) % this.rounds().length];
+    return Object.assign({ meScore: 0, rivalScore: 0, myClean: 1, myLens: 1 }, scores || {}, {
+      round,
+      phase: 'forge',
+      clock: this.config().forgeSeconds,
+      botDoneAt: this.config().forgeSeconds - 5 - Math.floor(this.chance('forge' + round) * 9),
+      botDone: false,
+      selected: null,
+      draft: '',
+      error: '',
+      xiSide: 'h',
+      lensPart: null,
+      botForgery: plan.botForgery,
+      myForgery: null,
+      forgedByServer: false,
+      myCall: null,
+      botCall: null,
+      myOutcome: null,
+      botOutcome: null,
+    });
+  }
+  afterForge(s, forgery, byServer) {
+    return {
+      phase: 'investigate',
+      myForgery: forgery,
+      myClean: forgery || byServer ? s.myClean : 0,
+      forgedByServer: !!byServer,
+      clock: this.config().investigateSeconds,
+      botDoneAt: this.config().investigateSeconds - 8 - Math.floor(this.chance('look' + s.round) * 14),
+      botDone: false,
+      selected: null,
+      draft: '',
+      error: '',
+      xiSide: 'h',
+      lensPart: null,
+    };
+  }
+  afterInvestigation(s, call) {
+    const sheets = this.sheets();
+    const plan = this.rounds()[(s.round - 1) % this.rounds().length];
+    const forMe = sheets[plan.forMe];
+    const forBot = sheets[plan.forBot];
+    const botCall = this.botInvestigates(forBot, s.myForgery, 'r' + s.round + ':' + (s.myForgery ? s.myForgery.fieldId + s.myForgery.fake : 'clean'));
+    const myOutcome = this.judge(forMe, s.botForgery, call);
+    const botOutcome = this.judge(forBot, s.myForgery, botCall);
+    const forged = s.botForgery && forMe.fields[s.botForgery.fieldId];
+    return {
+      phase: 'reveal',
+      clock: 0,
+      selected: null,
+      lensPart: null,
+      myCall: call,
+      botCall,
+      myOutcome,
+      botOutcome,
+      xiSide: forged && forged.kind === 'starter' ? forged.side : s.xiSide,
+      meScore: s.meScore + myOutcome.investigator + botOutcome.forger,
+      rivalScore: s.rivalScore + botOutcome.investigator + myOutcome.forger,
+    };
+  }
+  initialState() {
+    const start = this.props.start ?? 'forge';
+    const s = this.roundStart(1);
+    if (start === 'forgeRejected') {
+      return Object.assign(s, { clock: 14, selected: 'g1.a', draft: 'كريستيانو رونالدو', error: 'لازم يكون لاعب من الأرجنتين في الماتش ده.' });
+    }
+    if (start === 'forge') return s;
+    const mine = { fieldId: 'g1.a', fake: 'إنزو فرنانديز' };
+    const looking = Object.assign(s, this.afterForge(s, mine, false), { clock: 27, botDone: false });
+    if (start === 'lens') return Object.assign(looking, { clock: 19, myLens: 0, lensPart: 'xi', botDone: true });
+    if (start === 'revealFound') return Object.assign(looking, this.afterInvestigation(looking, { pick: 'xi.h.5', typed: 'خضيرة' }));
+    if (start === 'revealFooled') return Object.assign(looking, this.afterInvestigation(looking, { pick: 'g2.a', typed: 'مودريتش' }));
+    return looking;
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  plan(s) {
+    const sheets = this.sheets();
+    const plan = this.rounds()[(s.round - 1) % this.rounds().length];
+    return { forBot: sheets[plan.forBot], forMe: sheets[plan.forMe] };
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    if (s.phase === 'reveal') return;
+    const clock = s.clock - 1;
+    if (clock <= 0) {
+      if (s.phase === 'forge') return this.setState(this.afterForge(s, this.randomForgery(this.plan(s).forBot, 'late' + s.round), true));
+      // Only a sent call counts: a name typed but not sent is no call.
+      return this.setState(this.afterInvestigation(s, { pick: 'timeout' }));
+    }
+    this.setState({ clock, botDone: s.botDone || clock <= s.botDoneAt });
+  }
+  tapField(id) {
+    const s = this.current();
+    if (s.phase === 'reveal') return;
+    this.setState({ selected: s.selected === id ? null : id, error: '' });
+  }
+  unselect() {
+    this.setState({ selected: null, error: '' });
+  }
+  handleInput(e) {
+    this.setState({ draft: e && e.target ? e.target.value : '', error: '' });
+  }
+  handleSend() {
+    const s = this.current();
+    if (!s.selected) return;
+    if (s.phase === 'forge') {
+      const check = this.checkForgery(this.plan(s).forBot, s.selected, s.draft);
+      if (check.error) return this.setState({ error: check.error });
+      return this.setState(this.afterForge(s, { fieldId: s.selected, fake: check.value }, false));
+    }
+    if (s.phase === 'investigate') {
+      if (!String(s.draft || '').trim()) return this.setState({ error: 'اكتب الاسم الصح الأول. محاولة واحدة.' });
+      this.setState(this.afterInvestigation(s, { pick: s.selected, typed: s.draft }));
+    }
+  }
+  leaveClean() {
+    const s = this.current();
+    if (s.phase !== 'forge' || !s.myClean) return;
+    this.setState(this.afterForge(s, null, false));
+  }
+  callClean() {
+    const s = this.current();
+    if (s.phase !== 'investigate') return;
+    this.setState(this.afterInvestigation(s, { pick: 'clean' }));
+  }
+  useLens() {
+    const s = this.current();
+    if (s.phase !== 'investigate' || !s.myLens) return;
+    const f = s.botForgery && this.plan(s).forMe.fields[s.botForgery.fieldId];
+    this.setState({ myLens: 0, lensPart: f ? this.partOf(f.kind) : 'none' });
+  }
+  nextRound() {
+    const s = this.current();
+    if (s.round >= this.config().rounds) return;
+    this.setState(this.roundStart(s.round + 1, { meScore: s.meScore, rivalScore: s.rivalScore, myClean: s.myClean, myLens: s.myLens }));
+  }
+  describeForgery(sheet, forgery) {
+    if (!forgery) return 'سبته نضيف';
+    const f = sheet.fields[forgery.fieldId];
+    if (f.kind === 'starter') return 'شلت «' + sheet.truth[f.id] + '» من التشكيلة وحطيت «' + forgery.fake + '»';
+    return this.kindLabel(f.kind) + ': «' + sheet.truth[f.id] + '» بقى «' + forgery.fake + '»';
+  }
+  describeCall(sheet, values, call) {
+    if (call.pick === 'clean') return 'قال الكارت نضيف';
+    if (call.pick === 'timeout') return 'الوقت خلص عليه';
+    return 'شك في «' + values[call.pick] + '»' + (call.typed ? ' وكتب «' + call.typed + '»' : ' ومكتبش حاجة');
+  }
+  renderVals() {
+    const s = this.current();
+    const cfg = this.config();
+    const { forBot, forMe } = this.plan(s);
+    const reveal = s.phase === 'reveal';
+    const forging = s.phase === 'forge';
+    const sheet = forging ? forBot : forMe;
+    const forgery = forging ? null : s.botForgery;
+    const values = Object.assign({}, sheet.truth, forgery ? { [forgery.fieldId]: forgery.fake } : {});
+    const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+    const total = forging ? cfg.forgeSeconds : cfg.investigateSeconds;
+    const lensOn = !reveal && s.lensPart && s.lensPart !== 'none';
+
+    const chip = (id) => {
+      const f = sheet.fields[id];
+      const isForged = reveal && !!forgery && forgery.fieldId === id;
+      const picked = reveal && s.myCall && s.myCall.pick === id;
+      const selected = !reveal && s.selected === id;
+      const look = isForged
+        ? { bg: 'rgba(240,68,58,0.14)', border: '#F0443A', color: '#F0443A' }
+        : selected
+          ? { bg: 'rgba(255,178,26,0.16)', border: '#FFB21A', color: '#FFB21A' }
+          : { bg: '#15261C', border: 'rgba(238,243,234,0.10)', color: '#F3F6EF' };
+      return Object.assign(look, {
+        text: values[id],
+        truth: isForged ? sheet.truth[id] : '',
+        truthDisplay: isForged ? 'inline' : 'none',
+        deco: isForged ? 'line-through' : 'none',
+        shadow: picked ? '0 0 0 2px #07110C, 0 0 0 4px #FFB21A' : 'none',
+        press: () => this.tapField(id),
+        label: this.kindLabel(f.kind) + ': ' + values[id],
+      });
+    };
+    const flat = (prefix, c) => {
+      const out = {};
+      Object.keys(c).forEach((k) => { out[prefix + k.charAt(0).toUpperCase() + k.slice(1)] = c[k]; });
+      return out;
+    };
+    const noChip = { text: '', truth: '', truthDisplay: 'none', deco: 'none', bg: 'none', border: 'transparent', color: '#F3F6EF', shadow: 'none', press: () => {}, label: '' };
+    const goalRows = sheet.order.map((i) => {
+      const g = sheet.raw.goals[i];
+      const assist = g[3] ? chip('g' + i + '.a') : noChip;
+      return Object.assign(
+        { min: g[0], note: g[4] || '', team: sheet.teams[g[1]].name, aDisplay: g[3] ? 'inline' : 'none', aFlex: g[3] ? 'flex' : 'none' },
+        flat('s', chip('g' + i + '.s')),
+        flat('a', assist),
+      );
+    });
+    const side = s.xiSide || 'h';
+    const xiChips = Object.values(sheet.fields).filter((f) => f.kind === 'starter' && f.side === side).map((f) => chip(f.id));
+    const capChips = ['h', 'a'].map((t) => Object.assign(chip('cap.' + t), { team: sheet.teams[t].name }));
+    const tab = (on) => (on
+      ? { bg: '#1D3326', edge: 'rgba(238,243,234,0.30)', color: '#F3F6EF' }
+      : { bg: 'transparent', edge: 'rgba(238,243,234,0.10)', color: '#93A89A' });
+    const homeTab = tab(side === 'h');
+    const awayTab = tab(side === 'a');
+    const dimFor = (part) => (lensOn && s.lensPart !== part ? '0.28' : '1');
+
+    const selectedField = s.selected && sheet.fields[s.selected];
+    let answerPrompt = '';
+    if (selectedField && forging) {
+      const team = sheet.teams[selectedField.side].name;
+      const hint = selectedField.kind === 'starter' ? 'حد من دكة ' + team : selectedField.kind === 'captain' ? 'أساسي تاني من ' + team : 'لاعب تاني من ' + team;
+      answerPrompt = 'بدل «' + sheet.truth[selectedField.id] + '» · ' + hint;
+    }
+    if (selectedField && !forging) answerPrompt = 'شاكك في «' + values[selectedField.id] + '»؟ اكتب الصح';
+
+    const vals = {
+      verdictTitle: '', verdictPoints: '', verdictLine: '', verdictColor: '#F3F6EF', verdictPointsColor: '#FFB21A',
+      stampText: '', stampColor: '#F0443A',
+      otherTitle: '', otherMeBy: '', otherMe: '', otherRival: '', otherResult: '', otherResultColor: '#2FD36B',
+    };
+    let worldMode = forging ? 'forge' : 'investigate';
+    if (reveal) {
+      const mine = s.myOutcome;
+      const theirs = s.botOutcome;
+      const won = mine.investigator > 0;
+      const forged = forgery && sheet.fields[forgery.fieldId];
+      worldMode = !won ? 'fooled' : mine.kind === 'cleanRight' ? 'clean' : 'found';
+      vals.verdictTitle = { found: 'كشفتها!', sniffed: 'شمّيتها!', missed: 'عدّت عليك', cleanRight: 'كان نضيف فعلاً', cleanWrong: 'كان مضروب', bluffed: 'كريم بلّفك', timeout: 'الوقت خلص' }[mine.kind];
+      vals.verdictColor = won ? '#2FD36B' : '#F0443A';
+      vals.verdictPoints = won ? '+' + mine.investigator + ' ليك' : '+' + mine.forger + ' لكريم';
+      vals.verdictPointsColor = won ? '#FFB21A' : '#5BB8FF';
+      const truthOf = forged ? sheet.truth[forged.id] : '';
+      if (mine.kind === 'found') vals.verdictLine = forged.kind === 'starter' ? 'كريم حط «' + forgery.fake + '» أساسي بدل «' + truthOf + '»' : 'كريم غيّر ' + this.kindLabel(forged.kind) + ' لـ «' + forgery.fake + '»';
+      if (mine.kind === 'sniffed') vals.verdictLine = 'لقيت المضروب، بس الصح كان «' + truthOf + '»';
+      if (forged && ['missed', 'cleanWrong', 'timeout'].includes(mine.kind)) {
+        vals.verdictLine = forged.kind === 'starter'
+          ? 'كريم شال «' + truthOf + '» من التشكيلة وحط «' + forgery.fake + '»'
+          : 'كريم غيّر ' + this.kindLabel(forged.kind) + ' من «' + truthOf + '» لـ «' + forgery.fake + '»';
+      }
+      if (mine.kind === 'bluffed') vals.verdictLine = 'كريم ساب الكارت نضيف وانت دوّرت على كدبة مش موجودة';
+      if (mine.kind === 'cleanRight') vals.verdictLine = 'كريم صرف «سيبه نضيف» ومعدّتش عليك';
+      vals.stampText = forgery ? 'مضروبة' : 'نضيف';
+      vals.stampColor = forgery ? '#F0443A' : '#2FD36B';
+      const botValues = Object.assign({}, forBot.truth, s.myForgery ? { [s.myForgery.fieldId]: s.myForgery.fake } : {});
+      vals.otherTitle = 'كارتك عند كريم · ' + forBot.raw.comp + ' ' + forBot.raw.year;
+      vals.otherMeBy = s.forgedByServer ? 'الوقت خلص والسيرفر زوّر بدالك:' : 'انت:';
+      vals.otherMe = this.describeForgery(forBot, s.myForgery);
+      vals.otherRival = this.describeCall(forBot, botValues, s.botCall);
+      const botWon = theirs.investigator > 0;
+      vals.otherResult = botWon ? 'كريم كشفها · +' + theirs.investigator + ' لكريم' : 'عدّت عليه · +' + theirs.forger + ' ليك';
+      vals.otherResultColor = botWon ? '#F0443A' : '#2FD36B';
+    }
+    const segmentOver = reveal && s.round >= cfg.rounds;
+    const final = s.meScore === s.rivalScore ? 'تعادل ' : s.meScore > s.rivalScore ? 'كسبت ' : 'كريم كسب ';
+    const typing = !!selectedField && !reveal;
+    const cardBottom = reveal ? '256px' : typing ? (s.error ? '252px' : '210px') : forging ? '150px' : s.lensPart ? '182px' : '156px';
+
+    return Object.assign(vals, {
+      worldMode,
+      roundLabel: 'الجولة ' + s.round + ' من ' + cfg.rounds,
+      meScore: String(s.meScore),
+      rivalScore: String(s.rivalScore),
+      playing: !reveal,
+      isReveal: reveal,
+      phaseChip: forging ? 'زوّر لكريم' : 'حقّق',
+      phaseChipBg: forging ? '#FFB21A' : '#F3F6EF',
+      phaseChipColor: forging ? '#1A1200' : '#07110C',
+      rivalLine: forging ? (s.botDone ? 'كريم خلّص التزوير' : 'كريم بيزوّر كارتك..') : s.botDone ? 'كريم سلّم تحقيقه' : 'كريم بيفحص كارتك..',
+      rivalDot: s.botDone ? '#2FD36B' : '#5BB8FF',
+      rivalDotAnimation: s.botDone ? 'none' : 'forged-blink 1s ease infinite',
+      clockText: '00:' + pad(s.clock),
+      clockColor: s.clock <= 5 ? '#F0443A' : '#F3F6EF',
+      clockShare: String(Math.round((Math.max(0, s.clock) / total) * 100)),
+      clockWidth: Math.round((Math.max(0, s.clock) / total) * 100) + '%',
+      clockBar: s.clock <= 5 ? '#F0443A' : '#FFB21A',
+      cardLabel: forging ? 'كارت الماتش اللي رايح لكريم' : 'كارت الماتش اللي كريم زوّرهولك',
+      cardTop: reveal ? '232px' : '176px',
+      cardBottom,
+      cardEdge: forging ? 'rgba(255,178,26,0.40)' : reveal ? (forgery ? 'rgba(240,68,58,0.55)' : 'rgba(47,211,107,0.55)') : 'rgba(91,184,255,0.40)',
+      comp: sheet.raw.comp,
+      year: String(sheet.raw.year),
+      city: sheet.raw.city,
+      homeName: sheet.teams.h.name,
+      awayName: sheet.teams.a.name,
+      homeGoals: String(sheet.homeGoals),
+      awayGoals: String(sheet.awayGoals),
+      extra: sheet.raw.extra || 'الوقت الأصلي',
+      goalRows,
+      xiChips,
+      capChips,
+      goalsOpacity: dimFor('goals'),
+      xiOpacity: dimFor('xi'),
+      capOpacity: dimFor('captain'),
+      homeTabBg: homeTab.bg,
+      homeTabEdge: homeTab.edge,
+      homeTabColor: homeTab.color,
+      awayTabBg: awayTab.bg,
+      awayTabEdge: awayTab.edge,
+      awayTabColor: awayTab.color,
+      showHome: () => this.setState({ xiSide: 'h' }),
+      showAway: () => this.setState({ xiSide: 'a' }),
+      forgeIdle: forging && !selectedField,
+      forgeTyping: forging && !!selectedField,
+      investigateIdle: s.phase === 'investigate' && !selectedField,
+      investigateTyping: s.phase === 'investigate' && !!selectedField,
+      hasError: !!s.error,
+      error: s.error,
+      answerPrompt,
+      answerPlaceholder: selectedField && selectedField.kind === 'starter' ? 'مين كان أساسي مكانه؟' : 'الاسم الصح',
+      draft: s.draft,
+      yes: true,
+      handleInput: (e) => this.handleInput(e),
+      handleSend: () => this.handleSend(),
+      unselect: () => this.unselect(),
+      leaveClean: () => this.leaveClean(),
+      cleanLabel: s.myClean ? 'سيبه نضيف · مرة واحدة في الماتش' : 'سيبه نضيف · اتصرفت',
+      cleanColor: s.myClean ? '#F3F6EF' : '#93A89A',
+      cleanEdge: s.myClean ? 'rgba(238,243,234,0.30)' : 'rgba(238,243,234,0.10)',
+      callClean: () => this.callClean(),
+      useLens: () => this.useLens(),
+      lensLabel: s.myLens ? 'العدسة · مرة' : 'العدسة · اتصرفت',
+      lensColor: s.myLens ? '#FFB21A' : '#93A89A',
+      lensEdge: s.myLens ? 'rgba(255,178,26,0.55)' : 'rgba(238,243,234,0.10)',
+      hasLens: !!s.lensPart,
+      lensLine: s.lensPart === 'none' ? 'العدسة: الكارت ده نضيف.' : s.lensPart ? 'العدسة: التزوير في ' + { goals: 'الأهداف', xi: 'التشكيلة الأساسية', captain: 'الكابتن' }[s.lensPart] + '.' : '',
+      moreRounds: reveal && !segmentOver,
+      segmentOver,
+      finalLabel: final + s.meScore + '-' + s.rivalScore + ' · النتيجة',
+      nextRound: () => this.nextRound(),
+    });
+  }
+}
+</script>
+</body>
+</html>
