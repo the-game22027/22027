@@ -15,9 +15,22 @@ import 'package:the_game/features/settings/presentation/widgets/language_segment
 import 'package:the_game/features/settings/presentation/widgets/settings_link_row.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// App settings (`Settings.dc.html`): language selector, account links, and app version footer.
+/// App settings (`Settings.dc.html`): language selector, account links, and version footer.
+/// Optional account details and direct sign-out/delete callbacks are passed from outside
+/// so `settings` never imports `features/account`.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({
+    this.devicesDetail,
+    this.linkedAccountsDetail,
+    this.onSignOut,
+    this.onDeleteAccount,
+    super.key,
+  });
+
+  final String? devicesDetail;
+  final String? linkedAccountsDetail;
+  final VoidCallback? onSignOut;
+  final VoidCallback? onDeleteAccount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,17 +91,32 @@ class SettingsScreen extends ConsumerWidget {
                         SettingsLinkRow(
                           key: const Key('settings-open-devices'),
                           label: l10n.settingsDevicesRow,
+                          detail: devicesDetail,
                           onTap: () => context.push(AppRoutes.accountSessions),
                         ),
-                        const Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: NightMatchColors.faintLine,
-                        ),
+                        const _SettingsRowDivider(),
                         SettingsLinkRow(
-                          key: const Key('settings-open-account'),
-                          label: l10n.settingsAccountRow,
+                          key: const Key('settings-open-linked'),
+                          label: l10n.settingsLinkedAccountsRow,
+                          detail: linkedAccountsDetail,
                           onTap: () => context.push(AppRoutes.account),
+                        ),
+                        const _SettingsRowDivider(),
+                        SettingsLinkRow(
+                          key: const Key('settings-sign-out'),
+                          label: l10n.settingsSignOutRow,
+                          onTap:
+                              onSignOut ??
+                              () => context.push(AppRoutes.account),
+                        ),
+                        const _SettingsRowDivider(),
+                        SettingsLinkRow(
+                          key: const Key('settings-delete-account'),
+                          label: l10n.settingsDeleteAccountRow,
+                          labelColor: NightMatchColors.wrong,
+                          onTap:
+                              onDeleteAccount ??
+                              () => context.push(AppRoutes.account),
                         ),
                       ],
                     ),
@@ -107,4 +135,12 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _SettingsRowDivider extends StatelessWidget {
+  const _SettingsRowDivider();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Divider(height: 1, thickness: 1, color: NightMatchColors.faintLine);
 }

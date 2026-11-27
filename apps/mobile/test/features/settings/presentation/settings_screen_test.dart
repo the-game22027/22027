@@ -30,6 +30,8 @@ void main() {
     WidgetTester tester, {
     required _FakeSettingsRepository repository,
     required Locale locale,
+    VoidCallback? onSignOut,
+    VoidCallback? onDeleteAccount,
   }) async {
     tester.view
       ..physicalSize = const Size(780, 1688)
@@ -44,27 +46,38 @@ void main() {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const SettingsScreen(),
+          home: SettingsScreen(
+            onSignOut: onSignOut,
+            onDeleteAccount: onDeleteAccount,
+          ),
         ),
       ),
     );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('tapping a language saves it through SettingsRepository', (
+  testWidgets('tapping a language saves it and account callbacks fire', (
     tester,
   ) async {
     final repository = _FakeSettingsRepository(AppLanguageOption.english);
+    var signedOut = false;
+    var deleted = false;
     await pumpSettings(
       tester,
       repository: repository,
       locale: const Locale('en'),
+      onSignOut: () => signedOut = true,
+      onDeleteAccount: () => deleted = true,
     );
 
     await tester.tap(find.byKey(const Key('language-ar')));
+    await tester.tap(find.byKey(const Key('settings-sign-out')));
+    await tester.tap(find.byKey(const Key('settings-delete-account')));
     await tester.pumpAndSettle();
 
     expect(repository.saved, [AppLanguageOption.arabic]);
+    expect(signedOut, isTrue);
+    expect(deleted, isTrue);
   });
 
   testWidgets('renders Arabic settings golden', (tester) async {
