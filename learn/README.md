@@ -131,6 +131,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/secure-token-storage](mobile/secure-token-storage.md) | M0 | Tokens in the OS keystore; the server's 401 decides expiry |
 | [mobile/riverpod-providers-as-di](mobile/riverpod-providers-as-di.md) | M0 | Providers build dependencies; tests swap them with overrides |
 | [mobile/go-router-redirect-guard](mobile/go-router-redirect-guard.md) | M0 | One pure function decides where each player may go |
+| [mobile/app-links](mobile/app-links.md) | P8e | An `https` room link opens the app when the host's `assetlinks.json` lists our app id and signing key; otherwise the fallback page |
 | [mobile/rtl-and-localization](mobile/rtl-and-localization.md) | M0 | ARB strings and directional layouts; Arabic flips to RTL |
 | [mobile/refresh-token-rotation-on-the-client](mobile/refresh-token-rotation-on-the-client.md) | M1 | One refresh for parallel 401s; only a refused refresh signs out |
 | [mobile/google-id-token-sign-in](mobile/google-id-token-sign-in.md) | M1 | Google signs a token for our client id; the backend checks it |
