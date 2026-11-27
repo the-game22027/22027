@@ -6,6 +6,7 @@ import 'package:the_game/app/app.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/widgets/screen_coming_soon.dart';
 import 'package:the_game/features/account/presentation/views/account_screen.dart';
+import 'package:the_game/features/battles/arena/presentation/views/play_home_screen.dart';
 import 'package:the_game/features/home/presentation/home_screen.dart';
 
 import '../helpers/component_golden.dart';
@@ -59,7 +60,7 @@ void main() {
       await _pumpSignedInApp(tester);
       await tester.tap(find.bySemanticsLabel('Play'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(ScreenComingSoon, 'Play'), findsOneWidget);
+      expect(find.byType(PlayHomeScreen), findsOneWidget);
       expect(find.byType(MatchNavBar), findsNothing);
     },
   );

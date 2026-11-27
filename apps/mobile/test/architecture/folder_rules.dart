@@ -52,7 +52,7 @@ List<String> findFolderRuleViolations(String path) {
 }
 
 /// The index of the first part after the module: `lib/features/football/…` → 3, and for battles
-/// `engine/`, `lobby/`, `games/shared/` or `games/<game>/`. Null for a path that is not in one.
+/// `engine/`, `lobby/`, `arena/` (the screens around a match), `games/shared/` or `games/<game>/`. Null for a path that is not in one.
 int? _findModuleRoot(List<String> parts) {
   if (parts[2] != 'battles') return 3;
   if (parts.length < 5) {
@@ -62,7 +62,7 @@ int? _findModuleRoot(List<String> parts) {
     }.contains(parts.last);
     return parts.length == 4 && isBattlesRootFile ? 3 : null;
   }
-  if (parts[3] == 'engine' || parts[3] == 'lobby') return 4;
+  if (const {'engine', 'lobby', 'arena'}.contains(parts[3])) return 4;
   if (parts[3] == 'games') {
     if (parts.length == 5) return 4;
     return 5;
