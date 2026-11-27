@@ -16,6 +16,7 @@ import 'package:the_game/features/account/presentation/view_models/account_view_
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
 import 'package:the_game/features/account/presentation/widgets/account_actions_card.dart';
 import 'package:the_game/features/account/presentation/widgets/account_dialogs.dart';
+import 'package:the_game/features/account/presentation/widgets/account_offline_check.dart';
 import 'package:the_game/features/account/presentation/widgets/account_player_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -70,6 +71,9 @@ class AccountScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final isBusy = ref.watch(accountViewModelProvider);
     final profileState = ref.watch(profileViewModelProvider);
+    final profileError = profileState.error;
+    final showOfflineBanner =
+        profileError != null && isAccountOfflineError(profileError);
     final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
@@ -77,85 +81,96 @@ class AccountScreen extends ConsumerWidget {
       backgroundColor: NightMatchColors.pitchNight,
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            MatchSpacing.screenGutter,
-            MatchSpacing.large,
-            MatchSpacing.screenGutter,
-            MatchSpacing.huge,
-          ),
+        child: Column(
           children: [
-            Row(
-              children: [
-                if (canPop) ...[
-                  Material(
-                    color: NightMatchColors.raised,
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
-                      constraints: const BoxConstraints.tightFor(
-                        width: MatchSizes.touchTarget,
-                        height: MatchSizes.touchTarget,
+            if (showOfflineBanner)
+              OfflineBanner(message: l10n.accountOfflineBanner),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  MatchSpacing.screenGutter,
+                  MatchSpacing.large,
+                  MatchSpacing.screenGutter,
+                  MatchSpacing.huge,
+                ),
+                children: [
+                  Row(
+                    children: [
+                      if (canPop) ...[
+                        Material(
+                          color: NightMatchColors.raised,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).backButtonTooltip,
+                            constraints: const BoxConstraints.tightFor(
+                              width: MatchSizes.touchTarget,
+                              height: MatchSizes.touchTarget,
+                            ),
+                            icon: Icon(
+                              isRtl ? Icons.chevron_right : Icons.chevron_left,
+                              color: NightMatchColors.ink,
+                            ),
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                        ),
+                        const SizedBox(width: MatchSpacing.medium),
+                      ],
+                      Expanded(
+                        child: Text(
+                          l10n.accountTabTitle,
+                          style: context.matchText.headlineLarge,
+                        ),
                       ),
-                      icon: Icon(
-                        isRtl ? Icons.chevron_right : Icons.chevron_left,
-                        color: NightMatchColors.ink,
+                      Material(
+                        color: NightMatchColors.raised,
+                        shape: const CircleBorder(),
+                        child: IconButton(
+                          key: const Key('open-settings'),
+                          tooltip: l10n.accountSettingsTooltip,
+                          constraints: const BoxConstraints.tightFor(
+                            width: MatchSizes.touchTarget,
+                            height: MatchSizes.touchTarget,
+                          ),
+                          icon: const Icon(
+                            Icons.settings_outlined,
+                            color: NightMatchColors.ink,
+                          ),
+                          onPressed: () => context.push(AppRoutes.settings),
+                        ),
                       ),
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: MatchSpacing.medium),
+                  const SizedBox(height: MatchSpacing.large),
+                  switch (profileState) {
+                    AsyncData(:final value) => AccountPlayerCard(
+                      profile: value,
+                      onEditPressed: () =>
+                          context.push(AppRoutes.accountProfile),
+                    ),
+                    AsyncError(:final error) => ErrorCard(
+                      title: l10n.accountTabTitle,
+                      message: describeErrorForUser(error, l10n),
+                      retryLabel: l10n.tryAgainButton,
+                      onRetry: () => ref.invalidate(profileViewModelProvider),
+                    ),
+                    _ => const LoadingCards(count: 1),
+                  },
+                  const SizedBox(height: MatchSpacing.extraLarge),
+                  AccountActionsCard(
+                    isBusy: isBusy,
+                    linkedIdentities:
+                        profileState.asData?.value.linkedIdentities ?? const [],
+                    onOpenSessions: () =>
+                        context.push(AppRoutes.accountSessions),
+                    onSignOut: () =>
+                        ref.read(accountViewModelProvider.notifier).signOut(),
+                    onDeleteAccount: () =>
+                        _confirmAndDeleteAccount(context, ref),
+                  ),
                 ],
-                Expanded(
-                  child: Text(
-                    l10n.accountTabTitle,
-                    style: context.matchText.headlineLarge,
-                  ),
-                ),
-                Material(
-                  color: NightMatchColors.raised,
-                  shape: const CircleBorder(),
-                  child: IconButton(
-                    key: const Key('open-settings'),
-                    tooltip: l10n.accountSettingsTooltip,
-                    constraints: const BoxConstraints.tightFor(
-                      width: MatchSizes.touchTarget,
-                      height: MatchSizes.touchTarget,
-                    ),
-                    icon: const Icon(
-                      Icons.settings_outlined,
-                      color: NightMatchColors.ink,
-                    ),
-                    onPressed: () => context.push(AppRoutes.settings),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: MatchSpacing.large),
-            switch (profileState) {
-              AsyncData(:final value) => AccountPlayerCard(
-                profile: value,
-                onEditPressed: () => context.push(AppRoutes.accountProfile),
               ),
-              AsyncError(:final error) => ErrorCard(
-                title: l10n.accountTabTitle,
-                message: describeErrorForUser(error, l10n),
-                retryLabel: l10n.tryAgainButton,
-                onRetry: () => ref.invalidate(profileViewModelProvider),
-              ),
-              _ => const LoadingCards(count: 1),
-            },
-            const SizedBox(height: MatchSpacing.extraLarge),
-            AccountActionsCard(
-              isBusy: isBusy,
-              linkedIdentities:
-                  profileState.asData?.value.linkedIdentities ?? const [],
-              onOpenSessions: () => context.push(AppRoutes.accountSessions),
-              onSignOut: () =>
-                  ref.read(accountViewModelProvider.notifier).signOut(),
-              onDeleteAccount: () => _confirmAndDeleteAccount(context, ref),
             ),
           ],
         ),

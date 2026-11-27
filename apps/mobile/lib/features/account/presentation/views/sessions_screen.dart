@@ -13,6 +13,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/account/domain/models/player_session.dart';
 import 'package:the_game/features/account/presentation/view_models/sessions_view_model.dart';
+import 'package:the_game/features/account/presentation/widgets/account_offline_check.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 class SessionsScreen extends ConsumerWidget {
@@ -57,10 +58,18 @@ class SessionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final sessions = ref.watch(sessionsViewModelProvider);
+    final sessionsError = sessions.error;
+    final showOfflineBanner =
+        sessionsError != null && isAccountOfflineError(sessionsError);
     return Scaffold(
       backgroundColor: NightMatchColors.pitchNight,
       body: Column(
         children: [
+          if (showOfflineBanner)
+            SafeArea(
+              bottom: false,
+              child: OfflineBanner(message: l10n.accountOfflineBanner),
+            ),
           ScreenHeader(title: l10n.sessionsTitle),
           Expanded(
             child: Padding(
@@ -71,6 +80,10 @@ class SessionsScreen extends ConsumerWidget {
                 MatchSpacing.huge,
               ),
               child: switch (sessions) {
+                AsyncData(:final value) when value.isEmpty => EmptyState(
+                  title: l10n.accountSessionsEmptyTitle,
+                  message: l10n.accountSessionsEmptyMessage,
+                ),
                 AsyncData(:final value) => ListView.separated(
                   itemCount: value.length,
                   separatorBuilder: (_, _) =>
