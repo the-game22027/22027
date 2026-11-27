@@ -137,6 +137,74 @@
   "accountSignOutLabel": "Sign out",
   "accountSignedInDevices": "Signed-in devices",
   "accountTabTitle": "Me",
+  "friendsAcceptButton": "Accept",
+  "friendsAcceptShort": "Accept",
+  "friendsAddButton": "Add",
+  "friendsAddedStatus": "Friend",
+  "friendsBlockButton": "Block",
+  "friendsBlockConfirmBody": "Blocking removes them from your friends, and they will not match with you or join your room.",
+  "friendsBlockConfirmTitle": "Block {name}?",
+  "@friendsBlockConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "friendsBlockExplanation": "Blocking removes them from your friends, and they will not match with you or join your room.",
+  "friendsCancelButton": "Cancel",
+  "friendsCancelRequestButton": "Cancel request",
+  "friendsDeclineButton": "Decline",
+  "friendsDeclineTooltip": "Decline request from {name}",
+  "@friendsDeclineTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karima"
+      }
+    }
+  },
+  "friendsPendingReply": "Waiting for reply",
+  "friendsRemoveButton": "Remove friend",
+  "friendsRemoveConfirmBody": "They will be removed from your friends list. You can add them again later.",
+  "friendsRemoveConfirmTitle": "Remove {name} from friends?",
+  "@friendsRemoveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "friendsRequestReceivedBadge": "Sent you a request",
+  "friendsRequestSentBadge": "Sent",
+  "friendsRequestsDeclineNote": "When you decline a request, the sender is not notified. If someone bothers you, you can block them from their profile.",
+  "friendsRequestsEmptyMessage": "Incoming and sent friend requests will appear here.",
+  "friendsRequestsEmptyTitle": "No requests right now",
+  "friendsRequestsIncomingHeading": "Incoming · {count}",
+  "@friendsRequestsIncomingHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "friendsRequestsOutgoingHeading": "Sent · {count}",
+  "@friendsRequestsOutgoingHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "friendsRequestsTitle": "Friend requests",
+  "friendsSearchEmpty": "Nobody matched that search. Try their username instead.",
+  "friendsSearchPlaceholder": "Name or username",
+  "friendsSearchShortHint": "Type at least 2 characters. Searching by username (like @karim_10) is easiest.",
+  "friendsSearchTitle": "Find a friend",
   "settingsAccountRow": "My account",
   "settingsAccountSectionTitle": "Account",
   "settingsDevicesRow": "Signed-in devices",
@@ -180,5 +248,19 @@
   "signInUsernameFormatError": "No spaces — English letters, numbers and _ only.",
   "signInUsernameLabel": "Username",
   "signInUsernameOptionalHint": "(optional, friends find you with it)",
-  "signInUsernameRuleHint": "3 to 20 English letters, numbers or _."
+  "signInUsernameRuleHint": "3 to 20 English letters, numbers or _.",
+  "squadEmptyMessage": "Search for friends by name or username to build your squad.",
+  "squadEmptyTitle": "Your squad is empty",
+  "squadFriendsSection": "Your friends · {count}",
+  "@squadFriendsSection": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "squadRequestsRow": "Friend requests",
+  "squadSearchTooltip": "Find a friend",
+  "squadTitle": "Squad"
 }
