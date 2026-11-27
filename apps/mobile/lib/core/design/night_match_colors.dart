@@ -54,6 +54,9 @@ abstract final class NightMatchColors {
   /// The empty dots of a pager, the empty track of a switch.
   static const track = Color(0xFF2A4033);
 
+  /// The strip that says the device is offline.
+  static const warningStrip = Color(0xFF2A1A0C);
+
   /// The referee's yellow card (a warning, not a refusal).
   static const yellowCard = Color(0xFFFFD23F);
 }

@@ -15,7 +15,22 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'ReadexPro-600',
   ]);
   await _loadFontFamily('Oswald', ['Oswald-600', 'Oswald-700']);
+  await _loadMaterialIcons();
   await testMain();
+}
+
+/// Icons come from the Flutter SDK (`FLUTTER_ROOT`, set by `flutter test`); without it the
+/// goldens would show empty boxes.
+Future<void> _loadMaterialIcons() async {
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  if (flutterRoot == null) return;
+  final file = File(
+    '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
+  if (!file.existsSync()) return;
+  final loader = FontLoader('MaterialIcons')
+    ..addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  await loader.load();
 }
 
 Future<void> _loadFontFamily(String family, List<String> files) async {
