@@ -6,6 +6,11 @@ import 'package:the_game/features/battles/arena/presentation/views/battle_host_s
 import 'package:the_game/features/battles/arena/presentation/views/game_guide_screen.dart';
 import 'package:the_game/features/battles/arena/presentation/views/play_home_screen.dart';
 import 'package:the_game/features/battles/arena/presentation/views/searching_screen.dart';
+import 'package:the_game/features/battles/lobby/domain/models/room_join_refusal.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/join_code_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/room_link_failed_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/room_setup_screen.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The arena's paths, under `/play` (full screen over the tabs).
@@ -18,6 +23,13 @@ abstract final class PlayPaths {
   static const battle = '${AppRoutes.play}/battle';
   static const newRoom = '${AppRoutes.play}/rooms/new';
   static const joinWithCode = '${AppRoutes.play}/join';
+
+  /// The room the player is in (the lobby), from the battle session.
+  static const lobby = '${AppRoutes.play}/room';
+  static const inviteFriends = '${AppRoutes.play}/room/invite';
+  static const editRoom = '${AppRoutes.play}/room/edit';
+  static String linkFailed(RoomJoinRefusal refusal) =>
+      '${AppRoutes.play}/link-failed/${refusal.name}';
 }
 
 /// The arena, full screen over the tabs (the orchestrator's track, screens-plan §3.1).
@@ -40,8 +52,32 @@ final List<RouteBase> battlesRoutes = [
         path: 'battle',
         builder: (context, state) => const BattleHostScreen(),
       ),
+      GoRoute(
+        path: 'join',
+        builder: (context, state) => const JoinCodeScreen(),
+      ),
+      GoRoute(
+        path: 'link-failed/:reason',
+        builder: (context, state) => RoomLinkFailedScreen(
+          refusal: RoomJoinRefusal.values.byName(
+            state.pathParameters['reason'] ?? RoomJoinRefusal.notFound.name,
+          ),
+        ),
+      ),
       // The room screens (screens-plan §3.1) replace these next.
-      for (final path in ['rooms/new', 'join'])
+      GoRoute(
+        path: 'room',
+        builder: (context, state) => const RoomLobbyScreen(),
+      ),
+      GoRoute(
+        path: 'rooms/new',
+        builder: (context, state) => const RoomSetupScreen(isEditing: false),
+      ),
+      GoRoute(
+        path: 'room/edit',
+        builder: (context, state) => const RoomSetupScreen(isEditing: true),
+      ),
+      for (final path in ['room/invite'])
         GoRoute(
           path: path,
           builder: (context, state) => ScreenComingSoon(
