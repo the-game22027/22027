@@ -3,15 +3,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/config/app_config.dart';
+import 'package:the_game/core/design/components/message_cards.dart';
+import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/match_spacing.dart';
+import 'package:the_game/core/design/match_typography.dart';
+import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/account/domain/models/account_deletion_outcome.dart';
 import 'package:the_game/features/account/domain/models/google_identity_result.dart';
 import 'package:the_game/features/account/presentation/view_models/account_view_model.dart';
+import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
+import 'package:the_game/features/account/presentation/widgets/account_actions_card.dart';
 import 'package:the_game/features/account/presentation/widgets/account_dialogs.dart';
+import 'package:the_game/features/account/presentation/widgets/account_player_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Everything about the signed-in player's identity: profile, sessions, deletion, sign-out.
+/// Signed-in player's account screen (`Account.dc.html`): player card, settings shortcut,
+/// signed-in devices, linked accounts, sign-out, and account deletion.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -60,47 +69,96 @@ class AccountScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final isBusy = ref.watch(accountViewModelProvider);
-    final errorColor = Theme.of(context).colorScheme.error;
+    final profileState = ref.watch(profileViewModelProvider);
+    final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.accountTitle)),
-      body: ListView(
-        children: [
-          ListTile(
-            key: const Key('open-profile'),
-            leading: const Icon(Icons.badge_outlined),
-            title: Text(l10n.profileTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoutes.accountProfile),
+      backgroundColor: NightMatchColors.pitchNight,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            MatchSpacing.screenGutter,
+            MatchSpacing.large,
+            MatchSpacing.screenGutter,
+            MatchSpacing.huge,
           ),
-          ListTile(
-            key: const Key('open-sessions'),
-            leading: const Icon(Icons.devices_outlined),
-            title: Text(l10n.sessionsTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoutes.accountSessions),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.all(24),
-            child: FilledButton.tonal(
-              key: const Key('sign-out'),
-              onPressed: isBusy
-                  ? null
-                  : () => ref.read(accountViewModelProvider.notifier).signOut(),
-              child: Text(l10n.signOutButton),
+          children: [
+            Row(
+              children: [
+                if (canPop) ...[
+                  Material(
+                    color: NightMatchColors.raised,
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                      constraints: const BoxConstraints.tightFor(
+                        width: MatchSizes.touchTarget,
+                        height: MatchSizes.touchTarget,
+                      ),
+                      icon: Icon(
+                        isRtl ? Icons.chevron_right : Icons.chevron_left,
+                        color: NightMatchColors.ink,
+                      ),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
+                  const SizedBox(width: MatchSpacing.medium),
+                ],
+                Expanded(
+                  child: Text(
+                    l10n.accountTabTitle,
+                    style: context.matchText.headlineLarge,
+                  ),
+                ),
+                Material(
+                  color: NightMatchColors.raised,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    key: const Key('open-settings'),
+                    tooltip: l10n.accountSettingsTooltip,
+                    constraints: const BoxConstraints.tightFor(
+                      width: MatchSizes.touchTarget,
+                      height: MatchSizes.touchTarget,
+                    ),
+                    icon: const Icon(
+                      Icons.settings_outlined,
+                      color: NightMatchColors.ink,
+                    ),
+                    onPressed: () => context.push(AppRoutes.settings),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const Divider(),
-          ListTile(
-            key: const Key('delete-account'),
-            enabled: !isBusy,
-            leading: Icon(Icons.delete_forever_outlined, color: errorColor),
-            title: Text(
-              l10n.deleteAccountTitle,
-              style: TextStyle(color: errorColor),
+            const SizedBox(height: MatchSpacing.large),
+            switch (profileState) {
+              AsyncData(:final value) => AccountPlayerCard(
+                profile: value,
+                onEditPressed: () => context.push(AppRoutes.accountProfile),
+              ),
+              AsyncError(:final error) => ErrorCard(
+                title: l10n.accountTabTitle,
+                message: describeErrorForUser(error, l10n),
+                retryLabel: l10n.tryAgainButton,
+                onRetry: () => ref.invalidate(profileViewModelProvider),
+              ),
+              _ => const LoadingCards(count: 1),
+            },
+            const SizedBox(height: MatchSpacing.extraLarge),
+            AccountActionsCard(
+              isBusy: isBusy,
+              linkedIdentities:
+                  profileState.asData?.value.linkedIdentities ?? const [],
+              onOpenSessions: () => context.push(AppRoutes.accountSessions),
+              onSignOut: () =>
+                  ref.read(accountViewModelProvider.notifier).signOut(),
+              onDeleteAccount: () => _confirmAndDeleteAccount(context, ref),
             ),
-            onTap: () => _confirmAndDeleteAccount(context, ref),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

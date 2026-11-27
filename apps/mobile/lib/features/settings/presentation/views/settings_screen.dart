@@ -2,11 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import 'package:the_game/features/settings/domain/models/app_language_option.dart';
+import 'package:the_game/core/design/components/screen_header.dart';
+import 'package:the_game/core/design/components/solid_card.dart';
+import 'package:the_game/core/design/match_spacing.dart';
+import 'package:the_game/core/design/match_typography.dart';
+import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/settings/presentation/view_models/settings_view_model.dart';
+import 'package:the_game/features/settings/presentation/widgets/language_segmented_control.dart';
+import 'package:the_game/features/settings/presentation/widgets/settings_link_row.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
+/// App settings (`Settings.dc.html`): language selector, account links, and app version footer.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -18,39 +27,79 @@ class SettingsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
+      backgroundColor: NightMatchColors.pitchNight,
+      body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
-            child: Text(
-              l10n.languageSectionTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          RadioGroup<AppLanguageOption>(
-            groupValue: selectedLanguage,
-            onChanged: (language) {
-              if (language == null) return;
-              // The language changes at once; saving it to disk can finish in the background.
-              unawaited(
-                ref
-                    .read(settingsViewModelProvider.notifier)
-                    .selectLanguage(language),
-              );
-            },
-            child: Column(
+          ScreenHeader(title: l10n.settingsTitle),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                MatchSpacing.screenGutter,
+                MatchSpacing.tiny,
+                MatchSpacing.screenGutter,
+                MatchSpacing.huge,
+              ),
               children: [
-                for (final language in AppLanguageOption.values)
-                  RadioListTile<AppLanguageOption>(
-                    key: Key('language-${language.code}'),
-                    value: language,
-                    // Each language is written in itself, so a player can always find their own.
-                    title: Text(switch (language) {
-                      AppLanguageOption.arabic => l10n.languageNameArabic,
-                      AppLanguageOption.english => l10n.languageNameEnglish,
-                    }),
+                Text(
+                  l10n.settingsLanguageSectionTitle,
+                  style: context.matchText.caption.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
+                ),
+                const SizedBox(height: MatchSpacing.small),
+                LanguageSegmentedControl(
+                  selected: selectedLanguage,
+                  onSelected: (language) {
+                    // The language changes at once; saving it to disk can finish in the background.
+                    unawaited(
+                      ref
+                          .read(settingsViewModelProvider.notifier)
+                          .selectLanguage(language),
+                    );
+                  },
+                ),
+                const SizedBox(height: MatchSpacing.extraLarge),
+                Text(
+                  l10n.settingsAccountSectionTitle,
+                  style: context.matchText.caption.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: MatchSpacing.small),
+                SolidCard(
+                  padding: EdgeInsets.zero,
+                  radius: MatchRadius.large,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(MatchRadius.large),
+                    child: Column(
+                      children: [
+                        SettingsLinkRow(
+                          key: const Key('settings-open-devices'),
+                          label: l10n.settingsDevicesRow,
+                          onTap: () => context.push(AppRoutes.accountSessions),
+                        ),
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: NightMatchColors.faintLine,
+                        ),
+                        SettingsLinkRow(
+                          key: const Key('settings-open-account'),
+                          label: l10n.settingsAccountRow,
+                          onTap: () => context.push(AppRoutes.account),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: MatchSpacing.extraLarge),
+                Text(
+                  l10n.settingsFooterLine,
+                  textAlign: TextAlign.center,
+                  style: context.matchText.caption,
+                ),
               ],
             ),
           ),
