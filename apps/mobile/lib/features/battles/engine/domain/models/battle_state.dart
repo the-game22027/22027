@@ -42,6 +42,7 @@ class BattleState {
     this.currentRound,
     this.segments = const [],
     this.currentSegmentNo = 1,
+    this.roundsStartedInSegment = 0,
     this.scores = const {},
     this.finishedRounds = const [],
     this.disconnectedUntil = const {},
@@ -64,6 +65,9 @@ class BattleState {
   /// Every game of the battle in order, with the results of those already played.
   final List<BattleSegment> segments;
   final int currentSegmentNo;
+
+  /// Rounds started in the current segment: 0 means its intro shows, before its first round.
+  final int roundsStartedInSegment;
   final BattlePhase phase;
   final DateTime? readyDeadlineAt;
 
@@ -117,6 +121,7 @@ class BattleState {
     Map<String, Object?>? publicConfig,
     List<BattleSegment>? segments,
     int? currentSegmentNo,
+    int? roundsStartedInSegment,
     List<BattlePlayer>? players,
     BattlePhase? phase,
     FirstMoverDuel? Function()? firstMoverDuel,
@@ -138,6 +143,8 @@ class BattleState {
     publicConfig: publicConfig ?? this.publicConfig,
     segments: segments ?? this.segments,
     currentSegmentNo: currentSegmentNo ?? this.currentSegmentNo,
+    roundsStartedInSegment:
+        roundsStartedInSegment ?? this.roundsStartedInSegment,
     phase: phase ?? this.phase,
     readyDeadlineAt: readyDeadlineAt,
     firstMoverDuel: firstMoverDuel == null
