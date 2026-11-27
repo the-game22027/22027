@@ -7,7 +7,7 @@ Product owner, 2026-11-27. The app's screens are built in Flutter (`apps/mobile`
 | Agent | Role |
 |---|---|
 | **Orchestrator** (the main Claude Code session) | Owns every shared file, builds the foundation (phase 0) and the battles feature, reviews every PR, keeps the design copy in sync, and asks the product owner before each merge |
-| **Opus** (a second Claude Code session) | Matches, predictions, ranking, splash and onboarding |
+| **Carbon** (a second Claude Code session) | Matches, predictions, ranking, splash and onboarding |
 | **Neon** | الشلة (friends), حسابي (account), settings and sign-in |
 
 Each agent works in **its own git worktree on its own branch**. Two sessions never share a folder:
@@ -21,7 +21,7 @@ git worktree add ../the-game-<track> -b feat/m2-<track> main
 | Phase | Who | What | Gate to the next phase |
 |---|---|---|---|
 | **0. Foundation** | Orchestrator | Theme tokens and fonts, shared components, the app shell, a routes file per feature, an ARB block per track (§4) | Its PR is merged into `main`; the others then run `git merge main` |
-| **0'. Clean architecture** (in parallel with phase 0) | Opus, Neon | Finish M1.6 (ADR-0028) in their own features: domain, data and view models only, **no screens** | Each agent's M1.6 PR is merged |
+| **0'. Clean architecture** (in parallel with phase 0) | Carbon, Neon | Finish M1.6 (ADR-0028) in their own features: domain, data and view models only, **no screens** | Each agent's M1.6 PR is merged |
 | **1. Screens** | All three | Each builds the screens of its track (§3), one flow per PR | Every artboard of the track is built |
 | **2. Games** | All three | The game screens, one game per PR, on the shared `BattleScaffold` (§3.4) | Starts when `BattleScaffold`, `BattleBar` and `AnswerBar` are merged |
 
@@ -40,7 +40,7 @@ An agent edits only the folders in its own row. Artboard names are the files in 
   - the ARB blocks of §4 and a test that fails on a colour or a spacing number written outside `lib/core/design/`.
 - **Phase 1 artboards:** `PlayHome`, `PlayGameSheet`, `ArenaSearching`, `ArenaLeave`, `MatchFound`, `SegmentIntro`, `BattleEnd`, `BattleBar`, `AnswerBar`, `RoomBar`, `RoomSetup`, `RoomLobby`, `RoomLobbyMember`, `RoomInviteSheet`, `JoinCode` (room), `RoomLinkFailed`, `Invite` (the banner), and the first game, البازر (`BuzzerReveal`, `BuzzerAnswering`, `BuzzerRivalWrong`, `BuzzerResult`).
 
-### 3.2 Opus: branch `feat/m2-matches`
+### 3.2 Carbon: branch `feat/m2-matches`
 
 - **Folders:** `lib/features/football/`, `predictions/`, `leaderboards/`, `home/`, `splash/`, and a new `onboarding/`, with their `test/features/<feature>/` folders.
 - **Phase 0' (M1.6):** `predictions`, `leaderboards`, `home`, `splash`.
@@ -57,7 +57,7 @@ An agent edits only the folders in its own row. Artboard names are the files in 
 
 Each game lives in its own `lib/features/battles/games/<game>/` folder, so games never conflict with each other.
 
-| Orchestrator | Opus | Neon |
+| Orchestrator | Carbon | Neon |
 |---|---|---|
 | `WHO_IS_PLAYER`, `IMPOSTER` | `GRID`, `HEX`, `BRIDGE`, `LINEUP`, `HIGH_PRESS` | `VAULT`, `MINES`, `AUCTION`, `ONE_TWO`, `THREAD` |
 
@@ -69,14 +69,14 @@ The battle engine, `BattleScaffold`, the bars and the game registry stay the orc
 2. **Routes:** add routes only in your feature's `<feature>_routes.dart`. Never edit `lib/app/router.dart`.
 3. **Text (ARB):** every key starts with your track's prefix and goes inside your block of `app_en.arb` and `app_ar.arb`, keys sorted:
    - Orchestrator: `play…`, `room…`, `battle…`, plus `common…` (shared words, orchestrator only);
-   - Opus: `matches…`, `predictions…`, `ranking…`, `onboarding…`, `splash…`;
+   - Carbon: `matches…`, `predictions…`, `ranking…`, `onboarding…`, `splash…`;
    - Neon: `squad…`, `friends…`, `account…`, `settings…`, `signIn…`.
 
    A merge conflict in an ARB file is resolved by keeping both lines.
 4. **Architecture allowlists** (`test/architecture/*_allowlist.dart`): M1.6 removes the lines of your own features only. A conflict there is resolved by removing both lines.
 5. **Generated code:** only the orchestrator regenerates the REST client. Each agent regenerates its own freezed files (`build_runner`) and commits them.
 6. **Staying current:** update your branch with `git merge main` (never rebase), after every merge into `main`.
-7. **No backend or contract changes** from Opus or Neon. Missing endpoints and fields go under "Needs from others".
+7. **No backend or contract changes** from Carbon or Neon. Missing endpoints and fields go under "Needs from others".
 
 ## 5. A screen PR is done when
 
