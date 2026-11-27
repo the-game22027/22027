@@ -704,6 +704,70 @@
   "@onboardingYouLabel": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
+  "rankingBoardBattles": "Trivia battles",
+  "@rankingBoardBattles": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingBoardPredictions": "Predictions",
+  "@rankingBoardPredictions": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingEmptyMessage": "Play a battle or predict a match to appear on the board.",
+  "@rankingEmptyMessage": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingEmptyTitle": "No players on this board yet",
+  "@rankingEmptyTitle": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingMonthlyPrizeBanner": "Monthly #1 wins a prize.",
+  "@rankingMonthlyPrizeBanner": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingNoPointsYet": "No points in this period yet",
+  "@rankingNoPointsYet": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodAllTime": "All-time",
+  "@rankingPeriodAllTime": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodMonth": "Month",
+  "@rankingPeriodMonth": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodSeason": "Season",
+  "@rankingPeriodSeason": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodWeek": "Week",
+  "@rankingPeriodWeek": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPointsToPass": "{points} pts behind #{rank}",
+  "@rankingPointsToPass": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingTitle": "Ranking",
+  "@rankingTitle": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingYouLabel": "You",
+  "@rankingYouLabel": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingYouLead": "You lead the board",
+  "@rankingYouLead": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
   "splashTagline": "Predict, play, and beat your squad.",
   "@splashTagline": {
     "description": "Splash (Carbon's splash block, screens-plan §4)."

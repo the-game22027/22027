@@ -40,3 +40,37 @@ LeaderboardRow buildRow(int rank, {bool isMe = false}) => LeaderboardRow(
   points: 100 - rank,
   isMe: isMe,
 );
+
+const arabicSampleNames = [
+  'سيف الدين',
+  'نور',
+  'أحمد ط',
+  'ليلى',
+  'مازن',
+  'رنا',
+  'كريم سامي',
+  'هشام',
+  'فرح',
+];
+
+const englishSampleNames = [
+  'Seif El-Din',
+  'Nour',
+  'Ahmed T',
+  'Laila',
+  'Mazen',
+  'Rana',
+  'Karim Sami',
+  'Hesham',
+  'Farah',
+];
+
+List<LeaderboardRow> buildSampleRows(List<String> names, {int top = 420}) => [
+  for (var index = 0; index < names.length; index++)
+    LeaderboardRow(
+      rank: index + 1,
+      user: PublicUser(id: 'u-$index', displayName: names[index]),
+      points: top - index * 17,
+      isMe: false,
+    ),
+];
