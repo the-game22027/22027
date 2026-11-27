@@ -17,10 +17,8 @@ import 'package:the_game/features/leaderboards/data/leaderboard_models.dart';
 import 'package:the_game/features/leaderboards/data/leaderboards_repository.dart';
 import 'package:the_game/features/predictions/data/prediction_models.dart';
 import 'package:the_game/features/predictions/data/predictions_repository.dart';
-import 'package:the_game/features/social/data/blocks_repository.dart';
-import 'package:the_game/features/social/data/friends_repository.dart';
-import 'package:the_game/features/social/data/social_models.dart';
-import 'package:the_game/features/social/data/user_directory_repository.dart';
+import 'package:the_game/features/social/domain/models/social_codes.dart';
+import 'package:the_game/features/social/social_providers.dart';
 
 import 'live_backend.dart';
 
