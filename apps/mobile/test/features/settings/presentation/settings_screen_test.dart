@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:the_game/app/theme.dart';
 import 'package:the_game/features/settings/domain/models/app_language_option.dart';
 import 'package:the_game/features/settings/domain/repositories/settings_repository.dart';
 import 'package:the_game/features/settings/presentation/views/settings_screen.dart';
@@ -25,25 +26,72 @@ class _FakeSettingsRepository implements SettingsRepository {
 }
 
 void main() {
-  testWidgets('tapping a language saves it through SettingsRepository', (
-    tester,
-  ) async {
-    final repository = _FakeSettingsRepository(AppLanguageOption.english);
+  Future<void> pumpSettings(
+    WidgetTester tester, {
+    required _FakeSettingsRepository repository,
+    required Locale locale,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(780, 1688)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [settingsRepositoryProvider.overrideWithValue(repository)],
-        child: const MaterialApp(
+        child: MaterialApp(
+          theme: buildNightMatchTheme(),
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: SettingsScreen(),
+          home: const SettingsScreen(),
         ),
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('tapping a language saves it through SettingsRepository', (
+    tester,
+  ) async {
+    final repository = _FakeSettingsRepository(AppLanguageOption.english);
+    await pumpSettings(
+      tester,
+      repository: repository,
+      locale: const Locale('en'),
+    );
 
     await tester.tap(find.byKey(const Key('language-ar')));
     await tester.pumpAndSettle();
 
     expect(repository.saved, [AppLanguageOption.arabic]);
+  });
+
+  testWidgets('renders Arabic settings golden', (tester) async {
+    final repository = _FakeSettingsRepository(AppLanguageOption.arabic);
+    await pumpSettings(
+      tester,
+      repository: repository,
+      locale: const Locale('ar'),
+    );
+
+    await expectLater(
+      find.byType(SettingsScreen),
+      matchesGoldenFile('goldens/settings_ar.png'),
+    );
+  });
+
+  testWidgets('renders English settings golden', (tester) async {
+    final repository = _FakeSettingsRepository(AppLanguageOption.english);
+    await pumpSettings(
+      tester,
+      repository: repository,
+      locale: const Locale('en'),
+    );
+
+    await expectLater(
+      find.byType(SettingsScreen),
+      matchesGoldenFile('goldens/settings_en.png'),
+    );
   });
 }

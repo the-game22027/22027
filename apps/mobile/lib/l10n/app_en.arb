@@ -128,6 +128,28 @@
   "@commonTabSquad": {
     "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
   },
+  "accountDeleteLabel": "Delete my account",
+  "accountEditButton": "Edit",
+  "accountLinkedAccountsLabel": "Linked accounts",
+  "accountLinkedAccountsNone": "None",
+  "accountManageSectionTitle": "Account",
+  "accountSettingsTooltip": "Settings",
+  "accountSignOutLabel": "Sign out",
+  "accountSignedInDevices": "Signed-in devices",
+  "accountTabTitle": "Me",
+  "settingsAccountRow": "My account",
+  "settingsAccountSectionTitle": "Account",
+  "settingsDevicesRow": "Signed-in devices",
+  "settingsFooterLine": "Terms · Privacy Policy · Data sources · v0.1.0",
+  "settingsLanguageArabic": "العربي",
+  "@settingsLanguageArabic": {
+    "description": "Always written in Arabic, matching Settings.dc.html."
+  },
+  "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": {
+    "description": "Always written in English, matching Settings.dc.html."
+  },
+  "settingsLanguageSectionTitle": "Language",
   "signInContinueWithFacebook": "Sign in with Facebook",
   "signInContinueWithGoogle": "Sign in with Google",
   "signInContinueWithX": "Sign in with X",
