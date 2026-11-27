@@ -11,6 +11,7 @@ import 'package:the_game/features/battles/lobby/presentation/view_models/lobby_v
 import 'package:the_game/features/battles/lobby/presentation/widgets/lobby_footers.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_code_card.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_games_summary.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_invite_sheet.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_member_tile.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -41,7 +42,7 @@ class LobbyBody extends ConsumerWidget {
               RoomCodeCard(
                 code: room.code,
                 onShareLink: viewModel.shareRoomLink,
-                onInviteFriends: () => context.push(PlayPaths.inviteFriends),
+                onInviteFriends: () => showRoomInviteSheet(context),
               ),
               const SizedBox(height: 14),
               RoomGamesSummary(

@@ -1,7 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/routing/app_routes.dart';
-import 'package:the_game/core/widgets/screen_coming_soon.dart';
 import 'package:the_game/features/battles/arena/presentation/views/battle_host_screen.dart';
 import 'package:the_game/features/battles/arena/presentation/views/game_guide_screen.dart';
 import 'package:the_game/features/battles/arena/presentation/views/play_home_screen.dart';
@@ -11,7 +10,6 @@ import 'package:the_game/features/battles/lobby/presentation/views/join_code_scr
 import 'package:the_game/features/battles/lobby/presentation/views/room_link_failed_screen.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_setup_screen.dart';
-import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The arena's paths, under `/play` (full screen over the tabs).
 abstract final class PlayPaths {
@@ -26,7 +24,6 @@ abstract final class PlayPaths {
 
   /// The room the player is in (the lobby), from the battle session.
   static const lobby = '${AppRoutes.play}/room';
-  static const inviteFriends = '${AppRoutes.play}/room/invite';
   static const editRoom = '${AppRoutes.play}/room/edit';
   static String linkFailed(RoomJoinRefusal refusal) =>
       '${AppRoutes.play}/link-failed/${refusal.name}';
@@ -64,7 +61,6 @@ final List<RouteBase> battlesRoutes = [
           ),
         ),
       ),
-      // The room screens (screens-plan §3.1) replace these next.
       GoRoute(
         path: 'room',
         builder: (context, state) => const RoomLobbyScreen(),
@@ -77,13 +73,6 @@ final List<RouteBase> battlesRoutes = [
         path: 'room/edit',
         builder: (context, state) => const RoomSetupScreen(isEditing: true),
       ),
-      for (final path in ['room/invite'])
-        GoRoute(
-          path: path,
-          builder: (context, state) => ScreenComingSoon(
-            title: AppLocalizations.of(context).commonTabPlay,
-          ),
-        ),
     ],
   ),
   // A room link: the router's redirect kept the code; signed-out players went to sign-in first.
