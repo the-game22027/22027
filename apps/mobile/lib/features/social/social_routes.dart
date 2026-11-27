@@ -1,14 +1,35 @@
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/routing/app_routes.dart';
-import 'package:the_game/core/widgets/screen_coming_soon.dart';
-import 'package:the_game/l10n/generated/app_localizations.dart';
+import 'package:the_game/features/social/presentation/views/friend_profile_screen.dart';
+import 'package:the_game/features/social/presentation/views/friend_requests_screen.dart';
+import 'package:the_game/features/social/presentation/views/friend_search_screen.dart';
+import 'package:the_game/features/social/presentation/views/squad_screen.dart';
+
+/// Sub-routes owned by the social feature inside the squad tab.
+const squadSearchRoute = '${AppRoutes.squad}/search';
+const squadRequestsRoute = '${AppRoutes.squad}/requests';
+String squadPlayerRoute(String userId) => '${AppRoutes.squad}/player/$userId';
 
 /// The squad tab (Neon's track, screens-plan §3.3): its root and every screen pushed in it.
 final List<RouteBase> squadTabRoutes = [
   GoRoute(
     path: AppRoutes.squad,
-    builder: (context, state) =>
-        ScreenComingSoon(title: AppLocalizations.of(context).commonTabSquad),
+    builder: (context, state) => const SquadScreen(),
+    routes: [
+      GoRoute(
+        path: 'search',
+        builder: (context, state) => const FriendSearchScreen(),
+      ),
+      GoRoute(
+        path: 'requests',
+        builder: (context, state) => const FriendRequestsScreen(),
+      ),
+      GoRoute(
+        path: 'player/:userId',
+        builder: (context, state) =>
+            FriendProfileScreen(userId: state.pathParameters['userId']!),
+      ),
+    ],
   ),
 ];
