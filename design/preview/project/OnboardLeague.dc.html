@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أول مرة · الشلة والترتيب</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Pitch" lights="On" hint-size="390px,844px"></dc-import>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: -60px; right: -60px; top: 60px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,178,26,0.16), rgba(255,178,26,0) 100%)"></div>
+
+  <div style="position: absolute; top: 52px; left: 16px; right: 24px; display: flex; justify-content: space-between; align-items: center">
+    <span style="font-family: Oswald, sans-serif; font-weight: 600; font-size: 13px; color: #93A89A">3 / 3</span>
+    <a href="SignIn.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; color: #93A89A; font-size: 14px; font-weight: 500; text-decoration: none">تخطّي</a>
+  </div>
+
+  <section aria-label="ترتيب الشلة" style="position: absolute; top: 116px; left: 24px; right: 24px; box-sizing: border-box; padding: 14px; border-radius: 22px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.16); display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 600">شلة القهوة</h2>
+      <div role="tablist" aria-label="الفترة" style="display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: #15261C">
+        <sc-for list="{{ periods }}" as="period" hint-placeholder-count="3">
+          <button type="button" role="tab" aria-selected="{{ period.selected }}" onClick="{{ period.pick }}" style="min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: {{ period.background }}; color: {{ period.color }}; font: 500 12px 'Readex Pro', sans-serif; cursor: pointer">{{ period.name }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{ rows }}" as="row" hint-placeholder-count="4">
+        <li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: {{ row.background }}; border: 1.5px solid {{ row.edge }}">
+          <span style="width: 22px; font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: {{ row.rankColor }}; text-align: center">{{ row.rank }}</span>
+          <span style="width: 32px; height: 32px; flex: none; border-radius: 16px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: {{ row.rankColor }}">{{ row.initial }}</span>
+          <span style="flex: 1; font-size: 14px; font-weight: 600">{{ row.name }}</span>
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: {{ row.pointsColor }}">{{ row.points }}</span>
+        </li>
+      </sc-for>
+    </ol>
+  </section>
+
+  <div style="position: absolute; top: 418px; left: 24px; right: 24px; display: flex; justify-content: center">
+    <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFB21A; color: #1A1200; font-size: 13px; font-weight: 600">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path></svg>
+      الأول آخر الشهر ليه جايزة
+    </span>
+  </div>
+
+  <div style="position: absolute; top: 486px; left: 24px; right: 24px; display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 42px; line-height: 1.2">خلّي الشلة تشوفك فوق</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #93A89A">اعمل دوري خاص مع صحابك. نقط التوقعات والماتشات بتتجمع في ترتيب كل أسبوع وكل شهر.</p>
+  </div>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 34px; display: flex; flex-direction: column; align-items: center; gap: 22px">
+    <div aria-hidden="true" style="display: flex; gap: 6px">
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: #2A4033"></span>
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: #2A4033"></span>
+      <span style="width: 22px; height: 6px; border-radius: 3px; background: #FFB21A"></span>
+    </div>
+    <a href="SignIn.dc.html" style="width: 100%; height: 56px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">يلا نبدأ</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const period = (this.state && this.state.period) || 'month';
+    const tables = {
+      week: [['كريم سامي', '48'], ['أنت', '41'], ['عمر', '33'], ['يوسف', '20']],
+      month: [['أنت', '186'], ['كريم سامي', '171'], ['عمر', '140'], ['يوسف', '97']],
+      all: [['عمر', '1,204'], ['أنت', '1,180'], ['كريم سامي', '1,066'], ['يوسف', '742']],
+    };
+    const names = { week: 'الأسبوع', month: 'الشهر', all: 'من الأول' };
+    return {
+      periods: Object.keys(names).map((key) => ({
+        name: names[key],
+        selected: key === period ? 'true' : 'false',
+        background: key === period ? '#FFB21A' : 'transparent',
+        color: key === period ? '#1A1200' : '#93A89A',
+        pick: () => this.setState({ period: key }),
+      })),
+      rows: tables[period].map(([name, points], index) => {
+        const isMe = name === 'أنت';
+        return {
+          rank: String(index + 1),
+          name,
+          points,
+          initial: name.charAt(0),
+          background: isMe ? '#1D3326' : '#15261C',
+          edge: isMe ? '#FFB21A' : 'transparent',
+          rankColor: isMe ? '#FFB21A' : '#93A89A',
+          pointsColor: isMe ? '#FFB21A' : '#F3F6EF',
+        };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>
