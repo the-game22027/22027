@@ -17,9 +17,7 @@ bool _isAllowedToHoldRawStyles(String path) =>
     path.startsWith('lib/core/design/') || path == 'lib/app/theme.dart';
 
 /// Files written before the rule, as `RULE: path`. They may only leave this list.
-const _rawStyleAllowlist = {
-  'MATERIAL_COLOR: lib/features/server_status/presentation/server_status_screen.dart',
-};
+const _rawStyleAllowlist = <String>{};
 
 List<String> findRawStyleViolations() => [
   for (final path in listHandWrittenDartFiles(['lib']))
