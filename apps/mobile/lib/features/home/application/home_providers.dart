@@ -1,13 +1,5 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+/// Kept until `account`'s `profile_locale_sync_test.dart` imports `home_view_model.dart`.
+library;
 
-import 'package:the_game/core/session/player_profile_revision.dart';
-
-import 'package:the_game/features/home/data/home_repository.dart';
-
-/// Refetched whenever the app saves a profile change, wherever it was made.
-final currentPlayerProfileProvider = FutureProvider.autoDispose<PlayerProfile>((
-  ref,
-) {
-  ref.watch(playerProfileRevisionProvider);
-  return ref.watch(homeRepositoryProvider).fetchCurrentPlayerProfile();
-});
+export 'package:the_game/features/home/presentation/view_models/home_view_model.dart'
+    show currentPlayerProfileProvider;

@@ -1,29 +1,7 @@
-import 'package:api_client/api_client.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+/// Kept until `test/core/network/` imports `home_providers.dart`.
+library;
 
-import 'package:the_game/core/network/api_client_provider.dart';
-import 'package:the_game/core/network/send_request.dart';
-
-/// What the home screen shows about the signed-in player.
-class PlayerProfile {
-  const PlayerProfile({required this.displayName, required this.locale});
-
-  final String displayName;
-  final String locale;
-}
-
-class HomeRepository {
-  HomeRepository(this._meApi);
-
-  final MeApi _meApi;
-
-  /// `GET /v1/me`
-  Future<PlayerProfile> fetchCurrentPlayerProfile() async {
-    final me = await sendRequestAndReadData(_meApi.meControllerGetMeV1);
-    return PlayerProfile(displayName: me.displayName, locale: me.locale);
-  }
-}
-
-final homeRepositoryProvider = Provider<HomeRepository>(
-  (ref) => HomeRepository(ref.watch(apiClientProvider).getMeApi()),
-);
+export 'package:the_game/features/home/domain/models/player_profile.dart';
+export 'package:the_game/features/home/domain/repositories/home_repository.dart';
+export 'package:the_game/features/home/home_providers.dart'
+    show homeRepositoryProvider;

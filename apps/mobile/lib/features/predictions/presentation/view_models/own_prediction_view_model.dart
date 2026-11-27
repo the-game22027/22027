@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:the_game/features/predictions/data/prediction_models.dart';
-import 'package:the_game/features/predictions/data/predictions_repository.dart';
+import 'package:the_game/features/predictions/domain/models/prediction.dart';
+import 'package:the_game/features/predictions/domain/models/prediction_pick.dart';
+import 'package:the_game/features/predictions/predictions_providers.dart';
 
 /// The player's prediction for one match (`null` = not predicted yet), and submitting it.
-class OwnPredictionController extends AsyncNotifier<Prediction?> {
-  OwnPredictionController(this.matchId);
+class OwnPredictionViewModel extends AsyncNotifier<Prediction?> {
+  OwnPredictionViewModel(this.matchId);
 
   final String matchId;
 
@@ -35,6 +36,6 @@ class OwnPredictionController extends AsyncNotifier<Prediction?> {
 }
 
 final ownPredictionProvider = AsyncNotifierProvider.autoDispose
-    .family<OwnPredictionController, Prediction?, String>(
-      OwnPredictionController.new,
+    .family<OwnPredictionViewModel, Prediction?, String>(
+      OwnPredictionViewModel.new,
     );

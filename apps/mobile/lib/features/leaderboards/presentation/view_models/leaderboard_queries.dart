@@ -1,36 +1,20 @@
+/// Read-only leaderboard queries for screens, one provider per query.
+library;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:the_game/features/leaderboards/data/leaderboard_models.dart';
-import 'package:the_game/features/leaderboards/data/leaderboards_repository.dart';
+import 'package:the_game/features/leaderboards/domain/models/leaderboard_codes.dart';
+import 'package:the_game/features/leaderboards/domain/models/leaderboard_page.dart';
+import 'package:the_game/features/leaderboards/domain/models/leaderboard_period.dart';
+import 'package:the_game/features/leaderboards/domain/models/my_rank.dart';
+import 'package:the_game/features/leaderboards/leaderboards_providers.dart';
+import 'package:the_game/features/leaderboards/presentation/view_models/leaderboard_selection.dart';
 
 final leaderboardPeriodsProvider = FutureProvider.autoDispose
     .family<List<LeaderboardPeriod>, LeaderboardKind>(
       (ref, kind) =>
           ref.watch(leaderboardsRepositoryProvider).fetchPeriods(kind),
     );
-
-/// Which board to read. A value class, so equal selections share one provider.
-class LeaderboardSelection {
-  const LeaderboardSelection({
-    required this.kind,
-    required this.category,
-    this.periodKey = currentLeaderboardPeriodKey,
-  });
-
-  final LeaderboardKind kind;
-  final LeaderboardCategory category;
-  final String periodKey;
-
-  @override
-  bool operator ==(Object other) =>
-      other is LeaderboardSelection &&
-      other.kind == kind &&
-      other.category == category &&
-      other.periodKey == periodKey;
-
-  @override
-  int get hashCode => Object.hash(kind, category, periodKey);
-}
 
 /// The first page of a board; later pages come from `fetchPage` with the `nextCursor`.
 final leaderboardFirstPageProvider = FutureProvider.autoDispose

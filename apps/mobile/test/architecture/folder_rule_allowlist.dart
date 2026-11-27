@@ -8,8 +8,5 @@ const folderRuleAllowlist = <String>{
   'FILE_DIRECTLY_IN_LAYER: lib/features/leaderboards/data/leaderboards_repository.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/predictions/data/prediction_models.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/predictions/data/predictions_repository.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/splash/presentation/splash_screen.dart',
   'FOLDER_OUTSIDE_LAYERS: lib/features/home/application/home_providers.dart',
-  'FOLDER_OUTSIDE_LAYERS: lib/features/leaderboards/application/leaderboard_providers.dart',
-  'FOLDER_OUTSIDE_LAYERS: lib/features/predictions/application/own_prediction_controller.dart',
 };
