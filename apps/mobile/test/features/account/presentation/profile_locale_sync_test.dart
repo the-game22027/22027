@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/core/session/session_controller.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_locale_sync.dart';
-import 'package:the_game/features/home/application/home_providers.dart';
+import 'package:the_game/features/home/presentation/view_models/home_view_model.dart';
 import '../../../helpers/fake_http_adapter.dart';
 import '../../../helpers/in_memory_token_storage.dart';
 import '../../../helpers/test_overrides.dart';

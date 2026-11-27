@@ -34,3 +34,8 @@ class UnexpectedResponseError extends AppError {
   @override
   String toString() => 'UnexpectedResponseError($cause)';
 }
+
+/// True when [error] means the device could not reach the server: screens show the offline
+/// state (artboard `OfflineStates`) instead of a server problem.
+bool isOfflineError(Object error) =>
+    error is ServerUnreachableError || error is RequestTimedOutError;

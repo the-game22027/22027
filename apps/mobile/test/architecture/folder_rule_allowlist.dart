@@ -1,12 +1,4 @@
 /// Files outside the fixed folders when the rule came in (2026-11-27). The list may only shrink:
 /// move a file into its layer folder, then remove its line (ROADMAP M1.6). Refresh with
 /// `dart run test/architecture/folder_rules.dart`.
-const folderRuleAllowlist = <String>{
-  'FILE_DIRECTLY_IN_LAYER: lib/features/home/data/home_repository.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/home/presentation/home_screen.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/leaderboards/data/leaderboard_models.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/leaderboards/data/leaderboards_repository.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/predictions/data/prediction_models.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/predictions/data/predictions_repository.dart',
-  'FOLDER_OUTSIDE_LAYERS: lib/features/home/application/home_providers.dart',
-};
+const folderRuleAllowlist = <String>{};

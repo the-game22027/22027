@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/core/design/components/match_card.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -11,7 +12,6 @@ import 'package:the_game/core/design/worlds/pitch_world.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/onboarding/onboarding_routes.dart';
 import 'package:the_game/features/onboarding/presentation/view_models/onboarding_view_model.dart';
-import 'package:the_game/features/onboarding/presentation/widgets/match_card.dart';
 import 'package:the_game/features/onboarding/presentation/widgets/onboarding_chrome.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 

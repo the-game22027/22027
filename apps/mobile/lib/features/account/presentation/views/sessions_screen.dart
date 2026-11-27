@@ -10,10 +10,10 @@ import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/account/domain/models/player_session.dart';
 import 'package:the_game/features/account/presentation/view_models/sessions_view_model.dart';
-import 'package:the_game/features/account/presentation/widgets/account_offline_check.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 class SessionsScreen extends ConsumerWidget {
@@ -60,7 +60,7 @@ class SessionsScreen extends ConsumerWidget {
     final sessions = ref.watch(sessionsViewModelProvider);
     final sessionsError = sessions.error;
     final showOfflineBanner =
-        sessionsError != null && isAccountOfflineError(sessionsError);
+        sessionsError != null && isOfflineError(sessionsError);
     return Scaffold(
       backgroundColor: NightMatchColors.pitchNight,
       body: Column(

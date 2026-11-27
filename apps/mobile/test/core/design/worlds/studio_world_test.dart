@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:the_game/core/design/worlds/game_world.dart';
-import 'package:the_game/features/battles/games/reveal/presentation/widgets/studio_world.dart';
+import 'package:the_game/core/design/worlds/studio_world.dart';
 
-import '../../../../../../helpers/world_golden.dart';
+import '../../../helpers/world_golden.dart';
 
 StudioLook findShownStudioLook(WidgetTester tester) {
   final paint = tester.widget<CustomPaint>(

@@ -13,10 +13,11 @@ import 'package:the_game/features/account/domain/models/player_account_profile.d
 import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/football/domain/models/football_codes.dart';
 import 'package:the_game/features/football/football_providers.dart';
-import 'package:the_game/features/leaderboards/data/leaderboard_models.dart';
-import 'package:the_game/features/leaderboards/data/leaderboards_repository.dart';
-import 'package:the_game/features/predictions/data/prediction_models.dart';
-import 'package:the_game/features/predictions/data/predictions_repository.dart';
+import 'package:the_game/features/leaderboards/domain/models/leaderboard_codes.dart';
+import 'package:the_game/features/leaderboards/leaderboards_providers.dart';
+import 'package:the_game/features/predictions/domain/models/prediction_codes.dart';
+import 'package:the_game/features/predictions/domain/models/prediction_pick.dart';
+import 'package:the_game/features/predictions/predictions_providers.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
 import 'package:the_game/features/social/social_providers.dart';
 

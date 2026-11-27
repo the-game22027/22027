@@ -6,6 +6,7 @@ import 'package:the_game/core/design/components/screen_header.dart';
 import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/social/domain/models/user_profile.dart';
@@ -14,7 +15,6 @@ import 'package:the_game/features/social/presentation/view_models/social_queries
 import 'package:the_game/features/social/presentation/widgets/friend_profile_actions.dart';
 import 'package:the_game/features/social/presentation/widgets/friend_profile_hero.dart';
 import 'package:the_game/features/social/presentation/widgets/social_confirm_dialog.dart';
-import 'package:the_game/features/social/presentation/widgets/social_offline_check.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Another player's profile (`FriendProfile.dc.html`): identity hero and relationship actions.

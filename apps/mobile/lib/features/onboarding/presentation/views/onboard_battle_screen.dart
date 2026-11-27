@@ -7,13 +7,13 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/design/worlds/studio_world.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/onboarding/domain/models/onboarding_models.dart';
 import 'package:the_game/features/onboarding/onboarding_routes.dart';
 import 'package:the_game/features/onboarding/presentation/view_models/onboarding_view_model.dart';
 import 'package:the_game/features/onboarding/presentation/widgets/onboard_battle_stage.dart';
 import 'package:the_game/features/onboarding/presentation/widgets/onboarding_chrome.dart';
-import 'package:the_game/features/onboarding/presentation/widgets/onboarding_studio_world.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Onboarding screen 1 of 3 (artboard `OnboardBattle`): live typed-answer trivia demo.
@@ -57,9 +57,9 @@ class _OnboardBattleScreenState extends ConsumerState<OnboardBattleScreen> {
     final state = ref.watch(onboardingViewModelProvider);
     final viewModel = ref.read(onboardingViewModelProvider.notifier);
     final studioMode = switch (state.verdict) {
-      OnboardingAnswerVerdict.right => OnboardingStudioMode.win,
-      OnboardingAnswerVerdict.wrong => OnboardingStudioMode.wrong,
-      OnboardingAnswerVerdict.idle => OnboardingStudioMode.buzz,
+      OnboardingAnswerVerdict.right => StudioMode.win,
+      OnboardingAnswerVerdict.wrong => StudioMode.wrong,
+      OnboardingAnswerVerdict.idle => StudioMode.buzz,
     };
     final games = [
       l10n.onboardingBattleGameBuzzer,
@@ -79,8 +79,7 @@ class _OnboardBattleScreenState extends ConsumerState<OnboardBattleScreen> {
         context.go(AppRoutes.signIn);
       },
       onPrimary: () => context.push(OnboardingPaths.predict),
-      worldBuilder: (child) =>
-          OnboardingStudioWorld(mode: studioMode, child: child),
+      worldBuilder: (child) => StudioWorld(mode: studioMode, child: child),
       stage: OnboardBattleStage(
         controller: _controller,
         verdict: state.verdict,

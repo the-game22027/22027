@@ -6,36 +6,46 @@ import 'package:the_game/core/design/worlds/game_world.dart';
 import 'package:the_game/core/design/worlds/world_layers.dart';
 import 'package:the_game/core/design/worlds/world_look.dart';
 
-/// What the TV quiz studio behind `OnboardBattle` is reacting to (`Studio.dc.html`).
-enum OnboardingStudioMode { play, buzz, wrong, win }
+/// What the studio is reacting to.
+enum StudioMode {
+  /// A question is being revealed.
+  play,
 
-/// TV quiz studio background (`design/preview/project/Studio.dc.html`) for `OnboardBattle`
-/// until `StudioWorld` is promoted to `lib/core/design/worlds/`.
-class OnboardingStudioWorld extends StatelessWidget {
-  const OnboardingStudioWorld({
+  /// I buzzed and am typing.
+  buzz,
+  wrong,
+  win,
+}
+
+/// The TV quiz studio (`design/preview/project/Studio.dc.html`) behind البازر and the onboarding's
+/// battle: the whole studio takes the
+/// colour of the moment, so feedback lands before the text is read.
+class StudioWorld extends StatelessWidget {
+  const StudioWorld({
     super.key,
-    this.mode = OnboardingStudioMode.buzz,
+    this.mode = StudioMode.play,
     this.presence = WorldPresence.full,
     this.child,
   });
 
-  final OnboardingStudioMode mode;
+  final StudioMode mode;
   final WorldPresence presence;
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) => GameWorld<_StudioLook>(
-    look: _StudioLook.forMode(mode),
+  Widget build(BuildContext context) => GameWorld<StudioLook>(
+    look: StudioLook.forMode(mode),
     baseColor: NightMatchColors.studioNight,
-    paintLook: _StudioPainter.new,
+    paintLook: StudioPainter.new,
     presence: presence,
     child: child,
   );
 }
 
+/// One tint and how strongly each studio layer shows it (0–1).
 @immutable
-class _StudioLook implements WorldLook<_StudioLook> {
-  const _StudioLook({
+class StudioLook implements WorldLook<StudioLook> {
+  const StudioLook({
     required this.tint,
     required this.beam,
     required this.wall,
@@ -43,29 +53,30 @@ class _StudioLook implements WorldLook<_StudioLook> {
     required this.ring,
   });
 
-  factory _StudioLook.forMode(OnboardingStudioMode mode) => switch (mode) {
-    OnboardingStudioMode.play => const _StudioLook(
+  /// The artboard's `looks` table.
+  factory StudioLook.forMode(StudioMode mode) => switch (mode) {
+    StudioMode.play => const StudioLook(
       tint: NightMatchColors.floodlight,
       beam: 0.09,
       wall: 0.05,
       led: 0.10,
       ring: 0.06,
     ),
-    OnboardingStudioMode.buzz => const _StudioLook(
+    StudioMode.buzz => const StudioLook(
       tint: NightMatchColors.amber,
       beam: 0.18,
       wall: 0.11,
       led: 0.24,
       ring: 0.16,
     ),
-    OnboardingStudioMode.wrong => const _StudioLook(
+    StudioMode.wrong => const StudioLook(
       tint: NightMatchColors.wrong,
       beam: 0.14,
       wall: 0.08,
       led: 0.18,
       ring: 0.12,
     ),
-    OnboardingStudioMode.win => const _StudioLook(
+    StudioMode.win => const StudioLook(
       tint: NightMatchColors.right,
       beam: 0.15,
       wall: 0.09,
@@ -83,7 +94,7 @@ class _StudioLook implements WorldLook<_StudioLook> {
   Color tintAt(double strength) => tint.withValues(alpha: strength.clamp(0, 1));
 
   @override
-  _StudioLook blendTowards(_StudioLook target, double progress) => _StudioLook(
+  StudioLook blendTowards(StudioLook target, double progress) => StudioLook(
     tint: blendColor(tint, target.tint, progress),
     beam: blendNumber(beam, target.beam, progress),
     wall: blendNumber(wall, target.wall, progress),
@@ -93,7 +104,7 @@ class _StudioLook implements WorldLook<_StudioLook> {
 
   @override
   bool operator ==(Object other) =>
-      other is _StudioLook &&
+      other is StudioLook &&
       other.tint == tint &&
       other.beam == beam &&
       other.wall == wall &&
@@ -104,10 +115,11 @@ class _StudioLook implements WorldLook<_StudioLook> {
   int get hashCode => Object.hash(tint, beam, wall, led, ring);
 }
 
-class _StudioPainter extends CustomPainter {
-  _StudioPainter(this.look);
+/// Draws [look]: back wall glow, lamp rail, two crossing beams, floor rings, LED floor.
+class StudioPainter extends CustomPainter {
+  StudioPainter(this.look);
 
-  final _StudioLook look;
+  final StudioLook look;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -121,19 +133,7 @@ class _StudioPainter extends CustomPainter {
       Rect.fromLTWH(0, space.y(40), size.width, space.length(2)),
       Paint()..color = NightMatchColors.chalk.withValues(alpha: 0.08),
     );
-    const lampCount = 7;
-    const slot = (DesignSpace.artboardWidth - 56) / lampCount;
-    paintLamps(
-      canvas,
-      [
-        for (var index = 0; index < lampCount; index++)
-          space.point(28 + slot * (index + 0.5), 39),
-      ],
-      radius: space.length(5),
-      color: look.tintAt(look.beam * 5),
-      glowColor: look.tintAt(look.beam * 4),
-      glowBlur: space.length(10),
-    );
+    _paintLampRail(canvas, space);
     for (final (left, degrees) in [(22.0, -16.0), (238.0, 16.0)]) {
       paintBeam(
         canvas,
@@ -161,6 +161,23 @@ class _StudioPainter extends CustomPainter {
     );
   }
 
+  /// Seven lamps spread evenly between 28 px margins (CSS `space-around`).
+  void _paintLampRail(Canvas canvas, DesignSpace space) {
+    const lampCount = 7;
+    const slot = (DesignSpace.artboardWidth - 56) / lampCount;
+    paintLamps(
+      canvas,
+      [
+        for (var index = 0; index < lampCount; index++)
+          space.point(28 + slot * (index + 0.5), 39),
+      ],
+      radius: space.length(5),
+      color: look.tintAt(look.beam * 5),
+      glowColor: look.tintAt(look.beam * 4),
+      glowBlur: space.length(10),
+    );
+  }
+
   @override
-  bool shouldRepaint(_StudioPainter oldDelegate) => oldDelegate.look != look;
+  bool shouldRepaint(StudioPainter oldDelegate) => oldDelegate.look != look;
 }

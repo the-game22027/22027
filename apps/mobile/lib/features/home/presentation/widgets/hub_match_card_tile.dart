@@ -1,11 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:the_game/core/design/components/match_card.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
-import 'package:the_game/features/home/presentation/widgets/home_match_card.dart';
 import 'package:the_game/features/home/presentation/widgets/matches_formatters.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Adapts one [HubMatch] and optional [HubOwnPrediction] to [HomeMatchCard].
+/// Adapts one [HubMatch] and optional [HubOwnPrediction] to [MatchCard].
 class HubMatchCardTile extends StatelessWidget {
   const HubMatchCardTile({
     required this.match,
@@ -48,7 +48,7 @@ class HubMatchCardTile extends StatelessWidget {
       footer,
     ) = switch (match.status) {
       HubMatchStatus.postponed => (
-        HomeMatchCardState.postponed,
+        MatchCardState.postponed,
         l10n.matchesKickoffWas(rawTime),
         l10n.matchesCardPostponedPill,
         '–',
@@ -56,7 +56,7 @@ class HubMatchCardTile extends StatelessWidget {
         l10n.matchesCardPostponedFooter,
       ),
       HubMatchStatus.cancelled || HubMatchStatus.abandoned => (
-        HomeMatchCardState.cancelled,
+        MatchCardState.cancelled,
         l10n.matchesKickoffWas(rawTime),
         l10n.matchesCardCancelledPill,
         '–',
@@ -64,7 +64,7 @@ class HubMatchCardTile extends StatelessWidget {
         l10n.matchesCardCancelledFooter,
       ),
       HubMatchStatus.live => (
-        HomeMatchCardState.live,
+        MatchCardState.live,
         rawTime,
         l10n.matchesCardLivePill('${match.liveMinute ?? 45}'),
         '${match.score?.home ?? 0}',
@@ -72,7 +72,7 @@ class HubMatchCardTile extends StatelessWidget {
         _liveFooter(ownPick, match.friendsPredictedCount, l10n),
       ),
       HubMatchStatus.finished => (
-        HomeMatchCardState.finished,
+        MatchCardState.finished,
         rawTime,
         l10n.matchesCardFinishedPill,
         '${match.score?.home ?? 0}',
@@ -80,7 +80,7 @@ class HubMatchCardTile extends StatelessWidget {
         _finishedFooter(ownPick, ownPrediction?.points, l10n),
       ),
       _ when ownPrediction != null => (
-        HomeMatchCardState.predicted,
+        MatchCardState.predicted,
         rawTime,
         l10n.matchesCardPredictedPill,
         '${ownPrediction!.homeGoals}',
@@ -90,7 +90,7 @@ class HubMatchCardTile extends StatelessWidget {
         ),
       ),
       _ => (
-        HomeMatchCardState.open,
+        MatchCardState.open,
         rawTime,
         l10n.matchesCardOpenPill,
         '–',
@@ -101,10 +101,9 @@ class HubMatchCardTile extends StatelessWidget {
 
     final canEdit =
         match.isPredictable &&
-        (state == HomeMatchCardState.open ||
-            state == HomeMatchCardState.predicted);
+        (state == MatchCardState.open || state == MatchCardState.predicted);
 
-    return HomeMatchCard(
+    return MatchCard(
       state: state,
       homeName: match.homeTeam.name,
       awayName: match.awayTeam.name,
