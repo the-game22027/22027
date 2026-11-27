@@ -9,6 +9,7 @@ import 'package:the_game/features/battles/arena/presentation/views/searching_scr
 import 'package:the_game/features/battles/lobby/domain/models/room_join_refusal.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/join_code_screen.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_link_failed_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The arena's paths, under `/play` (full screen over the tabs).
@@ -24,6 +25,8 @@ abstract final class PlayPaths {
 
   /// The room the player is in (the lobby), from the battle session.
   static const lobby = '${AppRoutes.play}/room';
+  static const inviteFriends = '${AppRoutes.play}/room/invite';
+  static const editRoom = '${AppRoutes.play}/room/edit';
   static String linkFailed(RoomJoinRefusal refusal) =>
       '${AppRoutes.play}/link-failed/${refusal.name}';
 }
@@ -61,7 +64,11 @@ final List<RouteBase> battlesRoutes = [
         ),
       ),
       // The room screens (screens-plan §3.1) replace these next.
-      for (final path in ['rooms/new', 'room'])
+      GoRoute(
+        path: 'room',
+        builder: (context, state) => const RoomLobbyScreen(),
+      ),
+      for (final path in ['rooms/new', 'room/invite', 'room/edit'])
         GoRoute(
           path: path,
           builder: (context, state) => ScreenComingSoon(

@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:the_game/core/widgets/screen_coming_soon.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_join_refusal.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/join_code_screen.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_link_failed_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../arena/arena_harness.dart';
@@ -95,7 +95,7 @@ void main() {
     await typeCode(tester, 'K7M2QX');
     await settle(tester);
     expect(find.byType(JoinCodeScreen), findsNothing);
-    expect(find.byType(ScreenComingSoon), findsOneWidget);
+    expect(find.byType(RoomLobbyScreen), findsOneWidget);
   });
 
   for (final refusal in RoomJoinRefusal.values) {

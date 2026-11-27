@@ -15,6 +15,9 @@ class BattleSessionHarness {
 
   /// Replace it before [createContainer] to answer REST calls differently.
   FakeHttpAdapter adapter = FakeHttpAdapter((_) => jsonResponse(meJson));
+
+  /// The room links the player sent to the share sheet.
+  List<String> sharedLinks = [];
   final deviceNow = DateTime.utc(2026, 11, 12, 10);
 
   Future<ProviderContainer> createContainer() async {
@@ -23,6 +26,9 @@ class BattleSessionHarness {
       extraOverrides: [
         battleSocketConnectionProvider.overrideWithValue(socket),
         deviceClockProvider.overrideWithValue(() => deviceNow),
+        roomLinkSharerProvider.overrideWithValue(
+          (link) async => sharedLinks.add(link),
+        ),
       ],
     );
     container.listen(battleSessionProvider, (_, _) {});

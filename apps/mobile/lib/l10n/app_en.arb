@@ -460,6 +460,46 @@
   "@playWithFriendsButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "roomCloseButton": "Close the room",
+  "@roomCloseButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomCodeExpiryHint": "Closes if left idle",
+  "@roomCodeExpiryHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomCodeLabel": "Room code",
+  "@roomCodeLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomEditButton": "Edit",
+  "@roomEditButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomEndedClosed": "The host closed the room.",
+  "@roomEndedClosed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomEndedRemoved": "The host removed you from the room.",
+  "@roomEndedRemoved": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomErrorNotEnoughContent": "Not enough questions for these settings. Change the games or the level.",
+  "@roomErrorNotEnoughContent": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomErrorNotEnoughPlayers": "You need at least two players to start.",
+  "@roomErrorNotEnoughPlayers": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomHostBadge": "Host",
+  "@roomHostBadge": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteFriendsButton": "Invite friends",
+  "@roomInviteFriendsButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
   "roomJoinButton": "Join",
   "@roomJoinButton": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
@@ -478,6 +518,26 @@
   },
   "roomJoinTitle": "Join a room with a code",
   "@roomJoinTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLeaveButton": "Leave the room",
+  "@roomLeaveButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLevelEasy": "Easy",
+  "@roomLevelEasy": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLevelHard": "Hard",
+  "@roomLevelHard": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLevelMedium": "Medium",
+  "@roomLevelMedium": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLevelMixed": "Mixed",
+  "@roomLevelMixed": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
   "roomLinkBackHomeButton": "Back to home",
@@ -527,6 +587,65 @@
   "roomLinkStartedTitle": "The match started without you",
   "@roomLinkStartedTitle": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLobbyTitle": "Friends room",
+  "@roomLobbyTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomNoPointsNote": "Rooms earn no ranking points.. just play with friends.",
+  "@roomNoPointsNote": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomPlayersTitle": "Players · {count} of {max}",
+  "@roomPlayersTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "roomRemoveMemberLabel": "Remove {name}",
+  "@roomRemoveMemberLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomRoundsCount": "{count} rounds",
+  "@roomRoundsCount": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomShareLinkButton": "Share the link",
+  "@roomShareLinkButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomStartButton": "Start the match",
+  "@roomStartButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomTopicsGeneral": "General",
+  "@roomTopicsGeneral": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomWaitingForHost": "Waiting for {name} to start the match..",
+  "@roomWaitingForHost": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "battleBackButton": "Back",
   "@battleBackButton": {
