@@ -460,6 +460,74 @@
   "@playWithFriendsButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "roomJoinButton": "Join",
+  "@roomJoinButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomJoinCodeLabel": "Code",
+  "@roomJoinCodeLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomJoinHint": "The code is 6 letters and digits, from the friend who made the room. If they sent a link, tap it and you go straight in.",
+  "@roomJoinHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomJoinNotFound": "No open room has this code.",
+  "@roomJoinNotFound": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomJoinTitle": "Join a room with a code",
+  "@roomJoinTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkBackHomeButton": "Back to home",
+  "@roomLinkBackHomeButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkBackToMatchButton": "Go to the match",
+  "@roomLinkBackToMatchButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkBusyBody": "You can't be in two things at once. Finish the one you are in first.",
+  "@roomLinkBusyBody": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkBusyTitle": "You are in a match right now",
+  "@roomLinkBusyTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkFullBody": "This room reached its limit. Ask your friend to make another one, or play a random match.",
+  "@roomLinkFullBody": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkFullTitle": "The room is full",
+  "@roomLinkFullTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkNotFoundBody": "Either the host closed it or it sat empty too long. Ask your friend for a new link.",
+  "@roomLinkNotFoundBody": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkNotFoundTitle": "This room is closed",
+  "@roomLinkNotFoundTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkOkButton": "OK",
+  "@roomLinkOkButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkPlayRandomButton": "Play a random match",
+  "@roomLinkPlayRandomButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkStartedBody": "Wait for the match to end, then join again with the same link for the next one.",
+  "@roomLinkStartedBody": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkStartedTitle": "The match started without you",
+  "@roomLinkStartedTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
   "battleBackButton": "Back",
   "@battleBackButton": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."
