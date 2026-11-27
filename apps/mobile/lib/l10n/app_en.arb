@@ -459,5 +459,205 @@
   "playWithFriendsButton": "Play it with friends",
   "@playWithFriendsButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "battleBackButton": "Back",
+  "@battleBackButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleBotBadge": "Bot",
+  "@battleBotBadge": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleCancelButton": "Cancel",
+  "@battleCancelButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleCancelledTitle": "The match was cancelled",
+  "@battleCancelledTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleDrawTitle": "A draw",
+  "@battleDrawTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleEndKicker": "Full time",
+  "@battleEndKicker": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleEndedAwayTitle": "The match ended while you were away",
+  "@battleEndedAwayTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleGameComingSoon": "The {game} screen is coming soon. The match is on and the server keeps score.",
+  "@battleGameComingSoon": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "battleKeepSearchingButton": "Keep looking",
+  "@battleKeepSearchingButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleLeaveSearchBody": "If you leave now the search stops. You can look again any time.",
+  "@battleLeaveSearchBody": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleLeaveSearchButton": "Yes, leave",
+  "@battleLeaveSearchButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleLeaveSearchTitle": "Stop looking for an opponent?",
+  "@battleLeaveSearchTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleLostTitle": "You lost the match",
+  "@battleLostTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleMatchFoundTitle": "Opponent found!",
+  "@battleMatchFoundTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleNoContent": "Not enough questions for a match right now. Try again in a bit.",
+  "@battleNoContent": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleNoPointsHere": "This match earns no ranking points",
+  "@battleNoPointsHere": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battlePlayAgainButton": "Play again",
+  "@battlePlayAgainButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battlePointsEarned": "+{points} points in the match ranking",
+  "@battlePointsEarned": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "battlePointsPending": "Points are on their way to the ranking",
+  "@battlePointsPending": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleReadyButton": "Ready",
+  "@battleReadyButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleReadyWaiting": "Waiting for the others…",
+  "@battleReadyWaiting": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleRoundsCount": "{count, plural, =1{1 round} other{{count} rounds}}",
+  "@battleRoundsCount": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSearchingBotNow": "Nobody around right now.. a bot is ready",
+  "@battleSearchingBotNow": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSearchingBotNowHint": "The match starts against a bot, and it is labelled a bot.",
+  "@battleSearchingBotNowHint": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSearchingBotSoon": "If nobody turns up in {seconds} seconds you play a bot (it is labelled a bot).",
+  "@battleSearchingBotSoon": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSearchingTitle": "Looking for an opponent…",
+  "@battleSearchingTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSegmentDrawn": "Draw",
+  "@battleSegmentDrawn": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSegmentLost": "Lost",
+  "@battleSegmentLost": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSegmentLostChip": "{game} went to your opponent",
+  "@battleSegmentLostChip": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "battleSegmentNumber": "Segment {number}",
+  "@battleSegmentNumber": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSegmentWon": "Won",
+  "@battleSegmentWon": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSegmentWonChip": "You won {game} · +{points}",
+  "@battleSegmentWonChip": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSegmentsCount": "{count, plural, =1{This match is one segment} other{This match is {count} segments}}",
+  "@battleSegmentsCount": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "battleStartsSoon": "Starting now",
+  "@battleStartsSoon": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleWonTitle": "You won the match!",
+  "@battleWonTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleYou": "You",
+  "@battleYou": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleRoundNumber": "Round {number}",
+  "@battleRoundNumber": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSearchFailedTitle": "Couldn't start the match",
+  "@battleSearchFailedTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
   }
 }

@@ -37,7 +37,11 @@ List<String> findFolderRuleViolations(String path) {
       '${module}_providers.dart',
       if (moduleRoot == 3) '${feature}_routes.dart',
     };
-    final isRegistry = path == 'lib/features/battles/games/game_registry.dart';
+    // The two lists that name every game: the data registry and the screens (screens-plan §3.4).
+    final isRegistry = const {
+      'lib/features/battles/games/game_registry.dart',
+      'lib/features/battles/games/game_screens.dart',
+    }.contains(path);
     return allowedRootFiles.contains(rest.single) || isRegistry
         ? const []
         : ['FILE_OUTSIDE_LAYERS: $path'];

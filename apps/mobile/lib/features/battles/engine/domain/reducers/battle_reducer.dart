@@ -50,6 +50,7 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
             ? event.firstMoverParticipantId
             : null,
         currentRound: () => next,
+        roundsStartedInSegment: state.roundsStartedInSegment + 1,
       );
     }
     return identical(next, round)
@@ -66,6 +67,7 @@ BattleState _applyInOrder(BattleState state, BattleServerEvent event) {
         gameType: event.gameType,
         publicConfig: event.publicConfig,
         currentSegmentNo: event.segmentNo,
+        roundsStartedInSegment: 0,
         firstMoverDuel: () => null,
         currentRound: () => null,
       );

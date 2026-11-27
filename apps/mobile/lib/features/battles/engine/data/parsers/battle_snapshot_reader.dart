@@ -46,6 +46,14 @@ BattleState applyBattleSnapshot(
         : state.segments,
     currentSegmentNo:
         snapshot.readOptionalInt('segmentNo') ?? state.currentSegmentNo,
+    // A snapshot does not count the segment's rounds: keep this device's count in the same
+    // segment, otherwise a round in play means one has started.
+    roundsStartedInSegment:
+        (snapshot.readOptionalInt('segmentNo') ?? state.currentSegmentNo) ==
+                state.currentSegmentNo &&
+            state.roundsStartedInSegment > 0
+        ? state.roundsStartedInSegment
+        : (roundJson == null ? 0 : 1),
     phase: switch (status) {
       'WAITING_READY' => BattlePhase.waitingReady,
       'PICKING_FIRST' => BattlePhase.pickingFirst,

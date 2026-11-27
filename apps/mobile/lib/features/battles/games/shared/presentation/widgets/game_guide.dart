@@ -5,7 +5,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:the_game/core/models/game_type.dart';
-import 'package:the_game/features/battles/arena/domain/models/game_catalog.dart';
+import 'package:the_game/features/battles/games/shared/domain/models/game_catalog.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 class GameGuide {
