@@ -6,8 +6,8 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/game_type.dart';
-import 'package:the_game/features/battles/arena/domain/models/game_catalog.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/game_guide.dart';
+import 'package:the_game/features/battles/games/shared/domain/models/game_catalog.dart';
+import 'package:the_game/features/battles/games/shared/presentation/widgets/game_guide.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// One game on the play home grid (artboard `PlayHome`): its icon in its world's colour, how many

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/pitch_world.dart';
-import 'package:the_game/features/battles/arena/domain/models/game_catalog.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/game_tile.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/random_match_card.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
+import 'package:the_game/features/battles/games/shared/domain/models/game_catalog.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// What the center العب button opens (artboard `PlayHome`): the random match first, then rooms,
