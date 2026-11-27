@@ -8,7 +8,6 @@ const folderRuleAllowlist = <String>{
   'FILE_DIRECTLY_IN_LAYER: lib/features/leaderboards/data/leaderboards_repository.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/predictions/data/prediction_models.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/predictions/data/predictions_repository.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/settings/presentation/settings_screen.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/social/data/blocks_repository.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/social/data/friends_repository.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/social/data/social_mappers.dart',
