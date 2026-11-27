@@ -497,7 +497,9 @@
       }
     }
   },
+  "friendsOfflineBanner": "Offline.. trying to reconnect",
   "friendsPendingReply": "Waiting for reply",
+  "friendsPlayWithButton": "Play with",
   "friendsRemoveButton": "Remove friend",
   "friendsRemoveConfirmBody": "They will be removed from your friends list. You can add them again later.",
   "friendsRemoveConfirmTitle": "Remove {name} from friends?",
@@ -534,6 +536,7 @@
   },
   "friendsRequestsTitle": "Friend requests",
   "friendsSearchEmpty": "Nobody matched that search. Try their username instead.",
+  "friendsSearchEmptyTitle": "No results",
   "friendsSearchPlaceholder": "Name or username",
   "friendsSearchShortHint": "Type at least 2 characters. Searching by username (like @karim_10) is easiest.",
   "friendsSearchTitle": "Find a friend",
@@ -592,7 +595,22 @@
       }
     }
   },
+  "squadInviteDismissTooltip": "Not now",
+  "squadInviteJoinButton": "Join",
+  "squadInviteTitle": "{name} invites you to a room",
+  "@squadInviteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Mohamed Adel"
+      }
+    }
+  },
+  "squadLeaguesEmptyMessage": "Private leagues collect prediction or battle points between you and your friends. Coming soon.",
+  "squadLeaguesEmptyTitle": "Leagues coming soon",
   "squadRequestsRow": "Friend requests",
   "squadSearchTooltip": "Find a friend",
+  "squadTabFriends": "Friends",
+  "squadTabLeagues": "Leagues",
   "squadTitle": "Squad"
 }

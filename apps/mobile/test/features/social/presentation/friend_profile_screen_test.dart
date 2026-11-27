@@ -41,7 +41,10 @@ void main() {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: FriendProfileScreen(userId: profile.user.id),
+          home: FriendProfileScreen(
+            userId: profile.user.id,
+            onPlayWith: (_) {},
+          ),
         ),
       ),
     );
