@@ -691,6 +691,113 @@
   "@matchesCardVersus": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."
   },
+  "matchesDateDayFri": "Fri",
+  "@matchesDateDayFri": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayMon": "Mon",
+  "@matchesDateDayMon": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDaySat": "Sat",
+  "@matchesDateDaySat": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDaySun": "Sun",
+  "@matchesDateDaySun": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayThu": "Thu",
+  "@matchesDateDayThu": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayTue": "Tue",
+  "@matchesDateDayTue": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayWed": "Wed",
+  "@matchesDateDayWed": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateToday": "Today",
+  "@matchesDateToday": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDetailsBackTooltip": "Back",
+  "@matchesDetailsBackTooltip": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyDayBody": "You can still play.. a quick trivia battle.",
+  "@matchesEmptyDayBody": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyDayTitle": "No matches on this day",
+  "@matchesEmptyDayTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyFilteredTitle": "No matches in this competition today",
+  "@matchesEmptyFilteredTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyPlayButton": "Play",
+  "@matchesEmptyPlayButton": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesFilterAll": "All",
+  "@matchesFilterAll": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesHeaderTitle": "Matches",
+  "@matchesHeaderTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesKickoffWas": "Was {time}",
+  "@matchesKickoffWas": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesLiveFriendsPredictedFooter": "{ownPick} · {count} friends predicted",
+  "@matchesLiveFriendsPredictedFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "ownPick": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchesMotmRuleCaption": "Voting closes one hour after full-time, and the winner appears once it closes.",
+  "@matchesMotmRuleCaption": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesMotmTitle": "Vote Man of the Match",
+  "@matchesMotmTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesMotmVotedConfirmation": "Voted for {player} · change anytime until voting closes",
+  "@matchesMotmVotedConfirmation": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesPointsPill": "{points} pts",
+  "@matchesPointsPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingBattleAnswerLabel": "Your answer",
   "@onboardingBattleAnswerLabel": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
@@ -862,6 +969,85 @@
   "onboardingYouLabel": "You",
   "@onboardingYouLabel": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "predictionsDrawOutcome": "Draw {home}-{away}",
+  "@predictionsDrawOutcome": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "home": {
+        "type": "int"
+      },
+      "away": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsFriendExactPoints": "+{points} · Exact",
+  "@predictionsFriendExactPoints": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsFriendPoints": "+{points}",
+  "@predictionsFriendPoints": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsFriendsHeading": "Friends predicted",
+  "@predictionsFriendsHeading": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsNoPickYet": "No prediction submitted",
+  "@predictionsNoPickYet": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsPointsEarnedPill": "+{points} pts",
+  "@predictionsPointsEarnedPill": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsSavedToastBody": "You can change it until kickoff",
+  "@predictionsSavedToastBody": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsSavedToastTitle": "Prediction saved",
+  "@predictionsSavedToastTitle": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsTeamWinsOutcome": "{team} wins {winnerGoals}-{loserGoals}",
+  "@predictionsTeamWinsOutcome": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "winnerGoals": {
+        "type": "int"
+      },
+      "loserGoals": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsYourPickLabel": "Your pick: {outcome}",
+  "@predictionsYourPickLabel": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      }
+    }
   },
   "rankingBoardBattles": "Trivia battles",
   "@rankingBoardBattles": {
