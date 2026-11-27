@@ -7,19 +7,22 @@ import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
+import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/social/domain/models/user_profile.dart';
 import 'package:the_game/features/social/presentation/view_models/social_actions_view_model.dart';
 import 'package:the_game/features/social/presentation/view_models/social_queries.dart';
 import 'package:the_game/features/social/presentation/widgets/friend_profile_actions.dart';
 import 'package:the_game/features/social/presentation/widgets/friend_profile_hero.dart';
 import 'package:the_game/features/social/presentation/widgets/social_confirm_dialog.dart';
+import 'package:the_game/features/social/presentation/widgets/social_offline_check.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Another player's profile (`FriendProfile.dc.html`): identity hero and relationship actions.
 class FriendProfileScreen extends ConsumerStatefulWidget {
-  const FriendProfileScreen({required this.userId, super.key});
+  const FriendProfileScreen({required this.userId, this.onPlayWith, super.key});
 
   final String userId;
+  final ValueChanged<PublicUser>? onPlayWith;
 
   @override
   ConsumerState<FriendProfileScreen> createState() =>
@@ -93,6 +96,9 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     final profileState = ref.watch(userProfileProvider(widget.userId));
     final isBusy = ref.watch(socialActionsViewModelProvider);
     final notifier = ref.read(socialActionsViewModelProvider.notifier);
+    final profileError = profileState.error;
+    final showOfflineBanner =
+        profileError != null && isOfflineError(profileError);
 
     return Scaffold(
       backgroundColor: NightMatchColors.pitchNight,
@@ -120,6 +126,11 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
           ),
           Column(
             children: [
+              if (showOfflineBanner)
+                SafeArea(
+                  bottom: false,
+                  child: OfflineBanner(message: l10n.friendsOfflineBanner),
+                ),
               const ScreenHeader(title: ''),
               Expanded(
                 child: Padding(
@@ -137,6 +148,9 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                         FriendProfileActions(
                           profile: value,
                           isBusy: isBusy,
+                          onPlayWith: widget.onPlayWith == null
+                              ? null
+                              : () => widget.onPlayWith!(value.user),
                           onAddFriend: _addFriend,
                           onAcceptRequest: () {
                             if (value.requestId case final id?) {

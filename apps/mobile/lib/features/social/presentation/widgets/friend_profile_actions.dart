@@ -19,6 +19,7 @@ class FriendProfileActions extends StatelessWidget {
     required this.onCancelRequest,
     required this.onRemoveFriend,
     required this.onBlockUser,
+    this.onPlayWith,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class FriendProfileActions extends StatelessWidget {
   final VoidCallback onCancelRequest;
   final VoidCallback onRemoveFriend;
   final VoidCallback onBlockUser;
+  final VoidCallback? onPlayWith;
 
   @override
   Widget build(BuildContext context) {
@@ -104,21 +106,32 @@ class FriendProfileActions extends StatelessWidget {
               ),
             ],
           ),
-          UserRelationship.friends => Row(
+          UserRelationship.friends => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: SecondaryButton(
-                  key: const Key('profile-remove-friend'),
-                  label: l10n.friendsRemoveButton,
-                  onPressed: isBusy ? null : onRemoveFriend,
-                ),
+              AmberButton(
+                key: const Key('profile-play-with'),
+                label: l10n.friendsPlayWithButton,
+                onPressed: isBusy ? null : onPlayWith,
               ),
-              const SizedBox(width: MatchSpacing.small + 2),
-              Expanded(
-                child: _OutlinedBlockButton(
-                  label: l10n.friendsBlockButton,
-                  onPressed: isBusy ? null : onBlockUser,
-                ),
+              const SizedBox(height: MatchSpacing.small + 2),
+              Row(
+                children: [
+                  Expanded(
+                    child: SecondaryButton(
+                      key: const Key('profile-remove-friend'),
+                      label: l10n.friendsRemoveButton,
+                      onPressed: isBusy ? null : onRemoveFriend,
+                    ),
+                  ),
+                  const SizedBox(width: MatchSpacing.small + 2),
+                  Expanded(
+                    child: _OutlinedBlockButton(
+                      label: l10n.friendsBlockButton,
+                      onPressed: isBusy ? null : onBlockUser,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

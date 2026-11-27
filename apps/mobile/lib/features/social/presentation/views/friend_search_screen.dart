@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/design/components/screen_header.dart';
+import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
@@ -16,6 +17,7 @@ import 'package:the_game/features/social/presentation/view_models/social_actions
 import 'package:the_game/features/social/presentation/view_models/social_queries.dart';
 import 'package:the_game/features/social/presentation/widgets/friend_search_input.dart';
 import 'package:the_game/features/social/presentation/widgets/friend_search_results.dart';
+import 'package:the_game/features/social/presentation/widgets/social_offline_check.dart';
 import 'package:the_game/features/social/social_routes.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -128,11 +130,19 @@ class _FriendSearchScreenState extends ConsumerState<FriendSearchScreen> {
     final resultsState = _query.length >= 2
         ? ref.watch(userSearchProvider(_query))
         : null;
+    final searchError = resultsState?.error;
+    final showOfflineBanner =
+        searchError != null && isOfflineError(searchError);
 
     return Scaffold(
       backgroundColor: NightMatchColors.pitchNight,
       body: Column(
         children: [
+          if (showOfflineBanner)
+            SafeArea(
+              bottom: false,
+              child: OfflineBanner(message: l10n.friendsOfflineBanner),
+            ),
           ScreenHeader(title: l10n.friendsSearchTitle),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(

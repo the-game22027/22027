@@ -13,7 +13,7 @@ import 'package:the_game/features/social/domain/models/social_page.dart';
 import 'package:the_game/features/social/presentation/widgets/friend_search_row.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Results list, empty message, loading, or error state for `FriendSearchScreen`.
+/// Results list, empty state, loading, or error state for `FriendSearchScreen`.
 class FriendSearchResults extends StatelessWidget {
   const FriendSearchResults({
     required this.query,
@@ -44,12 +44,20 @@ class FriendSearchResults extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (query.length < 2 || resultsState == null) {
-      return _CenteredHint(l10n.friendsSearchShortHint);
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(top: MatchSpacing.small),
+        child: Text(
+          l10n.friendsSearchShortHint,
+          textAlign: TextAlign.center,
+          style: context.matchText.body.copyWith(color: NightMatchColors.muted),
+        ),
+      );
     }
 
     return switch (resultsState!) {
-      AsyncData(:final value) when value.items.isEmpty => _CenteredHint(
-        l10n.friendsSearchEmpty,
+      AsyncData(:final value) when value.items.isEmpty => EmptyState(
+        title: l10n.friendsSearchEmptyTitle,
+        message: l10n.friendsSearchEmpty,
       ),
       AsyncData(:final value) => ListView.separated(
         padding: const EdgeInsetsDirectional.only(bottom: MatchSpacing.huge),
@@ -89,20 +97,4 @@ class FriendSearchResults extends StatelessWidget {
       _ => const LoadingCards(count: 3),
     };
   }
-}
-
-class _CenteredHint extends StatelessWidget {
-  const _CenteredHint(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(top: MatchSpacing.small),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: context.matchText.body.copyWith(color: NightMatchColors.muted),
-    ),
-  );
 }
