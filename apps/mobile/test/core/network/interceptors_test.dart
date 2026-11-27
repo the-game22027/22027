@@ -9,7 +9,7 @@ import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/core/session/session_controller.dart';
 import 'package:the_game/core/storage/token_storage.dart';
 import 'package:the_game/features/account/account_providers.dart';
-import 'package:the_game/features/home/data/home_repository.dart';
+import 'package:the_game/features/home/home_providers.dart';
 
 import '../../helpers/fake_http_adapter.dart';
 import '../../helpers/in_memory_token_storage.dart';
