@@ -28,6 +28,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Room links https://<host>/r/<code> open the app (03 §3.6); the host serves assetlinks.json.
+        manifestPlaceholders["roomLinkHost"] = "the-game22027.github.io"
     }
 
     // Must match the "flavor" value in config/<flavor>.json (checked in main.dart).

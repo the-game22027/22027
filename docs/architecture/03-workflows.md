@@ -190,7 +190,7 @@ stateDiagram-v2
 ```
 
 1. **Create:** `POST /v1/battle-rooms { gameType }` (`Idempotency-Key`). The host can change the game type while the room is in `LOBBY` (`PATCH /v1/battle-rooms/{roomId}`), so friends can play different games in rematches. Acquire the guard. Generate the code with a CSPRNG: 6 characters from a 31-symbol alphabet without look-alikes (`23456789ABCDEFGHJKMNPQRSTUVWXYZ`, about 887 million codes). Insert the room; on a unique conflict with a live room, regenerate (at most 5 tries). Snapshot the room config (`maxPlayers`, round count, timers: DEC-38/31/32). The host is the first member.
-2. **Share:** the client shares the code (a deep link containing the code is a client concern).
+2. **Share:** the client shares the code or the room link `inviteUrl`, or invites friends from inside the app (§3.6).
 3. **Join:** `POST /v1/battle-rooms/join { code }` (code is trimmed and upper-cased). In one transaction:
    - Lock the room with `SELECT … FOR UPDATE` where `code = $code AND status <> 'CLOSED'`.
    - Check that it is `LOBBY`, not expired, and below `maxPlayers` (count of members with `left_at IS NULL`).
@@ -229,6 +229,47 @@ Race conditions:
 4. **Lifecycle:** ready immediately; never disconnects; its score and placement are shown like anyone's; it never gets ledger entries.
 5. **Disclosure:** every payload carries `kind: "BOT"` and the UI always shows a bot badge (Decided, DEC-40).
 6. **Determinism:** randomness comes from a `RandomSource` port. Tests seed it with the battle id, so a bot battle replays identically.
+
+### 3.6 Inviting friends: room links, in-app invites, online status (P8e, design 2026-11-27)
+
+A friend gets into a room in one of three ways, and all three end in the same join (§3.4 step 3): typing the code, opening a room link, or accepting an in-app invite. **Product owner, 2026-11-27:** in-app delivery first, push notifications right after; links hosted on GitHub Pages during development; friends see who is online, with a setting to hide it. Architecture: ADR-0029. Open rules: DEC-90 (invites), DEC-91 (online status).
+
+**Room links**
+
+1. **Shape:** `https://<links host>/r/<code>`, for example `https://the-game22027.github.io/r/K7M2QX`. The host is configuration (`ROOM_LINK_BASE_URL` on the backend, the `roomLinkHost` manifest placeholder in the Android build), so the production domain later is a config change. The app never builds a link: it shares `inviteUrl` and only reads the `/r/<code>` path of links it opens. `BattleRoom` gains `inviteUrl`, so the app shares the link the server builds.
+2. **The site** is static files in the organization's `the-game22027.github.io` repository (GitHub Pages serves an organization site only from that repository, and `/.well-known/` must sit at the root of the host):
+   - `/.well-known/assetlinks.json`: Android App Links, one entry per flavor's application id and signing key fingerprint, so Android opens `/r/*` in the app without asking.
+   - `/.well-known/apple-app-site-association`: iOS universal links. It needs the Apple developer team id, so iOS links wait for the developer account; Android comes first.
+   - `404.html` as the fallback page: GitHub Pages has no routing, so every `/r/<code>` path lands there. It shows the code in large letters and the store links, for a friend who does not have the app yet.
+   - A `.nojekyll` file, so GitHub Pages publishes the `.well-known` folder.
+3. **In the app (built 2026-11-27, data layer):** a go_router route `/r/:code`; the router's redirect hands the code to `RoomLinkViewModel`, which joins once the player is signed in and keeps the server's refusal code for the screen. Signed in → join by code → the lobby. Signed out → the code is kept, the player signs in, then joins. A refused join shows what the server said (`ROOM_NOT_FOUND`, `ROOM_FULL`, `ROOM_NOT_IN_LOBBY`, or `PLAYER_BUSY` with a way to the current activity).
+4. **The link holds only the code:** no user id and no token. Opening the link is the same as typing the code, so the existing join rate limits and block checks cover it.
+
+**In-app invites** (`battles` owns the table `battle_room_invites`, 02 §4)
+
+1. **Send:** `POST /v1/battle-rooms/{roomId}/invites { userIds }`, by any member, while the room is in `LOBBY` with a free seat (`409 ROOM_NOT_IN_LOBBY` / `ROOM_FULL`). At most `rooms.invites.maxPerRequest` ids per request, rate limited per user. Each id gets its own result, so one bad id never fails the others:
+   - `INVITED`: a new `PENDING` row, expiring after `rooms.invites.ttlMs`.
+   - `ALREADY_INVITED`: a live invite from this room exists. Nothing is sent again, so a friend cannot be spammed.
+   - `ALREADY_MEMBER`.
+   - `NOT_AVAILABLE`: not a friend of the inviter (`SocialQuery.areFriends`), or a block in either direction with any active member, or a deleted account. One answer for all of these, so a block stays invisible (§7.1).
+2. **Deliver (step one, in the app):** after the commit, the server emits `room:invite { invite }` to the invitee's user channel (every socket the invitee has open). The app shows the invite as a banner wherever the player is.
+3. **Waiting invites:** `GET /v1/me/room-invites` lists the caller's `PENDING` invites that have not expired and whose room is still open, newest first. An invitee who had the app closed sees them on the next open.
+4. **Accept:** the app joins with the invite's `code` through the existing `POST /v1/battle-rooms/join`. The join marks the caller's pending invites to that room `ACCEPTED` in the same transaction, so nothing new is needed for accept.
+5. **Decline:** `DELETE /v1/me/room-invites/{inviteId}` → `204`, status `DECLINED`. Repeating it, or declining someone else's invite, also answers `204`, so the call is idempotent and leaks nothing. The inviter is not told (DEC-90).
+6. **End of an invite:** expiry (`expires_at`, read as expired on every query), or the room closing or starting a battle. Then the server emits `room:invite-cancelled { inviteId }` to the invitee, so a banner on screen disappears. Rows are marked `EXPIRED` lazily when they are read, so no timer is needed.
+7. **A busy invitee** (in the queue, another room or a battle) still receives the invite. Accepting answers `PLAYER_BUSY` as today, and the app offers to leave the current activity first.
+8. **Step two, push notifications:** the send writes an outbox event `RoomInviteSent { inviteId, roomId, inviterId, inviteeId, expiresAt }` in the same transaction. A future `notifications` module consumes it and sends a push through Firebase Cloud Messaging (free) only when the invitee has no socket open. Step one already writes the event, so step two adds a consumer and changes no table.
+
+**Built 2026-11-27 (in-app invites), and where it differs from the steps above:** `RoomInviteService` sends, lists and declines; the send locks the room row like a join, so an invite and a start never cross. Overdue rows are marked `EXPIRED` when the room sends again, and the room's pending rows when it closes or starts (`UPDATE … RETURNING`, so each ended invite is reported once). `BattleRoom` and `RoomInvite` carry `inviteUrl`, built from `ROOM_LINK_BASE_URL`.
+
+**Online status** (`social` owns it: Redis only, no table)
+
+1. **What a friend sees:** `ONLINE` when the player has the app open in the foreground with a connected socket, otherwise `OFFLINE`. No "last seen" time, and no "playing now" in step one (DEC-91).
+2. **App behaviour:** the app keeps the `/battles` socket open while the player is signed in and the app is in the foreground, not only on battle screens. It closes the socket after `backgroundDisconnectAfter` in the background. This open socket also delivers in-app invites. An idle Socket.IO connection costs one small heartbeat every 25 s.
+3. **Recording:** the gateway's `handleConnection` and `handleDisconnect` call `PresenceFacade.recordSocketConnected(userId, socketId)` and `recordSocketDisconnected(userId, socketId)` on `social`. This uses the existing `battles → social` edge, so no new dependency is added. The Redis set `presence:{userId}` holds the open socket ids, and a user is online while the set is not empty. The API clears `presence:*` on boot, because a restart drops every socket. This is enough for a single instance (ADR-0001); several instances would need one set per instance.
+4. **Reading:** `GET /v1/me/friends/online` → `{ items: PublicUser[] }` lists the caller's friends who are online and do not hide it. The app calls it when the invite sheet opens and on pull to refresh. Nothing is pushed live (DEC-91), so a connect does not fan out to every friend.
+5. **The setting:** `user_privacy_settings.show_online_status`, default `true`, changed with `PATCH /v1/me/privacy { showOnlineStatus }` (owned by `users`, read through `UsersFacade`). Off: the player always looks offline to everyone. Recommended (DEC-91): the rule works both ways, like WhatsApp. A player who hides their status does not see their friends' status either, and gets `{ items: [], hidden: true }`, so the app can explain why the list is empty.
+6. **Blocks:** never visible, because a block removes the friendship (§7.1) and only friends are listed.
 
 ---
 

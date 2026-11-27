@@ -18,6 +18,7 @@ io("wss://<host>/battles", { auth: { token: "<accessToken>" }, transports: ["web
 - The token goes in the handshake `auth`, never in the query string. Outside production, namespace `/_dev/socket` (`whoami`) exercises this check until `/battles` exists.
 - Invalid/expired token → connection refused with `connect_error` `{ code: "UNAUTHENTICATED" }`.
 - On connect, the server reads the user's current activity (queue, room, battle) and joins the socket to the matching channels (`room:{roomId}`, `battle:{battleId}`). The client then sends `room:resync` / `battle:resync` to get a snapshot.
+- **P8e (designed, 03 §3.6):** the app keeps this socket open while signed in and in the foreground, not only on battle screens. Open sockets make the player `ONLINE` to friends (unless hidden) and deliver `room:invite`.
 - One user may have several sockets (devices). Events go to every socket of the user, but only one socket may send answers for a battle: the *active socket*. It is the first that emitted `battle:ready`, and it moves to the socket that most recently sent `battle:resync` (a reconnecting device takes over).
 - Before the access token expires the server emits `auth:expiring`; the client sends `auth:refresh { token }` with a new access token. Revoked session → server emits `auth:revoked` and disconnects.
 
@@ -144,6 +145,8 @@ A match (human or bot) is announced with `battle:found`.
 | `room:updated` | `{ room: BattleRoomSnapshot }` | Any lobby change: join, leave, removal, host transfer, back to `LOBBY` after a battle |
 | `room:removed` | `{ roomId }` | Sent to the removed user only; their sockets leave the channel |
 | `room:closed` | `{ roomId, reason: "HOST_CLOSED" \| "EMPTY" \| "IDLE" }` | Room closed |
+| `room:invite` | `{ invite: RoomInvite }` (`API.md`) | **P8e (built 2026-11-27, 03 §3.6):** to the invitee's sockets, in the room envelope (`roomId`, `version`, `serverTime`), when a friend invites them; the app shows a banner. Accepting is the REST join with `invite.code` |
+| `room:invite-cancelled` | `{ inviteId }` | **P8e (built):** to the invitee, when the invite expires or its room closes or starts a battle; the banner disappears |
 
 When the host starts the room, members receive `battle:found` with `mode: "ROOM"`.
 

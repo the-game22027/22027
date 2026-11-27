@@ -8,6 +8,7 @@ import 'package:the_game/features/battles/engine/presentation/view_models/battle
 import 'package:the_game/features/battles/engine/presentation/view_models/session_command_sending.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room_reader.dart';
+import 'package:the_game/features/battles/lobby/domain/models/room_invite.dart';
 
 /// Matchmaking and private rooms (`03` §3.4): REST for the lobby, the socket for its events.
 mixin LobbyCommands on Notifier<BattleSessionState>, SessionCommandSending {
@@ -36,6 +37,12 @@ mixin LobbyCommands on Notifier<BattleSessionState>, SessionCommandSending {
   /// Joins a friend's room with its [code] (`ROOM_NOT_FOUND`, `ROOM_FULL`, `PLAYER_BUSY`, …).
   Future<BattleRoom> joinRoom(String code) async =>
       enterRoom(await ref.read(roomsRepositoryProvider).joinRoom(code));
+
+  /// Invites friends to the room you are in (`03` §3.6); one outcome per friend. Refusals
+  /// (`ROOM_NOT_IN_LOBBY`, `ROOM_FULL`, `TOO_MANY_INVITEES`) throw an [AppError].
+  Future<List<InviteOutcome>> inviteFriends(List<String> userIds) => ref
+      .read(roomInvitesRepositoryProvider)
+      .inviteFriendsToRoom(requireRoom().id, userIds);
 
   /// The host changes the room's games, topics or level; members learn it from `room:updated`.
   /// [segments] is the list of games in order (`INVALID_SEGMENTS` past the room limits);

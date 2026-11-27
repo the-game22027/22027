@@ -80,6 +80,7 @@ erDiagram
   users ||--o{ battle_rooms : hosts
   battle_rooms ||--o{ battle_room_members : has
   users ||--o{ battle_room_members : "joins"
+  battle_rooms ||--o{ battle_room_invites : has
   battle_rooms ||--o{ battles : "plays (rematches)"
   battles ||--o{ battle_participants : has
   users ||--o{ battle_participants : "plays as (humans only)"
@@ -135,6 +136,7 @@ user_profiles (
 user_privacy_settings (
   user_id uuid PK FK → users ON DELETE CASCADE,
   prediction_visibility text NULL,      -- unused in v1.0: visibility is fixed to friends-after-kickoff (DEC-21); kept for future settings
+  show_online_status boolean DEFAULT true,   -- P8e: false = friends always see you offline (DEC-91); no row = the default
   updated_at timestamptz
 )
 ```
@@ -462,6 +464,15 @@ battle_room_members (
   PRIMARY KEY (room_id, user_id)        -- re-joining clears left_at
 )
   IX (user_id) WHERE left_at IS NULL
+battle_room_invites (                   -- P8e (03 §3.6): a member invited a friend from inside the app
+  id uuid PK,
+  room_id uuid FK → battle_rooms, inviter_id uuid FK → users, invitee_id uuid FK → users,
+  status text,                          -- PENDING | ACCEPTED | DECLINED | EXPIRED (text, so new states need no migration)
+  created_at timestamptz, expires_at timestamptz,   -- created_at + rooms.invites.ttlMs (DEC-90)
+  answered_at timestamptz NULL
+)
+  UQ (room_id, invitee_id) WHERE status = 'PENDING'   -- one live invite per friend per room
+  IX (invitee_id, expires_at) WHERE status = 'PENDING' -- the invitee's list
 battles (
   id uuid PK, status battle_status,
   mode battle_mode,
@@ -722,7 +733,7 @@ These statements are written as Prisma `$queryRaw` inside repository methods (ty
 | `leaderboard_snapshots` | Forever | Prize evidence |
 | `motm_votes` | Life of account; anonymized on deletion | Audit of results |
 | `battle_round_actions` | 12 months (stats are already folded into `question_stats` on completion) | Volume; calibration only needs aggregates |
-| `battle_rooms`, `battle_room_members` | Delete 30 days after close | Lobbies have no long-term value; battles keep `room_id` as a plain id |
+| `battle_rooms`, `battle_room_members`, `battle_room_invites` | Delete 30 days after close | Lobbies have no long-term value; battles keep `room_id` as a plain id |
 | `question_stats_applied` | 30 days | Only needed while `BattleCompleted` redeliveries are possible |
 | `sessions` | Delete 30 days after expiry/revocation | Security hygiene |
 | `outbox_events` | Delete 7 days after publish; dead letters stay until handled | Volume |

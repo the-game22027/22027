@@ -71,6 +71,9 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerListV1**](doc/AuthApi.md#sessionscontrollerlistv1) | **GET** /v1/auth/sessions | 
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerLogoutV1**](doc/AuthApi.md#sessionscontrollerlogoutv1) | **POST** /v1/auth/logout | 
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerRevokeV1**](doc/AuthApi.md#sessionscontrollerrevokev1) | **DELETE** /v1/auth/sessions/{sessionId} | 
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomInvitesControllerDeclineV1**](doc/BattleRoomsApi.md#roominvitescontrollerdeclinev1) | **DELETE** /v1/me/room-invites/{inviteId} | 204 also for a repeat or someone else&#39;s invite; the inviter is not told (DEC-90).
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomInvitesControllerInviteV1**](doc/BattleRoomsApi.md#roominvitescontrollerinvitev1) | **POST** /v1/battle-rooms/{roomId}/invites | Any member, in the lobby, friends only; one result per id (&#x60;NOT_AVAILABLE&#x60; hides blocks). &#x60;400 TOO_MANY_INVITEES&#x60; past &#x60;rooms.invites.maxPerRequest&#x60;.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomInvitesControllerListWaitingV1**](doc/BattleRoomsApi.md#roominvitescontrollerlistwaitingv1) | **GET** /v1/me/room-invites | Waiting invites, newest first; accept one by joining with its code.
 [*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerCloseV1**](doc/BattleRoomsApi.md#roomscontrollerclosev1) | **DELETE** /v1/battle-rooms/{roomId} | Host only, in the lobby.
 [*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerCreateV1**](doc/BattleRoomsApi.md#roomscontrollercreatev1) | **POST** /v1/battle-rooms | The caller is the host; share the &#x60;code&#x60; with friends.
 [*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerGetV1**](doc/BattleRoomsApi.md#roomscontrollergetv1) | **GET** /v1/battle-rooms/{roomId} | 
@@ -137,6 +140,9 @@ Class | Method | HTTP request | Description
  - [FriendRequestPageDto](doc/FriendRequestPageDto.md)
  - [GoogleSignInDto](doc/GoogleSignInDto.md)
  - [IdentityDto](doc/IdentityDto.md)
+ - [InviteFriendsToRoomDto](doc/InviteFriendsToRoomDto.md)
+ - [InviteResultDto](doc/InviteResultDto.md)
+ - [InviteResultsDto](doc/InviteResultsDto.md)
  - [JoinBattleRoomDto](doc/JoinBattleRoomDto.md)
  - [JoinMatchmakingDto](doc/JoinMatchmakingDto.md)
  - [LeaderboardPageDto](doc/LeaderboardPageDto.md)
@@ -161,6 +167,8 @@ Class | Method | HTTP request | Description
  - [RefreshDto](doc/RefreshDto.md)
  - [ReportQuestionDto](doc/ReportQuestionDto.md)
  - [RoomBattleStartedDto](doc/RoomBattleStartedDto.md)
+ - [RoomInviteDto](doc/RoomInviteDto.md)
+ - [RoomInvitesDto](doc/RoomInvitesDto.md)
  - [RoomSegmentChoiceDto](doc/RoomSegmentChoiceDto.md)
  - [RoomSegmentDto](doc/RoomSegmentDto.md)
  - [ScoreDto](doc/ScoreDto.md)

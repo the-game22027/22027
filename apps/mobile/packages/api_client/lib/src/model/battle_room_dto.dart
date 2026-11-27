@@ -37,6 +37,8 @@ class BattleRoomDto {
 
     required this.id,
 
+    required this.inviteUrl,
+
     required this.maxPlayers,
 
     required this.members,
@@ -83,6 +85,10 @@ class BattleRoomDto {
   @JsonKey(name: r'id', required: true, includeIfNull: false)
   final String id;
 
+  /// The room link to share, `https://<links host>/r/<code>` (03 §3.6).
+  @JsonKey(name: r'inviteUrl', required: true, includeIfNull: false)
+  final String inviteUrl;
+
   @JsonKey(name: r'maxPlayers', required: true, includeIfNull: false)
   final num maxPlayers;
 
@@ -117,6 +123,7 @@ class BattleRoomDto {
           other.gameType == gameType &&
           other.host == host &&
           other.id == id &&
+          other.inviteUrl == inviteUrl &&
           other.maxPlayers == maxPlayers &&
           other.members == members &&
           other.segments == segments &&
@@ -133,6 +140,7 @@ class BattleRoomDto {
       gameType.hashCode +
       host.hashCode +
       id.hashCode +
+      inviteUrl.hashCode +
       maxPlayers.hashCode +
       members.hashCode +
       segments.hashCode +

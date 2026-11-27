@@ -15,3 +15,6 @@ export function generateRoomCode(randomIndex: (exclusiveMax: number) => number):
 export function normalizeRoomCode(typed: string): string {
   return typed.replace(/\s+/g, '').toUpperCase();
 }
+
+/** The link that opens a room in the app, or the fallback page without it (03 §3.6). It holds only the code. */
+export const buildRoomInviteUrl = (baseUrl: string, code: string): string => `${baseUrl}/r/${code}`;

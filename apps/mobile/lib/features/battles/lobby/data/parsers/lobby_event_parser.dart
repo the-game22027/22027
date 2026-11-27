@@ -3,6 +3,7 @@ import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
 import 'package:the_game/features/battles/lobby/domain/events/lobby_events.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room_reader.dart';
+import 'package:the_game/features/battles/lobby/domain/models/room_invite_reader.dart';
 
 /// A matchmaking or room event, or null for any other event name.
 BattleServerEvent? parseLobbyEvent(
@@ -42,6 +43,16 @@ BattleServerEvent? parseLobbyEvent(
         serverTime: serverTime,
         roomId: data.readString('roomId'),
         reason: data.readString('reason'),
+      );
+    case 'room:invite':
+      return RoomInviteReceived(
+        serverTime: serverTime,
+        invite: readRoomInvite(data.readObject('invite')),
+      );
+    case 'room:invite-cancelled':
+      return RoomInviteCancelled(
+        serverTime: serverTime,
+        inviteId: data.readString('inviteId'),
       );
   }
   return null;

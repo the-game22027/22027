@@ -35,6 +35,7 @@ const ROOM_ERROR_KINDS = {
   NOT_ENOUGH_CONTENT: 'CONFLICT',
   INVALID_SEGMENTS: 'VALIDATION',
   INVALID_TOPICS: 'VALIDATION',
+  TOO_MANY_INVITEES: 'VALIDATION',
 } as const;
 
 const ROOM_ERROR_MESSAGES: Record<keyof typeof ROOM_ERROR_KINDS, string> = {
@@ -49,6 +50,7 @@ const ROOM_ERROR_MESSAGES: Record<keyof typeof ROOM_ERROR_KINDS, string> = {
   NOT_ENOUGH_CONTENT: 'There are not enough questions for this game, these topics and this level.',
   INVALID_SEGMENTS: 'The list of games breaks the room limits: too many games, a game twice, or too many questions.',
   INVALID_TOPICS: 'A topic is unknown, listed twice, or there are more topics than a room allows.',
+  TOO_MANY_INVITEES: 'More friends than one invite request allows.',
 };
 
 export type RoomRefusalCode = keyof typeof ROOM_ERROR_KINDS;

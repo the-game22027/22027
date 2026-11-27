@@ -52,6 +52,8 @@ export interface RoomSettings {
   segments: RoomSegmentLimits;
   /** How many topics a room may filter on at once (08 §8.1, DEC-64). */
   maxTopics: number;
+  /** In-app invites (03 §3.6, DEC-90): how long one waits, and how many ids one request may invite. */
+  invites: { ttlMs: number; maxPerRequest: number };
 }
 
 /** The `GRID` section of the battle config (08 §6). */

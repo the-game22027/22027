@@ -37,6 +37,7 @@ class BattleRoom {
   const BattleRoom({
     required this.id,
     required this.code,
+    required this.inviteUrl,
     required this.status,
     required this.host,
     required this.members,
@@ -54,6 +55,10 @@ class BattleRoom {
 
   /// 6 characters to share with friends.
   final String code;
+
+  /// The room link to share (`https://<links host>/r/<code>`, `03` §3.6): it opens the app,
+  /// or a page with the code when the app is not installed.
+  final String inviteUrl;
   final RoomStatus status;
   final PublicUser host;
 

@@ -13,6 +13,7 @@ import 'package:the_game/features/battles/lobby/domain/models/room_codes.dart';
 BattleRoom convertBattleRoom(BattleRoomDto room) => BattleRoom(
   id: room.id,
   code: room.code,
+  inviteUrl: room.inviteUrl,
   status: findRoomStatusByCode(room.status.value),
   host: convertPublicUser(room.host),
   members: [

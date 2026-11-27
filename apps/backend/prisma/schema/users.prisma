@@ -24,6 +24,8 @@ model User {
   battleSeats            BattleParticipant[]
   hostedRooms            BattleRoom[]        @relation("BattleRoomHost")
   roomMemberships        BattleRoomMember[]  @relation("BattleRoomMembership")
+  roomInvitesSent        BattleRoomInvite[]  @relation("RoomInvitesSent")
+  roomInvitesReceived    BattleRoomInvite[]  @relation("RoomInvitesReceived")
   pointEntries           PointEntry[]
   leaderboardRows        LeaderboardEntry[]
   questionReports        QuestionReport[]

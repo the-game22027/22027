@@ -17,6 +17,9 @@ import 'package:api_client/src/model/friend_request_dto.dart';
 import 'package:api_client/src/model/friend_request_page_dto.dart';
 import 'package:api_client/src/model/google_sign_in_dto.dart';
 import 'package:api_client/src/model/identity_dto.dart';
+import 'package:api_client/src/model/invite_friends_to_room_dto.dart';
+import 'package:api_client/src/model/invite_result_dto.dart';
+import 'package:api_client/src/model/invite_results_dto.dart';
 import 'package:api_client/src/model/join_battle_room_dto.dart';
 import 'package:api_client/src/model/join_matchmaking_dto.dart';
 import 'package:api_client/src/model/leaderboard_page_dto.dart';
@@ -41,6 +44,8 @@ import 'package:api_client/src/model/public_user_dto.dart';
 import 'package:api_client/src/model/refresh_dto.dart';
 import 'package:api_client/src/model/report_question_dto.dart';
 import 'package:api_client/src/model/room_battle_started_dto.dart';
+import 'package:api_client/src/model/room_invite_dto.dart';
+import 'package:api_client/src/model/room_invites_dto.dart';
 import 'package:api_client/src/model/room_segment_choice_dto.dart';
 import 'package:api_client/src/model/room_segment_dto.dart';
 import 'package:api_client/src/model/score_dto.dart';
@@ -134,6 +139,15 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'IdentityDto':
       return IdentityDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'InviteFriendsToRoomDto':
+      return InviteFriendsToRoomDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'InviteResultDto':
+      return InviteResultDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'InviteResultsDto':
+      return InviteResultsDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'JoinBattleRoomDto':
       return JoinBattleRoomDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -198,6 +212,12 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'RoomBattleStartedDto':
       return RoomBattleStartedDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RoomInviteDto':
+      return RoomInviteDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RoomInvitesDto':
+      return RoomInvitesDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'RoomSegmentChoiceDto':
       return RoomSegmentChoiceDto.fromJson(value as Map<String, dynamic>)
