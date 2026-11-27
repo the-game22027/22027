@@ -156,6 +156,30 @@
    "x": 940,
    "y": 0
   },
+  "BuzzerRivalAnswering.dc.html": {
+   "h": 844,
+   "page": "buzzer",
+   "title": "خصمك داس بازر",
+   "w": 390,
+   "x": 0,
+   "y": 964
+  },
+  "BuzzerLockedOut.dc.html": {
+   "h": 844,
+   "page": "buzzer",
+   "title": "جاوبت غلط · اتقفلت",
+   "w": 390,
+   "x": 470,
+   "y": 964
+  },
+  "BuzzerRoundLost.dc.html": {
+   "h": 844,
+   "page": "buzzer",
+   "title": "الجولة راحت (خصمك أو محدش)",
+   "w": 390,
+   "x": 940,
+   "y": 964
+  },
   "Details.dc.html": {
    "h": 844,
    "is_interactive": true,
@@ -2071,7 +2095,10 @@
   "PlayerCardSetup.dc.html",
   "Splash.dc.html",
   "OfflineStates.dc.html",
-  "NotificationsAsk.dc.html"
+  "NotificationsAsk.dc.html",
+  "BuzzerRivalAnswering.dc.html",
+  "BuzzerLockedOut.dc.html",
+  "BuzzerRoundLost.dc.html"
  ],
  "pages": [
   {
