@@ -35,6 +35,8 @@ void main() {
         'lib/features/football/data/services/football_service.dart',
         'lib/features/football/presentation/view_models/list.dart',
         'lib/features/football/football_providers.dart',
+        'lib/features/football/football_routes.dart',
+        'lib/features/battles/battles_routes.dart',
         'lib/features/battles/games/high_press/domain/events/turn.dart',
         'lib/features/battles/games/shared/domain/models/shown_answer.dart',
         'lib/features/battles/games/game_registry.dart',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/server_status/domain/models/server_health.dart';
 import 'package:the_game/features/server_status/presentation/view_models/server_status_view_model.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -25,7 +26,7 @@ class ServerStatusScreen extends ConsumerWidget {
                 AsyncData(value: ServerHealth.up) => _HealthLabel(
                   key: const Key('server-status-up'),
                   icon: Icons.check_circle,
-                  color: Colors.green,
+                  color: NightMatchColors.right,
                   text: l10n.serverStatusUp,
                 ),
                 AsyncData(value: ServerHealth.down) ||

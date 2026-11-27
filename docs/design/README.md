@@ -61,6 +61,10 @@ The game worlds of the preview (`design/preview/project/`: Pitch, Studio, Vault,
 - **Cheap to draw:** the world sits under a `RepaintBoundary` and repaints only while it animates; the reduced-motion setting makes changes instant.
 - **Where:** the engine and the shared Pitch world in `lib/core/design/worlds/`; a game's world in its battle module (`games/<game>/presentation/widgets/`). Golden tests keep every state of every world as a picture.
 
+## Building screens in Flutter (2026-11-27)
+
+ADR-0030 and `docs/design/screens-plan.md`: tokens in `lib/core/design/` (`NightMatchColors`, `MatchSpacing`, `MatchRadius`, `MatchSizes`, `context.matchText`), one widget per component artboard in `lib/core/design/components/`, the four tabs in one shell with the center العب button opening `/play`. A test refuses raw colours and fonts outside `lib/core/design/`. Fonts are bundled.
+
 ## Open
 
 - The app name: `Brand / Wordmark` is a placeholder ("ذا جيم", from `appTitle`).

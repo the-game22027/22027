@@ -70,5 +70,11 @@
   "errorServerProblem": "حدث خطأ من جهتنا. حاول مرة أخرى لاحقًا.",
   "errorServerUnreachable": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.",
   "errorRequestTimedOut": "تعذّر الوصول إلى الخادم الآن. حاول مرة أخرى.",
-  "errorUnexpected": "حدث خطأ غير متوقع. حاول مرة أخرى."
+  "errorUnexpected": "حدث خطأ غير متوقع. حاول مرة أخرى.",
+  "commonScreenComingSoon": "الشاشة دي جاية قريب.",
+  "commonTabAccount": "حسابي",
+  "commonTabMatches": "الماتشات",
+  "commonTabPlay": "العب",
+  "commonTabRanking": "الترتيب",
+  "commonTabSquad": "الشلة"
 }

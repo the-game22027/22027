@@ -33,10 +33,10 @@ An agent edits only the folders in its own row. Artboard names are the files in 
 
 - **Folders:** `lib/core/`, `lib/app/`, `lib/features/battles/` (engine, lobby, shared battle widgets), `pubspec.yaml`, `l10n.yaml`, `test/helpers/`, `test/architecture/` rules, `openapi/` and `packages/api_client/`, `design/`, `docs/`, `CLAUDE.md`, `AGENTS.md`, `.claude/`.
 - **Phase 0:**
-  - `ThemeExtension` with the Night match tokens (colours, spacing, radii, type, durations) and the bundled fonts (Lalezar, Readex Pro, Oswald);
-  - shared components with the artboards' names: `AmberButton`, `SolidCard`, `Pill`, `PlayerChip`, `ScreenHeader`, `NavBar` (`Nav`), segmented tabs, switch, code cells (`JoinCode`), and the shared states of `OfflineStates` (offline banner, loading, error) plus an empty state;
+  - the Night match tokens (colours, spacing, radii, sizes as constants; type as the `MatchTypography` theme extension) and the bundled fonts (Lalezar, Readex Pro, Oswald), ADR-0030;
+  - shared components with the artboards' names (`lib/core/design/components/`): `AmberButton`, `SecondaryButton`, `DangerButton`, `SolidCard`, `Pill`, `PlayerAvatar`, `ScreenHeader`, `MatchNavBar` (`Nav`), `SegmentedTabs`, `MatchSwitch`, `CodeCells` (`JoinCode`), and the shared states of `OfflineStates`: `OfflineBanner`, `LoadingCards`, `ErrorCard`, plus `EmptyState`;
   - the shell: five tabs, the center العب button opening the arena full screen;
-  - a routes file per feature (`lib/features/<feature>/<feature>_routes.dart`), so no agent edits the router;
+  - a routes file per feature (`lib/features/<feature>/<feature>_routes.dart`: `home`, `leaderboards`, `splash`, `onboarding` for Carbon; `social`, `account`, `settings`, `server_status` for Neon; `battles`), so no agent edits the router. Tab roots: `/home`, `/ranking`, `/squad`, `/me`; the arena `/play`. Unbuilt tabs show `ScreenComingSoon` until their screen replaces it;
   - the ARB blocks of §4 and a test that fails on a colour or a spacing number written outside `lib/core/design/`.
 - **Phase 1 artboards:** `PlayHome`, `PlayGameSheet`, `ArenaSearching`, `ArenaLeave`, `MatchFound`, `SegmentIntro`, `BattleEnd`, `BattleBar`, `AnswerBar`, `RoomBar`, `RoomSetup`, `RoomLobby`, `RoomLobbyMember`, `RoomInviteSheet`, `JoinCode` (room), `RoomLinkFailed`, `Invite` (the banner), and the first game, البازر (`BuzzerReveal`, `BuzzerAnswering`, `BuzzerRivalWrong`, `BuzzerResult`).
 
