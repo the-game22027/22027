@@ -1,6 +1,6 @@
 # App design
 
-The Figma file is the source of truth for screens: **[The Game — App Design](https://www.figma.com/design/6aji5F7anaL30JeSE1LvBS)** (Starter plan, 3 pages: 01 Foundations, 02 Components, 03 Screens; one Section per flow).
+**The design canvas is the source of truth for screens** (product owner, 2026-11-27): <https://claude.ai/artifact/8FEMWMkapvsvYy44orw8HD>, copied into git in [design/preview/project/](../../design/preview/project/) so every agent can read it ([AGENTS.md](../../AGENTS.md)). The Figma file **[The Game — App Design](https://www.figma.com/design/6aji5F7anaL30JeSE1LvBS)** is an older copy of the first flows.
 
 ## Direction v0.1: Night match (2026-11-24)
 

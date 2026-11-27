@@ -46,6 +46,7 @@ Current phase: **Phases 0-2, P3.1 (prediction submit), P5, D.1-D.2, D.3a-d (matc
 ```
 the-game/
 ├── CLAUDE.md                 # this file
+├── AGENTS.md                 # entry for any agent: read CLAUDE.md, build screens from the design canvas
 ├── docs/                     # architecture, API contract, decisions, ADRs, roadmap
 ├── apps/mobile/              # Flutter app (ADR-0014); README.md explains how it talks to the backend
 │   ├── openapi/openapi.json  # snapshot of the backend contract; the REST client is generated from it
@@ -223,7 +224,7 @@ The main session is the **orchestrator**. It knows this codebase, keeps the conv
 | `backend-heavy` | opus | same | architecture, concurrency, engine and protocol changes, cross-module refactors |
 | `data` | sonnet | `data/`, a learn card where the brief says | normal pipeline tasks |
 | `data-heavy` | opus | same | linking, conflict resolution, generator uniqueness, data-quality investigations |
-| `mobile` | sonnet | `apps/mobile/`, `learn/mobile/` | Flutter tasks; while no new UI is wanted, only data and application code |
+| `mobile` | sonnet | `apps/mobile/`, `learn/mobile/` | Flutter tasks; screens only from artboards on the design canvas (`AGENTS.md`) |
 | `quick` | haiku | the files the brief names | search, formatting, routine test runs, tiny exact edits |
 | `reviewer` | opus | nothing (read-only) | review every implementation diff and every external-model output |
 | `external-worker` | haiku | nothing | wraps `scripts/ask-external.sh` (Cursor CLI, read-only); only when the user routes a task there |
@@ -278,6 +279,7 @@ The main session is the **orchestrator**. It knows this codebase, keeps the conv
 | Architecture Decision Records | `docs/adr/` |
 | Roadmap and phase exit criteria | `docs/ROADMAP.md` |
 | Domain vocabulary | `docs/GLOSSARY.md` |
+| App screens: the design canvas (source of truth) and its copy in git; rules for any agent | `AGENTS.md`, `design/preview/`, `docs/design/README.md` |
 | Ready-to-use agent prompts | `docs/prompts/` |
 | Learning cards (concepts behind what we build) | `learn/` |
 
