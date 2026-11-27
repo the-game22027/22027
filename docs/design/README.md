@@ -49,6 +49,18 @@ Built by the plugin's **Build battle games** command; an interactive preview of 
 - **الخزنة (preview only, not in the plugin yet):** a steel vault door that turns red while I am locked out and opens in gold light; the 4 code slots and their 4 questions are tied by number and by highlight; a phone-style digit keypad (left to right, like every phone); leaked digits are yellow and marked اتكشف for both players.
 - **إكس أو:** rock-paper-scissors decides who starts; the board is the hero; after the round, empty cells show one right answer each.
 
+## Worlds in Flutter (2026-11-27)
+
+The game worlds of the preview (`design/preview/project/`: Pitch, Studio, Vault, …) become Flutter widgets on one shared engine, so a new game's world is one small file.
+
+- **Drawn in code, no images or Rive.** Every world is a dark base plus 4–6 simple layers (radial glow, floodlight beams, rings, LED dot grid, lamps, chalk lines). A `CustomPainter` draws them from the same numbers as the preview's `looks` tables, so any agent can edit a world as text, and the app ships no image for it.
+- **A look per state.** Each world has a small immutable look class (`StudioLook.forMode(StudioMode.buzz)`, `PitchLook.forLights(...)`); `GameWorld` animates between two looks (colour and strength, about 0.45 s) when the state changes.
+- **Still between states** (product owner, 2026-11-27: battery and readability). Nothing moves on its own; a world changes only when the game state changes. Ambient motion may come later on intro and result screens only.
+- **Presence:** `WorldPresence.full` on intro and result screens, `faint` during a timed turn, where the whole world fades behind the solid cards.
+- **Design space 390 × 844:** x and sizes scale with the screen width, y with its height, so a world fills any phone the way the artboard fills the preview.
+- **Cheap to draw:** the world sits under a `RepaintBoundary` and repaints only while it animates; the reduced-motion setting makes changes instant.
+- **Where:** the engine and the shared Pitch world in `lib/core/design/worlds/`; a game's world in its battle module (`games/<game>/presentation/widgets/`). Golden tests keep every state of every world as a picture.
+
 ## Open
 
 - The app name: `Brand / Wordmark` is a placeholder ("ذا جيم", from `appTitle`).
