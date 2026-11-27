@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/server_status/data/health_repository.dart';
-import 'package:the_game/features/server_status/presentation/server_status_screen.dart';
+import 'package:the_game/features/server_status/domain/models/server_health.dart';
+import 'package:the_game/features/server_status/domain/repositories/health_repository.dart';
+import 'package:the_game/features/server_status/presentation/views/server_status_screen.dart';
+import 'package:the_game/features/server_status/server_status_providers.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 class _FakeHealthRepository implements HealthRepository {

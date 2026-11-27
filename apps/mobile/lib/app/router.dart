@@ -16,7 +16,7 @@ import 'package:the_game/features/account/presentation/views/sign_in_screen.dart
 import 'package:the_game/features/battles/lobby/domain/models/room_link.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/room_link_view_model.dart';
 import 'package:the_game/features/home/presentation/home_screen.dart';
-import 'package:the_game/features/server_status/presentation/server_status_screen.dart';
+import 'package:the_game/features/server_status/presentation/views/server_status_screen.dart';
 import 'package:the_game/features/settings/presentation/settings_screen.dart';
 import 'package:the_game/features/splash/presentation/splash_screen.dart';
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:the_game/features/server_status/application/server_health_provider.dart';
-import 'package:the_game/features/server_status/data/health_repository.dart';
+import 'package:the_game/features/server_status/domain/models/server_health.dart';
+import 'package:the_game/features/server_status/presentation/view_models/server_status_view_model.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 class ServerStatusScreen extends ConsumerWidget {
@@ -11,7 +11,7 @@ class ServerStatusScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final health = ref.watch(serverHealthProvider);
+    final health = ref.watch(serverStatusViewModelProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.serverStatusTitle)),
@@ -41,7 +41,9 @@ class ServerStatusScreen extends ConsumerWidget {
               FilledButton.tonal(
                 onPressed: health.isLoading
                     ? null
-                    : () => ref.invalidate(serverHealthProvider),
+                    : () => ref
+                          .read(serverStatusViewModelProvider.notifier)
+                          .checkAgain(),
                 child: Text(l10n.checkAgainButton),
               ),
             ],

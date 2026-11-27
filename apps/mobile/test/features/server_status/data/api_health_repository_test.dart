@@ -2,10 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/server_status/data/health_repository.dart';
+import 'package:the_game/features/server_status/domain/models/server_health.dart';
+import 'package:the_game/features/server_status/server_status_providers.dart';
 
-import '../../helpers/fake_http_adapter.dart';
-import '../../helpers/test_overrides.dart';
+import '../../../helpers/fake_http_adapter.dart';
+import '../../../helpers/test_overrides.dart';
 
 /// Runs the real generated client, so contract quirks (like the untyped health body) show up.
 void main() {
