@@ -77,7 +77,7 @@ SourcePlace findPlaceOfLibFile(String path) {
   if (feature == 'battles' && parts.length > 4) {
     if (parts[3] == 'games' && parts.length > 5) {
       moduleEnd = 5;
-    } else if (parts[3] == 'engine' || parts[3] == 'lobby') {
+    } else if (const {'engine', 'lobby', 'arena'}.contains(parts[3])) {
       moduleEnd = 4;
     }
   }
