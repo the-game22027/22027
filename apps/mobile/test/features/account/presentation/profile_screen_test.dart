@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:the_game/app/theme.dart';
 import 'package:the_game/features/account/presentation/views/profile_screen.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 import '../../../helpers/fake_http_adapter.dart';
@@ -22,10 +23,11 @@ void main() {
           tokenStorage: InMemoryTokenStorage(testSession),
           httpClientAdapter: adapter,
         ),
-        child: const MaterialApp(
+        child: MaterialApp(
+          theme: buildNightMatchTheme(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: ProfileScreen(),
+          home: const ProfileScreen(),
         ),
       ),
     );

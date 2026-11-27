@@ -3,14 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/config/app_config.dart';
+import 'package:the_game/core/design/match_spacing.dart';
+import 'package:the_game/core/design/match_typography.dart';
+import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/design/worlds/pitch_world.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/core/widgets/app_bar_shortcuts.dart';
 import 'package:the_game/features/account/domain/models/google_identity_result.dart';
 import 'package:the_game/features/account/presentation/view_models/account_deletion_notice.dart';
 import 'package:the_game/features/account/presentation/view_models/google_sign_in_view_model.dart';
+import 'package:the_game/features/account/presentation/widgets/sign_in_banners.dart';
+import 'package:the_game/features/account/presentation/widgets/sign_in_provider_buttons.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
+/// Sign-in screen on the Night match pitch (`design/preview/project/SignIn.dc.html`, DEC-26).
 class SignInScreen extends ConsumerWidget {
   const SignInScreen({super.key});
 
@@ -22,85 +29,155 @@ class SignInScreen extends ConsumerWidget {
     final isDeletionNoticeVisible = ref.watch(accountDeletionNoticeProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.signInTitle),
-        actions: buildAppBarShortcuts(context),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (isDeletionNoticeVisible)
-                Card(
-                  key: const Key('account-deletion-notice'),
+      body: PitchWorld(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 8, 8),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      MatchSpacing.extraLarge,
+                      MatchSpacing.small,
+                      MatchSpacing.extraLarge,
+                      MatchSpacing.bottomSafeGap,
+                    ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(l10n.accountDeletionRequestedNotice),
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: TextButton(
-                            onPressed: () => ref
+                        Row(
+                          children: [
+                            Text(
+                              l10n.signInTitle,
+                              style: context.matchText.caption,
+                            ),
+                            const Spacer(),
+                            ...buildAppBarShortcuts(context),
+                          ],
+                        ),
+                        if (isDeletionNoticeVisible) ...[
+                          const SizedBox(height: MatchSpacing.small),
+                          AccountDeletionNoticeBanner(
+                            message: l10n.accountDeletionRequestedNotice,
+                            dismissLabel: l10n.dismissButton,
+                            onDismiss: () => ref
                                 .read(accountDeletionNoticeProvider.notifier)
                                 .dismissNotice(),
-                            child: Text(l10n.dismissButton),
+                          ),
+                        ],
+                        const Spacer(flex: 2),
+                        Text(
+                          l10n.appTitle,
+                          textAlign: TextAlign.center,
+                          style: context.matchText.headlineLarge.copyWith(
+                            fontSize: 72,
+                            height: 1.1,
                           ),
                         ),
+                        const SizedBox(height: MatchSpacing.small),
+                        Text(
+                          l10n.signInTagline,
+                          textAlign: TextAlign.center,
+                          style: context.matchText.body.copyWith(
+                            fontSize: 17,
+                            color: NightMatchColors.muted,
+                          ),
+                        ),
+                        const Spacer(flex: 2),
+                        Text(
+                          l10n.signInFirstTimeHint,
+                          textAlign: TextAlign.center,
+                          style: context.matchText.caption.copyWith(
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: MatchSpacing.medium),
+                        if (googleSignIn case AsyncError(:final error)) ...[
+                          SignInErrorBanner(
+                            message: error is GoogleSignInUnavailableError
+                                ? l10n.googleSignInUnavailable
+                                : describeErrorForUser(error, l10n),
+                          ),
+                          const SizedBox(height: MatchSpacing.medium),
+                        ],
+                        OAuthProviderButton(
+                          key: const Key('continue-with-google'),
+                          badgeText: 'G',
+                          label: l10n.signInContinueWithGoogle,
+                          isPrimary: true,
+                          isBusy: googleSignIn.isLoading,
+                          onPressed: !config.isGoogleSignInConfigured
+                              ? null
+                              : () => ref
+                                    .read(
+                                      googleSignInViewModelProvider.notifier,
+                                    )
+                                    .signInWithGoogle(),
+                        ),
+                        const SizedBox(height: MatchSpacing.small),
+                        // Facebook and X auth endpoints are pending in the backend (DEC-26).
+                        OAuthProviderButton(
+                          key: const Key('continue-with-facebook'),
+                          badgeText: 'f',
+                          label: l10n.signInContinueWithFacebook,
+                          onPressed: null,
+                        ),
+                        const SizedBox(height: MatchSpacing.small),
+                        OAuthProviderButton(
+                          key: const Key('continue-with-x'),
+                          badgeText: 'X',
+                          label: l10n.signInContinueWithX,
+                          onPressed: null,
+                        ),
+                        if (!config.isGoogleSignInConfigured) ...[
+                          const SizedBox(height: MatchSpacing.small),
+                          Text(
+                            l10n.googleSignInNotConfigured,
+                            textAlign: TextAlign.center,
+                            style: context.matchText.caption,
+                          ),
+                        ],
+                        const SizedBox(height: MatchSpacing.medium),
+                        Text.rich(
+                          TextSpan(
+                            text: l10n.signInLegalPrefix,
+                            children: [
+                              TextSpan(
+                                text: l10n.signInLegalTerms,
+                                style: const TextStyle(
+                                  color: NightMatchColors.ink,
+                                ),
+                              ),
+                              TextSpan(text: l10n.signInLegalAnd),
+                              TextSpan(
+                                text: l10n.signInLegalPrivacy,
+                                style: const TextStyle(
+                                  color: NightMatchColors.ink,
+                                ),
+                              ),
+                              const TextSpan(text: '.'),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                          style: context.matchText.caption,
+                        ),
+                        if (config.isDevFlavor) ...[
+                          const SizedBox(height: MatchSpacing.small),
+                          Center(
+                            child: TextButton(
+                              onPressed: () =>
+                                  context.push(AppRoutes.devSignIn),
+                              child: Text(l10n.openDevSignInButton),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
                 ),
-              Text(l10n.signInWelcome, textAlign: TextAlign.center),
-              const SizedBox(height: 32),
-              FilledButton(
-                key: const Key('continue-with-google'),
-                onPressed:
-                    !config.isGoogleSignInConfigured || googleSignIn.isLoading
-                    ? null
-                    : () => ref
-                          .read(googleSignInViewModelProvider.notifier)
-                          .signInWithGoogle(),
-                child: googleSignIn.isLoading
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.continueWithGoogleButton),
               ),
-              if (!config.isGoogleSignInConfigured)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 8),
-                  child: Text(
-                    l10n.googleSignInNotConfigured,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              if (googleSignIn case AsyncError(:final error))
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 16),
-                  child: Text(
-                    error is GoogleSignInUnavailableError
-                        ? l10n.googleSignInUnavailable
-                        : describeErrorForUser(error, l10n),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ),
-              if (config.isDevFlavor) ...[
-                const SizedBox(height: 32),
-                TextButton(
-                  onPressed: () => context.push(AppRoutes.devSignIn),
-                  child: Text(l10n.openDevSignInButton),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

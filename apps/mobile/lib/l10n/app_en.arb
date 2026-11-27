@@ -128,6 +128,37 @@
   "@commonTabSquad": {
     "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
   },
+  "signInContinueWithFacebook": "Sign in with Facebook",
+  "signInContinueWithGoogle": "Sign in with Google",
+  "signInContinueWithX": "Sign in with X",
+  "signInFavouriteTeamLabel": "Who do you support?",
+  "signInFavouriteTeamPlaceholder": "Search for your club...",
+  "signInFavouriteTeamSearchHint": "Type a club name...",
+  "signInFirstTimeHint": "First time? The same button creates your account in a second.",
+  "signInLegalAnd": " and ",
+  "signInLegalPrefix": "By signing in, you agree to the ",
+  "signInLegalPrivacy": "Privacy Policy",
+  "signInLegalTerms": "Terms",
+  "signInNameLabel": "Your name",
+  "signInNamePlaceholder": "Your name",
+  "signInNoUsername": "No username",
+  "signInOptionalTag": "(optional)",
+  "signInPlayerCardTitle": "Create your card",
+  "signInStartButton": "Let's go",
+  "signInSupportsTeam": "Supports {teamName}",
+  "@signInSupportsTeam": {
+    "placeholders": {
+      "teamName": {
+        "type": "String",
+        "example": "Zamalek"
+      }
+    }
+  },
+  "signInTagline": "Predict, play, and beat your squad.",
+  "signInUsernameFormatError": "No spaces — English letters, numbers and _ only.",
+  "signInUsernameLabel": "Username",
+  "signInUsernameOptionalHint": "(optional, friends find you with it)",
+  "signInUsernameRuleHint": "3 to 20 English letters, numbers or _.",
   "playAuctionName": "The auction",
   "@playAuctionName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
