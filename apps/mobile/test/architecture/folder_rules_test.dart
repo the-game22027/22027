@@ -41,6 +41,7 @@ void main() {
         'lib/features/battles/games/shared/domain/models/shown_answer.dart',
         'lib/features/battles/games/game_registry.dart',
         'lib/features/battles/engine/data/services/socket.dart',
+        'lib/features/battles/arena/presentation/views/play_home_screen.dart',
       ]) {
         expect(findFolderRuleViolations(path), isEmpty, reason: path);
       }
