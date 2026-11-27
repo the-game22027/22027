@@ -31,10 +31,14 @@ List<String> findFolderRuleViolations(String path) {
   if (moduleRoot == null) return ['NOT_IN_A_MODULE: $path'];
   final rest = parts.sublist(moduleRoot);
   if (rest.length == 1) {
-    final allowedRootFile =
-        '${moduleRoot == 3 ? feature : parts[moduleRoot - 1]}_providers.dart';
+    final module = moduleRoot == 3 ? feature : parts[moduleRoot - 1];
+    // A module's root holds its providers; a feature's root also its routes (screens-plan §4).
+    final allowedRootFiles = {
+      '${module}_providers.dart',
+      if (moduleRoot == 3) '${feature}_routes.dart',
+    };
     final isRegistry = path == 'lib/features/battles/games/game_registry.dart';
-    return rest.single == allowedRootFile || isRegistry
+    return allowedRootFiles.contains(rest.single) || isRegistry
         ? const []
         : ['FILE_OUTSIDE_LAYERS: $path'];
   }
@@ -52,7 +56,11 @@ List<String> findFolderRuleViolations(String path) {
 int? _findModuleRoot(List<String> parts) {
   if (parts[2] != 'battles') return 3;
   if (parts.length < 5) {
-    return parts.length == 4 && parts[3] == 'battles_providers.dart' ? 3 : null;
+    final isBattlesRootFile = {
+      'battles_providers.dart',
+      'battles_routes.dart',
+    }.contains(parts.last);
+    return parts.length == 4 && isBattlesRootFile ? 3 : null;
   }
   if (parts[3] == 'engine' || parts[3] == 'lobby') return 4;
   if (parts[3] == 'games') {

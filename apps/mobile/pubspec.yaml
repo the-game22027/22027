@@ -35,3 +35,23 @@ flutter:
   uses-material-design: true
   # Runs gen-l10n (l10n.yaml) on pub get, build and run.
   generate: true
+  # Night match type (docs/design/README.md), bundled so the app works offline. Static weights cut from
+  # the Google Fonts variable files (OFL licences next to them).
+  fonts:
+    - family: Lalezar
+      fonts:
+        - asset: assets/fonts/Lalezar-Regular.ttf
+    - family: ReadexPro
+      fonts:
+        - asset: assets/fonts/ReadexPro-400.ttf
+          weight: 400
+        - asset: assets/fonts/ReadexPro-500.ttf
+          weight: 500
+        - asset: assets/fonts/ReadexPro-600.ttf
+          weight: 600
+    - family: Oswald
+      fonts:
+        - asset: assets/fonts/Oswald-600.ttf
+          weight: 600
+        - asset: assets/fonts/Oswald-700.ttf
+          weight: 700
