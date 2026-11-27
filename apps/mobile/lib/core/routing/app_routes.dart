@@ -11,4 +11,8 @@ abstract final class AppRoutes {
   static const accountSessions = '/account/sessions';
   static const serverStatus = '/server-status';
   static const settings = '/settings';
+
+  /// A room link `https://<links host>/r/<code>` opened from outside (`03` §3.6). The router
+  /// keeps the code and goes home; the battles feature joins the room.
+  static const roomLink = '/r/:code';
 }

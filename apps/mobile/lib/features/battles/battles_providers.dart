@@ -12,10 +12,13 @@ import 'package:the_game/features/battles/engine/data/services/socket_io_battle_
 import 'package:the_game/features/battles/engine/domain/ports/battle_snapshot_reader.dart';
 import 'package:the_game/features/battles/engine/domain/ports/battle_socket_connection.dart';
 import 'package:the_game/features/battles/lobby/data/repositories/api_play_state_repository.dart';
+import 'package:the_game/features/battles/lobby/data/repositories/api_room_invites_repository.dart';
 import 'package:the_game/features/battles/lobby/data/repositories/api_rooms_repository.dart';
 import 'package:the_game/features/battles/lobby/data/services/play_state_service.dart';
+import 'package:the_game/features/battles/lobby/data/services/room_invites_service.dart';
 import 'package:the_game/features/battles/lobby/data/services/rooms_service.dart';
 import 'package:the_game/features/battles/lobby/domain/repositories/play_state_repository.dart';
+import 'package:the_game/features/battles/lobby/domain/repositories/room_invites_repository.dart';
 import 'package:the_game/features/battles/lobby/domain/repositories/rooms_repository.dart';
 
 final roomsRepositoryProvider = Provider<RoomsRepository>((ref) {
@@ -25,6 +28,13 @@ final roomsRepositoryProvider = Provider<RoomsRepository>((ref) {
       roomsApi: apiClient.getBattleRoomsApi(),
       battlesApi: apiClient.getBattlesApi(),
     ),
+  );
+});
+
+final roomInvitesRepositoryProvider = Provider<RoomInvitesRepository>((ref) {
+  final apiClient = ref.watch(apiClientProvider);
+  return ApiRoomInvitesRepository(
+    RoomInvitesService(apiClient.getBattleRoomsApi()),
   );
 });
 

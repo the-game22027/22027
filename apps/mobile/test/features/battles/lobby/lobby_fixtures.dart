@@ -7,6 +7,7 @@ Map<String, Object?> roomJson({
 }) => {
   'id': 'r-1',
   'code': 'K7M2QX',
+  'inviteUrl': 'https://the-game22027.github.io/r/K7M2QX',
   'status': status,
   'host': {
     'id': 'u-1',
@@ -58,4 +59,24 @@ Map<String, Object?> playStateJson({Object? queue, Object? battle}) => {
   'room': null,
   'battle': battle,
   'serverTime': serverTime,
+};
+
+/// A `RoomInviteDto` from `u-1` to room `r-1`, as REST and `room:invite` carry it.
+Map<String, Object?> inviteJson({String inviteId = 'i-1'}) => {
+  'inviteId': inviteId,
+  'roomId': 'r-1',
+  'code': 'K7M2QX',
+  'inviteUrl': 'https://the-game22027.github.io/r/K7M2QX',
+  'inviter': {
+    'id': 'u-1',
+    'displayName': 'Alice',
+    'username': null,
+    'avatarUrl': null,
+  },
+  'segments': [
+    {'gameType': 'VAULT', 'roundCount': 3},
+  ],
+  'memberCount': 2,
+  'maxPlayers': 8,
+  'expiresAt': '2026-11-12T10:15:00.000Z',
 };

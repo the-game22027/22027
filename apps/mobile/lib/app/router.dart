@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,8 @@ import 'package:the_game/features/account/presentation/views/dev_sign_in_screen.
 import 'package:the_game/features/account/presentation/views/profile_screen.dart';
 import 'package:the_game/features/account/presentation/views/sessions_screen.dart';
 import 'package:the_game/features/account/presentation/views/sign_in_screen.dart';
+import 'package:the_game/features/battles/lobby/domain/models/room_link.dart';
+import 'package:the_game/features/battles/lobby/presentation/view_models/room_link_view_model.dart';
 import 'package:the_game/features/home/presentation/home_screen.dart';
 import 'package:the_game/features/server_status/presentation/server_status_screen.dart';
 import 'package:the_game/features/settings/presentation/settings_screen.dart';
@@ -59,11 +63,24 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: sessionChanges,
-    redirect: (context, state) => findRedirectForSession(
-      session: sessionChanges.value,
-      location: state.matchedLocation,
-      isDevFlavor: config.isDevFlavor,
-    ),
+    redirect: (context, state) {
+      final roomCode = findRoomCodeInLink(state.uri);
+      if (roomCode != null) {
+        // After this navigation, not during it: providers must not change mid-build.
+        unawaited(
+          Future.microtask(
+            () => ref
+                .read(roomLinkViewModelProvider.notifier)
+                .rememberRoomCode(roomCode),
+          ),
+        );
+      }
+      return findRedirectForSession(
+        session: sessionChanges.value,
+        location: state.matchedLocation,
+        isDevFlavor: config.isDevFlavor,
+      );
+    },
     routes: [
       GoRoute(
         path: AppRoutes.splash,
@@ -101,6 +118,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      // The code was kept by the redirect above; signed-out players went to sign-in first.
+      GoRoute(
+        path: AppRoutes.roomLink,
+        redirect: (context, state) => AppRoutes.home,
       ),
     ],
   );

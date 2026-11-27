@@ -15,6 +15,7 @@ const _serverTime = '2026-11-24T10:00:00.000Z';
 Map<String, Object?> _roomJson({List<String> topics = const []}) => {
   'id': 'r-1',
   'code': 'K7M2QX',
+  'inviteUrl': 'https://the-game22027.github.io/r/K7M2QX',
   'status': 'LOBBY',
   'host': {
     'id': 'u-1',

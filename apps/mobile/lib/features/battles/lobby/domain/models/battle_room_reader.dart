@@ -8,6 +8,7 @@ import 'package:the_game/features/battles/lobby/domain/models/room_codes.dart';
 BattleRoom readBattleRoom(JsonObjectReader room) => BattleRoom(
   id: room.readString('id'),
   code: room.readString('code'),
+  inviteUrl: room.readString('inviteUrl'),
   status: findRoomStatusByCode(room.readString('status')),
   host: readPublicUser(room.readObject('host')),
   members: [

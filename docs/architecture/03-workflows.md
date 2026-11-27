@@ -236,13 +236,13 @@ A friend gets into a room in one of three ways, and all three end in the same jo
 
 **Room links**
 
-1. **Shape:** `https://<links host>/r/<code>`, for example `https://the-game22027.github.io/r/K7M2QX`. The host is configuration (`ROOM_LINK_BASE_URL` on the backend, `roomLinkBaseUrl` in the app config), so the production domain later is a config change. `BattleRoom` gains `inviteUrl`, so the app shares the link the server builds.
+1. **Shape:** `https://<links host>/r/<code>`, for example `https://the-game22027.github.io/r/K7M2QX`. The host is configuration (`ROOM_LINK_BASE_URL` on the backend, the `roomLinkHost` manifest placeholder in the Android build), so the production domain later is a config change. The app never builds a link: it shares `inviteUrl` and only reads the `/r/<code>` path of links it opens. `BattleRoom` gains `inviteUrl`, so the app shares the link the server builds.
 2. **The site** is static files in the organization's `the-game22027.github.io` repository (GitHub Pages serves an organization site only from that repository, and `/.well-known/` must sit at the root of the host):
    - `/.well-known/assetlinks.json`: Android App Links, one entry per flavor's application id and signing key fingerprint, so Android opens `/r/*` in the app without asking.
    - `/.well-known/apple-app-site-association`: iOS universal links. It needs the Apple developer team id, so iOS links wait for the developer account; Android comes first.
    - `404.html` as the fallback page: GitHub Pages has no routing, so every `/r/<code>` path lands there. It shows the code in large letters and the store links, for a friend who does not have the app yet.
    - A `.nojekyll` file, so GitHub Pages publishes the `.well-known` folder.
-3. **In the app:** a go_router route `/r/:code`. Signed in → join by code → the lobby. Signed out → the code is kept, the player signs in, then joins. A refused join shows what the server said (`ROOM_NOT_FOUND`, `ROOM_FULL`, `ROOM_NOT_IN_LOBBY`, or `PLAYER_BUSY` with a way to the current activity).
+3. **In the app (built 2026-11-27, data layer):** a go_router route `/r/:code`; the router's redirect hands the code to `RoomLinkViewModel`, which joins once the player is signed in and keeps the server's refusal code for the screen. Signed in → join by code → the lobby. Signed out → the code is kept, the player signs in, then joins. A refused join shows what the server said (`ROOM_NOT_FOUND`, `ROOM_FULL`, `ROOM_NOT_IN_LOBBY`, or `PLAYER_BUSY` with a way to the current activity).
 4. **The link holds only the code:** no user id and no token. Opening the link is the same as typing the code, so the existing join rate limits and block checks cover it.
 
 **In-app invites** (`battles` owns the table `battle_room_invites`, 02 §4)
