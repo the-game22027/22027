@@ -16,7 +16,6 @@ const folderRuleAllowlist = <String>{
   'FILE_DIRECTLY_IN_LAYER: lib/features/social/data/social_mappers.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/social/data/social_models.dart',
   'FILE_DIRECTLY_IN_LAYER: lib/features/social/data/user_directory_repository.dart',
-  'FILE_DIRECTLY_IN_LAYER: lib/features/splash/presentation/splash_screen.dart',
   'FOLDER_OUTSIDE_LAYERS: lib/features/home/application/home_providers.dart',
   'FOLDER_OUTSIDE_LAYERS: lib/features/leaderboards/application/leaderboard_providers.dart',
   'FOLDER_OUTSIDE_LAYERS: lib/features/predictions/application/own_prediction_controller.dart',
