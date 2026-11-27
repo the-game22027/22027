@@ -626,11 +626,11 @@ class ScreenBuilder {
     ball.name = 'Ball';
     empty.appendChild(ball);
     appendFilling(empty, await createText('مفيش ماتشات اليوم ده', 'Display/M', 'text/floodlight', 'CENTER'));
-    appendFilling(empty, await createText('بس الملعب مفتوح.. العب ماتش أسئلة على السريع.', 'Body/L', 'text/muted', 'CENTER'));
+    appendFilling(empty, await createText('بس تقدر تلعب.. ماتش أسئلة على السريع.', 'Body/L', 'text/muted', 'CENTER'));
     const cta = findVariant(this.c.primary, 'state=Default').createInstance();
     cta.name = 'CTA · Enter the arena';
     empty.appendChild(cta);
-    cta.setProperties({ [this.keys.primary]: 'ادخل الملعب' });
+    cta.setProperties({ [this.keys.primary]: 'العب' });
     cta.layoutSizingHorizontal = 'FILL';
     this.addNav(screen, 'Matches');
     this.finishScrolling(screen, 1);
@@ -816,7 +816,7 @@ class ScreenBuilder {
   }
 
   async addArenaTitle(screen, opacity) {
-    const title = await createText('الملعب', 'Display/XL', 'text/floodlight', 'CENTER');
+    const title = await createText('يلا نلعب', 'Display/XL', 'text/floodlight', 'CENTER');
     title.name = 'Title';
     screen.appendChild(title);
     title.x = (390 - title.width) / 2;
@@ -1614,7 +1614,7 @@ class GameScreens {
       row.appendChild(await createCircleLabel('Number', 28, no, 'text/muted', null));
     }
     this.addPrimary(screen, 'Play again', 'ماتش تاني', 844 - 34 - 56 * 2 - 12 - 48);
-    this.addSecondary(screen, 'Back to arena', 'رجوع للملعب', 844 - 34 - 56 - 48);
+    this.addSecondary(screen, 'Back to arena', 'رجوع', 844 - 34 - 56 - 48);
     await this.addCenteredText(screen, 'في سؤال غلط؟ بلّغ عنه', 'Label/S', 'text/muted', 844 - 34 - 24);
     return screen;
   }

@@ -32,7 +32,7 @@ What every moment of the app sounds and feels like. Goal: a match you can **feel
 | Prediction saved | `PUT` prediction 200 | soft pencil click | tick |
 | Prediction locked at kickoff | `locked: true` | — | — |
 | Man of the Match vote | vote accepted | crowd "ooh" (short) | tick |
-| Enter battle mode | tap الملعب | tunnel footsteps → lights clunk (0.6 s, matches the animation) | slam |
+| Enter battle mode | tap العب | tunnel footsteps → lights clunk (0.6 s, matches the animation) | slam |
 | Leave battle mode | tap خروج | lights dim (soft) | tap |
 
 ### Every battle

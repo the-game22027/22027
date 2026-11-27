@@ -28,7 +28,7 @@ Prototype flows start at **1 · First launch (Android)**, **2 · Returning playe
 
 Built by the plugin in `design/figma-plugin/` (see its README), because the Figma MCP tools on the Starter plan allow about 20 calls a month.
 
-- **Nav:** 5 slots, right to left: الماتشات (opens first) · الترتيب · **الملعب** (center, not a tab) · الشلة · حسابي. Man of the Match voting lives on the match, settings under حسابي.
+- **Nav:** 5 slots, right to left: الماتشات (opens first) · الترتيب · **العب** (center, not a tab; renamed from الملعب by the product owner, 2026-11-27: an action, not a place) · الشلة · حسابي. Man of the Match voting lives on the match, settings under حسابي.
 - **Battle mode is its own app:** the center button walks out of the tunnel (lights off → on) into a full-screen arena with no nav bar; leaving asks only when it costs something (searching, or a running battle).
 - **Matches tab:** date strip (time runs right to left), competition chips, match cards in every state: open, predicted, live, finished, postponed, cancelled. A prediction is `+ / −` per team and **saves itself** (product owner, 2026-11-24); the server locks it at kickoff.
 - **Match details:** scoreboard, my pick and points with "ليه؟", friends' picks (after kickoff, DEC-21), Man of the Match vote with its one-hour countdown.
@@ -48,6 +48,18 @@ Built by the plugin's **Build battle games** command; an interactive preview of 
 - **البازر:** the revealed part of the question is one text block (Arabic wraps right to left); hidden pieces are bars under it; the points for answering now count down live (10 + 2 per hidden piece).
 - **الخزنة (preview only, not in the plugin yet):** a steel vault door that turns red while I am locked out and opens in gold light; the 4 code slots and their 4 questions are tied by number and by highlight; a phone-style digit keypad (left to right, like every phone); leaked digits are yellow and marked اتكشف for both players.
 - **إكس أو:** rock-paper-scissors decides who starts; the board is the hero; after the round, empty cells show one right answer each.
+
+## Worlds in Flutter (2026-11-27)
+
+The game worlds of the preview (`design/preview/project/`: Pitch, Studio, Vault, …) become Flutter widgets on one shared engine, so a new game's world is one small file.
+
+- **Drawn in code, no images or Rive.** Every world is a dark base plus 4–6 simple layers (radial glow, floodlight beams, rings, LED dot grid, lamps, chalk lines). A `CustomPainter` draws them from the same numbers as the preview's `looks` tables, so any agent can edit a world as text, and the app ships no image for it.
+- **A look per state.** Each world has a small immutable look class (`StudioLook.forMode(StudioMode.buzz)`, `PitchLook.forLights(...)`); `GameWorld` animates between two looks (colour and strength, about 0.45 s) when the state changes.
+- **Still between states** (product owner, 2026-11-27: battery and readability). Nothing moves on its own; a world changes only when the game state changes. Ambient motion may come later on intro and result screens only.
+- **Presence:** `WorldPresence.full` on intro and result screens, `faint` during a timed turn, where the whole world fades behind the solid cards.
+- **Design space 390 × 844:** x and sizes scale with the screen width, y with its height, so a world fills any phone the way the artboard fills the preview.
+- **Cheap to draw:** the world sits under a `RepaintBoundary` and repaints only while it animates; the reduced-motion setting makes changes instant.
+- **Where:** the engine and the shared Pitch world in `lib/core/design/worlds/`; a game's world in its battle module (`games/<game>/presentation/widgets/`). Golden tests keep every state of every world as a picture.
 
 ## Open
 

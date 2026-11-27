@@ -142,6 +142,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/sequenced-events-and-resync](mobile/sequenced-events-and-resync.md) | M1.5 | Apply battle events strictly by `seq`; a gap means resync |
 | [mobile/server-sent-action-flags](mobile/server-sent-action-flags.md) | N10 | The server says what you may do and what only you may see; the app never works it out |
 | [mobile/game-modules-and-a-registry](mobile/game-modules-and-a-registry.md) | M1.6 | Each game plugs into the engine through one contract; only the registry knows every game |
+| [mobile/custom-painter-worlds](mobile/custom-painter-worlds.md) | M2 | Backgrounds drawn in code: a look per state, blended by one engine, still in between |
 | [testing/real-data-smoke-run](testing/real-data-smoke-run.md) | D.2 | Run the real pipeline once; the strict importer finds what fixtures miss |
 | [devops/deterministic-output](devops/deterministic-output.md) | D.2 | Same input, same bytes: sort everything, no randomness, no timestamps |
 | [devops/ci-job-timeouts](devops/ci-job-timeouts.md) | CI | A time limit per job: a stuck runner fails in minutes, not after 6 hours |
