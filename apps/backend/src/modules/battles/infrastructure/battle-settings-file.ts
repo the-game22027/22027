@@ -326,6 +326,7 @@ const settingsSchema = z
         allowRepeats: z.boolean(),
       }),
       maxTopics: z.number().int().positive(),
+      invites: z.strictObject({ ttlMs: positiveMs, maxPerRequest: z.number().int().positive() }),
     }),
     gameTypes: z.strictObject({
       BUZZER: revealGame.optional(),

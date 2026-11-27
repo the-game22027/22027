@@ -107,7 +107,11 @@
       "maxRoundsMultiplier": 2,
       "allowRepeats": true
     },
-    "maxTopics": 5
+    "maxTopics": 5,
+    "invites": {
+      "ttlMs": 900000,
+      "maxPerRequest": 10
+    }
   },
   "gameTypes": {
     "BUZZER": {

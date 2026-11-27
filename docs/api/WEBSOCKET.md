@@ -145,8 +145,8 @@ A match (human or bot) is announced with `battle:found`.
 | `room:updated` | `{ room: BattleRoomSnapshot }` | Any lobby change: join, leave, removal, host transfer, back to `LOBBY` after a battle |
 | `room:removed` | `{ roomId }` | Sent to the removed user only; their sockets leave the channel |
 | `room:closed` | `{ roomId, reason: "HOST_CLOSED" \| "EMPTY" \| "IDLE" }` | Room closed |
-| `room:invite` | `{ invite: RoomInvite }` (`API.md`) | **P8e (designed, 03 §3.6):** to the invitee's sockets, when a friend invites them; the app shows a banner. Accepting is the REST join with `invite.code` |
-| `room:invite-cancelled` | `{ inviteId }` | **P8e (designed):** to the invitee, when the invite expires or its room closes or starts a battle; the banner disappears |
+| `room:invite` | `{ invite: RoomInvite }` (`API.md`) | **P8e (built 2026-11-27, 03 §3.6):** to the invitee's sockets, in the room envelope (`roomId`, `version`, `serverTime`), when a friend invites them; the app shows a banner. Accepting is the REST join with `invite.code` |
+| `room:invite-cancelled` | `{ inviteId }` | **P8e (built):** to the invitee, when the invite expires or its room closes or starts a battle; the banner disappears |
 
 When the host starts the room, members receive `battle:found` with `mode: "ROOM"`.
 

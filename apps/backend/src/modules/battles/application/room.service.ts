@@ -28,12 +28,14 @@ import {
   type BattleSettings,
   findGameSettings,
   findPlayerCount,
-  findSegmentRoundCount,
   type RoomDifficultyLevel,
 } from './battle-settings';
 import { ACTIVITY_GUARD, type Activity, type ActivityGuard } from './ports/activity-guard';
 import { BATTLE_NOTIFIER, type BattleNotifier } from './ports/battle-notifier';
+import { ROOM_INVITE_REPOSITORY, type RoomInviteRepository } from './ports/room-invite-repository';
 import { ROOM_REPOSITORY, type RoomRepository, type StoredRoom } from './ports/room-repository';
+import { RoomInviteService } from './room-invite.service';
+import { describeRoomSegments, findSegmentChoicesOfRoom, type RoomSegmentChoice } from './room-segments';
 import { type ScheduledTimer, TIMER_SCHEDULER, type TimerScheduler } from './ports/timer-scheduler';
 
 const roomActivity = (roomId: string): Activity => `ROOM:${roomId}`;
@@ -63,12 +65,6 @@ const refuse = (code: ConstructorParameters<typeof RoomActionRefusedError>[0]): 
   throw new RoomActionRefusedError(code);
 };
 
-type RoomSegmentChoice = { gameType: GameType; roundCount: number | null };
-
-/** The room's segments; a room from before segments plays its one game. */
-const segmentsOf = (room: StoredRoom): RoomSegmentChoice[] =>
-  room.config.segments ?? [{ gameType: room.gameType, roundCount: null }];
-
 const factsOf = (room: StoredRoom): RoomFacts => ({
   status: room.status,
   hostUserId: room.hostUserId,
@@ -92,6 +88,8 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
 
   constructor(
     @Inject(ROOM_REPOSITORY) private readonly rooms: RoomRepository,
+    @Inject(ROOM_INVITE_REPOSITORY) private readonly invites: RoomInviteRepository,
+    private readonly roomInvites: RoomInviteService,
     private readonly engine: BattleEngine,
     private readonly users: UsersFacade,
     private readonly social: SocialQuery,
@@ -243,6 +241,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     }
     if (after.status === 'CLOSED') {
       this.cancelIdleClose(roomId);
+      await this.roomInvites.endPendingInvitesOfRoom(after);
       return;
     }
     this.notifyMembers(after, 'room:updated', { room: await this.viewOf(after) });
@@ -266,7 +265,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       await this.engine.createRoomBattle({
         battleId,
         roomId,
-        segments: segmentsOf(room),
+        segments: findSegmentChoicesOfRoom(room),
         userIds: room.members.map((member) => member.userId),
         difficulties: level === 'MIXED' ? null : this.settings.rooms.difficultyLevels[level],
         topics: room.config.topics,
@@ -276,6 +275,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       if (error instanceof NoPlayableContentError) refuse('NOT_ENOUGH_CONTENT');
       throw error;
     }
+    await this.roomInvites.endPendingInvitesOfRoom(room);
     this.notifyMembers(room, 'room:updated', { room: await this.viewOf(room) });
     return battleId;
   }
@@ -295,6 +295,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       if (await this.social.isBlocked(userId, member.userId)) return refuse('ROOM_NOT_FOUND');
     }
     await this.rooms.saveMemberJoined(roomId, userId, now);
+    await this.invites.acceptPendingInvitesOfRoom(roomId, userId, now);
     await this.rooms.updateRoom(roomId, { activityAt: now, expiresAt: this.idleDeadlineFrom(now) });
     return this.requireRoom(roomId);
   }
@@ -371,7 +372,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       return { room, battleId: room.currentBattleId, isNew: false };
     }
     // Every segment's game must be on and fit the members present (08 §19.4).
-    for (const { gameType } of segmentsOf(room)) {
+    for (const { gameType } of findSegmentChoicesOfRoom(room)) {
       const game = findGameSettings(this.settings, gameType);
       if (!game?.enabled) return refuse('GAME_TYPE_UNAVAILABLE');
       const refusal = findStartRefusal(factsOf(room), userId, findPlayerCount(game));
@@ -420,6 +421,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     if (!result) return;
     if (result.closed) {
       this.cancelIdleClose(roomId);
+      await this.roomInvites.endPendingInvitesOfRoom(result.room);
       return;
     }
     this.notifyMembers(result.room, 'room:updated', { room: await this.viewOf(result.room) });
@@ -446,6 +448,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     this.cancelIdleClose(room.id);
     for (const member of room.members) await this.activities.releaseActivity(member.userId, roomActivity(room.id));
     this.notifyMembers(room, 'room:closed', { roomId: room.id, reason });
+    await this.roomInvites.endPendingInvitesOfRoom(room);
   }
 
   private scheduleIdleClose(roomId: string, at: Date): void {
@@ -497,22 +500,13 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       members: room.members.map((member) => ({ user: userOf(member.userId), joinedAt: member.joinedAt.toISOString() })),
       maxPlayers: room.config.maxPlayers,
       gameType: room.gameType,
-      segments: segmentsOf(room).map(({ gameType, roundCount }) => ({
-        gameType,
-        roundCount: this.roundCountOfSegment(gameType, room.members.length, roundCount),
-      })),
+      segments: describeRoomSegments(room, this.settings),
       expiresAt: room.expiresAt.toISOString(),
       currentBattleId: room.currentBattleId,
       createdAt: room.createdAt.toISOString(),
       topics: room.config.topics,
       difficultyLevel: room.config.difficultyLevel,
     };
-  }
-
-  /** The rounds a segment will play with this many players, as the engine will count them; 0 for a game with no config. */
-  private roundCountOfSegment(gameType: GameType, playerCount: number, chosen: number | null): number {
-    const game = findGameSettings(this.settings, gameType);
-    return game ? findSegmentRoundCount(game, playerCount, chosen) : 0;
   }
 
   /** Room events carry the room's `version` so a client can drop stale ones (WEBSOCKET.md §2). */

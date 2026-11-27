@@ -247,7 +247,7 @@ A friend gets into a room in one of three ways, and all three end in the same jo
 
 **In-app invites** (`battles` owns the table `battle_room_invites`, 02 §4)
 
-1. **Send:** `POST /v1/battle-rooms/{roomId}/invites { userIds }`, by any member, while the room is in `LOBBY` (`409 ROOM_NOT_IN_LOBBY`). At most `rooms.invites.maxPerRequest` ids per request, rate limited per user. Each id gets its own result, so one bad id never fails the others:
+1. **Send:** `POST /v1/battle-rooms/{roomId}/invites { userIds }`, by any member, while the room is in `LOBBY` with a free seat (`409 ROOM_NOT_IN_LOBBY` / `ROOM_FULL`). At most `rooms.invites.maxPerRequest` ids per request, rate limited per user. Each id gets its own result, so one bad id never fails the others:
    - `INVITED`: a new `PENDING` row, expiring after `rooms.invites.ttlMs`.
    - `ALREADY_INVITED`: a live invite from this room exists. Nothing is sent again, so a friend cannot be spammed.
    - `ALREADY_MEMBER`.
@@ -259,6 +259,8 @@ A friend gets into a room in one of three ways, and all three end in the same jo
 6. **End of an invite:** expiry (`expires_at`, read as expired on every query), or the room closing or starting a battle. Then the server emits `room:invite-cancelled { inviteId }` to the invitee, so a banner on screen disappears. Rows are marked `EXPIRED` lazily when they are read, so no timer is needed.
 7. **A busy invitee** (in the queue, another room or a battle) still receives the invite. Accepting answers `PLAYER_BUSY` as today, and the app offers to leave the current activity first.
 8. **Step two, push notifications:** the send writes an outbox event `RoomInviteSent { inviteId, roomId, inviterId, inviteeId, expiresAt }` in the same transaction. A future `notifications` module consumes it and sends a push through Firebase Cloud Messaging (free) only when the invitee has no socket open. Step one already writes the event, so step two adds a consumer and changes no table.
+
+**Built 2026-11-27 (in-app invites), and where it differs from the steps above:** `RoomInviteService` sends, lists and declines; the send locks the room row like a join, so an invite and a start never cross. Overdue rows are marked `EXPIRED` when the room sends again, and the room's pending rows when it closes or starts (`UPDATE … RETURNING`, so each ended invite is reported once). `RoomInvite` has no `inviteUrl` yet: it comes with the room links.
 
 **Online status** (`social` owns it: Redis only, no table)
 

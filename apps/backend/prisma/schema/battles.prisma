@@ -47,6 +47,7 @@ model BattleRoom {
 
   host    User               @relation("BattleRoomHost", fields: [hostUserId], references: [id])
   members BattleRoomMember[]
+  invites BattleRoomInvite[]
   battles Battle[]
 
   @@index([status, expiresAt])
@@ -66,6 +67,27 @@ model BattleRoomMember {
 
   @@id([roomId, userId])
   @@map("battle_room_members")
+}
+
+/// P8e (03 §3.6): a member invited a friend from inside the app. One live invite per friend per room (partial
+/// unique index in the migration); expiry is read from `expiresAt`, so no timer is needed.
+model BattleRoomInvite {
+  id         String    @id @db.Uuid
+  roomId     String    @map("room_id") @db.Uuid
+  inviterId  String    @map("inviter_id") @db.Uuid
+  inviteeId  String    @map("invitee_id") @db.Uuid
+  /// PENDING | ACCEPTED | DECLINED | EXPIRED (text, so a new state needs no migration)
+  status     String
+  createdAt  DateTime  @map("created_at") @db.Timestamptz(3)
+  /// createdAt + rooms.invites.ttlMs (DEC-90)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  answeredAt DateTime? @map("answered_at") @db.Timestamptz(3)
+
+  room    BattleRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  inviter User       @relation("RoomInvitesSent", fields: [inviterId], references: [id])
+  invitee User       @relation("RoomInvitesReceived", fields: [inviteeId], references: [id])
+
+  @@map("battle_room_invites")
 }
 
 enum ParticipantKind {

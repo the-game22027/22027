@@ -103,6 +103,7 @@ Content-Type: application/problem+json
 | `NOT_ENOUGH_CONTENT` | 409 | Start with a game, topics and level that have no playable questions left in the members' languages |
 | `INVALID_SEGMENTS` | 400 | Room update with an empty list of games, more than `rooms.segments.maxSegments`, a question count below 1 or above `maxRoundsMultiplier` × the game's official count, or a game twice when repeats are off (08 §19.4) |
 | `INVALID_TOPICS` | 400 | Room update with a topic slug the bank does not know, or more than `rooms.maxTopics` topics (P8c, 08 §8.1) |
+| `TOO_MANY_INVITEES` | 400 | Room invite with more distinct ids than `rooms.invites.maxPerRequest` (P8e, DEC-90) |
 | `GAME_TYPE_UNAVAILABLE` | 409 | The game type is switched off in config (matchmaking join, room create or update), or is played in rooms only (`IMPOSTER`, 4+ players) on a matchmaking join |
 | `GAME_TYPE_PLAYER_COUNT` | 409 | The room's member count does not fit the game type (08 §18.1: the duels need exactly 2, `IMPOSTER` at least 4) |
 | `FRIEND_REQUEST_EXISTS` / `ALREADY_FRIENDS` | 409 | Social; `FRIEND_REQUEST_EXISTS` carries the existing `requestId` (03 §7.1) |
@@ -178,7 +179,7 @@ interface BattleRoom { id: string; code: string; status: 'LOBBY' | 'IN_BATTLE' |
   topics: string[]; difficultyLevel: 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' }   // ADR-0020; topics [] = General; IMPOSTER ignores the level (08 §18.7)
 // P8d (08 §19.7): segments: { gameType: GameType; roundCount: number }[] is the host's list of games; gameType stays as the first segment's game. PATCH takes segments: { gameType, roundCount? }[]
 // P8e (designed, 03 §3.6): BattleRoom gains inviteUrl: string, the room link https://<links host>/r/<code>
-interface RoomInvite { inviteId: string; roomId: string; code: string; inviteUrl: string; inviter: PublicUser;   // P8e (designed)
+interface RoomInvite { inviteId: string; roomId: string; code: string; inviter: PublicUser;   // P8e (built); inviteUrl comes with the room links
   segments: { gameType: GameType; roundCount: number }[]; memberCount: number; maxPlayers: number; expiresAt: string }
 interface BattleTopic { slug: string; name: string; counts: { MIXED: number; EASY: number; MEDIUM: number; HARD: number } }   // name in the caller's locale
 interface BattleSummary { id: string; gameType: GameType; mode: 'MATCHMAKING' | 'ROOM'; hasBot: boolean; status: string;
@@ -295,9 +296,9 @@ Matchmaking can also be joined over WS (`matchmaking:join`). Room lifecycle is R
 | ✅ | DELETE | `/v1/battle-rooms/{roomId}` | U (host) | Close the room (`204`) |
 | ✅ | GET | `/v1/battles/{battleId}` | U (participant) | `BattleSummary` while running; `BattleDetail` after completion |
 | ✅ | GET | `/v1/me/battles?mode=&cursor=` | U | History (`BattleSummary[]`) |
-| 🔜 | POST | `/v1/battle-rooms/{roomId}/invites` | U (member) | **P8e (designed, 03 §3.6):** `{userIds}` (at most `rooms.invites.maxPerRequest`) while in `LOBBY` → `200 { results: [{ userId, result: 'INVITED' \| 'ALREADY_INVITED' \| 'ALREADY_MEMBER' \| 'NOT_AVAILABLE' }] }` (`409 ROOM_NOT_IN_LOBBY`). `NOT_AVAILABLE` = not a friend, blocked either way, or deleted. Invitees get WS `room:invite`; push notifications come in step two |
-| 🔜 | GET | `/v1/me/room-invites` | U | **P8e (designed):** `{ items: RoomInvite[] }`: my pending invites that have not expired, to rooms still open, newest first. Accept = `POST /v1/battle-rooms/join {code}` |
-| 🔜 | DELETE | `/v1/me/room-invites/{inviteId}` | U | **P8e (designed):** decline → `204`; repeated or someone else's invite also `204`; the inviter is not told (DEC-90) |
+| ✅ | POST | `/v1/battle-rooms/{roomId}/invites` | U (member) | **P8e (built 2026-11-27, 03 §3.6):** `{userIds}` while in `LOBBY` with a free seat → `200 { results: [{ userId, result: 'INVITED' \| 'ALREADY_INVITED' \| 'ALREADY_MEMBER' \| 'NOT_AVAILABLE' }] }`, one per distinct id in the order sent (`404 ROOM_NOT_FOUND` for a non-member, `409 ROOM_NOT_IN_LOBBY` / `ROOM_FULL`, `400 TOO_MANY_INVITEES` past `rooms.invites.maxPerRequest`; 30/hour per user). `NOT_AVAILABLE` = not a friend, blocked either way, or deleted. Invitees get WS `room:invite`; push notifications come in step two |
+| ✅ | GET | `/v1/me/room-invites` | U | **P8e (built):** `{ items: RoomInvite[] }`: my pending invites that have not expired, to rooms still open, newest first. Accept = `POST /v1/battle-rooms/join {code}` |
+| ✅ | DELETE | `/v1/me/room-invites/{inviteId}` | U | **P8e (built):** decline → `204`; repeated or someone else's invite also `204`; the inviter is not told (DEC-90) |
 
 ### 6.8 Leaderboards
 
@@ -366,7 +367,7 @@ Mock match control and question import are **CLI commands**, not HTTP endpoints,
 | Prediction PUT | 60/min per user |
 | `POST /battle-rooms/join` | 10/min and 60/hour per user; 30/min per IP (code guessing). **Built (P8a):** 10/min per user (`RATE_LIMIT_ROOM_JOINS_PER_MINUTE`); the hourly and per-IP limits are not built yet |
 | `POST /battle-rooms` | 20/hour per user |
-| `POST /battle-rooms/{roomId}/invites` | 30/hour per user (P8e, designed) |
+| `POST /battle-rooms/{roomId}/invites` | 30/hour per user (`RATE_LIMIT_ROOM_INVITES_PER_HOUR`, P8e) |
 | Matchmaking join (REST + WS) | 30/min per user |
 
 ## 8. Versioning and compatibility
