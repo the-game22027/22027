@@ -2,31 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/known_problem_error.dart';
-import 'package:the_game/features/leaderboards/data/leaderboard_models.dart';
-import 'package:the_game/features/leaderboards/data/leaderboards_repository.dart';
+import 'package:the_game/features/leaderboards/domain/models/leaderboard_codes.dart';
+import 'package:the_game/features/leaderboards/leaderboards_providers.dart';
 
-import '../../helpers/fake_http_adapter.dart';
-import '../../helpers/test_overrides.dart';
-
-Map<String, Object?> periodJson({String key = '2026-W46'}) => {
-  'kind': 'WEEKLY',
-  'key': key,
-  'startsAt': '2026-11-16T00:00:00Z',
-  'endsAt': '2026-11-23T00:00:00Z',
-  'status': 'OPEN',
-};
-
-Map<String, Object?> rowJson(int rank, {bool isMe = false}) => {
-  'rank': rank,
-  'points': 100 - rank,
-  'isMe': isMe,
-  'user': {
-    'id': 'u-$rank',
-    'displayName': 'User $rank',
-    'username': null,
-    'avatarUrl': null,
-  },
-};
+import '../../../helpers/fake_http_adapter.dart';
+import '../../../helpers/test_overrides.dart';
+import '../leaderboard_fixtures.dart';
 
 void main() {
   test('periods are mapped, newest first as sent', () async {
