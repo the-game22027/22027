@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/match_card.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/features/home/presentation/widgets/home_match_card.dart';
 
-/// Center score/stepper column of [HomeMatchCard].
-class HomeMatchCardScoreCenter extends StatelessWidget {
-  const HomeMatchCardScoreCenter({required this.card, super.key});
+/// Center score/stepper column of [MatchCard].
+class MatchCardScoreCenter extends StatelessWidget {
+  const MatchCardScoreCenter({required this.card, super.key});
 
-  final HomeMatchCard card;
+  final MatchCard card;
 
   @override
   Widget build(BuildContext context) {
     final dashColor = NightMatchColors.muted.withValues(alpha: 0.65);
     return switch (card.state) {
-      HomeMatchCardState.open || HomeMatchCardState.predicted => Row(
+      MatchCardState.open || MatchCardState.predicted => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           _ScoreStepper(
             scoreText: card.homeScoreText,
-            digitColor: card.state == HomeMatchCardState.predicted
+            digitColor: card.state == MatchCardState.predicted
                 ? NightMatchColors.amber
                 : dashColor,
             plusTooltip: card.plusHomeTooltip,
@@ -40,7 +40,7 @@ class HomeMatchCardScoreCenter extends StatelessWidget {
           ),
           _ScoreStepper(
             scoreText: card.awayScoreText,
-            digitColor: card.state == HomeMatchCardState.predicted
+            digitColor: card.state == MatchCardState.predicted
                 ? NightMatchColors.amber
                 : dashColor,
             plusTooltip: card.plusAwayTooltip,
@@ -50,7 +50,7 @@ class HomeMatchCardScoreCenter extends StatelessWidget {
           ),
         ],
       ),
-      HomeMatchCardState.live || HomeMatchCardState.finished => Row(
+      MatchCardState.live || MatchCardState.finished => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
@@ -73,7 +73,7 @@ class HomeMatchCardScoreCenter extends StatelessWidget {
           ),
         ],
       ),
-      HomeMatchCardState.postponed || HomeMatchCardState.cancelled => Text(
+      MatchCardState.postponed || MatchCardState.cancelled => Text(
         card.versusLabel,
         style: context.matchText.body.copyWith(
           fontWeight: FontWeight.w600,

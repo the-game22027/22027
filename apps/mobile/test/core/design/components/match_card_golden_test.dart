@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/onboarding/presentation/widgets/match_card.dart';
+import 'package:the_game/core/design/components/match_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../../../helpers/component_golden.dart';

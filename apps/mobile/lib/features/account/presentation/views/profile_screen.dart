@@ -7,9 +7,9 @@ import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/worlds/pitch_world.dart';
 import 'package:the_game/core/design/worlds/world_look.dart';
+import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
-import 'package:the_game/features/account/presentation/widgets/account_offline_check.dart';
 import 'package:the_game/features/account/presentation/widgets/profile_form.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -24,7 +24,7 @@ class ProfileScreen extends ConsumerWidget {
     final profile = ref.watch(profileViewModelProvider);
     final profileError = profile.error;
     final showOfflineBanner =
-        profileError != null && isAccountOfflineError(profileError);
+        profileError != null && isOfflineError(profileError);
 
     return Scaffold(
       body: PitchWorld(
