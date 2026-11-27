@@ -7,7 +7,7 @@ import 'package:the_game/features/account/account_providers.dart';
 import 'package:the_game/features/account/domain/models/player_account_profile.dart';
 import 'package:the_game/features/account/domain/repositories/profile_repository.dart';
 import 'package:the_game/features/account/presentation/views/player_card_setup_screen.dart';
-import 'package:the_game/features/account/presentation/widgets/favourite_team_chips.dart';
+import 'package:the_game/features/account/presentation/widgets/favourite_team_picker.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 class _FakeProfileRepository implements ProfileRepository {
@@ -110,6 +110,17 @@ void main() {
       find.text('No spaces — English letters, numbers and _ only.'),
       findsOneWidget,
     );
+
+    await tester.tap(find.byKey(const Key('favourite-team-picker')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('favourite-team-search')),
+      'barc',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Barcelona'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supports Barcelona'), findsOneWidget);
   });
 
   testWidgets('matches PlayerCardSetup artboard in Arabic (RTL)', (

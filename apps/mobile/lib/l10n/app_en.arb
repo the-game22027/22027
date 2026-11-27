@@ -128,12 +128,15 @@
   "@commonTabSquad": {
     "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
   },
-  "signInContinueWithApple": "Continue with Apple",
-  "signInContinueWithGoogle": "Continue with Google",
+  "signInContinueWithFacebook": "Sign in with Facebook",
+  "signInContinueWithGoogle": "Sign in with Google",
+  "signInContinueWithX": "Sign in with X",
   "signInFavouriteTeamLabel": "Who do you support?",
+  "signInFavouriteTeamPlaceholder": "Search for your club...",
+  "signInFavouriteTeamSearchHint": "Type a club name...",
   "signInFirstTimeHint": "First time? The same button creates your account in a second.",
   "signInLegalAnd": " and ",
-  "signInLegalPrefix": "By continuing, you agree to the ",
+  "signInLegalPrefix": "By signing in, you agree to the ",
   "signInLegalPrivacy": "Privacy Policy",
   "signInLegalTerms": "Terms",
   "signInNameLabel": "Your name",

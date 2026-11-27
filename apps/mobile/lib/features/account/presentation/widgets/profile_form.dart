@@ -9,7 +9,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/account/domain/models/player_account_profile.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_form_errors.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
-import 'package:the_game/features/account/presentation/widgets/favourite_team_chips.dart';
+import 'package:the_game/features/account/presentation/widgets/favourite_team_picker.dart';
 import 'package:the_game/features/account/presentation/widgets/player_card_fields.dart';
 import 'package:the_game/features/account/presentation/widgets/player_card_preview.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -154,7 +154,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   ),
                   if (widget.teams.isNotEmpty) ...[
                     const SizedBox(height: MatchSpacing.large),
-                    FavouriteTeamChips(
+                    FavouriteTeamPicker(
                       teams: widget.teams,
                       selectedTeamId: _selectedTeamId,
                       onSelected: (teamId) =>
