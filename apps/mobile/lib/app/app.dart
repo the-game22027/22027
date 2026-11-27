@@ -20,8 +20,7 @@ class TheGameApp extends ConsumerWidget {
       locale: language.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: buildAppTheme(Brightness.light),
-      darkTheme: buildAppTheme(Brightness.dark),
+      theme: buildNightMatchTheme(),
       routerConfig: ref.watch(routerProvider),
     );
   }
