@@ -5,7 +5,17 @@ abstract final class AppRoutes {
 
   /// Registered only in the dev flavor.
   static const devSignIn = '/dev-sign-in';
+
+  /// The matches tab, where a signed-in player lands.
   static const home = '/home';
+
+  /// The other tab roots (`MatchNavBar`); each feature adds its screens under its own routes file.
+  static const ranking = '/ranking';
+  static const squad = '/squad';
+  static const me = '/me';
+
+  /// The arena, opened full screen by the center button.
+  static const play = '/play';
   static const account = '/account';
   static const accountProfile = '/account/profile';
   static const accountSessions = '/account/sessions';
