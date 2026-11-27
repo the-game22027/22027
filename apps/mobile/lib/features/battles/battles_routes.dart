@@ -10,6 +10,7 @@ import 'package:the_game/features/battles/lobby/domain/models/room_join_refusal.
 import 'package:the_game/features/battles/lobby/presentation/views/join_code_screen.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_link_failed_screen.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/room_setup_screen.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The arena's paths, under `/play` (full screen over the tabs).
@@ -68,7 +69,15 @@ final List<RouteBase> battlesRoutes = [
         path: 'room',
         builder: (context, state) => const RoomLobbyScreen(),
       ),
-      for (final path in ['rooms/new', 'room/invite', 'room/edit'])
+      GoRoute(
+        path: 'rooms/new',
+        builder: (context, state) => const RoomSetupScreen(isEditing: false),
+      ),
+      GoRoute(
+        path: 'room/edit',
+        builder: (context, state) => const RoomSetupScreen(isEditing: true),
+      ),
+      for (final path in ['room/invite'])
         GoRoute(
           path: path,
           builder: (context, state) => ScreenComingSoon(

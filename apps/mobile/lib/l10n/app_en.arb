@@ -484,6 +484,10 @@
   "@roomEndedRemoved": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
+  "roomErrorInvalidSegments": "These games are not accepted, try changing them.",
+  "@roomErrorInvalidSegments": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
   "roomErrorNotEnoughContent": "Not enough questions for these settings. Change the games or the level.",
   "@roomErrorNotEnoughContent": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
@@ -522,6 +526,30 @@
   },
   "roomLeaveButton": "Leave the room",
   "@roomLeaveButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthLong": "Long",
+  "@roomLengthLong": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthLongHint": "Double",
+  "@roomLengthLongHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthNormal": "Normal",
+  "@roomLengthNormal": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthNormalHint": "The official rounds",
+  "@roomLengthNormalHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthShort": "Short",
+  "@roomLengthShort": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthShortHint": "Half the rounds",
+  "@roomLengthShortHint": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
   "roomLevelEasy": "Easy",
@@ -608,6 +636,10 @@
       }
     }
   },
+  "roomRemoveGameLabel": "Remove the game",
+  "@roomRemoveGameLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
   "roomRemoveMemberLabel": "Remove {name}",
   "@roomRemoveMemberLabel": {
     "description": "Arena (orchestrator's room block, screens-plan §4).",
@@ -626,6 +658,88 @@
       }
     }
   },
+  "roomRoundsLess": "Fewer",
+  "@roomRoundsLess": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomRoundsMore": "More",
+  "@roomRoundsMore": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupAddFull": "You reached {max} games, remove one to add",
+  "@roomSetupAddFull": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "roomSetupAddTitle": "Add a game",
+  "@roomSetupAddTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupCreateButton": "Create the room",
+  "@roomSetupCreateButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupGamesCount": "{count} of {max} games",
+  "@roomSetupGamesCount": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "roomSetupGamesTitle": "Games, in order",
+  "@roomSetupGamesTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupLengthTitle": "Match length",
+  "@roomSetupLengthTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupLevelTitle": "Level",
+  "@roomSetupLevelTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupSaveButton": "Save",
+  "@roomSetupSaveButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupTopicsLimit": "Up to {max}",
+  "@roomSetupTopicsLimit": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "roomSetupTopicsTitle": "Topics",
+  "@roomSetupTopicsTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupTotalTitle": "The whole match",
+  "@roomSetupTotalTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupTotalValue": "{rounds} rounds · about {minutes} min",
+  "@roomSetupTotalValue": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "roomShareLinkButton": "Share the link",
   "@roomShareLinkButton": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
@@ -636,6 +750,58 @@
   },
   "roomTopicsGeneral": "General",
   "@roomTopicsGeneral": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitAuction": "A round = a list",
+  "@roomUnitAuction": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitBridge": "A round = a full board",
+  "@roomUnitBridge": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitBuzzer": "A round = one question",
+  "@roomUnitBuzzer": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitGrid": "A round = a 3×3 board",
+  "@roomUnitGrid": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitHex": "A round = a full board",
+  "@roomUnitHex": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitHighPress": "A round = a stack of cards",
+  "@roomUnitHighPress": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitImposter": "A round = a secret player",
+  "@roomUnitImposter": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitLineup": "A round = a lineup",
+  "@roomUnitLineup": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitMines": "A round = a full list",
+  "@roomUnitMines": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitOneTwo": "A round = a chain",
+  "@roomUnitOneTwo": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitThread": "A round = a thread (5 rooms)",
+  "@roomUnitThread": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitVault": "A round = a vault (4 questions)",
+  "@roomUnitVault": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitWhoIsPlayer": "A round = one player",
+  "@roomUnitWhoIsPlayer": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
   "roomWaitingForHost": "Waiting for {name} to start the match..",
