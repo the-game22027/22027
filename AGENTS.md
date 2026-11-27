@@ -31,6 +31,10 @@ The Figma file and `design/figma-plugin/` are older copies. When they disagree w
 7. **The server decides** (CLAUDE.md §2.6). An artboard that shows a result shows what the server sent; the app never computes it.
 8. **Architecture still applies:** clean architecture per feature, files of 200 lines at most, and golden tests for widgets (CLAUDE.md §5, ADR-0028).
 
+## 3b. Who builds which screens
+
+[docs/design/screens-plan.md](docs/design/screens-plan.md): the three agents, their branches and folders, the phases, and the rules that keep their work from conflicting.
+
 ## 4. Changing the design
 
 - Only when your task is a design task. A coding task never edits `design/preview/`.
