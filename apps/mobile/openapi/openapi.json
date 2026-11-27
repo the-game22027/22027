@@ -78,6 +78,10 @@
           "id": {
             "type": "string"
           },
+          "inviteUrl": {
+            "description": "The room link to share, `https://<links host>/r/<code>` (03 §3.6).",
+            "type": "string"
+          },
           "maxPlayers": {
             "type": "number"
           },
@@ -113,6 +117,7 @@
         "required": [
           "id",
           "code",
+          "inviteUrl",
           "status",
           "host",
           "members",
@@ -493,6 +498,60 @@
           "id",
           "provider",
           "label"
+        ],
+        "type": "object"
+      },
+      "InviteFriendsToRoomDto": {
+        "properties": {
+          "userIds": {
+            "description": "Friends to invite; the server also caps the count at `rooms.invites.maxPerRequest` (DEC-90).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "userIds"
+        ],
+        "type": "object"
+      },
+      "InviteResultDto": {
+        "properties": {
+          "result": {
+            "description": "NOT_AVAILABLE covers not a friend, a block either way and a deleted account, so blocks stay invisible.",
+            "enum": [
+              "INVITED",
+              "ALREADY_INVITED",
+              "ALREADY_MEMBER",
+              "NOT_AVAILABLE"
+            ],
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "result"
+        ],
+        "type": "object"
+      },
+      "InviteResultsDto": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/InviteResultDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
         ],
         "type": "object"
       },
@@ -1148,6 +1207,66 @@
         },
         "required": [
           "battleId"
+        ],
+        "type": "object"
+      },
+      "RoomInviteDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "inviteId": {
+            "type": "string"
+          },
+          "inviteUrl": {
+            "type": "string"
+          },
+          "inviter": {
+            "$ref": "#/components/schemas/PublicUserDto"
+          },
+          "maxPlayers": {
+            "type": "number"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/RoomSegmentDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "inviteId",
+          "roomId",
+          "code",
+          "inviteUrl",
+          "inviter",
+          "segments",
+          "memberCount",
+          "maxPlayers",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "RoomInvitesDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RoomInviteDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -2025,6 +2144,52 @@
           }
         ],
         "summary": "Host only, in the lobby.",
+        "tags": [
+          "battle-rooms"
+        ]
+      }
+    },
+    "/v1/battle-rooms/{roomId}/invites": {
+      "post": {
+        "operationId": "RoomInvitesController_invite_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roomId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteFriendsToRoomDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteResultsDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Any member, in the lobby, friends only; one result per id (`NOT_AVAILABLE` hides blocks). `400 TOO_MANY_INVITEES` past `rooms.invites.maxPerRequest`.",
         "tags": [
           "battle-rooms"
         ]
@@ -3169,6 +3334,62 @@
         ],
         "tags": [
           "battles"
+        ]
+      }
+    },
+    "/v1/me/room-invites": {
+      "get": {
+        "operationId": "RoomInvitesController_listWaiting_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomInvitesDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Waiting invites, newest first; accept one by joining with its code.",
+        "tags": [
+          "battle-rooms"
+        ]
+      }
+    },
+    "/v1/me/room-invites/{inviteId}": {
+      "delete": {
+        "operationId": "RoomInvitesController_decline_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inviteId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "204 also for a repeat or someone else's invite; the inviter is not told (DEC-90).",
+        "tags": [
+          "battle-rooms"
         ]
       }
     },

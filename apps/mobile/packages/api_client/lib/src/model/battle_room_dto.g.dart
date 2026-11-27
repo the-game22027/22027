@@ -25,6 +25,8 @@ abstract class _$BattleRoomDtoCWProxy {
 
   BattleRoomDto id(String id);
 
+  BattleRoomDto inviteUrl(String inviteUrl);
+
   BattleRoomDto maxPlayers(num maxPlayers);
 
   BattleRoomDto members(List<BattleRoomMemberDto> members);
@@ -50,6 +52,7 @@ abstract class _$BattleRoomDtoCWProxy {
     BattleRoomDtoGameTypeEnum gameType,
     PublicUserDto host,
     String id,
+    String inviteUrl,
     num maxPlayers,
     List<BattleRoomMemberDto> members,
     List<RoomSegmentDto> segments,
@@ -93,6 +96,9 @@ class _$BattleRoomDtoCWProxyImpl implements _$BattleRoomDtoCWProxy {
   BattleRoomDto id(String id) => this(id: id);
 
   @override
+  BattleRoomDto inviteUrl(String inviteUrl) => this(inviteUrl: inviteUrl);
+
+  @override
   BattleRoomDto maxPlayers(num maxPlayers) => this(maxPlayers: maxPlayers);
 
   @override
@@ -125,6 +131,7 @@ class _$BattleRoomDtoCWProxyImpl implements _$BattleRoomDtoCWProxy {
     Object? gameType = const $CopyWithPlaceholder(),
     Object? host = const $CopyWithPlaceholder(),
     Object? id = const $CopyWithPlaceholder(),
+    Object? inviteUrl = const $CopyWithPlaceholder(),
     Object? maxPlayers = const $CopyWithPlaceholder(),
     Object? members = const $CopyWithPlaceholder(),
     Object? segments = const $CopyWithPlaceholder(),
@@ -164,6 +171,10 @@ class _$BattleRoomDtoCWProxyImpl implements _$BattleRoomDtoCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as String,
+      inviteUrl: inviteUrl == const $CopyWithPlaceholder()
+          ? _value.inviteUrl
+          // ignore: cast_nullable_to_non_nullable
+          : inviteUrl as String,
       maxPlayers: maxPlayers == const $CopyWithPlaceholder()
           ? _value.maxPlayers
           // ignore: cast_nullable_to_non_nullable
@@ -212,6 +223,7 @@ BattleRoomDto _$BattleRoomDtoFromJson(
       'gameType',
       'host',
       'id',
+      'inviteUrl',
       'maxPlayers',
       'members',
       'segments',
@@ -245,6 +257,7 @@ BattleRoomDto _$BattleRoomDtoFromJson(
       (v) => PublicUserDto.fromJson(v as Map<String, dynamic>),
     ),
     id: $checkedConvert('id', (v) => v as String),
+    inviteUrl: $checkedConvert('inviteUrl', (v) => v as String),
     maxPlayers: $checkedConvert('maxPlayers', (v) => v as num),
     members: $checkedConvert(
       'members',
@@ -285,6 +298,7 @@ Map<String, dynamic> _$BattleRoomDtoToJson(BattleRoomDto instance) =>
       'gameType': _$BattleRoomDtoGameTypeEnumEnumMap[instance.gameType]!,
       'host': instance.host.toJson(),
       'id': instance.id,
+      'inviteUrl': instance.inviteUrl,
       'maxPlayers': instance.maxPlayers,
       'members': instance.members.map((e) => e.toJson()).toList(),
       'segments': instance.segments.map((e) => e.toJson()).toList(),

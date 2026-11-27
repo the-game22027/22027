@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **gameType** | **String** | The first segment's game. | 
 **host** | [**PublicUserDto**](PublicUserDto.md) |  | 
 **id** | **String** |  | 
+**inviteUrl** | **String** | The room link to share, `https://<links host>/r/<code>` (03 §3.6). | 
 **maxPlayers** | **num** |  | 
 **members** | [**List&lt;BattleRoomMemberDto&gt;**](BattleRoomMemberDto.md) |  | 
 **segments** | [**List&lt;RoomSegmentDto&gt;**](RoomSegmentDto.md) | The games in order, each with the questions it plays (08 §19.4). | 
