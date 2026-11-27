@@ -63,6 +63,13 @@ Each game lives in its own `lib/features/battles/games/<game>/` folder, so games
 
 The battle engine, `BattleScaffold`, the bars and the game registry stay the orchestrator's. A game that needs a change there asks for it under "Needs from others".
 
+**How a game is built in phase 2:**
+1. Replace your game's placeholder `lib/features/battles/games/<game>/presentation/views/<game>_screen.dart` (it receives the live `BattleState`). `games/game_screens.dart` already points at it: never edit that list.
+2. Build it on `BattleScaffold` (`engine/presentation/widgets/`): your game's world, `BattleBarOfState(battle: …)`, your round in the middle on solid cards, and `AnswerBar` for typed answers (its timer follows the server clock).
+3. Send commands through the battle session's round commands (`sendRoundCommand`); show only what the server sent.
+4. Your game's world goes in `games/<game>/presentation/widgets/` on the world engine (`lib/core/design/worlds/`), like `StudioWorld`.
+5. The host screen (`arena/presentation/views/battle_host_screen.dart`) shows the segment intro before your first round and your screen after it; rock-paper-scissors (the first mover) is the orchestrator's.
+
 ## 4. Rules that prevent conflicts
 
 1. **Shared files belong to the orchestrator.** Need a component that another track will use too? Build it inside your feature (`presentation/widgets/`) and write "promote to core" in the PR; the orchestrator moves it.
