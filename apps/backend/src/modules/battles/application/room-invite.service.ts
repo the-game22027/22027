@@ -3,8 +3,10 @@ import { Transactional } from '@nestjs-cls/transactional';
 import type { GameType } from '@modules/question-bank';
 import { SocialQuery } from '@modules/social';
 import { type PublicUser, UsersFacade } from '@modules/users';
+import { AppConfig } from '@shared/infrastructure/config';
 import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator } from '@shared/kernel';
 import { RoomActionRefusedError } from '../domain/battle-errors';
+import { buildRoomInviteUrl } from '../domain/rooms/room-code';
 import {
   decideInviteResult,
   findInviteSendRefusal,
@@ -23,6 +25,7 @@ export interface RoomInviteView {
   inviteId: string;
   roomId: string;
   code: string;
+  inviteUrl: string;
   inviter: PublicUser;
   segments: { gameType: GameType; roundCount: number }[];
   memberCount: number;
@@ -60,6 +63,7 @@ export class RoomInviteService {
     @Inject(BATTLE_SETTINGS) private readonly settings: BattleSettings,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
+    private readonly appConfig: AppConfig,
   ) {}
 
   /** One result per id, in the order sent. Only new invites are delivered, so nobody is invited twice. */
@@ -159,6 +163,7 @@ export class RoomInviteService {
       inviteId: invite.id,
       roomId: room.id,
       code: room.code,
+      inviteUrl: buildRoomInviteUrl(this.appConfig.roomLinks.baseUrl, room.code),
       inviter,
       segments: describeRoomSegments(room, this.settings),
       memberCount: room.members.length,

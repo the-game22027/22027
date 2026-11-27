@@ -97,6 +97,11 @@ const configSchema = z
     ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS: z.coerce.number().int().min(1).default(600),
 
     PREDICTION_MAX_GOALS: z.coerce.number().int().min(1).max(99).default(20),
+    // Room links https://<host>/r/<code> (ADR-0029); the GitHub Pages site during development. No trailing slash.
+    ROOM_LINK_BASE_URL: z
+      .url({ protocol: /^https?$/ })
+      .refine((value) => !value.endsWith('/'), 'no trailing slash')
+      .default('https://the-game22027.github.io'),
   })
   .refine((env) => env.OUTBOX_LEASE_MS > 2 * env.OUTBOX_PUBLISH_TIMEOUT_MS, {
     message: 'must be more than twice OUTBOX_PUBLISH_TIMEOUT_MS, so a publish always ends inside its lease',
@@ -164,6 +169,8 @@ export class AppConfig {
   readonly profile: { readonly usernamePattern: RegExp };
   readonly accountDeletion: { readonly recentSignInSeconds: number };
   readonly predictions: { readonly maxGoals: number };
+  /** Where room links point (03 §3.6, ADR-0029). */
+  readonly roomLinks: { readonly baseUrl: string };
   /** The battle config file (ADR-0018); its contents are validated by the battles module. */
   readonly battleConfigPath: string;
   readonly leaderboardConfigPath: string;
@@ -216,6 +223,7 @@ export class AppConfig {
     this.profile = { usernamePattern: new RegExp(env.USERNAME_PATTERN) };
     this.accountDeletion = { recentSignInSeconds: env.ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS };
     this.predictions = { maxGoals: env.PREDICTION_MAX_GOALS };
+    this.roomLinks = { baseUrl: env.ROOM_LINK_BASE_URL };
     this.battleConfigPath = env.BATTLE_CONFIG_PATH;
     this.leaderboardConfigPath = env.LEADERBOARD_CONFIG_PATH;
     this.refreshToken = { slidingDays: env.REFRESH_TOKEN_SLIDING_DAYS, absoluteDays: env.REFRESH_TOKEN_ABSOLUTE_DAYS };

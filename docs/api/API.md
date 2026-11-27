@@ -178,8 +178,8 @@ interface BattleRoom { id: string; code: string; status: 'LOBBY' | 'IN_BATTLE' |
   maxPlayers: number; gameType: GameType; expiresAt: string; currentBattleId?: string | null; createdAt: string;
   topics: string[]; difficultyLevel: 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' }   // ADR-0020; topics [] = General; IMPOSTER ignores the level (08 §18.7)
 // P8d (08 §19.7): segments: { gameType: GameType; roundCount: number }[] is the host's list of games; gameType stays as the first segment's game. PATCH takes segments: { gameType, roundCount? }[]
-// P8e (designed, 03 §3.6): BattleRoom gains inviteUrl: string, the room link https://<links host>/r/<code>
-interface RoomInvite { inviteId: string; roomId: string; code: string; inviter: PublicUser;   // P8e (built); inviteUrl comes with the room links
+// P8e (built 2026-11-27, 03 §3.6): BattleRoom.inviteUrl: string, the room link https://<links host>/r/<code> (ROOM_LINK_BASE_URL)
+interface RoomInvite { inviteId: string; roomId: string; code: string; inviteUrl: string; inviter: PublicUser;   // P8e (built)
   segments: { gameType: GameType; roundCount: number }[]; memberCount: number; maxPlayers: number; expiresAt: string }
 interface BattleTopic { slug: string; name: string; counts: { MIXED: number; EASY: number; MEDIUM: number; HARD: number } }   // name in the caller's locale
 interface BattleSummary { id: string; gameType: GameType; mode: 'MATCHMAKING' | 'ROOM'; hasBot: boolean; status: string;

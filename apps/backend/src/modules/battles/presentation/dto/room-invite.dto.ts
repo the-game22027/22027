@@ -27,6 +27,7 @@ export class RoomInviteDto {
   inviteId!: string;
   roomId!: string;
   code!: string;
+  inviteUrl!: string;
   inviter!: PublicUserDto;
   segments!: RoomSegmentDto[];
   memberCount!: number;

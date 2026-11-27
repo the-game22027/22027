@@ -10,9 +10,10 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { type GameType, TopicQuery } from '@modules/question-bank';
 import { SocialQuery } from '@modules/social';
 import { type PublicUser, UsersFacade } from '@modules/users';
+import { AppConfig } from '@shared/infrastructure/config';
 import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator } from '@shared/kernel';
 import { RoomActionRefusedError } from '../domain/battle-errors';
-import { generateRoomCode, normalizeRoomCode } from '../domain/rooms/room-code';
+import { buildRoomInviteUrl, generateRoomCode, normalizeRoomCode } from '../domain/rooms/room-code';
 import {
   findHostAfterLeaving,
   findJoinRefusal,
@@ -46,6 +47,8 @@ const CODE_TRIES = 5;
 export interface RoomView {
   id: string;
   code: string;
+  /** The room link to share (03 §3.6): opens the app, or a page with the code. */
+  inviteUrl: string;
   status: StoredRoom['status'];
   host: PublicUser;
   members: { user: PublicUser; joinedAt: string }[];
@@ -100,6 +103,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     @Inject(BATTLE_SETTINGS) private readonly settings: BattleSettings,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
+    private readonly appConfig: AppConfig,
   ) {}
 
   /**
@@ -495,6 +499,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     return {
       id: room.id,
       code: room.code,
+      inviteUrl: buildRoomInviteUrl(this.appConfig.roomLinks.baseUrl, room.code),
       status: room.status,
       host: userOf(room.hostUserId),
       members: room.members.map((member) => ({ user: userOf(member.userId), joinedAt: member.joinedAt.toISOString() })),

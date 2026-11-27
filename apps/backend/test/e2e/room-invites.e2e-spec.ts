@@ -18,6 +18,7 @@ interface InviteBody {
   inviteId: string;
   roomId: string;
   code: string;
+  inviteUrl: string;
   inviter: { id: string };
   segments: { gameType: string; roundCount: number }[];
   memberCount: number;
@@ -124,6 +125,7 @@ describe('room invites (e2e)', () => {
       const invite = delivered.data['invite'] as InviteBody;
       expect(invite).toMatchObject({ roomId: room.id, code: room.code, inviter: { id: host.userId }, memberCount: 2 });
       expect(invite.maxPlayers).toBe(3);
+      expect(invite.inviteUrl).toBe(`https://the-game22027.github.io/r/${room.code}`);
       expect(invite.segments[0]?.gameType).toBe('VAULT');
       expect(stranger.events.some((event) => event.type === 'room:invite')).toBe(false);
 

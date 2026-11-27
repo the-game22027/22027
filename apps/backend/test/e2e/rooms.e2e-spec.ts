@@ -25,6 +25,7 @@ interface ServerEvent {
 interface RoomBody {
   id: string;
   code: string;
+  inviteUrl: string;
   status: string;
   host: { id: string };
   members: { user: { id: string } }[];
@@ -179,6 +180,7 @@ describe('private rooms (e2e)', () => {
       const room = (await host.create().expect(201)).body as RoomBody;
       expect(room).toMatchObject({ status: 'LOBBY', maxPlayers: 3, gameType: 'VAULT', difficultyLevel: 'MIXED' });
       expect(room.code).toMatch(/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/);
+      expect(room.inviteUrl).toBe(`https://the-game22027.github.io/r/${room.code}`);
       expect(room.host.id).toBe(host.userId);
 
       const joined = (await friend.join(` ${room.code.toLowerCase()} `).expect(200)).body as RoomBody;

@@ -86,6 +86,8 @@ export class BattleRoomMemberDto {
 export class BattleRoomDto {
   id!: string;
   code!: string;
+  /** The room link to share, `https://<links host>/r/<code>` (03 §3.6). */
+  inviteUrl!: string;
   status!: 'LOBBY' | 'IN_BATTLE' | 'CLOSED';
   host!: PublicUserDto;
   members!: BattleRoomMemberDto[];

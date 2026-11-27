@@ -260,7 +260,7 @@ A friend gets into a room in one of three ways, and all three end in the same jo
 7. **A busy invitee** (in the queue, another room or a battle) still receives the invite. Accepting answers `PLAYER_BUSY` as today, and the app offers to leave the current activity first.
 8. **Step two, push notifications:** the send writes an outbox event `RoomInviteSent { inviteId, roomId, inviterId, inviteeId, expiresAt }` in the same transaction. A future `notifications` module consumes it and sends a push through Firebase Cloud Messaging (free) only when the invitee has no socket open. Step one already writes the event, so step two adds a consumer and changes no table.
 
-**Built 2026-11-27 (in-app invites), and where it differs from the steps above:** `RoomInviteService` sends, lists and declines; the send locks the room row like a join, so an invite and a start never cross. Overdue rows are marked `EXPIRED` when the room sends again, and the room's pending rows when it closes or starts (`UPDATE … RETURNING`, so each ended invite is reported once). `RoomInvite` has no `inviteUrl` yet: it comes with the room links.
+**Built 2026-11-27 (in-app invites), and where it differs from the steps above:** `RoomInviteService` sends, lists and declines; the send locks the room row like a join, so an invite and a start never cross. Overdue rows are marked `EXPIRED` when the room sends again, and the room's pending rows when it closes or starts (`UPDATE … RETURNING`, so each ended invite is reported once). `BattleRoom` and `RoomInvite` carry `inviteUrl`, built from `ROOM_LINK_BASE_URL`.
 
 **Online status** (`social` owns it: Redis only, no table)
 
