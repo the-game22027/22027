@@ -2,23 +2,25 @@ import 'package:the_game/core/json/entity_ref_reader.dart';
 import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_flow_events.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_pitch_slot_node.dart';
 
-/// Cached metadata from `round:start` + `lineup:wrong` events so `RoundEnded.reveal` has roles,
-/// captaincy, title, shown names and wrong guesses.
-class LineupRoundMemory {
-  LineupRoundMemory({
-    required this.title,
-    required this.specs,
-    required this.shownIds,
-    List<String>? wrongEntries,
-  }) : wrongEntries = wrongEntries ?? [];
+/// One wrong name typed during a round, kept for the reveal's "wrong guesses" line.
+class LineupWrongEntry {
+  const LineupWrongEntry({required this.playerName, required this.isMine});
 
-  final String title;
-  final List<LineupSlotSpec> specs;
+  final String playerName;
+  final bool isMine;
+}
+
+/// What only the live round knew and the reveal does not repeat: the shown names (to mark the real
+/// ones placed for nobody) and the wrong names. After a reconnect it is empty and the reveal still works.
+class LineupRoundMemory {
+  LineupRoundMemory({required this.shownIds});
+
   final Set<String> shownIds;
-  final List<String> wrongEntries;
+  final List<LineupWrongEntry> wrongEntries = [];
 }
 
 /// Parsed reveal of one finished `LINEUP` round (`08 §14.3`).
@@ -27,6 +29,7 @@ class LineupRevealedRound {
     required this.roundNo,
     required this.questionId,
     required this.title,
+    required this.pointValues,
     required this.slots,
     required this.fakeName,
     required this.fakeUnmaskedBy,
@@ -39,13 +42,14 @@ class LineupRevealedRound {
   final int roundNo;
   final String questionId;
   final String title;
+  final LineupPointValues pointValues;
   final List<LineupRevealedSlot> slots;
   final String fakeName;
   final String? fakeUnmaskedBy;
   final int mePoints;
   final int rivalPoints;
   final bool isComplete;
-  final List<String> wrongEntries;
+  final List<LineupWrongEntry> wrongEntries;
 }
 
 class LineupRevealedSlot {
@@ -62,21 +66,8 @@ class LineupRevealedSlot {
   final int? shirtNumber;
 }
 
-const _defaultSpecs = [
-  LineupSlotSpec(slot: 0, line: 'GK', role: 'GK', isCaptain: false),
-  LineupSlotSpec(slot: 1, line: 'DEF', role: 'LB', isCaptain: false),
-  LineupSlotSpec(slot: 2, line: 'DEF', role: 'CB', isCaptain: false),
-  LineupSlotSpec(slot: 3, line: 'DEF', role: 'CB', isCaptain: false),
-  LineupSlotSpec(slot: 4, line: 'DEF', role: 'RB', isCaptain: false),
-  LineupSlotSpec(slot: 5, line: 'MID', role: 'CM', isCaptain: false),
-  LineupSlotSpec(slot: 6, line: 'MID', role: 'DM', isCaptain: false),
-  LineupSlotSpec(slot: 7, line: 'MID', role: 'CM', isCaptain: false),
-  LineupSlotSpec(slot: 8, line: 'FWD', role: 'LW', isCaptain: false),
-  LineupSlotSpec(slot: 9, line: 'FWD', role: 'CF', isCaptain: false),
-  LineupSlotSpec(slot: 10, line: 'FWD', role: 'RW', isCaptain: false),
-];
-
 /// Parses a `RoundEnded` event into a [LineupRevealedRound] when its reveal has lineup `slots` and `fake`.
+/// Everything shown comes from the reveal itself; [memory] only adds the shown names and wrong guesses.
 LineupRevealedRound? tryReadLineupReveal({
   required RoundEnded ended,
   required String youId,
@@ -87,23 +78,15 @@ LineupRevealedRound? tryReadLineupReveal({
     return null;
   }
   final reader = JsonObjectReader(ended.reveal, 'lineup reveal');
-  final rawSlots = reader.readObjectList('slots');
-  if (rawSlots.length != 11) return null;
   final fakeObj = reader.readObject('fake');
   final fakePlayer = readEntityRef(fakeObj.readObject('player'));
   final fakeUnmaskedBy = fakeObj.readOptionalString('unmaskedBy');
   final shownIds = memory?.shownIds ?? const <String>{};
   final parsedSlots = <LineupRevealedSlot>[];
   var allTaken = true;
-  for (var i = 0; i < rawSlots.length; i++) {
-    final slotObj = rawSlots[i];
-    final slotIndex = slotObj.readInt('slot');
+  for (final slotObj in reader.readObjectList('slots')) {
     final player = readEntityRef(slotObj.readObject('player'));
-    final shirt = slotObj.readOptionalInt('shirtNumber');
     final placedBy = slotObj.readOptionalString('placedBy');
-    final spec = memory != null && slotIndex < memory.specs.length
-        ? memory.specs[slotIndex]
-        : _defaultSpecs[i];
     final isShownStarter = shownIds.contains(player.entityId);
     final owner = switch (placedBy) {
       final id? when id == youId => LineupSlotOwner.me,
@@ -112,22 +95,21 @@ LineupRevealedRound? tryReadLineupReveal({
         LineupSlotOwner.shown,
       null => LineupSlotOwner.none,
     };
-    if (owner == LineupSlotOwner.none && !isShownStarter) {
-      allTaken = false;
-    }
+    if (owner == LineupSlotOwner.none && !isShownStarter) allTaken = false;
     parsedSlots.add(
       LineupRevealedSlot(
-        spec: spec,
+        spec: LineupSlotSpec.fromJson(slotObj),
         player: player,
         owner: owner,
-        shirtNumber: shirt,
+        shirtNumber: slotObj.readOptionalInt('shirtNumber'),
       ),
     );
   }
   return LineupRevealedRound(
     roundNo: ended.roundNo,
     questionId: ended.questionId,
-    title: reader.readOptionalString('title') ?? memory?.title ?? '',
+    title: reader.readString('title'),
+    pointValues: LineupPointValues.fromJson(reader.readObject('pointValues')),
     slots: parsedSlots,
     fakeName: fakePlayer.name,
     fakeUnmaskedBy: fakeUnmaskedBy,

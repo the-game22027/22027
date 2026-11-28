@@ -784,6 +784,15 @@
   "@lineupWrongTriesLine": {
     "placeholders": { "entries": { "type": "String" } }
   },
+  "lineupWrongEntry": "{player} ({who})",
+  "@lineupWrongEntry": {
+    "description": "One wrong name in the reveal's wrong guesses line; who typed it is 'you' or the rival's name.",
+    "placeholders": { "player": { "type": "String" }, "who": { "type": "String" } }
+  },
+  "lineupListSeparator": ", ",
+  "@lineupListSeparator": {
+    "description": "Between the entries of a list written in one line."
+  },
   "matchesCardCancelledFooter": "Match cancelled.. prediction voided",
   "@matchesCardCancelledFooter": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."

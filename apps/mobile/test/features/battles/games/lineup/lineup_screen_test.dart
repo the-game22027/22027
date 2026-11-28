@@ -8,6 +8,7 @@ import 'package:the_game/features/battles/games/lineup/presentation/views/lineup
 import '../../arena/arena_harness.dart';
 import '../../support/battle_fixtures.dart';
 import '../../support/battle_session_harness.dart';
+import 'lineup_point_value_fixtures.dart';
 import 'lineup_reveal_fixtures.dart';
 import 'lineup_test_fixtures.dart';
 
@@ -68,6 +69,7 @@ void main() {
             {'entityId': 'fake', 'name': 'شاكيري'},
             {'entityId': 'p3', 'name': 'ماتيب'},
           ],
+          'pointValues': lineupPointValuesJson,
           'roundDeadlineAt': '2026-11-12T10:01:00.000Z',
           'hintsAt': '2026-11-12T10:00:30.000Z',
         }),

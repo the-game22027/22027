@@ -14,7 +14,6 @@ class LineupRoundRevealCard extends StatelessWidget {
     required this.round,
     required this.youId,
     required this.rivalName,
-    required this.accuseRightPoints,
     required this.onOpenSegmentResult,
     super.key,
   });
@@ -22,7 +21,6 @@ class LineupRoundRevealCard extends StatelessWidget {
   final LineupRevealedRound round;
   final String youId;
   final String rivalName;
-  final int accuseRightPoints;
   final VoidCallback onOpenSegmentResult;
 
   @override
@@ -45,9 +43,10 @@ class LineupRoundRevealCard extends StatelessWidget {
             NightMatchColors.wrong.withValues(alpha: 0.45),
           )
         : (l10n.lineupRoundDraw, NightMatchColors.ink, NightMatchColors.line);
+    final accuseRight = round.pointValues.accuseRight;
     final unmaskedText = switch (round.fakeUnmaskedBy) {
-      final id? when id == youId => l10n.lineupUnmaskedByMe(accuseRightPoints),
-      final _? => l10n.lineupUnmaskedByRival(rivalName, accuseRightPoints),
+      final id? when id == youId => l10n.lineupUnmaskedByMe(accuseRight),
+      final _? => l10n.lineupUnmaskedByRival(rivalName, accuseRight),
       null => l10n.lineupUnmaskedByNobody,
     };
     final missed = [

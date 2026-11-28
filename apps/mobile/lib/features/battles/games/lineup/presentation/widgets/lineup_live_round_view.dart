@@ -25,8 +25,7 @@ class LineupLiveRoundView extends StatelessWidget {
   const LineupLiveRoundView({
     required this.battle,
     required this.round,
-    required this.scoring,
-    required this.wrongAccusations,
+    required this.timerLengths,
     required this.onSubmitted,
     this.latestEvent,
     this.rejectionFeed,
@@ -35,8 +34,7 @@ class LineupLiveRoundView extends StatelessWidget {
 
   final BattleState battle;
   final LineupRound round;
-  final LineupScoringConfig scoring;
-  final Map<String, int> wrongAccusations;
+  final LineupTimerLengths timerLengths;
   final ValueChanged<String> onSubmitted;
   final LineupEvent? latestEvent;
   final LineupFeedEntry? rejectionFeed;
@@ -62,7 +60,7 @@ class LineupLiveRoundView extends StatelessWidget {
                 event: latestEvent!,
                 youId: youId,
                 rivalName: rivalName,
-                scoring: scoring,
+                pointValues: round.pointValues,
                 l10n: l10n,
               );
         final feed =
@@ -73,7 +71,6 @@ class LineupLiveRoundView extends StatelessWidget {
               youId: youId,
               rivalName: rivalName,
               isLockedOut: isLocked,
-              scoring: scoring,
               l10n: l10n,
             );
         final worldMode = isLocked
@@ -81,21 +78,9 @@ class LineupLiveRoundView extends StatelessWidget {
             : round.fake != null
             ? DressingRoomMode.unmasked
             : DressingRoomMode.play;
-        final mePts = computeLiveRoundPoints(
-          round: round,
-          participantId: youId,
-          scoring: scoring,
-          wrongAccusationsCount: wrongAccusations[youId] ?? 0,
-        );
-        final rivalPts = rival == null
-            ? 0
-            : computeLiveRoundPoints(
-                round: round,
-                participantId: rival.participantId,
-                scoring: scoring,
-                wrongAccusationsCount:
-                    wrongAccusations[rival.participantId] ?? 0,
-              );
+        final points = round.pointsByParticipant;
+        final mePts = points[youId] ?? 0;
+        final rivalPts = rival == null ? 0 : points[rival.participantId] ?? 0;
         return BattleScaffold(
           world: DressingRoomWorld(
             mode: worldMode,
@@ -147,8 +132,8 @@ class LineupLiveRoundView extends StatelessWidget {
                   shown: round.shown,
                   unmaskedFake: round.fake,
                   hasUsedYourAccusation: round.hasUsedYourAccusation,
-                  accuseRightPoints: scoring.accuseRight,
-                  accuseWrongPenalty: scoring.accuseWrongPenalty,
+                  accuseRightPoints: round.pointValues.accuseRight,
+                  accuseWrongPenalty: -round.pointValues.accuseWrong,
                   feed: feed,
                   roundMePoints: mePts,
                   roundRivalPoints: rivalPts,
@@ -167,9 +152,9 @@ class LineupLiveRoundView extends StatelessWidget {
             isEnabled: !isLocked,
             accent: isLocked ? NightMatchColors.wrong : NightMatchColors.amber,
             deadline: isLocked ? round.yourLockedUntil : round.roundDeadlineAt,
-            totalTime: Duration(
-              milliseconds: isLocked ? scoring.lockoutMs : scoring.roundMs,
-            ),
+            totalTime: isLocked
+                ? timerLengths.lockoutTime
+                : timerLengths.roundTime,
             onSubmitted: onSubmitted,
           ),
         );

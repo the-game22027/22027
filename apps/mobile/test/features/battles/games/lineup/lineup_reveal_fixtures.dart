@@ -1,6 +1,7 @@
 import 'package:the_game/features/battles/engine/domain/events/battle_flow_events.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_results.dart';
 
+import 'lineup_point_value_fixtures.dart';
 import 'lineup_test_fixtures.dart';
 
 RoundEnded buildLineupRoundEnded({
@@ -46,10 +47,14 @@ RoundEnded buildLineupRoundEnded({
     winnerParticipantIds: mePoints >= rivalPoints ? ['p-human'] : ['p-bot'],
     reveal: {
       'title': title ?? lineupTitle(isArabic),
+      'pointValues': lineupPointValuesJson,
       'slots': [
         for (var i = 0; i < 11; i++)
           {
             'slot': i,
+            'line': lineupSpecs[i].line,
+            'role': lineupSpecs[i].role,
+            'captain': lineupSpecs[i].isCaptain,
             'player': {'entityId': 'p$i', 'name': list[i].$2},
             'shirtNumber': list[i].$1,
             'placedBy': list[i].$3,

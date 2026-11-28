@@ -15,6 +15,7 @@ import 'package:the_game/features/battles/games/lineup/presentation/views/lineup
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../../support/battle_session_harness.dart';
+import 'lineup_point_value_fixtures.dart';
 
 const lineupSpecs = [
   LineupSlotSpec(slot: 0, line: 'GK', role: 'GK', isCaptain: false),
@@ -75,7 +76,6 @@ BattleState buildLineupBattleState({
   publicConfig: const {
     'roundMs': 60000,
     'lockoutMs': [2000],
-    'points': {'correct': 1, 'captain': 2, 'accuseRight': 3, 'accuseWrong': -2},
   },
   segments: [
     BattleSegment(
@@ -147,6 +147,9 @@ LineupRound buildMidwayRound(
             : LineupSlotView(spec: spec),
     ],
     shown: lineupShown(isArabic),
+    pointValues: lineupPointValues,
+    // Three starters each; the rival's include the captain (2); unmasking the fake adds 3.
+    pointsByParticipant: {'p-human': unmasked ? 6 : 3, 'p-bot': 4},
     roundDeadlineAt: DateTime.utc(2026, 11, 12, 10, 0, 38),
     hintsAt: DateTime.utc(2026, 11, 12, 10, 0, 30),
     letters: letters,

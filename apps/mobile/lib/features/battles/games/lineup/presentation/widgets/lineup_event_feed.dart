@@ -1,65 +1,31 @@
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/games/lineup/domain/events/lineup_events.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_feed_bar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Scoring rules of a `LINEUP` segment, read from `publicConfig['points']` (`08 §14.6`).
-class LineupScoringConfig {
-  const LineupScoringConfig({
-    this.correct = 1,
-    this.captain = 2,
-    this.accuseRight = 3,
-    this.accuseWrongPenalty = 2,
-    this.roundMs = 60000,
-    this.lockoutMs = 2000,
-  });
+/// How long a `LINEUP` round and a lockout last, from the segment's public config, for the timer bar's length.
+/// Null when the config does not say, or when the lockout ladder has several steps (the bar then starts full).
+class LineupTimerLengths {
+  const LineupTimerLengths({this.roundTime, this.lockoutTime});
 
-  factory LineupScoringConfig.fromPublicConfig(Map<String, Object?> config) {
-    final points = config['points'];
-    final map = points is Map<Object?, Object?>
-        ? points
-        : const <Object?, Object?>{};
-    int readInt(Object? raw, int fallback) =>
-        raw is num ? raw.toInt() : fallback;
-    final lockouts = config['lockoutMs'];
-    final firstLockout = lockouts is List && lockouts.isNotEmpty
-        ? readInt(lockouts.first, 2000)
-        : 2000;
-    return LineupScoringConfig(
-      correct: readInt(map['correct'], 1),
-      captain: readInt(map['captain'], 2),
-      accuseRight: readInt(map['accuseRight'], 3),
-      accuseWrongPenalty: readInt(map['accuseWrong'], -2).abs(),
-      roundMs: readInt(config['roundMs'], 60000),
-      lockoutMs: firstLockout,
+  factory LineupTimerLengths.fromPublicConfig(Map<String, Object?> config) {
+    final roundMs = config['roundMs'];
+    final ladder = config['lockoutMs'];
+    final steps = ladder is List ? ladder.whereType<num>().toSet() : <num>{};
+    return LineupTimerLengths(
+      roundTime: roundMs is num
+          ? Duration(milliseconds: roundMs.toInt())
+          : null,
+      lockoutTime: steps.length == 1
+          ? Duration(milliseconds: steps.single.toInt())
+          : null,
     );
   }
 
-  final int correct;
-  final int captain;
-  final int accuseRight;
-  final int accuseWrongPenalty;
-  final int roundMs;
-  final int lockoutMs;
-}
-
-/// Computes live round points for [participantId] from placed slots and unmasked fake.
-int computeLiveRoundPoints({
-  required LineupRound round,
-  required String participantId,
-  required LineupScoringConfig scoring,
-  required int wrongAccusationsCount,
-}) {
-  var total = 0;
-  for (final slot in round.slots) {
-    if (slot.placedBy == participantId) {
-      total += slot.spec.isCaptain ? scoring.captain : scoring.correct;
-    }
-  }
-  if (round.fakeUnmaskedBy == participantId) total += scoring.accuseRight;
-  total -= wrongAccusationsCount * scoring.accuseWrongPenalty;
-  return total;
+  final Duration? roundTime;
+  final Duration? lockoutTime;
 }
 
 /// Derives the default feed message from the current [round] when no live event is newer.
@@ -68,9 +34,9 @@ LineupFeedEntry describeRoundStateFeed({
   required String youId,
   required String rivalName,
   required bool isLockedOut,
-  required LineupScoringConfig scoring,
   required AppLocalizations l10n,
 }) {
+  final pointValues = round.pointValues;
   if (isLockedOut) {
     return LineupFeedEntry(
       text: l10n.lineupFeedWrongByMe,
@@ -81,11 +47,14 @@ LineupFeedEntry describeRoundStateFeed({
     final mine = round.fakeUnmaskedBy == youId;
     return LineupFeedEntry(
       text: mine
-          ? l10n.lineupFeedUnmaskedByMe(round.fake!.name, scoring.accuseRight)
+          ? l10n.lineupFeedUnmaskedByMe(
+              round.fake!.name,
+              pointValues.accuseRight,
+            )
           : l10n.lineupFeedUnmaskedByRival(
               rivalName,
               round.fake!.name,
-              scoring.accuseRight,
+              pointValues.accuseRight,
             ),
       tone: mine ? LineupFeedTone.win : LineupFeedTone.rival,
     );
@@ -99,7 +68,9 @@ LineupFeedEntry describeRoundStateFeed({
   for (final slot in round.slots.reversed) {
     if (slot.placed != null && slot.placedBy != null) {
       final mine = slot.placedBy == youId;
-      final pts = slot.spec.isCaptain ? scoring.captain : scoring.correct;
+      final pts = pointValues.pointsForPlacedSlot(
+        isCaptain: slot.spec.isCaptain,
+      );
       final name = slot.placed!.name;
       return LineupFeedEntry(
         text: slot.spec.isCaptain
@@ -124,7 +95,7 @@ LineupFeedEntry? describeLineupEventFeed({
   required LineupEvent event,
   required String youId,
   required String rivalName,
-  required LineupScoringConfig scoring,
+  required LineupPointValues pointValues,
   required AppLocalizations l10n,
 }) => switch (event) {
   LineupWrongName(:final participantId, :final player) => LineupFeedEntry(
@@ -137,10 +108,10 @@ LineupFeedEntry? describeLineupEventFeed({
   ),
   LineupAccused(:final participantId, isRight: false) => LineupFeedEntry(
     text: participantId == youId
-        ? l10n.lineupFeedAccusedWrongByMe(scoring.accuseWrongPenalty)
+        ? l10n.lineupFeedAccusedWrongByMe(-pointValues.accuseWrong)
         : l10n.lineupFeedAccusedWrongByRival(
             rivalName,
-            scoring.accuseWrongPenalty,
+            -pointValues.accuseWrong,
           ),
     tone: participantId == youId ? LineupFeedTone.wrong : LineupFeedTone.rival,
   ),

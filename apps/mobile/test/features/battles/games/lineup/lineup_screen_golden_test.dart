@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 
 import '../../support/battle_session_harness.dart';
+import 'lineup_point_value_fixtures.dart';
 import 'lineup_reveal_fixtures.dart';
 import 'lineup_test_fixtures.dart';
 
@@ -19,6 +20,7 @@ void main() {
         title: lineupTitle(isAr),
         slots: [for (final spec in lineupSpecs) LineupSlotView(spec: spec)],
         shown: lineupShown(isAr),
+        pointValues: lineupPointValues,
         roundDeadlineAt: DateTime.utc(2026, 11, 12, 10, 1),
         hintsAt: DateTime.utc(2026, 11, 12, 10, 0, 30),
       );

@@ -14,7 +14,6 @@ class LineupSegmentResultView extends StatefulWidget {
     required this.rounds,
     required this.youId,
     required this.rivalName,
-    required this.accuseRightPoints,
     this.onReportQuestion,
     super.key,
   });
@@ -22,7 +21,6 @@ class LineupSegmentResultView extends StatefulWidget {
   final List<LineupRevealedRound> rounds;
   final String youId;
   final String rivalName;
-  final int accuseRightPoints;
   final ValueChanged<String>? onReportQuestion;
 
   @override
@@ -104,7 +102,6 @@ class _LineupSegmentResultViewState extends State<LineupSegmentResultView> {
               round: current,
               youId: widget.youId,
               rivalName: widget.rivalName,
-              accuseRightPoints: widget.accuseRightPoints,
             ),
           ),
           const SizedBox(height: 4),

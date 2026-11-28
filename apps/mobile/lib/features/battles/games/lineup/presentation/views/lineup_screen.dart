@@ -7,7 +7,6 @@ import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
-import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
 import 'package:the_game/features/battles/games/lineup/domain/events/lineup_events.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/actions/lineup_actions.dart';
@@ -32,7 +31,6 @@ class LineupScreen extends ConsumerStatefulWidget {
 class _LineupScreenState extends ConsumerState<LineupScreen> {
   StreamSubscription<BattleServerEvent>? _subscription;
   final Map<int, LineupRoundMemory> _memories = {};
-  final Map<int, Map<String, int>> _wrongAccusations = {};
   LineupEvent? _latestFeedbackEvent;
   LineupFeedEntry? _rejectionFeed;
   int? _feedbackRoundNo;
@@ -72,8 +70,6 @@ class _LineupScreenState extends ConsumerState<LineupScreen> {
     _memories.putIfAbsent(
       round.roundNo,
       () => LineupRoundMemory(
-        title: round.title,
-        specs: [for (final slot in round.slots) slot.spec],
         shownIds: {for (final entity in round.shown) entity.entityId},
       ),
     );
@@ -82,25 +78,22 @@ class _LineupScreenState extends ConsumerState<LineupScreen> {
   void _onServerEvent(BattleServerEvent event) {
     if (!mounted || event is! LineupEvent) return;
     final youId = widget.battle.youParticipantId;
-    final rivalName = findRivalPlayer(widget.battle)?.displayName ?? '';
     switch (event) {
       case LineupWrongName(:final roundNo, :final participantId, :final player):
         if (player != null) {
-          final who = participantId == youId
-              ? AppLocalizations.of(context).battleYou
-              : rivalName;
-          _memories[roundNo]?.wrongEntries.add('${player.name} ($who)');
+          _memories[roundNo]?.wrongEntries.add(
+            LineupWrongEntry(
+              playerName: player.name,
+              isMine: participantId == youId,
+            ),
+          );
         }
         setState(() {
           _latestFeedbackEvent = event;
           _feedbackRoundNo = roundNo;
           _rejectionFeed = null;
         });
-      case LineupAccused(:final roundNo, :final participantId, :final isRight):
-        if (!isRight) {
-          final map = _wrongAccusations.putIfAbsent(roundNo, () => {});
-          map[participantId] = (map[participantId] ?? 0) + 1;
-        }
+      case LineupAccused(:final roundNo):
         setState(() {
           _latestFeedbackEvent = event;
           _feedbackRoundNo = roundNo;
@@ -130,14 +123,15 @@ class _LineupScreenState extends ConsumerState<LineupScreen> {
   @override
   Widget build(BuildContext context) {
     final battle = widget.battle;
-    final scoring = LineupScoringConfig.fromPublicConfig(battle.publicConfig);
+    final timerLengths = LineupTimerLengths.fromPublicConfig(
+      battle.publicConfig,
+    );
     final current = battle.currentRound;
     if (current is LineupRound) {
       return LineupLiveRoundView(
         battle: battle,
         round: current,
-        scoring: scoring,
-        wrongAccusations: _wrongAccusations[current.roundNo] ?? const {},
+        timerLengths: timerLengths,
         latestEvent: _feedbackRoundNo == current.roundNo
             ? _latestFeedbackEvent
             : null,
@@ -148,7 +142,6 @@ class _LineupScreenState extends ConsumerState<LineupScreen> {
     return LineupFinishedRoundView(
       battle: battle,
       memories: _memories,
-      scoring: scoring,
       forceSegmentResult: _showFullSegmentResult,
       onOpenSegmentResult: () => setState(() => _showFullSegmentResult = true),
       onReportQuestion: widget.onReportQuestion,

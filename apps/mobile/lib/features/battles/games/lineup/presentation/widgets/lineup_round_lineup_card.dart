@@ -13,25 +13,23 @@ class LineupRoundLineupCard extends StatelessWidget {
     required this.round,
     required this.youId,
     required this.rivalName,
-    required this.accuseRightPoints,
     super.key,
   });
 
   final LineupRevealedRound round;
   final String youId;
   final String rivalName;
-  final int accuseRightPoints;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (unmaskText, unmaskColor) = switch (round.fakeUnmaskedBy) {
       final id? when id == youId => (
-        l10n.lineupUnmaskedByMe(accuseRightPoints),
+        l10n.lineupUnmaskedByMe(round.pointValues.accuseRight),
         NightMatchColors.amber,
       ),
       final _? => (
-        l10n.lineupUnmaskedByRival(rivalName, accuseRightPoints),
+        l10n.lineupUnmaskedByRival(rivalName, round.pointValues.accuseRight),
         NightMatchColors.rival,
       ),
       null => (l10n.lineupUnmaskedByNobody, NightMatchColors.muted),
@@ -116,7 +114,16 @@ class LineupRoundLineupCard extends StatelessWidget {
           if (round.wrongEntries.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              l10n.lineupWrongTriesLine(round.wrongEntries.join('، ')),
+              l10n.lineupWrongTriesLine(
+                round.wrongEntries
+                    .map(
+                      (entry) => l10n.lineupWrongEntry(
+                        entry.playerName,
+                        entry.isMine ? l10n.battleYou : rivalName,
+                      ),
+                    )
+                    .join(l10n.lineupListSeparator),
+              ),
               style: context.matchText.caption.copyWith(fontSize: 11.5),
             ),
           ],

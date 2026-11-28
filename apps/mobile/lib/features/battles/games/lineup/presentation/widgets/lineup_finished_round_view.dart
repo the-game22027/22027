@@ -6,7 +6,6 @@ import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/dressing_room_world.dart';
-import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_event_feed.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_match_header.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_pitch_card.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_pitch_slot_node.dart';
@@ -19,7 +18,6 @@ class LineupFinishedRoundView extends StatelessWidget {
   const LineupFinishedRoundView({
     required this.battle,
     required this.memories,
-    required this.scoring,
     required this.forceSegmentResult,
     required this.onOpenSegmentResult,
     this.onReportQuestion,
@@ -28,7 +26,6 @@ class LineupFinishedRoundView extends StatelessWidget {
 
   final BattleState battle;
   final Map<int, LineupRoundMemory> memories;
-  final LineupScoringConfig scoring;
   final bool forceSegmentResult;
   final VoidCallback onOpenSegmentResult;
   final ValueChanged<String>? onReportQuestion;
@@ -87,7 +84,6 @@ class LineupFinishedRoundView extends StatelessWidget {
           rounds: revealedRounds,
           youId: youId,
           rivalName: rivalName,
-          accuseRightPoints: scoring.accuseRight,
           onReportQuestion: onReportQuestion,
         ),
       );
@@ -131,7 +127,6 @@ class LineupFinishedRoundView extends StatelessWidget {
               round: latest,
               youId: youId,
               rivalName: rivalName,
-              accuseRightPoints: scoring.accuseRight,
               onOpenSegmentResult: onOpenSegmentResult,
             ),
           ],

@@ -318,6 +318,8 @@
   "lineupUnmaskedByNobody": "محدش كشفه",
   "lineupUnmaskedByRival": "كشفه {rival} +{points}",
   "lineupWrongTriesLine": "أسماء غلط: {entries}",
+  "lineupWrongEntry": "{player} ({who})",
+  "lineupListSeparator": "، ",
   "matchesCardCancelledFooter": "الماتش اتلغى.. التوقع ملغي",
   "matchesCardCancelledPill": "اتلغى",
   "matchesCardDecrementGoals": "قلّل أهداف {team}",
