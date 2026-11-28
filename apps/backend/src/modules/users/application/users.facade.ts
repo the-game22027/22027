@@ -5,6 +5,7 @@ import { AppConfig } from '@shared/infrastructure/config';
 import { OutboxWriter } from '@shared/infrastructure/outbox';
 import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator } from '@shared/kernel';
 import { chosenDisplayName, displayNameFrom } from '../domain/display-name';
+import { UsernameTakenError } from '../domain/user-errors';
 import { assertValidUsername } from '../domain/username';
 import { USER_REPOSITORY, type UserRepository } from './ports/user-repository';
 import type { ProfilePatch, PublicUser, UserAccount, UserSearch } from './user-account';
@@ -41,6 +42,12 @@ export class UsersFacade {
     const id = this.ids.next();
     await this.users.create({ id, displayName: username, avatarUrl: null, username });
     return id;
+  }
+
+  /** Cheap checks before the slow password hash. The unique index still decides a race at insert time. */
+  async assertUsernameCanBeRegistered(username: string): Promise<void> {
+    assertValidUsername(username, this.config.profile.usernamePattern);
+    if (await this.users.findUserIdByUsername(username)) throw new UsernameTakenError();
   }
 
   findUserIdByUsername(username: string): Promise<string | null> {

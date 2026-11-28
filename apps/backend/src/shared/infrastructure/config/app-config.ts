@@ -96,6 +96,11 @@ const configSchema = z
     USERNAME_PATTERN: regex.default('^[A-Za-z0-9_]{3,20}$'),
     PASSWORD_MIN_LENGTH: z.coerce.number().int().min(1).default(8), // TODO(DEC-92)
     PASSWORD_MAX_LENGTH: z.coerce.number().int().min(8).default(128),
+    PASSWORD_HASH_MEMORY_KIB: z.coerce.number().int().min(8192).default(19_456),
+    PASSWORD_HASH_TIME_COST: z.coerce.number().int().min(1).default(2),
+    PASSWORD_HASH_PARALLELISM: z.coerce.number().int().min(1).default(1),
+    PASSWORD_HASH_MAX_CONCURRENT: z.coerce.number().int().min(1).default(2),
+    PASSWORD_HASH_MAX_QUEUED: z.coerce.number().int().min(0).default(20),
     LOGIN_MAX_FAILED_ATTEMPTS: z.coerce.number().int().min(1).default(5), // TODO(DEC-92)
     LOGIN_LOCK_MINUTES: z.coerce.number().int().min(1).default(15), // TODO(DEC-92)
     ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS: z.coerce.number().int().min(1).default(600),
@@ -176,6 +181,13 @@ export class AppConfig {
     readonly maxLength: number;
     readonly maxFailedAttempts: number;
     readonly lockMs: number;
+    readonly hashing: {
+      readonly memoryKib: number;
+      readonly timeCost: number;
+      readonly parallelism: number;
+      readonly maxConcurrent: number;
+      readonly maxQueued: number;
+    };
   };
   readonly accountDeletion: { readonly recentSignInSeconds: number };
   readonly predictions: { readonly maxGoals: number };
@@ -236,6 +248,13 @@ export class AppConfig {
       maxLength: env.PASSWORD_MAX_LENGTH,
       maxFailedAttempts: env.LOGIN_MAX_FAILED_ATTEMPTS,
       lockMs: env.LOGIN_LOCK_MINUTES * 60_000,
+      hashing: {
+        memoryKib: env.PASSWORD_HASH_MEMORY_KIB,
+        timeCost: env.PASSWORD_HASH_TIME_COST,
+        parallelism: env.PASSWORD_HASH_PARALLELISM,
+        maxConcurrent: env.PASSWORD_HASH_MAX_CONCURRENT,
+        maxQueued: env.PASSWORD_HASH_MAX_QUEUED,
+      },
     };
     this.accountDeletion = { recentSignInSeconds: env.ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS };
     this.predictions = { maxGoals: env.PREDICTION_MAX_GOALS };

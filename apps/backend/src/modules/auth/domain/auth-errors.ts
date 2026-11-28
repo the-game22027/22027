@@ -126,3 +126,12 @@ export class PasswordNotSetError extends DomainError {
     super('This account signs in with Google, Facebook or X and has no password to change.');
   }
 }
+
+export class SignInBusyError extends DomainError {
+  readonly code = 'TRY_AGAIN_LATER';
+  readonly kind = 'RATE_LIMITED';
+
+  constructor() {
+    super('Too many sign-ins right now. Try again in a few seconds.');
+  }
+}

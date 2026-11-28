@@ -31,6 +31,7 @@ export class PasswordSignInService {
 
   async register(username: string, password: string, device: DeviceInfo): Promise<SignInResult> {
     assertAcceptablePassword(password, this.config.password);
+    await this.users.assertUsernameCanBeRegistered(username); // cheap, so a bad or taken name costs no hash
     const passwordHash = await this.hasher.hash(password); // slow: done before the transaction opens
     return this.createAccount(username, passwordHash, device);
   }
@@ -48,6 +49,9 @@ export class PasswordSignInService {
     if (!(await this.hasher.isMatch(credential.passwordHash, password))) {
       await this.recordFailedLogin(userId);
       throw new InvalidCredentialsError();
+    }
+    if (this.hasher.isOutdated(credential.passwordHash)) {
+      await this.credentials.replaceHash(userId, await this.hasher.hash(password), this.clock.now());
     }
     return this.startSession(userId, device);
   }
