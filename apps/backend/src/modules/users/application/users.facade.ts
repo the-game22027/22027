@@ -62,7 +62,8 @@ export class UsersFacade {
   }
 
   async updateProfile(userId: string, patch: ProfilePatch): Promise<void> {
-    if (patch.username) assertValidUsername(patch.username, this.config.profile.usernamePattern);
+    // Every player needs a username (ADR-0031), so null and "" are refused like any bad format.
+    if (patch.username !== undefined) assertValidUsername(patch.username ?? '', this.config.profile.usernamePattern);
     await this.users.updateProfile(userId, {
       ...patch,
       ...(patch.displayName === undefined ? {} : { displayName: chosenDisplayName(patch.displayName) }),
