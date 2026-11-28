@@ -126,7 +126,8 @@ Content-Type: application/problem+json
 
 ```ts
 // ---- Auth ----
-interface AuthTokens { accessToken: string; accessTokenExpiresAt: string; refreshToken: string; user: Me; isNewUser: boolean }
+interface AuthTokens { accessToken: string; accessTokenExpiresAt: string; refreshToken: string; user: Me; isNewUser: boolean;
+  knownDeviceToken?: string /* password routes only, when the device had no valid one: keep it in secure storage, send it on the next login */ }
 interface SessionInfo { id: string; platform?: string; deviceName?: string; createdAt: string; lastUsedAt: string; current: boolean }
 
 // ---- Users ----
@@ -224,7 +225,7 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | ✅ | POST | `/v1/auth/facebook` | P | `{accessToken}` or `{authenticationToken, nonce}` |
 | ✅ | POST | `/v1/auth/x` | P | `{code, codeVerifier, redirectUri}` |
 | ✅ | POST | `/v1/auth/register` | P | `{username, password, device?}` → `AuthTokens` (`201`); `409 USERNAME_TAKEN`, `400 USERNAME_INVALID` / `400 PASSWORD_INVALID` (ADR-0031) |
-| ✅ | POST | `/v1/auth/login` | P | `{username, password, device?}` → `AuthTokens` (`200`); any failure is `401 INVALID_CREDENTIALS`, `429 TOO_MANY_ATTEMPTS` while the account is locked |
+| ✅ | POST | `/v1/auth/login` | P | `{username, password, knownDeviceToken?, device?}` → `AuthTokens` (`200`); any failure is `401 INVALID_CREDENTIALS`; `429 TOO_MANY_ATTEMPTS` while this device may not try (`04-auth.md` §3.6); `429 TRY_AGAIN_LATER` when too many sign-ins are being checked at once |
 | ✅ | POST | `/v1/me/password` | U | `{currentPassword, newPassword, device?}` → `AuthTokens` (`200`): every session is revoked and a fresh one is returned for this device; wrong current password `403 CURRENT_PASSWORD_WRONG` (never 401: the app would read it as an ended session and sign out); a social-only account `409 PASSWORD_NOT_SET` |
 | ✅ | POST | `/v1/auth/refresh` | P (refresh token) | `{refreshToken}` → `AuthTokens` (rotation) |
 | ✅ | POST | `/v1/auth/logout` | U | Revoke current session → `204` |

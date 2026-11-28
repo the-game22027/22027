@@ -49,15 +49,6 @@ All flows end in the same use case: `SignInWithVerifiedIdentity(provider, subjec
 - **Phone number + SMS code sign-in was removed (ADR-0012):** every SMS costs money, and it adds OTP brute-force and SMS pumping risks. There is no `PHONE` provider, no OTP and no `SmsSender` port.
 - **No Sign in with Apple (DEC-48, decided 2026-11-28).** App Store guideline 4.8 asks an iOS app with Google, Facebook or X for an equivalent privacy-focused login; whether username + password (§3.6) satisfies the reviewer is Apple's call (K-12). If the iOS review rejects it, reverse DEC-48.
 
-### 3.6 Username + password (ADR-0031)
-
-1. `POST /v1/auth/register {username, password}`: validate the username (DEC-49) and the password length (DEC-92), hash with **argon2id**, then in one transaction create `users` + `user_profiles` (with the username) + `user_privacy_settings` + `password_credentials` + the first session, exactly like a first social sign-in. A taken username (case-insensitive) → `409 USERNAME_TAKEN`; two parallel registrations of one name: the unique index decides, the loser gets the same `409`.
-2. `POST /v1/auth/login {username, password}`: find the user by username (through the `users` facade), verify the hash, start a session. **Every failure is one `401 INVALID_CREDENTIALS`**; when the username does not exist a dummy hash is verified so the answer takes the same time. `SUSPENDED` / `PENDING_DELETION` follow the same rules as §7 and §8.
-3. **Lockout:** `failed_attempts` and `locked_until` on `password_credentials`; after N failures (DEC-92) login answers `429 TOO_MANY_ATTEMPTS` for a while. Plus the per-IP limit on `POST /auth/*` (`API.md` §7); the lockout is the per-username limit.
-4. `POST /v1/me/password {currentPassword, newPassword}` revokes every session (reason `PASSWORD_CHANGED`) and returns a fresh one for the calling device, so the caller stays signed in.
-5. The password is never logged or returned; pino redacts `password`, `currentPassword`, `newPassword`.
-6. **Phase 2 (not built yet):** an optional email on the account, verified by a mailed link or code before it counts; `POST /v1/auth/password-reset/request` always answers the same whether or not the account exists; the reset token is stored hashed, lives 30 minutes, works once, and revokes every session. Needs a `MailSender` port (development: log/Mailpit; production: optional free SMTP). Until then a forgotten password cannot be recovered, except by signing in with a linked social identity.
-
 ### 3.5 Identity broker option (DEC-25)
 
 | Option | Pros | Cons |
@@ -67,6 +58,20 @@ All flows end in the same use case: `SignInWithVerifiedIdentity(provider, subjec
 | C. Self-hosted broker (Keycloak, Supabase Auth/GoTrue, Ory Kratos) | Free, open source | Another service to run and secure, often heavier than the problem |
 
 Recommendation: **A**, phased (Google → Facebook → X). The `SignInWithVerifiedIdentity` boundary means switching to B later only replaces the verification adapters.
+
+### 3.6 Username + password (ADR-0031)
+
+1. `POST /v1/auth/register {username, password}`: validate the username (DEC-49), check it is free and the password length (DEC-92) — all cheap, so a bad request costs no hash — then hash with **argon2id**, then in one transaction create `users` + `user_profiles` (with the username) + `user_privacy_settings` + `password_credentials` + a known device (point 3) + the first session, exactly like a first social sign-in. A taken username (case-insensitive) → `409 USERNAME_TAKEN`; two parallel registrations of one name: the unique index decides, the loser gets the same `409`.
+2. `POST /v1/auth/login {username, password}`: find the user by username (through the `users` facade), verify the hash, start a session. **Every failure is one `401 INVALID_CREDENTIALS`**; when the username does not exist a dummy hash is verified so the answer takes the same time. `SUSPENDED` / `PENDING_DELETION` follow the same rules as §7 and §8.
+3. **Lockout without locking the owner out.** Usernames are public, so anyone can type wrong passwords for any player. Three counters (all limits in config, DEC-92):
+   - **Known device** (OWASP "device cookie"): a successful password sign-in or register returns `knownDeviceToken` (256 random bits; only its SHA-256 is stored in `password_known_devices`). The app keeps it in secure storage and sends it on the next `login`. A login with a valid token is judged **only by that token's own wrong passwords** (default 10, then the token is forgotten), so a stranger's guesses never stop the owner's phone. At most 10 devices are kept per account.
+   - **Per username + IP** (Redis, default 5 in 15 minutes) for logins without a valid token.
+   - **All unknown devices together** (`failed_attempts` / `locked_until` on `password_credentials`, default 50, then 15 minutes): a botnet spread over many IPs. A success on a known device does not reset it, so the owner signing in gives an attacker no new guesses.
+   - Any of them answers `429 TOO_MANY_ATTEMPTS`. Plus the per-IP limit on all of `POST /auth/*` (`API.md` §7).
+4. **Hashing cost:** argon2id at the OWASP minimum (19 MiB, 2 passes, 1 lane; about 25 ms here, measured 2026-11-28) instead of the library default (64 MiB, about 45 ms). Hashing runs on libuv's thread pool (4 threads), which file reads and DNS lookups share: at most 2 hashes run and 20 wait; past that the answer is `429 TRY_AGAIN_LATER`. Hashes made with other settings are replaced on the next good login.
+5. `POST /v1/me/password {currentPassword, newPassword}` revokes every session (reason `PASSWORD_CHANGED`), forgets every known device (a thief's too) and returns a fresh session and known-device token for the calling device, so the caller stays signed in. A wrong current password is `403 CURRENT_PASSWORD_WRONG`, never 401 (the app reads a 401 on a signed-in route as an ended session). The sign-in lockout does not apply here.
+6. The password is never logged or returned: request bodies are not logged at all, and pino also redacts `password`, `currentPassword`, `newPassword` and `knownDeviceToken` wherever they appear.
+7. **Phase 2 (not built yet):** an optional email on the account, verified by a mailed link or code before it counts; `POST /v1/auth/password-reset/request` always answers the same whether or not the account exists; the reset token is stored hashed, lives 30 minutes, works once, and revokes every session. Needs a `MailSender` port (development: log/Mailpit; production: optional free SMTP). Until then a forgotten password cannot be recovered, except by signing in with a linked social identity.
 
 ## 4. Account linking and duplicates
 
@@ -123,7 +128,7 @@ A social sign-in creates a user without a username. Until one is chosen (`PATCH 
 | Stolen refresh token | Rotation + reuse detection + session revocation |
 | Token leakage in logs | Redaction rules in pino; no tokens in URLs |
 | Session fixation via WebSocket | Token in handshake auth only; re-validation on refresh |
-| Credential stuffing, password guessing (username + password sign-in, ADR-0031) | argon2id; rate limits per IP and per username; temporary lockout; one `INVALID_CREDENTIALS` answer with equal timing; no password in logs. No one-time codes exist |
+| Credential stuffing, password guessing (username + password sign-in, ADR-0031) | argon2id behind a concurrency limit; known devices exempt from lockouts strangers cause; limits per username + IP and for all unknown devices; per-IP limit on `/auth/*`; one `INVALID_CREDENTIALS` answer with equal timing; no password in logs. No one-time codes exist |
 
 ## 10. Secrets
 
