@@ -2,47 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
-
-/// One revealed mine from `RoundEnded.reveal`.
-class RevealMine {
-  const RevealMine({
-    required this.name,
-    required this.auto,
-    required this.exploded,
-  });
-
-  final String name;
-  final bool auto;
-  final bool exploded;
-}
-
-/// Parses `reveal['mines']` into participantId -> mines list.
-Map<String, List<RevealMine>> readMinesRevealGroups(
-  Map<String, Object?> reveal,
-) {
-  final raw = reveal['mines'];
-  if (raw is! List) return const {};
-  final out = <String, List<RevealMine>>{};
-  for (final group in raw) {
-    if (group is! Map) continue;
-    final id = group['participantId'];
-    final list = group['mines'];
-    if (id is! String || list is! List) continue;
-    out[id] = [for (final item in list) ?_revealMineFromJson(item)];
-  }
-  return out;
-}
-
-/// Parses `reveal['sampleAnswers']` into display names.
-List<String> readMinesSampleNames(Map<String, Object?> reveal) {
-  final raw = reveal['sampleAnswers'];
-  if (raw is! List) return const [];
-  return [
-    for (final item in raw)
-      if (item is Map && item['name'] is String) item['name'] as String,
-  ];
-}
 
 /// One player's revealed mines section inside `MinesResultView`.
 class MinesRevealGroup extends StatelessWidget {
@@ -56,7 +17,7 @@ class MinesRevealGroup extends StatelessWidget {
 
   final String title;
   final Color titleColor;
-  final List<RevealMine> mines;
+  final List<MineRef> mines;
   final Color accent;
 
   @override
@@ -93,20 +54,20 @@ class _MineChip extends StatelessWidget {
     required this.l10n,
   });
 
-  final RevealMine mine;
+  final MineRef mine;
   final Color accent;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
-    final (bg, edge, fg, tag) = mine.exploded
+    final (bg, edge, fg, tag) = mine.hasExploded
         ? (
             NightMatchColors.wrong.withValues(alpha: 0.16),
             NightMatchColors.wrong.withValues(alpha: 0.55),
             NightMatchColors.wrong,
             l10n.minesResultMineTagExploded,
           )
-        : mine.auto
+        : mine.wasBuriedByServer
         ? (
             NightMatchColors.raised,
             accent.withValues(alpha: 0.45),
@@ -135,7 +96,7 @@ class _MineChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              mine.name,
+              mine.player.name,
               style: context.matchText.caption.copyWith(
                 fontWeight: FontWeight.w500,
                 color: fg,
@@ -154,16 +115,4 @@ class _MineChip extends StatelessWidget {
       ),
     );
   }
-}
-
-/// One mine from the reveal JSON, or null when its player name is missing.
-RevealMine? _revealMineFromJson(Object? item) {
-  if (item is! Map) return null;
-  final player = item['player'];
-  if (player is! Map || player['name'] is! String) return null;
-  return RevealMine(
-    name: player['name'] as String,
-    auto: item['auto'] == true,
-    exploded: item['exploded'] == true,
-  );
 }

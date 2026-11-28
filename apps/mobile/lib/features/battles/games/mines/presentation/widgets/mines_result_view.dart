@@ -6,6 +6,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_flow_events.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
+import 'package:the_game/features/battles/games/mines/domain/models/mines_reveal.dart';
 import 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_category_format.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_result_reveal.dart';
@@ -45,24 +46,25 @@ class MinesResultView extends StatelessWidget {
         : isDraw
         ? NightMatchColors.amber
         : NightMatchColors.rival;
-    final reason = switch (result.reveal['reason']) {
-      'LAST_HEART' =>
+    final reveal = readMinesReveal(result.reveal);
+    final reason = switch (reveal.reason) {
+      MinesRoundEndReason.lastHeart =>
         iWon
             ? l10n.minesResultReasonLastHeartWin(rivalName)
             : l10n.minesResultReasonLastHeartLoss,
-      'NO_SAFE_ANSWERS' => l10n.minesResultReasonNoSafe,
-      'MAX_TURNS' => l10n.minesResultReasonMaxTurns,
-      'FORFEIT' => l10n.minesResultReasonForfeit,
-      _ => null,
+      MinesRoundEndReason.noSafeAnswers => l10n.minesResultReasonNoSafe,
+      MinesRoundEndReason.maxTurns => l10n.minesResultReasonMaxTurns,
+      MinesRoundEndReason.forfeit => l10n.minesResultReasonForfeit,
+      MinesRoundEndReason.unknown => null,
     };
 
     final yourPoints = result.pointsByParticipant[battle.youParticipantId] ?? 0;
-    final minesById = readMinesRevealGroups(result.reveal);
-    final myMines = minesById[battle.youParticipantId] ?? const [];
+    final myMines =
+        reveal.minesByParticipant[battle.youParticipantId] ?? const [];
     final rivalMines = rival == null
-        ? const <RevealMine>[]
-        : (minesById[rival.participantId] ?? const []);
-    final samples = readMinesSampleNames(result.reveal);
+        ? const <MineRef>[]
+        : reveal.minesByParticipant[rival.participantId] ?? const [];
+    final samples = [for (final answer in reveal.unsaidAnswers) answer.name];
     final category = formatMinesCategory(criteria, l10n);
 
     return ListView(
