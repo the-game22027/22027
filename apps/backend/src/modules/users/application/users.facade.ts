@@ -35,6 +35,18 @@ export class UsersFacade {
     return id;
   }
 
+  /** Joins the caller's transaction. A taken name (any letter case) throws `UsernameTakenError`; the display name starts as the username. */
+  async createWithUsername(username: string): Promise<string> {
+    assertValidUsername(username, this.config.profile.usernamePattern);
+    const id = this.ids.next();
+    await this.users.create({ id, displayName: username, avatarUrl: null, username });
+    return id;
+  }
+
+  findUserIdByUsername(username: string): Promise<string | null> {
+    return this.users.findUserIdByUsername(username);
+  }
+
   getAccount(userId: string): Promise<UserAccount | null> {
     return this.users.findAccount(userId);
   }

@@ -2,6 +2,7 @@ import type { NewUser, ProfilePatch, PublicUser, UserAccount, UserSearch } from 
 
 export interface UserRepository {
   create(user: NewUser): Promise<void>;
+  findUserIdByUsername(username: string): Promise<string | null>;
   findAccount(userId: string): Promise<UserAccount | null>;
   findPublicUsers(userIds: readonly string[]): Promise<PublicUser[]>;
   searchActiveUsers(search: UserSearch): Promise<PublicUser[]>;
