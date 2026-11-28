@@ -619,6 +619,171 @@
   "@playWithFriendsButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "lineupAccusationAvailable": "Name the fake: +{rightPoints} · wrong: −{wrongPenalty}",
+  "@lineupAccusationAvailable": {
+    "placeholders": {
+      "rightPoints": { "type": "int" },
+      "wrongPenalty": { "type": "int" }
+    }
+  },
+  "lineupAccusationUsed": "Accusation used",
+  "lineupAllFound": "All 11 starters found",
+  "lineupAnswerPlaceholder": "Player name",
+  "lineupAnswerPrompt": "A starter in the XI, or the fake",
+  "lineupBenchReason": "Sat on the bench all match",
+  "lineupCompleteReason": "Lineup complete",
+  "lineupFakeHeading": "The fake: {name}",
+  "@lineupFakeHeading": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "lineupFakeTag": "Fake",
+  "lineupFeedAccusedWrongByMe": "Wrong accusation.. real starter · −{penalty}",
+  "@lineupFeedAccusedWrongByMe": {
+    "placeholders": { "penalty": { "type": "int" } }
+  },
+  "lineupFeedAccusedWrongByRival": "{rival} accused a real starter · −{penalty}",
+  "@lineupFeedAccusedWrongByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "penalty": { "type": "int" }
+    }
+  },
+  "lineupFeedAlreadyTaken": "Already placed",
+  "lineupFeedAlreadyTried": "You already tried that name",
+  "lineupFeedHintsOut": "First letter of every empty slot revealed",
+  "lineupFeedLockedOut": "Still locked out.. wait a moment",
+  "lineupFeedOpening": "Type any starter from the XI.. first to name them takes the spot",
+  "lineupFeedPlacedByMe": "You placed {player} · +{points}",
+  "@lineupFeedPlacedByMe": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedByRival": "{rival} placed {player} · +{points}",
+  "@lineupFeedPlacedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedCaptainByMe": "You placed {player} · Captain +{points}",
+  "@lineupFeedPlacedCaptainByMe": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedCaptainByRival": "{rival} placed {player} · Captain +{points}",
+  "@lineupFeedPlacedCaptainByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedUnmaskedByMe": "Unmasked the fake! {fake} was on the bench · +{points}",
+  "@lineupFeedUnmaskedByMe": {
+    "placeholders": {
+      "fake": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedUnmaskedByRival": "{rival} unmasked the fake: {fake} · +{points}",
+  "@lineupFeedUnmaskedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "fake": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedWrongByMe": "Not in the starting XI · locked for 2s",
+  "lineupFeedWrongByRival": "{rival} guessed {player}: wrong",
+  "@lineupFeedWrongByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" }
+    }
+  },
+  "lineupFeedWrongUnnamedByRival": "{rival} guessed wrong",
+  "@lineupFeedWrongUnnamedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "lineupHintsDone": "Ended",
+  "lineupHintsOut": "Letters shown",
+  "lineupHintsScheduled": "Letters at 0:30",
+  "lineupLockedButton": "Locked",
+  "lineupLockedPrompt": "Locked out.. wrong name",
+  "lineupMissedNames": "Missed: {names}",
+  "@lineupMissedNames": {
+    "placeholders": { "names": { "type": "String" } }
+  },
+  "lineupOwnerNobody": "Nobody",
+  "lineupOwnerShown": "Shown",
+  "lineupReportButton": "Wrong name or role? Report",
+  "lineupReportSent": "Report received, thank you",
+  "lineupResultButton": "Full lineup",
+  "lineupRoleAm": "AM",
+  "lineupRoleCb": "CB",
+  "lineupRoleCf": "CF",
+  "lineupRoleCm": "CM",
+  "lineupRoleDef": "DEF",
+  "lineupRoleDm": "DM",
+  "lineupRoleFwd": "FWD",
+  "lineupRoleGk": "GK",
+  "lineupRoleLb": "LB",
+  "lineupRoleLm": "LM",
+  "lineupRoleLw": "LW",
+  "lineupRoleMid": "MID",
+  "lineupRoleRb": "RB",
+  "lineupRoleRm": "RM",
+  "lineupRoleRw": "RW",
+  "lineupRoleSs": "SS",
+  "lineupRoundDraw": "Round tied",
+  "lineupRoundForMe": "Your round",
+  "lineupRoundForRival": "{rival}'s round",
+  "@lineupRoundForRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "lineupRoundScoreLabel": "Round:",
+  "lineupSegmentDraw": "Segment tied",
+  "lineupSegmentLost": "Lost segment",
+  "lineupSegmentSummary": "You {me} · {rivalName} {rival} · Unmasked {unmasked} of {total}",
+  "@lineupSegmentSummary": {
+    "placeholders": {
+      "me": { "type": "int" },
+      "rivalName": { "type": "String" },
+      "rival": { "type": "int" },
+      "unmasked": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "lineupSegmentWon": "Won segment",
+  "lineupSendButton": "Send",
+  "lineupShownHeading": "Two starters.. and one fake",
+  "lineupStarterTag": "Starter",
+  "lineupTeamHeading": "{team} XI",
+  "@lineupTeamHeading": {
+    "placeholders": { "team": { "type": "String" } }
+  },
+  "lineupTimeUpReason": "Time up",
+  "lineupUnmaskedByMe": "Unmasked by you +{points}",
+  "@lineupUnmaskedByMe": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "lineupUnmaskedByNobody": "Nobody unmasked",
+  "lineupUnmaskedByRival": "Unmasked by {rival} +{points}",
+  "@lineupUnmaskedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupWrongTriesLine": "Wrong guesses: {entries}",
+  "@lineupWrongTriesLine": {
+    "placeholders": { "entries": { "type": "String" } }
+  },
   "matchesCardCancelledFooter": "Match cancelled.. prediction voided",
   "@matchesCardCancelledFooter": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."
