@@ -1322,8 +1322,99 @@
   "@roomHostBadge": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
+  "roomInviteBannerJoin": "Join",
+  "@roomInviteBannerJoin": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteBannerPlayers": "{count} players waiting for you",
+  "@roomInviteBannerPlayers": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomInviteBannerTitle": "{name} invites you to a room",
+  "@roomInviteBannerTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomInviteClose": "Close",
+  "@roomInviteClose": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteDone": "Done, back to the room",
+  "@roomInviteDone": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteErrorFull": "The room is full, you cannot invite anyone else.",
+  "@roomInviteErrorFull": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteErrorTooMany": "Too many at once, pick fewer.",
+  "@roomInviteErrorTooMany": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteFindsItLater": "Sees it when they open the app",
+  "@roomInviteFindsItLater": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
   "roomInviteFriendsButton": "Invite friends",
   "@roomInviteFriendsButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteLoadFailed": "We could not load your friends.",
+  "@roomInviteLoadFailed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteNoFriends": "No friends yet. Send them the room link.",
+  "@roomInviteNoFriends": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteNoMatch": "No friend has this name.",
+  "@roomInviteNoMatch": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInvitePickFriends": "Pick friends to invite",
+  "@roomInvitePickFriends": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultAlreadyInvited": "Already invited",
+  "@roomInviteResultAlreadyInvited": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultAlreadyMember": "In the room",
+  "@roomInviteResultAlreadyMember": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultInvited": "Invited",
+  "@roomInviteResultInvited": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultNotAvailable": "Not available",
+  "@roomInviteResultNotAvailable": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteSearchHint": "Search your friends",
+  "@roomInviteSearchHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteSend": "Send the invite ({count})",
+  "@roomInviteSend": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomInviteTitle": "Invite friends",
+  "@roomInviteTitle": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
   "roomJoinButton": "Join",
@@ -1642,6 +1733,185 @@
   "battleBotBadge": "Bot",
   "@battleBotBadge": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleBuzzerAnswerLabel": "The answer",
+  "@battleBuzzerAnswerLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerAnswerPlaceholder": "Type the answer",
+  "@battleBuzzerAnswerPlaceholder": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerButton": "Buzz!",
+  "@battleBuzzerButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerButtonLabel": "Buzz: I know the answer",
+  "@battleBuzzerButtonLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerGoingOn": "Reveal goes on",
+  "@battleBuzzerGoingOn": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerLockedHint": "The buzzer is yours again next round.",
+  "@battleBuzzerLockedHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerMyOut": "You are out of this round. The reveal goes on for your opponent.",
+  "@battleBuzzerMyOut": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerMyTimedOut": "You ran out of time",
+  "@battleBuzzerMyTimedOut": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerMyWrong": "You said {answer}.. wrong",
+  "@battleBuzzerMyWrong": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerMyWrongNoAnswer": "Your answer was wrong",
+  "@battleBuzzerMyWrongNoAnswer": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerNextRoundIn": "Next round in",
+  "@battleBuzzerNextRoundIn": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerNobodyGotIt": "Nobody got it",
+  "@battleBuzzerNobodyGotIt": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerPaused": "Reveal paused",
+  "@battleBuzzerPaused": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerPromptAny": "What is the answer?",
+  "@battleBuzzerPromptAny": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerPromptNumber": "How many?",
+  "@battleBuzzerPromptNumber": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerPromptPlayer": "Who is the player?",
+  "@battleBuzzerPromptPlayer": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerRevealed": "{shown} of {total} shown",
+  "@battleBuzzerRevealed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "battleBuzzerRight": "Right!",
+  "@battleBuzzerRight": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerRivalBuzzed": "{name} buzzed.. typing",
+  "@battleBuzzerRivalBuzzed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalBuzzedHint": "If wrong, the reveal goes on and the buzzer is yours again",
+  "@battleBuzzerRivalBuzzedHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerRivalGotIt": "{name} got it",
+  "@battleBuzzerRivalGotIt": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalOut": "{name} is out of this round. The pitch is all yours.",
+  "@battleBuzzerRivalOut": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalTimedOut": "{name} buzzed.. and ran out of time",
+  "@battleBuzzerRivalTimedOut": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalWrong": "{name} buzzed and said {answer}.. wrong",
+  "@battleBuzzerRivalWrong": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalWrongNoAnswer": "{name} buzzed.. and got it wrong",
+  "@battleBuzzerRivalWrongNoAnswer": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRule": "The first to press answers. Get it wrong and you are out of this round; your opponent plays on.",
+  "@battleBuzzerRule": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerSend": "Send",
+  "@battleBuzzerSend": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerWaitHint": "Wait. The buzzer is locked until your opponent answers or runs out of time.",
+  "@battleBuzzerWaitHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerWorthNow": "Right now a correct answer is worth:",
+  "@battleBuzzerWorthNow": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerYouBuzzed": "You buzzed!",
+  "@battleBuzzerYouBuzzed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerYouBuzzedHint": "Right gives you {points} points. Wrong, and you cannot buzz again this round.",
+  "@battleBuzzerYouBuzzedHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "battleBuzzerYouBuzzedHintNoPoints": "Wrong, and you cannot buzz again this round.",
+  "@battleBuzzerYouBuzzedHintNoPoints": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
   "battleCancelButton": "Cancel",
   "@battleCancelButton": {

@@ -35,7 +35,7 @@ final roomsRepositoryProvider = Provider<RoomsRepository>((ref) {
 final roomInvitesRepositoryProvider = Provider<RoomInvitesRepository>((ref) {
   final apiClient = ref.watch(apiClientProvider);
   return ApiRoomInvitesRepository(
-    RoomInvitesService(apiClient.getBattleRoomsApi()),
+    RoomInvitesService(apiClient.getBattleRoomsApi(), apiClient.getSocialApi()),
   );
 });
 

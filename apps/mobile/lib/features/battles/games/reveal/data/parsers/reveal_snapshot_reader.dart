@@ -17,6 +17,7 @@ RevealRound readRevealSnapshotRound(
         : null,
     stepCount: round.readInt('stepCount'),
     revealedClues: round.readStringList('revealedClues'),
+    pointsIfCorrect: round.readOptionalInt('pointsIfCorrect'),
     nextClueAt: deadlines?.readOptionalTimestamp('nextClueAt'),
     buzzHolderParticipantId: round.readOptionalString('buzzHolder'),
     answerDeadlineAt: deadlines?.readOptionalTimestamp('answerDeadlineAt'),
