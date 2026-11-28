@@ -84,6 +84,9 @@ class MatchTypography extends ThemeExtension<MatchTypography> {
     ),
     digits: TextStyle(
       fontFamily: 'Oswald',
+      // Oswald has no Arabic letters: "+3 نقطة" or "لغم 1" falls back to Readex Pro, as the
+      // browser does on the design canvas.
+      fontFamilyFallback: ['ReadexPro'],
       fontSize: 18,
       fontWeight: FontWeight.w700,
       height: 1.1,
