@@ -47,6 +47,7 @@
   "displayNameInvalid": "This display name is not allowed.",
   "usernameInvalid": "This username is not allowed.",
   "usernameTaken": "This username is already taken.",
+  "usernameChangeTooSoon": "You changed your username recently. You can change it again in a few weeks.",
   "fieldValueInvalid": "This value is not valid.",
   "sessionsTitle": "Signed-in devices",
   "thisDeviceBadge": "This device",

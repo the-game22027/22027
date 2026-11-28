@@ -28,6 +28,7 @@
   "displayNameInvalid": "هذا الاسم الظاهر غير مسموح.",
   "usernameInvalid": "اسم المستخدم هذا غير مسموح.",
   "usernameTaken": "اسم المستخدم هذا مستخدم بالفعل.",
+  "usernameChangeTooSoon": "غيّرت اسم المستخدم من قريب. تقدر تغيّره تاني بعد كام أسبوع.",
   "fieldValueInvalid": "هذه القيمة غير صحيحة.",
   "sessionsTitle": "الأجهزة المسجّل دخولها",
   "thisDeviceBadge": "هذا الجهاز",
