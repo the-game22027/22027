@@ -130,7 +130,6 @@ class MinesTurnsView extends StatelessWidget {
                 Expanded(
                   child: MinesFeedCard(
                     saidAnswers: round.saidAnswers,
-                    explodedMines: round.explodedMines,
                     youParticipantId: battle.youParticipantId,
                     rivalName: rivalName,
                   ),

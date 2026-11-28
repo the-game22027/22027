@@ -1068,6 +1068,18 @@
       }
     }
   },
+  "minesBuryWrongTriesOfMax": "Wrong left: {left}/{max}",
+  "@minesBuryWrongTriesOfMax": {
+    "description": "Wrong bury tries left out of the server's maximum (burying.maxWrongTries).",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "minesBuryYourMinesHeader": "Your mines ({count} of {total})",
   "@minesBuryYourMinesHeader": {
     "description": "Header of your secret mines grid.",
@@ -1082,9 +1094,12 @@
   },
   "minesDecade": "{year}s",
   "@minesDecade": {
-    "description": "Decade criterion label in Mines.",
+    "description": "Decade criterion label in Mines: a spell at the club in those ten years. Arabic shows the range.",
     "placeholders": {
       "year": {
+        "type": "int"
+      },
+      "lastYear": {
         "type": "int"
       }
     }
@@ -1131,32 +1146,32 @@
   "@minesFeedNoRepeat": {
     "description": "Right caption on the Mines feed card."
   },
-  "minesFeedSubMine": "{speaker} · mine buried by {owner}!",
-  "@minesFeedSubMine": {
-    "description": "Feed subtitle when a player steps on a rival mine.",
-    "placeholders": {
-      "speaker": {
-        "type": "String"
-      },
-      "owner": {
-        "type": "String"
-      }
-    }
-  },
-  "minesFeedSubMineSelf": "{speaker} · stepped on your mine!",
-  "@minesFeedSubMineSelf": {
-    "description": "Feed subtitle when your rival steps on your mine.",
-    "placeholders": {
-      "speaker": {
-        "type": "String"
-      }
-    }
-  },
   "minesFeedSubRepeated": "{speaker} · already named",
   "@minesFeedSubRepeated": {
     "description": "Feed subtitle for a repeated answer.",
     "placeholders": {
       "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubRivalTimeout": "{speaker} · ran out of time",
+  "@minesFeedSubRivalTimeout": {
+    "description": "Mines feed subtitle when the rival ran out of time on their turn.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubRivalsMine": "{speaker} · mine buried by {owner}!",
+  "@minesFeedSubRivalsMine": {
+    "description": "Mines feed subtitle when you stepped on a mine the rival buried.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      },
+      "owner": {
         "type": "String"
       }
     }
@@ -1172,7 +1187,7 @@
   },
   "minesFeedSubTimeout": "{speaker} · ran out of time",
   "@minesFeedSubTimeout": {
-    "description": "Feed subtitle for a turn timeout.",
+    "description": "Mines feed subtitle when you ran out of time on your turn.",
     "placeholders": {
       "speaker": {
         "type": "String"
@@ -1188,13 +1203,22 @@
       }
     }
   },
-  "minesFeedTitle": "Named this round",
-  "@minesFeedTitle": {
-    "description": "Header of the Mines round answers feed."
+  "minesFeedSubYourMine": "{speaker} · stepped on your mine!",
+  "@minesFeedSubYourMine": {
+    "description": "Mines feed subtitle when the rival stepped on a mine you buried.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
   },
   "minesFeedTimeoutName": "Time's up",
   "@minesFeedTimeoutName": {
     "description": "Feed row title when a turn timed out."
+  },
+  "minesFeedTitle": "Named this round",
+  "@minesFeedTitle": {
+    "description": "Header of the Mines round answers feed."
   },
   "minesFeedUnknownPlayer": "Unaccepted name",
   "@minesFeedUnknownPlayer": {
@@ -1234,7 +1258,7 @@
   "@minesResultMineTagExploded": {
     "description": "Mine chip tag when the mine exploded."
   },
-  "minesResultMineTagIntact": "Safe",
+  "minesResultMineTagIntact": "Intact",
   "@minesResultMineTagIntact": {
     "description": "Mine chip tag when the mine was never triggered."
   },

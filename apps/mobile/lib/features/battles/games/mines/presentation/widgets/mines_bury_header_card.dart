@@ -14,6 +14,7 @@ class MinesBuryHeaderCard extends StatelessWidget {
     required this.clockText,
     required this.clockColor,
     required this.wrongTriesLeft,
+    required this.maxWrongTries,
     super.key,
   });
 
@@ -25,6 +26,9 @@ class MinesBuryHeaderCard extends StatelessWidget {
   final String clockText;
   final Color clockColor;
   final int? wrongTriesLeft;
+
+  /// The server's `burying.maxWrongTries`; `null` shows the tries left alone.
+  final int? maxWrongTries;
 
   @override
   Widget build(BuildContext context) {
@@ -132,7 +136,10 @@ class MinesBuryHeaderCard extends StatelessWidget {
                       vertical: 2,
                     ),
                     child: Text(
-                      l10n.minesBuryWrongTries(left),
+                      switch (maxWrongTries) {
+                        final max? => l10n.minesBuryWrongTriesOfMax(left, max),
+                        null => l10n.minesBuryWrongTries(left),
+                      },
                       style: context.matchText.caption.copyWith(
                         color: left <= 1
                             ? NightMatchColors.wrong

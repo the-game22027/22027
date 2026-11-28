@@ -10,14 +10,12 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 class MinesFeedRow extends StatelessWidget {
   const MinesFeedRow({
     required this.item,
-    required this.explodedMines,
     required this.youParticipantId,
     required this.rivalName,
     super.key,
   });
 
   final MinesSaidAnswer item;
-  final List<ExplodedMine> explodedMines;
   final String youParticipantId;
   final String rivalName;
 
@@ -46,7 +44,10 @@ class MinesFeedRow extends StatelessWidget {
         NightMatchColors.wrong.withValues(alpha: 0.18),
         NightMatchColors.wrong,
         NightMatchColors.wrong.withValues(alpha: 0.55),
-        _mineSubtitle(l10n, speaker, isMe),
+        // A 1v1 round: the mine you step on is the rival's, and theirs is yours.
+        isMe
+            ? l10n.minesFeedSubRivalsMine(speaker, rivalName)
+            : l10n.minesFeedSubYourMine(speaker),
       ),
       MinesAnswerOutcome.repeated => (
         l10n.minesAnswerBadgeRepeated,
@@ -60,7 +61,9 @@ class MinesFeedRow extends StatelessWidget {
         NightMatchColors.wrong.withValues(alpha: 0.16),
         NightMatchColors.wrong,
         NightMatchColors.wrong.withValues(alpha: 0.35),
-        l10n.minesFeedSubTimeout(speaker),
+        isMe
+            ? l10n.minesFeedSubTimeout(speaker)
+            : l10n.minesFeedSubRivalTimeout(speaker),
       ),
       _ => (
         l10n.minesAnswerBadgeWrong,
@@ -135,16 +138,5 @@ class MinesFeedRow extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _mineSubtitle(AppLocalizations l10n, String speaker, bool isMe) {
-    final entityId = item.player?.entityId;
-    final match = explodedMines
-        .where((m) => m.player.entityId == entityId)
-        .firstOrNull;
-    if (match?.buriedByParticipantId == youParticipantId || !isMe) {
-      return l10n.minesFeedSubMineSelf(speaker);
-    }
-    return l10n.minesFeedSubMine(speaker, rivalName);
   }
 }

@@ -11,14 +11,12 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 class MinesFeedCard extends StatelessWidget {
   const MinesFeedCard({
     required this.saidAnswers,
-    required this.explodedMines,
     required this.youParticipantId,
     required this.rivalName,
     super.key,
   });
 
   final List<MinesSaidAnswer> saidAnswers;
-  final List<ExplodedMine> explodedMines;
   final String youParticipantId;
   final String rivalName;
 
@@ -69,7 +67,6 @@ class MinesFeedCard extends StatelessWidget {
                     separatorBuilder: (_, _) => const SizedBox(height: 6),
                     itemBuilder: (context, index) => MinesFeedRow(
                       item: items[index],
-                      explodedMines: explodedMines,
                       youParticipantId: youParticipantId,
                       rivalName: rivalName,
                     ),

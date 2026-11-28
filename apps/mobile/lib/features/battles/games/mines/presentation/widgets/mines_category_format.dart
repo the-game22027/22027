@@ -11,8 +11,10 @@ String formatMinesCategory(
     final label = switch (criterion.kind) {
       MinesCriterionKind.club ||
       MinesCriterionKind.nationality => criterion.entity?.name ?? '',
-      MinesCriterionKind.decade =>
-        criterion.fromYear == null ? '' : l10n.minesDecade(criterion.fromYear!),
+      MinesCriterionKind.decade => switch (criterion.fromYear) {
+        final year? => l10n.minesDecade(year, year + 9),
+        null => '',
+      },
       MinesCriterionKind.unknown => criterion.entity?.name ?? '',
     };
     if (label.isNotEmpty) parts.add(label);

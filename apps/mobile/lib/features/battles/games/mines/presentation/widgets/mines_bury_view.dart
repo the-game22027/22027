@@ -75,6 +75,7 @@ class MinesBuryView extends StatelessWidget {
                 clockText: formatClock(leftSec),
                 clockColor: clockColor,
                 wrongTriesLeft: wrongLeft,
+                maxWrongTries: rules.maxWrongTries,
               ),
               const SizedBox(height: MatchSpacing.medium),
               MinesBurySlotsCard(buried: buried, total: total),
