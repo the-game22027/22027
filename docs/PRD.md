@@ -59,7 +59,7 @@ Each feature lists user stories, the rules that apply (decided or open), and acc
 - Account deletion anonymizes the profile; points history stays for leaderboard integrity (`04-auth.md` §8).
 - Profile: display name, optional username, avatar, language (Arabic default), favourite team.
 
-**Open:** Sign in with Apple for the iOS release (DEC-48, App Store guideline 4.8); identity broker approach (DEC-25, recommended in-house).
+**Open:** identity broker approach (DEC-25, recommended in-house).
 
 ### 5.2 F2 — Matches and predictions
 
@@ -193,7 +193,7 @@ Each feature lists user stories, the rules that apply (decided or open), and acc
 | P4 Leaderboards | DEC-15/16 timezone and boundaries, DEC-17 season, DEC-23 tie-breaks, DEC-47 prize per board |
 | Playtesting (before release) | All tuning values: DEC-01, DEC-22, DEC-24, DEC-28, DEC-31, DEC-32, DEC-33, DEC-38, DEC-39, DEC-42, DEC-43, DEC-44 |
 | R1 Real data | DEC-45 provider, DEC-27 lineups source |
-| R2 Store release | DEC-48 Sign in with Apple, DEC-35 prize fulfillment, prize legal rules (K-07) |
+| R2 Store release | K-12 App Store guideline 4.8 review risk, DEC-35 prize fulfillment, prize legal rules (K-07) |
 | P1 Auth (technical) | DEC-25 identity broker (recommended in-house) |
 
 Full option lists and recommendations: `DECISIONS.md`. Risks: `architecture/00-overview.md` §5.
