@@ -91,6 +91,10 @@ Rules (Recommended, they protect against account takeover):
 - **Revocation latency:** access tokens are short-lived. Sensitive operations (identity linking, account deletion) re-check `sessions.revoked_at`. WebSocket connections validate the token on connect, are told to re-authenticate before `exp`, and are force-disconnected when their session is revoked (in-process signal now; Redis pub/sub when multi-instance).
 - **Session list:** `GET /v1/auth/sessions` shows device, platform, last used; users can revoke any.
 
+## 5b. Profile setup (username required)
+
+A social sign-in creates a user without a username. Until one is chosen (`PATCH /v1/me {username}`), `Me.needsProfileSetup` is `true` and `ProfileSetupGuard` (after `JwtAuthGuard`) answers `403 PROFILE_SETUP_REQUIRED` on every route except those marked `@AllowWithoutProfile()` (`/me`, sessions and logout, the football catalogue). The socket handshake applies the same check. Favourite team stays optional. The dev sign-in gives made-up players a placeholder username unless `withoutUsername: true`. The app decides what to show from `needsProfileSetup`, not from `isNewUser`.
+
 ## 6. WebSocket authentication
 
 - Socket.IO handshake `auth: {token}` (not query string: query strings end up in logs).

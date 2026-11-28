@@ -28,6 +28,7 @@ import { DevAuthController } from './presentation/dev-auth.controller';
 import { DevSocketGateway } from './presentation/dev-socket.gateway';
 import { JwtAuthGuard } from './presentation/jwt-auth.guard';
 import { MeController } from './presentation/me.controller';
+import { ProfileSetupGuard } from './presentation/profile-setup.guard';
 import { RequestLocaleInterceptor } from './presentation/request-locale.interceptor';
 import { SessionsController } from './presentation/sessions.controller';
 import { SocketAuthenticator } from './presentation/socket-authenticator';
@@ -57,6 +58,7 @@ export class AuthModule {
         SocketAuthenticator,
         ...(config.devToolsEnabled ? [DevSocketGateway] : []),
         { provide: APP_GUARD, useClass: JwtAuthGuard },
+        { provide: APP_GUARD, useClass: ProfileSetupGuard },
         { provide: APP_INTERCEPTOR, useClass: RequestLocaleInterceptor },
         { provide: ACCESS_TOKENS, useClass: JoseAccessTokens },
         { provide: GOOGLE_TOKEN_VERIFIER, useClass: JoseGoogleTokenVerifier },

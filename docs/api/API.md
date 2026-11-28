@@ -71,6 +71,7 @@ Content-Type: application/problem+json
 | `PROVIDER_TOKEN_INVALID` | 401 | Google/Facebook/X credential rejected (forged, expired, other app) |
 | `ACCOUNT_DISABLED` | 403 | Suspended or deleted account tried to sign in |
 | `REFRESH_TOKEN_INVALID` | 401 | Refresh token unknown, expired or revoked: sign in again |
+| `PROFILE_SETUP_REQUIRED` | 403 | The player has no username yet (first social sign-in). Only `/v1/me*`, `/v1/auth/*` sessions and the football catalogue work until `PATCH /v1/me {username}`; the socket handshake is refused with the same code |
 | `FORBIDDEN` | 403 | Authenticated but not allowed (only when existence is not secret) |
 | `NOT_FOUND` | 404 | Missing or not visible |
 | `RATE_LIMITED` | 429 | Throttled; `Retry-After` header |

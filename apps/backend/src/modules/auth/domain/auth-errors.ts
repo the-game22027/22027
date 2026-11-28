@@ -98,3 +98,12 @@ export class InvalidPasswordError extends DomainError {
     super(`The password must be between ${minLength} and ${maxLength} characters.`, { minLength, maxLength });
   }
 }
+
+export class ProfileSetupRequiredError extends DomainError {
+  readonly code = 'PROFILE_SETUP_REQUIRED';
+  readonly kind = 'FORBIDDEN';
+
+  constructor() {
+    super('Choose a username before you continue.');
+  }
+}

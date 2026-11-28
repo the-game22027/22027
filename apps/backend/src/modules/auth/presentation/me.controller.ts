@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { AllowWithoutProfile } from '@shared/infrastructure/http/allow-without-profile.decorator';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { UsersFacade } from '@modules/users';
@@ -13,6 +14,7 @@ import { AuthTokensDto, MeDto } from './dto/auth-tokens.dto';
 import { ChangePasswordDto } from './dto/sign-in.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
 
+@AllowWithoutProfile()
 @ApiTags('me')
 @ApiBearerAuth()
 @Controller({ path: 'me', version: '1' })

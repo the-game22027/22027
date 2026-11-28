@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsOptional, IsString, Length, ValidateNested } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, Length, ValidateNested } from 'class-validator';
 
 export class DeviceDto {
   @IsOptional()
@@ -24,6 +24,10 @@ export class GoogleSignInDto {
 }
 
 export class DevSignInDto {
+  @IsOptional()
+  @IsBoolean()
+  withoutUsername?: boolean;
+
   @IsString()
   @Length(1, 64)
   subject!: string;
