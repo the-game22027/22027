@@ -110,8 +110,7 @@ MinesBanner buildMinesOwnMineBanner({
 /// Whether [next] brings a judged answer, or your detector's answer, that [previous] lacked.
 bool hasNewMinesTurnNews(MinesRound previous, MinesRound next) =>
     next.saidAnswers.length > previous.saidAnswers.length ||
-    (next.lastScanResult != null &&
-        next.lastScanResult != previous.lastScanResult);
+    next.yourScanCount > previous.yourScanCount;
 
 /// The banner for the news in [next]: the last judged answer, else your detector's answer.
 /// `null` for news without a banner, such as your own safe answer.

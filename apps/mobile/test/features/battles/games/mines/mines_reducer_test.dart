@@ -89,6 +89,7 @@ void main() {
         expect(round.turnParticipantId, 'p-human');
         expect(round.turnDeadlineAt, DateTime.utc(2026, 11, 12, 10, 0, 47));
         expect(round.lastScanResult, MineScanResult.clear);
+        expect(round.yourScanCount, 1);
         expect(round.minesPerPlayer, 3);
         expect(round.maxHearts, 3);
       },

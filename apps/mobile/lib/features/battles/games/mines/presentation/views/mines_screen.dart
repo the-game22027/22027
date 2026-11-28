@@ -5,6 +5,7 @@ import 'package:the_game/features/battles/engine/domain/models/battle_state.dart
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
 import 'package:the_game/features/battles/games/mines/presentation/actions/mines_actions.dart';
+import 'package:the_game/features/battles/games/mines/presentation/view_models/mines_detector_count.dart';
 import 'package:the_game/features/battles/games/mines/presentation/view_models/mines_rules.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_banner_factory.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_between_rounds_view.dart';
@@ -41,7 +42,7 @@ class _MinesScreenState extends ConsumerState<MinesScreen> {
   MinesBanner? _turnBanner;
   bool _scanMode = false;
   bool _isBusy = false;
-  bool _detectorExhausted = false;
+  final _detectorCount = MinesDetectorCount();
   String? _lastScannedText;
 
   @override
@@ -54,8 +55,17 @@ class _MinesScreenState extends ConsumerState<MinesScreen> {
     if (round is MinesRound) {
       _roundNo = round.roundNo;
       _lastCriteria = round.criteria;
+      _noteDetector(round);
     }
   }
+
+  void _noteDetector(MinesRound round) => _detectorCount.noteRound(
+    round,
+    usesPerBattle: MinesRules.sentByServer(
+      widget.battle,
+      round,
+    ).detectorUsesPerBattle,
+  );
 
   @override
   void didUpdateWidget(MinesScreen oldWidget) {
@@ -64,6 +74,7 @@ class _MinesScreenState extends ConsumerState<MinesScreen> {
     final next = widget.battle.currentRound;
     if (next is! MinesRound) return;
     _lastCriteria = next.criteria;
+    _noteDetector(next);
     if (_roundNo != next.roundNo) {
       _roundNo = next.roundNo;
       _buryAlert = null;
@@ -123,7 +134,7 @@ class _MinesScreenState extends ConsumerState<MinesScreen> {
         if (!mounted) return;
         if (res case BattleCommandRejected(code: 'NO_DETECTOR_LEFT')) {
           setState(() {
-            _detectorExhausted = true;
+            _detectorCount.noteNoDetectorLeft();
             _scanMode = false;
           });
         }
@@ -164,11 +175,11 @@ class _MinesScreenState extends ConsumerState<MinesScreen> {
         onBury: (text) => _bury(text, round),
       );
     }
-    final detectorLeft = !rules.isDetectorKnown
-        ? null
-        : _detectorExhausted
-        ? 0
-        : round.detectorUsesLeft ?? rules.detectorUsesPerBattle;
+    final detectorLeft = rules.isDetectorKnown
+        ? _detectorCount.findUsesLeft(
+            usesPerBattle: rules.detectorUsesPerBattle,
+          )
+        : null;
     return MinesTurnsView(
       battle: widget.battle,
       round: round,

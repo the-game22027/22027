@@ -113,6 +113,7 @@ class MinesRound extends CurrentRound {
     this.turnDeadlineAt,
     this.detectorUsesLeft,
     this.lastScanResult,
+    this.yourScanCount = 0,
   }) : super(roundNo);
 
   final List<MinesCriterion> criteria;
@@ -146,6 +147,9 @@ class MinesRound extends CurrentRound {
   /// Your last detector answer in this round.
   final MineScanResult? lastScanResult;
 
+  /// Detector answers you got in this round, so two answers in a row count even when equal.
+  final int yourScanCount;
+
   MinesRound copyWith({
     MinesPhase? phase,
     List<MineRef>? yourMines,
@@ -160,6 +164,7 @@ class MinesRound extends CurrentRound {
     DateTime? turnDeadlineAt,
     int? detectorUsesLeft,
     MineScanResult? lastScanResult,
+    int? yourScanCount,
   }) => MinesRound(
     roundNo: roundNo,
     criteria: criteria,
@@ -181,5 +186,6 @@ class MinesRound extends CurrentRound {
     turnDeadlineAt: turnDeadlineAt ?? this.turnDeadlineAt,
     detectorUsesLeft: detectorUsesLeft ?? this.detectorUsesLeft,
     lastScanResult: lastScanResult ?? this.lastScanResult,
+    yourScanCount: yourScanCount ?? this.yourScanCount,
   );
 }
