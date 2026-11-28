@@ -29,6 +29,8 @@ const BOT_DECOY_POOL_SIZE = 20;
 /** An التشكيلة round (08 §14). */
 export class LineupRoundRunner implements RoundRunner {
   private readonly rules: LineupRules;
+  /** What each move is worth, sent to the players so the app never keeps its own copy of the rules (08 §14.6). */
+  private readonly pointValues: LineupGameSettings['points'];
   private state: LineupRoundState | null = null;
   private readonly names: EntityNames = new Map();
   /** Per bot: the starters it knows (entity ids, in the order it will type them) and whether it knows the fake. */
@@ -41,6 +43,7 @@ export class LineupRoundRunner implements RoundRunner {
     latencyGraceMs: number,
     private readonly host: RoundHost,
   ) {
+    this.pointValues = { ...settings.points };
     this.rules = new LineupRules({
       roundMs: settings.roundMs,
       lockoutMs: settings.lockoutMs,
@@ -120,6 +123,7 @@ export class LineupRoundRunner implements RoundRunner {
             lockedUntil: this.rules.lockedUntilOf(state, viewer.id, this.host.now())?.toISOString() ?? null,
             accusationUsed: (state.accusationsUsed[viewer.id] ?? 0) > 0,
             points: state.points,
+            pointValues: this.pointValues,
             roundDeadlineAt: state.deadline.toISOString(),
             hintsAt: state.phase === 'OPEN' ? (this.rules.findNextHintAt(state)?.toISOString() ?? null) : null,
           }
@@ -188,6 +192,7 @@ export class LineupRoundRunner implements RoundRunner {
             captain: slot.captain,
           })),
           shown: this.shownFor(viewer),
+          pointValues: this.pointValues,
           roundDeadlineAt: event.roundDeadlineAt.toISOString(),
           hintsAt: event.hintsAt?.toISOString() ?? null,
         }));
@@ -199,6 +204,7 @@ export class LineupRoundRunner implements RoundRunner {
           slot: event.slot,
           player: entityRef(this.names, event.entityId, viewer),
           participantId: event.participantId,
+          points: this.roundPoints(),
         }));
       case 'WRONG':
         return this.host.emit('lineup:wrong', (viewer) => ({
@@ -212,6 +218,7 @@ export class LineupRoundRunner implements RoundRunner {
           participantId: event.participantId,
           right: event.right,
           ...(event.entityId ? { player: entityRef(this.names, event.entityId, viewer) } : {}),
+          points: this.roundPoints(),
         }));
       case 'HINTS':
         return this.host.emit('lineup:hint', (viewer) => ({
@@ -219,6 +226,11 @@ export class LineupRoundRunner implements RoundRunner {
           letters: this.lettersFor(viewer, event.slots),
         }));
     }
+  }
+
+  /** This round's points per participant after the move just made, so screens never add them up (08 §14.6). */
+  private roundPoints(): Record<ParticipantId, number> {
+    return { ...(this.state?.points ?? {}) };
   }
 
   private titleFor(viewer: LiveParticipant): string {
@@ -252,13 +264,22 @@ export class LineupRoundRunner implements RoundRunner {
     });
   }
 
-  /** The whole XI with shirt numbers and who placed each name, and the fake (08 §14.1 step 7). */
+  /**
+   * The whole XI with shirt numbers and who placed each name, and the fake (08 §14.1 step 7). The title, the point
+   * values and each slot's line, role and captain come again, so a player who reconnects after the round sees the
+   * real formation.
+   */
   private buildReveal(viewer: LiveParticipant): Record<string, unknown> {
     const state = this.state;
     if (!state) return {};
     return {
+      title: this.titleFor(viewer),
+      pointValues: this.pointValues,
       slots: this.body.slots.map((slot, index) => ({
         slot: index,
+        line: slot.line,
+        role: slot.role,
+        captain: slot.captain,
         player: entityRef(this.names, slot.playerEntityId, viewer),
         shirtNumber: slot.shirtNumber,
         placedBy: state.slots[index]?.placedBy ?? null,

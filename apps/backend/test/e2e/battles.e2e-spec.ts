@@ -885,6 +885,8 @@ describe('battles over WebSocket (e2e)', () => {
       const nameOf = (index: number) => lineup.starters[index]?.names.ar ?? '';
       expect(start.data).toMatchObject({ gameType: 'LINEUP', title: expect.stringContaining('أمام المنافس') });
       expect(start.data['slots']).toHaveLength(11);
+      // What each move is worth comes with the round: the app keeps no copy of the scoring rules.
+      expect(start.data['pointValues']).toEqual({ correct: 1, captain: 2, accuseRight: 3, accuseWrong: -2 });
       expect((start.data['slots'] as { captain: boolean }[])[5]).toMatchObject({ slot: 5, line: 'MID', captain: true });
       expect((start.data['shown'] as { name: string }[]).map((shown) => shown.name)).toEqual([
         nameOf(1),
@@ -910,7 +912,12 @@ describe('battles over WebSocket (e2e)', () => {
         data: { result: 'ACCUSED_WRONG' },
       });
       const accused = await player.waitFor('lineup:accused');
-      expect(accused.data).toEqual({ roundNo: 1, participantId: me, right: false });
+      expect(accused.data).toEqual({
+        roundNo: 1,
+        participantId: me,
+        right: false,
+        points: expect.objectContaining({ [me]: -2 }),
+      });
       expect(await type(lineup.fake.names.ar)).toMatchObject({ accepted: false, code: 'ACCUSATION_USED' });
 
       expect(await type(nameOf(5))).toMatchObject({
@@ -919,7 +926,13 @@ describe('battles over WebSocket (e2e)', () => {
       });
       expect(await type(nameOf(5))).toMatchObject({ accepted: false, code: 'ALREADY_TAKEN' });
       const placed = await player.waitFor('lineup:placed');
-      expect(placed.data).toMatchObject({ slot: 5, participantId: me, player: { name: nameOf(5) } });
+      // The captain's 2 after a wrong accusation's -2: the event carries the round's points, not a delta.
+      expect(placed.data).toMatchObject({
+        slot: 5,
+        participantId: me,
+        player: { name: nameOf(5) },
+        points: { [me]: 0 },
+      });
 
       for (const index of [0, 3, 4, 6, 7, 8, 9, 10]) {
         expect(await type(nameOf(index))).toMatchObject({ data: { result: 'PLACED' } });
@@ -927,7 +940,11 @@ describe('battles over WebSocket (e2e)', () => {
       const result = await player.waitFor('round:result');
       expect(result.data['winnerParticipantIds']).toEqual([me]);
       expect(result.data['reveal']).toMatchObject({
-        slots: expect.arrayContaining([expect.objectContaining({ slot: 5, shirtNumber: 6, placedBy: me })]),
+        title: expect.stringContaining('أمام المنافس'),
+        pointValues: { correct: 1, captain: 2, accuseRight: 3, accuseWrong: -2 },
+        slots: expect.arrayContaining([
+          expect.objectContaining({ slot: 5, line: 'MID', captain: true, shirtNumber: 6, placedBy: me }),
+        ]),
         fake: { player: { name: lineup.fake.names.ar }, reason: 'BENCH', unmaskedBy: null },
       });
       // The captain 2, seven more names 7, a wrong accusation -2.
