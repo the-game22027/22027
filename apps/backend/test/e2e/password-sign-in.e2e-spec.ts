@@ -20,7 +20,7 @@ describe('username + password sign-in (e2e)', () => {
   it('registers (201), then logs in (200) with the same name in any letter case', async () => {
     const username = newName();
     const created = await http().post('/v1/auth/register').send({ username, password: 'correct horse' }).expect(201);
-    expect(created.body).toMatchObject({ isNewUser: true, user: { username, displayName: username } });
+    expect(created.body).toMatchObject({ isNewUser: true, user: { username, displayName: username, needsProfileSetup: false } });
 
     const loggedIn = await http()
       .post('/v1/auth/login')

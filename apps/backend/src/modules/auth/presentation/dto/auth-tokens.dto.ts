@@ -14,6 +14,7 @@ export class MeDto {
   id!: string;
   displayName!: string;
   username!: string | null;
+  needsProfileSetup!: boolean;
   avatarUrl!: string | null;
   locale!: string;
   favouriteTeamId!: string | null;

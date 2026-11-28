@@ -129,7 +129,7 @@ interface AuthTokens { accessToken: string; accessTokenExpiresAt: string; refres
 interface SessionInfo { id: string; platform?: string; deviceName?: string; createdAt: string; lastUsedAt: string; current: boolean }
 
 // ---- Users ----
-interface Me { id: string; displayName: string; username?: string | null; avatarUrl?: string | null; locale: 'ar' | 'en';
+interface Me { id: string; displayName: string; username?: string | null; needsProfileSetup: boolean; /* true while username is null: show the "pick your name" screen (username required, favourite team optional) */ avatarUrl?: string | null; locale: 'ar' | 'en';
   favouriteTeamId?: string | null; identities: { id: string; provider: 'GOOGLE'|'FACEBOOK'|'X'; label: string }[];
   privacy: { predictionVisibility: string | null } }
 interface PublicUser { id: string; displayName: string; username?: string | null; avatarUrl?: string | null }
