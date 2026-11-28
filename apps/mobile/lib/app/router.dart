@@ -40,6 +40,8 @@ String? findRedirectForSession({
   return switch (session) {
     AsyncData(value: null) ||
     AsyncError() => isOnSignInScreen ? null : AppRoutes.signIn,
+    AsyncData(value: final signedIn?) when signedIn.needsProfileSetup =>
+      location == playerCardSetupRoute ? null : playerCardSetupRoute,
     AsyncData() =>
       isOnSignInScreen || location == AppRoutes.splash ? AppRoutes.home : null,
     _ => location == AppRoutes.splash ? null : AppRoutes.splash,

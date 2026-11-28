@@ -17,6 +17,7 @@ StoredSession convertAuthTokensToStoredSession(AuthTokensDto tokens) {
     accessToken: tokens.accessToken,
     accessTokenExpiresAt: expiresAt,
     refreshToken: tokens.refreshToken,
+    needsProfileSetup: tokens.user.needsProfileSetup,
   );
 }
 
@@ -73,7 +74,6 @@ UpdateMeDto convertProfileChangesToRequest(ProfileChanges changes) =>
       avatarUrl: changes.avatarUrl,
       favouriteTeamId: changes.favouriteTeamId,
       fieldsToClear: {
-        if (changes.removeUsername) 'username',
         if (changes.removeAvatar) 'avatarUrl',
         if (changes.removeFavouriteTeam) 'favouriteTeamId',
       },
