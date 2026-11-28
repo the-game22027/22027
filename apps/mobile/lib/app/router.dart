@@ -12,6 +12,7 @@ import 'package:the_game/features/account/account_routes.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_link.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/room_link_view_model.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/play_with_friend.dart';
 import 'package:the_game/features/home/home_routes.dart';
 import 'package:the_game/features/leaderboards/leaderboards_routes.dart';
 import 'package:the_game/features/onboarding/onboarding_routes.dart';
@@ -95,7 +96,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(routes: matchesTabRoutes),
           StatefulShellBranch(routes: rankingTabRoutes),
-          StatefulShellBranch(routes: squadTabRoutes),
+          StatefulShellBranch(
+            routes: buildSquadTabRoutes(playWithFriend: playWithFriend),
+          ),
           StatefulShellBranch(routes: accountTabRoutes),
         ],
       ),
