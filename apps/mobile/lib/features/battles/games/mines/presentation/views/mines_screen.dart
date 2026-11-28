@@ -18,18 +18,9 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 /// Live لغم screen (`MinesPlay`, `MinesMyTurn`, `MinesDetector`, `MinesBoom`,
 /// `MinesBotTurn`, `MinesResult`).
 class MinesScreen extends ConsumerStatefulWidget {
-  const MinesScreen({
-    required this.battle,
-    this.initialBanner,
-    this.initialScanMode = false,
-    this.initialCriteria,
-    super.key,
-  });
+  const MinesScreen({required this.battle, super.key});
 
   final BattleState battle;
-  final MinesBanner? initialBanner;
-  final bool initialScanMode;
-  final List<MinesCriterion>? initialCriteria;
 
   @override
   ConsumerState<MinesScreen> createState() => _MinesScreenState();
@@ -48,9 +39,6 @@ class _MinesScreenState extends ConsumerState<MinesScreen> {
   @override
   void initState() {
     super.initState();
-    _turnBanner = widget.initialBanner;
-    _scanMode = widget.initialScanMode;
-    if (widget.initialCriteria case final c?) _lastCriteria = c;
     final round = widget.battle.currentRound;
     if (round is MinesRound) {
       _roundNo = round.roundNo;
