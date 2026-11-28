@@ -46,6 +46,7 @@ const meJson = {
   'id': '0193a000-0000-7000-8000-000000000001',
   'displayName': 'Alice',
   'username': null,
+  'needsProfileSetup': true,
   'avatarUrl': null,
   'locale': 'en',
   'favouriteTeamId': null,
