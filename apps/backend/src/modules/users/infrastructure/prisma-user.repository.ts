@@ -82,7 +82,15 @@ export class PrismaUserRepository implements UserRepository {
       LIMIT ${limit}`;
   }
 
-  async updateProfile(userId: string, patch: ProfilePatch): Promise<void> {
+  async findUsernameForUpdate(userId: string): Promise<{ username: string | null; changedAt: Date | null } | null> {
+    // Raw SQL because Prisma's query API has no FOR UPDATE.
+    const rows = await this.txHost.tx.$queryRaw<{ username: string | null; changedAt: Date | null }[]>`
+      SELECT username::text AS username, username_changed_at AS "changedAt"
+      FROM user_profiles WHERE user_id = ${userId}::uuid FOR UPDATE`;
+    return rows[0] ?? null;
+  }
+
+  async updateProfile(userId: string, patch: ProfilePatch & { readonly usernameChangedAt?: Date }): Promise<void> {
     try {
       await this.txHost.tx.userProfile.update({ where: { userId }, data: patch });
     } catch (error) {

@@ -35,3 +35,21 @@ export class UnknownTeamError extends DomainError {
     super('The favourite team does not exist.');
   }
 }
+
+export class ReservedUsernameError extends DomainError {
+  readonly code = 'USERNAME_RESERVED';
+  readonly kind = 'VALIDATION';
+
+  constructor() {
+    super('This username is reserved.');
+  }
+}
+
+export class UsernameChangeTooSoonError extends DomainError {
+  readonly code = 'USERNAME_CHANGE_TOO_SOON';
+  readonly kind = 'CONFLICT';
+
+  constructor(nextChangeAt: Date) {
+    super('The username was changed recently.', { nextChangeAt: nextChangeAt.toISOString() });
+  }
+}

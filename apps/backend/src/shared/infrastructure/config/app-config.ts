@@ -94,6 +94,11 @@ const configSchema = z
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 
     USERNAME_PATTERN: regex.default('^[A-Za-z0-9_]{3,20}$'),
+    // Comma-separated, compared without letter case. TODO(DEC-92)
+    USERNAME_RESERVED: z
+      .string()
+      .default('admin,administrator,root,system,support,help,official,moderator,mod,staff,team,thegame,null,undefined'),
+    USERNAME_CHANGE_COOLDOWN_DAYS: z.coerce.number().int().min(0).default(30), // TODO(DEC-92)
     PASSWORD_MIN_LENGTH: z.coerce.number().int().min(1).default(8), // TODO(DEC-92)
     PASSWORD_MAX_LENGTH: z.coerce.number().int().min(8).default(128),
     PASSWORD_HASH_MEMORY_KIB: z.coerce.number().int().min(8192).default(19_456),
@@ -180,7 +185,11 @@ export class AppConfig {
     readonly perUser: Readonly<Record<PerUserRateLimitName, { readonly limit: number; readonly windowMs: number }>>;
   };
   readonly trustProxyHops: number;
-  readonly profile: { readonly usernamePattern: RegExp };
+  readonly profile: {
+    readonly usernamePattern: RegExp;
+    readonly reservedUsernames: ReadonlySet<string>;
+    readonly usernameChangeCooldownMs: number;
+  };
   readonly password: {
     readonly minLength: number;
     readonly maxLength: number;
@@ -251,7 +260,15 @@ export class AppConfig {
       },
     };
     this.trustProxyHops = env.TRUST_PROXY_HOPS;
-    this.profile = { usernamePattern: new RegExp(env.USERNAME_PATTERN) };
+    this.profile = {
+      usernamePattern: new RegExp(env.USERNAME_PATTERN),
+      reservedUsernames: new Set(
+        env.USERNAME_RESERVED.split(',')
+          .map((name) => name.trim().toLowerCase())
+          .filter((name) => name.length > 0),
+      ),
+      usernameChangeCooldownMs: env.USERNAME_CHANGE_COOLDOWN_DAYS * 24 * 60 * 60 * 1000,
+    };
     this.password = {
       minLength: env.PASSWORD_MIN_LENGTH,
       maxLength: env.PASSWORD_MAX_LENGTH,

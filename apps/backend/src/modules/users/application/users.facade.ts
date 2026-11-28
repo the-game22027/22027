@@ -6,7 +6,7 @@ import { OutboxWriter } from '@shared/infrastructure/outbox';
 import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator } from '@shared/kernel';
 import { chosenDisplayName, displayNameFrom } from '../domain/display-name';
 import { UsernameTakenError } from '../domain/user-errors';
-import { assertValidUsername } from '../domain/username';
+import { assertUsernameIsAllowed, assertUsernameMayChangeNow, type UsernameRules } from '../domain/username';
 import { USER_REPOSITORY, type UserRepository } from './ports/user-repository';
 import type { ProfilePatch, PublicUser, UserAccount, UserSearch } from './user-account';
 
@@ -38,7 +38,7 @@ export class UsersFacade {
 
   /** Joins the caller's transaction. A taken name (any letter case) throws `UsernameTakenError`; the display name starts as the username. */
   async createWithUsername(username: string): Promise<string> {
-    assertValidUsername(username, this.config.profile.usernamePattern);
+    assertUsernameIsAllowed(username, this.usernameRules());
     const id = this.ids.next();
     await this.users.create({ id, displayName: username, avatarUrl: null, username });
     return id;
@@ -46,7 +46,7 @@ export class UsersFacade {
 
   /** Cheap checks before the slow password hash. The unique index still decides a race at insert time. */
   async assertUsernameCanBeRegistered(username: string): Promise<void> {
-    assertValidUsername(username, this.config.profile.usernamePattern);
+    assertUsernameIsAllowed(username, this.usernameRules());
     if (await this.users.findUserIdByUsername(username)) throw new UsernameTakenError();
   }
 
@@ -68,13 +68,34 @@ export class UsersFacade {
     return this.users.searchActiveUsers(search);
   }
 
+  @Transactional()
   async updateProfile(userId: string, patch: ProfilePatch): Promise<void> {
-    // Every player needs a username (ADR-0031), so null and "" are refused like any bad format.
-    if (patch.username !== undefined) assertValidUsername(patch.username ?? '', this.config.profile.usernamePattern);
+    const { username, ...otherFields } = patch;
+    const usernameChange = username === undefined ? {} : await this.prepareUsernameChange(userId, username);
     await this.users.updateProfile(userId, {
-      ...patch,
+      ...otherFields,
+      ...usernameChange,
       ...(patch.displayName === undefined ? {} : { displayName: chosenDisplayName(patch.displayName) }),
     });
+  }
+
+  private async prepareUsernameChange(
+    userId: string,
+    username: string | null,
+  ): Promise<{ username: string; usernameChangedAt?: Date }> {
+    // Every player needs a username (ADR-0031), so null and "" are refused like any bad format.
+    const wanted = username ?? '';
+    assertUsernameIsAllowed(wanted, this.usernameRules());
+    const current = await this.users.findUsernameForUpdate(userId);
+    if (!current?.username || current.username === wanted) return { username: wanted }; // the first pick is free
+    const now = this.clock.now();
+    assertUsernameMayChangeNow(current.changedAt, now, this.usernameRules());
+    return { username: wanted, usernameChangedAt: now };
+  }
+
+  private usernameRules(): UsernameRules {
+    const { usernamePattern, reservedUsernames, usernameChangeCooldownMs } = this.config.profile;
+    return { pattern: usernamePattern, reserved: reservedUsernames, changeCooldownMs: usernameChangeCooldownMs };
   }
 
   /** Soft delete: the row stays through the grace period, so signing in can still undo it. */
