@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **id** | **String** |  | 
 **identities** | [**List&lt;IdentityDto&gt;**](IdentityDto.md) |  | 
 **locale** | **String** |  | 
+**needsProfileSetup** | **bool** |  | 
 **privacy** | [**PrivacyDto**](PrivacyDto.md) |  | 
 **username** | **String** |  | 
 

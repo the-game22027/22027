@@ -346,6 +346,9 @@
             "maxLength": 64,
             "minLength": 1,
             "type": "string"
+          },
+          "withoutUsername": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -981,6 +984,9 @@
           "locale": {
             "type": "string"
           },
+          "needsProfileSetup": {
+            "type": "boolean"
+          },
           "privacy": {
             "$ref": "#/components/schemas/PrivacyDto"
           },
@@ -993,6 +999,7 @@
           "id",
           "displayName",
           "username",
+          "needsProfileSetup",
           "avatarUrl",
           "locale",
           "favouriteTeamId",
