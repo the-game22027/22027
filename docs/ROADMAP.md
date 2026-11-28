@@ -242,7 +242,7 @@ Each mobile phase starts once the backend phase it consumes is merged. The API c
 
 **v1.0 contains everything:** P0-P12, Track D, M0-M5 (plus Facebook/X screens in the mobile sign-in flow), R1, R2. Consequences:
 - R1 must also deliver timely **lineups** for MOTM candidates (DEC-27), not only fixtures and results. This is the riskiest release dependency (K-02).
-- Google, Facebook and X sign-in ship at launch (DEC-26, ADR-0012). The iOS release also needs Sign in with Apple (DEC-48, App Store guideline 4.8).
+- Google, Facebook and X sign-in ship at launch (DEC-26, ADR-0012), with username + password beside them (ADR-0031; phase 2 adds a verified optional email for password reset). No Sign in with Apple (DEC-48); the iOS review risk is K-12 (App Store guideline 4.8).
 
 ## Order of work and rough effort
 

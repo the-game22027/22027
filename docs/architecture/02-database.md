@@ -18,7 +18,7 @@ PostgreSQL (16+), managed by Prisma migrations. One **app** database (this docum
 | Enum | Values | Notes |
 |---|---|---|
 | `user_status` | `ACTIVE`, `SUSPENDED`, `PENDING_DELETION`, `DELETED` | |
-| `auth_provider` | `GOOGLE`, `FACEBOOK`, `X` | No `PHONE` (ADR-0012); `APPLE` only if DEC-48 adds it |
+| `auth_provider` | `GOOGLE`, `FACEBOOK`, `X` | No `PHONE` (ADR-0012), no `APPLE` (DEC-48). Username + password is not a provider: it lives in `password_credentials` (ADR-0031) |
 | `match_status` | `SCHEDULED`, `LIVE`, `FINISHED`, `POSTPONED`, `CANCELLED`, `ABANDONED` | |
 | `match_decided_by` | `REGULAR_TIME`, `EXTRA_TIME`, `PENALTIES` | Which score counts for predictions is DEC-01 related |
 | `pick_type` | `RESULT`, `EXACT_SCORE`, `MOTM` | `MOTM` disabled until DEC-08; new types = new enum value |
@@ -144,6 +144,14 @@ user_privacy_settings (
 ### 4.2 `auth`
 
 ```sql
+password_credentials (
+  user_id uuid PK FK users,        -- ADR-0031, owned by auth; phase 1 of username + password sign-in
+  password_hash text NOT NULL,     -- argon2id
+  failed_attempts int NOT NULL DEFAULT 0,
+  locked_until timestamptz,
+  updated_at timestamptz NOT NULL
+)
+
 auth_identities (
   id uuid PK,
   user_id uuid FK → users,
