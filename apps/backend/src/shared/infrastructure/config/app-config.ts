@@ -94,6 +94,10 @@ const configSchema = z
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 
     USERNAME_PATTERN: regex.default('^[A-Za-z0-9_]{3,20}$'),
+    PASSWORD_MIN_LENGTH: z.coerce.number().int().min(1).default(8), // TODO(DEC-92)
+    PASSWORD_MAX_LENGTH: z.coerce.number().int().min(8).default(128),
+    LOGIN_MAX_FAILED_ATTEMPTS: z.coerce.number().int().min(1).default(5), // TODO(DEC-92)
+    LOGIN_LOCK_MINUTES: z.coerce.number().int().min(1).default(15), // TODO(DEC-92)
     ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS: z.coerce.number().int().min(1).default(600),
 
     PREDICTION_MAX_GOALS: z.coerce.number().int().min(1).max(99).default(20),
@@ -167,6 +171,12 @@ export class AppConfig {
   };
   readonly trustProxyHops: number;
   readonly profile: { readonly usernamePattern: RegExp };
+  readonly password: {
+    readonly minLength: number;
+    readonly maxLength: number;
+    readonly maxFailedAttempts: number;
+    readonly lockMs: number;
+  };
   readonly accountDeletion: { readonly recentSignInSeconds: number };
   readonly predictions: { readonly maxGoals: number };
   /** Where room links point (03 §3.6, ADR-0029). */
@@ -221,6 +231,12 @@ export class AppConfig {
     };
     this.trustProxyHops = env.TRUST_PROXY_HOPS;
     this.profile = { usernamePattern: new RegExp(env.USERNAME_PATTERN) };
+    this.password = {
+      minLength: env.PASSWORD_MIN_LENGTH,
+      maxLength: env.PASSWORD_MAX_LENGTH,
+      maxFailedAttempts: env.LOGIN_MAX_FAILED_ATTEMPTS,
+      lockMs: env.LOGIN_LOCK_MINUTES * 60_000,
+    };
     this.accountDeletion = { recentSignInSeconds: env.ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS };
     this.predictions = { maxGoals: env.PREDICTION_MAX_GOALS };
     this.roomLinks = { baseUrl: env.ROOM_LINK_BASE_URL };
