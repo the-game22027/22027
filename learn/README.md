@@ -192,6 +192,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/rank-points-across-games](backend/rank-points-across-games.md) | P8d | Rank each game's raw score into a place, then add places, never raw scores of different games |
 | [mobile/api-error-codes-as-typed-failures](mobile/api-error-codes-as-typed-failures.md) | M1.5 | Map problem+json codes to a feature enum so screens switch on typed reasons |
 | [mobile/live-check-against-real-server](mobile/live-check-against-real-server.md) | M1.5 | Run the data layer against the real backend to test what the fakes assume |
+| [mobile/widget-tests-run-frames-only-when-you-pump](mobile/widget-tests-run-frames-only-when-you-pump.md) | ADR-0031 | `setState` only schedules a rebuild; `pump` before tapping a button that just turned on |
 | [database/raw-landing-zone](database/raw-landing-zone.md) | D.3a | Keep outside files exactly as they arrived, with a checksum; clean in a later step |
 | [database/copy-for-bulk-loads](database/copy-for-bulk-loads.md) | D.3a | `COPY … FROM STDIN` streams millions of rows; build names with `sql.Identifier` |
 | [database/id-crosswalk](database/id-crosswalk.md) | D.3b | Map every outside id to our one id; exact ids first, names only with review |
