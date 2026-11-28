@@ -4,6 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
+import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_heart_column.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_turn_controls.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -31,17 +32,21 @@ class MinesTurnHeader extends StatelessWidget {
   });
 
   final String category;
-  final int maxHearts;
-  final int myHearts;
-  final int rivalHearts;
+
+  /// The hearts of a full round; `null` draws only the hearts each player has.
+  final int? maxHearts;
+  final int? myHearts;
+  final int? rivalHearts;
   final int myMinesLeft;
-  final int rivalMinesLeft;
+  final int? rivalMinesLeft;
   final int? safeApprox;
   final bool isMyTurn;
   final String rivalName;
   final String turnClock;
-  final int detectorUsesLeft;
-  final int detectorCostSeconds;
+
+  /// Both `null` while the server has not described the detector: the button is left out.
+  final int? detectorUsesLeft;
+  final int? detectorCostSeconds;
   final bool scanMode;
   final bool isBoom;
   final List<MineRef> yourMines;
@@ -69,7 +74,7 @@ class MinesTurnHeader extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _HeartColumn(
+                  MinesHeartColumn(
                     filled: myHearts,
                     total: maxHearts,
                     color: NightMatchColors.amber,
@@ -98,11 +103,14 @@ class MinesTurnHeader extends StatelessWidget {
                       ],
                     ),
                   ),
-                  _HeartColumn(
+                  MinesHeartColumn(
                     filled: rivalHearts,
                     total: maxHearts,
                     color: NightMatchColors.rival,
-                    caption: l10n.minesRivalMinesCount(rivalMinesLeft),
+                    caption: switch (rivalMinesLeft) {
+                      final left? => l10n.minesRivalMinesCount(left),
+                      null => null,
+                    },
                     alignEnd: true,
                   ),
                 ],
@@ -127,12 +135,18 @@ class MinesTurnHeader extends StatelessWidget {
                           : l10n.minesRivalTurnPill(rivalName),
                     ),
                     if (isMyTurn)
-                      MinesDetectorButton(
-                        usesLeft: detectorUsesLeft,
-                        costSeconds: detectorCostSeconds,
-                        isArmed: scanMode,
-                        onPressed: onToggleDetector,
-                      )
+                      if ((detectorUsesLeft, detectorCostSeconds) case (
+                        final usesLeft?,
+                        final costSeconds?,
+                      ))
+                        MinesDetectorButton(
+                          usesLeft: usesLeft,
+                          costSeconds: costSeconds,
+                          isArmed: scanMode,
+                          onPressed: onToggleDetector,
+                        )
+                      else
+                        const SizedBox.shrink()
                     else
                       Text(
                         turnClock,
@@ -154,46 +168,4 @@ class MinesTurnHeader extends StatelessWidget {
       ],
     );
   }
-}
-
-class _HeartColumn extends StatelessWidget {
-  const _HeartColumn({
-    required this.filled,
-    required this.total,
-    required this.color,
-    required this.caption,
-    required this.alignEnd,
-  });
-
-  final int filled;
-  final int total;
-  final Color color;
-  final String caption;
-  final bool alignEnd;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: alignEnd
-        ? CrossAxisAlignment.end
-        : CrossAxisAlignment.start,
-    children: [
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < total; i++) ...[
-            if (i > 0) const SizedBox(width: 3),
-            Icon(
-              i < filled
-                  ? Icons.favorite_rounded
-                  : Icons.favorite_border_rounded,
-              size: 16,
-              color: i < filled ? color : NightMatchColors.muted,
-            ),
-          ],
-        ],
-      ),
-      const SizedBox(height: 4),
-      Text(caption, style: context.matchText.caption.copyWith(fontSize: 11)),
-    ],
-  );
 }

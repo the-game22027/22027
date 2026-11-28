@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:the_game/core/design/match_spacing.dart';
-import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/answer_bar.dart';
@@ -10,10 +9,12 @@ import 'package:the_game/features/battles/engine/presentation/widgets/battle_pla
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/server_clock_ticker.dart';
 import 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
+import 'package:the_game/features/battles/games/mines/presentation/view_models/mines_rules.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/minefield_world.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_category_format.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_feed_card.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_notice_banner.dart';
+import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_rival_waiting_card.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_turn_header.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -23,7 +24,7 @@ class MinesTurnsView extends StatelessWidget {
   const MinesTurnsView({
     required this.battle,
     required this.round,
-    required this.config,
+    required this.rules,
     required this.detectorUsesLeft,
     required this.scanMode,
     required this.isBusy,
@@ -35,8 +36,10 @@ class MinesTurnsView extends StatelessWidget {
 
   final BattleState battle;
   final MinesRound round;
-  final MinesDisplayConfig config;
-  final int detectorUsesLeft;
+  final MinesRules rules;
+
+  /// `null` hides the detector: the server has not said how many uses you have.
+  final int? detectorUsesLeft;
   final bool scanMode;
   final bool isBusy;
   final VoidCallback onToggleDetector;
@@ -52,25 +55,30 @@ class MinesTurnsView extends StatelessWidget {
     final isMyTurn = round.turnParticipantId == battle.youParticipantId;
 
     final myHearts =
-        round.heartsByParticipant[battle.youParticipantId] ?? config.maxHearts;
+        round.heartsByParticipant[battle.youParticipantId] ?? rules.maxHearts;
     final rivalHearts = rival == null
-        ? config.maxHearts
-        : (round.heartsByParticipant[rival.participantId] ?? config.maxHearts);
+        ? null
+        : round.heartsByParticipant[rival.participantId] ?? rules.maxHearts;
     final myMinesLeft =
         round.minesLeftByParticipant[battle.youParticipantId] ??
         round.yourMines.where((m) => !m.hasExploded).length;
+    // Before the first answer the server has not sent minesLeft: every mine is still live.
     final rivalMinesLeft = rival == null
-        ? config.minesPerPlayer
-        : (round.minesLeftByParticipant[rival.participantId] ??
-              config.minesPerPlayer);
-    final safeApprox = round.answersLeft == null
         ? null
-        : (round.answersLeft! - myMinesLeft - rivalMinesLeft).clamp(0, 999);
+        : round.minesLeftByParticipant[rival.participantId] ??
+              rules.minesPerPlayer;
+    // `08` §10 item 9: "safe answers left ≈ answersLeft − both minesLeft", approximate on purpose.
+    final answersLeft = round.answersLeft;
+    final safeApprox = answersLeft == null || rivalMinesLeft == null
+        ? null
+        : (answersLeft - myMinesLeft - rivalMinesLeft).clamp(0, answersLeft);
+    final scanCostSeconds = rules.detectorCostSeconds;
+    final isScanning = scanMode && scanCostSeconds != null;
     final worldMode = switch (banner?.kind) {
       MinesBannerKind.boom => MinefieldMode.boom,
       MinesBannerKind.radarMine => MinefieldMode.scan,
       _ =>
-        scanMode
+        isScanning
             ? MinefieldMode.scan
             : isMyTurn
             ? MinefieldMode.play
@@ -98,7 +106,7 @@ class MinesTurnsView extends StatelessWidget {
               children: [
                 MinesTurnHeader(
                   category: category,
-                  maxHearts: config.maxHearts,
+                  maxHearts: rules.maxHearts,
                   myHearts: myHearts,
                   rivalHearts: rivalHearts,
                   myMinesLeft: myMinesLeft,
@@ -108,8 +116,8 @@ class MinesTurnsView extends StatelessWidget {
                   rivalName: rivalName,
                   turnClock: turnClock,
                   detectorUsesLeft: detectorUsesLeft,
-                  detectorCostSeconds: config.detectorCostSeconds,
-                  scanMode: scanMode,
+                  detectorCostSeconds: scanCostSeconds,
+                  scanMode: isScanning,
                   isBoom: banner?.kind == MinesBannerKind.boom,
                   yourMines: round.yourMines,
                   onToggleDetector: onToggleDetector,
@@ -132,64 +140,26 @@ class MinesTurnsView extends StatelessWidget {
           ),
           answerBar: isMyTurn
               ? AnswerBar(
-                  prompt: scanMode
-                      ? l10n.minesDetectorPrompt(config.detectorCostSeconds)
+                  prompt: isScanning
+                      ? l10n.minesDetectorPrompt(scanCostSeconds)
                       : l10n.minesAnswerPrompt(category),
-                  placeholder: scanMode
+                  placeholder: isScanning
                       ? l10n.minesDetectorPlaceholder
                       : l10n.minesAnswerPlaceholder,
-                  sendLabel: scanMode
+                  sendLabel: isScanning
                       ? l10n.minesDetectorSend
                       : l10n.minesAnswerSend,
                   deadline: round.turnDeadlineAt,
-                  totalTime: config.turnDuration,
+                  totalTime: rules.turnDuration,
                   isEnabled: !isBusy,
-                  accent: scanMode
+                  accent: isScanning
                       ? NightMatchColors.yellowCard
                       : NightMatchColors.amber,
                   onSubmitted: onSubmit,
                 )
-              : Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    MatchSpacing.extraLarge,
-                    0,
-                    MatchSpacing.extraLarge,
-                    MatchSpacing.large + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  child: Container(
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: MatchSpacing.large,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: NightMatchColors.card,
-                      borderRadius: BorderRadius.circular(MatchRadius.large),
-                      border: Border.all(
-                        color: NightMatchColors.rival.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.minesRivalWaiting(rivalName),
-                            style: context.matchText.label.copyWith(
-                              color: NightMatchColors.rival,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: MatchSpacing.small),
-                        Text(
-                          turnClock,
-                          style: context.matchText.digits.copyWith(
-                            fontSize: 18,
-                            color: NightMatchColors.rival,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+              : MinesRivalWaitingCard(
+                  rivalName: rivalName,
+                  turnClock: turnClock,
                 ),
         );
       },

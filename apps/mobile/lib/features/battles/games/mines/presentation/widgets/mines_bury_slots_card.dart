@@ -15,11 +15,14 @@ class MinesBurySlotsCard extends StatelessWidget {
   });
 
   final List<MineRef> buried;
-  final int total;
+
+  /// `null` shows the mines buried so far and the next slot.
+  final int? total;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final slots = total ?? buried.length + 1;
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: MatchSpacing.large,
@@ -38,7 +41,7 @@ class MinesBurySlotsCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                l10n.minesBuryYourMinesHeader(buried.length, total),
+                l10n.minesBuryYourMinesHeader(buried.length, slots),
                 style: context.matchText.label.copyWith(fontSize: 13),
               ),
               Row(
@@ -61,7 +64,7 @@ class MinesBurySlotsCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              for (var i = 0; i < total; i++) ...[
+              for (var i = 0; i < slots; i++) ...[
                 if (i > 0) const SizedBox(width: MatchSpacing.small),
                 Expanded(
                   child: _BurySlotTile(

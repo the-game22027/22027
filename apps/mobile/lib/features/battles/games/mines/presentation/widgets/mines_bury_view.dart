@@ -9,6 +9,7 @@ import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/server_clock_ticker.dart';
 import 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
+import 'package:the_game/features/battles/games/mines/presentation/view_models/mines_rules.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/minefield_world.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_bury_header_card.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_bury_slots_card.dart';
@@ -21,7 +22,7 @@ class MinesBuryView extends StatelessWidget {
   const MinesBuryView({
     required this.battle,
     required this.round,
-    required this.config,
+    required this.rules,
     required this.isBusy,
     required this.onBury,
     this.alert,
@@ -30,7 +31,7 @@ class MinesBuryView extends StatelessWidget {
 
   final BattleState battle;
   final MinesRound round;
-  final MinesDisplayConfig config;
+  final MinesRules rules;
   final bool isBusy;
   final ValueChanged<String> onBury;
   final MinesBanner? alert;
@@ -39,9 +40,12 @@ class MinesBuryView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final category = formatMinesCategory(round.criteria, l10n);
-    final total = config.minesPerPlayer;
+    final total = rules.minesPerPlayer;
     final buried = round.yourMines;
-    final allBuried = buried.length >= total;
+    final allBuried = total != null && buried.length >= total;
+    final nextMineNo = total == null
+        ? buried.length + 1
+        : (buried.length + 1).clamp(1, total);
     final wrongLeft = round.wrongTriesLeft;
 
     return ServerClockTicker(
@@ -114,14 +118,11 @@ class MinesBuryView extends StatelessWidget {
           answerBar: allBuried
               ? null
               : AnswerBar(
-                  prompt: l10n.minesBuryPrompt(
-                    (buried.length + 1).clamp(1, total),
-                    category,
-                  ),
+                  prompt: l10n.minesBuryPrompt(nextMineNo, category),
                   placeholder: l10n.minesBuryPlaceholder(category),
                   sendLabel: l10n.minesBurySend,
                   deadline: round.buryDeadlineAt,
-                  totalTime: config.buryDuration,
+                  totalTime: rules.buryDuration,
                   isEnabled: !isBusy && (wrongLeft == null || wrongLeft > 0),
                   onSubmitted: onBury,
                 ),

@@ -2,6 +2,7 @@ import 'package:the_game/features/battles/engine/domain/models/battle_command_re
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
 import 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
+import 'package:the_game/features/battles/games/mines/presentation/view_models/mines_rules.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_category_format.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_notice_banner.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -103,5 +104,39 @@ MinesBanner buildMinesOwnMineBanner({
     kind: MinesBannerKind.own,
     title: l10n.minesBannerOwnMineTitle(text),
     body: l10n.minesBannerOwnMineBody,
+  );
+}
+
+/// Whether [next] brings a judged answer, or your detector's answer, that [previous] lacked.
+bool hasNewMinesTurnNews(MinesRound previous, MinesRound next) =>
+    next.saidAnswers.length > previous.saidAnswers.length ||
+    (next.lastScanResult != null &&
+        next.lastScanResult != previous.lastScanResult);
+
+/// The banner for the news in [next]: the last judged answer, else your detector's answer.
+/// `null` for news without a banner, such as your own safe answer.
+MinesBanner? buildMinesBannerForTurnNews({
+  required MinesRound previous,
+  required MinesRound next,
+  required BattleState battle,
+  required String? scannedText,
+  required AppLocalizations l10n,
+}) {
+  if (next.saidAnswers.length > previous.saidAnswers.length) {
+    return buildMinesAnswerBanner(
+      said: next.saidAnswers.last,
+      round: next,
+      battle: battle,
+      l10n: l10n,
+    );
+  }
+  final scan = next.lastScanResult;
+  final costSeconds = MinesRules.sentByServer(battle, next).detectorCostSeconds;
+  if (scan == null || costSeconds == null) return null;
+  return buildMinesScanBanner(
+    scan: scan,
+    scannedText: scannedText,
+    costSeconds: costSeconds,
+    l10n: l10n,
   );
 }

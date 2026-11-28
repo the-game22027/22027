@@ -19,7 +19,9 @@ class MinesBuryHeaderCard extends StatelessWidget {
 
   final String category;
   final int answerCount;
-  final int minesTotal;
+
+  /// `null` leaves out the "bury N mines" badge: the server has not said how many.
+  final int? minesTotal;
   final String clockText;
   final Color clockColor;
   final int? wrongTriesLeft;
@@ -45,36 +47,39 @@ class MinesBuryHeaderCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: NightMatchColors.raised,
-                  borderRadius: BorderRadius.circular(MatchRadius.pill),
-                ),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+              if (minesTotal case final count?)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: NightMatchColors.raised,
+                    borderRadius: BorderRadius.circular(MatchRadius.pill),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.crisis_alert_rounded,
-                        size: 14,
-                        color: NightMatchColors.amber,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.minesBuryBadge(minesTotal),
-                        style: context.matchText.caption.copyWith(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.crisis_alert_rounded,
+                          size: 14,
                           color: NightMatchColors.amber,
-                          fontWeight: FontWeight.w600,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.minesBuryBadge(count),
+                          style: context.matchText.caption.copyWith(
+                            color: NightMatchColors.amber,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
+                )
+              else
+                const SizedBox.shrink(),
               Text(
                 clockText,
                 style: context.matchText.digits.copyWith(

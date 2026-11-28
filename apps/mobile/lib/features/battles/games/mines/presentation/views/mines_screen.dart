@@ -5,6 +5,7 @@ import 'package:the_game/features/battles/engine/domain/models/battle_state.dart
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/games/mines/domain/models/mines_round.dart';
 import 'package:the_game/features/battles/games/mines/presentation/actions/mines_actions.dart';
+import 'package:the_game/features/battles/games/mines/presentation/view_models/mines_rules.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_banner_factory.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_between_rounds_view.dart';
 import 'package:the_game/features/battles/games/mines/presentation/widgets/mines_bury_view.dart';
@@ -71,27 +72,13 @@ class _MinesScreenState extends ConsumerState<MinesScreen> {
       _lastScannedText = null;
       return;
     }
-    final l10n = AppLocalizations.of(context);
-    if (prev is MinesRound &&
-        next.saidAnswers.length > prev.saidAnswers.length) {
-      _turnBanner = buildMinesAnswerBanner(
-        said: next.saidAnswers.last,
-        round: next,
+    if (prev is MinesRound && hasNewMinesTurnNews(prev, next)) {
+      _turnBanner = buildMinesBannerForTurnNews(
+        previous: prev,
+        next: next,
         battle: widget.battle,
-        l10n: l10n,
-      );
-      _scanMode = false;
-    } else if (prev is MinesRound &&
-        next.lastScanResult != null &&
-        next.lastScanResult != prev.lastScanResult) {
-      final cfg = MinesDisplayConfig.fromBattleConfig(
-        widget.battle.publicConfig,
-      );
-      _turnBanner = buildMinesScanBanner(
-        scan: next.lastScanResult!,
         scannedText: _lastScannedText,
-        costSeconds: cfg.detectorCostSeconds,
-        l10n: l10n,
+        l10n: AppLocalizations.of(context),
       );
       _scanMode = false;
     }
@@ -159,9 +146,6 @@ class _MinesScreenState extends ConsumerState<MinesScreen> {
   Widget build(BuildContext context) {
     final round = widget.battle.currentRound;
     final lastFinished = widget.battle.finishedRounds.lastOrNull;
-    final config = MinesDisplayConfig.fromBattleConfig(
-      widget.battle.publicConfig,
-    );
     if (round is! MinesRound) {
       return MinesBetweenRoundsView(
         battle: widget.battle,
@@ -169,26 +153,26 @@ class _MinesScreenState extends ConsumerState<MinesScreen> {
         criteria: _lastCriteria,
       );
     }
+    final rules = MinesRules.sentByServer(widget.battle, round);
     if (round.phase == MinesPhase.burying) {
       return MinesBuryView(
         battle: widget.battle,
         round: round,
-        config: config,
+        rules: rules,
         isBusy: _isBusy,
         alert: _buryAlert,
         onBury: (text) => _bury(text, round),
       );
     }
-    final detectorLeft = _detectorExhausted
+    final detectorLeft = !rules.isDetectorKnown
+        ? null
+        : _detectorExhausted
         ? 0
-        : (round.detectorUsesLeft ??
-              (round.lastScanResult != null
-                  ? (config.detectorUsesPerBattle - 1).clamp(0, 99)
-                  : config.detectorUsesPerBattle));
+        : round.detectorUsesLeft ?? rules.detectorUsesPerBattle;
     return MinesTurnsView(
       battle: widget.battle,
       round: round,
-      config: config,
+      rules: rules,
       detectorUsesLeft: detectorLeft,
       scanMode: _scanMode,
       isBusy: _isBusy,
