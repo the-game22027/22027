@@ -16,6 +16,8 @@ CurrentRound? applyMinesEvent(
         criteria: event.criteria,
         answerCount: event.answerCount,
         phase: MinesPhase.burying,
+        minesPerPlayer: event.minesPerPlayer,
+        maxHearts: event.hearts,
         buryDeadlineAt: event.buryDeadlineAt,
         answersLeft: event.answerCount,
         heartsByParticipant: {

@@ -98,6 +98,8 @@ class MinesRound extends CurrentRound {
     required this.criteria,
     required this.answerCount,
     required this.phase,
+    this.minesPerPlayer,
+    this.maxHearts,
     this.buryDeadlineAt,
     this.yourMines = const [],
     this.wrongTriesLeft,
@@ -116,6 +118,12 @@ class MinesRound extends CurrentRound {
   final List<MinesCriterion> criteria;
   final int answerCount;
   final MinesPhase phase;
+
+  /// Mines each player buries; from `round:start`, `null` after a snapshot that does not say.
+  final int? minesPerPlayer;
+
+  /// Hearts each player starts the round with; from `round:start` only.
+  final int? maxHearts;
   final DateTime? buryDeadlineAt;
 
   /// Only your own mines: the other player's stay on the server until they explode.
@@ -157,6 +165,8 @@ class MinesRound extends CurrentRound {
     criteria: criteria,
     answerCount: answerCount,
     phase: phase ?? this.phase,
+    minesPerPlayer: minesPerPlayer,
+    maxHearts: maxHearts,
     buryDeadlineAt: buryDeadlineAt,
     yourMines: yourMines ?? this.yourMines,
     wrongTriesLeft: wrongTriesLeft ?? this.wrongTriesLeft,
