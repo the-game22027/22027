@@ -107,3 +107,22 @@ export class ProfileSetupRequiredError extends DomainError {
     super('Choose a username before you continue.');
   }
 }
+
+/** 403, never 401: the app treats a 401 on a signed-in route as an ended session and signs the player out. */
+export class CurrentPasswordWrongError extends DomainError {
+  readonly code = 'CURRENT_PASSWORD_WRONG';
+  readonly kind = 'FORBIDDEN';
+
+  constructor() {
+    super('The current password is wrong.');
+  }
+}
+
+export class PasswordNotSetError extends DomainError {
+  readonly code = 'PASSWORD_NOT_SET';
+  readonly kind = 'CONFLICT';
+
+  constructor() {
+    super('This account signs in with Google, Facebook or X and has no password to change.');
+  }
+}

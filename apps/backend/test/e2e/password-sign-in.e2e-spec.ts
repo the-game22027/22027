@@ -81,7 +81,8 @@ describe('username + password sign-in (e2e)', () => {
       .post('/v1/me/password')
       .set('Authorization', `Bearer ${first.body.accessToken}`)
       .send({ currentPassword: 'wrong wrong', newPassword: 'a brand new one' })
-      .expect(401);
+      .expect(403)
+      .expect(({ body }) => expect(body.code).toBe('CURRENT_PASSWORD_WRONG'));
     const changed = await http()
       .post('/v1/me/password')
       .set('Authorization', `Bearer ${first.body.accessToken}`)
@@ -92,5 +93,15 @@ describe('username + password sign-in (e2e)', () => {
     await http().post('/v1/auth/refresh').send({ refreshToken: changed.body.refreshToken }).expect(200);
     await http().post('/v1/auth/login').send({ username, password: 'correct horse' }).expect(401);
     await http().post('/v1/auth/login').send({ username, password: 'a brand new one' }).expect(200);
+  });
+
+  it('answers 409 PASSWORD_NOT_SET for an account that signs in only with a social provider', async () => {
+    const social = await http().post('/v1/_dev/auth/sign-in').send({ subject: newName() }).expect(201);
+    const res = await http()
+      .post('/v1/me/password')
+      .set('Authorization', `Bearer ${social.body.accessToken}`)
+      .send({ currentPassword: 'anything at all', newPassword: 'a brand new one' })
+      .expect(409);
+    expect(res.body.code).toBe('PASSWORD_NOT_SET');
   });
 });

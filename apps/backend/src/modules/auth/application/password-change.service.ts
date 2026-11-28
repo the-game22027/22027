@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { AppConfig } from '@shared/infrastructure/config';
 import { CLOCK, type Clock } from '@shared/kernel';
-import { InvalidCredentialsError, TooManyLoginAttemptsError } from '../domain/auth-errors';
+import { CurrentPasswordWrongError, PasswordNotSetError, TooManyLoginAttemptsError } from '../domain/auth-errors';
 import { isLoginLocked } from '../domain/login-lockout';
 import { assertAcceptablePassword } from '../domain/password-policy';
 import type { AuthContext } from './ports/access-tokens';
@@ -38,9 +38,9 @@ export class PasswordChangeService {
   ): Promise<IssuedSession> {
     assertAcceptablePassword(newPassword, this.config.password);
     const current = await this.credentials.find(auth.userId);
-    if (!current) throw new InvalidCredentialsError(); // a social-only account has no password to change
+    if (!current) throw new PasswordNotSetError();
     if (isLoginLocked(current, this.clock.now())) throw new TooManyLoginAttemptsError();
-    if (!(await this.hasher.isMatch(current.passwordHash, currentPassword))) throw new InvalidCredentialsError();
+    if (!(await this.hasher.isMatch(current.passwordHash, currentPassword))) throw new CurrentPasswordWrongError();
     const newHash = await this.hasher.hash(newPassword);
     return this.replaceAndRestart(auth.userId, newHash, device);
   }
