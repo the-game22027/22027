@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
@@ -34,7 +35,7 @@ final roomsRepositoryProvider = Provider<RoomsRepository>((ref) {
 final roomInvitesRepositoryProvider = Provider<RoomInvitesRepository>((ref) {
   final apiClient = ref.watch(apiClientProvider);
   return ApiRoomInvitesRepository(
-    RoomInvitesService(apiClient.getBattleRoomsApi()),
+    RoomInvitesService(apiClient.getBattleRoomsApi(), apiClient.getSocialApi()),
   );
 });
 
@@ -66,4 +67,10 @@ final deviceClockProvider = Provider<DateTime Function()>(
 /// How a `battle:snapshot` becomes a battle state; tests may replace it.
 final battleSnapshotReaderProvider = Provider<ReadBattleSnapshot>(
   (ref) => applyBattleSnapshot,
+);
+
+/// Opens the phone's share sheet with a room link; tests replace it.
+final roomLinkSharerProvider = Provider<Future<void> Function(String link)>(
+  (ref) =>
+      (link) => SharePlus.instance.share(ShareParams(text: link)),
 );

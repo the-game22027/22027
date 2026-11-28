@@ -25,6 +25,7 @@ void main() {
         'index': 1,
         'clue': 'first',
         'nextClueAt': '2026-11-12T10:00:08.000Z',
+        'pointsIfCorrect': 14,
       }),
       event('round:buzzed', 5, {
         'roundNo': 1,
@@ -37,6 +38,7 @@ void main() {
     expect(state.phase, BattlePhase.inProgress);
     expect(buzzed.answerKind?.code, 'PLAYER');
     expect(buzzed.revealedClues, ['first']);
+    expect(buzzed.pointsIfCorrect, 14, reason: 'the value is the server\'s');
     expect(buzzed.buzzHolderParticipantId, 'p-bot');
     expect(buzzed.nextClueAt, isNull, reason: 'the reveal pauses on a buzz');
 

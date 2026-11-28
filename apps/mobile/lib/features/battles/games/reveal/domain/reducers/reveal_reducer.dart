@@ -20,6 +20,7 @@ CurrentRound? applyRevealEvent(
       return round.copyWith(
         revealedClues: [...round.revealedClues, event.clue],
         nextClueAt: () => event.nextClueAt,
+        pointsIfCorrect: () => event.pointsIfCorrect,
       );
     case RoundBuzzed() when round is RevealRound:
       return round.copyWith(

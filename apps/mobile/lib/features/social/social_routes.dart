@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/social/presentation/views/friend_profile_screen.dart';
 import 'package:the_game/features/social/presentation/views/friend_requests_screen.dart';
@@ -11,11 +13,20 @@ const squadSearchRoute = '${AppRoutes.squad}/search';
 const squadRequestsRoute = '${AppRoutes.squad}/requests';
 String squadPlayerRoute(String userId) => '${AppRoutes.squad}/player/$userId';
 
+/// Starts a game with a friend; the app router passes the battles feature's action, so this
+/// feature never imports battles.
+typedef PlayWithFriendAction =
+    Future<void> Function(BuildContext context, PublicUser friend);
+
 /// The squad tab (Neon's track, screens-plan §3.3): its root and every screen pushed in it.
-final List<RouteBase> squadTabRoutes = [
+List<RouteBase> buildSquadTabRoutes({
+  required PlayWithFriendAction playWithFriend,
+}) => [
   GoRoute(
     path: AppRoutes.squad,
-    builder: (context, state) => const SquadScreen(),
+    builder: (context, state) => SquadScreen(
+      onPlayWithFriend: (friend) => playWithFriend(context, friend),
+    ),
     routes: [
       GoRoute(
         path: 'search',
@@ -27,8 +38,10 @@ final List<RouteBase> squadTabRoutes = [
       ),
       GoRoute(
         path: 'player/:userId',
-        builder: (context, state) =>
-            FriendProfileScreen(userId: state.pathParameters['userId']!),
+        builder: (context, state) => FriendProfileScreen(
+          userId: state.pathParameters['userId']!,
+          onPlayWith: (friend) => playWithFriend(context, friend),
+        ),
       ),
     ],
   ),
