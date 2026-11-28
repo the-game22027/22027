@@ -798,6 +798,567 @@
       }
     }
   },
+  "minesAnswerBadgeMine": "Mine! -1 heart",
+  "@minesAnswerBadgeMine": {
+    "description": "Mines game badge when a player hits a mine."
+  },
+  "minesAnswerBadgeRepeated": "Repeated -1 heart",
+  "@minesAnswerBadgeRepeated": {
+    "description": "Mines game badge when a player repeats a named player."
+  },
+  "minesAnswerBadgeSafe": "Safe +1",
+  "@minesAnswerBadgeSafe": {
+    "description": "Mines game badge for a safe answer."
+  },
+  "minesAnswerBadgeTimeout": "Time's up",
+  "@minesAnswerBadgeTimeout": {
+    "description": "Mines game badge for a turn timeout."
+  },
+  "minesAnswerBadgeWrong": "Wrong -1 heart",
+  "@minesAnswerBadgeWrong": {
+    "description": "Mines game badge for a wrong answer."
+  },
+  "minesAnswerPlaceholder": "Type a player's name",
+  "@minesAnswerPlaceholder": {
+    "description": "AnswerBar placeholder during Mines turns."
+  },
+  "minesAnswerPrompt": "Name a safe player from {category}",
+  "@minesAnswerPrompt": {
+    "description": "AnswerBar prompt during Mines turns.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesAnswerSend": "Send",
+  "@minesAnswerSend": {
+    "description": "AnswerBar submit button label during Mines turns."
+  },
+  "minesBannerBoomBody": "You lost a heart (-1) and the mine is revealed to both. {rival}'s turn now.",
+  "@minesBannerBoomBody": {
+    "description": "Body of boom banner when you hit a rival's mine.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerBoomTitle": "Boom! {player} was {rival}'s mine",
+  "@minesBannerBoomTitle": {
+    "description": "Headline of boom banner when you hit a rival's mine.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerOwnMineBody": "The server rejected it silently.. your clock is still running, name another player.",
+  "@minesBannerOwnMineBody": {
+    "description": "Body of banner when you name your own live mine."
+  },
+  "minesBannerOwnMineTitle": "{player} is your own mine!",
+  "@minesBannerOwnMineTitle": {
+    "description": "Headline of banner when you name your own live mine.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerRepeatedTitle": "{player} was already named!",
+  "@minesBannerRepeatedTitle": {
+    "description": "Headline of banner when you repeat a player.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerRivalBoomBody": "Your rival lost a heart (-1). Your turn now.",
+  "@minesBannerRivalBoomBody": {
+    "description": "Body of banner when your rival steps on your mine."
+  },
+  "minesBannerRivalBoomTitle": "{rival} stepped on your mine ({player})!",
+  "@minesBannerRivalBoomTitle": {
+    "description": "Headline of banner when your rival steps on your mine.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      },
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerScanClearBody": "-{seconds}s from your turn. The detector checks rival mines only, not the category.",
+  "@minesBannerScanClearBody": {
+    "description": "Body of detector clear banner.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBannerScanClearTitle": "Detector (only you): not your rival's mine",
+  "@minesBannerScanClearTitle": {
+    "description": "Headline of detector clear banner."
+  },
+  "minesBannerScanMineBody": "Your rival only sees you used the detector (-{seconds}s). Avoid it and keep playing.",
+  "@minesBannerScanMineBody": {
+    "description": "Body of detector hit banner.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBannerScanMineGenericTitle": "Detector (only you): that's your rival's mine!",
+  "@minesBannerScanMineGenericTitle": {
+    "description": "Fallback headline of detector hit banner when scanned name is unknown."
+  },
+  "minesBannerScanMineTitle": "Detector (only you): {player} is your rival's mine!",
+  "@minesBannerScanMineTitle": {
+    "description": "Headline of detector hit banner.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerTimeoutBody": "{rival}'s turn now.",
+  "@minesBannerTimeoutBody": {
+    "description": "Body of timeout banner.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerTimeoutTitle": "Time's up.. you lost a heart",
+  "@minesBannerTimeoutTitle": {
+    "description": "Headline of timeout banner."
+  },
+  "minesBannerWrongBody": "You lost a heart (-1). Turn goes to your rival.",
+  "@minesBannerWrongBody": {
+    "description": "Body of wrong or repeated answer banner."
+  },
+  "minesBannerWrongTitle": "{player} is not in {category}",
+  "@minesBannerWrongTitle": {
+    "description": "Headline of wrong answer banner.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBuryAllDoneBody": "Waiting for your rival to finish burying mines.",
+  "@minesBuryAllDoneBody": {
+    "description": "Body shown after you finish burying all your mines."
+  },
+  "minesBuryAllDoneTitle": "All your mines are buried!",
+  "@minesBuryAllDoneTitle": {
+    "description": "Headline shown after you finish burying all your mines."
+  },
+  "minesBuryBadge": "Bury {count} mines in secret",
+  "@minesBuryBadge": {
+    "description": "Top pill during Mines burying phase.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryCount": "{count} players in category",
+  "@minesBuryCount": {
+    "description": "Category size shown next to the category title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryDuplicateBody": "Pick another player (your wrong tries stay the same).",
+  "@minesBuryDuplicateBody": {
+    "description": "Body shown when burying a duplicate mine."
+  },
+  "minesBuryDuplicateTitle": "You already buried {player}",
+  "@minesBuryDuplicateTitle": {
+    "description": "Title shown when burying a duplicate mine.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBuryHiddenTag": "Hidden from rival",
+  "@minesBuryHiddenTag": {
+    "description": "Lock caption on the buried mines card."
+  },
+  "minesBuryHint": "Pick tricky names.. if your rival says one, boom",
+  "@minesBuryHint": {
+    "description": "Subtitle under the category during burying."
+  },
+  "minesBuryPlaceholder": "Type a player from {category}",
+  "@minesBuryPlaceholder": {
+    "description": "AnswerBar placeholder during burying.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBuryPrompt": "Bury mine #{number} from {category}",
+  "@minesBuryPrompt": {
+    "description": "AnswerBar prompt during burying.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBurySecretBody": "Your rival can't see who you buried or how many. If time runs out, the server fills the rest automatically.",
+  "@minesBurySecretBody": {
+    "description": "Secret burying explanation body."
+  },
+  "minesBurySecretTitle": "Burying is completely secret",
+  "@minesBurySecretTitle": {
+    "description": "Secret burying explanation title."
+  },
+  "minesBurySend": "Bury",
+  "@minesBurySend": {
+    "description": "AnswerBar submit button during burying."
+  },
+  "minesBurySlotLabel": "Mine {number}",
+  "@minesBurySlotLabel": {
+    "description": "Slot heading on the buried mines grid.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBurySlotNext": "Type name below",
+  "@minesBurySlotNext": {
+    "description": "Placeholder inside the next active mine slot."
+  },
+  "minesBurySlotWaiting": "Waiting",
+  "@minesBurySlotWaiting": {
+    "description": "Placeholder inside future empty mine slots."
+  },
+  "minesBuryWrongBody": "Wrong tries are limited so the pool stays hidden.",
+  "@minesBuryWrongBody": {
+    "description": "Alert body when a buried name is not in the category."
+  },
+  "minesBuryWrongTries": "Wrong left: {left}",
+  "@minesBuryWrongTries": {
+    "description": "Remaining wrong bury attempts pill.",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryYourMinesHeader": "Your mines ({count} of {total})",
+  "@minesBuryYourMinesHeader": {
+    "description": "Header of your secret mines grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDecade": "{year}s",
+  "@minesDecade": {
+    "description": "Decade criterion label in Mines.",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDetectorButton": "Detector (-{seconds}s)",
+  "@minesDetectorButton": {
+    "description": "Button to arm the mine detector.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDetectorCancel": "Cancel scan",
+  "@minesDetectorCancel": {
+    "description": "Button label while mine detector mode is armed."
+  },
+  "minesDetectorPlaceholder": "Type the name to scan",
+  "@minesDetectorPlaceholder": {
+    "description": "AnswerBar placeholder while mine detector mode is armed."
+  },
+  "minesDetectorPrompt": "Scan a name with detector (-{seconds}s · only you)",
+  "@minesDetectorPrompt": {
+    "description": "AnswerBar prompt while mine detector mode is armed.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDetectorSend": "Scan",
+  "@minesDetectorSend": {
+    "description": "AnswerBar submit button while mine detector mode is armed."
+  },
+  "minesDetectorUsed": "Detector used",
+  "@minesDetectorUsed": {
+    "description": "Disabled detector button label after use."
+  },
+  "minesFeedEmpty": "No players named yet in this round",
+  "@minesFeedEmpty": {
+    "description": "Empty feed placeholder before the first turn answer."
+  },
+  "minesFeedNoRepeat": "No repeating named players",
+  "@minesFeedNoRepeat": {
+    "description": "Right caption on the Mines feed card."
+  },
+  "minesFeedSubMine": "{speaker} · mine buried by {owner}!",
+  "@minesFeedSubMine": {
+    "description": "Feed subtitle when a player steps on a rival mine.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      },
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubMineSelf": "{speaker} · stepped on your mine!",
+  "@minesFeedSubMineSelf": {
+    "description": "Feed subtitle when your rival steps on your mine.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubRepeated": "{speaker} · already named",
+  "@minesFeedSubRepeated": {
+    "description": "Feed subtitle for a repeated answer.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubSafe": "{speaker} · safe answer",
+  "@minesFeedSubSafe": {
+    "description": "Feed subtitle for a safe answer.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubTimeout": "{speaker} · ran out of time",
+  "@minesFeedSubTimeout": {
+    "description": "Feed subtitle for a turn timeout.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubWrong": "{speaker} · not in category",
+  "@minesFeedSubWrong": {
+    "description": "Feed subtitle for a wrong answer.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedTitle": "Named this round",
+  "@minesFeedTitle": {
+    "description": "Header of the Mines round answers feed."
+  },
+  "minesFeedTimeoutName": "Time's up",
+  "@minesFeedTimeoutName": {
+    "description": "Feed row title when a turn timed out."
+  },
+  "minesFeedUnknownPlayer": "Unaccepted name",
+  "@minesFeedUnknownPlayer": {
+    "description": "Feed row title when server hides the wrong player's name."
+  },
+  "minesMyMinesCount": "Your mines: {count}",
+  "@minesMyMinesCount": {
+    "description": "Live mines remaining under your hearts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesMyMinesStrip": "Your mines (only you):",
+  "@minesMyMinesStrip": {
+    "description": "Label on your private mines strip during turns."
+  },
+  "minesResultDrawHeadline": "Draw on the pitch!",
+  "@minesResultDrawHeadline": {
+    "description": "Mines result headline for a draw."
+  },
+  "minesResultLossHeadline": "{rival} won the round",
+  "@minesResultLossHeadline": {
+    "description": "Mines result headline when your rival won.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultMineTagAuto": "Auto",
+  "@minesResultMineTagAuto": {
+    "description": "Mine chip tag when the server auto-buried it."
+  },
+  "minesResultMineTagExploded": "Boom",
+  "@minesResultMineTagExploded": {
+    "description": "Mine chip tag when the mine exploded."
+  },
+  "minesResultMineTagIntact": "Safe",
+  "@minesResultMineTagIntact": {
+    "description": "Mine chip tag when the mine was never triggered."
+  },
+  "minesResultPoints": "+{points} pts",
+  "@minesResultPoints": {
+    "description": "Points earned summary on Mines result.",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "minesResultReasonForfeit": "Your rival left the round",
+  "@minesResultReasonForfeit": {
+    "description": "Mines result reason when rival forfeited."
+  },
+  "minesResultReasonLastHeartLoss": "You lost your last heart",
+  "@minesResultReasonLastHeartLoss": {
+    "description": "Mines result reason when you lost your last heart."
+  },
+  "minesResultReasonLastHeartWin": "{rival} lost their last heart",
+  "@minesResultReasonLastHeartWin": {
+    "description": "Mines result reason when your rival lost their last heart.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultReasonMaxTurns": "All turns in the round finished",
+  "@minesResultReasonMaxTurns": {
+    "description": "Mines result reason when max turns were reached."
+  },
+  "minesResultReasonNoSafe": "No safe answers left in the category",
+  "@minesResultReasonNoSafe": {
+    "description": "Mines result reason when no safe answers remain."
+  },
+  "minesResultRevealHeader": "All mines revealed · {category}",
+  "@minesResultRevealHeader": {
+    "description": "Header of the revealed mines card.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultRevealTag": "Revealed at end",
+  "@minesResultRevealTag": {
+    "description": "Right tag on the revealed mines card."
+  },
+  "minesResultRivalMines": "{rival}'s mines",
+  "@minesResultRivalMines": {
+    "description": "Section title for rival's revealed mines.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultSamplesTitle": "Unsaid safe answers ({count} samples)",
+  "@minesResultSamplesTitle": {
+    "description": "Header of the sample unsaid safe answers card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesResultWaiting": "Next round starting…",
+  "@minesResultWaiting": {
+    "description": "Bottom waiting bar on Mines result screen."
+  },
+  "minesResultWinHeadline": "You won the round!",
+  "@minesResultWinHeadline": {
+    "description": "Mines result headline when you won."
+  },
+  "minesResultYourMines": "Your mines (You)",
+  "@minesResultYourMines": {
+    "description": "Section title for your revealed mines."
+  },
+  "minesRivalMinesCount": "Rival mines: {count}",
+  "@minesRivalMinesCount": {
+    "description": "Live mines remaining under rival's hearts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesRivalTurnPill": "{rival}'s turn",
+  "@minesRivalTurnPill": {
+    "description": "Turn pill when it is your rival's turn.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesRivalWaiting": "{rival} is typing an answer…",
+  "@minesRivalWaiting": {
+    "description": "Bottom waiting card headline during rival's turn.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesSafeApprox": "Safe answers ≈ {count}",
+  "@minesSafeApprox": {
+    "description": "Approximate remaining safe answers under category title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesTurnYou": "Your turn",
+  "@minesTurnYou": {
+    "description": "Turn pill when it is your turn."
+  },
+  "minesYouLabel": "You",
+  "@minesYouLabel": {
+    "description": "Short self label in Mines feed subtitles."
+  },
   "onboardingBattleAnswerLabel": "Your answer",
   "@onboardingBattleAnswerLabel": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
