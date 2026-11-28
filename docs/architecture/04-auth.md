@@ -10,6 +10,7 @@
 ```
 users (1) ──< auth_identities (provider, provider_subject)   UQ(provider, provider_subject)
 users (1) ──< sessions (rotating refresh tokens, one per device sign-in)
+users (1) ── (0..1) password_credentials (argon2id hash; ADR-0031)
 ```
 
 - One internal `users.id` is the identity used everywhere. Provider identities are **credentials pointing at a user**, never user records themselves.
@@ -43,10 +44,19 @@ All flows end in the same use case: `SignInWithVerifiedIdentity(provider, subjec
 4. Subject = X user id. Do not rely on email from X.
 5. Risk: X developer API access tiers and rate limits change frequently; verify the current free-tier allowance for user lookups before relying on X sign-in at scale (DEC-26).
 
-### 3.4 No phone number sign-in; Sign in with Apple pending (DEC-48)
+### 3.4 No phone number sign-in; no Sign in with Apple (DEC-48)
 
 - **Phone number + SMS code sign-in was removed (ADR-0012):** every SMS costs money, and it adds OTP brute-force and SMS pumping risks. There is no `PHONE` provider, no OTP and no `SmsSender` port.
-- **Sign in with Apple (pending, DEC-48):** App Store guideline 4.8 requires it (or an equivalent privacy-focused option) for an iOS app that offers Google, Facebook or X. If accepted, it follows the Google pattern: the native SDK returns an identity token (JWT); `POST /v1/auth/apple {identityToken, nonce}`; the backend verifies it against Apple's JWKS (`iss` = `https://appleid.apple.com`, `aud` = our bundle id, `nonce`). Subject = `sub`. Email can be a private relay address and is sent only on the first sign-in.
+- **No Sign in with Apple (DEC-48, decided 2026-11-28).** App Store guideline 4.8 asks an iOS app with Google, Facebook or X for an equivalent privacy-focused login; whether username + password (§3.6) satisfies the reviewer is Apple's call (K-12). If the iOS review rejects it, reverse DEC-48.
+
+### 3.6 Username + password (ADR-0031)
+
+1. `POST /v1/auth/register {username, password}`: validate the username (DEC-49) and the password length (DEC-92), hash with **argon2id**, then in one transaction create `users` + `user_profiles` (with the username) + `user_privacy_settings` + `password_credentials` + the first session, exactly like a first social sign-in. A taken username (case-insensitive) → `409 USERNAME_TAKEN`; two parallel registrations of one name: the unique index decides, the loser gets the same `409`.
+2. `POST /v1/auth/login {username, password}`: find the user by username (through the `users` facade), verify the hash, start a session. **Every failure is one `401 INVALID_CREDENTIALS`**; when the username does not exist a dummy hash is verified so the answer takes the same time. `SUSPENDED` / `PENDING_DELETION` follow the same rules as §7 and §8.
+3. **Lockout:** `failed_attempts` and `locked_until` on `password_credentials`; after N failures (DEC-92) login answers `429 TOO_MANY_ATTEMPTS` for a while. Plus the rate limits per IP and per username (`API.md` §7).
+4. `POST /v1/me/password {currentPassword, newPassword}` revokes every other session.
+5. The password is never logged or returned; pino redacts `password`, `currentPassword`, `newPassword`.
+6. **Phase 2 (not built yet):** an optional email on the account, verified by a mailed link or code before it counts; `POST /v1/auth/password-reset/request` always answers the same whether or not the account exists; the reset token is stored hashed, lives 30 minutes, works once, and revokes every session. Needs a `MailSender` port (development: log/Mailpit; production: optional free SMTP). Until then a forgotten password cannot be recovered, except by signing in with a linked social identity.
 
 ### 3.5 Identity broker option (DEC-25)
 
@@ -96,7 +106,7 @@ Rules (Recommended, they protect against account takeover):
 
 ## 8. Account recovery and deletion
 
-- **Recovery:** social providers own their recovery. Encourage linking a second identity in the profile UI.
+- **Recovery:** social providers own their recovery. A username + password account has none until phase 2 (§3.6); encourage linking a social identity in the profile UI, and tell the player when the account has none.
 - **Deletion (required by both app stores):** `DELETE /v1/me` (requires a recent sign-in, e.g. token issued in the last 10 minutes, or a re-verification) → `users.status = PENDING_DELETION`, publish `UserDeleted`. Handlers revoke sessions, delete identities, remove friendships, requests and blocks, leave leagues (ownership transfer or archive per DEC-22), and anonymize the profile. Ledger entries, votes and snapshots keep the same `user_id` but show "Deleted user", which keeps leaderboards and prize history consistent. After a grace period (Recommended 30 days, cancellable by signing in), status becomes `DELETED`.
 - **Recent sign-in (DEC-50):** measured from the oldest session in the family, i.e. the real sign-in. Token issue time would not work: a silent refresh renews it, so anyone holding a refresh token could pass the check. The mobile app asks the user to sign in with the provider again, then retries.
 
@@ -109,7 +119,7 @@ Rules (Recommended, they protect against account takeover):
 | Stolen refresh token | Rotation + reuse detection + session revocation |
 | Token leakage in logs | Redaction rules in pino; no tokens in URLs |
 | Session fixation via WebSocket | Token in handshake auth only; re-validation on refresh |
-| Credential stuffing, code brute force | Not applicable (no passwords, no one-time codes), which is a deliberate benefit of this provider set |
+| Credential stuffing, password guessing (username + password sign-in, ADR-0031) | argon2id; rate limits per IP and per username; temporary lockout; one `INVALID_CREDENTIALS` answer with equal timing; no password in logs. No one-time codes exist |
 
 ## 10. Secrets
 

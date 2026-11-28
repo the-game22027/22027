@@ -17,7 +17,7 @@
 | Splash · 1–3 | Lights off → floodlights on → wordmark and tagline (Smart Animate, ~2.5 s) |
 | Sign-in · New player | One screen for sign-in and sign-up: social sign-in only (ADR-0012) means both are the same tap, and the server creates the account the first time |
 | Sign-in · Returning player | Same screen when the device remembers a past sign-in: "welcome back" copy and the last provider marked |
-| Sign-in · Signing in / failed / iOS | The tapped provider spins and the others are disabled; a failure is a red-card banner; iOS adds Sign in with Apple first (DEC-48) |
+| Sign-in · Signing in / failed / iOS | The tapped provider spins and the others are disabled; a failure is a red-card banner; username + password fields beside the social buttons need artboards (ADR-0031); no Sign in with Apple (DEC-48) |
 | Player card · First time | Display name (prefilled from the provider), optional username, favourite team; the card previews live |
 
 Prototype flows start at **1 · First launch (Android)**, **2 · Returning player** and **3 · First launch (iOS)**.
