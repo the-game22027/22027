@@ -222,9 +222,9 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | ✅ | POST | `/v1/auth/google` | P | `{idToken, device?: {platform?: 'ios'\|'android'\|'web', name?}}` → `AuthTokens` (`201` new user / `200` existing) |
 | ✅ | POST | `/v1/auth/facebook` | P | `{accessToken}` or `{authenticationToken, nonce}` |
 | ✅ | POST | `/v1/auth/x` | P | `{code, codeVerifier, redirectUri}` |
-| 🔜 | POST | `/v1/auth/register` | P | `{username, password, device?}` → `AuthTokens` (`201`); `409 USERNAME_TAKEN`, `400` on a bad username or short password (ADR-0031) |
-| 🔜 | POST | `/v1/auth/login` | P | `{username, password, device?}` → `AuthTokens` (`200`); any failure is `401 INVALID_CREDENTIALS`, `429` when locked |
-| 🔜 | POST | `/v1/me/password` | U | `{currentPassword, newPassword}` → `204`; revokes the other sessions |
+| ✅ | POST | `/v1/auth/register` | P | `{username, password, device?}` → `AuthTokens` (`201`); `409 USERNAME_TAKEN`, `400 USERNAME_INVALID` / `400 PASSWORD_INVALID` (ADR-0031) |
+| ✅ | POST | `/v1/auth/login` | P | `{username, password, device?}` → `AuthTokens` (`200`); any failure is `401 INVALID_CREDENTIALS`, `429 TOO_MANY_ATTEMPTS` while the account is locked |
+| ✅ | POST | `/v1/me/password` | U | `{currentPassword, newPassword, device?}` → `AuthTokens` (`200`): every session is revoked and a fresh one is returned for this device; wrong current password `401 INVALID_CREDENTIALS` |
 | ✅ | POST | `/v1/auth/refresh` | P (refresh token) | `{refreshToken}` → `AuthTokens` (rotation) |
 | ✅ | POST | `/v1/auth/logout` | U | Revoke current session → `204` |
 | ✅ | GET | `/v1/auth/sessions` | U | `SessionInfo[]` |

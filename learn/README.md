@@ -203,4 +203,5 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [data/bitset-intersection-for-constraints](data/bitset-intersection-for-constraints.md) | N10 | One bitmask per constraint card turns multi-card provability checks and tier dealing into bitwise AND + popcount |
 | [data/facts-have-a-time](data/facts-have-a-time.md) | N10 | A club's league is true for some seasons only: join spells and league seasons on the years they share |
 | [backend/rebuild-a-cache-when-the-data-changes](backend/rebuild-a-cache-when-the-data-changes.md) | N10 | Keep the facts index in memory, check the latest import id before each round, rebuild only when it changed |
+| [backend/password-hashing-and-lockout](backend/password-hashing-and-lockout.md) | ADR-0031 | argon2id, one error for every failure, lockout counted under a row lock |
 | [backend/expire-on-read](backend/expire-on-read.md) | P8e | Save `expires_at` and filter on every read instead of a timer per row; tidy the status when the row is touched anyway |
