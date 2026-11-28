@@ -44,3 +44,35 @@ export class RefreshDto {
   @Length(1, 200)
   refreshToken!: string;
 }
+
+export class RegisterDto {
+  @IsString()
+  @Length(1, 64)
+  username!: string;
+
+  @IsString()
+  @Length(1, 1024)
+  password!: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DeviceDto)
+  device?: DeviceDto;
+}
+
+export class LoginDto extends RegisterDto {}
+
+export class ChangePasswordDto {
+  @IsString()
+  @Length(1, 1024)
+  currentPassword!: string;
+
+  @IsString()
+  @Length(1, 1024)
+  newPassword!: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DeviceDto)
+  device?: DeviceDto;
+}
