@@ -1,0 +1,92 @@
+import 'package:flutter/material.dart';
+
+import 'package:the_game/core/design/match_spacing.dart';
+import 'package:the_game/core/design/match_typography.dart';
+import 'package:the_game/core/design/night_match_colors.dart';
+
+/// A short notice under the question: a wrong answer (red card, artboards `BuzzerRivalWrong`,
+/// `BuzzerLockedOut`) or the rival typing (blue, `BuzzerRivalAnswering`).
+class BuzzerNoticeCard extends StatelessWidget {
+  const BuzzerNoticeCard({
+    required this.title,
+    required this.body,
+    required this.leading,
+    required this.edge,
+    this.trailing,
+    super.key,
+  });
+
+  /// A red card for a wrong answer, so it reads before the text.
+  factory BuzzerNoticeCard.wrong({
+    required String title,
+    required String body,
+    Key? key,
+  }) => BuzzerNoticeCard(
+    key: key,
+    title: title,
+    body: body,
+    edge: NightMatchColors.wrong,
+    leading: Transform.rotate(
+      angle: -0.17,
+      child: Container(
+        width: 16,
+        height: 22,
+        decoration: BoxDecoration(
+          color: NightMatchColors.wrong,
+          borderRadius: BorderRadius.circular(3),
+        ),
+      ),
+    ),
+  );
+
+  final String title;
+  final String body;
+  final Widget leading;
+  final Color edge;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: MatchSpacing.large,
+        vertical: 14,
+      ),
+      decoration: BoxDecoration(
+        color: NightMatchColors.card,
+        borderRadius: BorderRadius.circular(MatchRadius.medium),
+        border: Border.all(color: edge),
+      ),
+      child: Row(
+        children: [
+          leading,
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: context.matchText.label.copyWith(fontSize: 16),
+                ),
+                const SizedBox(height: MatchSpacing.tiny),
+                Text(
+                  body,
+                  style: context.matchText.body.copyWith(
+                    fontSize: 14,
+                    color: NightMatchColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: MatchSpacing.medium),
+            trailing!,
+          ],
+        ],
+      ),
+    ),
+  );
+}
