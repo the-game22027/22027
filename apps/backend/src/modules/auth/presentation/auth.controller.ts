@@ -48,7 +48,7 @@ export class AuthController {
   ): Promise<AuthTokensDto> {
     const result = await this.passwordSignIn.register(body.username, body.password, deviceFrom(body.device, req));
     res.status(201);
-    return authTokens(result.session, await this.me.forUser(result.userId), true);
+    return authTokens(result.session, await this.me.forUser(result.userId), true, result.knownDeviceToken);
   }
 
   /** Every failure is `401 INVALID_CREDENTIALS` (a locked account answers `429`), so a name cannot be probed. */
@@ -56,8 +56,13 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   async login(@Body() body: LoginDto, @Req() req: Request): Promise<AuthTokensDto> {
-    const result = await this.passwordSignIn.login(body.username, body.password, deviceFrom(body.device, req));
-    return authTokens(result.session, await this.me.forUser(result.userId), false);
+    const result = await this.passwordSignIn.login(
+      body.username,
+      body.password,
+      deviceFrom(body.device, req),
+      body.knownDeviceToken,
+    );
+    return authTokens(result.session, await this.me.forUser(result.userId), false, result.knownDeviceToken);
   }
 
   /** Rotates the refresh token: the old one stops working, and presenting it again revokes the whole sign-in. */

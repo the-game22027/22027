@@ -64,7 +64,13 @@ export class RegisterDto {
   device?: DeviceDto;
 }
 
-export class LoginDto extends RegisterDto {}
+export class LoginDto extends RegisterDto {
+  /** From an earlier password sign-in on this device: lets it past a lockout strangers caused (ADR-0031). */
+  @IsOptional()
+  @IsString()
+  @Length(1, 100)
+  knownDeviceToken?: string;
+}
 
 export class ChangePasswordDto {
   @IsString()

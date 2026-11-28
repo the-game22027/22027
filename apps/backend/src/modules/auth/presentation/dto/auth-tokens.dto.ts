@@ -28,4 +28,6 @@ export class AuthTokensDto {
   refreshToken!: string;
   user!: MeDto;
   isNewUser!: boolean;
+  /** Only from the password routes, and only when the device had no valid one: store it and send it on the next login. */
+  knownDeviceToken?: string;
 }

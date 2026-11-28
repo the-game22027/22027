@@ -46,13 +46,13 @@ export class MeController {
     @Body() body: ChangePasswordDto,
     @Req() req: Request,
   ): Promise<AuthTokensDto> {
-    const session = await this.passwordChange.change(
+    const changed = await this.passwordChange.change(
       auth,
       body.currentPassword,
       body.newPassword,
       deviceFrom(body.device, req),
     );
-    return authTokens(session, await this.me.forUser(auth.userId), false);
+    return authTokens(changed.session, await this.me.forUser(auth.userId), false, changed.knownDeviceToken);
   }
 
   @Delete()

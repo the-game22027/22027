@@ -10,7 +10,15 @@ describe('username + password sign-in (e2e)', () => {
   const http = (): ReturnType<typeof request> => request(app.getHttpServer());
 
   beforeAll(async () => {
-    app = await createApiTestApp(testConfig({ LOGIN_MAX_FAILED_ATTEMPTS: '3', RATE_LIMIT_AUTH_PER_MINUTE: '1000' }));
+    app = await createApiTestApp(
+      testConfig({
+        LOGIN_MAX_FAILED_ATTEMPTS_PER_IP: '3',
+        LOGIN_MAX_FAILED_ATTEMPTS: '6',
+        LOGIN_MAX_FAILED_ATTEMPTS_PER_DEVICE: '2',
+        RATE_LIMIT_AUTH_PER_MINUTE: '1000',
+        TRUST_PROXY_HOPS: '1',
+      }),
+    );
   });
 
   afterAll(async () => {
@@ -62,14 +70,47 @@ describe('username + password sign-in (e2e)', () => {
     expect(unknownName.body.detail).toBe(wrongPassword.body.detail);
   });
 
-  it('locks the account after too many wrong passwords, even for the right one', async () => {
+  const login = (username: string, password: string, from: string, knownDeviceToken?: string) =>
+    http()
+      .post('/v1/auth/login')
+      .set('X-Forwarded-For', from)
+      .send({ username, password, ...(knownDeviceToken ? { knownDeviceToken } : {}) });
+
+  it("a stranger's wrong guesses stop their device only; the owner's known device still signs in", async () => {
     const username = newName();
-    await http().post('/v1/auth/register').send({ username, password: 'correct horse' }).expect(201);
-    for (let attempt = 0; attempt < 3; attempt++) {
-      await http().post('/v1/auth/login').send({ username, password: 'wrong wrong' }).expect(401);
+    const created = await http().post('/v1/auth/register').send({ username, password: 'correct horse' }).expect(201);
+    const ownerDevice = created.body.knownDeviceToken as string;
+    expect(ownerDevice).toEqual(expect.any(String));
+
+    for (let attempt = 0; attempt < 3; attempt++) await login(username, 'wrong wrong', '203.0.113.1').expect(401);
+    const stranger = await login(username, 'correct horse', '203.0.113.1').expect(429);
+    expect(stranger.body.code).toBe('TOO_MANY_ATTEMPTS');
+
+    const owner = await login(username, 'correct horse', '203.0.113.1', ownerDevice).expect(200);
+    expect(owner.body.knownDeviceToken).toBeUndefined(); // the device keeps the token it has
+    await login(username, 'correct horse', '198.51.100.7').expect(200); // another IP is not affected
+  });
+
+  it('waits all unknown devices together after the account limit, but not the known one', async () => {
+    const username = newName();
+    const created = await http().post('/v1/auth/register').send({ username, password: 'correct horse' }).expect(201);
+    for (const ip of ['203.0.113.10', '203.0.113.11', '203.0.113.12']) {
+      for (let attempt = 0; attempt < 2; attempt++) await login(username, 'wrong wrong', ip).expect(401);
     }
-    const locked = await http().post('/v1/auth/login').send({ username, password: 'correct horse' }).expect(429);
-    expect(locked.body.code).toBe('TOO_MANY_ATTEMPTS');
+    await login(username, 'correct horse', '203.0.113.99').expect(429);
+    await login(username, 'correct horse', '203.0.113.99', created.body.knownDeviceToken as string).expect(200);
+  });
+
+  it('forgets a known device after its own wrong passwords, and it starts over as an unknown one', async () => {
+    const username = newName();
+    const created = await http().post('/v1/auth/register').send({ username, password: 'correct horse' }).expect(201);
+    const token = created.body.knownDeviceToken as string;
+    for (let attempt = 0; attempt < 2; attempt++)
+      await login(username, 'wrong wrong', '203.0.113.20', token).expect(401);
+
+    const again = await login(username, 'correct horse', '203.0.113.20', token).expect(200);
+    expect(again.body.knownDeviceToken).toEqual(expect.any(String));
+    expect(again.body.knownDeviceToken).not.toBe(token);
   });
 
   it('changes the password, ends the old sessions and keeps the caller signed in', async () => {
@@ -92,7 +133,14 @@ describe('username + password sign-in (e2e)', () => {
     await http().post('/v1/auth/refresh').send({ refreshToken: other.body.refreshToken }).expect(401);
     await http().post('/v1/auth/refresh').send({ refreshToken: changed.body.refreshToken }).expect(200);
     await http().post('/v1/auth/login').send({ username, password: 'correct horse' }).expect(401);
-    await http().post('/v1/auth/login').send({ username, password: 'a brand new one' }).expect(200);
+    const after = await login(
+      username,
+      'a brand new one',
+      '203.0.113.30',
+      first.body.knownDeviceToken as string,
+    ).expect(200);
+    expect(after.body.knownDeviceToken).toEqual(expect.any(String)); // the old token was forgotten
+    expect(changed.body.knownDeviceToken).toEqual(expect.any(String));
   });
 
   it('answers 409 PASSWORD_NOT_SET for an account that signs in only with a social provider', async () => {

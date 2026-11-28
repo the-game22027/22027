@@ -101,7 +101,12 @@ const configSchema = z
     PASSWORD_HASH_PARALLELISM: z.coerce.number().int().min(1).default(1),
     PASSWORD_HASH_MAX_CONCURRENT: z.coerce.number().int().min(1).default(2),
     PASSWORD_HASH_MAX_QUEUED: z.coerce.number().int().min(0).default(20),
-    LOGIN_MAX_FAILED_ATTEMPTS: z.coerce.number().int().min(1).default(5), // TODO(DEC-92)
+    // Wrong passwords from devices without a known-device token, all IPs together; then those devices wait.
+    LOGIN_MAX_FAILED_ATTEMPTS: z.coerce.number().int().min(1).default(50), // TODO(DEC-92)
+    LOGIN_MAX_FAILED_ATTEMPTS_PER_IP: z.coerce.number().int().min(1).default(5), // TODO(DEC-92)
+    LOGIN_IP_WINDOW_MINUTES: z.coerce.number().int().min(1).default(15), // TODO(DEC-92)
+    LOGIN_MAX_FAILED_ATTEMPTS_PER_DEVICE: z.coerce.number().int().min(1).default(10), // TODO(DEC-92)
+    LOGIN_MAX_KNOWN_DEVICES: z.coerce.number().int().min(1).default(10),
     LOGIN_LOCK_MINUTES: z.coerce.number().int().min(1).default(15), // TODO(DEC-92)
     ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS: z.coerce.number().int().min(1).default(600),
 
@@ -181,6 +186,10 @@ export class AppConfig {
     readonly maxLength: number;
     readonly maxFailedAttempts: number;
     readonly lockMs: number;
+    readonly maxFailedAttemptsPerIp: number;
+    readonly ipWindowMs: number;
+    readonly maxFailedAttemptsPerDevice: number;
+    readonly maxKnownDevices: number;
     readonly hashing: {
       readonly memoryKib: number;
       readonly timeCost: number;
@@ -248,6 +257,10 @@ export class AppConfig {
       maxLength: env.PASSWORD_MAX_LENGTH,
       maxFailedAttempts: env.LOGIN_MAX_FAILED_ATTEMPTS,
       lockMs: env.LOGIN_LOCK_MINUTES * 60_000,
+      maxFailedAttemptsPerIp: env.LOGIN_MAX_FAILED_ATTEMPTS_PER_IP,
+      ipWindowMs: env.LOGIN_IP_WINDOW_MINUTES * 60_000,
+      maxFailedAttemptsPerDevice: env.LOGIN_MAX_FAILED_ATTEMPTS_PER_DEVICE,
+      maxKnownDevices: env.LOGIN_MAX_KNOWN_DEVICES,
       hashing: {
         memoryKib: env.PASSWORD_HASH_MEMORY_KIB,
         timeCost: env.PASSWORD_HASH_TIME_COST,

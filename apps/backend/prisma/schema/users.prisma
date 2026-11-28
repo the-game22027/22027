@@ -20,6 +20,7 @@ model User {
   // Prisma needs these for the FKs from auth tables; the users module never reads them.
   authIdentities         AuthIdentity[]
   passwordCredential     PasswordCredential?
+  passwordKnownDevices   PasswordKnownDevice[]
   sessions               Session[]
   predictions            Prediction[]
   battleSeats            BattleParticipant[]
