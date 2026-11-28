@@ -71,3 +71,30 @@ export class RecentSignInRequiredError extends DomainError {
     super('Sign in again to confirm this action.');
   }
 }
+
+export class InvalidCredentialsError extends DomainError {
+  readonly code = 'INVALID_CREDENTIALS';
+  readonly kind = 'UNAUTHENTICATED';
+
+  constructor() {
+    super('The username or password is wrong.');
+  }
+}
+
+export class TooManyLoginAttemptsError extends DomainError {
+  readonly code = 'TOO_MANY_ATTEMPTS';
+  readonly kind = 'RATE_LIMITED';
+
+  constructor() {
+    super('Too many failed sign-in attempts. Try again later.');
+  }
+}
+
+export class InvalidPasswordError extends DomainError {
+  readonly code = 'PASSWORD_INVALID';
+  readonly kind = 'VALIDATION';
+
+  constructor(minLength: number, maxLength: number) {
+    super(`The password must be between ${minLength} and ${maxLength} characters.`, { minLength, maxLength });
+  }
+}
