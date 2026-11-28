@@ -6,7 +6,7 @@
 
 The Figma file (`design/figma-plugin/`) is an older copy. When it disagrees with the canvas, the canvas wins.
 
-Synced from published version `1795792548-dc12` on 2026-11-27. Not published yet: the rename of the center button to العب (`Nav`, `ArenaHome`, `ArenaSearching`, `NoMatches`, `BattleEnd`, two titles in `canvas.json`), which this folder already has.
+Synced with published version `1795832190-fe3e` (version 133) on 2026-11-28: this folder and the canvas match.
 
 ## What is here
 
