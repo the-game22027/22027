@@ -1398,7 +1398,9 @@
   "flow8",
   "flow9",
   "flow10",
-  "flow11"
+  "flow11",
+  "note-aysmkj",
+  "note-6cgj0n"
  ],
  "notes": {
   "auctionHow": {
@@ -1897,7 +1899,8 @@
    "text": "Flow 6 · الأوضة",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow7": {
    "x": 0,
@@ -1905,7 +1908,8 @@
    "text": "Flow 7 · الدوريات",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow8": {
    "x": 0,
@@ -1913,7 +1917,8 @@
    "text": "Flow 8 · الصحاب",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow9": {
    "x": 0,
@@ -1921,7 +1926,8 @@
    "text": "Flow 9 · الترتيب",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow10": {
    "x": 0,
@@ -1929,7 +1935,8 @@
    "text": "Flow 10 · حسابي",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow11": {
    "x": 0,
@@ -1937,7 +1944,28 @@
    "text": "Flow 11 · حالات عامة",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
+  },
+  "note-6cgj0n": {
+   "bold": false,
+   "kind": "title1",
+   "page": "imposter",
+   "size": 24,
+   "text": "لأ",
+   "w": 240,
+   "x": 2231,
+   "y": 1055
+  },
+  "note-aysmkj": {
+   "bold": false,
+   "kind": "title1",
+   "page": "onetwo",
+   "size": 24,
+   "text": "ds'h",
+   "w": 240,
+   "x": -63,
+   "y": 215
   }
  },
  "order": [
