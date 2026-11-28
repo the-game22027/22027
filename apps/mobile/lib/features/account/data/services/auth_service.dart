@@ -16,6 +16,16 @@ class AuthService {
         () => _devApi.devAuthControllerDevSignInV1(devSignInDto: request),
       );
 
+  Future<AuthTokensDto> signInWithUsernameAndPassword(LoginDto request) =>
+      sendRequestAndReadData(
+        () => _authApi.authControllerLoginV1(loginDto: request),
+      );
+
+  Future<AuthTokensDto> registerWithUsernameAndPassword(RegisterDto request) =>
+      sendRequestAndReadData(
+        () => _authApi.authControllerRegisterV1(registerDto: request),
+      );
+
   Future<AuthTokensDto> signInWithGoogle(GoogleSignInDto request) =>
       sendRequestAndReadData(
         () =>
