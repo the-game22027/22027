@@ -20,12 +20,16 @@ class MinesResultView extends StatelessWidget {
     required this.battle,
     required this.result,
     required this.criteria,
+    required this.isAnotherRoundComing,
     super.key,
   });
 
   final BattleState battle;
   final RoundEnded result;
   final List<MinesCriterion> criteria;
+
+  /// Whether the segment has rounds left; after the last one its end screen follows.
+  final bool isAnotherRoundComing;
 
   @override
   Widget build(BuildContext context) {
@@ -171,20 +175,22 @@ class MinesResultView extends StatelessWidget {
           const SizedBox(height: MatchSpacing.medium),
           MinesSamplesCard(samples: samples),
         ],
-        const SizedBox(height: MatchSpacing.large),
-        Container(
-          padding: const EdgeInsetsDirectional.all(MatchSpacing.medium),
-          decoration: BoxDecoration(
-            color: NightMatchColors.card,
-            borderRadius: BorderRadius.circular(MatchRadius.medium),
-            border: Border.all(color: NightMatchColors.line),
+        if (isAnotherRoundComing) ...[
+          const SizedBox(height: MatchSpacing.large),
+          Container(
+            padding: const EdgeInsetsDirectional.all(MatchSpacing.medium),
+            decoration: BoxDecoration(
+              color: NightMatchColors.card,
+              borderRadius: BorderRadius.circular(MatchRadius.medium),
+              border: Border.all(color: NightMatchColors.line),
+            ),
+            child: Text(
+              l10n.minesResultWaiting,
+              textAlign: TextAlign.center,
+              style: context.matchText.caption,
+            ),
           ),
-          child: Text(
-            l10n.minesResultWaiting,
-            textAlign: TextAlign.center,
-            style: context.matchText.caption,
-          ),
-        ),
+        ],
       ],
     );
   }

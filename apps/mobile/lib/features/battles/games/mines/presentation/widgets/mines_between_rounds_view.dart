@@ -48,7 +48,17 @@ class MinesBetweenRoundsView extends StatelessWidget {
         battle: battle,
         result: finished,
         criteria: criteria,
+        isAnotherRoundComing: _isAnotherRoundComing(battle),
       ),
     );
   }
+}
+
+/// Whether the current segment has rounds left, by the server's round count.
+bool _isAnotherRoundComing(BattleState battle) {
+  final segment = battle.segments
+      .where((segment) => segment.segmentNo == battle.currentSegmentNo)
+      .firstOrNull;
+  final roundCount = segment?.roundCount ?? battle.publicConfig['roundCount'];
+  return roundCount is num && battle.roundsStartedInSegment < roundCount;
 }
