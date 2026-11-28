@@ -9,6 +9,8 @@ part of 'login_dto.dart';
 abstract class _$LoginDtoCWProxy {
   LoginDto device(DeviceDto? device);
 
+  LoginDto knownDeviceToken(String? knownDeviceToken);
+
   LoginDto password(String password);
 
   LoginDto username(String username);
@@ -19,7 +21,12 @@ abstract class _$LoginDtoCWProxy {
   /// ```dart
   /// LoginDto(...).copyWith(id: 12, name: "My name")
   /// ````
-  LoginDto call({DeviceDto? device, String password, String username});
+  LoginDto call({
+    DeviceDto? device,
+    String? knownDeviceToken,
+    String password,
+    String username,
+  });
 }
 
 /// Proxy class for `copyWith` functionality. This is a callable class and can be used as follows: `instanceOfLoginDto.copyWith(...)`. Additionally contains functions for specific fields e.g. `instanceOfLoginDto.copyWith.fieldName(...)`
@@ -30,6 +37,10 @@ class _$LoginDtoCWProxyImpl implements _$LoginDtoCWProxy {
 
   @override
   LoginDto device(DeviceDto? device) => this(device: device);
+
+  @override
+  LoginDto knownDeviceToken(String? knownDeviceToken) =>
+      this(knownDeviceToken: knownDeviceToken);
 
   @override
   LoginDto password(String password) => this(password: password);
@@ -46,6 +57,7 @@ class _$LoginDtoCWProxyImpl implements _$LoginDtoCWProxy {
   /// ````
   LoginDto call({
     Object? device = const $CopyWithPlaceholder(),
+    Object? knownDeviceToken = const $CopyWithPlaceholder(),
     Object? password = const $CopyWithPlaceholder(),
     Object? username = const $CopyWithPlaceholder(),
   }) {
@@ -54,6 +66,10 @@ class _$LoginDtoCWProxyImpl implements _$LoginDtoCWProxy {
           ? _value.device
           // ignore: cast_nullable_to_non_nullable
           : device as DeviceDto?,
+      knownDeviceToken: knownDeviceToken == const $CopyWithPlaceholder()
+          ? _value.knownDeviceToken
+          // ignore: cast_nullable_to_non_nullable
+          : knownDeviceToken as String?,
       password: password == const $CopyWithPlaceholder()
           ? _value.password
           // ignore: cast_nullable_to_non_nullable
@@ -85,6 +101,10 @@ LoginDto _$LoginDtoFromJson(Map<String, dynamic> json) =>
           (v) =>
               v == null ? null : DeviceDto.fromJson(v as Map<String, dynamic>),
         ),
+        knownDeviceToken: $checkedConvert(
+          'knownDeviceToken',
+          (v) => v as String?,
+        ),
         password: $checkedConvert('password', (v) => v as String),
         username: $checkedConvert('username', (v) => v as String),
       );
@@ -93,6 +113,7 @@ LoginDto _$LoginDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$LoginDtoToJson(LoginDto instance) => <String, dynamic>{
   'device': ?instance.device?.toJson(),
+  'knownDeviceToken': ?instance.knownDeviceToken,
   'password': instance.password,
   'username': instance.username,
 };

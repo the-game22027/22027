@@ -9,6 +9,7 @@ import 'package:api_client/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **device** | [**DeviceDto**](DeviceDto.md) |  | [optional] 
+**knownDeviceToken** | **String** | From an earlier password sign-in on this device: lets it past a lockout strangers caused (ADR-0031). | [optional] 
 **password** | **String** |  | 
 **username** | **String** |  | 
 

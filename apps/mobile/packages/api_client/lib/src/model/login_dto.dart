@@ -18,10 +18,22 @@ part 'login_dto.g.dart';
 )
 class LoginDto {
   /// Returns a new [LoginDto] instance.
-  LoginDto({this.device, required this.password, required this.username});
+  LoginDto({
+    this.device,
+
+    this.knownDeviceToken,
+
+    required this.password,
+
+    required this.username,
+  });
 
   @JsonKey(name: r'device', required: false, includeIfNull: false)
   final DeviceDto? device;
+
+  /// From an earlier password sign-in on this device: lets it past a lockout strangers caused (ADR-0031).
+  @JsonKey(name: r'knownDeviceToken', required: false, includeIfNull: false)
+  final String? knownDeviceToken;
 
   @JsonKey(name: r'password', required: true, includeIfNull: false)
   final String password;
@@ -34,11 +46,16 @@ class LoginDto {
       identical(this, other) ||
       other is LoginDto &&
           other.device == device &&
+          other.knownDeviceToken == knownDeviceToken &&
           other.password == password &&
           other.username == username;
 
   @override
-  int get hashCode => device.hashCode + password.hashCode + username.hashCode;
+  int get hashCode =>
+      device.hashCode +
+      knownDeviceToken.hashCode +
+      password.hashCode +
+      username.hashCode;
 
   factory LoginDto.fromJson(Map<String, dynamic> json) =>
       _$LoginDtoFromJson(json);

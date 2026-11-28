@@ -12,6 +12,10 @@
           "isNewUser": {
             "type": "boolean"
           },
+          "knownDeviceToken": {
+            "description": "Only from the password routes, and only when the device had no valid one: store it and send it on the next login.",
+            "type": "string"
+          },
           "refreshToken": {
             "type": "string"
           },
@@ -729,6 +733,12 @@
         "properties": {
           "device": {
             "$ref": "#/components/schemas/DeviceDto"
+          },
+          "knownDeviceToken": {
+            "description": "From an earlier password sign-in on this device: lets it past a lockout strangers caused (ADR-0031).",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
           },
           "password": {
             "maxLength": 1024,
