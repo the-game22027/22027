@@ -17,6 +17,8 @@ class NetworkState {
     required this.searchQuery,
     required this.searchResults,
     required this.isActionInProgress,
+    this.cachedIncoming,
+    this.cachedOutgoing,
     this.lastActionError,
   });
 
@@ -25,6 +27,12 @@ class NetworkState {
 
   /// Pending requests the signed-in player sent to others.
   final AsyncValue<List<FriendRequest>> outgoingRequests;
+
+  /// Last successfully loaded incoming requests, kept visible while offline.
+  final List<FriendRequest>? cachedIncoming;
+
+  /// Last successfully loaded outgoing requests, kept visible while offline.
+  final List<FriendRequest>? cachedOutgoing;
 
   /// IDs of current friends, so search rows know who is already in Squad.
   final Set<String> friendIds;
@@ -62,19 +70,23 @@ class NetworkState {
     return searchFailure != null && isOfflineError(searchFailure);
   }
 
+  /// Best available incoming requests (live data, or last seen while offline).
+  List<FriendRequest> get displayedIncoming =>
+      incomingRequests.value ?? cachedIncoming ?? const <FriendRequest>[];
+
+  /// Best available outgoing requests (live data, or last seen while offline).
+  List<FriendRequest> get displayedOutgoing =>
+      outgoingRequests.value ?? cachedOutgoing ?? const <FriendRequest>[];
+
   /// User IDs that already have a pending outgoing request from the signed-in player.
   Set<String> get outgoingUserIds => {
-    for (final request
-        in outgoingRequests.asData?.value ?? const <FriendRequest>[])
-      request.to.id,
+    for (final request in displayedOutgoing) request.to.id,
     ...sentUserIds,
   };
 
   /// Maps sender user ID to pending incoming request ID for quick lookup in search rows.
   Map<String, String> get incomingRequestIdsByUserId => {
-    for (final request
-        in incomingRequests.asData?.value ?? const <FriendRequest>[])
-      request.from.id: request.id,
+    for (final request in displayedIncoming) request.from.id: request.id,
   };
 }
 
