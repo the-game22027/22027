@@ -20,7 +20,6 @@ file in `icons/` that does not start with a `<!-- lucide` comment.
 
 | File | Lucide name | Used instead of |
 |---|---|---|
-| `chevron-down.svg` | `chevron-down` | `Icons.keyboard_arrow_down_rounded` |
 | `smartphone.svg` | `smartphone` | `Icons.phone_iphone`, `Icons.phone_android` |
 | `user.svg` | `user` | `Icons.person_outline_rounded` |
 | `log-out.svg` | `log-out` | `Icons.logout` |

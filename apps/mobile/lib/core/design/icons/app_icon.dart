@@ -9,8 +9,8 @@ import 'package:vector_graphics/vector_graphics.dart';
 /// ambient [IconTheme] decides.
 ///
 /// Direction: the canvas is right-to-left first, so every file is drawn as the canvas draws it for
-/// right-to-left. An icon marked `isDirectional` in [AppIcons] (`chevronStart`, `arrowEnd`,
-/// `arrowEndSmall`) is mirrored horizontally in left-to-right, so it points along the reading
+/// right-to-left. An icon marked `isDirectional` in [AppIcons] (`chevronStart`, `chevronStartHeavy`,
+/// `arrowEnd`, `arrowEndSmall`) is mirrored horizontally in left-to-right, so it points along the reading
 /// direction in both. Every other icon is never mirrored.
 class AppIcon extends StatelessWidget {
   const AppIcon(
