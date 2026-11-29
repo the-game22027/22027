@@ -2,13 +2,7 @@
 /// `AppIcon` in phase C of the UI overhaul and deletes its lines here; `material_icons_test.dart`
 /// fails on a file that uses `Icons.` and is not listed, and on a listed file that no longer does.
 const materialIconAllowlist = <String, Set<String>>{
-  'lib/core/design/components': {
-    'app_top_bar.dart',
-    'match_nav_bar.dart',
-    'screen_header.dart',
-    'side_menu_frame.dart',
-    'status_views.dart',
-  },
+  'lib/core/design/components': {'screen_header.dart', 'status_views.dart'},
   'lib/core/widgets': {'app_bar_shortcuts.dart'},
   'lib/features/account/presentation/views': {
     'account_screen.dart',

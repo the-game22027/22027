@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the tab worlds as SVG into apps/mobile/assets/worlds/ from their artboards.
 
-Run from apps/mobile:  python3 -I tool/svg/build_tab_world_art.py [--canvas DIR] [--check]
+Run from apps/mobile:  python3 -I tool/svg/build_tab_world_art.py [--check]
 
 Unlike the game worlds (build_world_art.py), the tab worlds are already one static SVG on the canvas
 ("export as one SVG", design/preview/project/<Name>.dc.html). This script converts that drawing and
@@ -24,7 +24,7 @@ from oswald_digits import DIGITS, UNITS_PER_EM  # noqa: E402
 from svg_paths import fix_quadratics_in_markup  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent.parent / "assets" / "worlds"
-DEFAULT_CANVAS = Path(__file__).resolve().parent.parent.parent.parent.parent / "design" / "preview" / "project"
+CANVAS = Path(__file__).resolve().parent.parent.parent.parent.parent / "design" / "preview" / "project"
 
 # file name: (artboard, the values of its {{ placeholders }})
 TAB_WORLDS = {
@@ -105,12 +105,11 @@ def convert(artboard, values, canvas):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--canvas", type=Path, default=DEFAULT_CANVAS, help="folder with the .dc.html artboards")
     parser.add_argument("--check", action="store_true", help="fail when the files on disk differ")
     args = parser.parse_args()
     differing = []
     for name, (artboard, values) in TAB_WORLDS.items():
-        text = convert(artboard, values, args.canvas)
+        text = convert(artboard, values, CANVAS)
         path = OUT / f"{name}.svg"
         if not path.exists() or path.read_text(encoding="utf8") != text:
             differing.append(name)

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/nav_tab_button.dart';
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -30,7 +32,7 @@ class MatchNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    Widget tab(AppTab value, IconData icon, String label) => Expanded(
+    Widget tab(AppTab value, AppIcons icon, String label) => Expanded(
       child: NavTabButton(
         icon: icon,
         label: label,
@@ -68,19 +70,19 @@ class MatchNavBar extends StatelessWidget {
                 children: [
                   tab(
                     AppTab.matches,
-                    Icons.calendar_month_outlined,
+                    AppIcons.navMatches,
                     l10n.commonTabMatches,
                   ),
                   tab(
                     AppTab.ranking,
-                    Icons.leaderboard_outlined,
+                    AppIcons.navRanking,
                     l10n.commonTabRanking,
                   ),
                   const SizedBox(width: 76),
-                  tab(AppTab.squad, Icons.groups_outlined, l10n.commonTabSquad),
+                  tab(AppTab.squad, AppIcons.navSquad, l10n.commonTabSquad),
                   tab(
                     AppTab.network,
-                    Icons.hub_outlined,
+                    AppIcons.navNetwork,
                     l10n.commonTabNetwork,
                   ),
                 ],
@@ -129,9 +131,9 @@ class _PlayButton extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.sports_soccer,
-              size: 32,
+            child: const AppIcon(
+              AppIcons.ball,
+              size: 34,
               color: NightMatchColors.onAmber,
             ),
           ),

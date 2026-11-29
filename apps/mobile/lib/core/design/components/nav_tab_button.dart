@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
@@ -14,7 +16,7 @@ class NavTabButton extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final AppIcons icon;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
@@ -43,7 +45,7 @@ class NavTabButton extends StatelessWidget {
                 tween: ColorTween(end: color),
                 duration: const Duration(milliseconds: 200),
                 builder: (context, animated, _) =>
-                    Icon(icon, size: 24, color: animated),
+                    AppIcon(icon, size: 24, color: animated),
               ),
             ),
             const SizedBox(height: 4),

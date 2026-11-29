@@ -76,7 +76,7 @@ Stack(children: [ColoredBox(color: WorldArts.minefield.baseColor), /* glows */ W
 then paints on the first frame. Without it, a world appears a moment after its screen.
 
 The six **tab worlds** (`stadium`, `trophy-room`, `tunnel`, `dugout`, `stands`, `locker`) are already one SVG
-on the canvas, so `python3 -I tool/svg/build_tab_world_art.py [--canvas DIR] [--check]` converts them: it
+on the canvas, so `python3 -I tool/svg/build_tab_world_art.py [--check]` converts them: it
 fills the `{{ }}` values, turns `rgba()` into colour + opacity and numbers into paths
 (`oswald_digits.py`, made once by `extract_oswald_digits.py` from `Oswald-700.ttf`). One entry per world.
 

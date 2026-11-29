@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -60,9 +62,9 @@ class DefaultSideMenuItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Widget item(String label, IconData icon, String route) => ListTile(
+    Widget item(String label, AppIcons icon, String route) => ListTile(
       minTileHeight: 52,
-      leading: Icon(icon, color: NightMatchColors.ink),
+      leading: AppIcon(icon, color: NightMatchColors.ink),
       title: Text(label, style: context.matchText.body.copyWith(fontSize: 17)),
       onTap: () {
         Navigator.of(context).maybePop();
@@ -72,15 +74,11 @@ class DefaultSideMenuItems extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        item(l10n.sideMenuAccount, Icons.person_outline, AppRoutes.account),
-        item(
-          l10n.sideMenuSettings,
-          Icons.settings_outlined,
-          AppRoutes.settings,
-        ),
+        item(l10n.sideMenuAccount, AppIcons.menuAccount, AppRoutes.account),
+        item(l10n.sideMenuSettings, AppIcons.menuSettings, AppRoutes.settings),
         item(
           l10n.sideMenuDevices,
-          Icons.smartphone_outlined,
+          AppIcons.menuDevices,
           AppRoutes.accountSessions,
         ),
       ],

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -103,8 +105,8 @@ class _LogoAndName extends StatelessWidget {
         ),
         child: const SizedBox.square(
           dimension: 36,
-          child: Icon(
-            Icons.sports_soccer,
+          child: AppIcon(
+            AppIcons.ballHeavy,
             size: 22,
             color: NightMatchColors.onAmber,
           ),

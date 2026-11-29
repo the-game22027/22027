@@ -51,6 +51,15 @@ GAME_ICON_NAMES = {
     "الضغط العالي": "game-high-press",
     "المندس": "game-imposter",
 }
+# The side menu does the same in its script: item('<Arabic label>', '<link>', '<path>', ...).
+MENU_ICON_NAMES = {
+    "حسابي": "menu-account",
+    "الدوريات": "menu-leagues",
+    "الإعدادات": "menu-settings",
+    "الأجهزة": "menu-devices",
+    "اللغة": "menu-language",
+}
+MENU_CALL = re.compile(r"item\('([^']+)',\s*'[^']*',\s*'([^']+)'")
 GAME_CALL = re.compile(r"game\('([^']+)',\s*'[^']*',\s*'[^']*',\s*'[^']*',\s*'[^']*',\s*'([^']+)'\)")
 GAME_ICON_ROOT = (
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
@@ -135,7 +144,7 @@ def collect_canvas_icons(skipped, aliases, names_by_hash):
             tag = re.match(r"<svg\b[^>]*>", block).group(0)
             if not is_icon(tag):
                 continue
-            if "{{ game.icon }}" in block:  # filled in from PlayHome's script, below
+            if re.search(r'<path d="\{\{', block):  # path data filled in from the artboard's script, below
                 continue
             if board in SKIPPED_BOARDS:
                 skipped.append((board, SKIPPED_BOARDS[board]))
@@ -145,14 +154,16 @@ def collect_canvas_icons(skipped, aliases, names_by_hash):
                 skipped.append((board, "own colours, an illustration: " + fingerprint(markup)))
                 continue
             found.setdefault(markup, [colored, set(), None])[1].add(board)
-        if board == "PlayHome":
-            for arabic_name, path_data in GAME_CALL.findall(text):
-                english = GAME_ICON_NAMES.get(arabic_name)
+        scripted = {"PlayHome": (GAME_CALL, GAME_ICON_NAMES), "SideMenu": (MENU_CALL, MENU_ICON_NAMES)}
+        if board in scripted:
+            call, known_names = scripted[board]
+            for arabic_name, path_data in call.findall(text):
+                english = known_names.get(arabic_name)
                 if english is None:
-                    sys.exit(f"PlayHome draws a game icon for '{arabic_name}': add it to GAME_ICON_NAMES")
+                    sys.exit(f"{board} draws an icon for '{arabic_name}': add it to its names table")
                 markup = GAME_ICON_ROOT.format(d=path_data).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
                 entry = found.setdefault(markup, [False, set(), english])
-                entry[1].add("PlayHome")
+                entry[1].add(board)
                 if entry[2] != english:
                     aliases.append((english, entry[2] or names_by_hash.get(fingerprint(markup), "?")))
     return found
