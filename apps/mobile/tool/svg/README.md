@@ -64,3 +64,10 @@ An SVG that uses any of these is refused in review (TEAM-RULES §5):
 compiled asset loads from bytes and can be precached (`vg.loadPicture`). `flutter_svg` stays in
 `pubspec.yaml` because `vector_graphics_compiler` comes with it and it is the documented way to draw
 a compiled asset (`SvgPicture(AssetBytesLoader(...))`); the app itself uses `VectorGraphic`.
+
+## Pinned versions
+
+`flutter_svg` is pinned to 2.3.0, `vector_graphics` to 1.2.3 and `vector_graphics_compiler` to 1.3.0:
+the newer releases (flutter_svg 2.4+, compiler 1.3.7) need Dart 3.11 or 3.12, and our pinned Flutter
+(`.fvmrc`, 3.38.5) ships Dart 3.10. Revisit the pins when `.fvmrc` moves, and keep each at least two
+weeks old.
