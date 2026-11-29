@@ -45,7 +45,7 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
   static const _applyButtonHeight = 48.0;
 
   /// The share of the screen the sheet takes; the leagues get what the title and button leave.
-  static const _sheetHeightShare = 0.6;
+  static const _sheetHeightShare = 0.7;
 
   late final Set<String> _chosen = {...widget.chosen};
 
