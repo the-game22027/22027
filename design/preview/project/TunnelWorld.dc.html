@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>World · the tunnel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #060B09">
+  <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; inset: 0; opacity: {{ presence }}">
+    <defs>
+      <radialGradient id="tn-exit" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#FFF4D6" stop-opacity="0.9"></stop>
+        <stop offset="0.4" stop-color="#FFD36B" stop-opacity="0.35"></stop>
+        <stop offset="1" stop-color="#FFB21A" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="tn-wall" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0E1B14"></stop>
+        <stop offset="1" stop-color="#07100C"></stop>
+      </linearGradient>
+      <linearGradient id="tn-floor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1A2E22"></stop>
+        <stop offset="1" stop-color="#08110C"></stop>
+      </linearGradient>
+    </defs>
+    <rect width="390" height="844" fill="#060B09"></rect>
+    <path d="M0 120 L150 330 L150 470 L0 844 Z" fill="url(#tn-wall)"></path>
+    <path d="M390 120 L240 330 L240 470 L390 844 Z" fill="url(#tn-wall)"></path>
+    <path d="M0 844 L150 470 L240 470 L390 844 Z" fill="url(#tn-floor)"></path>
+    <path d="M150 330 Q195 300 240 330 L240 470 L150 470 Z" fill="#FFF4D6" opacity="{{ exit }}"></path>
+    <ellipse cx="195" cy="400" rx="150" ry="150" fill="url(#tn-exit)" opacity="{{ exit }}"></ellipse>
+    <g fill="none" stroke="rgba(238,243,234,0.08)" stroke-width="1.2">
+      <path d="M0 220 Q195 120 390 220"></path>
+      <path d="M40 270 Q195 190 350 270"></path>
+      <path d="M90 310 Q195 250 300 310"></path>
+      <path d="M195 470 L195 844" stroke-dasharray="10 14"></path>
+      <path d="M172 470 L120 844 M218 470 L270 844"></path>
+    </g>
+    <g fill="#FFB21A">
+      <circle cx="30" cy="330" r="3" opacity="0.7"></circle><circle cx="78" cy="352" r="2.5" opacity="0.6"></circle><circle cx="114" cy="370" r="2" opacity="0.5"></circle><circle cx="138" cy="384" r="1.6" opacity="0.4"></circle>
+      <circle cx="360" cy="330" r="3" opacity="0.7"></circle><circle cx="312" cy="352" r="2.5" opacity="0.6"></circle><circle cx="276" cy="370" r="2" opacity="0.5"></circle><circle cx="252" cy="384" r="1.6" opacity="0.4"></circle>
+    </g>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"presence":{"editor":"enum","options":["Full","Faint"],"default":"Full"},"mode":{"editor":"enum","options":["Idle","Searching"],"default":"Idle"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The play tab: the players' tunnel before kickoff, lights along the walls, the pitch glowing at the end.
+    // Searching: the exit glows stronger while a rival is being found.
+    const full = (this.props.presence ?? 'Full') === 'Full';
+    const searching = (this.props.mode ?? 'Idle') === 'Searching';
+    return { presence: full ? 1 : 0.45, exit: searching ? 1 : 0.7 };
+  }
+}
+</script>
+</body>
+</html>
