@@ -43,7 +43,9 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ steps.flutter-version.outputs.version }}
-          cache: true
+          # A self-hosted machine keeps the SDK between runs; uploading it to the Actions cache
+          # from there took past the timeout.
+          cache: ${{ runner.environment == 'github-hosted' }}
 
       - uses: actions/setup-java@v6
         with:
