@@ -2,10 +2,10 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/arena/presentation/views/battle_host_screen.dart';
-import 'package:the_game/features/battles/arena/presentation/views/game_guide_screen.dart';
 import 'package:the_game/features/battles/arena/presentation/views/play_home_screen.dart';
 import 'package:the_game/features/battles/arena/presentation/views/searching_screen.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_join_refusal.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/game_setup_screen.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/join_code_screen.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_link_failed_screen.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
@@ -13,12 +13,9 @@ import 'package:the_game/features/battles/lobby/presentation/views/room_setup_sc
 
 /// The arena's paths, under `/play` (full screen over the tabs).
 abstract final class PlayPaths {
-  static String gameGuide(GameType gameType) =>
-      '${AppRoutes.play}/games/${convertGameTypeToCode(gameType)}';
-
-  /// Customize a game before playing it: rounds, level and a new round (ADR-0032).
+  /// Customize a game before playing it: rounds, topics and level, then a room (ADR-0032).
   static String gameSetup(GameType gameType) =>
-      '${AppRoutes.play}/games/${convertGameTypeToCode(gameType)}/setup';
+      '${AppRoutes.play}/games/${convertGameTypeToCode(gameType)}';
   static const searching = '${AppRoutes.play}/searching';
 
   /// The live battle: match found, segment intros, the game, the end (one host screen).
@@ -41,21 +38,9 @@ final List<RouteBase> battlesRoutes = [
     routes: [
       GoRoute(
         path: 'games/:gameType',
-        builder: (context, state) => GameGuideScreen(
+        builder: (context, state) => GameSetupScreen(
           gameType: findGameTypeByCode(state.pathParameters['gameType'] ?? ''),
         ),
-        routes: [
-          // TODO(orchestrator): the customization screen (ADR-0032) replaces this stub, which
-          // opens how the game plays until it lands.
-          GoRoute(
-            path: 'setup',
-            builder: (context, state) => GameGuideScreen(
-              gameType: findGameTypeByCode(
-                state.pathParameters['gameType'] ?? '',
-              ),
-            ),
-          ),
-        ],
       ),
       GoRoute(
         path: 'searching',

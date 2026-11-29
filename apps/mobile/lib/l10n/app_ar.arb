@@ -874,5 +874,19 @@
   "passwordRegisterUsernameReserved": "اليوزرنيم ده محجوز. جرّب غيره.",
   "passwordRegisterBusy": "في ناس كتير بتسجّل دلوقتي. جرّب كمان ثواني.",
   "signInFacebookShort": "Facebook",
-  "signInXShort": "X"
+  "signInXShort": "X",
+  "gameGuideCloseLabel": "قفل",
+  "gameGuideDoneButton": "فهمت",
+  "gameSetupRoundsTitle": "كام جولة؟",
+  "gameSetupRoundsNote": "من {min} لـ {max} (الأساسي {official})",
+  "gameSetupTopicsTitle": "التصنيف",
+  "gameSetupLevelTitle": "المستوى",
+  "gameSetupAllTopics": "كل حاجة",
+  "gameSetupLevelNote": "المستوى الرمادي مفيهوش أسئلة كفاية للجولات اللي اخترتها.",
+  "gameSetupCreateButton": "اعمل الجولة واعزم صحابك",
+  "gameSetupFootnote": "هتتعمل أوضة فيها اللعبة دي بس، وتعزم اللي إنت عايزه.",
+  "gameSetupHowToPlayButton": "إزاي تتلعب",
+  "roomAddGameLabel": "ضيف {game}",
+  "roomPickTopicLabel": "اختار {topic}",
+  "roomSetupLengthTotal": "{rounds} جولة · حوالي {minutes} دقيقة"
 }

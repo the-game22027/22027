@@ -4,6 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/game_card.dart';
+import 'package:the_game/features/battles/arena/presentation/widgets/game_guide_dialog.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/games/shared/domain/models/game_catalog.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -58,6 +59,6 @@ class PlayGamesGrid extends StatelessWidget {
   Widget _cardFor(BuildContext context, GameType gameType) => GameCard(
     gameType: gameType,
     onOpen: () => context.push(PlayPaths.gameSetup(gameType)),
-    onShowHowToPlay: () => context.push(PlayPaths.gameGuide(gameType)),
+    onShowHowToPlay: () => showGameGuideDialog(context, gameType),
   );
 }

@@ -6,11 +6,29 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_game_row.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../arena/arena_harness.dart';
 import '../support/battle_session_harness.dart';
 import 'lobby_fixtures.dart';
+
+/// The games scroll sideways, so a card far along the row is brought into view first.
+Future<void> addGame(WidgetTester tester, String code) async {
+  final button = find.byKey(Key('add-$code'));
+  await tester.scrollUntilVisible(
+    button,
+    100,
+    scrollable: find.descendant(
+      of: find.byType(RoomGameRow),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tester.ensureVisible(button);
+  await tester.pump();
+  await tester.tap(button);
+  await tester.pump();
+}
 
 void main() {
   late BattleSessionHarness harness;
@@ -54,6 +72,7 @@ void main() {
       location: PlayPaths.newRoom,
       locale: locale,
       height: height,
+      isMotionOff: true,
     );
     await settle(tester);
   }
@@ -83,8 +102,8 @@ void main() {
     tester,
   ) async {
     await openSetup(tester);
-    await tester.tap(find.text('+ الخزنة'));
-    await tester.tap(find.text('+ لغم'));
+    await addGame(tester, 'VAULT');
+    await addGame(tester, 'MINES');
     await settle(tester);
     expect(find.text('5 من 5 ألعاب'), findsOneWidget);
     expect(find.text('وصلت 5 ألعاب، شيل واحدة عشان تزوّد'), findsOneWidget);
@@ -94,10 +113,9 @@ void main() {
     'creating the room sends the games, topics and level, then opens the lobby',
     (tester) async {
       await openSetup(tester);
-      await tester.tap(find.text('الإسباني'));
+      await tester.tap(find.byKey(const Key('topic-la-liga')));
       await tester.tap(find.text('صعب'));
       await tester.pump();
-      await tester.ensureVisible(find.text('اعمل الأوضة'));
       await tester.tap(find.text('اعمل الأوضة'));
       await settle(tester);
 
