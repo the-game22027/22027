@@ -71,7 +71,7 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
         child: SizedBox(
           height: MediaQuery.sizeOf(context).height * 0.58,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -99,40 +99,45 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
                 ),
                 Text(l10n.matchesSheetHint, style: text.caption),
                 const SizedBox(height: MatchSpacing.medium),
+                // The leagues and the apply button are one list: they scroll together, and the
+                // button is the last thing of the sheet.
                 Expanded(
-                  child: ListView.separated(
-                    itemCount: widget.competitions.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 6),
-                    itemBuilder: (context, index) {
-                      final competition = widget.competitions[index];
-                      return CompetitionSheetRow(
-                        competition: competition,
-                        matchCount:
-                            widget.matchesPerCompetition[competition.id] ?? 0,
-                        isChosen: _chosen.contains(competition.id),
-                        onTap: () => _toggle(competition.id),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: MatchSpacing.medium),
-                Material(
-                  color: NightMatchColors.amber,
-                  borderRadius: BorderRadius.circular(MatchRadius.medium),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(MatchRadius.medium),
-                    onTap: () => Navigator.of(context).pop(_chosen),
-                    child: SizedBox(
-                      height: MatchSizes.buttonHeight,
-                      child: Center(
-                        child: Text(
-                          applyLabel,
-                          style: text.button.copyWith(
-                            color: NightMatchColors.onAmber,
+                  child: ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (final competition in widget.competitions) ...[
+                        CompetitionSheetRow(
+                          competition: competition,
+                          matchCount:
+                              widget.matchesPerCompetition[competition.id] ?? 0,
+                          isChosen: _chosen.contains(competition.id),
+                          onTap: () => _toggle(competition.id),
+                        ),
+                        const SizedBox(height: 6),
+                      ],
+                      const SizedBox(height: MatchSpacing.small),
+                      Material(
+                        color: NightMatchColors.amber,
+                        borderRadius: BorderRadius.circular(MatchRadius.medium),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(
+                            MatchRadius.medium,
+                          ),
+                          onTap: () => Navigator.of(context).pop(_chosen),
+                          child: SizedBox(
+                            height: MatchSizes.buttonHeight,
+                            child: Center(
+                              child: Text(
+                                applyLabel,
+                                style: text.button.copyWith(
+                                  color: NightMatchColors.onAmber,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ],

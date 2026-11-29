@@ -1472,6 +1472,42 @@
    "x": 470,
    "y": 3792,
    "is_interactive": true
+  },
+  "RankingWorldA.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الترتيب · الخلفية أ (بقعة ضوء + منصة خافتة)",
+   "w": 390,
+   "x": 0,
+   "y": 4756,
+   "is_interactive": false
+  },
+  "RankingWorldB.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الترتيب · الخلفية ب (دواير الملعب + بقعة ضوء)",
+   "w": 390,
+   "x": 470,
+   "y": 4756,
+   "is_interactive": false
+  },
+  "SquadWorldA.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الشلة · الخلفية أ (نقط متوصلة)",
+   "w": 390,
+   "x": 940,
+   "y": 4756,
+   "is_interactive": false
+  },
+  "SquadWorldB.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الشلة · الخلفية ب (خطوط العشب)",
+   "w": 390,
+   "x": 1410,
+   "y": 4756,
+   "is_interactive": false
   }
  },
  "createdOnFiles": {
@@ -2365,7 +2401,11 @@
   "MainNextB.dc.html",
   "CompetitionSheet.dc.html",
   "PlayHomeNext.dc.html",
-  "GameSetup.dc.html"
+  "GameSetup.dc.html",
+  "RankingWorldA.dc.html",
+  "RankingWorldB.dc.html",
+  "SquadWorldA.dc.html",
+  "SquadWorldB.dc.html"
  ],
  "pages": [
   {

@@ -64,7 +64,11 @@ class LoadingCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
-    child: Column(
+    // A list that does not scroll: in a short space the extra cards are clipped, not overflowed.
+    child: ListView(
+      shrinkWrap: true,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
       children: [
         for (var index = 0; index < count; index++) ...[
           if (index > 0) const SizedBox(height: 10),
