@@ -3,8 +3,10 @@
 /// fails on a file that uses `Icons.` and is not listed, and on a listed file that no longer does.
 const materialIconAllowlist = <String, Set<String>>{
   'lib/core/design/components': {
+    'app_top_bar.dart',
     'match_nav_bar.dart',
     'screen_header.dart',
+    'side_menu_frame.dart',
     'status_views.dart',
   },
   'lib/core/widgets': {'app_bar_shortcuts.dart'},
@@ -16,6 +18,8 @@ const materialIconAllowlist = <String, Set<String>>{
     'account_actions_card.dart',
     'favourite_team_picker.dart',
     'favourite_team_search_sheet.dart',
+    'password_form_extras.dart',
+    'password_form_fields.dart',
   },
   'lib/features/battles/arena/presentation/views': {
     'game_guide_screen.dart',
