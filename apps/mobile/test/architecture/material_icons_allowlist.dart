@@ -15,10 +15,6 @@ const materialIconAllowlist = <String, Set<String>>{
     'password_form_extras.dart',
     'password_form_fields.dart',
   },
-  'lib/features/battles/arena/presentation/views': {
-    'game_guide_screen.dart',
-    'play_home_screen.dart',
-  },
   'lib/features/battles/games/high_press/presentation/widgets': {
     'high_press_check_row.dart',
   },
@@ -30,13 +26,6 @@ const materialIconAllowlist = <String, Set<String>>{
     'mines_turn_controls.dart',
   },
   'lib/features/battles/games/shared/presentation/widgets': {'game_guide.dart'},
-  'lib/features/battles/lobby/presentation/widgets': {
-    'invite_friend_row.dart',
-    'room_code_card.dart',
-    'room_invite_sheet.dart',
-    'room_member_tile.dart',
-    'room_segment_list.dart',
-  },
   'lib/features/home/presentation/views': {'match_details_screen.dart'},
   'lib/features/home/presentation/widgets': {'no_matches_view.dart'},
   'lib/features/leaderboards/presentation/widgets': {
