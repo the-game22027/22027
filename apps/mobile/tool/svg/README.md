@@ -50,6 +50,9 @@ An SVG that uses any of these is refused in review (TEAM-RULES §5):
 - `currentColor` compiles to black (`--current-color`): `AppIcon` recolours the whole icon with a
   `ColorFilter`, so an icon must be one colour and use no opacity. A world SVG keeps its real colours.
 - Gradients and clip paths work; blend modes do not.
+- A quadratic curve (`Q`) in a translucent fill is drawn wrong (it bulges), and `opacity="0"` crashes the compiler.
+  `svg_paths.py` rewrites every `Q` as a cubic (moved 0.2 px); `test/core/design/icons/svg_assets_test.dart` refuses
+  `Q`, text, `rgba()` and opacity 0 in any shipped SVG.
 
 ## Checking one SVG
 

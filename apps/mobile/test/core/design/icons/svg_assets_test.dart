@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final files = [
     for (final folder in ['assets/icons', 'assets/worlds'])
-      for (final file in Directory(folder).listSync())
-        if (file is File && file.path.endsWith('.svg')) file,
+      if (Directory(folder).existsSync())
+        for (final file in Directory(folder).listSync())
+          if (file is File && file.path.endsWith('.svg')) file,
   ];
   final pathData = RegExp(r'\sd="([^"]*)"');
 
