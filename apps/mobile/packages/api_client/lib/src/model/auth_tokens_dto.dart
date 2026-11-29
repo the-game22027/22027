@@ -25,6 +25,8 @@ class AuthTokensDto {
 
     required this.isNewUser,
 
+    this.knownDeviceToken,
+
     required this.refreshToken,
 
     required this.user,
@@ -39,6 +41,10 @@ class AuthTokensDto {
   @JsonKey(name: r'isNewUser', required: true, includeIfNull: false)
   final bool isNewUser;
 
+  /// Only from the password routes, and only when the device had no valid one: store it and send it on the next login.
+  @JsonKey(name: r'knownDeviceToken', required: false, includeIfNull: false)
+  final String? knownDeviceToken;
+
   @JsonKey(name: r'refreshToken', required: true, includeIfNull: false)
   final String refreshToken;
 
@@ -52,6 +58,7 @@ class AuthTokensDto {
           other.accessToken == accessToken &&
           other.accessTokenExpiresAt == accessTokenExpiresAt &&
           other.isNewUser == isNewUser &&
+          other.knownDeviceToken == knownDeviceToken &&
           other.refreshToken == refreshToken &&
           other.user == user;
 
@@ -60,6 +67,7 @@ class AuthTokensDto {
       accessToken.hashCode +
       accessTokenExpiresAt.hashCode +
       isNewUser.hashCode +
+      knownDeviceToken.hashCode +
       refreshToken.hashCode +
       user.hashCode;
 

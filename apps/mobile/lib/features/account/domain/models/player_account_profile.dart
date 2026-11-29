@@ -41,7 +41,6 @@ abstract class ProfileChanges with _$ProfileChanges {
   const factory ProfileChanges({
     String? displayName,
     String? username,
-    @Default(false) bool removeUsername,
     String? locale,
     String? avatarUrl,
     @Default(false) bool removeAvatar,

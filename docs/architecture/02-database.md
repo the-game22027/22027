@@ -125,7 +125,8 @@ users (
 user_profiles (
   user_id uuid PK FK → users ON DELETE CASCADE,
   display_name text,                    -- 1..40 chars (app validation)
-  username citext NULL UQ,              -- optional handle for search/sharing
+  username citext NULL UQ,              -- login name and handle; NULL only until the first pick after a social sign-in (ADR-0031)
+  username_changed_at timestamptz NULL, -- set when a name replaces another; limits renames (DEC-92)
   avatar_url text NULL,
   locale text DEFAULT 'ar',             -- 'ar' | 'en' (A: Arabic-first; changeable)
   country_code char(2) NULL,

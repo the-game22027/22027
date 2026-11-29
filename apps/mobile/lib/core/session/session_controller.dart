@@ -24,6 +24,17 @@ class SessionController extends AsyncNotifier<StoredSession?> {
     state = AsyncData(session);
   }
 
+  /// Moves the player onto or off the "pick your name" screen (the router listens).
+  Future<void> rememberWhetherProfileSetupIsNeeded(
+    bool needsProfileSetup,
+  ) async {
+    final session = state.value;
+    if (session == null || session.needsProfileSetup == needsProfileSetup) {
+      return;
+    }
+    await startSession(session.copyWithNeedsProfileSetup(needsProfileSetup));
+  }
+
   /// Forgets the tokens on this device only. Revoking the session on the server is the
   /// caller's job (`POST /v1/auth/logout`), done before this while the token still works.
   Future<void> endSession() async {

@@ -8,7 +8,17 @@ export const REDACTED = '[REDACTED]';
  * Paths that must never appear in logs (CLAUDE.md §5). pino wildcards match one level, so the
  * sensitive keys are listed at the top level of a logged object and one level below it.
  */
-const SENSITIVE_KEYS = ['token', 'accessToken', 'refreshToken', 'idToken', 'code', 'password'];
+const SENSITIVE_KEYS = [
+  'token',
+  'accessToken',
+  'refreshToken',
+  'idToken',
+  'code',
+  'password',
+  'currentPassword',
+  'newPassword',
+  'knownDeviceToken',
+];
 
 export const REDACT_PATHS: string[] = [
   'req.headers.authorization',

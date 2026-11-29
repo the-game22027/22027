@@ -34,6 +34,7 @@ export interface NewUser {
   readonly id: string;
   readonly displayName: string;
   readonly avatarUrl: string | null;
+  readonly username?: string;
 }
 
 export interface ProfilePatch {
