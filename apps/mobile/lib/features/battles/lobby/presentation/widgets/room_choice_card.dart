@@ -27,8 +27,9 @@ class RoomChoiceRow extends StatelessWidget {
   );
 }
 
-/// One game or topic of the room setup: its mark and title, and a + button that adds it (a check
-/// once it is picked). Only the button acts; the card is a label.
+/// One game or topic of the room setup: its mark and title, and a + that turns into a check once it
+/// is picked. The whole card is the button, so the press ripples across all of it. The card is as
+/// wide as its title needs, never cut with dots.
 class RoomChoiceCard extends StatelessWidget {
   const RoomChoiceCard({
     required this.buildMark,
@@ -39,10 +40,10 @@ class RoomChoiceCard extends StatelessWidget {
     this.accent = NightMatchColors.amber,
     this.isPicked = false,
     super.key,
-    this.actionKey,
   });
 
-  static const width = 188.0;
+  static const _minWidth = 168.0;
+  static const _markSize = 36.0;
 
   /// Draws the card's mark in the given colour (a game's logo, a topic's ball).
   final Widget Function(Color color) buildMark;
@@ -52,72 +53,105 @@ class RoomChoiceCard extends StatelessWidget {
   final Color accent;
   final bool isPicked;
 
-  /// Null makes the button unavailable (the room is full).
+  /// Null makes the card unavailable (the room is full).
   final VoidCallback? onPressed;
-  final Key? actionKey;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: width,
-    padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 0),
-    decoration: BoxDecoration(
-      color: isPicked
-          ? accent.withValues(alpha: 0.12)
-          : NightMatchColors.card.withValues(alpha: 0.94),
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(MatchRadius.large),
-      border: Border.all(
+      side: BorderSide(
         color: isPicked ? accent : NightMatchColors.faintLine,
         width: isPicked ? 1.5 : 1,
       ),
-    ),
-    child: Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.14),
-            shape: BoxShape.circle,
-            border: Border.all(color: accent.withValues(alpha: 0.5)),
-          ),
-          child: buildMark(accent),
-        ),
-        const SizedBox(width: MatchSpacing.small),
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.matchText.label.copyWith(fontSize: 13),
-          ),
-        ),
-        if (tag != null) ...[
-          Text(
-            tag!,
-            style: context.matchText.digits.copyWith(
-              fontSize: 12,
-              color: NightMatchColors.muted,
+    );
+    return Semantics(
+      button: true,
+      selected: isPicked,
+      enabled: onPressed != null,
+      label: actionLabel,
+      excludeSemantics: true,
+      child: Material(
+        color: isPicked
+            ? Color.alphaBlend(
+                accent.withValues(alpha: 0.12),
+                NightMatchColors.card,
+              )
+            : NightMatchColors.card.withValues(alpha: 0.94),
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: IntrinsicWidth(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: _minWidth),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    _Circle(color: accent, child: buildMark(accent)),
+                    const SizedBox(width: MatchSpacing.small),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: context.matchText.label.copyWith(fontSize: 13),
+                      ),
+                    ),
+                    const SizedBox(width: MatchSpacing.medium),
+                    if (tag != null) ...[
+                      Text(
+                        tag!,
+                        style: context.matchText.digits.copyWith(
+                          fontSize: 12,
+                          color: NightMatchColors.muted,
+                        ),
+                      ),
+                      const SizedBox(width: MatchSpacing.small - 2),
+                    ],
+                    _Circle(
+                      color: isPicked ? accent : NightMatchColors.chalk,
+                      isFilled: isPicked,
+                      child: AppIcon(
+                        isPicked ? AppIcons.check : AppIcons.plus,
+                        size: 18,
+                        color: isPicked
+                            ? NightMatchColors.onAmber
+                            : NightMatchColors.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(width: MatchSpacing.small - 2),
-        ],
-        Material(
-          color: isPicked ? accent : NightMatchColors.raised,
-          shape: CircleBorder(
-            side: BorderSide(color: isPicked ? accent : NightMatchColors.line),
-          ),
-          child: IconButton(
-            key: actionKey,
-            tooltip: actionLabel,
-            constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-            padding: EdgeInsets.zero,
-            icon: AppIcon(isPicked ? AppIcons.check : AppIcons.plus, size: 18),
-            color: isPicked ? NightMatchColors.onAmber : NightMatchColors.ink,
-            disabledColor: NightMatchColors.disabled,
-            onPressed: onPressed,
-          ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+/// The round mark and the round add button share this size and look.
+class _Circle extends StatelessWidget {
+  const _Circle({
+    required this.color,
+    required this.child,
+    this.isFilled = false,
+  });
+
+  final Color color;
+  final Widget child;
+  final bool isFilled;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: RoomChoiceCard._markSize,
+    height: RoomChoiceCard._markSize,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: isFilled ? color : color.withValues(alpha: 0.14),
+      shape: BoxShape.circle,
+      border: Border.all(color: color.withValues(alpha: 0.5)),
     ),
+    child: child,
   );
 }

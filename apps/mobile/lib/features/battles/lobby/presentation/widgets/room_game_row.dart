@@ -21,13 +21,13 @@ class RoomGameRow extends StatelessWidget {
       cards: [
         for (final gameType in playableGameTypes)
           RoomChoiceCard(
+            key: Key('add-${convertGameTypeToCode(gameType)}'),
             buildMark: (color) =>
                 Icon(findGameIcon(gameType), color: color, size: 19),
             label: describeGameGuide(gameType, l10n).name,
             actionLabel: l10n.roomAddGameLabel(
               describeGameGuide(gameType, l10n).name,
             ),
-            actionKey: Key('add-${convertGameTypeToCode(gameType)}'),
             tag: findGameSeats(gameType) == GameSeats.fourOrMore ? '4+' : null,
             accent: findGameAccentColor(gameType),
             onPressed: isFull ? null : () => onAdd(gameType),

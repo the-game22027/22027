@@ -28,21 +28,21 @@ class RoomTopicRow extends StatelessWidget {
     return RoomChoiceRow(
       cards: [
         RoomChoiceCard(
+          key: const Key('topic-general'),
           buildMark: (color) =>
               AppIcon(AppIcons.stadium, color: color, size: 19),
           label: l10n.roomTopicsGeneral,
           actionLabel: l10n.roomPickTopicLabel(l10n.roomTopicsGeneral),
-          actionKey: const Key('topic-general'),
           isPicked: pickedSlugs.isEmpty,
           onPressed: onPickGeneral,
         ),
         for (final topic in topics)
           RoomChoiceCard(
+            key: Key('topic-${topic.slug}'),
             buildMark: (color) =>
                 AppIcon(AppIcons.ball, color: color, size: 19),
             label: topic.name,
             actionLabel: l10n.roomPickTopicLabel(topic.name),
-            actionKey: Key('topic-${topic.slug}'),
             tag: '${topic.countRoundsAtLevel(RoomDifficultyLevel.mixed)}',
             isPicked: pickedSlugs.contains(topic.slug),
             onPressed: () => onToggle(topic.slug),
