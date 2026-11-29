@@ -19,6 +19,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python3 -I` leaves the script folder out
+from svg_paths import fix_quadratics_in_markup  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 MOBILE = HERE.parent.parent
 CANVAS = MOBILE.parent.parent / "design" / "preview" / "project"
@@ -185,7 +188,7 @@ def main():
             unnamed.append((name, markup))
         if name in wanted:
             sys.exit(f"two different icons are named '{name}': fix tool/svg/icon_names.json")
-        wanted[name] = markup + "\n"
+        wanted[name] = fix_quadratics_in_markup(markup) + "\n"
         rows.append((name, sorted(boards), colored))
 
     ICONS_OUT.mkdir(parents=True, exist_ok=True)

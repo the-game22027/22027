@@ -12,6 +12,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python3 -I` leaves the script folder out
+from svg_paths import fix_quadratics_in_markup  # noqa: E402
+
 OUT = Path(__file__).resolve().parent.parent.parent / "assets" / "icons"
 KEEP = ("viewBox", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin")
 
@@ -36,7 +39,7 @@ def main():
     marker = f"<!-- lucide {lucide_name} {version.group(1) if version else ''} ISC -->".replace("  ", " ")
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{our_name}.svg").write_text(
-        f'{marker}<svg xmlns="http://www.w3.org/2000/svg" {attrs}>{inner}</svg>\n', encoding="utf8"
+        fix_quadratics_in_markup(f'{marker}<svg xmlns="http://www.w3.org/2000/svg" {attrs}>{inner}</svg>') + "\n", encoding="utf8"
     )
     print(f"wrote assets/icons/{our_name}.svg")
 
