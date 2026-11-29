@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الخيط · الأوض الخمسة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: -185px; top: 40px; width: 760px; height: 760px; border-radius: 50%; background: radial-gradient(closest-side, {{ glow }}, rgba(7,17,12,0) 100%)"></div>
+
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" style="position: absolute; inset: 0">
+    <path d="M120 844 L120 720" stroke="{{ seedStroke }}" stroke-width="3"></path>
+    <path d="M120 720 C 120 650, 270 660, 270 590" stroke="{{ seg0 }}" stroke-width="{{ seg0Width }}"></path>
+    <path d="M270 590 C 270 520, 120 530, 120 460" stroke="{{ seg1 }}" stroke-width="{{ seg1Width }}"></path>
+    <path d="M120 460 C 120 390, 270 400, 270 330" stroke="{{ seg2 }}" stroke-width="{{ seg2Width }}"></path>
+    <path d="M270 330 C 270 260, 195 270, 195 200" stroke="{{ seg3 }}" stroke-width="{{ seg3Width }}"></path>
+    <path d="M195 200 L195 110" stroke="{{ seg4 }}" stroke-width="{{ seg4Width }}" stroke-dasharray="2 8"></path>
+  </svg>
+
+  <sc-for list="{{ doors }}" as="door" hint-placeholder-count="5">
+    <div style="position: absolute; left: {{ door.left }}; top: {{ door.top }}; width: 56px; height: 72px; box-sizing: border-box; border-radius: 28px 28px 6px 6px; background: #0B1A12; border: {{ door.border }}; box-shadow: {{ door.shadow }}; display: flex; align-items: center; justify-content: center">
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ door.color }}">{{ door.no }}</span>
+    </div>
+  </sc-for>
+  <div style="position: absolute; left: {{ meLeft }}; top: {{ meTop }}; width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; background: #FFB21A; border: 3px solid #07110C; box-shadow: 0 0 16px rgba(255,178,26,0.7)"></div>
+  <div style="position: absolute; left: {{ rivalLeft }}; top: {{ rivalTop }}; width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; background: #5BB8FF; border: 3px solid #07110C; box-shadow: 0 0 16px rgba(91,184,255,0.7)"></div>
+
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(to top, rgba(7,17,12,0.97) 50%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["calm","play","wrong","right","jump","win","lose"],"default":"play"},"me":{"editor":"enum","options":["0","1","2","3","4","5"],"default":"2"},"rival":{"editor":"enum","options":["0","1","2","3","4","5"],"default":"1"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'play';
+    const me = Math.max(0, Math.min(5, Number(this.props.me ?? 2)));
+    const rival = Math.max(0, Math.min(5, Number(this.props.rival ?? 1)));
+    const looks = {
+      calm: { thread: '255,242,209', glow: 'rgba(255,242,209,0.08)', tint: 'rgba(0,0,0,0)' },
+      play: { thread: '255,178,26', glow: 'rgba(255,178,26,0.06)', tint: 'rgba(0,0,0,0)' },
+      wrong: { thread: '240,68,58', glow: 'rgba(240,68,58,0.14)', tint: 'rgba(240,68,58,0.04)' },
+      right: { thread: '47,211,107', glow: 'rgba(47,211,107,0.12)', tint: 'rgba(0,0,0,0)' },
+      jump: { thread: '255,178,26', glow: 'rgba(255,178,26,0.18)', tint: 'rgba(0,0,0,0)' },
+      win: { thread: '47,211,107', glow: 'rgba(47,211,107,0.20)', tint: 'rgba(0,0,0,0)' },
+      lose: { thread: '240,68,58', glow: 'rgba(240,68,58,0.16)', tint: 'rgba(240,68,58,0.04)' },
+    };
+    const look = looks[mode] || looks.play;
+    // Room 1 at the bottom, the end of the thread at the top.
+    const nodes = [{ x: 120, y: 720 }, { x: 270, y: 590 }, { x: 120, y: 460 }, { x: 270, y: 330 }, { x: 195, y: 200 }];
+    const lit = 'rgba(' + look.thread + ',0.85)';
+    const faint = 'rgba(238,243,234,0.08)';
+    const vals = { glow: look.glow, tint: look.tint, seedStroke: lit };
+    for (let i = 0; i < 5; i++) {
+      vals['seg' + i] = me > i ? lit : faint;
+      vals['seg' + i + 'Width'] = me > i ? 3 : 1.5;
+    }
+    vals.doors = nodes.map((n, i) => {
+      const passed = me > i;
+      const here = me === i;
+      return {
+        left: n.x - 28 + 'px',
+        top: n.y - 36 + 'px',
+        no: String(i + 1),
+        border: passed ? '1.5px solid ' + lit : here ? '1.5px solid rgba(243,246,239,0.55)' : '1px solid rgba(238,243,234,0.10)',
+        shadow: here ? '0 0 22px rgba(' + look.thread + ',0.35)' : 'none',
+        color: passed ? lit : here ? '#F3F6EF' : 'rgba(238,243,234,0.18)',
+      };
+    });
+    const spot = (room) => (room >= 5 ? { x: 195, y: 110 } : nodes[room]);
+    const mine = spot(me);
+    const theirs = spot(rival);
+    vals.meLeft = mine.x - 9 - 38 + 'px';
+    vals.meTop = mine.y - 9 + 'px';
+    vals.rivalLeft = theirs.x - 9 + 38 + 'px';
+    vals.rivalTop = theirs.y - 9 + 'px';
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

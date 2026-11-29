@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>السؤال بيتكشف</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Studio" mode="play" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="البازر" round="الجولة 2 من 3" segment-no="1" me-score="1" rival-score="0" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <section aria-label="السؤال" aria-live="polite" style="position: absolute; top: 140px; left: 24px; right: 24px; box-sizing: border-box; min-height: 220px; padding: 20px; border-radius: 22px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.16); display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 13px; color: #93A89A">اتكشف {{ shown }} من 6</span>
+      <span style="display: flex; gap: 4px">
+        <sc-for list="{{ chunks }}" as="chunk" hint-placeholder-count="6">
+          <span style="width: 14px; height: 4px; border-radius: 2px; background: {{ chunk.dot }}"></span>
+        </sc-for>
+      </span>
+    </div>
+    <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center">
+      <sc-for list="{{ chunks }}" as="chunk" hint-placeholder-count="6">
+        <sc-if value="{{ chunk.visible }}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 24px; font-weight: 600; line-height: 1.4">{{ chunk.text }}</span>
+        </sc-if>
+        <sc-if value="{{ chunk.hidden }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="width: {{ chunk.width }}; height: 22px; border-radius: 6px; background: #15261C"></span>
+        </sc-if>
+      </sc-for>
+    </p>
+  </section>
+
+  <div style="position: absolute; top: 384px; left: 24px; right: 24px; display: flex; justify-content: center">
+    <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #15261C; font-size: 14px; color: #93A89A">
+      لو جاوبت صح دلوقتي:
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: #FFB21A">{{ value }}</span>
+    </span>
+  </div>
+
+  <div style="position: absolute; top: 470px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 18px">
+    <a href="BuzzerAnswering.dc.html" aria-label="بازر: أنا عارف الإجابة" style="width: 168px; height: 168px; border-radius: 84px; background: #FFB21A; box-shadow: 0 0 0 10px rgba(255,178,26,0.14), 0 0 40px rgba(255,178,26,0.45); color: #1A1200; display: flex; align-items: center; justify-content: center; font-family: Lalezar, sans-serif; font-size: 40px; text-decoration: none">بازر!</a>
+    <p style="margin: 0; padding: 0 40px; font-size: 13px; line-height: 1.6; color: #93A89A; text-align: center">أول واحد يدوس يجاوب. لو غلطت، تتقفل الجولة دي وخصمك يكمّل.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.tick = setInterval(() => {
+      const shown = this.shownCount();
+      if (shown < 6) this.setState({ shown: shown + 1 });
+    }, 2500);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  shownCount() {
+    return (this.state && this.state.shown) || 2;
+  }
+  renderVals() {
+    const shown = this.shownCount();
+    const parts = ['مين اللاعب', 'اللي سجّل', 'هاتريك', 'في نهائي', 'كأس العالم', 'سنة 1966؟'];
+    const widths = [96, 80, 64, 72, 88, 84];
+    return {
+      shown: String(shown),
+      value: String(10 + 2 * (6 - shown)),
+      chunks: parts.map((text, index) => ({
+        text,
+        visible: index < shown,
+        hidden: index >= shown,
+        width: widths[index] + 'px',
+        dot: index < shown ? '#FFB21A' : 'rgba(238,243,234,0.16)',
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

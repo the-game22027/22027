@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GAME_TYPES } from '@modules/question-bank';
+import { GAME_TYPES, MAX_VAULT_ANSWER, MAX_VAULT_QUESTIONS } from '@modules/question-bank';
 import { ROCK_PAPER_SCISSORS_CHOICES } from '../domain/first-mover/rock-paper-scissors-duel';
 import { ONE_TWO_PASS_TYPES } from '../domain/games/one-two-rules';
 
@@ -9,7 +9,8 @@ const battleId = z.uuid();
 const roundNo = z.number().int().positive();
 const answerText = z.string().max(500);
 
-export const joinMatchmakingCommand = z.object({ clientMsgId, gameType: z.enum(GAME_TYPES) });
+/** No `gameType`: the random match of segments (08 §19.3); a game only where `singleGameQueues` is on. */
+export const joinMatchmakingCommand = z.object({ clientMsgId, gameType: z.enum(GAME_TYPES).optional() });
 export const leaveMatchmakingCommand = z.object({ clientMsgId });
 export const readyCommand = z.object({ clientMsgId, battleId });
 export const rockPaperScissorsPickCommand = z.object({
@@ -44,10 +45,45 @@ export const hexPickCommand = z.object({
   cell: z.number().int().min(0),
   clear: z.boolean().optional(),
 });
-/** The code is checked against the round's digit count by the rules (`INVALID_CODE`). */
-export const vaultTryCommand = z.object({ clientMsgId, battleId, roundNo, code: z.string().regex(/^[0-9]{1,9}$/) });
+/** The answer count is checked against the round's slots by the rules (`INVALID_CODE`). */
+export const vaultTryCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  answers: z.array(z.number().int().min(0).max(MAX_VAULT_ANSWER)).min(1).max(MAX_VAULT_QUESTIONS),
+});
 /** `mines:bury`, `mines:answer` and `mines:scan` share one shape (08 §10.3); so does `auction:answer`. */
 export const oneTwoPassCommand = z.object({ clientMsgId, battleId, roundNo, passType: z.enum(ONE_TWO_PASS_TYPES) });
+/** The line is checked against the board by the rules (`INVALID_LINE`); `bridge:answer` uses `minesTextCommand`. */
+/** The room is checked against the sender's progress by the rules (`NOT_YOUR_ROOM`). */
+export const threadAnswerCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  room: z.number().int().min(0),
+  answer: z.strictObject({ text: answerText }),
+});
+export const threadJumpCommand = z.object({ clientMsgId, battleId, roundNo, room: z.number().int().min(0) });
+/** A clue's length and the player names in it are checked by the server (`CLUE_TOO_LONG`, `CLUE_NAMES_A_PLAYER`). */
+export const imposterClueCommand = z.object({ clientMsgId, battleId, roundNo, text: answerText });
+export const imposterVoteCommand = z.object({ clientMsgId, battleId, roundNo, participantId: z.uuid() });
+export const imposterGuessCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  answer: z.strictObject({ text: answerText }),
+});
+/** HIGH_PRESS (08 §20.4): whether the card was dealt to the sender is checked by the rules (`CARD_NOT_DEALT`). */
+export const pressStackCommand = z.object({ clientMsgId, battleId, roundNo, cardId: z.string().min(1).max(120) });
+/** `press:challenge` and `press:claim` carry nothing but the round. */
+export const pressCallCommand = z.object({ clientMsgId, battleId, roundNo });
+export const pressProveCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  answer: z.strictObject({ text: answerText }),
+});
+export const bridgePickCommand = z.object({ clientMsgId, battleId, roundNo, line: z.number().int().min(0) });
 export const minesTextCommand = z.object({
   clientMsgId,
   battleId,
@@ -56,4 +92,5 @@ export const minesTextCommand = z.object({
 });
 export const resyncCommand = z.object({ clientMsgId, battleId, lastSeq: z.number().int().nonnegative().optional() });
 export const forfeitCommand = z.object({ clientMsgId, battleId });
+export const roomResyncCommand = z.object({ clientMsgId, roomId: z.uuid() });
 export const timeSyncCommand = z.object({ t0: z.number() });

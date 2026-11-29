@@ -2,8 +2,8 @@ import type { Logger } from '@nestjs/common';
 import type {
   AnswerCatalogQuery,
   AnswerChecker,
-  GameType,
   LinkGraphQuery,
+  PlayerFactsQuery,
   RoundContentQuery,
 } from '@modules/question-bank';
 import type { Clock } from '@shared/kernel';
@@ -20,15 +20,22 @@ import {
 } from '../domain/first-mover/rock-paper-scissors-duel';
 import type { ParticipantId, RoundAction, RoundResult } from '../domain/games/game-rules';
 import { calculateLeaderboardPoints } from '../domain/leaderboard-points';
-import { placeParticipantsByScore } from '../domain/placements';
+import { type Placement, placeParticipantsByScore } from '../domain/placements';
 import { type RandomSource, randomIntegerBetween } from '../domain/random-source';
+import { placeParticipantsBySegments, scoreSegment, type SegmentResult } from '../domain/segments';
 import type {
   AuctionGameSettings,
   VaultGameSettings,
   HexGameSettings,
   LineupGameSettings,
   OneTwoGameSettings,
+  BridgeGameSettings,
+  ThreadGameSettings,
+  ImposterGameSettings,
+  HighPressGameSettings,
   BattleConfigSnapshot,
+  BattleSegmentSnapshot,
+  GameSettings,
   GridGameSettings,
   MinesGameSettings,
   RevealGameSettings,
@@ -43,6 +50,10 @@ import { VaultRoundRunner } from './rounds/vault-round-runner';
 import { HexRoundRunner } from './rounds/hex-round-runner';
 import { LineupRoundRunner } from './rounds/lineup-round-runner';
 import { OneTwoRoundRunner } from './rounds/one-two-round-runner';
+import { BridgeRoundRunner } from './rounds/bridge-round-runner';
+import { ThreadRoundRunner } from './rounds/thread-round-runner';
+import { ImposterRoundRunner } from './rounds/imposter-round-runner';
+import { HighPressRoundRunner } from './rounds/high-press-round-runner';
 import { MinesRoundRunner } from './rounds/mines-round-runner';
 import { RevealRoundRunner } from './rounds/reveal-round-runner';
 import type {
@@ -77,6 +88,7 @@ export interface LiveBattleDependencies {
   checker: AnswerChecker;
   catalog: AnswerCatalogQuery;
   linkGraph: LinkGraphQuery;
+  playerFacts: PlayerFactsQuery;
   logger: Logger;
   random: RandomSource;
   /** Called once when the battle ends for any reason; the engine forgets it and frees its players. */
@@ -96,7 +108,13 @@ export class LiveBattle {
   private queue: Promise<unknown> = Promise.resolve();
   private readonly timers = new Map<string, ScheduledTimer>();
   private readonly acks = new Map<string, Ack>();
+  /** Raw points over the whole battle, and in the current segment (08 §19). */
   private readonly scores = new Map<ParticipantId, number>();
+  private readonly segmentScores = new Map<ParticipantId, number>();
+  private readonly segmentResults: SegmentResult[][] = [];
+  private segmentIndex = -1;
+  private roundsPlayedInSegment = 0;
+  /** Index in `questionIds` of the current round; a segment ended early by `targetScore` skips the rest of its own. */
   private roundIndex = -1;
   private runner: RoundRunner | null = null;
   private roundActionCount = 0;
@@ -116,7 +134,9 @@ export class LiveBattle {
 
   constructor(
     readonly id: string,
-    readonly gameType: GameType,
+    readonly mode: 'MATCHMAKING' | 'ROOM',
+    /** The room that plays this battle, for a room battle. */
+    readonly roomId: string | null,
     readonly participants: LiveParticipant[],
     private readonly questionIds: string[],
     private readonly config: BattleConfigSnapshot,
@@ -134,13 +154,34 @@ export class LiveBattle {
     return this.participants.filter((participant) => !participant.forfeited);
   }
 
+  /** The segment being played; the first one before the battle starts. */
+  private get segment(): BattleSegmentSnapshot {
+    return this.config.segments[Math.max(this.segmentIndex, 0)];
+  }
+
+  private get game(): GameSettings {
+    return this.segment.game;
+  }
+
+  /** Where a segment's rounds start in `questionIds`: after every earlier segment's rounds. */
+  private firstRoundIndexOf(segmentIndex: number): number {
+    return this.config.segments.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.roundCount, 0);
+  }
+
+  private nextRoundIndex(): number {
+    return this.firstRoundIndexOf(this.segmentIndex) + this.roundsPlayedInSegment;
+  }
+
   /** Announces the battle and starts the ready countdown. */
   open(): Promise<void> {
     return this.runInQueue(async () => {
       this.schedule('ready', this.readyDeadlineAt, () => this.onReadyDeadline());
       await this.emit('battle:found', (viewer) => ({
-        gameType: this.gameType,
-        mode: 'MATCHMAKING',
+        // The first segment's game; `segments` lists them all (08 §19.5).
+        gameType: this.segment.gameType,
+        segments: this.segmentList(),
+        mode: this.mode,
+        ...(this.roomId ? { roomId: this.roomId } : {}),
         players: this.playersFor(viewer),
         youParticipantId: viewer.id,
         config: this.publicConfig(),
@@ -390,7 +431,47 @@ export class LiveBattle {
     const now = this.deps.clock.now();
     await this.deps.repository.markBattleStarted(this.id, now);
     await this.emit('battle:started', (viewer) => ({ startedAt: now.toISOString(), players: this.playersFor(viewer) }));
+    await this.startSegment(0);
+  }
+
+  /** A segment starts fresh: its own scores, first mover and carry-over, as if its game were the whole battle. */
+  private async startSegment(segmentIndex: number): Promise<void> {
+    this.segmentIndex = segmentIndex;
+    this.roundsPlayedInSegment = 0;
+    for (const participant of this.participants) this.segmentScores.set(participant.id, 0);
+    this.firstMoverId = null;
+    this.lastRoundWinnerId = null;
+    this.carryOver = undefined;
+    // The previous game's last round is over: a snapshot during this segment's first-mover duel shows no round.
+    this.runner = null;
+    const segment = this.segment;
+    await this.emit('segment:start', () => ({
+      segmentNo: segment.segmentNo,
+      gameType: segment.gameType,
+      roundCount: segment.roundCount,
+      firstRoundNo: this.firstRoundIndexOf(segmentIndex) + 1,
+      config: this.publicConfig(),
+    }));
     await this.decideFirstMoverThenStartRound();
+  }
+
+  /** `segment:end` with each player's places, then the next segment after a pause, or the end of the battle. */
+  private async endSegment(now: Date): Promise<void> {
+    const results = scoreSegment(
+      new Map(
+        this.activeParticipants.map((participant) => [participant.id, this.segmentScores.get(participant.id) ?? 0]),
+      ),
+      this.config.pointsPerPlayerBeaten,
+    );
+    this.segmentResults.push(results);
+    await this.emit('segment:end', () => ({ segmentNo: this.segment.segmentNo, results }));
+    if (this.segmentIndex + 1 < this.config.segments.length) {
+      this.schedule('next-segment', new Date(now.getTime() + this.config.engine.betweenSegmentsMs), () =>
+        this.startSegment(this.segmentIndex + 1),
+      );
+    } else {
+      await this.completeBattle();
+    }
   }
 
   /** Not read through a narrowed `this.status`: awaited work may have finished the battle. */
@@ -402,8 +483,8 @@ export class LiveBattle {
 
   /** Decides who moves first in the next round, then starts it. A rock-paper-scissors duel starts it once decided. */
   private async decideFirstMoverThenStartRound(): Promise<void> {
-    const { firstMover, firstMoverAfterRound1 = 'ALTERNATE', rps } = this.config.game;
-    const roundNo = this.roundIndex + 2;
+    const { firstMover, firstMoverAfterRound1 = 'ALTERNATE', rps } = this.game;
+    const roundNo = this.nextRoundIndex() + 1;
     const active = this.activeParticipants.map((participant) => participant.id);
     if (firstMover === 'NONE') {
       this.firstMoverId = null;
@@ -441,7 +522,7 @@ export class LiveBattle {
 
   private async openDuelAttempt(): Promise<void> {
     const duel = this.duel;
-    const rps = this.config.game.rps;
+    const rps = this.game.rps;
     if (!duel || !rps) return;
     const now = this.deps.clock.now();
     const deadline = new Date(now.getTime() + rps.pickMs);
@@ -478,7 +559,7 @@ export class LiveBattle {
 
   /** Reveals both throws together; then the next attempt, or round 1 with the winner moving first. */
   private async closeDuelAttempt(): Promise<void> {
-    const rps = this.config.game.rps;
+    const rps = this.game.rps;
     if (this.status !== 'PICKING_FIRST' || !this.duel || !rps) return;
     for (const key of [...this.timers.keys()]) if (key.startsWith('rps-')) this.cancel(key);
     const { duel, closed, decision } = closeAttempt(this.duel, this.deps.random);
@@ -498,7 +579,7 @@ export class LiveBattle {
     this.duel = null;
     this.firstMoverId = decision.winnerId;
     await this.recordFirstMover({
-      beforeRound: this.roundIndex + 2,
+      beforeRound: this.nextRoundIndex() + 1,
       winnerId: decision.winnerId,
       decidedBy: decision.decidedBy,
       attempts: duel.closedAttempts.map(({ attempt, picks }) => ({ attempt, picks })),
@@ -515,7 +596,8 @@ export class LiveBattle {
   }
 
   private async startNextRound(): Promise<void> {
-    this.roundIndex += 1;
+    this.roundIndex = this.nextRoundIndex();
+    this.roundsPlayedInSegment += 1;
     const roundNo = this.roundIndex + 1;
     const locales = [...new Set(this.participants.map((participant) => participant.locale))];
     const content = await this.deps.rounds.getContentForEngine(this.questionIds[this.roundIndex], locales);
@@ -524,64 +606,52 @@ export class LiveBattle {
     // The registry of 08 §2.2: the one place that picks a mechanic from the game type.
     switch (content.body.gameType) {
       case 'GRID':
-        this.runner = new GridRoundRunner(roundNo, content, this.config.game as GridGameSettings, latencyGraceMs, host);
+        this.runner = new GridRoundRunner(roundNo, content, this.game as GridGameSettings, latencyGraceMs, host);
         break;
       case 'MINES':
-        this.runner = new MinesRoundRunner(
-          roundNo,
-          content,
-          this.config.game as MinesGameSettings,
-          latencyGraceMs,
-          host,
-        );
+        this.runner = new MinesRoundRunner(roundNo, content, this.game as MinesGameSettings, latencyGraceMs, host);
         break;
       case 'AUCTION':
-        this.runner = new AuctionRoundRunner(
-          roundNo,
-          content,
-          this.config.game as AuctionGameSettings,
-          latencyGraceMs,
-          host,
-        );
+        this.runner = new AuctionRoundRunner(roundNo, content, this.game as AuctionGameSettings, latencyGraceMs, host);
         break;
       case 'HEX':
-        this.runner = new HexRoundRunner(roundNo, content, this.config.game as HexGameSettings, latencyGraceMs, host);
+        this.runner = new HexRoundRunner(roundNo, content, this.game as HexGameSettings, latencyGraceMs, host);
         break;
       case 'LINEUP':
-        this.runner = new LineupRoundRunner(
-          roundNo,
-          content,
-          this.config.game as LineupGameSettings,
-          latencyGraceMs,
-          host,
-        );
+        this.runner = new LineupRoundRunner(roundNo, content, this.game as LineupGameSettings, latencyGraceMs, host);
         break;
       case 'ONE_TWO':
-        this.runner = new OneTwoRoundRunner(
+        this.runner = new OneTwoRoundRunner(roundNo, content, this.game as OneTwoGameSettings, latencyGraceMs, host);
+        break;
+      case 'IMPOSTER':
+        this.runner = new ImposterRoundRunner(
           roundNo,
           content,
-          this.config.game as OneTwoGameSettings,
+          this.game as ImposterGameSettings,
           latencyGraceMs,
           host,
         );
         break;
+      case 'THREAD':
+        this.runner = new ThreadRoundRunner(roundNo, content, this.game as ThreadGameSettings, latencyGraceMs, host);
+        break;
+      case 'BRIDGE':
+        this.runner = new BridgeRoundRunner(roundNo, content, this.game as BridgeGameSettings, latencyGraceMs, host);
+        break;
       case 'VAULT':
-        this.runner = new VaultRoundRunner(
+        this.runner = new VaultRoundRunner(roundNo, content, this.game as VaultGameSettings, latencyGraceMs, host);
+        break;
+      case 'HIGH_PRESS':
+        this.runner = new HighPressRoundRunner(
           roundNo,
           content,
-          this.config.game as VaultGameSettings,
+          this.game as HighPressGameSettings,
           latencyGraceMs,
           host,
         );
         break;
       default:
-        this.runner = new RevealRoundRunner(
-          roundNo,
-          content,
-          this.config.game as RevealGameSettings,
-          latencyGraceMs,
-          host,
-        );
+        this.runner = new RevealRoundRunner(roundNo, content, this.game as RevealGameSettings, latencyGraceMs, host);
     }
     this.roundActionCount = 0;
     await this.deps.repository.markRoundStarted(this.id, roundNo, this.deps.clock.now());
@@ -590,13 +660,14 @@ export class LiveBattle {
 
   private roundHost(): RoundHost {
     return {
-      gameType: this.gameType,
+      gameType: this.segment.gameType,
       firstMoverId: this.firstMoverId,
       carryOver: this.carryOver,
       random: this.deps.random,
       checker: this.deps.checker,
       catalog: this.deps.catalog,
       linkGraph: this.deps.linkGraph,
+      playerFacts: this.deps.playerFacts,
       answerRules: this.config.answers,
       now: () => this.deps.clock.now(),
       participants: () => this.participants,
@@ -630,6 +701,7 @@ export class LiveBattle {
     await this.deps.repository.closeRound(this.id, runner.roundNo, result, now);
     for (const [participantId, points] of Object.entries(result.points)) {
       this.scores.set(participantId, (this.scores.get(participantId) ?? 0) + points);
+      this.segmentScores.set(participantId, (this.segmentScores.get(participantId) ?? 0) + points);
     }
     this.lastRoundWinnerId = result.winnerParticipantId;
     this.carryOver = result.carryOver;
@@ -653,33 +725,48 @@ export class LiveBattle {
       })),
     }));
     if (this.status !== 'IN_PROGRESS') return;
-    if (this.roundIndex + 1 < this.questionIds.length && !this.hasAnyoneReachedTargetScore()) {
+    if (this.roundsPlayedInSegment < this.segment.roundCount && !this.hasAnyoneReachedTargetScore()) {
       this.schedule('next-round', new Date(now.getTime() + this.config.engine.betweenRoundsMs), () =>
         this.decideFirstMoverThenStartRound(),
       );
     } else {
-      await this.completeBattle();
+      await this.endSegment(now);
     }
   }
 
-  /** A game type with `targetScore` ends as soon as one score reaches it (08 §11.7). */
+  /** A game type with `targetScore` ends its segment as soon as one score in it reaches it (08 §11.7, §19.1). */
   private hasAnyoneReachedTargetScore(): boolean {
-    const target = this.config.game.targetScore;
+    const target = this.game.targetScore;
     if (target === undefined || target === null) return false;
-    return [...this.scores.values()].some((score) => score >= target);
+    return [...this.segmentScores.values()].some((score) => score >= target);
+  }
+
+  /** The battle's score of a player: raw points in a one-game battle, place points across segments otherwise. */
+  private battleScoreOf(participantId: ParticipantId): number {
+    if (this.config.segments.length === 1) return this.scores.get(participantId) ?? 0;
+    return this.segmentResults.reduce(
+      (sum, segment) => sum + (segment.find((line) => line.participantId === participantId)?.placePoints ?? 0),
+      0,
+    );
   }
 
   /** Those still in the battle are placed by score; those who left come after them, all as losses (DEC-33). */
   private async completeBattle(endReason: 'COMPLETED' | 'FORFEIT' = 'COMPLETED'): Promise<void> {
     const active = this.activeParticipants;
-    const stillIn = placeParticipantsByScore(
-      new Map(active.map((participant) => [participant.id, this.scores.get(participant.id) ?? 0])),
-    );
+    const stillIn: Placement[] =
+      this.config.segments.length === 1
+        ? placeParticipantsByScore(
+            new Map(active.map((participant) => [participant.id, this.scores.get(participant.id) ?? 0])),
+          )
+        : placeParticipantsBySegments(
+            active.map((participant) => participant.id),
+            this.segmentResults,
+          );
     const left = this.participants
       .filter((participant) => participant.forfeited)
       .map((participant) => ({
         participantId: participant.id,
-        score: this.scores.get(participant.id) ?? 0,
+        score: this.battleScoreOf(participant.id),
         placement: active.length + 1,
         outcome: 'LOSS' as const,
       }));
@@ -733,7 +820,8 @@ export class LiveBattle {
         seq: this.seq,
         serverTime,
         type,
-        data: dataFor(viewer),
+        // Every runner's round:start says which segment it belongs to (08 §19.5).
+        data: type === 'round:start' ? { ...dataFor(viewer), segmentNo: this.segment.segmentNo } : dataFor(viewer),
       });
     }
     return Promise.resolve();
@@ -742,8 +830,12 @@ export class LiveBattle {
   private snapshotFor(viewer: LiveParticipant): Record<string, unknown> {
     return {
       status: this.status,
-      gameType: this.gameType,
-      mode: 'MATCHMAKING',
+      gameType: this.segment.gameType,
+      segments: this.segmentList(),
+      segmentNo: this.segment.segmentNo,
+      config: this.publicConfig(),
+      mode: this.mode,
+      ...(this.roomId ? { roomId: this.roomId } : {}),
       players: this.playersFor(viewer),
       ...this.firstMoverSnapshotFor(viewer),
       ...(this.runner ? { currentRound: this.runner.snapshotFor(viewer) } : {}),
@@ -783,18 +875,28 @@ export class LiveBattle {
     }));
   }
 
-  /** What a client may know about the rules: timers and attempts, never content (WEBSOCKET.md §4.3). */
+  /** Every segment's game and rounds (public from `battle:found` on), with the results of those already played. */
+  private segmentList(): Record<string, unknown>[] {
+    return this.config.segments.map((segment, index) => ({
+      segmentNo: segment.segmentNo,
+      gameType: segment.gameType,
+      roundCount: segment.roundCount,
+      ...(this.segmentResults[index] ? { results: this.segmentResults[index] } : {}),
+    }));
+  }
+
+  /** What a client may know about the current segment's rules: timers and attempts, never content (WEBSOCKET.md §4.3). */
   private publicConfig(): Record<string, unknown> {
     const hidden = new Set(['enabled', 'points', 'selection']);
-    const rules = Object.fromEntries(Object.entries(this.config.game).filter(([key]) => !hidden.has(key)));
+    const rules = Object.fromEntries(Object.entries(this.game).filter(([key]) => !hidden.has(key)));
     // Bot timing stays on the server: it would tell a player when the bot is about to pick.
-    if (this.config.game.rps) {
-      const { pickMs, maxReplays, revealMs } = this.config.game.rps;
+    if (this.game.rps) {
+      const { pickMs, maxReplays, revealMs } = this.game.rps;
       rules['rps'] = { pickMs, maxReplays, revealMs };
     }
     return {
       ...rules,
-      roundCount: this.questionIds.length,
+      roundCount: this.segment.roundCount,
       betweenRoundsMs: this.config.engine.betweenRoundsMs,
       answerMaxLength: this.config.answers.maxLength,
     };

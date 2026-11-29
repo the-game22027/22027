@@ -43,7 +43,14 @@ export interface RevealRoundState {
 /** What happened in a round, in game terms; the engine turns these into localized protocol events. */
 export type RevealEvent =
   | { type: 'ROUND_STARTED'; roundNo: number; stepCount: number }
-  | { type: 'CLUE_REVEALED'; roundNo: number; index: number; nextClueAt: Date | null }
+  | {
+      type: 'CLUE_REVEALED';
+      roundNo: number;
+      index: number;
+      nextClueAt: Date | null;
+      /** What a correct answer scores with this many steps shown, so players see what waiting costs. */
+      pointsIfCorrect: number;
+    }
   | { type: 'BUZZED'; roundNo: number; participantId: ParticipantId; answerDeadlineAt: Date }
   | {
       type: 'WRONG_ANSWER';
@@ -148,6 +155,12 @@ export class RevealAndBuzzRules {
     return { state: remaining, effects: [] };
   }
 
+  /** A correct answer's points with [stepsRevealed] of [stepCount] steps shown: fewer steps, more points. */
+  pointsForCorrectAnswer(stepCount: number, stepsRevealed: number): number {
+    const unrevealed = stepCount - stepsRevealed;
+    return this.config.points.correct + this.config.points.perUnrevealedStep * unrevealed;
+  }
+
   /** Whether this participant may not buzz again this round. */
   isLockedOut(state: RevealRoundState, participant: ParticipantId): boolean {
     return (state.attemptsUsed[participant] ?? 0) >= this.config.attemptsPerPlayer;
@@ -169,7 +182,13 @@ export class RevealAndBuzzRules {
       effects: [
         {
           type: 'EMIT',
-          event: { type: 'CLUE_REVEALED', roundNo: state.roundNo, index, nextClueAt: isLast ? null : deadline },
+          event: {
+            type: 'CLUE_REVEALED',
+            roundNo: state.roundNo,
+            index,
+            nextClueAt: isLast ? null : deadline,
+            pointsIfCorrect: this.pointsForCorrectAnswer(state.stepCount, index),
+          },
         },
         { type: 'SCHEDULE', timer: isLast ? FINAL_TIMER : REVEAL_TIMER, at: deadline },
       ],
@@ -210,8 +229,7 @@ export class RevealAndBuzzRules {
     now: Date,
   ): Step {
     if (command.verdict === 'CORRECT') {
-      const unrevealed = state.stepCount - state.stepsRevealed;
-      const points = this.config.points.correct + this.config.points.perUnrevealedStep * unrevealed;
+      const points = this.pointsForCorrectAnswer(state.stepCount, state.stepsRevealed);
       const action: RoundAction = {
         participantId: from,
         kind: 'ANSWER',

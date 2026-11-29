@@ -1,10 +1,13 @@
-import type { TypedAnswerRules } from '@modules/question-bank';
+import type { GameType, TypedAnswerRules } from '@modules/question-bank';
+import type { PlayerCount, RoomSegmentLimits } from '../domain/rooms/room-rules';
 import type { LeaderboardPointsRule } from '../domain/leaderboard-points';
 import type { BotProfile } from '../domain/bots/reveal-and-buzz-bot';
 import type { FirstMoverAfterRound1, FirstMoverMethod } from '../domain/first-mover/next-first-mover';
+import type { BridgeWrongLine } from '../domain/games/bridge-rules';
 import type { GridConfig } from '../domain/games/grid-rules';
 import type { OneTwoPassType } from '../domain/games/one-two-rules';
 import type { RevealAndBuzzConfig } from '../domain/games/reveal-and-buzz-rules';
+import type { ThreadTimeUp } from '../domain/games/thread-rules';
 
 export const BATTLE_SETTINGS = Symbol('BATTLE_SETTINGS');
 
@@ -23,10 +26,34 @@ export interface FirstMoverSettings {
 interface CommonGameSettings extends FirstMoverSettings {
   enabled: boolean;
   roundCount: number;
-  /** null = any difficulty. Seen questions are skipped by the engine, not by config (DEC-44). */
-  selection: { difficulties: number[] | null };
+  /**
+   * null = any difficulty. Seen questions are skipped by the engine, not by config (DEC-44). `followsRoomLevel`
+   * false: a room's level is ignored and these difficulties always apply (IMPOSTER, 08 §18.7); missing = true.
+   */
+  selection: { difficulties: number[] | null; followsRoomLevel?: boolean };
   /** The battle ends as soon as a score reaches this (08 §11.7); `roundCount` is then only the most rounds. */
   targetScore?: number | null;
+  /** Players in a room (08 §18.1). Missing: a duel, exactly 2. */
+  players?: PlayerCount;
+}
+
+/** Difficulty levels a room's host picks from (ADR-0020); `MIXED` is no filter. */
+export const ROOM_DIFFICULTY_LEVELS = ['MIXED', 'EASY', 'MEDIUM', 'HARD'] as const;
+export type RoomDifficultyLevel = (typeof ROOM_DIFFICULTY_LEVELS)[number];
+
+/** Private rooms (03 §3.4). Every value is configuration (DEC-38, DEC-42, DEC-64). */
+export interface RoomSettings {
+  maxPlayers: number;
+  /** A room with no activity for this long closes. */
+  idleMs: number;
+  /** Which question difficulties each level plays. */
+  difficultyLevels: Record<Exclude<RoomDifficultyLevel, 'MIXED'>, number[]>;
+  /** What the host may put in the segment list (08 §19.4, DEC-87 c). */
+  segments: RoomSegmentLimits;
+  /** How many topics a room may filter on at once (08 §8.1, DEC-64). */
+  maxTopics: number;
+  /** In-app invites (03 §3.6, DEC-90): how long one waits, and how many ids one request may invite. */
+  invites: { ttlMs: number; maxPerRequest: number };
 }
 
 /** The `GRID` section of the battle config (08 §6). */
@@ -79,7 +106,7 @@ export interface HexGameSettings extends CommonGameSettings {
   points: { boardWin: number };
 }
 
-/** The `VAULT` section of the battle config (08 §12.6). The code has one digit per question of the content. */
+/** The `VAULT` section of the battle config (08 §12.6). The code has one answer (an integer) per question of the content. */
 export interface VaultGameSettings extends CommonGameSettings {
   roundMs: number;
   lockoutMs: number[];
@@ -113,6 +140,70 @@ export interface OneTwoGameSettings extends CommonGameSettings {
   points: { rallyWin: number };
 }
 
+/** The `BRIDGE` section of the battle config (08 §16.6). The board size comes with the content; answers from the link graph. */
+export interface BridgeGameSettings extends CommonGameSettings {
+  /** DEC-85. */
+  pickMs: number;
+  answerMs: number;
+  wrongLine: BridgeWrongLine;
+  /** The first season of the club goals behind the answers, shown on the board (DEC-85), e.g. `2012-13`. */
+  goalsSince: string;
+  showWrongAnswers: boolean;
+  points: { square: number };
+}
+
+/**
+ * The `HIGH_PRESS` section of the battle config (08 §20.8, DEC-89). The cards and who fits them come from the
+ * player facts (ADR-0027); which cards exist and who is eligible is the bundle's, not this config's.
+ */
+export interface HighPressGameSettings extends CommonGameSettings {
+  turnMs: number;
+  proveMs: number;
+  maxDepth: number;
+  cardsPerTurn: number;
+  /** `pots[d - 1]` is the pot at depth `d` (DEC-89 b). */
+  pots: number[];
+  /** DEC-89 c. */
+  claimsPerRound: number;
+  claimMinDepth: number;
+  /** Hidden tiers (08 §20.2): `wideFrom`+ players fit is wide, `tightFrom` to `wideFrom − 1` tight, fewer razor. */
+  tiers: { wideFrom: number; tightFrom: number };
+  maxClubCards: number;
+  /** `BATTLE`: a name used in a proof cannot be used again in the battle; `ROUND`: only in its round. */
+  burnScope: 'BATTLE' | 'ROUND';
+  turnTimeout: 'OPPONENT_WINS_POT' | 'NOBODY_WINS_POT';
+  /** Best-known unburned players who fitted, shown after the round (08 §20.3). */
+  revealExamples: number;
+  showWrongAnswers: boolean;
+  /** How the bot plays (08 §20.7); how much it knows comes from its profile. */
+  bot: { challengeChance: number; claimFromPot: number; bluffChance: number };
+}
+
+/** The `THREAD` section of the battle config (08 §17.6). The rooms come with the content. */
+export interface ThreadGameSettings extends CommonGameSettings {
+  /** DEC-86. */
+  roundMs: number;
+  lockoutMs: number[];
+  hint: { afterMs: number };
+  jump: { perThread: number };
+  timeUp: ThreadTimeUp;
+  showWrongAnswers: boolean;
+  points: { thread: number };
+}
+
+/** The `IMPOSTER` section of the battle config (08 §18.6). Rooms only: no bot, no matchmaking. */
+export interface ImposterGameSettings extends CommonGameSettings {
+  /** True: one round per player so everyone is imposter once, `roundCount` the most (DEC-58). */
+  oneRoundPerPlayer: boolean;
+  clueRounds: number;
+  clueMs: number;
+  maxClueLength: number;
+  voteMs: number;
+  guessMs: number;
+  tieIsCatch: boolean;
+  points: { rightVote: number; onlyRightVote: number; perMissedVote: number; rightGuess: number };
+}
+
 /** One reveal-and-buzz game type's section of the battle config (08 §6). */
 export interface RevealGameSettings extends CommonGameSettings, Omit<RevealAndBuzzConfig, 'latencyGraceMs'> {
   /** CAREER only: show the years of each spell (08 §3.1). */
@@ -123,12 +214,33 @@ export interface RevealGameSettings extends CommonGameSettings, Omit<RevealAndBu
 export interface BattleSettings {
   /** True for placeholder values; production refuses to start with them. */
   devOnly: boolean;
-  engine: { readyTimeoutMs: number; latencyGraceMs: number; betweenRoundsMs: number; reconnectGraceMs: number };
+  engine: {
+    readyTimeoutMs: number;
+    latencyGraceMs: number;
+    betweenRoundsMs: number;
+    /** The pause after `segment:end` before the next segment starts (08 §19.1). */
+    betweenSegmentsMs: number;
+    reconnectGraceMs: number;
+  };
+  /** How a segment's places become place points (08 §19.2, DEC-87 b). */
+  segments: { pointsPerPlayerBeaten: number };
   /** How often the matcher pairs tickets, and how long a disconnected player keeps their ticket (03 §3.3). */
-  matchmaking: { botFallbackAfterMs: number; tickMs: number; queueDisconnectGraceMs: number };
+  matchmaking: {
+    botFallbackAfterMs: number;
+    tickMs: number;
+    queueDisconnectGraceMs: number;
+    /**
+     * Also a queue per game type, joined by naming the game: for development, tests and playtesting one game.
+     * Production sets false: players only join the one random queue (08 §19.3).
+     */
+    singleGameQueues: boolean;
+    /** The random match (08 §19.3, DEC-87 a): `count` segments drawn from `pool`, no game twice. */
+    segments: { count: number; pool: { gameType: GameType; roundCount: number }[] };
+  };
   bots: { profiles: Record<string, BotProfile> };
   /** How typed text is judged, for every game type (08 §5.3, DEC-55). */
   answers: TypedAnswerRules;
+  rooms: RoomSettings;
   gameTypes: Partial<Record<RevealGameType, RevealGameSettings>> & {
     GRID?: GridGameSettings;
     MINES?: MinesGameSettings;
@@ -137,6 +249,10 @@ export interface BattleSettings {
     HEX?: HexGameSettings;
     LINEUP?: LineupGameSettings;
     ONE_TWO?: OneTwoGameSettings;
+    BRIDGE?: BridgeGameSettings;
+    THREAD?: ThreadGameSettings;
+    IMPOSTER?: ImposterGameSettings;
+    HIGH_PRESS?: HighPressGameSettings;
   };
 }
 
@@ -148,21 +264,65 @@ export type GameSettings =
   | VaultGameSettings
   | HexGameSettings
   | LineupGameSettings
-  | OneTwoGameSettings;
+  | OneTwoGameSettings
+  | BridgeGameSettings
+  | ThreadGameSettings
+  | ImposterGameSettings
+  | HighPressGameSettings;
+
+/** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */
+export function findPlayerCount(game: GameSettings): PlayerCount {
+  return game.players ?? { min: 2, max: 2 };
+}
+
+/** How many rounds a battle of `playerCount` players plays: one per player when the game says so (08 §18.2 step 8). */
+export function findRoundCountForPlayers(game: GameSettings, playerCount: number): number {
+  return 'oneRoundPerPlayer' in game && game.oneRoundPerPlayer
+    ? Math.min(playerCount, game.roundCount)
+    : game.roundCount;
+}
+
+/**
+ * The rounds a segment plays (08 §19.4): the host's count, or the game's official one when none was chosen. A game
+ * with `oneRoundPerPlayer` (IMPOSTER) never plays more rounds than players, whatever the host chose, so nobody is
+ * the imposter twice before everyone had a turn.
+ */
+export function findSegmentRoundCount(game: GameSettings, playerCount: number, chosen: number | null): number {
+  const official = findRoundCountForPlayers(game, playerCount);
+  if (chosen === null) return official;
+  return 'oneRoundPerPlayer' in game && game.oneRoundPerPlayer ? Math.min(chosen, playerCount) : chosen;
+}
+
+/** Whether a game type can be played 1v1 in matchmaking: rooms-only games need more than two players (08 §18.1). */
+export function isPlayableInMatchmaking(game: GameSettings): boolean {
+  return game.enabled && findPlayerCount(game).min <= 2;
+}
 
 /** The config of a game type, or undefined when it has none. */
 export function findGameSettings(settings: BattleSettings, gameType: string): GameSettings | undefined {
   return (settings.gameTypes as Partial<Record<string, GameSettings>>)[gameType];
 }
 
+/** One segment of a battle as it was created: its game, how many rounds it plays, its game config (08 §19.1). */
+export interface BattleSegmentSnapshot {
+  segmentNo: number;
+  gameType: GameType;
+  roundCount: number;
+  game: GameSettings;
+}
+
 /** The part of the settings a battle keeps for its whole life (battles.config). */
 export interface BattleConfigSnapshot {
-  game: GameSettings;
+  /** At least one; a one-game battle has one segment. */
+  segments: BattleSegmentSnapshot[];
   engine: BattleSettings['engine'];
+  pointsPerPlayerBeaten: number;
   answers: TypedAnswerRules;
   botProfile: string | null;
   /** Seeds the bot's random source, so a bot battle replays identically. */
   seed: number;
   /** This battle's mode section of the BATTLE rule set active at creation; null when none was (08 §6.1). */
   leaderboardPoints: { ruleSetId: string; rule: LeaderboardPointsRule } | null;
+  /** A room battle's filters when it started (08 §8.1); missing on random battles and on battles before P8c. */
+  roomFilters?: { topics: string[]; difficulties: number[] | null };
 }

@@ -1,7 +1,9 @@
 # Data pipeline checks. Path-filtered: only runs when data/ (or this workflow) changes (ADR-0011).
+# Runner: GitHub-hosted by default; the repo variable CI_RUNNER=self-hosted moves it to the owner's own machine (CLAUDE.md §5).
 name: data
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'data/**'
@@ -26,7 +28,7 @@ defaults:
 jobs:
   lint-and-test:
     name: ruff, pytest (with a throwaway football_kb)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     # A stuck runner fails fast instead of waiting for the 6-hour default.
     timeout-minutes: 10
     services:
@@ -36,18 +38,25 @@ jobs:
           POSTGRES_USER: game
           POSTGRES_PASSWORD: game
           POSTGRES_DB: football_kb_test
-        ports: ['5432:5432']
+        # A random free host port: the self-hosted machine already uses 5432.
+        ports: ['5432']
         options: >-
           --health-cmd "pg_isready -U game -d football_kb_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      FOOTBALL_KB_TEST_URL: postgresql://game:game@localhost:5432/football_kb_test
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      # setup-python has no builds for every Linux (Fedora); the self-hosted machine brings its own 3.13.
+      - if: runner.environment == 'github-hosted'
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      # A throwaway venv: the self-hosted machine's system Python refuses pip installs (PEP 668).
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - run: pip install 'psycopg[binary]>=3.2' 'pytest>=8' 'ruff>=0.6'
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
+        env:
+          FOOTBALL_KB_TEST_URL: postgresql://game:game@localhost:${{ job.services.postgres.ports['5432'] }}/football_kb_test

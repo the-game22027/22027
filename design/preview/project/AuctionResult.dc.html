@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المزاد · نتيجة الجولة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="AuctionHall" mode="{{ worldMode }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="المزاد" round="جولة 2 · أول 3 يكسب" segment-no="2" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <div style="position: absolute; top: 124px; left: 20px; right: 20px; display: flex; justify-content: center; gap: 6px">
+    <button type="button" onClick="{{ showProved }}" style="flex: 1; min-height: 44px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ provedBg }}; color: {{ provedColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">أثبتّها</button>
+    <button type="button" onClick="{{ showStolen }}" style="flex: 1; min-height: 44px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ stolenBg }}; color: {{ stolenColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">سرقتها</button>
+    <button type="button" onClick="{{ showBust }}" style="flex: 1; min-height: 44px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ bustBg }}; color: {{ bustColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">محدش كسب</button>
+  </div>
+
+  <div role="status" style="position: absolute; top: 176px; left: 20px; right: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+    <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 38px; line-height: 1.1; color: {{ headlineColor }}">{{ headline }}</h1>
+    <span style="font-size: 13px; color: #93A89A">{{ summaryLine }}</span>
+    <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ pointsColor }}">{{ pointsLine }}</span>
+  </div>
+
+  <section aria-label="كشف القائمة كاملة" style="position: absolute; top: 288px; left: 20px; right: 20px; bottom: 132px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.14); display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+      <span style="font-size: 13px; font-weight: 600; line-height: 1.4">صانعو أهداف ليفربول في دوري أبطال أوروبا 2018-19</span>
+      <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 14px; color: #FFB21A">12 لاعب</span>
+    </div>
+    <span style="font-size: 11.5px; color: #93A89A">كل الأسماء اتكشفت.. شوف مين نسيته!</span>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{ revealed }}" as="item" hint-placeholder-count="12">
+        <div style="padding: 8px 10px; border-radius: 12px; background: {{ item.bg }}; border: {{ item.border }}; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 12.5px; font-weight: 600; color: {{ item.nameColor }}">{{ item.name }}</span>
+          <span style="font-size: 10.5px; color: {{ item.tagColor }}">{{ item.tag }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 24px; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; gap: 8px">
+      <a href="AuctionPlay.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">الجولة الجاية</a>
+      <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+    </div>
+    <button type="button" style="min-height: 44px; background: none; border: 0; color: #93A89A; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer">في قائمة أو لاعب فيه غلط؟ بلّغ</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const view = (this.state && this.state.view) || 'proved';
+    const names = [
+      'محمد صلاح', 'ساديو ماني', 'جوردان هندرسون', 'فيرجيل فان دايك',
+      'روبرتو فيرمينو', 'شيردان شاكيري', 'ترنت ألكسندر-أرنولد', 'جيمس ميلنر',
+      'دانييل ستوريدج', 'جورجينيو فينالدوم', 'أندرو روبرتسون', 'جويل ماتيب',
+    ];
+    const saidBy = view === 'proved'
+      ? { 'محمد صلاح': 'me', 'ساديو ماني': 'me', 'روبرتو فيرمينو': 'me', 'فيرجيل فان دايك': 'me', 'ترنت ألكسندر-أرنولد': 'me' }
+      : view === 'stolen'
+        ? { 'محمد صلاح': 'rival', 'ساديو ماني': 'rival', 'روبرتو فيرمينو': 'rival', 'ترنت ألكسندر-أرنولد': 'rival', 'فيرجيل فان دايك': 'me' }
+        : { 'محمد صلاح': 'rival', 'ساديو ماني': 'rival', 'روبرتو فيرمينو': 'rival' };
+
+    const revealed = names.map((name) => {
+      const who = saidBy[name];
+      if (who === 'me') {
+        return { name, tag: view === 'stolen' ? 'أنت · سرقة!' : 'أنت', bg: '#1D3326', border: '1px solid rgba(255,178,26,0.55)', nameColor: '#F3F6EF', tagColor: '#FFB21A' };
+      }
+      if (who === 'rival') {
+        return { name, tag: 'كريم', bg: '#15261C', border: '1px solid rgba(91,184,255,0.40)', nameColor: '#F3F6EF', tagColor: '#5BB8FF' };
+      }
+      return { name, tag: 'محدش قاله', bg: 'transparent', border: '1px dashed rgba(238,243,234,0.18)', nameColor: '#93A89A', tagColor: '#93A89A' };
+    });
+
+    const configs = {
+      proved: {
+        worldMode: 'win',
+        meScore: '2',
+        rivalScore: '1',
+        headline: 'أثبتّها وكسبت الجولة!',
+        headlineColor: '#2FD36B',
+        summaryLine: 'جبت 5 من 12 · فاضلك جولة وتكسب المزاد (خاسر الجولة يختار الجاية)',
+        pointsLine: '+1 نقطة (كله يا عم = +2)',
+        pointsColor: '#FFB21A',
+      },
+      stolen: {
+        worldMode: 'win',
+        meScore: '2',
+        rivalScore: '1',
+        headline: 'سرقت الجولة!',
+        headlineColor: '#FFB21A',
+        summaryLine: 'كريم وقع عند 4 من 6، وسرقتها بـ فيرجيل فان دايك',
+        pointsLine: '+1 نقطة · سرقة ناجحة',
+        pointsColor: '#FFB21A',
+      },
+      bust: {
+        worldMode: 'bust',
+        meScore: '1',
+        rivalScore: '1',
+        headline: 'محدش كسب الجولة',
+        headlineColor: '#F0443A',
+        summaryLine: 'كريم وقع عند 3 من 6 والسرقة فشلت · الاختيار ينقل للطرف التاني',
+        pointsLine: '0 نقاط للاتنين',
+        pointsColor: '#93A89A',
+      },
+    };
+    const cfg = configs[view] || configs.proved;
+    return Object.assign(cfg, {
+      provedBg: view === 'proved' ? '#FFB21A' : '#15261C',
+      provedColor: view === 'proved' ? '#1A1200' : '#93A89A',
+      stolenBg: view === 'stolen' ? '#FFB21A' : '#15261C',
+      stolenColor: view === 'stolen' ? '#1A1200' : '#93A89A',
+      bustBg: view === 'bust' ? '#FFB21A' : '#15261C',
+      bustColor: view === 'bust' ? '#1A1200' : '#93A89A',
+      revealed,
+      showProved: () => this.setState({ view: 'proved' }),
+      showStolen: () => this.setState({ view: 'stolen' }),
+      showBust: () => this.setState({ view: 'bust' }),
+    });
+  }
+}
+</script>
+</body>
+</html>

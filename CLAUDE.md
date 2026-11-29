@@ -12,13 +12,13 @@ A football-focused **social gaming platform** (not a CRUD app, not a simple quiz
 
 - Match predictions (top-5 European leagues + national teams), private by default, editable until kickoff.
 - Man of the Match (MOTM) community voting, open for 1 hour after the authoritative match end.
-- **Core:** football trivia **battles** against other players, any time, **real-time only** over WebSockets: random 1v1 matchmaking with a bot fallback, and multiplayer private rooms (2 or more players) joined with a code. No Daily Quiz, no solo mode, no async play (ADR-0010). A battle plays one of several **game types** on one shared engine (Buzzer, Career, Who is the player?, Tiki Taka Toe; Imposter in rooms). Answers are **typed text, judged on the server against the round's accepted answers with typo tolerance**; never multiple choice, no suggestions (ADR-0015, ADR-0021). No monetization at launch (ADR-0016).
+- **Core:** football trivia **battles** against other players, any time, **real-time only** over WebSockets: random 1v1 matchmaking with a bot fallback (one queue; a match is several segments, each a different game drawn from a pool, ADR-0025), and multiplayer private rooms (2 or more players) joined with a code, where the host picks the games. No Daily Quiz, no solo mode, no async play (ADR-0010). A battle plays one of several **game types** on one shared engine (Buzzer, Who is the player?, Tiki Taka Toe and the track N games; Imposter in rooms; Career is switched off, DEC-88). Answers are **typed text, judged on the server against the round's accepted answers with typo tolerance**; never multiple choice, no suggestions (ADR-0015, ADR-0021). No monetization at launch (ADR-0016).
 - Private leagues (prediction and battle competitions).
 - Leaderboards: weekly, monthly, seasonal, all-time. Monthly leader gets a prize.
 - Friends (mutual), privacy-aware prediction visibility.
 - A fact-first football knowledge database that feeds an offline question generator.
 
-Current phase: **Phases 0-2, P3.1 (prediction submit), P5, D.1-D.2, D.3a-d (match data, goals, lineups), P6.1-P6.6, P7, and track N up to N5 plus N8 implemented (N0 rock-paper-scissors first mover, N1 `MINES`, N2 `AUCTION`, N3 `VAULT`, N4 `HEX`, N5 `LINEUP`, N8 `ONE_TWO` on a link graph); mobile M0-M1.5 done (data and application layers only, no new UI); DEC-44 done (a player never gets a seen question while unseen ones remain); next: N6 `TIME_MACHINE`, N7 `THREAD`, then P8 private rooms (DEC-58 Imposter rules first) (prediction scoring P3.2+ postponed, see `docs/ROADMAP.md`)**. See `docs/ROADMAP.md`.
+Current phase: **Phases 0-2, P3.1 (prediction submit), P5, D.1-D.2, D.3a-d (match data, goals, lineups), P6.1-P6.6, P7, and track N implemented except N6 (parked) (N0 rock-paper-scissors first mover, N1 `MINES`, N2 `AUCTION`, N3 `VAULT`, N4 `HEX`, N5 `LINEUP`, N7 `THREAD`, N8 `ONE_TWO` on a link graph, N9 `BRIDGE` on the same graph; N10 `HIGH_PRESS` backend and mobile data layer: stacked constraint cards judged on player facts, ADR-0027); mobile M0-M1.6 done (clean architecture in every feature, ADR-0028), M2 screens in progress (design tokens and core components ADR-0030; arena, random match, sign-in, account, settings, squad, matches, ranking, splash and onboarding built; rooms and the games next, `docs/design/screens-plan.md`); DEC-44 done (a player never gets a seen question while unseen ones remain); P8a private rooms (lobby, codes, rematches); P8b `IMPOSTER` (rooms of 4+, backend, data and mobile data layer; leaving rule pending in DEC-58); P8d segments (a battle of several games: one random queue drawing from a pool, rooms pick their games, place points; ADR-0025); P8c topic filters in rooms (`GET /v1/battle-topics`, DEC-64 defaults behind config); next: P8e invites, room links and online status (designed 2026-11-27, ADR-0029; N6 `TIME_MACHINE` parked) (prediction scoring P3.2+ postponed, see `docs/ROADMAP.md`)**. See `docs/ROADMAP.md`.
 
 ## 2. Hard constraints (do not violate)
 
@@ -46,10 +46,11 @@ Current phase: **Phases 0-2, P3.1 (prediction submit), P5, D.1-D.2, D.3a-d (matc
 ```
 the-game/
 ├── CLAUDE.md                 # this file
+├── AGENTS.md                 # entry for any agent: read CLAUDE.md, build screens from the design canvas
 ├── docs/                     # architecture, API contract, decisions, ADRs, roadmap
 ├── apps/mobile/              # Flutter app (ADR-0014); README.md explains how it talks to the backend
 │   ├── openapi/openapi.json  # snapshot of the backend contract; the REST client is generated from it
-│   └── lib/                  # app code, one folder per feature (structure set by M0)
+│   └── lib/                  # app code, one folder per feature with domain/, data/, presentation/ (clean architecture, ADR-0028); battles: engine/, lobby/, games/<game>/
 ├── apps/backend/             # NestJS modular monolith (api + worker entrypoints)
 │   ├── src/main.api.ts       # HTTP + WebSocket process
 │   ├── src/main.worker.ts    # BullMQ processors + schedulers
@@ -79,8 +80,12 @@ the-game/
 - Time-critical checks (kickoff lock, voting window) use the **database clock** (`now()`) inside the write statement, not `Date.now()` in Node.
 - Logging: `nestjs-pino`, structured JSON, `requestId` propagated, never log tokens, auth codes or personal data in full.
 - Tests: domain rules → unit tests (no Nest, no DB). Repositories/transactions/concurrency → integration tests against real Postgres/Redis via Testcontainers. Flows → e2e with Supertest and `socket.io-client`.
+- **Mobile (Dart): no file is longer than 200 lines; aim for about 100** (product owner, 2026-11-26). This covers `lib/`, `test/` and `test_live/`; only generated code is exempt (`packages/api_client`, `lib/l10n/generated`, `*.g.dart`). A file that would pass 200 is split by responsibility before it is committed, never after. `test/architecture/file_length_test.dart` fails the build on any file over the limit (ADR-0028).
+- **Mobile (Dart): clean architecture in every feature** (ADR-0028): `presentation → domain ← data`; domain is plain Dart (freezed models, repository interfaces); screens talk only to view models (Riverpod `Notifier`); service and repository providers are declared only in `<feature>_providers.dart` (a view model's provider sits next to it); no feature imports another. `test/architecture/import_rules_test.dart` enforces it.
+- **Mobile (Dart): screens are built from the design tokens and core components** (ADR-0030): colours, spacing and type only from `lib/core/design/` (`test/architecture/design_tokens_test.dart` refuses raw colours and fonts elsewhere); each feature owns its `<feature>_routes.dart`.
 - Mobile (Dart): file names `snake_case.dart`, `flutter analyze` clean with the committed lint rules, the same clear-function-name rule as above. Generated code (REST client, l10n) is never edited by hand. The app never decides lock state, correctness or timers itself; it shows what the server says (`serverTime`, problem+json `code`). User-facing text lives in Arabic + English ARB files, and layouts must work right-to-left.
 - Git: never commit to `main` directly. Branch `feat/<phase>-<topic>`, `fix/…`, `docs/…`, `chore/…`; Conventional Commits (`feat(predictions): …`); one PR per coherent change using `.github/pull_request_template.md`. **Merge with a merge commit, never squash or rebase** (`git merge --no-ff`, or `gh pr merge --merge`), so every individual commit stays visible in `main`'s history under its merge commit. Because each commit is kept, every commit must be meaningful: one logical step, a Conventional Commit message, building and passing tests on its own where practical; clean up WIP commits before opening the PR. Roadmap phases are GitHub milestones (`P0 …`), issues use `type:*` and `area:<module>` labels. Commit scopes name the area: `feat(backend/predictions): …`, `feat(mobile): …`, `docs(api): …`. Each app keeps its own toolchain (no root build orchestrator); CI jobs are path-filtered per app. A contract change updates `docs/api/`, the backend and the regenerated mobile client in the same PR when possible. Remote: `github.com/the-game22027/the-game`.
+- **CI runner:** CI runs on GitHub-hosted runners by default. When the hosted minutes run out (jobs fail at once, before any step), the product owner switches CI to their **self-hosted runner** with the repository variable `CI_RUNNER`: `gh variable set CI_RUNNER --body self-hosted`; back with `gh variable delete CI_RUNNER`. Every workflow reads it as `runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}` and also accepts `workflow_dispatch` (`gh workflow run <file>`). Check the variable (`gh variable list`) before you diagnose a red or stuck check. While it is `self-hosted`, the runner is started by hand (`cd ~/actions-runner && ./run.sh`), so a job can sit **Queued** until the owner starts it (GitHub drops a job queued for 24 hours): that is not a failure and not a reason to change a workflow; report it and ask the owner to start the runner. Never install the runner as a boot service, and never put secrets or untrusted fork code on it. Backend integration tests and the data job need Docker running on that machine.
 
 ## 6. Commands
 
@@ -133,6 +138,13 @@ fvm flutter test test_live                    # live check, backend on :3000; ne
 # REST contract
 tool/update_openapi.sh                       # backend running: snapshot /docs-json into openapi/openapi.json
 tool/generate_api_client.sh                  # Docker: regenerate packages/api_client from the snapshot
+
+# freezed models (domain, round and view-model states; output committed, ADR-0028)
+fvm dart run build_runner build --delete-conflicting-outputs --force-jit
+
+# SVG icons and world art (tool/svg/README.md); the canvas copy in design/preview is the source
+python3 -I tool/svg/extract_canvas_icons.py [--check --strict]   # canvas icons → assets/icons; --check fails on drift
+python3 -I tool/svg/add_lucide_icon.py <folder>/package/icons <lucide-name> [<our-name>]   # an icon the canvas does not draw (Lucide, ISC; npm pack lucide-static first)
 ```
 
 Football simulator, development only (from `apps/backend`; `npm run cli -- --help` lists every command):
@@ -141,15 +153,17 @@ Football simulator, development only (from `apps/backend`; `npm run cli -- --hel
 npm run cli -- mock:run-day --speed 60x      # play the next matchday in accelerated time
 npm run cli -- mock:scenario postponed       # kickoff-change | postponed | result-corrected | abandoned
 npm run cli -- mock:kickoff <matchId>        # also mock:score, finish, postpone, reschedule, cancel, abandon, correct-result, correct-end-time
+npm run cli -- dev:seed-showcase --password <password>   # the showcase account with friends, requests, matches and predictions; rerun is a no-op; refused in production
 ```
 
 Question bank (from `apps/backend`; available in every environment, not only development):
 
 ```bash
 npm run cli -- questions:import ../../data/bundles/dev-0001   # validate + import a bundle; re-import is a no-op
-npm run cli -- questions:import ../../data/bundles/dev-0011   # generated game content + its catalog (07 §5.8), every game type, and the ONE_TWO link graph (replaces the imported graph)
-npm run cli -- questions:publish dev-0011                     # APPROVED questions of that bundle → PUBLISHED (battles pick only these)
-npm run cli -- questions:publish dev-0011 --include-drafts    # development: also the unreviewed rounds (refused in production)
+npm run cli -- questions:import ../../data/bundles/dev-0016   # dev-0015 plus HIGH_PRESS: press-cards.jsonl and player-facts.jsonl (replace the imported cards and facts, ADR-0027)
+npm run cli -- questions:import ../../data/bundles/dev-0015   # generated game content + its catalog (07 §5.8), every game type, topic tags (07 §5.9), and the link graph (ONE_TWO, BRIDGE; replaces the imported graph)
+npm run cli -- questions:publish dev-0015                     # APPROVED questions of that bundle → PUBLISHED (battles pick only these)
+npm run cli -- questions:publish dev-0015 --include-drafts    # development: also the unreviewed rounds (refused in production)
 npm run cli -- questions:disable <questionId> --reason "…"     # battles stop picking it at once
 npm run cli -- questions:reports [--limit 20]                  # most reported questions with their latest reasons (08 §5.7)
 python3 -I ../../data/generate/dev_bundle.py                  # rebuild the hand-written dev bundle (bump its version first)
@@ -173,7 +187,8 @@ python3 -m venv .venv && .venv/bin/pip install 'psycopg[binary]>=3.2' pytest ruf
 .venv/bin/python -m kb ingest:matches                            # D.3c/d: claims → core.match (resolved results), core.goal and core.lineup_slot (Transfermarkt, then Fjelstul World Cup lineups), offline; rerun after ingest or link
 .venv/bin/python -m kb names:missing --locale ar                  # entities without an Arabic name → .out/names-missing-ar.csv
 .venv/bin/python -m kb catalog --out .out/catalog                 # write catalog.jsonl
-.venv/bin/python -m kb bundle --version dev-0012 --out bundles/dev-0012 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40   # generated bundle (07 §5.8); --one-twos writes the link graph too
+.venv/bin/python -m kb bundle --version dev-0015 --out bundles/dev-0015 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40   # generated bundle (07 §5.8); --one-twos and --bridges write the link graph too (--bridge-size, --bridge-clubs, --bridge-min-answers); --threads (--thread-min-player-sitelinks, --threads-per-final); --imposters (--imposter-min-sitelinks); every line gets topic tags (`config/topics.toml`, --topic-board-share)
+.venv/bin/python -m kb bundle --version dev-0016 --out bundles/dev-0016 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40   # dev-0015 plus HIGH_PRESS (08 §20.5): press-cards.jsonl + player-facts.jsonl, card rules in config/press.toml (--press-config), --press-min-player-sitelinks, --press-min-base-pool; prints the §20.5 measurement
 FOOTBALL_KB_TEST_URL=postgresql://game:game@localhost:5440/football_kb_test .venv/bin/python -m pytest   # needs CREATE DATABASE football_kb_test once
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
@@ -216,7 +231,7 @@ The main session is the **orchestrator**. It knows this codebase, keeps the conv
 | `backend-heavy` | opus | same | architecture, concurrency, engine and protocol changes, cross-module refactors |
 | `data` | sonnet | `data/`, a learn card where the brief says | normal pipeline tasks |
 | `data-heavy` | opus | same | linking, conflict resolution, generator uniqueness, data-quality investigations |
-| `mobile` | sonnet | `apps/mobile/`, `learn/mobile/` | Flutter tasks; while no new UI is wanted, only data and application code |
+| `mobile` | sonnet | `apps/mobile/`, `learn/mobile/` | Flutter tasks; screens only from artboards on the design canvas (`AGENTS.md`) |
 | `quick` | haiku | the files the brief names | search, formatting, routine test runs, tiny exact edits |
 | `reviewer` | opus | nothing (read-only) | review every implementation diff and every external-model output |
 | `external-worker` | haiku | nothing | wraps `scripts/ask-external.sh` (Cursor CLI, read-only); only when the user routes a task there |
@@ -271,6 +286,7 @@ The main session is the **orchestrator**. It knows this codebase, keeps the conv
 | Architecture Decision Records | `docs/adr/` |
 | Roadmap and phase exit criteria | `docs/ROADMAP.md` |
 | Domain vocabulary | `docs/GLOSSARY.md` |
+| App screens: the design canvas (source of truth) and its copy in git; rules for any agent | `AGENTS.md`, `design/preview/`, `docs/design/README.md` |
 | Ready-to-use agent prompts | `docs/prompts/` |
 | Learning cards (concepts behind what we build) | `learn/` |
 

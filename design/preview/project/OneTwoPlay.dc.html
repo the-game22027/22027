@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>وان تو</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="RallyPitch" mode="{{ worldMode }}" passes="{{ passesText }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="وان تو" round="{{ roundLabel }}" segment-no="2" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" turn="{{ barTurn }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <section aria-label="الحالة" style="position: absolute; top: 124px; left: 16px; right: 16px; box-sizing: border-box; padding: 8px 12px; border-radius: 16px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; align-items: center; gap: 10px">
+    <span style="flex: none; padding: 4px 10px; border-radius: 999px; background: {{ phaseChipBg }}; color: {{ phaseChipColor }}; font-size: 12px; font-weight: 600">{{ phaseChip }}</span>
+    <span style="flex: 1; font-size: 12px; color: #93A89A; text-align: center">تمريرة <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #F3F6EF">{{ passNo }}</span> · <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #F3F6EF">{{ burnedCount }}</span> اسم اتحرق</span>
+    <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ clockColor }}">{{ clockText }}</span>
+  </section>
+
+  <sc-if value="{{ showBall }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="الكورة دلوقتي" style="position: absolute; top: 178px; left: 16px; right: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1.5px solid {{ ballBorder }}; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #93A89A">
+        <span>الكورة دلوقتي</span>
+        <span style="padding: 2px 8px; border-radius: 999px; background: #1D3326; font-size: 11px">{{ ballKind }}</span>
+      </div>
+      <span style="font-family: Lalezar, sans-serif; font-size: 32px; line-height: 1.2">{{ ballName }}</span>
+      <span style="font-size: 12px; line-height: 1.5; color: {{ cameFromColor }}">{{ cameFrom }}</span>
+    </section>
+
+    <section aria-label="الرالي لحد دلوقتي" style="position: absolute; top: 312px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: #93A89A">{{ chainTitle }}</span>
+      <sc-for list="{{ chainRows }}" as="row" hint-placeholder-count="3">
+        <div style="height: 34px; box-sizing: border-box; padding: 0 10px; border-radius: 10px; background: rgba(14,27,20,0.92); border: 1px solid rgba(238,243,234,0.10); display: flex; align-items: center; gap: 8px">
+          <span style="flex: none; width: 8px; height: 8px; border-radius: 4px; background: {{ row.color }}"></span>
+          <span style="flex: 1; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.name }}</span>
+          <span style="flex: none; font-size: 11px; color: #93A89A">{{ row.how }}</span>
+        </div>
+      </sc-for>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ iPick }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="اختار التمريرة" style="position: absolute; top: 452px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 12px">
+        <span style="font-weight: 600; color: #FFB21A">باصي لكريم · اختار سؤاله</span>
+        <span style="color: #93A89A">اختار اللي هو مش هيعرفه</span>
+      </div>
+      <sc-for list="{{ offerButtons }}" as="offer" hint-placeholder-count="3">
+        <button type="button" onClick="{{ offer.press }}" style="min-height: 56px; box-sizing: border-box; padding: 8px 12px; border-radius: 14px; background: #15261C; border: 1.5px solid rgba(255,178,26,0.55); color: #F3F6EF; display: flex; align-items: center; gap: 10px; font-family: 'Readex Pro', sans-serif; text-align: right; cursor: pointer">
+          <span style="flex: none; min-width: 64px; padding: 2px 8px; box-sizing: border-box; border-radius: 999px; background: #1D3326; color: #93A89A; font-size: 11px; text-align: center">{{ offer.chip }}</span>
+          <span style="flex: 1; font-size: 14px; font-weight: 600; line-height: 1.4">{{ offer.question }}</span>
+        </button>
+      </sc-for>
+      <p style="margin: 0; font-size: 11.5px; line-height: 1.5; color: #93A89A; text-align: center">مش هنقولك فيه كام اسم صح. لو الوقت خلص هنباصي بواحدة منهم عشوائي.</p>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ rivalPicks }}" hint-placeholder-val="{{ false }}">
+    <section role="status" style="position: absolute; top: 452px; left: 16px; right: 16px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(91,184,255,0.40); display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 600; color: #5BB8FF; text-align: center">كريم بيختار هيباصيلك إيه..</span>
+      <sc-for list="{{ offerList }}" as="offer" hint-placeholder-count="3">
+        <div style="min-height: 44px; box-sizing: border-box; padding: 6px 10px; border-radius: 12px; background: #15261C; border: 1px dashed rgba(91,184,255,0.35); display: flex; align-items: center; gap: 8px">
+          <span style="flex: none; min-width: 64px; padding: 2px 8px; box-sizing: border-box; border-radius: 999px; background: #1D3326; color: #93A89A; font-size: 11px; text-align: center">{{ offer.chip }}</span>
+          <span style="flex: 1; font-size: 13px; color: #93A89A; line-height: 1.4">{{ offer.question }}</span>
+        </div>
+      </sc-for>
+      <span style="font-size: 12px; color: #93A89A; text-align: center">فكّر من دلوقتي: واحد من دول هييجي عليك.</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ iAnswer }}" hint-placeholder-val="{{ false }}">
+    <section role="alert" style="position: absolute; top: 452px; left: 16px; right: 16px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1.5px solid #FFB21A; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 600; color: #FFB21A">{{ passedLine }}</span>
+      <span style="font-family: Lalezar, sans-serif; font-size: 25px; line-height: 1.3">{{ question }}</span>
+      <span style="font-size: 12px; color: #93A89A; line-height: 1.5">محاولة واحدة. الاسم الصح بيبقى الكورة وانت اللي هتباصي.</span>
+    </section>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <dc-import name="AnswerBar" prompt="{{ question }}" value="{{ draft }}" placeholder="اكتب اسم" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="رجّعها" accent="#FFB21A" on-input="{{ handleInput }}" on-send="{{ handleSend }}" hint-size="390px,160px"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ rivalAnswers }}" hint-placeholder-val="{{ false }}">
+    <section role="status" style="position: absolute; top: 452px; left: 16px; right: 16px; box-sizing: border-box; padding: 16px; border-radius: 18px; background: #0E1B14; border: 1.5px solid rgba(91,184,255,0.55); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <span style="font-size: 12px; color: #93A89A">{{ sentLine }}</span>
+      <span style="font-family: Lalezar, sans-serif; font-size: 24px; line-height: 1.3">{{ question }}</span>
+      <span aria-hidden="true" style="display: flex; gap: 6px">
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: #5BB8FF"></span>
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: rgba(91,184,255,0.6)"></span>
+        <span style="width: 10px; height: 10px; border-radius: 5px; background: rgba(91,184,255,0.3)"></span>
+      </span>
+      <span style="font-size: 12.5px; color: #93A89A; line-height: 1.5">كريم بيكتب. غلط، اتقال قبل كده، أو الوقت خلص؟ الرالي ليك.</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <section role="status" aria-label="نتيجة الرالي" style="position: absolute; top: 178px; left: 16px; right: 16px; bottom: 16px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1px solid {{ resultEdge }}; display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 30px; line-height: 1.15; color: {{ resultColor }}">{{ resultHeadline }}</h1>
+      <span style="font-size: 12.5px; color: #93A89A; line-height: 1.5">{{ resultLine }}</span>
+      <sc-if value="{{ hasMissed }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #15261C; border: 1px solid rgba(240,68,58,0.35)">
+          <span style="font-size: 12px; color: #93A89A">{{ missedBy }}</span>
+          <span style="font-size: 15px; font-weight: 600">{{ missedName }}</span>
+        </div>
+      </sc-if>
+      <span style="font-size: 12px; color: #93A89A">الرالي كله</span>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; overflow-y: auto">
+        <sc-for list="{{ fullChain }}" as="row" hint-placeholder-count="4">
+          <li style="display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 10px; background: #15261C; border: 1px solid rgba(238,243,234,0.10)">
+            <span style="display: flex; justify-content: space-between; gap: 8px">
+              <span style="font-size: 13px; font-weight: 600">{{ row.name }}</span>
+              <span style="font-size: 11px; font-weight: 600; color: {{ row.color }}">{{ row.by }}</span>
+            </span>
+            <span style="font-size: 11px; color: #93A89A; line-height: 1.4">{{ row.evidence }}</span>
+          </li>
+        </sc-for>
+      </ul>
+      <span style="font-size: 12px; color: #93A89A; line-height: 1.5">{{ examplesLine }}</span>
+      <div style="margin-top: auto; display: flex; gap: 8px">
+        <sc-if value="{{ moreRallies }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ nextRally }}" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">الرالي الجاي</button>
+        </sc-if>
+        <sc-if value="{{ battleOver }}" hint-placeholder-val="{{ false }}">
+          <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+        </sc-if>
+        <a href="OneTwoResult.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">شاشة النتيجة</a>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["opening","myPass","rivalPass","receive","rivalAnswering","burned"],"default":"opening"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  people() {
+    // fame: best known first (examples, the bot's pick). known: the simulated كريم knows the name.
+    const p = (name, keys, fame, known, kind) => ({ name, keys, fame, known, kind: kind || 'PLAYER' });
+    return {
+      real: p('ريال مدريد', ['ريال مدريد', 'الريال', 'real madrid', 'real'], 1, true, 'CLUB'),
+      atleti: p('أتلتيكو مدريد', ['أتلتيكو مدريد', 'أتلتيكو', 'اتلتيكو', 'atletico madrid', 'atletico'], 2, true, 'CLUB'),
+      lfc: p('ليفربول', ['ليفربول', 'liverpool'], 3, true, 'CLUB'),
+      ronaldo: p('كريستيانو رونالدو', ['كريستيانو رونالدو', 'رونالدو', 'كريستيانو', 'cristiano ronaldo', 'ronaldo'], 1, true),
+      modric: p('لوكا مودريتش', ['لوكا مودريتش', 'مودريتش', 'luka modric', 'modric'], 2, true),
+      ramos: p('سيرجيو راموس', ['سيرجيو راموس', 'راموس', 'sergio ramos', 'ramos'], 3, true),
+      salah: p('محمد صلاح', ['محمد صلاح', 'صلاح', 'mohamed salah', 'salah'], 4, true),
+      benzema: p('كريم بنزيما', ['كريم بنزيما', 'بنزيما', 'karim benzema', 'benzema'], 5, true),
+      bale: p('جاريث بيل', ['جاريث بيل', 'بيل', 'gareth bale', 'bale'], 6, true),
+      kroos: p('توني كروس', ['توني كروس', 'كروس', 'toni kroos', 'kroos'], 7, true),
+      vinicius: p('فينيسيوس جونيور', ['فينيسيوس جونيور', 'فينيسيوس', 'vinicius junior', 'vinicius'], 8, true),
+      vandijk: p('فيرجيل فان دايك', ['فيرجيل فان دايك', 'فان دايك', 'virgil van dijk', 'van dijk'], 9, true),
+      griezmann: p('أنطوان جريزمان', ['أنطوان جريزمان', 'جريزمان', 'antoine griezmann', 'griezmann'], 10, true),
+      courtois: p('تيبو كورتوا', ['تيبو كورتوا', 'كورتوا', 'thibaut courtois', 'courtois'], 11, true),
+      mane: p('ساديو ماني', ['ساديو ماني', 'ماني', 'sadio mane', 'mane'], 12, true),
+      marcelo: p('مارسيلو', ['مارسيلو', 'marcelo'], 13, true),
+      casemiro: p('كاسيميرو', ['كاسيميرو', 'casemiro'], 14, true),
+      casillas: p('إيكر كاسياس', ['إيكر كاسياس', 'كاسياس', 'iker casillas', 'casillas'], 15, true),
+      torres: p('فرناندو توريس', ['فرناندو توريس', 'توريس', 'fernando torres', 'torres'], 16, true),
+      costa: p('دييجو كوستا', ['دييجو كوستا', 'كوستا', 'diego costa'], 17, false),
+      dimaria: p('أنخيل دي ماريا', ['أنخيل دي ماريا', 'دي ماريا', 'angel di maria', 'di maria'], 18, true),
+      varane: p('رافائيل فاران', ['رافائيل فاران', 'فاران', 'raphael varane', 'varane'], 19, false),
+      godin: p('دييجو جودين', ['دييجو جودين', 'جودين', 'diego godin', 'godin'], 20, true),
+      villa: p('دافيد فيا', ['دافيد فيا', 'فيا', 'david villa', 'villa'], 21, false),
+      alisson: p('أليسون', ['أليسون', 'اليسون', 'alisson'], 22, false),
+      firmino: p('روبرتو فيرمينو', ['روبرتو فيرمينو', 'فيرمينو', 'roberto firmino', 'firmino'], 23, false),
+      carvajal: p('داني كارفاخال', ['داني كارفاخال', 'كارفاخال', 'dani carvajal', 'carvajal'], 24, false),
+      koke: p('كوكي', ['كوكي', 'koke'], 25, false),
+      oblak: p('يان أوبلاك', ['يان أوبلاك', 'أوبلاك', 'اوبلاك', 'jan oblak', 'oblak'], 26, false),
+      navas: p('كيلور نافاس', ['كيلور نافاس', 'نافاس', 'keylor navas', 'navas'], 27, false),
+      valverde: p('فيدي فالفيردي', ['فيدي فالفيردي', 'فالفيردي', 'fede valverde', 'valverde'], 28, false),
+      henderson: p('جوردان هندرسون', ['جوردان هندرسون', 'هندرسون', 'jordan henderson', 'henderson'], 29, false),
+      robertson: p('أندرو روبرتسون', ['أندرو روبرتسون', 'روبرتسون', 'andrew robertson', 'robertson'], 30, false),
+      taa: p('ترينت ألكسندر-أرنولد', ['ترينت ألكسندر-أرنولد', 'ترينت', 'ألكسندر أرنولد', 'trent alexander-arnold', 'alexander-arnold'], 31, false),
+      carrasco: p('يانيك كاراسكو', ['يانيك كاراسكو', 'كاراسكو', 'yannick carrasco', 'carrasco'], 32, false),
+      filipe: p('فيليبي لويس', ['فيليبي لويس', 'filipe luis'], 33, false),
+      juanfran: p('خوانفران', ['خوانفران', 'juanfran'], 34, false),
+      gabi: p('جابي', ['جابي', 'gabi'], 35, false),
+      messi: p('ليونيل ميسي', ['ليونيل ميسي', 'ميسي', 'lionel messi', 'messi'], 0, true),
+    };
+  }
+  finals() {
+    // Starters on each side, the scorers (and whom they scored against), the assists. Real finals only.
+    return [
+      {
+        evidence: 'نهائي أبطال أوروبا 2022 · ريال مدريد يكسب ليفربول 1-0',
+        sides: [['real', ['courtois', 'carvajal', 'modric', 'casemiro', 'kroos', 'valverde', 'benzema', 'vinicius']], ['lfc', ['alisson', 'taa', 'vandijk', 'robertson', 'henderson', 'salah', 'mane']]],
+        goals: [['vinicius', 'lfc']],
+        assists: [['valverde', 'vinicius']],
+      },
+      {
+        evidence: 'نهائي أبطال أوروبا 2018 · ريال مدريد يكسب ليفربول 3-1',
+        sides: [['real', ['navas', 'carvajal', 'varane', 'ramos', 'marcelo', 'modric', 'casemiro', 'kroos', 'benzema', 'ronaldo']], ['lfc', ['taa', 'vandijk', 'robertson', 'henderson', 'salah', 'firmino', 'mane']]],
+        goals: [['benzema', 'lfc'], ['mane', 'real'], ['bale', 'lfc']],
+        assists: [['marcelo', 'bale']],
+      },
+      {
+        evidence: 'نهائي أبطال أوروبا 2016 · ريال مدريد يكسب أتلتيكو بالترجيح بعد 1-1',
+        sides: [['real', ['navas', 'carvajal', 'ramos', 'marcelo', 'modric', 'casemiro', 'kroos', 'bale', 'benzema', 'ronaldo']], ['atleti', ['oblak', 'juanfran', 'godin', 'filipe', 'gabi', 'koke', 'griezmann', 'torres']]],
+        goals: [['ramos', 'atleti'], ['carrasco', 'real']],
+        assists: [],
+      },
+      {
+        evidence: 'نهائي أبطال أوروبا 2014 · ريال مدريد يكسب أتلتيكو 4-1',
+        sides: [['real', ['casillas', 'carvajal', 'varane', 'ramos', 'modric', 'dimaria', 'bale', 'benzema', 'ronaldo']], ['atleti', ['courtois', 'juanfran', 'godin', 'filipe', 'gabi', 'koke', 'costa', 'villa']]],
+        goals: [['godin', 'real'], ['ramos', 'atleti'], ['bale', 'atleti'], ['marcelo', 'atleti'], ['ronaldo', 'atleti']],
+        assists: [['modric', 'ramos']],
+      },
+    ];
+  }
+  passTypes() {
+    return {
+      FACED_IN_FINAL: { chip: 'واجهه في نهائي', ask: (b) => 'لاعب واجه ' + b + ' في نهائي' },
+      SCORED_IN_SAME_MATCH: { chip: 'جاب في نفس الماتش', ask: (b) => 'لاعب جاب جول في ماتش جاب فيه ' + b },
+      ASSIST_GIVEN: { chip: 'خد منه أسيست', ask: (b) => 'لاعب ' + b + ' عمله أسيست' },
+      ASSIST_RECEIVED: { chip: 'عمله أسيست', ask: (b) => 'لاعب عمل أسيست لـ' + b },
+      SCORED_AGAINST: { chip: 'نادي جاب فيه', ask: (b) => 'نادي ' + b + ' جاب فيه جول' },
+      CONCEDED_TO: { chip: 'جاب فيهم', ask: (b) => 'لاعب جاب جول في ' + b },
+    };
+  }
+  /** The ball's neighbours for one pass type, best known first, each with its evidence (the latest final). */
+  neighbours(ball, type) {
+    const found = new Map();
+    const add = (id, evidence) => { if (id !== ball && !found.has(id)) found.set(id, evidence); };
+    for (const f of this.finals()) {
+      const [[, home], [, away]] = f.sides;
+      const scorers = f.goals.map((g) => g[0]);
+      if (type === 'FACED_IN_FINAL') {
+        if (home.includes(ball)) away.forEach((id) => add(id, f.evidence));
+        if (away.includes(ball)) home.forEach((id) => add(id, f.evidence));
+      }
+      if (type === 'SCORED_IN_SAME_MATCH' && scorers.includes(ball)) scorers.forEach((id) => add(id, f.evidence));
+      if (type === 'ASSIST_GIVEN') f.assists.filter((a) => a[0] === ball).forEach((a) => add(a[1], f.evidence));
+      if (type === 'ASSIST_RECEIVED') f.assists.filter((a) => a[1] === ball).forEach((a) => add(a[0], f.evidence));
+      if (type === 'SCORED_AGAINST') f.goals.filter((g) => g[0] === ball).forEach((g) => add(g[1], f.evidence));
+      if (type === 'CONCEDED_TO') f.goals.filter((g) => g[1] === ball).forEach((g) => add(g[0], f.evidence));
+    }
+    const people = this.people();
+    return [...found].map(([id, evidence]) => ({ id, evidence })).sort((a, b) => people[a.id].fame - people[b.id].fame);
+  }
+  /** Up to 3 pass types with 3+ unused names, else any with one; none is a dead end (08 §15.1 steps 3 and 6). */
+  offerFor(ball, used, turn) {
+    const kind = this.people()[ball].kind;
+    const types = kind === 'CLUB' ? ['CONCEDED_TO'] : ['FACED_IN_FINAL', 'SCORED_IN_SAME_MATCH', 'ASSIST_GIVEN', 'ASSIST_RECEIVED', 'SCORED_AGAINST'];
+    const left = (type) => this.neighbours(ball, type).filter((n) => !used.includes(n.id)).length;
+    const full = types.filter((type) => left(type) >= 3);
+    const some = full.length ? full : types.filter((type) => left(type) > 0);
+    const shift = turn % Math.max(1, some.length);
+    return some.slice(shift).concat(some.slice(0, shift)).slice(0, 3);
+  }
+  seeds() {
+    return ['bale', 'kroos', 'benzema', 'marcelo', 'casemiro', 'carvajal', 'ronaldo'];
+  }
+  initialState() {
+    const start = this.props.start ?? 'opening';
+    const base = { meScore: 0, rivalScore: 0, rallyNo: 1, firstPasser: 'me', draft: '', result: null, random: false };
+    const chain = [
+      { id: 'godin', type: 'FACED_IN_FINAL', by: 'rival', evidence: 'نهائي أبطال أوروبا 2016 · ريال مدريد يكسب أتلتيكو بالترجيح بعد 1-1' },
+      { id: 'ramos', type: 'SCORED_IN_SAME_MATCH', by: 'me', evidence: 'نهائي أبطال أوروبا 2014 · ريال مدريد يكسب أتلتيكو 4-1' },
+    ];
+    const used = ['bale', 'godin', 'ramos'];
+    if (start === 'rivalPass') {
+      return Object.assign(base, { seed: 'bale', ball: 'godin', chain: chain.slice(0, 1), used: used.slice(0, 2), passer: 'rival', phase: 'pick', clock: 4, offer: this.offerFor('godin', used.slice(0, 2), 1) });
+    }
+    if (start === 'receive') {
+      return Object.assign(base, { seed: 'bale', ball: 'godin', chain: chain.slice(0, 1), used: used.slice(0, 2), passer: 'rival', phase: 'answer', clock: 8, type: 'SCORED_IN_SAME_MATCH', draft: 'سيرجيو راموس' });
+    }
+    if (start === 'myPass') {
+      return Object.assign(base, { seed: 'bale', ball: 'ramos', chain, used, passer: 'me', phase: 'pick', clock: 4, offer: this.offerFor('ramos', used, 2) });
+    }
+    if (start === 'rivalAnswering') {
+      return Object.assign(base, { seed: 'bale', ball: 'ramos', chain, used, passer: 'me', phase: 'answer', clock: 7, type: 'FACED_IN_FINAL' });
+    }
+    if (start === 'burned') {
+      const s = Object.assign(base, { seed: 'bale', ball: 'godin', chain: chain.slice(0, 1), used: used.slice(0, 2), passer: 'rival', phase: 'answer', clock: 6, type: 'FACED_IN_FINAL' });
+      return Object.assign(s, this.outcomeOf(s, 'جاريث بيل'));
+    }
+    return Object.assign(base, { seed: 'bale', ball: 'bale', chain: [], used: ['bale'], passer: 'me', phase: 'pick', clock: 5, offer: this.offerFor('bale', ['bale'], 0) });
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  other(who) {
+    return who === 'me' ? 'rival' : 'me';
+  }
+  norm(text) {
+    return String(text || '').toLowerCase().trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    if (s.phase === 'done') return;
+    const clock = s.clock - 1;
+    if (s.phase === 'pick' && s.passer === 'rival' && clock <= 3) return this.botPasses(s);
+    if (s.phase === 'answer' && s.passer === 'me' && clock <= 7) return this.botAnswers(s, clock);
+    if (clock <= 0) {
+      // The pick runs out: the server passes one of the offered types at random (08 §15.1 step 4).
+      if (s.phase === 'pick') return this.pass(s, s.offer[s.chain.length % s.offer.length], true);
+      // Only a sent answer counts: a typed but unsent name is no answer (TIME_UP).
+      return this.setState(this.outcomeOf(s, '', true));
+    }
+    this.setState({ clock });
+  }
+  pass(s, type, random) {
+    if (s.phase !== 'pick' || !s.offer.includes(type)) return;
+    this.setState({ phase: 'answer', type, clock: 10, draft: '', random: !!random });
+  }
+  myPass(type) {
+    const s = this.current();
+    if (s.passer !== 'me') return;
+    this.pass(s, type, false);
+  }
+  botPasses(s) {
+    // The bot may know the counts (08 §15.5): it passes the type with the fewest unused names.
+    const left = (type) => this.neighbours(s.ball, type).filter((n) => !s.used.includes(n.id)).length;
+    const type = s.offer.slice().sort((a, b) => left(a) - left(b))[0];
+    this.pass(s, type, false);
+  }
+  botAnswers(s, clock) {
+    const known = this.neighbours(s.ball, s.type).filter((n) => this.people()[n.id].known && !s.used.includes(n.id));
+    if (known.length) return this.setState(this.outcomeOf(s, this.people()[known[0].id].name));
+    // It knows none: now and then a wrong popular name, else it lets the clock run out.
+    if (clock <= 4 && s.chain.length % 2 === 1) return this.setState(this.outcomeOf(s, 'ليونيل ميسي'));
+    this.setState({ clock });
+  }
+  /** The server's verdict on the receiver's one try (08 §15.1 step 5). */
+  outcomeOf(s, text, timedOut) {
+    const receiver = this.other(s.passer);
+    const clean = this.norm(text);
+    const people = this.people();
+    const id = clean ? Object.keys(people).find((key) => people[key].keys.some((k) => this.norm(k) === clean)) || null : null;
+    const link = id ? this.neighbours(s.ball, s.type).find((n) => n.id === id) : null;
+    const reason = !clean ? (timedOut ? 'TIME_UP' : 'WRONG') : !link ? 'WRONG' : s.used.includes(id) ? 'BURNED' : null;
+    if (reason) {
+      const winner = s.passer;
+      return {
+        phase: 'done',
+        clock: 0,
+        result: { endReason: 'MISSED', reason, receiver, entity: id, type: s.type, winner },
+        meScore: s.meScore + (winner === 'me' ? 1 : 0),
+        rivalScore: s.rivalScore + (winner === 'rival' ? 1 : 0),
+      };
+    }
+    const chain = s.chain.concat([{ id, type: s.type, by: receiver, evidence: link.evidence }]);
+    const used = s.used.concat([id]);
+    if (chain.length >= 20) return { phase: 'done', clock: 0, chain, used, ball: id, result: { endReason: 'MAX_PASSES', winner: null } };
+    const offer = this.offerFor(id, used, chain.length);
+    if (offer.length === 0) return { phase: 'done', clock: 0, chain, used, ball: id, result: { endReason: 'DEAD_END', winner: null } };
+    return { phase: 'pick', clock: 5, chain, used, ball: id, passer: receiver, offer, type: null, draft: '' };
+  }
+  nextRally() {
+    const s = this.current();
+    const r = s.result || {};
+    // The loser of the rally passes first (nextPasser: LOSER, DEC-81); after no winner, the other player starts.
+    const firstPasser = r.winner ? this.other(r.winner) : this.other(s.firstPasser);
+    const seed = this.seeds().find((id) => !s.used.includes(id)) || 'ronaldo';
+    const used = s.used.concat([seed]);
+    this.setState({
+      rallyNo: s.rallyNo + 1,
+      firstPasser,
+      seed,
+      ball: seed,
+      chain: [],
+      used,
+      passer: firstPasser,
+      phase: 'pick',
+      clock: 5,
+      offer: this.offerFor(seed, used, s.rallyNo),
+      type: null,
+      draft: '',
+      result: null,
+      random: false,
+    });
+  }
+  handleInput(e) {
+    this.setState({ draft: e && e.target ? e.target.value : '' });
+  }
+  handleSend() {
+    const s = this.current();
+    if (s.phase !== 'answer' || s.passer !== 'rival' || !String(s.draft || '').trim()) return;
+    this.setState(this.outcomeOf(s, s.draft));
+  }
+  renderVals() {
+    const s = this.current();
+    const people = this.people();
+    const types = this.passTypes();
+    const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+    const nameOf = (id) => (id ? people[id].name : '');
+    const byText = { me: 'أنت', rival: 'كريم' };
+    const byColor = { me: '#FFB21A', rival: '#5BB8FF' };
+    const ballName = nameOf(s.ball);
+    const last = s.chain[s.chain.length - 1];
+    const iPick = s.phase === 'pick' && s.passer === 'me';
+    const rivalPicks = s.phase === 'pick' && s.passer === 'rival';
+    const iAnswer = s.phase === 'answer' && s.passer === 'rival';
+    const rivalAnswers = s.phase === 'answer' && s.passer === 'me';
+    const isDone = s.phase === 'done';
+    const offerQuestion = (type) => ({ chip: types[type].chip, question: types[type].ask(ballName) });
+    const recent = s.chain.slice(-3).reverse();
+    const chainRows = recent.map((c) => ({ name: nameOf(c.id), how: types[c.type].chip + ' · ' + byText[c.by], color: byColor[c.by] }));
+    chainRows.push({ name: nameOf(s.seed), how: 'البداية', color: '#93A89A' });
+    let phaseChip = 'دورك تباصي';
+    let phaseChipBg = '#FFB21A';
+    let phaseChipColor = '#1A1200';
+    if (rivalPicks) { phaseChip = 'كريم بيباصي'; phaseChipBg = '#5BB8FF'; phaseChipColor = '#07110C'; }
+    if (iAnswer) { phaseChip = 'باصيلك!'; phaseChipBg = '#FFB21A'; phaseChipColor = '#1A1200'; }
+    if (rivalAnswers) { phaseChip = 'كريم بيرد'; phaseChipBg = '#5BB8FF'; phaseChipColor = '#07110C'; }
+    if (isDone) { phaseChip = 'خلص الرالي'; phaseChipBg = '#15261C'; phaseChipColor = '#93A89A'; }
+    let worldMode = iPick ? 'iPass' : rivalPicks ? 'rivalPass' : iAnswer ? 'iReceive' : 'rivalReceive';
+    const vals = { resultHeadline: '', resultLine: '', resultColor: '#F3F6EF', resultEdge: 'rgba(238,243,234,0.14)', hasMissed: false, missedBy: '', missedName: '', examplesLine: '' };
+    const r = s.result;
+    if (isDone && r) {
+      const won = r.winner === 'me';
+      worldMode = r.winner === null ? 'calm' : won ? 'win' : 'missed';
+      if (r.endReason === 'MISSED') {
+        const iMissed = r.receiver === 'me';
+        const why = { WRONG: 'مش من الإجابات الصح', BURNED: 'الاسم ده اتقال قبل كده في الماتش (اتحرق)', TIME_UP: 'الوقت خلص من غير اسم' }[r.reason];
+        vals.resultHeadline = iMissed ? (r.reason === 'BURNED' ? 'اتحرق.. الرالي لكريم' : 'وقعت.. الرالي لكريم') : 'كريم وقع.. الرالي ليك!';
+        vals.resultLine = why + ' · ' + types[r.type].ask(ballName);
+        vals.hasMissed = !!r.entity;
+        vals.missedBy = iMissed ? 'انت قلت' : 'كريم قال';
+        vals.missedName = nameOf(r.entity);
+        const examples = this.neighbours(s.ball, r.type).filter((n) => !s.used.includes(n.id)).slice(0, 3).map((n) => nameOf(n.id));
+        vals.examplesLine = examples.length ? 'كانوا ينفعوا: ' + examples.join('، ') : 'مكانش فاضل ولا اسم.. تمريرة صعبة';
+      } else {
+        vals.resultHeadline = r.endReason === 'DEAD_END' ? 'طريق مسدود' : '20 تمريرة.. رالي تاريخي';
+        vals.resultLine = r.endReason === 'DEAD_END' ? ballName + ' ملوش أي رابط تاني مقالوش. محدش ياخد الرالي، والجاي يبدأ باسم جديد.' : 'الرالي وقف عند 20 تمريرة من غير فايز.';
+        vals.examplesLine = '';
+      }
+      vals.resultColor = r.winner === null ? '#F3F6EF' : won ? '#2FD36B' : '#F0443A';
+      vals.resultEdge = r.winner === null ? 'rgba(238,243,234,0.18)' : won ? 'rgba(47,211,107,0.45)' : 'rgba(240,68,58,0.45)';
+    }
+    const fullChain = [{ name: nameOf(s.seed), by: 'البداية', color: '#93A89A', evidence: 'بدأ بيه الرالي' }].concat(
+      s.chain.map((c) => ({ name: nameOf(c.id), by: byText[c.by], color: byColor[c.by], evidence: types[c.type].chip + ' · ' + c.evidence })),
+    );
+    const battleOver = isDone && (s.meScore >= 3 || s.rivalScore >= 3 || s.rallyNo >= 7);
+    return Object.assign(vals, {
+      worldMode,
+      passesText: String(Math.min(6, s.chain.length)),
+      roundLabel: 'رالي ' + s.rallyNo + ' · أول 3 يكسب',
+      meScore: String(s.meScore),
+      rivalScore: String(s.rivalScore),
+      barTurn: iPick || iAnswer ? 'me' : rivalPicks || rivalAnswers ? 'rival' : 'none',
+      phaseChip,
+      phaseChipBg,
+      phaseChipColor,
+      passNo: String(s.chain.length + 1),
+      burnedCount: String(s.used.length),
+      clockText: isDone ? '00:00' : '00:' + pad(s.clock),
+      clockColor: !isDone && s.clock <= 3 ? '#F0443A' : '#F3F6EF',
+      clockShare: String(Math.round((Math.max(0, s.clock) / 10) * 100)),
+      showBall: !isDone,
+      ballName,
+      ballKind: people[s.ball].kind === 'CLUB' ? 'نادي' : 'لاعب',
+      ballBorder: iPick || iAnswer ? '#FFB21A' : '#5BB8FF',
+      cameFrom: last ? 'رجّعها ' + byText[last.by] + ' · ' + last.evidence : 'بداية الرالي',
+      cameFromColor: last ? byColor[last.by] : '#93A89A',
+      chainTitle: s.chain.length ? 'الرالي لحد دلوقتي' : 'أول تمريرة',
+      chainRows,
+      iPick,
+      rivalPicks,
+      iAnswer,
+      rivalAnswers,
+      isDone,
+      offerButtons: iPick ? s.offer.map((type) => Object.assign(offerQuestion(type), { press: () => this.myPass(type) })) : [],
+      offerList: rivalPicks ? s.offer.map(offerQuestion) : [],
+      question: s.type ? types[s.type].ask(ballName) : '',
+      passedLine: s.random ? 'الوقت خلص على كريم.. واتباصت لوحدها' : 'كريم باصيلك',
+      sentLine: s.random ? 'الوقت خلص عليك.. واتباصت لوحدها' : 'باصيت لكريم',
+      draft: s.draft,
+      handleInput: (e) => this.handleInput(e),
+      handleSend: () => this.handleSend(),
+      fullChain,
+      moreRallies: isDone && !battleOver,
+      battleOver,
+      nextRally: () => this.nextRally(),
+    });
+  }
+}
+</script>
+</body>
+</html>

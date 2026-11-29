@@ -41,12 +41,13 @@
   "profileTitle": "Profile",
   "displayNameLabel": "Display name",
   "usernameLabel": "Username",
-  "usernameHelper": "Leave empty to remove your username.",
+  "usernameHelper": "Every player needs a username.",
   "saveButton": "Save",
   "profileSaved": "Profile saved.",
   "displayNameInvalid": "This display name is not allowed.",
   "usernameInvalid": "This username is not allowed.",
   "usernameTaken": "This username is already taken.",
+  "usernameChangeTooSoon": "You changed your username recently. You can change it again in a few weeks.",
   "fieldValueInvalid": "This value is not valid.",
   "sessionsTitle": "Signed-in devices",
   "thisDeviceBadge": "This device",
@@ -103,5 +104,3103 @@
   "errorServerProblem": "Something went wrong on our side. Please try again later.",
   "errorServerUnreachable": "Cannot reach the server. Check your internet connection and try again.",
   "errorRequestTimedOut": "Cannot reach the server right now. Please try again.",
-  "errorUnexpected": "Something unexpected happened. Please try again."
+  "errorUnexpected": "Something unexpected happened. Please try again.",
+  "commonScreenComingSoon": "This screen is coming next.",
+  "@commonScreenComingSoon": {
+    "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
+  },
+  "commonTabAccount": "Me",
+  "@commonTabAccount": {
+    "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
+  },
+  "commonTabMatches": "Matches",
+  "@commonTabMatches": {
+    "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
+  },
+  "commonTabPlay": "Play",
+  "@commonTabPlay": {
+    "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
+  },
+  "commonTabRanking": "Ranking",
+  "@commonTabRanking": {
+    "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
+  },
+  "commonTabSquad": "Squad",
+  "@commonTabSquad": {
+    "description": "Shared by every screen (orchestrator's common block, screens-plan §4)."
+  },
+  "accountDeleteLabel": "Delete my account",
+  "accountEditButton": "Edit",
+  "accountLinkedAccountsLabel": "Linked accounts",
+  "accountLinkedAccountsNone": "None",
+  "accountManageSectionTitle": "Account",
+  "accountOfflineBanner": "Offline.. trying to reconnect",
+  "accountSessionsEmptyMessage": "There are no active signed-in devices to show right now.",
+  "accountSessionsEmptyTitle": "No devices",
+  "accountSettingsTooltip": "Settings",
+  "accountSignOutLabel": "Sign out",
+  "accountSignedInDevices": "Signed-in devices",
+  "accountTabTitle": "Me",
+  "friendsAcceptButton": "Accept",
+  "friendsAcceptShort": "Accept",
+  "friendsAddButton": "Add",
+  "friendsAddedStatus": "Friend",
+  "friendsBlockButton": "Block",
+  "friendsBlockConfirmBody": "Blocking removes them from your friends, and they will not match with you or join your room.",
+  "friendsBlockConfirmTitle": "Block {name}?",
+  "@friendsBlockConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "friendsBlockExplanation": "Blocking removes them from your friends, and they will not match with you or join your room.",
+  "friendsCancelButton": "Cancel",
+  "friendsCancelRequestButton": "Cancel request",
+  "friendsDeclineButton": "Decline",
+  "friendsDeclineTooltip": "Decline request from {name}",
+  "@friendsDeclineTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karima"
+      }
+    }
+  },
+  "friendsOfflineBanner": "Offline.. trying to reconnect",
+  "friendsPendingReply": "Waiting for reply",
+  "friendsPlayWithButton": "Play with",
+  "friendsRemoveButton": "Remove friend",
+  "friendsRemoveConfirmBody": "They will be removed from your friends list. You can add them again later.",
+  "friendsRemoveConfirmTitle": "Remove {name} from friends?",
+  "@friendsRemoveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Karim"
+      }
+    }
+  },
+  "friendsRequestReceivedBadge": "Sent you a request",
+  "friendsRequestSentBadge": "Sent",
+  "friendsRequestsDeclineNote": "When you decline a request, the sender is not notified. If someone bothers you, you can block them from their profile.",
+  "friendsRequestsEmptyMessage": "Incoming and sent friend requests will appear here.",
+  "friendsRequestsEmptyTitle": "No requests right now",
+  "friendsRequestsIncomingHeading": "Incoming · {count}",
+  "@friendsRequestsIncomingHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "friendsRequestsOutgoingHeading": "Sent · {count}",
+  "@friendsRequestsOutgoingHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "friendsRequestsTitle": "Friend requests",
+  "friendsSearchEmpty": "Nobody matched that search. Try their username instead.",
+  "friendsSearchEmptyTitle": "No results",
+  "friendsSearchPlaceholder": "Name or username",
+  "friendsSearchShortHint": "Type at least 2 characters. Searching by username (like @karim_10) is easiest.",
+  "friendsSearchTitle": "Find a friend",
+  "settingsAccountRow": "My account",
+  "settingsAccountSectionTitle": "Account",
+  "settingsDeleteAccountRow": "Delete my account",
+  "settingsDevicesRow": "Signed-in devices",
+  "settingsFooterLine": "Terms · Privacy Policy · Data sources · v0.1.0",
+  "settingsLanguageArabic": "العربي",
+  "@settingsLanguageArabic": {
+    "description": "Always written in Arabic, matching Settings.dc.html."
+  },
+  "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": {
+    "description": "Always written in English, matching Settings.dc.html."
+  },
+  "settingsLanguageSectionTitle": "Language",
+  "settingsLinkedAccountsRow": "Linked accounts",
+  "settingsSignOutRow": "Sign out",
+  "signInContinueWithFacebook": "Sign in with Facebook",
+  "signInContinueWithGoogle": "Sign in with Google",
+  "signInContinueWithX": "Sign in with X",
+  "signInFavouriteTeamLabel": "Who do you support?",
+  "signInFavouriteTeamPlaceholder": "Search for your club...",
+  "signInFavouriteTeamSearchHint": "Type a club name...",
+  "signInFirstTimeHint": "First time? The same button creates your account in a second.",
+  "signInLegalAnd": " and ",
+  "signInLegalPrefix": "By signing in, you agree to the ",
+  "signInLegalPrivacy": "Privacy Policy",
+  "signInLegalTerms": "Terms",
+  "signInNameLabel": "Your name",
+  "signInNamePlaceholder": "Your name",
+  "signInNoUsername": "No username",
+  "signInOptionalTag": "(optional)",
+  "signInPlayerCardTitle": "Create your card",
+  "signInStartButton": "Let's go",
+  "signInSupportsTeam": "Supports {teamName}",
+  "@signInSupportsTeam": {
+    "placeholders": {
+      "teamName": {
+        "type": "String",
+        "example": "Zamalek"
+      }
+    }
+  },
+  "signInTagline": "Predict, play, and beat your squad.",
+  "signInUsernameFormatError": "No spaces — English letters, numbers and _ only.",
+  "signInUsernameLabel": "Username",
+  "signInUsernameOptionalHint": "(friends find you with it)",
+  "signInUsernameRuleHint": "3 to 20 English letters, numbers or _.",
+  "squadEmptyMessage": "Search for friends by name or username to build your squad.",
+  "squadEmptyTitle": "Your squad is empty",
+  "squadFriendsSection": "Your friends · {count}",
+  "@squadFriendsSection": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "squadInviteDismissTooltip": "Not now",
+  "squadInviteJoinButton": "Join",
+  "squadInviteTitle": "{name} invites you to a room",
+  "@squadInviteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Mohamed Adel"
+      }
+    }
+  },
+  "squadLeaguesEmptyMessage": "Private leagues collect prediction or battle points between you and your friends. Coming soon.",
+  "squadLeaguesEmptyTitle": "Leagues coming soon",
+  "squadRequestsRow": "Friend requests",
+  "squadSearchTooltip": "Find a friend",
+  "squadTabFriends": "Friends",
+  "squadTabLeagues": "Leagues",
+  "squadTitle": "Squad",
+  "playAuctionName": "The auction",
+  "@playAuctionName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playAuctionStep1": "A list of players, and you take turns bidding: I know 4.. 5..",
+  "@playAuctionStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playAuctionStep2": "The winning bidder must name that many from the list. Three mistakes and they fall.",
+  "@playAuctionStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playAuctionStep3": "They fell? The opponent can steal the round with one right name.",
+  "@playAuctionStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playAuctionTagline": "Bid how many names you know.. then prove it",
+  "@playAuctionTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBackButton": "Back",
+  "@playBackButton": {
+    "description": "Play home: the pill under the floodlights that closes the arena."
+  },
+  "playBackToGamesButton": "Back to games",
+  "@playBackToGamesButton": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBridgeName": "The bridge",
+  "@playBridgeName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBridgeStep1": "A board of clubs with an empty line between every two neighbours.",
+  "@playBridgeStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBridgeStep2": "On your turn pick a line and name a player who scored against both clubs. Right draws it; close a square to take it and play again.",
+  "@playBridgeStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBridgeStep3": "A wrong answer draws the line in grey, and a square it closes goes to your opponent. Most squares wins.",
+  "@playBridgeStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBridgeTagline": "A line between two clubs.. for a player who scored against both",
+  "@playBridgeTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBuzzerName": "Buzzer",
+  "@playBuzzerName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBuzzerStep1": "Clues about one player appear one after another until someone buzzes.",
+  "@playBuzzerStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBuzzerStep2": "Buzzed first? Type the name. Right wins the round; wrong locks you out and the clues go on for your opponent.",
+  "@playBuzzerStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBuzzerStep3": "The earlier you answer, the more points you get.",
+  "@playBuzzerStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playBuzzerTagline": "Clues appear one by one.. buzz first and type the player",
+  "@playBuzzerTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playCardHookAuction": "Bid on how many names.. then prove it",
+  "@playCardHookAuction": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookBridge": "A player who scored for both clubs",
+  "@playCardHookBridge": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookBuzzer": "Clues appear one by one.. buzz first",
+  "@playCardHookBuzzer": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookGrid": "Each cell is two clubs.. a player for both",
+  "@playCardHookGrid": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookHex": "A cell, a letter.. reach the other side",
+  "@playCardHookHex": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookHighPress": "Condition cards pile up.. raise or challenge",
+  "@playCardHookHighPress": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookImposter": "Everyone knows the player.. except one",
+  "@playCardHookImposter": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookLineup": "A famous lineup.. with a fake in it",
+  "@playCardHookLineup": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookMines": "Bury mines in the list",
+  "@playCardHookMines": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookOneTwo": "Every name links to the one before",
+  "@playCardHookOneTwo": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookThread": "5 rooms, each answer opens the next",
+  "@playCardHookThread": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookVault": "4 numbers = the code.. open it first",
+  "@playCardHookVault": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookWhoIsPlayer": "Facts one by one.. guess before your rival",
+  "@playCardHookWhoIsPlayer": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHowToPlayLabel": "How to play {game}",
+  "@playCardHowToPlayLabel": {
+    "description": "Play home: the label a screen reader says for a game card button.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "playCardOpenLabel": "Set up {game}",
+  "@playCardOpenLabel": {
+    "description": "Play home: the label a screen reader says for a game card button.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "playExit": "Exit",
+  "@playExit": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playFriendsRoomButton": "Friends room",
+  "@playFriendsRoomButton": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playGamesHint": "Tap a game to set it up · (i) = how it plays",
+  "@playGamesHint": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playGamesTitle": "Games",
+  "@playGamesTitle": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playGridName": "Tic-tac-toe",
+  "@playGridName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playGridStep1": "Rock, paper, scissors decides who starts.",
+  "@playGridStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playGridStep2": "Each square needs a player who fits its row and its column. Right takes the square.",
+  "@playGridStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playGridStep3": "Three in a row wins the round.",
+  "@playGridStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playGridTagline": "Each square is two clubs.. name a player of both",
+  "@playGridTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHaveCodeButton": "Got a code?",
+  "@playHaveCodeButton": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHexName": "The attack",
+  "@playHexName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHexStep1": "You connect left and right; your opponent connects top and bottom.",
+  "@playHexStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHexStep2": "The player on turn picks a cell and both see the question. The first right answer starting with the cell's letter takes it.",
+  "@playHexStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHexStep3": "A wrong answer locks you out for a few seconds. The first to connect wins.",
+  "@playHexStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHexTagline": "A letter in each cell.. answer to take it and cross the board",
+  "@playHexTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHighPressName": "High press",
+  "@playHighPressName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHighPressStep1": "On your turn add a condition card: \"African\", \"played for Chelsea\".. and the pot grows.",
+  "@playHighPressStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHighPressStep2": "Think no player fits them all? Challenge your opponent to name one. Wrong? The pot is yours.",
+  "@playHighPressStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHighPressStep3": "Know the name? Say \"I know it\" from the third card on and take the pot.",
+  "@playHighPressStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playHighPressTagline": "Condition cards stack up.. add one or call the bluff",
+  "@playHighPressTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playImposterName": "The imposter",
+  "@playImposterName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playImposterRoomsOnly": "The imposter is played in rooms only, with 4 players or more.",
+  "@playImposterRoomsOnly": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playImposterStep1": "You all see one player's name, except the imposter, who only knows they are the imposter.",
+  "@playImposterStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playImposterStep2": "Take turns giving a clue, two rounds, no names, 40 characters at most.",
+  "@playImposterStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playImposterStep3": "Vote for the imposter. Caught? They get one last guess at the name to win the round back.",
+  "@playImposterStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playImposterTagline": "Everyone knows the player.. except one",
+  "@playImposterTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playLineupName": "The lineup",
+  "@playLineupName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playLineupStep1": "A big match and 11 empty places. You both type at the same time.",
+  "@playLineupStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playLineupStep2": "The first to type a starter takes his place. A wrong name locks you out for two seconds.",
+  "@playLineupStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playLineupStep3": "One shown name is a fake. Unmask it for extra points, but a wrong accusation costs you.",
+  "@playLineupStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playLineupTagline": "A famous lineup.. with a fake in it",
+  "@playLineupTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playMinesName": "Mines",
+  "@playMinesName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playMinesStep1": "A list of players: each of you secretly buries mines among its names.",
+  "@playMinesStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playMinesStep2": "Take turns naming a player from the list. A safe name scores; your opponent's mine costs you a heart.",
+  "@playMinesStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playMinesStep3": "You have one mine detector. Lose all your hearts and you lose.",
+  "@playMinesStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playMinesTagline": "Bury mines in the list.. then take turns naming",
+  "@playMinesTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playNowButton": "Play now",
+  "@playNowButton": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playOneTwoName": "One-two",
+  "@playOneTwoName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playOneTwoStep1": "The ball is a player. Whoever has it picks the pass: \"faced him in a final\", \"scored in the same match\".",
+  "@playOneTwoStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playOneTwoStep2": "Your opponent has 10 seconds and one try. A right name becomes the next ball.",
+  "@playOneTwoStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playOneTwoStep3": "Wrong, too slow, or a name already used? The rally goes to the passer.",
+  "@playOneTwoStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playOneTwoTagline": "Your answer is your opponent's question",
+  "@playOneTwoTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playRandomMatchBody": "3 segments from the games below, against a real player.. or a bot if nobody is around.",
+  "@playRandomMatchBody": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playRandomMatchTitle": "Random match",
+  "@playRandomMatchTitle": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playSeatsDuel": "1v1",
+  "@playSeatsDuel": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playSeatsDuelLong": "Two players",
+  "@playSeatsDuelLong": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playSeatsFourOrMore": "4+",
+  "@playSeatsFourOrMore": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playSeatsFourOrMoreLong": "4 players or more",
+  "@playSeatsFourOrMoreLong": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playSeatsTwoOrMore": "2+",
+  "@playSeatsTwoOrMore": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playSeatsTwoOrMoreLong": "2 players or more",
+  "@playSeatsTwoOrMoreLong": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playThreadName": "The thread",
+  "@playThreadName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playThreadStep1": "Each question points at the answer before it. Miss a link and you are stuck.",
+  "@playThreadStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playThreadStep2": "A wrong answer locks you out for 3, 6, then 9 seconds. One jump, with a harder question, skips two rooms.",
+  "@playThreadStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playThreadStep3": "The first to reach the end takes the thread.",
+  "@playThreadStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playThreadTagline": "5 rooms, each answer opens the next",
+  "@playThreadTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playTitle": "Let's play",
+  "@playTitle": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playVaultName": "The vault",
+  "@playVaultName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playVaultStep1": "4 questions, each answered with a number. Those numbers are the code.",
+  "@playVaultStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playVaultStep2": "Type the whole code. Wrong? You are locked out for a few seconds, and now and then a digit is shown to everyone.",
+  "@playVaultStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playVaultStep3": "The first to open the vault wins the round.",
+  "@playVaultStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playVaultTagline": "4 questions with number answers = the code.. open it first",
+  "@playVaultTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playWhoIsPlayerName": "Who is it?",
+  "@playWhoIsPlayerName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playWhoIsPlayerStep1": "Fact after fact about one player: a club, a nationality, a trophy.",
+  "@playWhoIsPlayerStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playWhoIsPlayerStep2": "Buzz when you know him and type his name.",
+  "@playWhoIsPlayerStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playWhoIsPlayerStep3": "A wrong answer locks you out of the round; your opponent plays on.",
+  "@playWhoIsPlayerStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playWhoIsPlayerTagline": "Facts about a player, bit by bit.. name him before your opponent",
+  "@playWhoIsPlayerTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playWithFriendsButton": "Play it with friends",
+  "@playWithFriendsButton": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "highPressActionHintBase": "\"Prove it!\" works on {rival}'s card only, not on the base card.",
+  "@highPressActionHintBase": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressActionHintClaimDepth": "\"I know it\" unlocks from card {depth}.",
+  "@highPressActionHintClaimDepth": {
+    "placeholders": { "depth": { "type": "int" } }
+  },
+  "highPressActionHintClaimUsed": "\"I know it\" was already used this round.",
+  "highPressActionHintDefault": "\"Prove it!\": {rival} must name a player fitting every card. \"I know it\": prove it yourself and take the pot.",
+  "@highPressActionHintDefault": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressActionHintOwnCard": "\"Prove it!\" works on {rival}'s card only.",
+  "@highPressActionHintOwnCard": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressAddedByMe": "Added by you",
+  "highPressAddedByRival": "Added by {rival}",
+  "@highPressAddedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressAtStake": "At stake: {pot} pts",
+  "@highPressAtStake": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressBaseBadge": "Base",
+  "highPressBurnedNotice": "{player} is burned: nobody can name them again in this match.",
+  "@highPressBurnedNotice": {
+    "placeholders": { "player": { "type": "String" } }
+  },
+  "highPressCardCount": "Card {depth} of {max}",
+  "@highPressCardCount": {
+    "placeholders": {
+      "depth": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "highPressChallengeButton": "Prove it!",
+  "highPressClaimButton": "I know · I'll prove",
+  "highPressEmptySlotLabel": "Card {slot} · Pot {pot}",
+  "@highPressEmptySlotLabel": {
+    "placeholders": {
+      "slot": { "type": "int" },
+      "pot": { "type": "int" }
+    }
+  },
+  "highPressExamplesEmpty": "Nobody else fitted.. razor-thin stack",
+  "highPressExamplesTitle": "Could also fit",
+  "highPressGroupClub": "Club",
+  "highPressGroupEra": "Era",
+  "highPressGroupHonour": "Honour",
+  "highPressGroupLeague": "League",
+  "highPressGroupOrigin": "Origin",
+  "highPressGroupPosition": "Role",
+  "highPressHandGrowPot": "Stacking raises the pot to {pot}",
+  "@highPressHandGrowPot": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressHandTitle": "Your cards · hidden from everyone else",
+  "highPressMaxDepthBody": "{max} cards on the table. Either challenge {rival}'s card or prove it yourself.",
+  "@highPressMaxDepthBody": {
+    "placeholders": {
+      "max": { "type": "int" },
+      "rival": { "type": "String" }
+    }
+  },
+  "highPressMaxPressureBody": "No card narrows this further. Either call \"Prove it!\" or prove it yourself.",
+  "highPressMaxPressureTitle": "Maximum pressure",
+  "highPressNamedByMe": "You named",
+  "highPressNamedByRival": "{rival} named",
+  "@highPressNamedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressNamedNone": "No name",
+  "highPressNotInRecords": "Not in our records",
+  "highPressPhaseDone": "Ended",
+  "highPressPhaseMyTurn": "Your turn",
+  "highPressPhaseProve": "Prove it!",
+  "highPressPhaseRivalTurn": "{rival}'s turn",
+  "@highPressPhaseRivalTurn": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressPointsForMe": "+{pot} to you",
+  "@highPressPointsForMe": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressPointsForRival": "+{pot} to {rival}",
+  "@highPressPointsForRival": {
+    "placeholders": {
+      "pot": { "type": "int" },
+      "rival": { "type": "String" }
+    }
+  },
+  "highPressProveBody": "One player must fit every card. Right: you take the pot. Wrong or late: it goes to {rival}.",
+  "@highPressProveBody": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressProveChallengedTitle": "{rival} called: Prove it!",
+  "@highPressProveChallengedTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressProveClaimTitle": "You claimed it.. show us",
+  "highPressProvePlaceholder": "Type player name",
+  "highPressProvePrompt": "A player who fits every card",
+  "highPressProveSend": "Prove",
+  "highPressResultBurnedWhy": "Already named earlier in this match (burned)",
+  "highPressResultClaimFailed": "Claimed and missed",
+  "highPressResultClaimWon": "Nailed it and took the pot!",
+  "highPressResultFitsAllWhy": "Fits every card on the stack",
+  "highPressResultMissedCardsWhy": "Does not fit every card",
+  "highPressResultMyFailed": "Couldn't prove it",
+  "highPressResultMyTimeout": "Time ran out on you",
+  "highPressResultMyTimeoutWhy": "Didn't stack or challenge in time",
+  "highPressResultNoNameWhy": "Time ran out without a name",
+  "highPressResultProvenByMe": "Proven! Pot is yours",
+  "highPressResultProvenByRival": "{rival} proved it.. takes the pot",
+  "@highPressResultProvenByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalClaimWon": "{rival} claimed it and took the pot",
+  "@highPressResultRivalClaimWon": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalFailed": "{rival} missed.. pot is yours",
+  "@highPressResultRivalFailed": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalTimeout": "{rival} froze.. pot is yours",
+  "@highPressResultRivalTimeout": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalTimeoutWhy": "Didn't stack or challenge in time",
+  "highPressRivalProveChallengedTitle": "You told {rival}: Prove it!",
+  "@highPressRivalProveChallengedTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressRivalProveClaimTitle": "{rival} claimed they know",
+  "@highPressRivalProveClaimTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressRivalProvingBody": "{rival} is typing a name. If wrong or late, the {pot} pts are yours.",
+  "@highPressRivalProvingBody": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "pot": { "type": "int" }
+    }
+  },
+  "highPressRivalTurnBody": "Either stacks a card to raise the pot or calls \"Prove it!\" on yours. Their hand is hidden.",
+  "highPressRivalTurnTitle": "{rival} is choosing from their cards..",
+  "@highPressRivalTurnTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressStackAction": "Stack",
+  "highPressStackHeading": "One player must fit all of these cards",
+  "lineupAccusationAvailable": "Name the fake: +{rightPoints} · wrong: −{wrongPenalty}",
+  "@lineupAccusationAvailable": {
+    "placeholders": {
+      "rightPoints": { "type": "int" },
+      "wrongPenalty": { "type": "int" }
+    }
+  },
+  "lineupAccusationUsed": "Accusation used",
+  "lineupAllFound": "All 11 starters found",
+  "lineupAnswerPlaceholder": "Player name",
+  "lineupAnswerPrompt": "A starter in the XI, or the fake",
+  "lineupBenchReason": "Sat on the bench all match",
+  "lineupCompleteReason": "Lineup complete",
+  "lineupFakeHeading": "The fake: {name}",
+  "@lineupFakeHeading": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "lineupFakeTag": "Fake",
+  "lineupFeedAccusedWrongByMe": "Wrong accusation.. real starter · −{penalty}",
+  "@lineupFeedAccusedWrongByMe": {
+    "placeholders": { "penalty": { "type": "int" } }
+  },
+  "lineupFeedAccusedWrongByRival": "{rival} accused a real starter · −{penalty}",
+  "@lineupFeedAccusedWrongByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "penalty": { "type": "int" }
+    }
+  },
+  "lineupFeedAlreadyTaken": "Already placed",
+  "lineupFeedAlreadyTried": "You already tried that name",
+  "lineupFeedHintsOut": "First letter of every empty slot revealed",
+  "lineupFeedLockedOut": "Still locked out.. wait a moment",
+  "lineupFeedOpening": "Type any starter from the XI.. first to name them takes the spot",
+  "lineupFeedPlacedByMe": "You placed {player} · +{points}",
+  "@lineupFeedPlacedByMe": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedByRival": "{rival} placed {player} · +{points}",
+  "@lineupFeedPlacedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedCaptainByMe": "You placed {player} · Captain +{points}",
+  "@lineupFeedPlacedCaptainByMe": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedCaptainByRival": "{rival} placed {player} · Captain +{points}",
+  "@lineupFeedPlacedCaptainByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedUnmaskedByMe": "Unmasked the fake! {fake} was on the bench · +{points}",
+  "@lineupFeedUnmaskedByMe": {
+    "placeholders": {
+      "fake": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedUnmaskedByRival": "{rival} unmasked the fake: {fake} · +{points}",
+  "@lineupFeedUnmaskedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "fake": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedWrongByMe": "Not in the starting XI · locked for 2s",
+  "lineupFeedWrongByRival": "{rival} guessed {player}: wrong",
+  "@lineupFeedWrongByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" }
+    }
+  },
+  "lineupFeedWrongUnnamedByRival": "{rival} guessed wrong",
+  "@lineupFeedWrongUnnamedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "lineupHintsDone": "Ended",
+  "lineupHintsOut": "Letters shown",
+  "lineupHintsScheduled": "Letters at 0:30",
+  "lineupLockedButton": "Locked",
+  "lineupLockedPrompt": "Locked out.. wrong name",
+  "lineupMissedNames": "Missed: {names}",
+  "@lineupMissedNames": {
+    "placeholders": { "names": { "type": "String" } }
+  },
+  "lineupOwnerNobody": "Nobody",
+  "lineupOwnerShown": "Shown",
+  "lineupReportButton": "Wrong name or role? Report",
+  "lineupReportSent": "Report received, thank you",
+  "lineupResultButton": "Full lineup",
+  "lineupRoleAm": "AM",
+  "lineupRoleCb": "CB",
+  "lineupRoleCf": "CF",
+  "lineupRoleCm": "CM",
+  "lineupRoleDef": "DEF",
+  "lineupRoleDm": "DM",
+  "lineupRoleFwd": "FWD",
+  "lineupRoleGk": "GK",
+  "lineupRoleLb": "LB",
+  "lineupRoleLm": "LM",
+  "lineupRoleLw": "LW",
+  "lineupRoleMid": "MID",
+  "lineupRoleRb": "RB",
+  "lineupRoleRm": "RM",
+  "lineupRoleRw": "RW",
+  "lineupRoleSs": "SS",
+  "lineupRoundDraw": "Round tied",
+  "lineupRoundForMe": "Your round",
+  "lineupRoundForRival": "{rival}'s round",
+  "@lineupRoundForRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "lineupRoundScoreLabel": "Round:",
+  "lineupSegmentDraw": "Segment tied",
+  "lineupSegmentLost": "Lost segment",
+  "lineupSegmentSummary": "You {me} · {rivalName} {rival} · Unmasked {unmasked} of {total}",
+  "@lineupSegmentSummary": {
+    "placeholders": {
+      "me": { "type": "int" },
+      "rivalName": { "type": "String" },
+      "rival": { "type": "int" },
+      "unmasked": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "lineupSegmentWon": "Won segment",
+  "lineupSendButton": "Send",
+  "lineupShownHeading": "Two starters.. and one fake",
+  "lineupStarterTag": "Starter",
+  "lineupTeamHeading": "{team} XI",
+  "@lineupTeamHeading": {
+    "placeholders": { "team": { "type": "String" } }
+  },
+  "lineupTimeUpReason": "Time up",
+  "lineupUnmaskedByMe": "Unmasked by you +{points}",
+  "@lineupUnmaskedByMe": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "lineupUnmaskedByNobody": "Nobody unmasked",
+  "lineupUnmaskedByRival": "Unmasked by {rival} +{points}",
+  "@lineupUnmaskedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupWrongTriesLine": "Wrong guesses: {entries}",
+  "@lineupWrongTriesLine": {
+    "placeholders": { "entries": { "type": "String" } }
+  },
+  "lineupWrongEntry": "{player} ({who})",
+  "@lineupWrongEntry": {
+    "description": "One wrong name in the reveal's wrong guesses line; who typed it is 'you' or the rival's name.",
+    "placeholders": { "player": { "type": "String" }, "who": { "type": "String" } }
+  },
+  "lineupListSeparator": ", ",
+  "@lineupListSeparator": {
+    "description": "Between the entries of a list written in one line."
+  },
+  "matchesCardCancelledFooter": "Match cancelled.. prediction voided",
+  "@matchesCardCancelledFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardCancelledPill": "Cancelled",
+  "@matchesCardCancelledPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardDecrementGoals": "Decrease {team} goals",
+  "@matchesCardDecrementGoals": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesCardFinishedPill": "Finished",
+  "@matchesCardFinishedPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardIncrementGoals": "Increase {team} goals",
+  "@matchesCardIncrementGoals": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesCardLivePill": "Live {minute}'",
+  "@matchesCardLivePill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "minute": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesCardOpenFooter": "Tap + to predict.. saves automatically",
+  "@matchesCardOpenFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardOpenPill": "Open to predict",
+  "@matchesCardOpenPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardPostponedFooter": "Prediction kept for the new kickoff",
+  "@matchesCardPostponedFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardPostponedPill": "Postponed",
+  "@matchesCardPostponedPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardPredictedFooter": "Locks in {countdown} · edit until kickoff",
+  "@matchesCardPredictedFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesCardPredictedPill": "Saved",
+  "@matchesCardPredictedPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesCardVersus": "vs",
+  "@matchesCardVersus": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayFri": "Fri",
+  "@matchesDateDayFri": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayMon": "Mon",
+  "@matchesDateDayMon": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDaySat": "Sat",
+  "@matchesDateDaySat": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDaySun": "Sun",
+  "@matchesDateDaySun": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayThu": "Thu",
+  "@matchesDateDayThu": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayTue": "Tue",
+  "@matchesDateDayTue": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateDayWed": "Wed",
+  "@matchesDateDayWed": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDateToday": "Today",
+  "@matchesDateToday": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesDetailsBackTooltip": "Back",
+  "@matchesDetailsBackTooltip": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyDayBody": "You can still play.. a quick trivia battle.",
+  "@matchesEmptyDayBody": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyDayTitle": "No matches on this day",
+  "@matchesEmptyDayTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyFilteredTitle": "No matches in this competition today",
+  "@matchesEmptyFilteredTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesEmptyPlayButton": "Play",
+  "@matchesEmptyPlayButton": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesFilterAll": "All",
+  "matchesFilterPillAll": "All leagues",
+  "matchesFilterPillMany": "{count} leagues",
+  "@matchesFilterPillMany": {"placeholders": {"count": {"type": "int"}}},
+  "matchesFilterPillLabel": "Filter leagues",
+  "matchesWeekBarLabel": "The week",
+  "matchesDayCount": "{count, plural, =0{No matches} =1{1 match} other{{count} matches}}",
+  "@matchesDayCount": {"placeholders": {"count": {"type": "int"}}},
+  "matchesSlotLive": "Live",
+  "matchesSheetTitle": "Leagues",
+  "matchesSheetClear": "Clear",
+  "matchesSheetHint": "Pick one league or more. The numbers are the matches of the days in the bar.",
+  "matchesSheetApplyAll": "Show all leagues",
+  "matchesSheetApplyOne": "Show 1 league",
+  "matchesSheetApplyMany": "Show {count} leagues",
+  "@matchesSheetApplyMany": {"placeholders": {"count": {"type": "int"}}},
+  "@matchesFilterAll": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesHeaderTitle": "Matches",
+  "@matchesHeaderTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesKickoffWas": "Was {time}",
+  "@matchesKickoffWas": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesLiveFriendsPredictedFooter": "{ownPick} · {count} friends predicted",
+  "@matchesLiveFriendsPredictedFooter": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "ownPick": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchesMotmRuleCaption": "Voting closes one hour after full-time, and the winner appears once it closes.",
+  "@matchesMotmRuleCaption": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesMotmTitle": "Vote Man of the Match",
+  "@matchesMotmTitle": {
+    "description": "Matches (Carbon's matches block, screens-plan §4)."
+  },
+  "matchesMotmVotedConfirmation": "Voted for {player} · change anytime until voting closes",
+  "@matchesMotmVotedConfirmation": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesPointsPill": "{points} pts",
+  "@matchesPointsPill": {
+    "description": "Matches (Carbon's matches block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "gridAnswerPlaceholder": "Type player's name",
+  "gridAnswerSend": "Send",
+  "gridBoardSemanticsLabel": "Tic-tac-toe board",
+  "gridCellMissedTop": "Wrong",
+  "gridCellSampleTop": "e.g.",
+  "gridCellSelectedTop": "Selected",
+  "gridContinueButton": "Continue",
+  "gridMissEmptyCellBody": "{answer} doesn't fit {row} × {col}. The square is still open.",
+  "@gridMissEmptyCellBody": {
+    "placeholders": {
+      "answer": { "type": "String" },
+      "row": { "type": "String" },
+      "col": { "type": "String" }
+    }
+  },
+  "gridMissHeadline": "{who} said {answer}.. wrong",
+  "@gridMissHeadline": {
+    "placeholders": {
+      "who": { "type": "String" },
+      "answer": { "type": "String" }
+    }
+  },
+  "gridMissSkippedHeadline": "{who} skipped their turn",
+  "@gridMissSkippedHeadline": {
+    "placeholders": { "who": { "type": "String" } }
+  },
+  "gridMissTimeoutHeadline": "{who} ran out of time",
+  "@gridMissTimeoutHeadline": {
+    "placeholders": { "who": { "type": "String" } }
+  },
+  "gridMyMissHeadline": "Your answer {answer}.. wrong",
+  "@gridMyMissHeadline": {
+    "placeholders": { "answer": { "type": "String" } }
+  },
+  "gridMyTurnHint": "Pick a square and type a player who fits both",
+  "gridMyTurnPill": "Your turn",
+  "gridNoRepeatRule": "One player cannot be named twice on the same board.",
+  "gridPointsAdded": "+{points}",
+  "@gridPointsAdded": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "gridPromptPair": "{row} × {col}",
+  "@gridPromptPair": {
+    "placeholders": {
+      "row": { "type": "String" },
+      "col": { "type": "String" }
+    }
+  },
+  "gridReportLink": "Does a square look wrong? Report",
+  "gridReportedConfirmation": "Report received, thank you",
+  "gridResultBreakdown": "Round bonus + claimed squares. Open squares show sample valid players.",
+  "gridResultDrawHeadline": "Draw",
+  "gridResultLinePlayers": "Three in a row: {players}",
+  "@gridResultLinePlayers": {
+    "placeholders": { "players": { "type": "String" } }
+  },
+  "gridResultLineSummary": "Three in the {criterion} line: {players}",
+  "@gridResultLineSummary": {
+    "placeholders": {
+      "criterion": { "type": "String" },
+      "players": { "type": "String" }
+    }
+  },
+  "gridResultMostCellsSummary": "Board finished · decided by claimed squares ({mine} vs {rival}).",
+  "@gridResultMostCellsSummary": {
+    "placeholders": {
+      "mine": { "type": "int" },
+      "rival": { "type": "int" }
+    }
+  },
+  "gridResultRivalWonHeadline": "{rival} won the round",
+  "@gridResultRivalWonHeadline": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "gridResultWonHeadline": "You won the round!",
+  "gridRivalTurnPill": "{rival}'s turn",
+  "@gridRivalTurnPill": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "gridSkipTurn": "Skip turn",
+  "gridTurnComingUp": "Your turn is coming up…",
+  "minesAnswerBadgeMine": "Mine! -1 heart",
+  "@minesAnswerBadgeMine": {
+    "description": "Mines game badge when a player hits a mine."
+  },
+  "minesAnswerBadgeRepeated": "Repeated -1 heart",
+  "@minesAnswerBadgeRepeated": {
+    "description": "Mines game badge when a player repeats a named player."
+  },
+  "minesAnswerBadgeSafe": "Safe +1",
+  "@minesAnswerBadgeSafe": {
+    "description": "Mines game badge for a safe answer."
+  },
+  "minesAnswerBadgeTimeout": "Time's up",
+  "@minesAnswerBadgeTimeout": {
+    "description": "Mines game badge for a turn timeout."
+  },
+  "minesAnswerBadgeWrong": "Wrong -1 heart",
+  "@minesAnswerBadgeWrong": {
+    "description": "Mines game badge for a wrong answer."
+  },
+  "minesAnswerPlaceholder": "Type a player's name",
+  "@minesAnswerPlaceholder": {
+    "description": "AnswerBar placeholder during Mines turns."
+  },
+  "minesAnswerPrompt": "Name a safe player from {category}",
+  "@minesAnswerPrompt": {
+    "description": "AnswerBar prompt during Mines turns.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesAnswerSend": "Send",
+  "@minesAnswerSend": {
+    "description": "AnswerBar submit button label during Mines turns."
+  },
+  "minesBannerBoomBody": "You lost a heart (-1) and the mine is revealed to both. {rival}'s turn now.",
+  "@minesBannerBoomBody": {
+    "description": "Body of boom banner when you hit a rival's mine.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerBoomTitle": "Boom! {player} was {rival}'s mine",
+  "@minesBannerBoomTitle": {
+    "description": "Headline of boom banner when you hit a rival's mine.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerOwnMineBody": "The server rejected it silently.. your clock is still running, name another player.",
+  "@minesBannerOwnMineBody": {
+    "description": "Body of banner when you name your own live mine."
+  },
+  "minesBannerOwnMineTitle": "{player} is your own mine!",
+  "@minesBannerOwnMineTitle": {
+    "description": "Headline of banner when you name your own live mine.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerRepeatedTitle": "{player} was already named!",
+  "@minesBannerRepeatedTitle": {
+    "description": "Headline of banner when you repeat a player.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerRivalBoomBody": "Your rival lost a heart (-1). Your turn now.",
+  "@minesBannerRivalBoomBody": {
+    "description": "Body of banner when your rival steps on your mine."
+  },
+  "minesBannerRivalBoomTitle": "{rival} stepped on your mine ({player})!",
+  "@minesBannerRivalBoomTitle": {
+    "description": "Headline of banner when your rival steps on your mine.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      },
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerScanClearBody": "-{seconds}s from your turn. The detector checks rival mines only, not the category.",
+  "@minesBannerScanClearBody": {
+    "description": "Body of detector clear banner.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBannerScanClearTitle": "Detector (only you): not your rival's mine",
+  "@minesBannerScanClearTitle": {
+    "description": "Headline of detector clear banner."
+  },
+  "minesBannerScanMineBody": "Your rival only sees you used the detector (-{seconds}s). Avoid it and keep playing.",
+  "@minesBannerScanMineBody": {
+    "description": "Body of detector hit banner.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBannerScanMineGenericTitle": "Detector (only you): that's your rival's mine!",
+  "@minesBannerScanMineGenericTitle": {
+    "description": "Fallback headline of detector hit banner when scanned name is unknown."
+  },
+  "minesBannerScanMineTitle": "Detector (only you): {player} is your rival's mine!",
+  "@minesBannerScanMineTitle": {
+    "description": "Headline of detector hit banner.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerTimeoutBody": "{rival}'s turn now.",
+  "@minesBannerTimeoutBody": {
+    "description": "Body of timeout banner.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerTimeoutTitle": "Time's up.. you lost a heart",
+  "@minesBannerTimeoutTitle": {
+    "description": "Headline of timeout banner."
+  },
+  "minesBannerWrongBody": "You lost a heart (-1). Turn goes to your rival.",
+  "@minesBannerWrongBody": {
+    "description": "Body of wrong or repeated answer banner."
+  },
+  "minesBannerWrongTitle": "{player} is not in {category}",
+  "@minesBannerWrongTitle": {
+    "description": "Headline of wrong answer banner.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBuryAllDoneBody": "Waiting for your rival to finish burying mines.",
+  "@minesBuryAllDoneBody": {
+    "description": "Body shown after you finish burying all your mines."
+  },
+  "minesBuryAllDoneTitle": "All your mines are buried!",
+  "@minesBuryAllDoneTitle": {
+    "description": "Headline shown after you finish burying all your mines."
+  },
+  "minesBuryBadge": "Bury {count} mines in secret",
+  "@minesBuryBadge": {
+    "description": "Top pill during Mines burying phase.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryCount": "{count} players in category",
+  "@minesBuryCount": {
+    "description": "Category size shown next to the category title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryDuplicateBody": "Pick another player (your wrong tries stay the same).",
+  "@minesBuryDuplicateBody": {
+    "description": "Body shown when burying a duplicate mine."
+  },
+  "minesBuryDuplicateTitle": "You already buried {player}",
+  "@minesBuryDuplicateTitle": {
+    "description": "Title shown when burying a duplicate mine.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBuryHiddenTag": "Hidden from rival",
+  "@minesBuryHiddenTag": {
+    "description": "Lock caption on the buried mines card."
+  },
+  "minesBuryHint": "Pick tricky names.. if your rival says one, boom",
+  "@minesBuryHint": {
+    "description": "Subtitle under the category during burying."
+  },
+  "minesBuryPlaceholder": "Type a player from {category}",
+  "@minesBuryPlaceholder": {
+    "description": "AnswerBar placeholder during burying.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBuryPrompt": "Bury mine #{number} from {category}",
+  "@minesBuryPrompt": {
+    "description": "AnswerBar prompt during burying.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBurySecretBody": "Your rival can't see who you buried or how many. If time runs out, the server fills the rest automatically.",
+  "@minesBurySecretBody": {
+    "description": "Secret burying explanation body."
+  },
+  "minesBurySecretTitle": "Burying is completely secret",
+  "@minesBurySecretTitle": {
+    "description": "Secret burying explanation title."
+  },
+  "minesBurySend": "Bury",
+  "@minesBurySend": {
+    "description": "AnswerBar submit button during burying."
+  },
+  "minesBurySlotLabel": "Mine {number}",
+  "@minesBurySlotLabel": {
+    "description": "Slot heading on the buried mines grid.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBurySlotNext": "Type name below",
+  "@minesBurySlotNext": {
+    "description": "Placeholder inside the next active mine slot."
+  },
+  "minesBurySlotWaiting": "Waiting",
+  "@minesBurySlotWaiting": {
+    "description": "Placeholder inside future empty mine slots."
+  },
+  "minesBuryWrongBody": "Wrong tries are limited so the pool stays hidden.",
+  "@minesBuryWrongBody": {
+    "description": "Alert body when a buried name is not in the category."
+  },
+  "minesBuryWrongTries": "Wrong left: {left}",
+  "@minesBuryWrongTries": {
+    "description": "Remaining wrong bury attempts pill.",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryWrongTriesOfMax": "Wrong left: {left}/{max}",
+  "@minesBuryWrongTriesOfMax": {
+    "description": "Wrong bury tries left out of the server's maximum (burying.maxWrongTries).",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryYourMinesHeader": "Your mines ({count} of {total})",
+  "@minesBuryYourMinesHeader": {
+    "description": "Header of your secret mines grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDecade": "{year}s",
+  "@minesDecade": {
+    "description": "Decade criterion label in Mines: a spell at the club in those ten years. Arabic shows the range.",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "lastYear": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDetectorButton": "Detector (-{seconds}s)",
+  "@minesDetectorButton": {
+    "description": "Button to arm the mine detector.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDetectorCancel": "Cancel scan",
+  "@minesDetectorCancel": {
+    "description": "Button label while mine detector mode is armed."
+  },
+  "minesDetectorPlaceholder": "Type the name to scan",
+  "@minesDetectorPlaceholder": {
+    "description": "AnswerBar placeholder while mine detector mode is armed."
+  },
+  "minesDetectorPrompt": "Scan a name with detector (-{seconds}s · only you)",
+  "@minesDetectorPrompt": {
+    "description": "AnswerBar prompt while mine detector mode is armed.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDetectorSend": "Scan",
+  "@minesDetectorSend": {
+    "description": "AnswerBar submit button while mine detector mode is armed."
+  },
+  "minesDetectorUsed": "Detector used",
+  "@minesDetectorUsed": {
+    "description": "Disabled detector button label after use."
+  },
+  "minesFeedEmpty": "No players named yet in this round",
+  "@minesFeedEmpty": {
+    "description": "Empty feed placeholder before the first turn answer."
+  },
+  "minesFeedNoRepeat": "No repeating named players",
+  "@minesFeedNoRepeat": {
+    "description": "Right caption on the Mines feed card."
+  },
+  "minesFeedSubRepeated": "{speaker} · already named",
+  "@minesFeedSubRepeated": {
+    "description": "Feed subtitle for a repeated answer.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubRivalTimeout": "{speaker} · ran out of time",
+  "@minesFeedSubRivalTimeout": {
+    "description": "Mines feed subtitle when the rival ran out of time on their turn.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubRivalsMine": "{speaker} · mine buried by {owner}!",
+  "@minesFeedSubRivalsMine": {
+    "description": "Mines feed subtitle when you stepped on a mine the rival buried.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      },
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubSafe": "{speaker} · safe answer",
+  "@minesFeedSubSafe": {
+    "description": "Feed subtitle for a safe answer.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubTimeout": "{speaker} · ran out of time",
+  "@minesFeedSubTimeout": {
+    "description": "Mines feed subtitle when you ran out of time on your turn.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubWrong": "{speaker} · not in category",
+  "@minesFeedSubWrong": {
+    "description": "Feed subtitle for a wrong answer.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubYourMine": "{speaker} · stepped on your mine!",
+  "@minesFeedSubYourMine": {
+    "description": "Mines feed subtitle when the rival stepped on a mine you buried.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedTimeoutName": "Time's up",
+  "@minesFeedTimeoutName": {
+    "description": "Feed row title when a turn timed out."
+  },
+  "minesFeedTitle": "Named this round",
+  "@minesFeedTitle": {
+    "description": "Header of the Mines round answers feed."
+  },
+  "minesFeedUnknownPlayer": "Unaccepted name",
+  "@minesFeedUnknownPlayer": {
+    "description": "Feed row title when server hides the wrong player's name."
+  },
+  "minesMyMinesCount": "Your mines: {count}",
+  "@minesMyMinesCount": {
+    "description": "Live mines remaining under your hearts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesMyMinesStrip": "Your mines (only you):",
+  "@minesMyMinesStrip": {
+    "description": "Label on your private mines strip during turns."
+  },
+  "minesResultDrawHeadline": "Draw on the pitch!",
+  "@minesResultDrawHeadline": {
+    "description": "Mines result headline for a draw."
+  },
+  "minesResultLossHeadline": "{rival} won the round",
+  "@minesResultLossHeadline": {
+    "description": "Mines result headline when your rival won.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultMineTagAuto": "Auto",
+  "@minesResultMineTagAuto": {
+    "description": "Mine chip tag when the server auto-buried it."
+  },
+  "minesResultMineTagExploded": "Boom",
+  "@minesResultMineTagExploded": {
+    "description": "Mine chip tag when the mine exploded."
+  },
+  "minesResultMineTagIntact": "Intact",
+  "@minesResultMineTagIntact": {
+    "description": "Mine chip tag when the mine was never triggered."
+  },
+  "minesResultPoints": "+{points} pts",
+  "@minesResultPoints": {
+    "description": "Points earned summary on Mines result.",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "minesResultReasonForfeit": "Your rival left the round",
+  "@minesResultReasonForfeit": {
+    "description": "Mines result reason when rival forfeited."
+  },
+  "minesResultReasonLastHeartLoss": "You lost your last heart",
+  "@minesResultReasonLastHeartLoss": {
+    "description": "Mines result reason when you lost your last heart."
+  },
+  "minesResultReasonLastHeartWin": "{rival} lost their last heart",
+  "@minesResultReasonLastHeartWin": {
+    "description": "Mines result reason when your rival lost their last heart.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultReasonMaxTurns": "All turns in the round finished",
+  "@minesResultReasonMaxTurns": {
+    "description": "Mines result reason when max turns were reached."
+  },
+  "minesResultReasonNoSafe": "No safe answers left in the category",
+  "@minesResultReasonNoSafe": {
+    "description": "Mines result reason when no safe answers remain."
+  },
+  "minesResultRevealHeader": "All mines revealed · {category}",
+  "@minesResultRevealHeader": {
+    "description": "Header of the revealed mines card.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultRevealTag": "Revealed at end",
+  "@minesResultRevealTag": {
+    "description": "Right tag on the revealed mines card."
+  },
+  "minesResultRivalMines": "{rival}'s mines",
+  "@minesResultRivalMines": {
+    "description": "Section title for rival's revealed mines.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultSamplesTitle": "Unsaid safe answers ({count} samples)",
+  "@minesResultSamplesTitle": {
+    "description": "Header of the sample unsaid safe answers card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesResultWaiting": "Next round starting…",
+  "@minesResultWaiting": {
+    "description": "Bottom waiting bar on Mines result screen."
+  },
+  "minesResultWinHeadline": "You won the round!",
+  "@minesResultWinHeadline": {
+    "description": "Mines result headline when you won."
+  },
+  "minesResultYourMines": "Your mines (You)",
+  "@minesResultYourMines": {
+    "description": "Section title for your revealed mines."
+  },
+  "minesRivalMinesCount": "Rival mines: {count}",
+  "@minesRivalMinesCount": {
+    "description": "Live mines remaining under rival's hearts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesRivalTurnPill": "{rival}'s turn",
+  "@minesRivalTurnPill": {
+    "description": "Turn pill when it is your rival's turn.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesRivalWaiting": "{rival} is typing an answer…",
+  "@minesRivalWaiting": {
+    "description": "Bottom waiting card headline during rival's turn.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesSafeApprox": "Safe answers ≈ {count}",
+  "@minesSafeApprox": {
+    "description": "Approximate remaining safe answers under category title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesTurnYou": "Your turn",
+  "@minesTurnYou": {
+    "description": "Turn pill when it is your turn."
+  },
+  "minesYouLabel": "You",
+  "@minesYouLabel": {
+    "description": "Short self label in Mines feed subtitles."
+  },
+  "networkAcceptButton": "Accept",
+  "@networkAcceptButton": {
+    "description": "Primary button on an incoming friend request card on the Discover tab."
+  },
+  "networkCancelButton": "Cancel",
+  "@networkCancelButton": {
+    "description": "Text button on an outgoing friend request card on the Discover tab."
+  },
+  "networkClearSearchTooltip": "Clear search",
+  "@networkClearSearchTooltip": {
+    "description": "Tooltip for the clear button inside the Discover tab search field."
+  },
+  "networkEmptyMessage": "No requests right now. Search for your friends by username, or send them a room link.",
+  "@networkEmptyMessage": {
+    "description": "Body copy when the Discover tab has no incoming or outgoing requests."
+  },
+  "networkEmptyTitle": "The stands are quiet",
+  "@networkEmptyTitle": {
+    "description": "Headline when the Discover tab has no incoming or outgoing requests."
+  },
+  "networkIncomingHeading": "Incoming requests",
+  "@networkIncomingHeading": {
+    "description": "Section heading for incoming friend requests on the Discover tab."
+  },
+  "networkOfflineBanner": "You're offline. Showing the last data we saw; requests will send when you're back.",
+  "@networkOfflineBanner": {
+    "description": "Banner shown on the Discover tab while the device cannot reach the server."
+  },
+  "networkOutgoingHeading": "Sent requests",
+  "@networkOutgoingHeading": {
+    "description": "Section heading for outgoing friend requests on the Discover tab."
+  },
+  "networkSearchLabel": "Find someone",
+  "@networkSearchLabel": {
+    "description": "Accessibility label for the Discover tab search field."
+  },
+  "networkSearchPlaceholder": "Search by name or @username",
+  "@networkSearchPlaceholder": {
+    "description": "Placeholder text inside the Discover tab search field."
+  },
+  "networkSubtitle": "Friend requests and people to play with",
+  "@networkSubtitle": {
+    "description": "Subtitle under the Discover tab headline."
+  },
+  "networkTitle": "Discover",
+  "@networkTitle": {
+    "description": "Headline of the Network / Discover tab."
+  },
+  "onboardingBattleAnswerLabel": "Your answer",
+  "@onboardingBattleAnswerLabel": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleAnswerPlaceholder": "Type the answer",
+  "@onboardingBattleAnswerPlaceholder": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleBody": "Against a real opponent, and you type the answer yourself. No multiple choice to guess from.",
+  "@onboardingBattleBody": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleClue1": "Won the Champions League",
+  "@onboardingBattleClue1": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleClue2": "with 3 different clubs",
+  "@onboardingBattleClue2": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleDefaultAnswer": "Seedorf",
+  "@onboardingBattleDefaultAnswer": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameAuction": "The auction",
+  "@onboardingBattleGameAuction": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameBuzzer": "Buzzer",
+  "@onboardingBattleGameBuzzer": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameGrid": "Tiki Taka Toe",
+  "@onboardingBattleGameGrid": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameLineup": "The lineup",
+  "@onboardingBattleGameLineup": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameMines": "Mines",
+  "@onboardingBattleGameMines": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameMore": "And more",
+  "@onboardingBattleGameMore": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleGameVault": "The vault",
+  "@onboardingBattleGameVault": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattlePrompt": "Who is the player?",
+  "@onboardingBattlePrompt": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleRivalName": "Karim",
+  "@onboardingBattleRivalName": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleRoundLabel": "Buzzer · Round 2",
+  "@onboardingBattleRoundLabel": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleSubmitTooltip": "Send answer",
+  "@onboardingBattleSubmitTooltip": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleTitle": "Live trivia match",
+  "@onboardingBattleTitle": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleVerdictIdle": "Try it: send the answer",
+  "@onboardingBattleVerdictIdle": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleVerdictRight": "Right! Clarence Seedorf: Ajax, Real Madrid, and Milan.",
+  "@onboardingBattleVerdictRight": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingBattleVerdictWrong": "Wrong.. try again. (Typos are accepted too)",
+  "@onboardingBattleVerdictWrong": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeagueBody": "Create a private league with your friends. Prediction and battle points add up in weekly and monthly rankings.",
+  "@onboardingLeagueBody": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeagueName": "Café Squad",
+  "@onboardingLeagueName": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePeriodAll": "All-time",
+  "@onboardingLeaguePeriodAll": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePeriodMonth": "Month",
+  "@onboardingLeaguePeriodMonth": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePeriodWeek": "Week",
+  "@onboardingLeaguePeriodWeek": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePlayerKarim": "Karim Sami",
+  "@onboardingLeaguePlayerKarim": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePlayerOmar": "Omar",
+  "@onboardingLeaguePlayerOmar": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePlayerYoussef": "Youssef",
+  "@onboardingLeaguePlayerYoussef": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeaguePrizePill": "Monthly #1 wins a prize",
+  "@onboardingLeaguePrizePill": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingLeagueTitle": "Top your squad's table",
+  "@onboardingLeagueTitle": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingNextButton": "Next",
+  "@onboardingNextButton": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictAwayTeam": "Barcelona",
+  "@onboardingPredictAwayTeam": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictBody1": "Top leagues and national teams. Your prediction saves automatically and stays editable until kickoff.",
+  "@onboardingPredictBody1": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictBody2": "After the final whistle, vote for Man of the Match with everyone.",
+  "@onboardingPredictBody2": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictHintOpen": "Try it: tap + on either team",
+  "@onboardingPredictHintOpen": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictHintSaved": "Saved.. hidden from friends until kickoff",
+  "@onboardingPredictHintSaved": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictHomeTeam": "Real Madrid",
+  "@onboardingPredictHomeTeam": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictKickoff": "Sat · 10:00 PM",
+  "@onboardingPredictKickoff": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingPredictTitle": "Predict before kickoff",
+  "@onboardingPredictTitle": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingSkipButton": "Skip",
+  "@onboardingSkipButton": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingStartButton": "Let's go",
+  "@onboardingStartButton": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "onboardingYouLabel": "You",
+  "@onboardingYouLabel": {
+    "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
+  },
+  "predictionsDrawOutcome": "Draw {home}-{away}",
+  "@predictionsDrawOutcome": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "home": {
+        "type": "int"
+      },
+      "away": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsFriendExactPoints": "+{points} · Exact",
+  "@predictionsFriendExactPoints": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsFriendPoints": "+{points}",
+  "@predictionsFriendPoints": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsFriendsHeading": "Friends predicted",
+  "@predictionsFriendsHeading": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsNoPickYet": "No prediction submitted",
+  "@predictionsNoPickYet": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsPointsEarnedPill": "+{points} pts",
+  "@predictionsPointsEarnedPill": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsSavedToastBody": "You can change it until kickoff",
+  "@predictionsSavedToastBody": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsSavedToastTitle": "Prediction saved",
+  "@predictionsSavedToastTitle": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4)."
+  },
+  "predictionsTeamWinsOutcome": "{team} wins {winnerGoals}-{loserGoals}",
+  "@predictionsTeamWinsOutcome": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "winnerGoals": {
+        "type": "int"
+      },
+      "loserGoals": {
+        "type": "int"
+      }
+    }
+  },
+  "predictionsYourPickLabel": "Your pick: {outcome}",
+  "@predictionsYourPickLabel": {
+    "description": "Predictions (Carbon's predictions block, screens-plan §4).",
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
+  "rankingBoardBattles": "Trivia battles",
+  "@rankingBoardBattles": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingBoardPredictions": "Predictions",
+  "@rankingBoardPredictions": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingEmptyMessage": "Play a battle or predict a match to appear on the board.",
+  "@rankingEmptyMessage": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingEmptyTitle": "No players on this board yet",
+  "@rankingEmptyTitle": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingMonthlyPrizeBanner": "Monthly #1 wins a prize.",
+  "@rankingMonthlyPrizeBanner": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingNoPointsYet": "No points in this period yet",
+  "@rankingNoPointsYet": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodAllTime": "All-time",
+  "@rankingPeriodAllTime": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodMonth": "Month",
+  "@rankingPeriodMonth": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodSeason": "Season",
+  "@rankingPeriodSeason": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPeriodWeek": "Week",
+  "@rankingPeriodWeek": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingPointsToPass": "{points} pts behind #{rank}",
+  "@rankingPointsToPass": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "rankingTitle": "Ranking",
+  "@rankingTitle": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingYouLabel": "You",
+  "@rankingYouLabel": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "rankingYouLead": "You lead the board",
+  "@rankingYouLead": {
+    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
+  },
+  "splashTagline": "Predict, play, and beat your squad.",
+  "@splashTagline": {
+    "description": "Splash (Carbon's splash block, screens-plan §4)."
+  },
+  "roomCloseButton": "Close the room",
+  "@roomCloseButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomCodeExpiryHint": "Closes if left idle",
+  "@roomCodeExpiryHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomCodeLabel": "Room code",
+  "@roomCodeLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomEditButton": "Edit",
+  "@roomEditButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomEndedClosed": "The host closed the room.",
+  "@roomEndedClosed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomEndedRemoved": "The host removed you from the room.",
+  "@roomEndedRemoved": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomErrorInvalidSegments": "These games are not accepted, try changing them.",
+  "@roomErrorInvalidSegments": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomErrorNotEnoughContent": "Not enough questions for these settings. Change the games or the level.",
+  "@roomErrorNotEnoughContent": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomErrorNotEnoughPlayers": "You need at least two players to start.",
+  "@roomErrorNotEnoughPlayers": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomHostBadge": "Host",
+  "@roomHostBadge": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteBannerJoin": "Join",
+  "@roomInviteBannerJoin": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteBannerPlayers": "{count} players waiting for you",
+  "@roomInviteBannerPlayers": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomInviteBannerTitle": "{name} invites you to a room",
+  "@roomInviteBannerTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomInviteClose": "Close",
+  "@roomInviteClose": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteDone": "Done, back to the room",
+  "@roomInviteDone": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteErrorFull": "The room is full, you cannot invite anyone else.",
+  "@roomInviteErrorFull": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteErrorTooMany": "Too many at once, pick fewer.",
+  "@roomInviteErrorTooMany": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteFindsItLater": "Sees it when they open the app",
+  "@roomInviteFindsItLater": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteFriendsButton": "Invite friends",
+  "@roomInviteFriendsButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteLoadFailed": "We could not load your friends.",
+  "@roomInviteLoadFailed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteNoFriends": "No friends yet. Send them the room link.",
+  "@roomInviteNoFriends": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteNoMatch": "No friend has this name.",
+  "@roomInviteNoMatch": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInvitePickFriends": "Pick friends to invite",
+  "@roomInvitePickFriends": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultAlreadyInvited": "Already invited",
+  "@roomInviteResultAlreadyInvited": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultAlreadyMember": "In the room",
+  "@roomInviteResultAlreadyMember": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultInvited": "Invited",
+  "@roomInviteResultInvited": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteResultNotAvailable": "Not available",
+  "@roomInviteResultNotAvailable": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteSearchHint": "Search your friends",
+  "@roomInviteSearchHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomInviteSend": "Send the invite ({count})",
+  "@roomInviteSend": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomInviteTitle": "Invite friends",
+  "@roomInviteTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomJoinButton": "Join",
+  "@roomJoinButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomJoinCodeLabel": "Code",
+  "@roomJoinCodeLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomJoinHint": "The code is 6 letters and digits, from the friend who made the room. If they sent a link, tap it and you go straight in.",
+  "@roomJoinHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomJoinNotFound": "No open room has this code.",
+  "@roomJoinNotFound": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomJoinTitle": "Join a room with a code",
+  "@roomJoinTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLeaveButton": "Leave the room",
+  "@roomLeaveButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthLong": "Long",
+  "@roomLengthLong": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthLongHint": "Double",
+  "@roomLengthLongHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthNormal": "Normal",
+  "@roomLengthNormal": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthNormalHint": "The official rounds",
+  "@roomLengthNormalHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthShort": "Short",
+  "@roomLengthShort": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLengthShortHint": "Half the rounds",
+  "@roomLengthShortHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLevelEasy": "Easy",
+  "@roomLevelEasy": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLevelHard": "Hard",
+  "@roomLevelHard": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLevelMedium": "Medium",
+  "@roomLevelMedium": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLevelMixed": "Mixed",
+  "@roomLevelMixed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkBackHomeButton": "Back to home",
+  "@roomLinkBackHomeButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkBackToMatchButton": "Go to the match",
+  "@roomLinkBackToMatchButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkBusyBody": "You can't be in two things at once. Finish the one you are in first.",
+  "@roomLinkBusyBody": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkBusyTitle": "You are in a match right now",
+  "@roomLinkBusyTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkFullBody": "This room reached its limit. Ask your friend to make another one, or play a random match.",
+  "@roomLinkFullBody": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkFullTitle": "The room is full",
+  "@roomLinkFullTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkNotFoundBody": "Either the host closed it or it sat empty too long. Ask your friend for a new link.",
+  "@roomLinkNotFoundBody": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkNotFoundTitle": "This room is closed",
+  "@roomLinkNotFoundTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkOkButton": "OK",
+  "@roomLinkOkButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkPlayRandomButton": "Play a random match",
+  "@roomLinkPlayRandomButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkStartedBody": "Wait for the match to end, then join again with the same link for the next one.",
+  "@roomLinkStartedBody": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLinkStartedTitle": "The match started without you",
+  "@roomLinkStartedTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomLobbyTitle": "Friends room",
+  "@roomLobbyTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomNoPointsNote": "Rooms earn no ranking points.. just play with friends.",
+  "@roomNoPointsNote": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomPlayersTitle": "Players · {count} of {max}",
+  "@roomPlayersTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "roomRemoveGameLabel": "Remove the game",
+  "@roomRemoveGameLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomRemoveMemberLabel": "Remove {name}",
+  "@roomRemoveMemberLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomRoundsCount": "{count} rounds",
+  "@roomRoundsCount": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomRoundsLess": "Fewer",
+  "@roomRoundsLess": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomRoundsMore": "More",
+  "@roomRoundsMore": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupAddFull": "You reached {max} games, remove one to add",
+  "@roomSetupAddFull": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "roomSetupAddTitle": "Add a game",
+  "@roomSetupAddTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupCreateButton": "Create the room",
+  "@roomSetupCreateButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupGamesCount": "{count} of {max} games",
+  "@roomSetupGamesCount": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "roomSetupGamesTitle": "Games, in order",
+  "@roomSetupGamesTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupLengthTitle": "Match length",
+  "@roomSetupLengthTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupLevelTitle": "Level",
+  "@roomSetupLevelTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupSaveButton": "Save",
+  "@roomSetupSaveButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupTopicsLimit": "Up to {max}",
+  "@roomSetupTopicsLimit": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "roomSetupTopicsTitle": "Topics",
+  "@roomSetupTopicsTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupTotalTitle": "The whole match",
+  "@roomSetupTotalTitle": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomSetupTotalValue": "{rounds} rounds · about {minutes} min",
+  "@roomSetupTotalValue": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "roomShareLinkButton": "Share the link",
+  "@roomShareLinkButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomStartButton": "Start the match",
+  "@roomStartButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomTopicsGeneral": "General",
+  "@roomTopicsGeneral": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitAuction": "A round = a list",
+  "@roomUnitAuction": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitBridge": "A round = a full board",
+  "@roomUnitBridge": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitBuzzer": "A round = one question",
+  "@roomUnitBuzzer": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitGrid": "A round = a 3×3 board",
+  "@roomUnitGrid": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitHex": "A round = a full board",
+  "@roomUnitHex": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitHighPress": "A round = a stack of cards",
+  "@roomUnitHighPress": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitImposter": "A round = a secret player",
+  "@roomUnitImposter": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitLineup": "A round = a lineup",
+  "@roomUnitLineup": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitMines": "A round = a full list",
+  "@roomUnitMines": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitOneTwo": "A round = a chain",
+  "@roomUnitOneTwo": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitThread": "A round = a thread (5 rooms)",
+  "@roomUnitThread": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitVault": "A round = a vault (4 questions)",
+  "@roomUnitVault": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitWhoIsPlayer": "A round = one player",
+  "@roomUnitWhoIsPlayer": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomWaitingForHost": "Waiting for {name} to start the match..",
+  "@roomWaitingForHost": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBackButton": "Back",
+  "@battleBackButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleBotBadge": "Bot",
+  "@battleBotBadge": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleBuzzerAnswerLabel": "The answer",
+  "@battleBuzzerAnswerLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerAnswerPlaceholder": "Type the answer",
+  "@battleBuzzerAnswerPlaceholder": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerButton": "Buzz!",
+  "@battleBuzzerButton": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerButtonLabel": "Buzz: I know the answer",
+  "@battleBuzzerButtonLabel": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerGoingOn": "Reveal goes on",
+  "@battleBuzzerGoingOn": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerLockedHint": "The buzzer is yours again next round.",
+  "@battleBuzzerLockedHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerMyOut": "You are out of this round. The reveal goes on for your opponent.",
+  "@battleBuzzerMyOut": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerMyTimedOut": "You ran out of time",
+  "@battleBuzzerMyTimedOut": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerMyWrong": "You said {answer}.. wrong",
+  "@battleBuzzerMyWrong": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerMyWrongNoAnswer": "Your answer was wrong",
+  "@battleBuzzerMyWrongNoAnswer": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerNextRoundIn": "Next round in",
+  "@battleBuzzerNextRoundIn": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerNobodyGotIt": "Nobody got it",
+  "@battleBuzzerNobodyGotIt": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerPaused": "Reveal paused",
+  "@battleBuzzerPaused": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerPromptAny": "What is the answer?",
+  "@battleBuzzerPromptAny": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerPromptNumber": "How many?",
+  "@battleBuzzerPromptNumber": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerPromptPlayer": "Who is the player?",
+  "@battleBuzzerPromptPlayer": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerRevealed": "{shown} of {total} shown",
+  "@battleBuzzerRevealed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "battleBuzzerRight": "Right!",
+  "@battleBuzzerRight": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerRivalBuzzed": "{name} buzzed.. typing",
+  "@battleBuzzerRivalBuzzed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalBuzzedHint": "If wrong, the reveal goes on and the buzzer is yours again",
+  "@battleBuzzerRivalBuzzedHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerRivalGotIt": "{name} got it",
+  "@battleBuzzerRivalGotIt": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalOut": "{name} is out of this round. The pitch is all yours.",
+  "@battleBuzzerRivalOut": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalTimedOut": "{name} buzzed.. and ran out of time",
+  "@battleBuzzerRivalTimedOut": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalWrong": "{name} buzzed and said {answer}.. wrong",
+  "@battleBuzzerRivalWrong": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRivalWrongNoAnswer": "{name} buzzed.. and got it wrong",
+  "@battleBuzzerRivalWrongNoAnswer": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerRule": "The first to press answers. Get it wrong and you are out of this round; your opponent plays on.",
+  "@battleBuzzerRule": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerSend": "Send",
+  "@battleBuzzerSend": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerWaitHint": "Wait. The buzzer is locked until your opponent answers or runs out of time.",
+  "@battleBuzzerWaitHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerWorthNow": "Right now a correct answer is worth:",
+  "@battleBuzzerWorthNow": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerYouBuzzed": "You buzzed!",
+  "@battleBuzzerYouBuzzed": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleBuzzerYouBuzzedHint": "Right gives you {points} points. Wrong, and you cannot buzz again this round.",
+  "@battleBuzzerYouBuzzedHint": {
+    "description": "Arena (orchestrator's room block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "battleBuzzerYouBuzzedHintNoPoints": "Wrong, and you cannot buzz again this round.",
+  "@battleBuzzerYouBuzzedHintNoPoints": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "battleCancelButton": "Cancel",
+  "@battleCancelButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleCancelledTitle": "The match was cancelled",
+  "@battleCancelledTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleDrawTitle": "A draw",
+  "@battleDrawTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleEndKicker": "Full time",
+  "@battleEndKicker": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleEndedAwayTitle": "The match ended while you were away",
+  "@battleEndedAwayTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleGameComingSoon": "The {game} screen is coming soon. The match is on and the server keeps score.",
+  "@battleGameComingSoon": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "battleKeepSearchingButton": "Keep looking",
+  "@battleKeepSearchingButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleLeaveSearchBody": "If you leave now the search stops. You can look again any time.",
+  "@battleLeaveSearchBody": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleLeaveSearchButton": "Yes, leave",
+  "@battleLeaveSearchButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleLeaveSearchTitle": "Stop looking for an opponent?",
+  "@battleLeaveSearchTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleLostTitle": "You lost the match",
+  "@battleLostTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleMatchFoundTitle": "Opponent found!",
+  "@battleMatchFoundTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleNoContent": "Not enough questions for a match right now. Try again in a bit.",
+  "@battleNoContent": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleNoPointsHere": "This match earns no ranking points",
+  "@battleNoPointsHere": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battlePlayAgainButton": "Play again",
+  "@battlePlayAgainButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battlePointsEarned": "+{points} points in the match ranking",
+  "@battlePointsEarned": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "battlePointsPending": "Points are on their way to the ranking",
+  "@battlePointsPending": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleReadyButton": "Ready",
+  "@battleReadyButton": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleReadyWaiting": "Waiting for the others…",
+  "@battleReadyWaiting": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleRoundsCount": "{count, plural, =1{1 round} other{{count} rounds}}",
+  "@battleRoundsCount": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSearchingBotNow": "Nobody around right now.. a bot is ready",
+  "@battleSearchingBotNow": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSearchingBotNowHint": "The match starts against a bot, and it is labelled a bot.",
+  "@battleSearchingBotNowHint": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSearchingBotSoon": "If nobody turns up in {seconds} seconds you play a bot (it is labelled a bot).",
+  "@battleSearchingBotSoon": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSearchingTitle": "Looking for an opponent…",
+  "@battleSearchingTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSegmentDrawn": "Draw",
+  "@battleSegmentDrawn": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSegmentLost": "Lost",
+  "@battleSegmentLost": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSegmentLostChip": "{game} went to your opponent",
+  "@battleSegmentLostChip": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "battleSegmentNumber": "Segment {number}",
+  "@battleSegmentNumber": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSegmentWon": "Won",
+  "@battleSegmentWon": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleSegmentWonChip": "You won {game} · +{points}",
+  "@battleSegmentWonChip": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSegmentsCount": "{count, plural, =1{This match is one segment} other{This match is {count} segments}}",
+  "@battleSegmentsCount": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "battleStartsSoon": "Starting now",
+  "@battleStartsSoon": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleWonTitle": "You won the match!",
+  "@battleWonTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleYou": "You",
+  "@battleYou": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "battleRoundNumber": "Round {number}",
+  "@battleRoundNumber": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "battleSearchFailedTitle": "Couldn't start the match",
+  "@battleSearchFailedTitle": {
+    "description": "Match flow (orchestrator's battle block, screens-plan §4)."
+  },
+  "vaultAllLeaksShown": "All hints revealed",
+  "vaultBackspaceAria": "Delete last digit",
+  "vaultBackspaceLabel": "Del",
+  "vaultCompleteCodeHint": "Fill all {count} numbers",
+  "@vaultCompleteCodeHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLeakBadge": "Leaked",
+  "vaultLeakToast": "Answer #{position} revealed to everyone!",
+  "@vaultLeakToast": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLockedHint": "No hint tells you which number is wrong. The next lockout is longer.",
+  "vaultLockedTitle": "Wrong code.. the vault locked",
+  "vaultMoreLeakIn": "Another digit reveals in {time}",
+  "@vaultMoreLeakIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNextLeakIn": "A digit reveals to both in {time}",
+  "@vaultNextLeakIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNextSlotAria": "Next slot",
+  "vaultNextSlotLabel": "Next",
+  "vaultNextVaultSoon": "Next vault coming up…",
+  "vaultNobodyOpenedTitle": "Nobody opened the vault",
+  "vaultOpenButton": "Open the vault",
+  "vaultOpenedByRivalTitle": "{name} opened the vault",
+  "@vaultOpenedByRivalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultOpenedByYouTitle": "You opened the vault!",
+  "vaultPointsEarnedSummary": "+{points} pts",
+  "@vaultPointsEarnedSummary": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultQuestionNumber": "Question {number}",
+  "@vaultQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultRivalTries": "{name} tried {count, plural, =1{once} other{{count} times}}",
+  "@vaultRivalTries": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultYourWrongTries": "Your wrong tries: {count}",
+  "@vaultYourWrongTries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonTabNetwork": "Discover",
+  "@commonTabNetwork": {
+    "description": "The bottom bar tab for requests and finding people (replaces Me)."
+  },
+  "sideMenuOpenButton": "Menu and your account",
+  "sideMenuCloseButton": "Close the menu",
+  "sideMenuAccount": "My account",
+  "sideMenuLeagues": "Leagues",
+  "sideMenuSettings": "Settings",
+  "sideMenuDevices": "Devices",
+  "sideMenuLanguage": "Language",
+  "sideMenuInvite": "Invite your friends",
+  "sideMenuInviteHint": "Play together and compare results",
+  "sideMenuSignOut": "Sign out",
+  "sideMenuStatFriends": "friends",
+  "sideMenuStatPoints": "points",
+  "sideMenuStatWeek": "this week",
+  "signInOr": "or",
+  "signInWithUsernameButton": "Sign in with username and password",
+  "passwordLabel": "Password",
+  "passwordShowButton": "Show password",
+  "passwordHideButton": "Hide password",
+  "passwordSignInTitle": "Sign in",
+  "passwordSignInSubmit": "Sign in",
+  "passwordSignInForgotNote": "Forgot your password? There is no recovery yet. If your account is linked to Google, Facebook or X, sign in with it from the sign-in page.",
+  "passwordSignInNoAccountPrompt": "No account?",
+  "passwordSignInCreateAccountLink": "Create one",
+  "passwordSignInWrongCredentials": "Wrong username or password.",
+  "passwordSignInTooManyAttempts": "Too many wrong tries from this device. Wait a quarter of an hour and try again.",
+  "passwordSignInBusy": "Lots of people are signing in right now. Try again in a few seconds.",
+  "passwordRegisterTitle": "Create an account",
+  "passwordRegisterUsernameHint": "(you sign in with it, and friends find you with it)",
+  "passwordRegisterPasswordHint": "At least 8 characters. An easy sentence you remember beats a hard word.",
+  "passwordRegisterPasswordInvalid": "The password is too short or too long.",
+  "passwordRegisterNoRecovery": "Keep your password safe: there is no recovery yet. You can link Google, Facebook or X from your account later, to get back in if you forget it.",
+  "passwordRegisterSubmit": "Create account",
+  "passwordRegisterHaveAccountPrompt": "Have an account?",
+  "passwordRegisterSignInLink": "Sign in",
+  "passwordRegisterUsernameTaken": "That username is taken. Try another.",
+  "passwordRegisterUsernameReserved": "That username is reserved. Try another.",
+  "passwordRegisterBusy": "Lots of people are signing up right now. Try again in a few seconds.",
+  "signInFacebookShort": "Facebook",
+  "signInXShort": "X"
 }

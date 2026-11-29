@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المندس</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Spotlight" mode="{{ worldMode }}" seats="5" focus="{{ worldFocus }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="RoomBar" game="المندس" round="{{ roundLabel }}" code="K7M2QX" names="أنت,كريم,مريم,يوسف,نور" scores="{{ scoresText }}" focus="{{ barFocus }}" ticks="{{ ticksText }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <sc-if value="{{ isRole }}" hint-placeholder-val="{{ false }}">
+    <section role="dialog" aria-label="دورك في الجولة" style="position: absolute; top: 170px; left: 32px; right: 32px; height: 420px; box-sizing: border-box; padding: 28px 22px; border-radius: 24px; background: #0E1B14; border: 1.5px solid {{ roleEdge }}; box-shadow: 0 0 60px {{ roleGlow }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
+      <span style="font-size: 13px; color: #93A89A">{{ roleKicker }}</span>
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 44px; line-height: 1.15; color: {{ roleColor }}">{{ roleTitle }}</h1>
+      <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #C9D3CB">{{ roleLine }}</p>
+      <span style="font-size: 12px; color: #93A89A">خبّي الشاشة عن صحابك</span>
+      <button type="button" onClick="{{ startClues }}" style="margin-top: 10px; min-width: 180px; height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">تمام · يلا <span style="font-family: Oswald, sans-serif; font-weight: 700">{{ clockText }}</span></button>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ inGame }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; top: 124px; left: 16px; right: 16px; height: 46px; box-sizing: border-box; padding: 0 12px; border-radius: 14px; background: #0E1B14; border: 1px solid {{ secretEdge }}; display: flex; align-items: center; gap: 10px">
+      <span style="flex: none; font-size: 12px; color: #93A89A">{{ secretLabel }}</span>
+      <span style="flex: 1; font-size: 15px; font-weight: 600; color: {{ secretColor }}">{{ secretText }}</span>
+      <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: {{ clockColor }}">{{ clockText }}</span>
+    </div>
+
+    <section aria-label="التلاميح" style="position: absolute; top: 178px; left: 16px; right: 16px; box-sizing: border-box; padding: 10px; border-radius: 18px; background: rgba(14,27,20,0.94); border: 1px solid rgba(238,243,234,0.12); display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: #93A89A">
+        <span>التلاميح بالدور</span>
+        <span>{{ clueRoundLine }}</span>
+      </div>
+      <sc-for list="{{ rows }}" as="row" hint-placeholder-count="5">
+        <div style="min-height: 50px; box-sizing: border-box; padding: 6px 8px; border-radius: 12px; background: #15261C; border: {{ row.border }}; display: flex; align-items: center; gap: 8px">
+          <span style="flex: none; width: 30px; height: 30px; box-sizing: border-box; border-radius: 15px; background: #1D3326; border: 1.5px solid {{ row.color }}; color: {{ row.color }}; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600">{{ row.initials }}</span>
+          <span style="flex: none; width: 44px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.name }}</span>
+            <sc-if value="{{ row.hasTag }}" hint-placeholder-val="{{ false }}">
+              <span style="align-self: flex-start; padding: 0 5px; border-radius: 999px; background: {{ row.tagBg }}; color: #07110C; font-size: 9.5px; font-weight: 600">{{ row.tag }}</span>
+            </sc-if>
+          </span>
+          <sc-for list="{{ row.clues }}" as="clue" hint-placeholder-count="2">
+            <span style="flex: 1; min-width: 0; min-height: 34px; box-sizing: border-box; padding: 4px 8px; border-radius: 9px; background: {{ clue.bg }}; border: {{ clue.border }}; color: {{ clue.color }}; font-size: 12.5px; line-height: 1.35; display: flex; align-items: center">{{ clue.text }}</span>
+          </sc-for>
+          <sc-if value="{{ row.hasVotes }}" hint-placeholder-val="{{ false }}">
+            <span style="flex: none; min-width: 34px; text-align: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 14px; color: {{ row.votesColor }}">{{ row.votes }}</span>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ othersTurn }}" hint-placeholder-val="{{ true }}">
+    <section role="status" style="position: absolute; top: 520px; left: 16px; right: 16px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(91,184,255,0.40); display: flex; flex-direction: column; gap: 8px; text-align: center; align-items: center">
+      <span style="font-size: 15px; font-weight: 600"><span style="color: #5BB8FF">{{ speakerName }}</span> بيكتب تلميحه..</span>
+      <span aria-hidden="true" style="display: flex; gap: 6px">
+        <span style="width: 8px; height: 8px; border-radius: 4px; background: #5BB8FF"></span>
+        <span style="width: 8px; height: 8px; border-radius: 4px; background: rgba(91,184,255,0.6)"></span>
+        <span style="width: 8px; height: 8px; border-radius: 4px; background: rgba(91,184,255,0.3)"></span>
+      </span>
+      <span style="font-size: 12px; color: #93A89A">{{ waitLine }}</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ myTurn }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; top: 520px; left: 16px; right: 16px; min-height: 40px; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: #0E1B14; border: 1px solid {{ feedEdge }}; font-size: 12.5px; line-height: 1.5; color: {{ feedColor }}">{{ feedText }}</div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <sc-if value="{{ barEven }}" hint-placeholder-val="{{ true }}">
+        <dc-import name="AnswerBar" prompt="{{ cluePrompt }}" value="{{ draft }}" placeholder="مثلًا: الدوري الإنجليزي" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="قول" accent="#FFB21A" on-input="{{ handleInput }}" on-send="{{ sendClue }}" hint-size="390px,146px"></dc-import>
+      </sc-if>
+      <sc-if value="{{ barOdd }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="AnswerBar" prompt="{{ cluePrompt }}" value="{{ draft }}" placeholder="مثلًا: الدوري الإنجليزي" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="قول" accent="#FFB21A" on-input="{{ handleInput }}" on-send="{{ sendClue }}" hint-size="390px,146px"></dc-import>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isVote }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="التصويت" style="position: absolute; top: 520px; left: 16px; right: 16px; bottom: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1.5px solid rgba(240,68,58,0.55); display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.1">مين المندس؟</h1>
+        <span style="font-size: 12px; color: #93A89A">صوّتوا <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #F3F6EF">{{ votedCount }}</span> من 5</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+        <sc-for list="{{ voteOptions }}" as="option" hint-placeholder-count="4">
+          <button type="button" onClick="{{ option.pick }}" aria-pressed="{{ option.pressed }}" style="height: 52px; box-sizing: border-box; padding: 0 12px; border-radius: 14px; border: {{ option.border }}; background: {{ option.bg }}; color: {{ option.color }}; display: flex; align-items: center; gap: 8px; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">
+            <span style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: {{ option.chipBg }}; display: flex; align-items: center; justify-content: center; font-size: 10.5px">{{ option.initials }}</span>
+            <span>{{ option.name }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="font-size: 11.5px; color: #93A89A; line-height: 1.5">{{ voteLine }}</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isReveal }}" hint-placeholder-val="{{ false }}">
+    <section role="alert" style="position: absolute; top: 520px; left: 16px; right: 16px; bottom: 16px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1.5px solid {{ revealEdge }}; display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 30px; line-height: 1.15; color: {{ revealColor }}">{{ revealTitle }}</h1>
+      <span style="font-size: 13px; color: #C9D3CB; line-height: 1.6">{{ revealLine }}</span>
+      <sc-if value="{{ guessWaiting }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 12.5px; color: #93A89A">بيكتب التخمين.. لو صح الجولة ترجعله</span>
+      </sc-if>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ myGuess }}" hint-placeholder-val="{{ false }}">
+    <section role="alert" style="position: absolute; top: 520px; left: 16px; right: 16px; box-sizing: border-box; padding: 12px 16px; border-radius: 18px; background: #0E1B14; border: 1.5px solid #F0443A; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: Lalezar, sans-serif; font-size: 26px; line-height: 1.2; color: #F0443A">اتمسكت!</span>
+      <span style="font-size: 12.5px; color: #C9D3CB; line-height: 1.6">عندك فرصة أخيرة: اكتب اسم اللاعب السري. صح؟ الجولة ترجعلك <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #FFB21A">+2</span>.</span>
+    </section>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <dc-import name="AnswerBar" prompt="مين اللاعب؟" value="{{ draft }}" placeholder="اكتب اسم اللاعب" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="خمّن" accent="#F0443A" on-input="{{ handleInput }}" on-send="{{ sendGuess }}" hint-size="390px,146px"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <section role="status" aria-label="نتيجة الجولة" style="position: absolute; top: 520px; left: 16px; right: 16px; bottom: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1px solid {{ doneEdge }}; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 26px; line-height: 1.15; color: {{ doneColor }}">{{ doneTitle }}</h1>
+        <span style="flex: none; font-size: 12px; color: #93A89A">اللاعب: <b style="color: #F3F6EF">{{ secretName }}</b></span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ gains }}" as="gain" hint-placeholder-count="5">
+          <span style="padding: 4px 10px; border-radius: 999px; background: #15261C; border: 1px solid rgba(238,243,234,0.10); font-size: 12px; color: {{ gain.color }}">{{ gain.name }} <span style="font-family: Oswald, sans-serif; font-weight: 700">{{ gain.points }}</span></span>
+        </sc-for>
+      </div>
+      <span style="font-size: 11.5px; color: #93A89A; line-height: 1.5">{{ doneLine }}</span>
+      <div style="margin-top: auto; display: flex; gap: 8px">
+        <sc-if value="{{ moreRounds }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ nextRound }}" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">الجولة الجاية</button>
+        </sc-if>
+        <sc-if value="{{ lastRound }}" hint-placeholder-val="{{ false }}">
+          <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+        </sc-if>
+        <a href="ImposterResult.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">مين صوّت لمين</a>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["role","roleImposter","myClue","refused","vote","reveal","myGuess","done"],"default":"role"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  players() {
+    return ['أنت', 'كريم', 'مريم', 'يوسف', 'نور'];
+  }
+  order() {
+    // The clue order is random per round on the server; fixed here: مريم, me, يوسف, نور, كريم.
+    return [2, 0, 3, 4, 1];
+  }
+  // Round 1: I know the secret and يوسف is the imposter. Round 2: I am the imposter.
+  scenarios() {
+    return [
+      {
+        imposter: 3,
+        secret: 'محمد صلاح',
+        keys: ['محمد صلاح', 'صلاح', 'mohamed salah', 'mo salah', 'salah'],
+        clues: { 2: ['مصري', 'رقم 11'], 3: ['جناح سريع', 'جاب جول في نهائي'], 4: ['ليفربول', 'لعب في روما قبلها'], 1: ['الملك المصري', 'الحذاء الذهبي'] },
+        votes: [{ at: 3, who: 2, target: 3 }, { at: 6, who: 4, target: 3 }, { at: 8, who: 3, target: 1 }, { at: 11, who: 1, target: 4 }],
+      },
+      {
+        imposter: 0,
+        secret: 'كيليان مبابي',
+        keys: ['كيليان مبابي', 'مبابي', 'كيليان', 'kylian mbappe', 'mbappe'],
+        clues: { 2: ['سريع جدًا', 'فرنساوي'], 3: ['هاتريك في نهائي', 'كان في موناكو'], 4: ['ريال مدريد دلوقتي', 'كأس العالم 2018'], 1: ['رقم 7 في باريس', 'مهاجم'] },
+        votes: [{ at: 3, who: 2, target: 0 }, { at: 5, who: 1, target: 0 }, { at: 9, who: 3, target: 0 }, { at: 12, who: 4, target: 1 }],
+      },
+    ];
+  }
+  playerNames() {
+    // Any catalog player, not only the secret, so a refusal tells the imposter nothing (08 §18.2 step 3).
+    return ['محمد صلاح', 'صلاح', 'مبابي', 'كيليان مبابي', 'ميسي', 'ليونيل ميسي', 'رونالدو', 'كريستيانو', 'نيمار', 'بنزيما', 'مرموش', 'عمر مرموش', 'هالاند', 'مودريتش', 'زيدان', 'salah', 'mbappe', 'messi', 'ronaldo', 'neymar', 'benzema', 'haaland'];
+  }
+  seconds() {
+    // Shortened for the preview: others take 4 s per clue, the vote 15 s (the server: 20 s and 30 s).
+    return { role: 6, myClue: 20, otherClue: 4, vote: 15, reveal: 4, guess: 15, botGuessAt: 10 };
+  }
+  freshRound(roundNo) {
+    return {
+      roundNo,
+      phase: 'role',
+      clock: this.seconds().role,
+      turn: 0,
+      clues: { 0: [null, null], 1: [null, null], 2: [null, null], 3: [null, null], 4: [null, null] },
+      votes: {},
+      myVote: null,
+      caught: false,
+      guess: null,
+      gains: null,
+      feed: { text: 'تلميح واحد من غير أسماء لاعيبة. أندية وبلاد وأرقام مسموحة.', tone: 'muted' },
+      draft: '',
+    };
+  }
+  withCluesUpTo(state, turns) {
+    const scenario = this.scenarios()[state.roundNo - 1];
+    for (let t = 0; t < turns; t++) {
+      const who = this.order()[t % 5];
+      const mine = state.roundNo === 1 ? ['الدوري الإنجليزي', 'شمال قدمه'] : ['سريع', 'بيجيب أجوال كتير'];
+      state.clues[who][t < 5 ? 0 : 1] = who === 0 ? mine[t < 5 ? 0 : 1] : scenario.clues[who][t < 5 ? 0 : 1];
+    }
+    state.turn = turns;
+    return state;
+  }
+  initialState() {
+    const start = this.props.start ?? 'role';
+    const base = Object.assign(this.freshRound(1), { scores: [0, 0, 0, 0, 0], sends: 0 });
+    const t = this.seconds();
+    if (start === 'role') return base;
+    if (start === 'roleImposter') return Object.assign(base, this.freshRound(2), { scores: [1, 0, 1, 3, 1] });
+    if (start === 'myClue') return Object.assign(this.withCluesUpTo(base, 6), { phase: 'clues', clock: 14, draft: 'شمال قدمه' });
+    if (start === 'refused') return Object.assign(this.withCluesUpTo(base, 6), { phase: 'clues', clock: 9, draft: 'زي صلاح بالظبط', feed: { text: 'فيه اسم لاعب في التلميح.. قول حاجة تانية (من غير ما تخسر دورك)', tone: 'wrong' } });
+    const allClues = this.withCluesUpTo(base, 10);
+    if (start === 'vote') return Object.assign(allClues, { phase: 'vote', clock: 8, myVote: 3, votes: { 2: 3, 4: 3 } });
+    if (start === 'reveal') return Object.assign(allClues, { phase: 'guess', clock: 12, myVote: 3, votes: { 2: 3, 4: 3, 3: 1, 1: 4, 0: 3 }, caught: true });
+    if (start === 'myGuess') {
+      const round2 = Object.assign(base, this.freshRound(2), { scores: [1, 0, 1, 3, 1] });
+      return Object.assign(this.withCluesUpTo(round2, 10), { phase: 'guess', clock: 11, myVote: 1, votes: { 2: 0, 1: 0, 3: 0, 4: 1, 0: 1 }, caught: true, draft: 'مبابي' });
+    }
+    const done = Object.assign(allClues, { myVote: 3, votes: { 2: 3, 4: 3, 3: 1, 1: 4, 0: 3 }, caught: true });
+    this.finishRound(done, true);
+    return done;
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  norm(text) {
+    return String(text || '').toLowerCase().trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+  }
+  copyOf(s) {
+    const clues = {};
+    Object.keys(s.clues).forEach((k) => { clues[k] = s.clues[k].slice(); });
+    return Object.assign({}, s, { clues, votes: Object.assign({}, s.votes), scores: s.scores.slice() });
+  }
+  namesAPlayer(text) {
+    const words = this.norm(text).split(/[\s.,،!؟?«»"'/]+/).filter(Boolean);
+    const names = this.playerNames().map((n) => this.norm(n));
+    for (let i = 0; i < words.length; i++) {
+      for (let size = 1; size <= 3 && i + size <= words.length; size++) {
+        if (names.includes(words.slice(i, i + size).join(' '))) return true;
+      }
+    }
+    return false;
+  }
+  speaker(s) {
+    return this.order()[s.turn % 5];
+  }
+  nextTurn(w) {
+    w.turn += 1;
+    if (w.turn >= 10) {
+      w.phase = 'vote';
+      w.clock = this.seconds().vote;
+      w.feed = { text: '', tone: 'muted' };
+      return;
+    }
+    w.clock = this.speaker(w) === 0 ? this.seconds().myClue : this.seconds().otherClue;
+  }
+  closeVote(w) {
+    const scenario = this.scenarios()[w.roundNo - 1];
+    if (w.myVote !== null) w.votes[0] = w.myVote;
+    const tally = [0, 0, 0, 0, 0];
+    Object.keys(w.votes).forEach((k) => { tally[w.votes[k]] += 1; });
+    const top = Math.max.apply(null, tally);
+    const leaders = tally.map((n, i) => (n === top ? i : -1)).filter((i) => i >= 0);
+    // A tie at the top is not a catch (DEC-58, tieIsCatch: false).
+    w.caught = leaders.length === 1 && leaders[0] === scenario.imposter;
+    w.phase = 'reveal';
+    w.clock = this.seconds().reveal;
+  }
+  finishRound(w, guessRight) {
+    const scenario = this.scenarios()[w.roundNo - 1];
+    const imposter = scenario.imposter;
+    const gains = [0, 0, 0, 0, 0];
+    const rightVoters = [0, 1, 2, 3, 4].filter((p) => p !== imposter && w.votes[p] === imposter);
+    rightVoters.forEach((p) => { gains[p] += rightVoters.length === 1 ? 2 : 1; });
+    gains[imposter] += [0, 1, 2, 3, 4].filter((p) => p !== imposter && w.votes[p] !== imposter).length;
+    if (w.caught && guessRight) gains[imposter] += 2;
+    w.guess = w.caught ? { right: !!guessRight } : null;
+    w.gains = gains;
+    w.scores = w.scores.map((n, i) => n + gains[i]);
+    w.phase = 'done';
+    w.clock = 0;
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    if (s.phase === 'done') return;
+    const w = this.copyOf(s);
+    const t = this.seconds();
+    const scenario = this.scenarios()[w.roundNo - 1];
+    w.clock = s.clock - 1;
+    if (w.phase === 'role') {
+      if (w.clock <= 0) this.beginClues(w);
+    } else if (w.phase === 'clues') {
+      if (w.clock <= 0) {
+        const who = this.speaker(w);
+        w.clues[who][w.turn < 5 ? 0 : 1] = who === 0 ? '' : scenario.clues[who][w.turn < 5 ? 0 : 1];
+        if (who === 0) w.feed = { text: 'الوقت خلص قبل تلميحك.. اتكتب «مقالش حاجة»', tone: 'wrong' };
+        w.draft = who === 0 ? '' : w.draft;
+        if (who === 0) w.sends = s.sends + 1;
+        this.nextTurn(w);
+      }
+    } else if (w.phase === 'vote') {
+      const elapsed = t.vote - w.clock;
+      scenario.votes.forEach((v) => { if (elapsed >= v.at && w.votes[v.who] === undefined) w.votes[v.who] = v.target; });
+      if (w.clock <= 0) this.closeVote(w);
+    } else if (w.phase === 'reveal') {
+      if (w.clock <= 0) {
+        if (w.caught) { w.phase = 'guess'; w.clock = t.guess; w.draft = ''; w.sends = s.sends + 1; }
+        else this.finishRound(w, false);
+      }
+    } else if (w.phase === 'guess') {
+      // The simulated imposter types the secret 5 s into the guess.
+      if (scenario.imposter !== 0 && w.clock <= t.botGuessAt) this.finishRound(w, true);
+      else if (w.clock <= 0) this.finishRound(w, false);
+    }
+    this.setState(w);
+  }
+  beginClues(w) {
+    w.phase = 'clues';
+    w.turn = 0;
+    w.clock = this.speaker(w) === 0 ? this.seconds().myClue : this.seconds().otherClue;
+  }
+  startClues() {
+    const s = this.current();
+    if (s.phase !== 'role') return;
+    const w = this.copyOf(s);
+    this.beginClues(w);
+    this.setState(w);
+  }
+  handleInput(e) {
+    this.setState({ draft: e && e.target ? e.target.value : '' });
+  }
+  sendClue() {
+    const s = this.current();
+    if (s.phase !== 'clues' || this.speaker(s) !== 0) return;
+    const text = String(s.draft || '').trim();
+    if (!text) return;
+    const w = this.copyOf(s);
+    if (text.length > 40) {
+      w.feed = { text: 'التلميح ' + text.length + ' حرف.. الحد 40', tone: 'wrong' };
+    } else if (this.namesAPlayer(text)) {
+      w.feed = { text: 'فيه اسم لاعب في التلميح.. قول حاجة تانية (من غير ما تخسر دورك)', tone: 'wrong' };
+    } else {
+      w.clues[0][s.turn < 5 ? 0 : 1] = text;
+      w.feed = { text: 'اتقال: «' + text + '»', tone: 'me' };
+      w.draft = '';
+      w.sends = s.sends + 1;
+      this.nextTurn(w);
+    }
+    this.setState(w);
+  }
+  vote(target) {
+    const s = this.current();
+    if (s.phase !== 'vote' || target === 0) return;
+    this.setState({ myVote: target });
+  }
+  sendGuess() {
+    const s = this.current();
+    const scenario = this.scenarios()[s.roundNo - 1];
+    if (s.phase !== 'guess' || scenario.imposter !== 0 || !String(s.draft || '').trim()) return;
+    const w = this.copyOf(s);
+    this.finishRound(w, scenario.keys.some((k) => this.norm(k) === this.norm(s.draft)));
+    this.setState(w);
+  }
+  nextRound() {
+    const s = this.current();
+    if (s.phase !== 'done' || s.roundNo >= 2) return;
+    this.setState(Object.assign(this.freshRound(2), { scores: s.scores, sends: s.sends + 1 }));
+  }
+  renderVals() {
+    const s = this.current();
+    const scenario = this.scenarios()[s.roundNo - 1];
+    const names = this.players();
+    const iAmImposter = scenario.imposter === 0;
+    const imposterName = names[scenario.imposter];
+    const phase = s.phase;
+    const revealed = phase === 'reveal' || phase === 'guess' || phase === 'done';
+    const speaker = phase === 'clues' ? this.speaker(s) : -1;
+    const clueRound = s.turn < 5 ? 0 : 1;
+    const tally = [0, 0, 0, 0, 0];
+    Object.keys(s.votes).forEach((k) => { tally[s.votes[k]] += 1; });
+    const voted = Object.keys(s.votes).map(Number).filter((p) => p !== 0);
+    if (s.myVote !== null && !voted.includes(0)) voted.push(0);
+    const rows = this.order().map((p) => {
+      const isImposter = revealed && p === scenario.imposter;
+      return {
+        name: names[p],
+        initials: p === 0 ? 'أس' : names[p].slice(0, 2),
+        color: p === 0 ? '#FFB21A' : '#5BB8FF',
+        border: isImposter ? '1.5px solid #F0443A' : p === speaker ? '1.5px solid #FFB21A' : '1px solid transparent',
+        hasTag: isImposter,
+        tag: 'المندس',
+        tagBg: '#F0443A',
+        hasVotes: revealed,
+        votes: String(tally[p]),
+        votesColor: tally[p] > 0 ? '#F0443A' : '#3D4A42',
+        clues: [0, 1].map((r) => {
+          const text = s.clues[p][r];
+          const typing = p === speaker && r === clueRound;
+          if (typing) return { text: p === 0 ? 'دورك..' : 'بيكتب..', bg: 'rgba(255,178,26,0.10)', border: '1px dashed rgba(255,178,26,0.6)', color: '#FFB21A' };
+          if (text === null) return { text: '', bg: 'rgba(238,243,234,0.03)', border: '1px dashed rgba(238,243,234,0.10)', color: '#93A89A' };
+          if (text === '') return { text: 'مقالش حاجة', bg: 'rgba(238,243,234,0.03)', border: '1px solid rgba(238,243,234,0.10)', color: '#93A89A' };
+          return { text, bg: '#1D3326', border: '1px solid rgba(238,243,234,0.08)', color: '#F3F6EF' };
+        }),
+      };
+    });
+    const clockText = '0:' + String(Math.max(0, s.clock)).padStart(2, '0');
+    const limits = { role: this.seconds().role, clues: speaker === 0 ? this.seconds().myClue : this.seconds().otherClue, vote: this.seconds().vote, reveal: this.seconds().reveal, guess: this.seconds().guess, done: 1 };
+    const guessRight = s.guess && s.guess.right;
+    const imposterWon = !s.caught || guessRight;
+    const iWon = iAmImposter ? imposterWon : !imposterWon || (s.gains && s.gains[0] > 0);
+    let worldMode = 'clue';
+    if (phase === 'role') worldMode = 'calm';
+    else if (phase === 'vote') worldMode = 'vote';
+    else if (revealed) worldMode = phase === 'done' ? (iWon ? 'win' : 'lose') : s.caught !== iAmImposter ? 'win' : 'lose';
+    const order = this.order();
+    const mySlot = order.indexOf(0);
+    const nextUp = phase === 'clues' && s.turn + 1 < 10 ? names[order[(s.turn + 1) % 5]] : null;
+    let revealTitle = s.caught ? imposterName + ' هو المندس!' : 'المندس هرب';
+    let revealLine = s.caught ? 'اتمسك بأكتر أصوات لوحده. عنده 15 ثانية يخمّن اللاعب.' : 'الأصوات اتعادلت أو راحت لحد تاني، فالمندس مش متمسك. التعادل مش مسكة.';
+    if (iAmImposter && !s.caught) { revealTitle = 'هربت!'; revealLine = 'محدش مسكك لوحده. نقطة عن كل حد مصوّتلكش.'; }
+    let doneTitle;
+    if (iAmImposter) doneTitle = !s.caught ? 'هربت بالجولة' : guessRight ? 'اتمسكت.. بس خمّنت صح' : 'اتمسكت وخمّنت غلط';
+    else doneTitle = !s.caught ? imposterName + ' هرب' : guessRight ? 'مسكتوه.. بس خمّن صح' : 'مسكتوه!';
+    const gains = (s.gains || [0, 0, 0, 0, 0]).map((g, i) => ({ name: names[i], points: '+' + g, color: i === 0 ? '#FFB21A' : g > 0 ? '#F3F6EF' : '#93A89A' }));
+    const myGain = s.gains ? s.gains[0] : 0;
+    return {
+      worldMode,
+      worldFocus: String(phase === 'clues' ? speaker : revealed ? scenario.imposter : -1),
+      roundLabel: 'جولة ' + s.roundNo + ' من 5',
+      scoresText: s.scores.join(','),
+      barFocus: String(speaker),
+      ticksText: phase === 'vote' ? voted.join(',') : '',
+      isRole: phase === 'role',
+      inGame: phase !== 'role',
+      roleKicker: iAmImposter ? 'الجولة دي..' : 'اللاعب السري',
+      roleTitle: iAmImposter ? 'إنت المندس' : scenario.secret,
+      roleColor: iAmImposter ? '#F0443A' : '#FFB21A',
+      roleEdge: iAmImposter ? 'rgba(240,68,58,0.7)' : 'rgba(255,178,26,0.7)',
+      roleGlow: iAmImposter ? 'rgba(240,68,58,0.18)' : 'rgba(255,178,26,0.16)',
+      roleLine: iAmImposter ? 'كلهم شايفين اسم لاعب إلا إنت. اسمع تلاميحهم وقول حاجة تمشي معاهم من غير ما تتكشف.' : 'كلهم شايفين نفس الاسم.. إلا واحد. ادّي تلميح يثبت إنك عارف، من غير ما تسهّلها على المندس.',
+      startClues: () => this.startClues(),
+      secretLabel: iAmImposter ? 'إنت' : 'اللاعب',
+      secretText: iAmImposter ? 'المندس · اسمع وخمّن' : scenario.secret,
+      secretColor: iAmImposter ? '#F0443A' : '#FFB21A',
+      secretEdge: iAmImposter ? 'rgba(240,68,58,0.45)' : 'rgba(255,178,26,0.35)',
+      clockText,
+      clockColor: s.clock <= 5 && phase !== 'done' ? '#F0443A' : '#F3F6EF',
+      clockShare: String(Math.round((Math.max(0, s.clock) / (limits[phase] || 1)) * 100)),
+      clueRoundLine: phase === 'clues' ? 'جولة التلاميح ' + (clueRound + 1) + ' من 2' : phase === 'vote' ? 'خلصت التلاميح · صوّت' : revealed ? 'الأرقام = الأصوات' : '',
+      rows,
+      othersTurn: phase === 'clues' && speaker !== 0,
+      speakerName: speaker >= 0 ? names[speaker] : '',
+      waitLine: (nextUp ? 'بعده: ' + nextUp + ' · ' : '') + 'إنت رقم ' + (mySlot + 1) + ' في الدور',
+      myTurn: phase === 'clues' && speaker === 0,
+      cluePrompt: 'دورك · تلميح واحد (' + String(s.draft || '').trim().length + '/40)',
+      feedText: s.feed.text,
+      feedColor: s.feed.tone === 'wrong' ? '#F0443A' : s.feed.tone === 'me' ? '#FFB21A' : '#93A89A',
+      feedEdge: s.feed.tone === 'wrong' ? 'rgba(240,68,58,0.55)' : 'rgba(238,243,234,0.12)',
+      barEven: s.sends % 2 === 0,
+      barOdd: s.sends % 2 === 1,
+      draft: s.draft,
+      handleInput: (e) => this.handleInput(e),
+      sendClue: () => this.sendClue(),
+      isVote: phase === 'vote',
+      votedCount: String(voted.length),
+      voteOptions: [1, 2, 3, 4].map((p) => {
+        const picked = s.myVote === p;
+        return {
+          name: names[p],
+          initials: names[p].slice(0, 2),
+          pressed: picked ? 'true' : 'false',
+          bg: picked ? '#F0443A' : '#15261C',
+          color: picked ? '#07110C' : '#F3F6EF',
+          border: picked ? '1.5px solid #F0443A' : '1px solid rgba(238,243,234,0.16)',
+          chipBg: picked ? 'rgba(7,17,12,0.25)' : '#1D3326',
+          pick: () => this.vote(p),
+        };
+      }),
+      voteLine: (s.myVote === null ? 'لسه مصوّتش. ' : 'صوتك على ' + names[s.myVote] + '. تقدر تغيّره لحد ما الوقت يخلص. ') + 'مين صوّت لمين بيبان في الآخر بس.',
+      isReveal: (phase === 'reveal') || (phase === 'guess' && !iAmImposter),
+      revealTitle,
+      revealLine,
+      revealColor: s.caught !== iAmImposter ? '#2FD36B' : '#F0443A',
+      revealEdge: s.caught !== iAmImposter ? 'rgba(47,211,107,0.55)' : 'rgba(240,68,58,0.55)',
+      guessWaiting: phase === 'guess' && !iAmImposter,
+      myGuess: phase === 'guess' && iAmImposter,
+      sendGuess: () => this.sendGuess(),
+      isDone: phase === 'done',
+      doneTitle,
+      doneColor: myGain > 0 ? '#2FD36B' : '#F0443A',
+      doneEdge: myGain > 0 ? 'rgba(47,211,107,0.45)' : 'rgba(240,68,58,0.45)',
+      secretName: scenario.secret,
+      gains,
+      doneLine: 'صوت صح على المندس +1 (+1 كمان لو إنت الوحيد) · المندس: +1 عن كل حد مصوّتلوش، و+2 لو اتمسك وخمّن صح',
+      moreRounds: s.roundNo < 2,
+      lastRound: s.roundNo >= 2,
+      nextRound: () => this.nextRound(),
+    };
+  }
+}
+</script>
+</body>
+</html>

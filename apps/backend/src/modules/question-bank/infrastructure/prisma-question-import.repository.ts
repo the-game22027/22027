@@ -4,6 +4,7 @@ import { Prisma } from '@generated/prisma/client';
 import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastructure/persistence';
 import type { Locale } from '@shared/kernel';
 import type { PassReading } from '../domain/link-graph';
+import type { BundlePressFacts, PressCardGroup } from '../domain/press-facts';
 import type { EntityKind } from '../domain/question-content';
 import { takeContentChangeLock } from './content-change-lock';
 import type { LatestQuestionVersion } from '../domain/import-decision';
@@ -15,9 +16,11 @@ import type {
   ImportBatchWrite,
   ImportedBatchChecksums,
   LinkMatchWrite,
+  PressCardFit,
   QuestionImportRepository,
   QuestionWrite,
   ReviewUpdate,
+  TopicWrite,
 } from '../application/ports/question-import-repository';
 
 // Rows per statement when writing the catalog: big enough to be fast, small enough for Postgres' parameter limits.
@@ -49,6 +52,7 @@ const contentColumns = ({ question, contentHash, categoryId, status, importBatch
   provenance: question.provenance as unknown as Prisma.InputJsonValue,
   licenseFlags: [...new Set(question.provenance.licenses)],
   validUntil: question.content.validUntil,
+  topics: question.topics,
   importBatchId,
   updatedAt: at,
 });
@@ -99,7 +103,7 @@ export class PrismaQuestionImportRepository implements QuestionImportRepository 
   async findBatchChecksums(bundleVersion: string): Promise<ImportedBatchChecksums | null> {
     return this.txHost.tx.questionImportBatch.findUnique({
       where: { bundleVersion },
-      select: { checksum: true, catalogChecksum: true, linkGraphChecksum: true },
+      select: { checksum: true, catalogChecksum: true, linkGraphChecksum: true, pressFactsChecksum: true },
     });
   }
 
@@ -169,6 +173,25 @@ export class PrismaQuestionImportRepository implements QuestionImportRepository 
       ids.set(slug, rows[0].id);
     }
     return ids;
+  }
+
+  async saveTopics(topics: readonly TopicWrite[]): Promise<void> {
+    for (const { slug, names } of topics) {
+      await this.txHost.tx.$executeRaw`
+        INSERT INTO question_topics (slug, names) VALUES (${slug}, ${JSON.stringify(names)}::jsonb)
+        ON CONFLICT (slug) DO UPDATE SET names = EXCLUDED.names`;
+    }
+  }
+
+  async updateTopics(updates: readonly { questionId: string; topics: readonly string[] }[]): Promise<void> {
+    for (const chunk of chunksOf([...updates], 1_000)) {
+      await this.txHost.tx.$executeRaw`
+        UPDATE questions q
+        SET topics = ARRAY(SELECT jsonb_array_elements_text(u.topics))
+        FROM jsonb_to_recordset(${JSON.stringify(chunk.map(({ questionId, topics }) => ({ id: questionId, topics })))}::jsonb)
+          AS u(id uuid, topics jsonb)
+        WHERE q.id = u.id AND q.topics IS DISTINCT FROM ARRAY(SELECT jsonb_array_elements_text(u.topics))`;
+    }
   }
 
   async findLatestVersions(externalKeys: readonly string[]): Promise<Map<string, LatestQuestionVersion>> {
@@ -258,6 +281,22 @@ export class PrismaQuestionImportRepository implements QuestionImportRepository 
     await tx.$executeRaw`DELETE FROM link_matches m WHERE NOT EXISTS (SELECT 1 FROM entity_links l WHERE l.match_id = m.id)`;
   }
 
+  async findClubPairsWithoutCommonScorer(pairs: readonly (readonly [string, string])[]): Promise<number[]> {
+    if (pairs.length === 0) return [];
+    const rows = await this.txHost.tx.$queryRaw<{ position: number }[]>`
+      SELECT p.position::int - 1 AS position
+      FROM unnest(${pairs.map(([first]) => first)}::uuid[], ${pairs.map(([, second]) => second)}::uuid[])
+        WITH ORDINALITY AS p(first_id, second_id, position)
+      WHERE NOT EXISTS (
+        SELECT 1 FROM entity_links first_link
+        JOIN entity_links second_link ON second_link.from_entity_id = p.second_id
+          AND second_link.pass_type = first_link.pass_type AND second_link.to_entity_id = first_link.to_entity_id
+        JOIN answer_entities e ON e.id = first_link.to_entity_id AND e.status = 'ACTIVE'
+        WHERE first_link.from_entity_id = p.first_id AND first_link.pass_type = 'CONCEDED_TO')
+      ORDER BY p.position`;
+    return rows.map((row) => row.position);
+  }
+
   async replaceLinkGraph(matches: readonly LinkMatchWrite[], readings: readonly PassReading[]): Promise<void> {
     const { tx } = this.txHost;
     // DELETE, not TRUNCATE: battles keep reading the old graph until this transaction commits.
@@ -283,6 +322,57 @@ export class PrismaQuestionImportRepository implements QuestionImportRepository 
         JOIN link_matches m ON m.external_key = row.match_key`;
     }
     await this.countLinks();
+  }
+
+  async replacePressFacts({ cards, facts }: BundlePressFacts): Promise<void> {
+    const { tx } = this.txHost;
+    // DELETE, not TRUNCATE: battles keep reading the old facts until this transaction commits.
+    await tx.$executeRaw`DELETE FROM player_facts`;
+    await tx.$executeRaw`DELETE FROM press_cards`;
+    for (const chunk of chunksOf(cards, CATALOG_CHUNK_SIZE)) {
+      await tx.$executeRaw`
+        INSERT INTO press_cards (card_id, "group", parent_card_id, labels, entity_ref)
+        SELECT row.card_id, row.card_group::press_card_group, row.parent_card_id, row.labels::jsonb, row.entity_ref
+        FROM unnest(${chunk.map((c) => c.cardId)}::text[], ${chunk.map((c) => c.group)}::text[],
+                    ${chunk.map((c) => c.parentCardId)}::text[], ${chunk.map((c) => JSON.stringify(c.labels))}::text[],
+                    ${chunk.map((c) => c.entityRef)}::text[])
+             AS row(card_id, card_group, parent_card_id, labels, entity_ref)`;
+    }
+    const rows = facts.flatMap((fact) =>
+      fact.cards.map((cardId) => ({
+        ref: fact.externalRef,
+        cardId,
+        eligible: fact.eligible,
+        evidence: JSON.stringify(fact.evidence[cardId]),
+      })),
+    );
+    for (const chunk of chunksOf(rows, LINK_CHUNK_SIZE)) {
+      await tx.$executeRaw`
+        INSERT INTO player_facts (entity_id, card_id, eligible, evidence)
+        SELECT e.id, row.card_id, row.eligible, row.evidence::jsonb
+        FROM unnest(${chunk.map((r) => r.ref)}::text[], ${chunk.map((r) => r.cardId)}::text[],
+                    ${chunk.map((r) => r.eligible)}::boolean[], ${chunk.map((r) => r.evidence)}::text[])
+             AS row(external_ref, card_id, eligible, evidence)
+        JOIN answer_entities e ON e.external_ref = row.external_ref AND e.status = 'ACTIVE'`;
+    }
+  }
+
+  async findPressCardFits(cardIds: readonly string[]): Promise<Map<string, PressCardFit>> {
+    if (cardIds.length === 0) return new Map();
+    const rows = await this.txHost.tx.$queryRaw<{ card_id: string; card_group: string; eligible_players: number }[]>`
+      SELECT c.card_id, c."group"::text AS card_group,
+             count(e.id) FILTER (WHERE f.eligible)::int AS eligible_players
+      FROM press_cards c
+      LEFT JOIN player_facts f ON f.card_id = c.card_id
+      LEFT JOIN answer_entities e ON e.id = f.entity_id AND e.status = 'ACTIVE'
+      WHERE c.card_id = ANY(${[...new Set(cardIds)]}::text[])
+      GROUP BY c.card_id, c."group"`;
+    return new Map(
+      rows.map((row) => [
+        row.card_id,
+        { group: row.card_group as PressCardGroup, eligiblePlayers: row.eligible_players },
+      ]),
+    );
   }
 
   private async countLinks(): Promise<void> {

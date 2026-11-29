@@ -9,7 +9,7 @@ part of 'matchmaking_ticket_dto.dart';
 abstract class _$MatchmakingTicketDtoCWProxy {
   MatchmakingTicketDto botFallbackAt(String? botFallbackAt);
 
-  MatchmakingTicketDto gameType(MatchmakingTicketDtoGameTypeEnum gameType);
+  MatchmakingTicketDto gameType(MatchmakingTicketDtoGameTypeEnum? gameType);
 
   MatchmakingTicketDto queuedAt(String queuedAt);
 
@@ -25,7 +25,7 @@ abstract class _$MatchmakingTicketDtoCWProxy {
   /// ````
   MatchmakingTicketDto call({
     String? botFallbackAt,
-    MatchmakingTicketDtoGameTypeEnum gameType,
+    MatchmakingTicketDtoGameTypeEnum? gameType,
     String queuedAt,
     MatchmakingTicketDtoStatusEnum status,
     String ticketId,
@@ -44,7 +44,7 @@ class _$MatchmakingTicketDtoCWProxyImpl
       this(botFallbackAt: botFallbackAt);
 
   @override
-  MatchmakingTicketDto gameType(MatchmakingTicketDtoGameTypeEnum gameType) =>
+  MatchmakingTicketDto gameType(MatchmakingTicketDtoGameTypeEnum? gameType) =>
       this(gameType: gameType);
 
   @override
@@ -79,7 +79,7 @@ class _$MatchmakingTicketDtoCWProxyImpl
       gameType: gameType == const $CopyWithPlaceholder()
           ? _value.gameType
           // ignore: cast_nullable_to_non_nullable
-          : gameType as MatchmakingTicketDtoGameTypeEnum,
+          : gameType as MatchmakingTicketDtoGameTypeEnum?,
       queuedAt: queuedAt == const $CopyWithPlaceholder()
           ? _value.queuedAt
           // ignore: cast_nullable_to_non_nullable
@@ -124,7 +124,7 @@ MatchmakingTicketDto _$MatchmakingTicketDtoFromJson(
     botFallbackAt: $checkedConvert('botFallbackAt', (v) => v as String?),
     gameType: $checkedConvert(
       'gameType',
-      (v) => $enumDecode(
+      (v) => $enumDecodeNullable(
         _$MatchmakingTicketDtoGameTypeEnumEnumMap,
         v,
         unknownValue: MatchmakingTicketDtoGameTypeEnum.unknownDefaultOpenApi,
@@ -148,7 +148,7 @@ Map<String, dynamic> _$MatchmakingTicketDtoToJson(
   MatchmakingTicketDto instance,
 ) => <String, dynamic>{
   'botFallbackAt': instance.botFallbackAt,
-  'gameType': _$MatchmakingTicketDtoGameTypeEnumEnumMap[instance.gameType]!,
+  'gameType': _$MatchmakingTicketDtoGameTypeEnumEnumMap[instance.gameType],
   'queuedAt': instance.queuedAt,
   'status': _$MatchmakingTicketDtoStatusEnumEnumMap[instance.status]!,
   'ticketId': instance.ticketId,
@@ -165,6 +165,10 @@ const _$MatchmakingTicketDtoGameTypeEnumEnumMap = {
   MatchmakingTicketDtoGameTypeEnum.HEX: 'HEX',
   MatchmakingTicketDtoGameTypeEnum.LINEUP: 'LINEUP',
   MatchmakingTicketDtoGameTypeEnum.ONE_TWO: 'ONE_TWO',
+  MatchmakingTicketDtoGameTypeEnum.BRIDGE: 'BRIDGE',
+  MatchmakingTicketDtoGameTypeEnum.THREAD: 'THREAD',
+  MatchmakingTicketDtoGameTypeEnum.IMPOSTER: 'IMPOSTER',
+  MatchmakingTicketDtoGameTypeEnum.HIGH_PRESS: 'HIGH_PRESS',
   MatchmakingTicketDtoGameTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

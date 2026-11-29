@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المزاد · قاعة المزاد</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: -120px; top: -180px; width: 630px; height: 480px; border-radius: 50%; background: radial-gradient(closest-side, {{ topGlow }}, rgba(7,17,12,0) 100%)"></div>
+  <div style="position: absolute; left: -60px; top: 240px; width: 510px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, {{ stageGlow }}, rgba(7,17,12,0) 100%)"></div>
+
+  <div style="position: absolute; top: 108px; left: 0; right: 0; height: 22px; border-top: 1px solid {{ tickerEdge }}; border-bottom: 1px solid {{ tickerEdge }}; background: {{ tickerFill }}; display: flex; align-items: center; justify-content: space-around; padding: 0 12px">
+    <sc-for list="{{ ticks }}" as="tick" hint-placeholder-count="8">
+      <span style="width: 24px; height: 3px; border-radius: 2px; background: {{ tickerBar }}"></span>
+    </sc-for>
+  </div>
+
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 0">
+    <g stroke="{{ boardGrid }}" stroke-width="1">
+      <line x1="65" y1="130" x2="65" y2="760"></line>
+      <line x1="130" y1="130" x2="130" y2="760"></line>
+      <line x1="195" y1="130" x2="195" y2="760"></line>
+      <line x1="260" y1="130" x2="260" y2="760"></line>
+      <line x1="325" y1="130" x2="325" y2="760"></line>
+      <line x1="24" y1="220" x2="366" y2="220" stroke-dasharray="4 8"></line>
+      <line x1="24" y1="340" x2="366" y2="340" stroke-dasharray="4 8"></line>
+      <line x1="24" y1="460" x2="366" y2="460" stroke-dasharray="4 8"></line>
+      <line x1="24" y1="580" x2="366" y2="580" stroke-dasharray="4 8"></line>
+    </g>
+
+    <g stroke="{{ podiumStroke }}" stroke-width="1.6">
+      <path d="M55 770 A 140 90 0 0 1 335 770"></path>
+      <path d="M95 770 A 100 62 0 0 1 295 770" stroke-dasharray="5 7"></path>
+      <rect x="165" y="654" width="60" height="22" rx="6"></rect>
+      <line x1="195" y1="676" x2="195" y2="736"></line>
+      <line x1="145" y1="736" x2="245" y2="736"></line>
+    </g>
+
+  </svg>
+
+  <div style="position: absolute; bottom: 84px; left: 0; right: 0; height: 18px; border-top: 1px solid {{ tickerEdge }}; border-bottom: 1px solid {{ tickerEdge }}; background: {{ tickerFill }}"></div>
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 240px; background: linear-gradient(to top, rgba(7,17,12,0.96) 45%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["pick","bid","prove","allin","steal","bust","win"],"default":"bid"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'bid';
+    const looks = {
+      pick: {
+        topGlow: 'rgba(238,243,234,0.08)',
+        stageGlow: 'rgba(255,178,26,0.06)',
+        tickerEdge: 'rgba(238,243,234,0.10)',
+        tickerFill: 'rgba(14,27,20,0.45)',
+        tickerBar: 'rgba(238,243,234,0.18)',
+        boardGrid: 'rgba(238,243,234,0.05)',
+        podiumStroke: 'rgba(238,243,234,0.10)',
+        accentBeam: 'rgba(238,243,234,0.05)',
+        tint: 'rgba(0,0,0,0)',
+      },
+      bid: {
+        topGlow: 'rgba(255,178,26,0.14)',
+        stageGlow: 'rgba(255,178,26,0.08)',
+        tickerEdge: 'rgba(255,178,26,0.22)',
+        tickerFill: 'rgba(255,178,26,0.05)',
+        tickerBar: 'rgba(255,178,26,0.34)',
+        boardGrid: 'rgba(238,243,234,0.06)',
+        podiumStroke: 'rgba(255,178,26,0.18)',
+        accentBeam: 'rgba(255,178,26,0.08)',
+        tint: 'rgba(0,0,0,0)',
+      },
+      prove: {
+        topGlow: 'rgba(255,178,26,0.12)',
+        stageGlow: 'rgba(47,211,107,0.06)',
+        tickerEdge: 'rgba(255,178,26,0.18)',
+        tickerFill: 'rgba(14,27,20,0.5)',
+        tickerBar: 'rgba(255,178,26,0.28)',
+        boardGrid: 'rgba(238,243,234,0.05)',
+        podiumStroke: 'rgba(238,243,234,0.12)',
+        accentBeam: 'rgba(255,178,26,0.10)',
+        tint: 'rgba(0,0,0,0)',
+      },
+      allin: {
+        topGlow: 'rgba(246,210,30,0.26)',
+        stageGlow: 'rgba(255,178,26,0.20)',
+        tickerEdge: 'rgba(246,210,30,0.48)',
+        tickerFill: 'rgba(246,210,30,0.09)',
+        tickerBar: 'rgba(246,210,30,0.58)',
+        boardGrid: 'rgba(246,210,30,0.10)',
+        podiumStroke: 'rgba(246,210,30,0.38)',
+        accentBeam: 'rgba(246,210,30,0.20)',
+        tint: 'rgba(246,210,30,0.03)',
+      },
+      steal: {
+        topGlow: 'rgba(91,184,255,0.20)',
+        stageGlow: 'rgba(255,178,26,0.14)',
+        tickerEdge: 'rgba(91,184,255,0.36)',
+        tickerFill: 'rgba(91,184,255,0.06)',
+        tickerBar: 'rgba(91,184,255,0.44)',
+        boardGrid: 'rgba(91,184,255,0.08)',
+        podiumStroke: 'rgba(91,184,255,0.26)',
+        accentBeam: 'rgba(91,184,255,0.14)',
+        tint: 'rgba(0,0,0,0)',
+      },
+      bust: {
+        topGlow: 'rgba(240,68,58,0.22)',
+        stageGlow: 'rgba(240,68,58,0.14)',
+        tickerEdge: 'rgba(240,68,58,0.40)',
+        tickerFill: 'rgba(240,68,58,0.07)',
+        tickerBar: 'rgba(240,68,58,0.48)',
+        boardGrid: 'rgba(240,68,58,0.08)',
+        podiumStroke: 'rgba(240,68,58,0.26)',
+        accentBeam: 'rgba(240,68,58,0.12)',
+        tint: 'rgba(240,68,58,0.05)',
+      },
+      win: {
+        topGlow: 'rgba(47,211,107,0.22)',
+        stageGlow: 'rgba(255,178,26,0.18)',
+        tickerEdge: 'rgba(47,211,107,0.42)',
+        tickerFill: 'rgba(47,211,107,0.07)',
+        tickerBar: 'rgba(255,178,26,0.52)',
+        boardGrid: 'rgba(238,243,234,0.08)',
+        podiumStroke: 'rgba(255,178,26,0.34)',
+        accentBeam: 'rgba(47,211,107,0.16)',
+        tint: 'rgba(0,0,0,0)',
+      },
+    };
+    return Object.assign({ ticks: [1, 2, 3, 4, 5, 6, 7, 8] }, looks[mode] || looks.bid);
+  }
+}
+</script>
+</body>
+</html>

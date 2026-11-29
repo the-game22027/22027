@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إكس أو · سبورة التكتيك</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0A1712">
+  <div style="position: absolute; left: -60px; top: 80px; width: 320px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(238,243,234,0.035), rgba(238,243,234,0))"></div>
+  <div style="position: absolute; right: -80px; top: 520px; width: 360px; height: 280px; border-radius: 50%; background: radial-gradient(closest-side, rgba(238,243,234,0.03), rgba(238,243,234,0))"></div>
+  <div style="position: absolute; inset: 10px; border-radius: 20px; border: 1px solid rgba(238,243,234,0.06)"></div>
+
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 0">
+    <g stroke="{{ chalk }}" stroke-width="2.2">
+      <path d="M44 142 l22 22 M66 142 l-22 22"></path>
+      <circle cx="334" cy="118" r="13"></circle>
+      <path d="M312 612 l20 20 M332 612 l-20 20"></path>
+      <circle cx="66" cy="706" r="12"></circle>
+      <path d="M78 176 Q 160 96 296 124" stroke-dasharray="7 8"></path>
+      <path d="M296 124 l-12 -8 M296 124 l-13 5"></path>
+      <path d="M316 648 Q 220 730 96 700" stroke-dasharray="7 8"></path>
+      <path d="M96 700 l12 -6 M96 700 l11 8"></path>
+      <path d="M95 844 V 748 H 295 V 844"></path>
+      <path d="M150 748 A 45 45 0 0 1 240 748"></path>
+      <path d="M20 40 H 370" stroke-dasharray="2 10"></path>
+    </g>
+    <circle cx="66" cy="176" r="7" fill="{{ me }}"></circle>
+    <circle cx="316" cy="648" r="7" fill="{{ rival }}"></circle>
+    <circle cx="180" cy="790" r="7" fill="{{ me }}"></circle>
+    <circle cx="250" cy="806" r="7" fill="{{ rival }}"></circle>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["play","show","win"],"default":"play"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'play';
+    const chalk = { play: 0.07, show: 0.16, win: 0.10 }[mode] ?? 0.07;
+    return {
+      chalk: 'rgba(238,243,234,' + chalk + ')',
+      me: mode === 'win' ? 'rgba(255,178,26,0.9)' : 'rgba(255,178,26,' + (mode === 'show' ? 0.7 : 0.35) + ')',
+      rival: 'rgba(91,184,255,' + (mode === 'show' ? 0.7 : 0.35) + ')',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -7,20 +7,19 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/errors/known_problem_error.dart';
-import 'package:the_game/features/account/data/profile_repository.dart';
-import 'package:the_game/features/account/data/sessions_repository.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/battles/data/play_state_repository.dart';
-import 'package:the_game/features/football/data/football_models.dart';
-import 'package:the_game/features/football/data/football_repository.dart';
-import 'package:the_game/features/leaderboards/data/leaderboard_models.dart';
-import 'package:the_game/features/leaderboards/data/leaderboards_repository.dart';
-import 'package:the_game/features/predictions/data/prediction_models.dart';
-import 'package:the_game/features/predictions/data/predictions_repository.dart';
-import 'package:the_game/features/social/data/blocks_repository.dart';
-import 'package:the_game/features/social/data/friends_repository.dart';
-import 'package:the_game/features/social/data/social_models.dart';
-import 'package:the_game/features/social/data/user_directory_repository.dart';
+import 'package:the_game/core/models/game_type.dart';
+import 'package:the_game/features/account/account_providers.dart';
+import 'package:the_game/features/account/domain/models/player_account_profile.dart';
+import 'package:the_game/features/battles/battles_providers.dart';
+import 'package:the_game/features/football/domain/models/football_codes.dart';
+import 'package:the_game/features/football/football_providers.dart';
+import 'package:the_game/features/leaderboards/domain/models/leaderboard_codes.dart';
+import 'package:the_game/features/leaderboards/leaderboards_providers.dart';
+import 'package:the_game/features/predictions/domain/models/prediction_codes.dart';
+import 'package:the_game/features/predictions/domain/models/prediction_pick.dart';
+import 'package:the_game/features/predictions/predictions_providers.dart';
+import 'package:the_game/features/social/domain/models/social_codes.dart';
+import 'package:the_game/features/social/social_providers.dart';
 
 import 'live_backend.dart';
 
@@ -41,7 +40,7 @@ void main() {
 
     final newName = '${player.displayName} renamed';
     final saved = await profiles.updatePlayerAccountProfile(
-      displayName: newName,
+      ProfileChanges(displayName: newName),
     );
     expect(saved.displayName, newName);
     expect((await profiles.fetchPlayerAccountProfile()).displayName, newName);

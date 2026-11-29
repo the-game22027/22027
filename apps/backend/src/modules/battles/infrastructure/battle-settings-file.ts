@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import type { BattleSettings } from '../application/battle-settings';
+import { GAME_TYPES } from '@modules/question-bank';
+import { type BattleSettings, findPlayerCount } from '../application/battle-settings';
 import { ONE_TWO_PASS_TYPES } from '../domain/games/one-two-rules';
 
 const positiveMs = z.number().int().positive();
@@ -34,6 +35,11 @@ const firstMoverFields = {
       revealMs: z.number().int().nonnegative(),
       botPickDelayMs: delayRange,
     })
+    .optional(),
+  // Players in a room (08 §18.1); `max: null` is the room's `maxPlayers`. Missing: a duel, exactly 2.
+  players: z
+    .strictObject({ min: z.number().int().min(2), max: z.number().int().min(2).nullable() })
+    .refine((count) => count.max === null || count.min <= count.max, 'min > max')
     .optional(),
 };
 
@@ -182,6 +188,91 @@ const oneTwoGame = z.strictObject({
   }),
 });
 
+const bridgeGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roundCount: z.number().int().positive(),
+  targetScore: z.number().int().positive().nullable(),
+  pickMs: positiveMs,
+  answerMs: positiveMs,
+  wrongLine: z.enum(['GREY_GIVES_SQUARES', 'GREY_GIVES_NOTHING']),
+  goalsSince: z.string().regex(/^[0-9]{4}-[0-9]{2}$/),
+  showWrongAnswers: z.boolean(),
+  points: z.strictObject({ square: z.number().int() }),
+  selection: z.strictObject({
+    difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+  }),
+});
+
+const threadGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roundCount: z.number().int().positive(),
+  targetScore: z.number().int().positive().nullable(),
+  roundMs: positiveMs,
+  lockoutMs: z.array(z.number().int().nonnegative()).min(1),
+  hint: z.strictObject({ afterMs: positiveMs }),
+  jump: z.strictObject({ perThread: z.number().int().nonnegative() }),
+  timeUp: z.enum(['HIGHER_ROOM_WINS', 'DRAW']),
+  showWrongAnswers: z.boolean(),
+  points: z.strictObject({ thread: z.number().int() }),
+  selection: z.strictObject({
+    difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+  }),
+});
+
+const imposterGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roundCount: z.number().int().positive(),
+  oneRoundPerPlayer: z.boolean(),
+  targetScore: z.number().int().positive().nullable(),
+  clueRounds: z.number().int().positive(),
+  clueMs: positiveMs,
+  maxClueLength: z.number().int().positive(),
+  voteMs: positiveMs,
+  guessMs: positiveMs,
+  tieIsCatch: z.boolean(),
+  points: z.strictObject({
+    rightVote: z.number().int(),
+    onlyRightVote: z.number().int(),
+    perMissedVote: z.number().int(),
+    rightGuess: z.number().int(),
+  }),
+  selection: z.strictObject({
+    difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+    followsRoomLevel: z.boolean(),
+  }),
+});
+
+const highPressGame = z
+  .strictObject({
+    ...firstMoverFields,
+    enabled: z.boolean(),
+    roundCount: z.number().int().positive(),
+    targetScore: z.number().int().positive().nullable().optional(),
+    turnMs: positiveMs,
+    proveMs: positiveMs,
+    maxDepth: z.number().int().min(2),
+    cardsPerTurn: z.number().int().positive(),
+    pots: z.array(z.number().int().nonnegative()).min(2),
+    claimsPerRound: z.number().int().nonnegative(),
+    claimMinDepth: z.number().int().min(1),
+    tiers: z
+      .strictObject({ wideFrom: z.number().int().min(3), tightFrom: z.number().int().min(2) })
+      .refine((tiers) => tiers.tightFrom < tiers.wideFrom, 'tightFrom must be below wideFrom'),
+    maxClubCards: z.number().int().positive(),
+    burnScope: z.enum(['BATTLE', 'ROUND']),
+    turnTimeout: z.enum(['OPPONENT_WINS_POT', 'NOBODY_WINS_POT']),
+    revealExamples: z.number().int().nonnegative(),
+    showWrongAnswers: z.boolean(),
+    bot: z.strictObject({ challengeChance: share, claimFromPot: z.number().int().nonnegative(), bluffChance: share }),
+    selection: z.strictObject({
+      difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+    }),
+  })
+  .refine((game) => game.pots.length >= game.maxDepth, { message: 'one pot per depth', path: ['pots'] });
+
 const answers = z.strictObject({
   maxLength: z.number().int().positive(),
   typoTolerance: z
@@ -201,17 +292,42 @@ const settingsSchema = z
       readyTimeoutMs: positiveMs,
       latencyGraceMs: z.number().int().nonnegative(),
       betweenRoundsMs: z.number().int().nonnegative(),
+      betweenSegmentsMs: z.number().int().nonnegative(),
       reconnectGraceMs: positiveMs,
+    }),
+    segments: z.strictObject({
+      pointsPerPlayerBeaten: z.number().int().positive(),
     }),
     matchmaking: z.strictObject({
       botFallbackAfterMs: z.number().int().nonnegative(),
       tickMs: positiveMs,
       queueDisconnectGraceMs: z.number().int().nonnegative(),
+      singleGameQueues: z.boolean(),
+      segments: z.strictObject({
+        count: z.number().int().positive(),
+        pool: z.array(z.strictObject({ gameType: z.enum(GAME_TYPES), roundCount: z.number().int().positive() })).min(1),
+      }),
     }),
     bots: z.strictObject({
       profiles: z.record(z.string(), botProfile).refine((p) => Object.keys(p).length > 0, 'at least one'),
     }),
     answers,
+    rooms: z.strictObject({
+      maxPlayers: z.number().int().min(2),
+      idleMs: positiveMs,
+      difficultyLevels: z.strictObject({
+        EASY: z.array(z.number().int().min(1).max(5)).min(1),
+        MEDIUM: z.array(z.number().int().min(1).max(5)).min(1),
+        HARD: z.array(z.number().int().min(1).max(5)).min(1),
+      }),
+      segments: z.strictObject({
+        maxSegments: z.number().int().positive(),
+        maxRoundsMultiplier: z.number().int().positive(),
+        allowRepeats: z.boolean(),
+      }),
+      maxTopics: z.number().int().positive(),
+      invites: z.strictObject({ ttlMs: positiveMs, maxPerRequest: z.number().int().positive() }),
+    }),
     gameTypes: z.strictObject({
       BUZZER: revealGame.optional(),
       CAREER: revealGame.extend({ showYears: z.boolean() }).optional(),
@@ -223,9 +339,35 @@ const settingsSchema = z
       HEX: hexGame.optional(),
       LINEUP: lineupGame.optional(),
       ONE_TWO: oneTwoGame.optional(),
+      BRIDGE: bridgeGame.optional(),
+      THREAD: threadGame.optional(),
+      IMPOSTER: imposterGame.optional(),
+      HIGH_PRESS: highPressGame.optional(),
     }),
   })
   .superRefine((settings, context) => {
+    const { count, pool } = settings.matchmaking.segments;
+    if (count > pool.length) {
+      context.addIssue({ code: 'custom', path: ['matchmaking', 'segments', 'count'], message: 'more than the pool' });
+    }
+    for (const [index, { gameType }] of pool.entries()) {
+      const game = settings.gameTypes[gameType];
+      const problem =
+        pool.findIndex((entry) => entry.gameType === gameType) !== index
+          ? 'listed twice'
+          : !game?.enabled
+            ? 'not enabled'
+            : findPlayerCount(game).min > 2
+              ? 'not played by 2'
+              : null;
+      if (problem) {
+        context.addIssue({
+          code: 'custom',
+          path: ['matchmaking', 'segments', 'pool', index],
+          message: `${gameType}: ${problem}`,
+        });
+      }
+    }
     for (const [gameType, game] of Object.entries(settings.gameTypes)) {
       if (!game) continue;
       if (game.firstMover === 'RPS' && !game.rps) {

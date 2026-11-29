@@ -31,6 +31,7 @@ Rules: no history lessons, no filler, max ~30 lines. If it needs more, it is two
 | [devops/](devops/) | CI/CD, Docker, health checks, monitoring, deployment |
 | [mobile/](mobile/) | Flutter side: API client, state, real-time, store release |
 | [redis/](redis/) | Redis and in-memory tools: data types, atomicity, TTLs, queues, persistence, production |
+| [data/](data/) | The Python pipeline: turning football facts into questions |
 
 New tracks are added when the first card needs one.
 
@@ -123,11 +124,16 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [database/keep-array-order-with-ordinality](database/keep-array-order-with-ordinality.md) | DEC-44 | `unnest ... WITH ORDINALITY` keeps a list's order; refill with what was seen longest ago |
 | [database/one-record-from-several-sources](database/one-record-from-several-sources.md) | N5 | Source priority plus a disagreement gate: one lineup per match and team |
 | [database/graph-in-a-table](database/graph-in-a-table.md) | N8 | Edges as rows keyed `(from, type, to)`: a one-hop lookup is one index range; counts kept at import |
+| [data/backtracking-search](data/backtracking-search.md) | N7 | Walk a path step by step, prune early, undo with `pop()`: every five-room thread from a final |
+| [database/self-join-intersection](database/self-join-intersection.md) | N9 | Join a table to itself on the neighbour: "in both lists" is one query on two index ranges |
 | [mobile/generated-rest-client](mobile/generated-rest-client.md) | M0 | The contract generates the client; regenerate, never hand-edit |
 | [mobile/build-runner-part-files](mobile/build-runner-part-files.md) | M1.5 | What `.g.dart` files are: JSON and `copyWith` code written by `build_runner` |
 | [mobile/secure-token-storage](mobile/secure-token-storage.md) | M0 | Tokens in the OS keystore; the server's 401 decides expiry |
 | [mobile/riverpod-providers-as-di](mobile/riverpod-providers-as-di.md) | M0 | Providers build dependencies; tests swap them with overrides |
 | [mobile/go-router-redirect-guard](mobile/go-router-redirect-guard.md) | M0 | One pure function decides where each player may go |
+| [mobile/app-links](mobile/app-links.md) | P8e | An `https` room link opens the app when the host's `assetlinks.json` lists our app id and signing key; otherwise the fallback page |
+| [mobile/design-tokens](mobile/design-tokens.md) | M2 phase 0 | Name colours, spacing and type once; screens use names; a test refuses raw values |
+| [mobile/stateful-shell-route](mobile/stateful-shell-route.md) | M2 phase 0 | One navigation stack per tab under a shared bottom bar; the arena pushed over it |
 | [mobile/rtl-and-localization](mobile/rtl-and-localization.md) | M0 | ARB strings and directional layouts; Arabic flips to RTL |
 | [mobile/refresh-token-rotation-on-the-client](mobile/refresh-token-rotation-on-the-client.md) | M1 | One refresh for parallel 401s; only a refused refresh signs out |
 | [mobile/google-id-token-sign-in](mobile/google-id-token-sign-in.md) | M1 | Google signs a token for our client id; the backend checks it |
@@ -137,6 +143,10 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/riverpod-paused-providers](mobile/riverpod-paused-providers.md) | M1.5 | A provider without a listener does not retry |
 | [mobile/server-clock-offset](mobile/server-clock-offset.md) | M1.5 | Countdowns use the server clock, estimated from the fastest `time:sync` |
 | [mobile/sequenced-events-and-resync](mobile/sequenced-events-and-resync.md) | M1.5 | Apply battle events strictly by `seq`; a gap means resync |
+| [mobile/server-sent-action-flags](mobile/server-sent-action-flags.md) | N10 | The server says what you may do and what only you may see; the app never works it out |
+| [mobile/server-sent-totals](mobile/server-sent-totals.md) | M2 | The server sends round totals and point values; the app never adds points up or copies the rules |
+| [mobile/game-modules-and-a-registry](mobile/game-modules-and-a-registry.md) | M1.6 | Each game plugs into the engine through one contract; only the registry knows every game |
+| [mobile/custom-painter-worlds](mobile/custom-painter-worlds.md) | M2 | Backgrounds drawn in code: a look per state, blended by one engine, still in between |
 | [testing/real-data-smoke-run](testing/real-data-smoke-run.md) | D.2 | Run the real pipeline once; the strict importer finds what fixtures miss |
 | [devops/deterministic-output](devops/deterministic-output.md) | D.2 | Same input, same bytes: sort everything, no randomness, no timestamps |
 | [devops/ci-job-timeouts](devops/ci-job-timeouts.md) | CI | A time limit per job: a stuck runner fails in minutes, not after 6 hours |
@@ -164,6 +174,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [architecture/one-runner-per-mechanic](architecture/one-runner-per-mechanic.md) | P6.4 | The engine keeps what games share; one runner per mechanic owns a round |
 | [testing/test-what-the-build-ships](testing/test-what-the-build-ships.md) | fix | Tests must compile like the build: Swagger plugin metadata in e2e |
 | [backend/edit-distance-typo-tolerance](backend/edit-distance-typo-tolerance.md) | P6.6 | Few enough one-letter edits for the name's length: a typo, not a wrong answer |
+| [database/gin-array-overlap](database/gin-array-overlap.md) | P8b | One query for many candidates: `search_forms && ARRAY[...]` uses the GIN index once for the whole list |
 | [database/gin-index-array-contains](database/gin-index-array-contains.md) | P6.6 | Element → rows; `arr @> ARRAY[x]` uses it, `x = ANY(arr)` does not |
 | [testing/shared-test-vectors](testing/shared-test-vectors.md) | P6.6 | Two implementations, one table of inputs and outputs, run in both |
 | [architecture/append-only-ledger](architecture/append-only-ledger.md) | P6.5 | Add a row per award; totals and leaderboards are rebuildable sums |
@@ -178,10 +189,21 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [database/trigram-search](database/trigram-search.md) | P7 | `pg_trgm` makes `ILIKE '%text%'` indexable; escape `%` and `_` |
 | [redis/peek-then-take](redis/peek-then-take.md) | P7 | Read, decide with outside data, then take atomically only if unchanged |
 | [backend/graceful-shutdown](backend/graceful-shutdown.md) | P7 | Refuse new work, finish queued work, then close the database |
+| [backend/undo-a-step-that-already-happened](backend/undo-a-step-that-already-happened.md) | P8a | Claim the Redis guard first, release it if the locked transaction refuses: one action over two systems |
+| [backend/rank-points-across-games](backend/rank-points-across-games.md) | P8d | Rank each game's raw score into a place, then add places, never raw scores of different games |
 | [mobile/api-error-codes-as-typed-failures](mobile/api-error-codes-as-typed-failures.md) | M1.5 | Map problem+json codes to a feature enum so screens switch on typed reasons |
 | [mobile/live-check-against-real-server](mobile/live-check-against-real-server.md) | M1.5 | Run the data layer against the real backend to test what the fakes assume |
+| [mobile/widget-tests-run-frames-only-when-you-pump](mobile/widget-tests-run-frames-only-when-you-pump.md) | ADR-0031 | `setState` only schedules a rebuild; `pump` before tapping a button that just turned on |
 | [database/raw-landing-zone](database/raw-landing-zone.md) | D.3a | Keep outside files exactly as they arrived, with a checksum; clean in a later step |
 | [database/copy-for-bulk-loads](database/copy-for-bulk-loads.md) | D.3a | `COPY … FROM STDIN` streams millions of rows; build names with `sql.Identifier` |
 | [database/id-crosswalk](database/id-crosswalk.md) | D.3b | Map every outside id to our one id; exact ids first, names only with review |
 | [database/wikidata-mul-labels](database/wikidata-mul-labels.md) | D.1 fix | `mul` = one name for all languages; use it as English only when `en` is missing |
 | [database/youth-years-in-wikidata-careers](database/youth-years-in-wikidata-careers.md) | N1 | Wikidata mixes academy years into senior spells; clip careers to age 17 before building questions |
+| [database/facet-counts-with-unnest](database/facet-counts-with-unnest.md) | P8c | Counts per tag in one query: `unnest(topics)` then `GROUP BY` tag and difficulty |
+| [backend/bots-only-see-what-players-see](backend/bots-only-see-what-players-see.md) | N3 fix | A bot's guesses come from public information only; a signature without the answer makes peeking impossible |
+| [backend/structured-arrays-over-flat-strings](backend/structured-arrays-over-flat-strings.md) | N3 | Send variable-width slots as `number[]`, never a joined string, to avoid ambiguity and length leaks |
+| [data/bitset-intersection-for-constraints](data/bitset-intersection-for-constraints.md) | N10 | One bitmask per constraint card turns multi-card provability checks and tier dealing into bitwise AND + popcount |
+| [data/facts-have-a-time](data/facts-have-a-time.md) | N10 | A club's league is true for some seasons only: join spells and league seasons on the years they share |
+| [backend/rebuild-a-cache-when-the-data-changes](backend/rebuild-a-cache-when-the-data-changes.md) | N10 | Keep the facts index in memory, check the latest import id before each round, rebuild only when it changed |
+| [backend/password-hashing-and-lockout](backend/password-hashing-and-lockout.md) | ADR-0031 | argon2id behind a limiter, one error for every failure, known devices so strangers cannot lock the owner out |
+| [backend/expire-on-read](backend/expire-on-read.md) | P8e | Save `expires_at` and filter on every read instead of a timer per row; tidy the status when the row is touched anyway |

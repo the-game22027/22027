@@ -18,7 +18,15 @@ part 'dev_sign_in_dto.g.dart';
 )
 class DevSignInDto {
   /// Returns a new [DevSignInDto] instance.
-  DevSignInDto({this.device, this.displayName, required this.subject});
+  DevSignInDto({
+    this.device,
+
+    this.displayName,
+
+    required this.subject,
+
+    this.withoutUsername,
+  });
 
   @JsonKey(name: r'device', required: false, includeIfNull: false)
   final DeviceDto? device;
@@ -29,16 +37,24 @@ class DevSignInDto {
   @JsonKey(name: r'subject', required: true, includeIfNull: false)
   final String subject;
 
+  @JsonKey(name: r'withoutUsername', required: false, includeIfNull: false)
+  final bool? withoutUsername;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is DevSignInDto &&
           other.device == device &&
           other.displayName == displayName &&
-          other.subject == subject;
+          other.subject == subject &&
+          other.withoutUsername == withoutUsername;
 
   @override
-  int get hashCode => device.hashCode + displayName.hashCode + subject.hashCode;
+  int get hashCode =>
+      device.hashCode +
+      displayName.hashCode +
+      subject.hashCode +
+      withoutUsername.hashCode;
 
   factory DevSignInDto.fromJson(Map<String, dynamic> json) =>
       _$DevSignInDtoFromJson(json);

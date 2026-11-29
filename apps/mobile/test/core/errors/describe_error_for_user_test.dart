@@ -5,7 +5,7 @@ import 'package:the_game/core/errors/api_problem.dart';
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/errors/known_problem_error.dart';
-import 'package:the_game/features/social/data/social_models.dart';
+import 'package:the_game/features/social/domain/models/social_codes.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 void main() {

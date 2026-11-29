@@ -1,4 +1,4 @@
-"""VAULT (الخزنة) rounds: 4 questions whose answers are digits 0-9 (08 §12.4). Pure: no I/O here."""
+"""VAULT (الخزنة) rounds: 4 questions with non-negative integer answers (08 §12.4). Pure: no I/O here."""
 
 from collections import defaultdict
 from collections.abc import Callable, Iterable
@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 from kb.auctions import shorten_team_names
 from kb.generate import LICENSES, SOURCES, Names
+from kb.match_resolution import winner_ref_of_result
+from kb.topics import TOPIC_PIECES_KEY, topic_pieces
 
 TEAM_GOALS = "TEAM_GOALS"
 FINAL_TOTAL_GOALS = "FINAL_TOTAL_GOALS"
@@ -14,8 +16,11 @@ SHOOTOUT_SCORED = "SHOOTOUT_SCORED"
 SHIRT_NUMBER = "SHIRT_NUMBER"
 TITLES_SINCE_2000 = "TITLES_SINCE_2000"
 
-DIGITS = 4
-LARGEST_DIGIT = 9
+SLOTS = 4
+# Mirrors MAX_VAULT_ANSWER in apps/backend/src/modules/question-bank/domain/question-rules.ts (the one owner,
+# ADR-0026); a bundle past it fails import validation, so a drift is caught there.
+MAX_ANSWER = 9999
+MAX_SHIRT_NUMBER = 99
 FINAL = "FINAL"
 KNOCKOUT_STAGES = ("ROUND_OF_16", "QUARTER_FINAL", "SEMI_FINAL", FINAL)
 # A final is the best-known match of a competition season, a round of 16 the least.
@@ -94,6 +99,8 @@ class VaultFact:
     text: Names
     answer: int
     difficulty: int
+    # The competition the fact is about, for topics (07 §5.9).
+    competition_key: str = ""
 
 
 def vault_facts(
@@ -126,7 +133,7 @@ def vault_facts(
 
     for match_id, team_ref, scorer_ref, goals in player_goals:
         match = usable.get(match_id)
-        if not match or not match.goals_complete or not 2 <= goals <= LARGEST_DIGIT:
+        if not match or not match.goals_complete or not 2 <= goals <= MAX_ANSWER:
             continue
         names = _match_names(match, team_ref, team_names_of)
         player = known_player(scorer_ref)
@@ -140,7 +147,7 @@ def vault_facts(
     best_shirt: dict[tuple[str, str, int], tuple[VaultMatch, Names]] = {}
     for match_id, team_ref, player_ref, number in shirts:
         match = usable.get(match_id)
-        if not match or not 1 <= number <= LARGEST_DIGIT:
+        if not match or not 1 <= number <= MAX_SHIRT_NUMBER:
             continue
         names = _match_names(match, team_ref, team_names_of)
         player = known_player(player_ref)
@@ -169,7 +176,7 @@ def vault_rounds(
     queues = [
         _build_vaults(group, max_per_template)
         for _, group in sorted(by_difficulty.items())
-        if len(group) >= DIGITS
+        if len(group) >= SLOTS
     ]
     picked: list[dict] = []
     while len(picked) < count and any(queues):
@@ -189,15 +196,15 @@ def _build_vaults(facts: list[VaultFact], max_per_template: int) -> list[list[Va
     while True:
         vault: list[VaultFact] = []
         for template in sorted(queues, key=lambda name: (-len(queues[name]), name)):
-            while len(vault) < DIGITS and sum(fact.template == template for fact in vault) < max_per_template:
+            while len(vault) < SLOTS and sum(fact.template == template for fact in vault) < max_per_template:
                 fact = next((f for f in queues[template] if all(f.group != v.group for v in vault)), None)
                 if fact is None:
                     break
                 queues[template].remove(fact)
                 vault.append(fact)
-            if len(vault) == DIGITS:
+            if len(vault) == SLOTS:
                 break
-        if len(vault) < DIGITS:
+        if len(vault) < SLOTS:
             return vaults
         vaults.append(vault)
 
@@ -217,12 +224,12 @@ def _match_facts(match: VaultMatch, team_names_of: Callable[[str], Names | None]
         names = _match_names(match, team_ref, team_names_of)
         if not names:
             continue
-        if goals <= LARGEST_DIGIT:
+        if 0 <= goals <= MAX_ANSWER:
             facts.append(_fact(TEAM_GOALS, match, goals, names, _qid(team_ref)))
-        if shootout is not None and shootout <= LARGEST_DIGIT:
+        if shootout is not None and 0 <= shootout <= MAX_ANSWER:
             facts.append(_fact(SHOOTOUT_SCORED, match, shootout, names, _qid(team_ref)))
     total = match.home_goals + match.away_goals
-    if match.stage == FINAL and total <= LARGEST_DIGIT and match.leg is None:
+    if match.stage == FINAL and 0 <= total <= MAX_ANSWER and match.leg is None:
         names = _match_names(match, match.home_ref, team_names_of)
         if names:
             facts.append(_fact(FINAL_TOTAL_GOALS, match, total, names, ""))
@@ -260,7 +267,7 @@ def _title_facts(
     facts = []
     for (competition_key, team_ref), count in sorted(titles.items()):
         team = team_names_of(team_ref)
-        if team is None or count > LARGEST_DIGIT:
+        if team is None or not 0 <= count <= MAX_ANSWER:
             continue
         text = _render(
             TITLES_SINCE_2000,
@@ -274,15 +281,16 @@ def _title_facts(
                 text,
                 count,
                 TITLES_DIFFICULTY,
+                competition_key,
             )
         )
     return facts
 
 
 def _winner_of(match: VaultMatch) -> str | None:
-    if match.home_goals != match.away_goals:
-        return match.home_ref if match.home_goals > match.away_goals else match.away_ref
-    return match.shootout_winner_ref
+    return winner_ref_of_result(
+        match.home_ref, match.away_ref, match.home_goals, match.away_goals, match.shootout_winner_ref
+    )
 
 
 def _match_names(
@@ -327,6 +335,7 @@ def _fact(
         _render(template, names),
         answer,
         min(5, difficulty),
+        match.competition_key,
     )
 
 
@@ -349,6 +358,8 @@ def _vault_line(vault: list[VaultFact], kb_version: str) -> dict:
         "type": "GAME",
         "gameType": "VAULT",
         "category": "vaults",
+        # Topics (07 §5.9): every competition its questions use.
+        TOPIC_PIECES_KEY: [topic_pieces(competitions=[fact.competition_key]) for fact in vault],
         "difficulty": round(sum(fact.difficulty for fact in vault) / len(vault)),
         "content": {
             "questions": [

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>World · the dugout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #060E0A">
+  <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; inset: 0; opacity: {{ presence }}">
+    <defs>
+      <linearGradient id="dg-roof" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9CC7E8" stop-opacity="0.16"></stop>
+        <stop offset="1" stop-color="#9CC7E8" stop-opacity="0.03"></stop>
+      </linearGradient>
+      <radialGradient id="dg-pitch" cx="0.5" cy="0.2" r="0.8">
+        <stop offset="0" stop-color="#1B4329" stop-opacity="0.45"></stop>
+        <stop offset="1" stop-color="#0A1A11" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <rect width="390" height="844" fill="#060E0A"></rect>
+    <rect width="390" height="520" fill="url(#dg-pitch)"></rect>
+    <g fill="none" stroke="rgba(238,243,234,0.10)" stroke-width="1.5">
+      <path d="M-10 420 L400 420"></path>
+      <path d="M60 420 Q195 340 330 420"></path>
+    </g>
+    <g fill="none" stroke="rgba(255,178,26,0.28)" stroke-width="1.6" stroke-linecap="round">
+      <path d="M90 250 q40 -50 90 -20" stroke-dasharray="4 5"></path>
+      <path d="M176 226 l8 6 -10 2"></path>
+      <path d="M260 300 q-30 -40 -70 -40" stroke-dasharray="4 5"></path>
+    </g>
+    <g fill="none" stroke="rgba(238,243,234,0.22)" stroke-width="1.6">
+      <circle cx="90" cy="256" r="7"></circle><circle cx="262" cy="306" r="7"></circle><circle cx="300" cy="200" r="7"></circle>
+      <path d="M140 180 l10 10 m0 -10 l-10 10 M220 160 l10 10 m0 -10 l-10 10"></path>
+    </g>
+    <path d="M-20 560 Q195 470 410 560 L410 600 Q195 515 -20 600 Z" fill="url(#dg-roof)" stroke="rgba(156,199,232,0.22)" stroke-width="1"></path>
+    <rect x="0" y="600" width="390" height="244" fill="#0A140F"></rect>
+    <g fill="#13231A" stroke="rgba(238,243,234,0.10)" stroke-width="1">
+      <rect x="18" y="640" width="52" height="56" rx="10"></rect><rect x="82" y="640" width="52" height="56" rx="10"></rect>
+      <rect x="146" y="640" width="52" height="56" rx="10"></rect><rect x="210" y="640" width="52" height="56" rx="10"></rect>
+      <rect x="274" y="640" width="52" height="56" rx="10"></rect><rect x="338" y="640" width="52" height="56" rx="10"></rect>
+    </g>
+    <g fill="rgba(255,178,26,0.5)"><rect x="146" y="640" width="52" height="8" rx="4"></rect></g>
+    <g fill="rgba(91,184,255,0.4)"><rect x="82" y="640" width="52" height="8" rx="4"></rect><rect x="274" y="640" width="52" height="8" rx="4"></rect></g>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"presence":{"editor":"enum","options":["Full","Faint"],"default":"Full"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The squad tab: the dugout under its clear roof, seats for the friends (blue) and you (amber), chalk
+    // tactics on the pitch in front.
+    return { presence: (this.props.presence ?? 'Full') === 'Full' ? 1 : 0.45 };
+  }
+}
+</script>
+</body>
+</html>

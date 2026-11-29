@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دوّر على صاحب</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <dc-import name="ScreenHeader" title="دوّر على صاحب" back-href="Squad.dc.html" hint-size="390px,104px"></dc-import>
+
+  <div style="box-sizing: border-box; padding: 4px 16px 0; display: flex; flex-direction: column; gap: 14px">
+    <label style="display: flex; align-items: center; gap: 10px; height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #15261C; border: 1.5px solid #FFB21A">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93A89A" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">اسم أو يوزرنيم</span>
+      <input type="search" value="{{ query }}" onInput="{{ type }}" placeholder="اسم أو يوزرنيم" style="flex: 1; min-width: 0; border: 0; background: none; color: #F3F6EF; font: 500 16px 'Readex Pro', sans-serif; outline: none">
+    </label>
+
+    <sc-if value="{{ isShort }}">
+      <p style="margin: 8px 0 0; text-align: center; font-size: 14px; line-height: 1.7; color: #93A89A">اكتب حرفين على الأقل. الأسهل تدوّر باليوزرنيم، زي <span style="direction: ltr; unicode-bidi: isolate">@karim_10</span>.</p>
+    </sc-if>
+
+    <sc-if value="{{ hasResults }}">
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ results }}" as="person" hint-placeholder-count="4">
+          <li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #0E1B14">
+            <a href="FriendProfile.dc.html" style="flex: 1; display: flex; align-items: center; gap: 12px; color: #F3F6EF; text-decoration: none; min-width: 0">
+              <span style="width: 38px; height: 38px; flex: none; border-radius: 19px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">{{ person.initials }}</span>
+              <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+                <span style="font-size: 14px; font-weight: 600">{{ person.name }}</span>
+                <span style="font-size: 12px; color: #93A89A; direction: ltr; text-align: right">{{ person.username }}</span>
+              </span>
+            </a>
+            <button type="button" onClick="{{ person.act }}" style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid {{ person.edge }}; background: {{ person.background }}; color: {{ person.color }}; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">{{ person.label }}</button>
+          </li>
+        </sc-for>
+      </ul>
+    </sc-if>
+
+    <sc-if value="{{ isEmpty }}">
+      <p style="margin: 8px 0 0; text-align: center; font-size: 14px; line-height: 1.7; color: #93A89A">مفيش حد بالاسم ده. جرّب اليوزرنيم، أو ابعتله لينك الأبلكيشن.</p>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const state = Object.assign({ query: 'كري', sent: {} }, this.state || {});
+    // The button follows the relationship from the server: NONE, REQUEST_SENT, REQUEST_RECEIVED, FRIENDS.
+    const people = [
+      { id: 'a', initials: 'ك س', name: 'كريم سامي', username: '@karim_10', relation: 'FRIENDS' },
+      { id: 'b', initials: 'ك م', name: 'كريم مصطفى', username: '@kmostafa', relation: 'NONE' },
+      { id: 'c', initials: 'ك ع', name: 'كريمة علي', username: '@karima.a', relation: 'REQUEST_RECEIVED' },
+      { id: 'd', initials: 'ك', name: 'كريم', username: '@kareem2005', relation: 'NONE' },
+    ];
+    const query = state.query.trim();
+    const matches = query.length < 2 ? [] : people.filter((p) => p.name.includes(query) || p.username.includes(query));
+    const look = {
+      NONE: ['ضيفه', 'rgba(255,178,26,0.6)', 'transparent', '#FFB21A'],
+      REQUEST_SENT: ['اتبعت', 'transparent', '#15261C', '#93A89A'],
+      REQUEST_RECEIVED: ['اقبله', 'transparent', '#FFB21A', '#1A1200'],
+      FRIENDS: ['صاحبك', 'transparent', '#15261C', '#2FD36B'],
+    };
+    return {
+      query: state.query,
+      type: (event) => this.setState(Object.assign({}, state, { query: event.target.value })),
+      isShort: query.length < 2,
+      hasResults: matches.length > 0,
+      isEmpty: query.length >= 2 && matches.length === 0,
+      results: matches.map((person) => {
+        const relation = state.sent[person.id] || person.relation;
+        const [label, edge, background, color] = look[relation];
+        return {
+          initials: person.initials,
+          name: person.name,
+          username: person.username,
+          label,
+          edge,
+          background,
+          color,
+          act: () => {
+            const next = relation === 'NONE' ? 'REQUEST_SENT' : relation === 'REQUEST_RECEIVED' ? 'FRIENDS' : relation;
+            this.setState(Object.assign({}, state, { sent: Object.assign({}, state.sent, { [person.id]: next }) }));
+          },
+        };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

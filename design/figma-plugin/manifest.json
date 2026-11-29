@@ -1,0 +1,14 @@
+{
+  "name": "The Game — screen builder",
+  "id": "the-game-screen-builder",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] },
+  "menu": [
+    { "name": "Build everything", "command": "all" },
+    { "name": "Build app shell & predictions", "command": "shell" },
+    { "name": "Build battle games", "command": "games" }
+  ]
+}

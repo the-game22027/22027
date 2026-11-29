@@ -1,20 +1,21 @@
-import type { EngineContent } from '@modules/question-bank';
+import { type EngineContent, MAX_VAULT_ANSWER } from '@modules/question-bank';
 import { type Effect, isRejection, type ParticipantId } from '../../domain/games/game-rules';
 import { type VaultEvent, VaultRules, type VaultRoundState } from '../../domain/games/vault-rules';
+import { buildVaultBotGuesses } from '../../domain/bots/vault-bot';
 import { randomIntegerBetween } from '../../domain/random-source';
 import type { VaultGameSettings } from '../battle-settings';
 import type { LiveParticipant } from '../live-participant';
 import type { PlayerCommand, RoundCommandOutcome, RoundHost, RoundRunner } from './round-runner';
 
-// A bot tries the code once at most this many digits are still unknown to it; it guesses those (08 §12.5).
-const BOT_MAX_GUESS_DIGITS = 1;
+// A bot tries the vault once at most this many slots are still unknown to it (08 §12.5).
+const BOT_MAX_GUESS_SLOTS = 1;
 
 /** A الخزنة round (08 §12). */
 export class VaultRoundRunner implements RoundRunner {
   private readonly rules: VaultRules;
   private state: VaultRoundState | null = null;
-  /** Per bot: the positions it knows, and the values it already tried at each unknown position. */
-  private readonly botKnowledge = new Map<ParticipantId, { known: Set<number>; tried: Map<number, Set<number>> }>();
+  /** Per bot: the positions it knows, and its remaining shuffled guesses for each unknown slot. */
+  private readonly botKnowledge = new Map<ParticipantId, { known: Set<number>; guessPools: Map<number, number[]> }>();
 
   constructor(
     readonly roundNo: number,
@@ -29,6 +30,7 @@ export class VaultRoundRunner implements RoundRunner {
       leaks: settings.leaks,
       latencyGraceMs,
       points: settings.points,
+      maxAnswer: MAX_VAULT_ANSWER,
     });
   }
 
@@ -48,7 +50,7 @@ export class VaultRoundRunner implements RoundRunner {
     if (!this.state) return 'INVALID_STATE';
     if (command.type !== 'VAULT_TRY') return 'WRONG_GAME_TYPE';
     const now = this.host.now();
-    const result = this.rules.handleCommand(this.state, from, { type: 'VAULT_TRY', code: command.code }, now);
+    const result = this.rules.handleCommand(this.state, from, { type: 'VAULT_TRY', answers: command.answers }, now);
     if (isRejection(result)) return result.code;
     this.state = result.state;
     await this.applyEffects(result.effects);
@@ -77,10 +79,10 @@ export class VaultRoundRunner implements RoundRunner {
     return {
       roundNo: this.roundNo,
       questions: this.questionsFor(viewer),
-      digits: this.body.questions.length,
+      slotCount: this.body.questions.length,
       ...(state
         ? {
-            leaked: this.leakedDigits(state),
+            leaked: this.leakedAnswers(state),
             tries: state.tries,
             lockedUntil: this.rules.lockedUntilOf(state, viewer.id, now)?.toISOString() ?? null,
             roundDeadlineAt: state.deadline.toISOString(),
@@ -127,7 +129,7 @@ export class VaultRoundRunner implements RoundRunner {
           roundNo: event.roundNo,
           gameType: this.host.gameType,
           questions: this.questionsFor(viewer),
-          digits: event.digits,
+          slotCount: event.slotCount,
           roundDeadlineAt: event.roundDeadlineAt.toISOString(),
           firstLeakAt: event.firstLeakAt?.toISOString() ?? null,
         }));
@@ -143,7 +145,7 @@ export class VaultRoundRunner implements RoundRunner {
         await this.host.emit('vault:leak', () => ({
           roundNo: event.roundNo,
           position: event.position,
-          digit: event.digit,
+          answer: event.answer,
           nextLeakAt: event.nextLeakAt?.toISOString() ?? null,
         }));
         this.scheduleBotTries();
@@ -155,8 +157,8 @@ export class VaultRoundRunner implements RoundRunner {
     return this.body.questions.map((question) => question.text[viewer.locale] ?? Object.values(question.text)[0] ?? '');
   }
 
-  private leakedDigits(state: VaultRoundState): { position: number; digit: number }[] {
-    return state.leaked.map((position) => ({ position, digit: state.code[position] ?? 0 }));
+  private leakedAnswers(state: VaultRoundState): { position: number; answer: number }[] {
+    return state.leaked.map((position) => ({ position, answer: state.code[position] ?? 0 }));
   }
 
   /** The code and every answer, so both players learn the facts they missed (08 §12.1 step 8). */
@@ -164,10 +166,10 @@ export class VaultRoundRunner implements RoundRunner {
     const state = this.state;
     if (!state) return {};
     return {
-      code: state.code.join(''),
+      code: [...state.code],
       outcome: state.openedBy ? 'OPENED' : 'NOBODY',
       ...(state.openedBy ? { openedBy: state.openedBy } : {}),
-      answers: state.code.map((digit, position) => ({ position, digit })),
+      answers: state.code.map((answer, position) => ({ position, answer })),
     };
   }
 
@@ -181,7 +183,7 @@ export class VaultRoundRunner implements RoundRunner {
       const known = new Set(
         this.body.questions.map((_, position) => position).filter(() => this.host.random.next() < chance),
       );
-      this.botKnowledge.set(participant.id, { known, tried: new Map() });
+      this.botKnowledge.set(participant.id, { known, guessPools: new Map() });
     }
   }
 
@@ -197,32 +199,42 @@ export class VaultRoundRunner implements RoundRunner {
     const from = Math.max(notBefore.getTime(), lockedUntil?.getTime() ?? 0);
     const at = new Date(from + randomIntegerBetween(this.host.random, min, max));
     this.host.schedule(`bot-try:${participantId}`, at, async () => {
-      const code = this.botCodeFor(participantId);
-      if (!code) return;
-      const outcome = await this.handleCommand(participantId, { type: 'VAULT_TRY', code });
+      const answers = this.botAnswersFor(participantId);
+      if (!answers) return;
+      const outcome = await this.handleCommand(participantId, { type: 'VAULT_TRY', answers });
       if (outcome && typeof outcome === 'object' && typeof outcome.data.lockedUntil === 'string') {
         this.scheduleBotTry(participantId, new Date(outcome.data.lockedUntil));
       }
     });
   }
 
-  /** A code to try, or null while too many digits are unknown to the bot (it waits for the next leak). */
-  private botCodeFor(participantId: ParticipantId): string | null {
+  /**
+   * Answers to try, or null while too many slots are unknown to the bot (it waits for the next leak) or it has run out
+   * of plausible guesses for one (it gives up, as a player would).
+   */
+  private botAnswersFor(participantId: ParticipantId): number[] | null {
     const state = this.state;
     const knowledge = this.botKnowledge.get(participantId);
     if (!state || state.phase !== 'OPEN' || !knowledge) return null;
     const unknown = state.code
       .map((_, position) => position)
       .filter((position) => !knowledge.known.has(position) && !state.leaked.includes(position));
-    if (unknown.length > BOT_MAX_GUESS_DIGITS) return null;
-    return state.code
-      .map((digit, position) => {
-        if (!unknown.includes(position)) return digit;
-        const tried = knowledge.tried.get(position) ?? new Set<number>();
-        const guess = [...Array(10).keys()].find((value) => !tried.has(value)) ?? 0;
-        knowledge.tried.set(position, tried.add(guess));
-        return guess;
-      })
-      .join('');
+    if (unknown.length > BOT_MAX_GUESS_SLOTS) return null;
+    const answers: number[] = [];
+    for (const [position, answer] of state.code.entries()) {
+      if (!unknown.includes(position)) {
+        answers.push(answer);
+        continue;
+      }
+      let pool = knowledge.guessPools.get(position);
+      if (!pool) {
+        pool = buildVaultBotGuesses(this.body.questions[position]?.template ?? '', this.host.random);
+        knowledge.guessPools.set(position, pool);
+      }
+      const guess = pool.pop();
+      if (guess === undefined) return null;
+      answers.push(guess);
+    }
+    return answers;
   }
 }

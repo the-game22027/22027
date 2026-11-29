@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:the_game/core/storage/token_storage.dart';
+import 'package:the_game/core/models/stored_session.dart';
 
 /// What happened when the app tried to swap its refresh token for new tokens (ADR-0017).
 sealed class RefreshOutcome {

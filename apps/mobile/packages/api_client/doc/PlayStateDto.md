@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **battle** | [**PlayStateBattleDto**](PlayStateBattleDto.md) |  | 
 **queue** | [**MatchmakingTicketDto**](MatchmakingTicketDto.md) |  | 
-**room** | **Map&lt;String, Object&gt;** | Rooms come with P8: always null for now. | 
+**room** | [**BattleRoomDto**](BattleRoomDto.md) | The private room the player is in (03 §3.4), also while it plays a battle. | 
 **serverTime** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -19,6 +19,8 @@ abstract class _$MeDtoCWProxy {
 
   MeDto locale(String locale);
 
+  MeDto needsProfileSetup(bool needsProfileSetup);
+
   MeDto privacy(PrivacyDto privacy);
 
   MeDto username(String? username);
@@ -36,6 +38,7 @@ abstract class _$MeDtoCWProxy {
     String id,
     List<IdentityDto> identities,
     String locale,
+    bool needsProfileSetup,
     PrivacyDto privacy,
     String? username,
   });
@@ -68,6 +71,10 @@ class _$MeDtoCWProxyImpl implements _$MeDtoCWProxy {
   MeDto locale(String locale) => this(locale: locale);
 
   @override
+  MeDto needsProfileSetup(bool needsProfileSetup) =>
+      this(needsProfileSetup: needsProfileSetup);
+
+  @override
   MeDto privacy(PrivacyDto privacy) => this(privacy: privacy);
 
   @override
@@ -87,6 +94,7 @@ class _$MeDtoCWProxyImpl implements _$MeDtoCWProxy {
     Object? id = const $CopyWithPlaceholder(),
     Object? identities = const $CopyWithPlaceholder(),
     Object? locale = const $CopyWithPlaceholder(),
+    Object? needsProfileSetup = const $CopyWithPlaceholder(),
     Object? privacy = const $CopyWithPlaceholder(),
     Object? username = const $CopyWithPlaceholder(),
   }) {
@@ -115,6 +123,10 @@ class _$MeDtoCWProxyImpl implements _$MeDtoCWProxy {
           ? _value.locale
           // ignore: cast_nullable_to_non_nullable
           : locale as String,
+      needsProfileSetup: needsProfileSetup == const $CopyWithPlaceholder()
+          ? _value.needsProfileSetup
+          // ignore: cast_nullable_to_non_nullable
+          : needsProfileSetup as bool,
       privacy: privacy == const $CopyWithPlaceholder()
           ? _value.privacy
           // ignore: cast_nullable_to_non_nullable
@@ -150,6 +162,7 @@ MeDto _$MeDtoFromJson(Map<String, dynamic> json) => $checkedCreate(
         'id',
         'identities',
         'locale',
+        'needsProfileSetup',
         'privacy',
         'username',
       ],
@@ -166,6 +179,7 @@ MeDto _$MeDtoFromJson(Map<String, dynamic> json) => $checkedCreate(
             .toList(),
       ),
       locale: $checkedConvert('locale', (v) => v as String),
+      needsProfileSetup: $checkedConvert('needsProfileSetup', (v) => v as bool),
       privacy: $checkedConvert(
         'privacy',
         (v) => PrivacyDto.fromJson(v as Map<String, dynamic>),
@@ -183,6 +197,7 @@ Map<String, dynamic> _$MeDtoToJson(MeDto instance) => <String, dynamic>{
   'id': instance.id,
   'identities': instance.identities.map((e) => e.toJson()).toList(),
   'locale': instance.locale,
+  'needsProfileSetup': instance.needsProfileSetup,
   'privacy': instance.privacy.toJson(),
   'username': instance.username,
 };

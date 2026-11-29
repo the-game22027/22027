@@ -44,7 +44,7 @@ describe('RevealAndBuzzRules', () => {
 
     expect(events(step)).toEqual([
       { type: 'ROUND_STARTED', roundNo: 1, stepCount: 4 },
-      { type: 'CLUE_REVEALED', roundNo: 1, index: 1, nextClueAt: at(2_000) },
+      { type: 'CLUE_REVEALED', roundNo: 1, index: 1, nextClueAt: at(2_000), pointsIfCorrect: 16 },
     ]);
     expect(scheduled(step)).toEqual([{ type: 'SCHEDULE', timer: REVEAL_TIMER, at: at(2_000) }]);
     expect(step.state).toMatchObject({ phase: 'REVEALING', stepsRevealed: 1 });
@@ -54,7 +54,10 @@ describe('RevealAndBuzzRules', () => {
     let step = start(2);
     step = rules.handleTimer(step.state, REVEAL_TIMER, at(2_000));
 
-    expect(events(step)).toEqual([{ type: 'CLUE_REVEALED', roundNo: 1, index: 2, nextClueAt: null }]);
+    // The last step shown: a correct answer is worth the base points only.
+    expect(events(step)).toEqual([
+      { type: 'CLUE_REVEALED', roundNo: 1, index: 2, nextClueAt: null, pointsIfCorrect: 10 },
+    ]);
     expect(scheduled(step)).toEqual([{ type: 'SCHEDULE', timer: FINAL_TIMER, at: at(5_000) }]);
     expect(step.state.phase).toBe('FINAL_WINDOW');
   });

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>وان تو · ملعب التمرير</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: -150px; top: 140px; width: 690px; height: 620px; border-radius: 50%; background: radial-gradient(closest-side, {{ glow }}, rgba(7,17,12,0) 100%)"></div>
+
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 0">
+    <g stroke="{{ lines }}" stroke-width="1.4">
+      <rect x="18" y="96" width="354" height="700" rx="2"></rect>
+      <line x1="18" y1="446" x2="372" y2="446"></line>
+      <circle cx="195" cy="446" r="64"></circle>
+      <rect x="100" y="96" width="190" height="96"></rect>
+      <rect x="100" y="700" width="190" height="96"></rect>
+    </g>
+    <polyline points="{{ trailPoints }}" stroke="{{ trail }}" stroke-width="1.6" stroke-dasharray="3 7"></polyline>
+    <path d="M300 520 C 250 470, 140 470, 90 520" stroke="{{ lane }}" stroke-width="2.4" stroke-dasharray="{{ laneDash }}"></path>
+  </svg>
+
+  <sc-for list="{{ trailDots }}" as="dot" hint-placeholder-count="6">
+    <span style="position: absolute; left: {{ dot.left }}; top: {{ dot.top }}; width: 10px; height: 10px; border-radius: 5px; background: {{ dot.color }}"></span>
+  </sc-for>
+
+  <span style="position: absolute; left: 288px; top: 508px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; background: #0E1B14; border: 3px solid {{ meEdge }}; box-shadow: 0 0 0 7px {{ meHalo }}"></span>
+  <span style="position: absolute; left: 78px; top: 508px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; background: #0E1B14; border: 3px solid {{ rivalEdge }}; box-shadow: 0 0 0 7px {{ rivalHalo }}"></span>
+  <span style="position: absolute; left: {{ ballLeft }}; top: {{ ballTop }}; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; background: #F3F6EF; border: 3px solid {{ ballEdge }}; box-shadow: 0 0 22px {{ ballGlow }}"></span>
+
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(to top, rgba(7,17,12,0.97) 50%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["calm","iPass","rivalPass","iReceive","rivalReceive","returned","missed","win"],"default":"iPass"},"passes":{"editor":"enum","options":["0","1","2","3","4","5","6"],"default":"3"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'iPass';
+    const passes = Math.max(0, Math.min(6, Number(this.props.passes ?? 3)));
+    const amber = '255,178,26';
+    const blue = '91,184,255';
+    const white = '243,246,239';
+    const looks = {
+      calm: { accent: white, glow: 'rgba(238,243,234,0.05)', ballAt: 'center', meOn: false, rivalOn: false, tint: 'rgba(0,0,0,0)' },
+      iPass: { accent: amber, glow: 'rgba(255,178,26,0.10)', ballAt: 'me', meOn: true, rivalOn: false, tint: 'rgba(0,0,0,0)' },
+      rivalPass: { accent: blue, glow: 'rgba(91,184,255,0.10)', ballAt: 'rival', meOn: false, rivalOn: true, tint: 'rgba(0,0,0,0)' },
+      iReceive: { accent: amber, glow: 'rgba(255,178,26,0.14)', ballAt: 'toMe', meOn: true, rivalOn: false, tint: 'rgba(0,0,0,0)' },
+      rivalReceive: { accent: blue, glow: 'rgba(91,184,255,0.14)', ballAt: 'toRival', meOn: false, rivalOn: true, tint: 'rgba(0,0,0,0)' },
+      returned: { accent: '47,211,107', glow: 'rgba(47,211,107,0.16)', ballAt: 'center', meOn: true, rivalOn: true, tint: 'rgba(0,0,0,0)' },
+      missed: { accent: '240,68,58', glow: 'rgba(240,68,58,0.16)', ballAt: 'out', meOn: false, rivalOn: false, tint: 'rgba(240,68,58,0.04)' },
+      win: { accent: '47,211,107', glow: 'rgba(47,211,107,0.20)', ballAt: 'me', meOn: true, rivalOn: false, tint: 'rgba(0,0,0,0)' },
+    };
+    const look = looks[mode] || looks.iPass;
+    const spots = {
+      me: [290, 478],
+      rival: [80, 478],
+      toMe: [250, 470],
+      toRival: [120, 470],
+      center: [185, 456],
+      out: [185, 610],
+    };
+    const [ballX, ballY] = spots[look.ballAt];
+    // The rally so far: a zigzag up the pitch, one leg per return, oldest at the top.
+    const trailDots = [];
+    const points = [];
+    for (let i = 0; i < passes; i++) {
+      const x = i % 2 === 0 ? 268 : 112;
+      const y = 410 - i * 46;
+      points.push(x + ',' + y);
+      trailDots.push({ left: x - 5 + 'px', top: y - 5 + 'px', color: 'rgba(' + look.accent + ',' + (0.55 - i * 0.07).toFixed(2) + ')' });
+    }
+    return {
+      glow: look.glow,
+      tint: look.tint,
+      lines: 'rgba(238,243,234,0.07)',
+      trail: 'rgba(' + look.accent + ',0.30)',
+      trailPoints: points.length > 1 ? points.join(' ') : '0,0 0,0',
+      trailDots,
+      lane: 'rgba(' + look.accent + ',' + (mode === 'calm' ? '0.10' : '0.42') + ')',
+      laneDash: mode === 'iReceive' || mode === 'rivalReceive' ? '2 6' : '8 8',
+      meEdge: look.meOn ? 'rgba(255,178,26,0.95)' : 'rgba(255,178,26,0.35)',
+      meHalo: look.meOn ? 'rgba(255,178,26,0.14)' : 'rgba(255,178,26,0.03)',
+      rivalEdge: look.rivalOn ? 'rgba(91,184,255,0.95)' : 'rgba(91,184,255,0.35)',
+      rivalHalo: look.rivalOn ? 'rgba(91,184,255,0.14)' : 'rgba(91,184,255,0.03)',
+      ballLeft: ballX - 10 + 'px',
+      ballTop: ballY - 10 + 'px',
+      ballEdge: 'rgba(' + look.accent + ',0.9)',
+      ballGlow: 'rgba(' + look.accent + ',0.45)',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -17,6 +17,7 @@ const question = (content: Omit<GameContent, 'type' | 'category' | 'difficulty' 
   content: { type: 'GAME', category: 'players', difficulty: 2, validUntil: null, ...content },
   provenance: { facts: [], sources: ['test'], licenses: [], kbVersion: 'none' },
   reviewedLocales: [],
+  topics: [],
 });
 
 const buzzer = () =>
@@ -162,24 +163,77 @@ describe('game content shape', () => {
     expect(localesOfQuestion(lineup().content)).toEqual(['ar', 'en']);
   });
 
-  it('accepts a vault of digit questions with no answer slots', () => {
-    const digit = (answerNumber: number, text: Record<string, string> = { en: 'How many?', ar: 'كم؟' }) => ({
+  it('accepts a vault of numeric questions (including two-digit answers) with no answer slots', () => {
+    const slot = (answerNumber: number, text: Record<string, string> = { en: 'How many?', ar: 'كم؟' }) => ({
       template: 'TEAM_GOALS',
       text,
       answerNumber,
     });
-    const vault = (questions = [digit(7), digit(6), digit(5), digit(3)], answers: AnswerSlot[] = []) =>
+    const vault = (questions = [slot(11), slot(6), slot(23), slot(0)], answers: AnswerSlot[] = []) =>
       question({ body: { gameType: 'VAULT', questions }, answers });
     expect(problemsOf(vault())).toBe('');
-    expect(problemsOf(vault([digit(7)]))).toContain('a vault has 2 to 9 questions');
-    expect(problemsOf(vault([digit(7), digit(10)]))).toContain('vault question 2 answer must be a digit 0-9');
-    expect(problemsOf(vault([digit(7), digit(1, { en: 'only english' })]))).toContain(
+    expect(problemsOf(vault([slot(7)]))).toContain('a vault has 2 to 9 questions');
+    expect(problemsOf(vault([slot(7), slot(-1)]))).toContain(
+      'vault question 2 answer must be an integer from 0 to 9999',
+    );
+    expect(problemsOf(vault([slot(7), slot(10000)]))).toContain(
+      'vault question 2 answer must be an integer from 0 to 9999',
+    );
+    expect(problemsOf(vault([slot(7), slot(1, { en: 'only english' })]))).toContain(
       'vault question 2 must have text in exactly the locales of question 1',
     );
     expect(problemsOf(vault(undefined, [{ slot: 0, entities: ['wd:ronaldo'] }]))).toContain(
       'a vault has no answer slots',
     );
     expect(localesOfQuestion(vault().content)).toEqual(['ar', 'en']);
+  });
+
+  it('accepts a bridge board of size² different clubs with no answer slots', () => {
+    const clubs = Array.from({ length: 16 }, (_, index) => `wd:club${index}`);
+    const bridge = (size: number, boardClubs: string[], answers: AnswerSlot[] = []) =>
+      question({ body: { gameType: 'BRIDGE', size, clubs: boardClubs }, answers });
+    expect(findQuestionProblems(bridge(4, clubs), CATEGORIES)).toEqual([]);
+    expect(localesOfQuestion(bridge(4, clubs).content)).toEqual(['ar', 'en']);
+    expect(problemsOf(bridge(2, clubs.slice(0, 4)))).toContain('a bridge board is 3 to 5 clubs wide');
+    expect(problemsOf(bridge(4, clubs.slice(0, 9)))).toContain('a bridge board of size 4 has 16 clubs');
+    expect(problemsOf(bridge(3, [...clubs.slice(0, 8), 'wd:club0']))).toContain('club wd:club0 appears twice');
+    expect(problemsOf(bridge(3, clubs.slice(0, 9), [{ slot: 0, entities: ['wd:ronaldo'] }]))).toContain(
+      'a bridge board has no answer slots',
+    );
+  });
+
+  it('accepts an IMPOSTER secret that is its own one accepted answer, in every locale', () => {
+    const imposter = (answers: AnswerSlot[]) =>
+      question({ body: { gameType: 'IMPOSTER', secret: 'wd:ronaldo' }, answers });
+    expect(findQuestionProblems(imposter([{ slot: 0, entities: ['wd:ronaldo'] }]), CATEGORIES)).toEqual([]);
+    expect(localesOfQuestion(imposter([{ slot: 0, entities: ['wd:ronaldo'] }]).content)).toEqual(['ar', 'en']);
+    expect(problemsOf(imposter([{ slot: 0, entities: ['wd:sporting'] }]))).toContain(
+      'the player must be one of the accepted answers',
+    );
+  });
+
+  it('accepts a thread of rooms with one different answer each, and a jump question in every room but the last', () => {
+    const room = (index: number, answerKind: 'CLUB' | 'PLAYER' | 'COUNTRY', last = false) => ({
+      hop: index === 0 ? 'FINAL_WINNER' : 'CAPTAIN',
+      answerKind,
+      text: { en: `Room ${String(index + 1)}?`, ar: `غرفة ${String(index + 1)}؟` },
+      jumpText: last ? null : { en: `Jump ${String(index + 1)}?`, ar: `قفزة ${String(index + 1)}؟` },
+    });
+    const thread = (answers: AnswerSlot[], rooms = [room(0, 'CLUB'), room(1, 'PLAYER'), room(2, 'COUNTRY', true)]) =>
+      question({ body: { gameType: 'THREAD', rooms }, answers });
+    const three = ['wd:real', 'wd:ramos', 'wd:spain'].map((entity, slot) => ({ slot, entities: [entity] }));
+    expect(findQuestionProblems(thread(three), CATEGORIES)).toEqual([]);
+    expect(localesOfQuestion(thread(three).content)).toEqual(['ar', 'en']);
+    expect(problemsOf(thread(three.slice(0, 2)))).toContain('thread room 3 needs exactly one answer');
+    expect(problemsOf(thread([...three.slice(0, 2), { slot: 2, entities: ['wd:real'] }]))).toContain(
+      'wd:real answers two thread rooms',
+    );
+    expect(problemsOf(thread(three, [room(0, 'CLUB'), room(1, 'PLAYER'), room(2, 'COUNTRY')]))).toContain(
+      'the last thread room has no jump question',
+    );
+    expect(problemsOf(thread(three.slice(0, 2), [room(0, 'CLUB'), room(1, 'PLAYER', true)]))).toContain(
+      'a thread has 3 to 7 rooms',
+    );
   });
 
   it('accepts a valid buzzer, career and grid', () => {
@@ -234,6 +288,44 @@ describe('catalog references', () => {
     const problems = findCatalogReferenceProblems(career().content, find).join('\n');
     expect(problems).toContain('spell 2 club wd:united is a PLAYER, expected CLUB');
     expect(findCatalogReferenceProblems(grid().content, find)[0]).toContain('is not in the answer catalog');
+  });
+
+  it('requires the IMPOSTER secret to be a catalog player', () => {
+    const imposter = question({
+      body: { gameType: 'IMPOSTER', secret: 'wd:sporting' },
+      answers: [{ slot: 0, entities: ['wd:sporting'] }],
+    });
+    expect(findCatalogReferenceProblems(imposter.content, find).join('\n')).toContain(
+      'secret wd:sporting is a CLUB, expected PLAYER',
+    );
+  });
+
+  it('checks each thread answer against the kind of its own room', () => {
+    const rooms = (['CLUB', 'PLAYER', 'COUNTRY'] as const).map((answerKind, index) => ({
+      hop: 'HOP',
+      answerKind,
+      text: { en: 'Q?' },
+      jumpText: index === 2 ? null : { en: 'J?' },
+    }));
+    const thread = question({
+      body: { gameType: 'THREAD', rooms },
+      answers: ['wd:sporting', 'wd:ronaldo', 'wd:spain'].map((entity, slot) => ({ slot, entities: [entity] })),
+    });
+    const problems = findCatalogReferenceProblems(thread.content, find).join('\n');
+    expect(problems).toContain('answer (slot 2) wd:spain is a NATIONAL_TEAM, expected COUNTRY');
+    expect(problems).not.toContain('slot 0');
+    expect(problems).not.toContain('slot 1');
+  });
+
+  it('requires every bridge club to be a catalog club', () => {
+    const board = question({
+      body: { gameType: 'BRIDGE', size: 3, clubs: ['wd:sporting', 'wd:united', 'wd:nowhere'] },
+      answers: [],
+    });
+    const problems = findCatalogReferenceProblems(board.content, find).join('\n');
+    expect(problems).toContain('board club 2 wd:united is a PLAYER, expected CLUB');
+    expect(problems).toContain('board club 3 wd:nowhere is not in the answer catalog');
+    expect(problems).not.toContain('board club 1');
   });
 
   it('reports a buzzer whose text contains the answer name, in any locale', () => {

@@ -23,7 +23,7 @@ Guiding principles:
 | Private leagues | Members, owner, predictions **and** battle competitions | Invitations, limits, duration, scoring, visibility, permissions |
 | Leaderboards | Weekly, monthly, seasonal, all-time; **two separate boards: predictions and battles** (DEC-18); monthly leader gets a prize | Boundaries, timezone, season definition, tie-breaks, prize per board (DEC-47) |
 | Social | Friends; friends can view predictions | Feed, sharing, achievements, following |
-| Auth | Google, X, Facebook (no phone sign-in, ADR-0012) | Identity broker choice (DEC-25), Sign in with Apple for iOS (DEC-48), linking UX |
+| Auth | Google, X, Facebook, username + password (no phone sign-in, ADR-0012; ADR-0031) | Identity broker choice (DEC-25), linking UX, email for password reset (phase 2) |
 | Football data | Mock data first; free legal datasets later | Provider for live results in production |
 | AI | Local Ollama, offline only | Model choice |
 
@@ -44,7 +44,7 @@ All items below ship in the first public release. The list is the build order:
 
 ### 2.3 Future (architecturally supported, not built now)
 
-Sponsored monthly cup for the top 32 of the battles board (P13, ADR-0025; brings push notifications with it), activity feed, notifications (push), direct room invites to friends via push, share cards for X, achievements, head-to-head records, skill rating for matchmaking and bots, following/public profiles, admin dashboard, prize fulfillment, real football data provider, multi-instance WebSocket scaling, semantic question dedup with local embeddings.
+Sponsored monthly cup for the top 32 of the battles board (P13, ADR-0033; brings push notifications with it), activity feed, notifications (push), direct room invites to friends via push, share cards for X, achievements, head-to-head records, skill rating for matchmaking and bots, following/public profiles, admin dashboard, prize fulfillment, real football data provider, multi-instance WebSocket scaling, semantic question dedup with local embeddings.
 
 Not planned (rejected by the product owner, 2026-11-07): Daily Quiz, solo/practice quiz, async (turn-based) challenges.
 
@@ -85,12 +85,12 @@ Not planned (rejected by the product owner, 2026-11-07): Daily Quiz, solo/practi
 | K-04 | Real-time battles with few users online means long matchmaking waits | Bot fallback after a configured wait (DEC-39); private rooms for friends. Async play was rejected, so bots are the only cure for an empty queue |
 | K-05 | Small local LLMs produce weak Arabic | Templates write the canonical text; LLM output is optional and must pass validation + human review of Arabic before publish |
 | K-06 | Leaderboard disputes after result corrections | Ledger supersession + monthly finalization grace window before prize snapshot (DEC-28) |
-| K-07 | Prize competitions have legal/app-store requirements (official rules, store "not a sponsor" statement) | Non-technical; track before the first prize. The sponsored cup (ADR-0025) keeps entry free and has no in-app payment; its official rules name the sponsor and the eligibility |
-| K-08 | Three OAuth providers (four with Apple, DEC-48) is a lot of security-sensitive code for a solo developer | Phase them; consider an identity broker (DEC-25) |
+| K-07 | Prize competitions have legal/app-store requirements (official rules, store "not a sponsor" statement) | Non-technical; track before the first prize. The sponsored cup (ADR-0033) keeps entry free and has no in-app payment; its official rules name the sponsor and the eligibility |
+| K-08 | Three OAuth providers plus password sign-in is a lot of security-sensitive code for a solo developer | Phase them; consider an identity broker (DEC-25) |
 | K-09 | **Question volume.** Battles can be played without limit, so an active player sees hundreds of questions a week. A small bank causes repeats, which reward memorizing over knowledge | Seen questions are never repeated while unseen ones remain (DEC-44); the knowledge-base pipeline targets thousands of questions before launch (Track D); `question_stats` flags overexposed questions |
 | K-10 | **Collusion and farming in prize-linked leaderboards:** friends throwing games in private rooms, second accounts, easy bot wins | Points per battle mode are rule-set values; none for rooms and bots (Decided, DEC-41); prize eligibility checks (`06-cross-cutting.md` §1.2). Second accounts are cheaper without phone sign-in (ADR-0012) |
 | K-11 | Undisclosed bots damage trust and may break store or consumer rules in a game with prizes | Bots always labeled (Decided, DEC-40) |
-| K-12 | **App Store guideline 4.8:** an iOS app with Google/Facebook/X sign-in must also offer an equivalent privacy-focused sign-in, such as Sign in with Apple | DEC-48; decide before the iOS release (R2) |
+| K-12 | **App Store guideline 4.8:** an iOS app with Google/Facebook/X sign-in must also offer an equivalent privacy-focused sign-in, such as Sign in with Apple | DEC-48 decided: no Apple. Username + password may or may not satisfy Apple review (ADR-0031); if rejected, reverse DEC-48 or drop social sign-in on iOS |
 
 ## 6. System architecture
 

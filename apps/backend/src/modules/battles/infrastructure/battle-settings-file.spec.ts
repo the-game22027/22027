@@ -61,6 +61,31 @@ describe('the battle config file', () => {
     );
   });
 
+  it('refuses a random pool that cannot make a match: a game twice, a rooms-only game, more segments than games', () => {
+    const withPool = (pool: { gameType: string; roundCount: number }[], count: number) =>
+      writeVariant((json) => {
+        (json.matchmaking as Record<string, unknown>).segments = { count, pool };
+      });
+    expect(() =>
+      loadBattleSettingsFile(
+        withPool(
+          [
+            { gameType: 'BUZZER', roundCount: 1 },
+            { gameType: 'BUZZER', roundCount: 2 },
+          ],
+          1,
+        ),
+        false,
+      ),
+    ).toThrow('BUZZER: listed twice');
+    expect(() => loadBattleSettingsFile(withPool([{ gameType: 'IMPOSTER', roundCount: 1 }], 1), false)).toThrow(
+      'IMPOSTER: not played by 2',
+    );
+    expect(() => loadBattleSettingsFile(withPool([{ gameType: 'GRID', roundCount: 1 }], 2), false)).toThrow(
+      'matchmaking.segments.count',
+    );
+  });
+
   it('refuses unknown keys, so a typo cannot silently fall back to nothing', () => {
     const path = writeVariant((json) => {
       json.matchmakng = {};

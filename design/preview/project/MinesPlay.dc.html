@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لغم</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Minefield" mode="{{ worldMode }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="لغم" round="{{ roundLabel }}" segment-no="1" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" turn="{{ barTurn }}" rival-bot="{{ isBot }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <sc-if value="{{ isBurying }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="التصنيف ووقت الدفن" style="position: absolute; top: 128px; left: 20px; right: 20px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(255,178,26,0.45); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #1D3326; font-size: 12px; font-weight: 600; color: #FFB21A">
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><path d="M12 2v4 M12 18v4 M2 12h4 M18 12h4"></path></svg>
+          ادفن 3 ألغام في السر
+        </span>
+        <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 22px; color: {{ buryClockColor }}">{{ buryClock }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 28px; line-height: 1.15">ريال مدريد × فرنسا</h1>
+        <span style="font-size: 12px; color: #93A89A">24 لاعب في التصنيف</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #93A89A">
+        <span>اختر أسماء صعبة.. لو خصمك قالها ينفجر فيه</span>
+        <span style="flex: none; padding: 2px 8px; border-radius: 999px; background: #15261C; color: {{ wrongTriesColor }}">غلط فاضل: {{ wrongTriesLeft }}/3</span>
+      </div>
+    </section>
+
+    <section aria-label="ألغامك المستخبية" style="position: absolute; top: 274px; left: 20px; right: 20px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.14); display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 13px; font-weight: 600">ألغامك ({{ buriedCount }} من 3)</span>
+        <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #93A89A">
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          مستخبي عن خصمك
+        </span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ burySlots }}" as="slot" hint-placeholder-count="3">
+          <div style="min-height: 76px; box-sizing: border-box; padding: 10px 8px; border-radius: 14px; background: {{ slot.bg }}; border: {{ slot.border }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center">
+            <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 12px; color: {{ slot.numColor }}">لغم {{ slot.no }}</span>
+            <span style="font-size: 13px; font-weight: 600; color: {{ slot.textColor }}; line-height: 1.3">{{ slot.name }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-if value="{{ hasBuryAlert }}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="position: absolute; top: 430px; left: 20px; right: 20px; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; background: #0E1B14; border: 1px solid #F0443A; display: flex; align-items: flex-start; gap: 12px">
+        <span aria-hidden="true" style="flex: none; width: 14px; height: 20px; border-radius: 3px; background: #F0443A; transform: rotate(-10deg); margin-top: 2px"></span>
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 600">{{ buryAlertTitle }}</span>
+          <span style="font-size: 12px; color: #93A89A; line-height: 1.5">{{ buryAlertBody }}</span>
+        </span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ noBuryAlert }}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; top: 430px; left: 20px; right: 20px; box-sizing: border-box; padding: 14px 16px; border-radius: 16px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.10); display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 600; color: #F3F6EF">الدفن سرّي تماماً</span>
+        <span style="font-size: 12.5px; line-height: 1.6; color: #93A89A">خصمك مش شايف دفنت مين ولا وصلت لكام لغم. لو الوقت خلص قبل ما تكمّل، السيرفر بيدفن الباقي تلقائي.</span>
+      </div>
+    </sc-if>
+
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <dc-import name="AnswerBar" prompt="{{ buryPrompt }}" value="{{ draft }}" placeholder="اكتب اسم لاعب من ريال مدريد × فرنسا" timer-text="{{ buryClock }}" timer-share="{{ buryShare }}" button-label="ادفن" on-input="{{ handleInput }}" on-send="{{ handleSubmit }}" hint-size="390px,160px"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isTurns }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="القلوب والتصنيف" style="position: absolute; top: 124px; left: 20px; right: 20px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1px solid {{ fieldBorder }}; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div aria-label="قلوبك" style="display: flex; gap: 4px">
+            <sc-for list="{{ meHeartIcons }}" as="heart" hint-placeholder-count="3">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="{{ heart.fill }}" stroke="{{ heart.stroke }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.2-8.5C1.1 9.3 3 5.5 6.8 5.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.8 0 5.7 3.8 4 7-2.2 4.1-9.2 8.5-9.2 8.5z"></path></svg>
+            </sc-for>
+          </div>
+          <span style="font-size: 11px; color: #93A89A">ألغامك: {{ meMinesLeft }}</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+          <span style="font-size: 14px; font-weight: 600">ريال مدريد × فرنسا</span>
+          <span style="font-size: 11px; color: #93A89A">إجابات آمنة ≈ {{ safeApprox }}</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+          <div aria-label="قلوب خصمك" style="display: flex; gap: 4px">
+            <sc-for list="{{ rivalHeartIcons }}" as="heart" hint-placeholder-count="3">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="{{ heart.fill }}" stroke="{{ heart.stroke }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.2-8.5C1.1 9.3 3 5.5 6.8 5.5c2.1 0 3.7 1.1 5.2 2.8 1.5-1.7 3.1-2.8 5.2-2.8 3.8 0 5.7 3.8 4 7-2.2 4.1-9.2 8.5-9.2 8.5z"></path></svg>
+            </sc-for>
+          </div>
+          <span style="font-size: 11px; color: #93A89A">ألغامه: {{ rivalMinesLeft }}</span>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(238,243,234,0.08)">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: {{ turnPillBg }}; color: {{ turnPillColor }}; font-size: 13px; font-weight: 600">
+          <span style="width: 6px; height: 6px; border-radius: 3px; background: {{ turnDotColor }}"></span>
+          {{ turnPillText }}
+        </span>
+
+        <sc-if value="{{ showDetectorBtn }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ toggleDetector }}" aria-pressed="{{ scanMode }}" style="min-height: 44px; padding: 0 12px; border-radius: 12px; background: {{ detectorBg }}; border: {{ detectorBorder }}; color: {{ detectorColor }}; display: inline-flex; align-items: center; gap: 6px; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 12l5-5"></path></svg>
+            {{ detectorLabel }}
+          </button>
+        </sc-if>
+
+        <sc-if value="{{ showRivalTimer }}" hint-placeholder-val="{{ false }}">
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: #5BB8FF">{{ turnClock }}</span>
+        </sc-if>
+      </div>
+    </section>
+
+    <section aria-label="ألغامك المستخبية" style="position: absolute; top: 256px; left: 20px; right: 20px; box-sizing: border-box; padding: 8px 12px; border-radius: 14px; background: rgba(14,27,20,0.94); border: 1px solid rgba(238,243,234,0.10); display: flex; align-items: center; justify-content: space-between; gap: 8px">
+      <span style="flex: none; font-size: 11px; color: #93A89A">ألغامك (ليك بس):</span>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end">
+        <sc-for list="{{ myMinesChips }}" as="mine" hint-placeholder-count="3">
+          <span style="padding: 3px 8px; border-radius: 999px; background: {{ mine.bg }}; border: {{ mine.border }}; color: {{ mine.color }}; font-size: 11px; font-weight: 500; text-decoration: {{ mine.deco }}">{{ mine.name }}</span>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-if value="{{ hasTurnBanner }}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="position: absolute; top: 306px; left: 20px; right: 20px; box-sizing: border-box; padding: 11px 14px; border-radius: 14px; background: #0E1B14; border: 1px solid {{ bannerBorder }}; display: flex; align-items: flex-start; gap: 12px">
+        <sc-if value="{{ bannerIsRedCard }}" hint-placeholder-val="{{ true }}">
+          <span aria-hidden="true" style="flex: none; width: 14px; height: 20px; border-radius: 3px; background: #F0443A; transform: rotate(-10deg); margin-top: 2px"></span>
+        </sc-if>
+        <sc-if value="{{ bannerIsRadar }}" hint-placeholder-val="{{ false }}">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ bannerBorder }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 12l5-5"></path></svg>
+        </sc-if>
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 600; color: {{ bannerTitleColor }}">{{ bannerTitle }}</span>
+          <span style="font-size: 12px; color: #93A89A; line-height: 1.45">{{ bannerBody }}</span>
+        </span>
+      </div>
+    </sc-if>
+
+    <section aria-label="اللاعيبة اللي اتقالت" style="position: absolute; top: {{ feedTop }}; left: 20px; right: 20px; bottom: {{ feedBottom }}; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; flex-direction: column; gap: 8px; overflow-y: auto">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 12px; font-weight: 600; color: #93A89A">اللي اتقال في الجولة</span>
+        <span style="font-size: 11px; color: #93A89A">ممنوع تكرار أي اسم اتقال</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ feed }}" as="item" hint-placeholder-count="4">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #15261C; border: {{ item.border }}">
+            <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+              <span style="flex: none; width: 6px; height: 22px; border-radius: 3px; background: {{ item.whoColor }}"></span>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span style="font-size: 14px; font-weight: 600">{{ item.name }}</span>
+                <span style="font-size: 11px; color: #93A89A">{{ item.sub }}</span>
+              </span>
+            </div>
+            <span style="flex: none; padding: 3px 9px; border-radius: 999px; background: {{ item.badgeBg }}; color: {{ item.badgeColor }}; font-size: 11px; font-weight: 600">{{ item.badge }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-if value="{{ showAnswerBar }}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; left: 0; right: 0; bottom: 0">
+        <dc-import name="AnswerBar" prompt="{{ turnPrompt }}" value="{{ draft }}" placeholder="{{ turnPlaceholder }}" timer-text="{{ turnClock }}" timer-share="{{ turnShare }}" button-label="{{ answerBtnLabel }}" accent="{{ answerAccent }}" on-input="{{ handleInput }}" on-send="{{ handleSubmit }}" hint-size="390px,160px"></dc-import>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showRivalWait }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 20px; right: 20px; bottom: 26px; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(91,184,255,0.35); display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 14px; font-weight: 600; color: #5BB8FF">{{ rivalWaitLine }}</span>
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: #5BB8FF">{{ turnClock }}</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button type="button" onClick="{{ simRivalTurn }}" style="flex: 1; min-height: 44px; border-radius: 12px; border: 0; background: #15261C; color: #F3F6EF; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">كمّل لدورك</button>
+          <a href="MinesResult.dc.html" style="flex: 1; min-height: 44px; border-radius: 12px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-decoration: none">نتيجة الجولة</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isRoundOver }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 20px; right: 20px; bottom: 26px">
+        <a href="MinesResult.dc.html" style="height: 56px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">الجولة خلصت · شوف كشف الألغام</a>
+      </div>
+    </sc-if>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["bury","myTurn","scan","mineBoom","botTurn"],"default":"bury"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  categoryPlayers() {
+    return [
+      { id: 'zidane', name: 'زين الدين زيدان', keys: ['زيدان', 'زين الدين زيدان'] },
+      { id: 'mbappe', name: 'كيليان مبابي', keys: ['مبابي', 'كيليان مبابي'] },
+      { id: 'benzema', name: 'كريم بنزيما', keys: ['بنزيما', 'كريم بنزيما', 'بنزيمه'] },
+      { id: 'varane', name: 'رافاييل فاران', keys: ['فاران', 'رافاييل فاران'] },
+      { id: 'anelka', name: 'نيكولا أنيلكا', keys: ['انيلكا', 'نيكولا انيلكا'] },
+      { id: 'camavinga', name: 'إدواردو كامافينجا', keys: ['كامافينجا', 'ادواردو كامافينجا', 'كامافينغا'] },
+      { id: 'makelele', name: 'كلود ماكيليلي', keys: ['ماكيليلي', 'كلود ماكيليلي'] },
+      { id: 'tchouameni', name: 'أوريلين تشواميني', keys: ['تشواميني', 'اوريلين تشواميني'] },
+      { id: 'kopa', name: 'ريمون كوبا', keys: ['كوبا', 'ريمون كوبا'] },
+      { id: 'theo', name: 'تيو هرنانديز', keys: ['تيو', 'تيو هرنانديز', 'تيو هيرنانديز'] },
+      { id: 'mendy', name: 'فيرلاند ميندي', keys: ['ميندي', 'فيرلاند ميندي'] },
+      { id: 'karembeu', name: 'كريستيان كاريمبو', keys: ['كاريمبو', 'كريستيان كاريمبو'] },
+      { id: 'areola', name: 'ألفونس أريولا', keys: ['اريولا', 'الفونس اريولا'] },
+      { id: 'diarra', name: 'لاسانا ديارا', keys: ['لاسانا ديارا', 'ديارا'] },
+    ];
+  }
+  norm(text) {
+    return String(text || '')
+      .trim()
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ');
+  }
+  matchPlayer(text) {
+    const clean = this.norm(text);
+    if (!clean) return null;
+    return this.categoryPlayers().find((p) => p.keys.some((k) => this.norm(k) === clean)) || null;
+  }
+  initialState() {
+    const start = this.props.start ?? 'bury';
+    const baseFeed = [
+      { who: 'me', name: 'كريم بنزيما', outcome: 'SAFE', sub: 'أنت · إجابة آمنة' },
+      { who: 'rival', name: 'كيليان مبابي', outcome: 'SAFE', sub: 'كريم · إجابة آمنة' },
+    ];
+    if (start === 'bury') {
+      return {
+        phase: 'BURYING',
+        buryLeft: 16,
+        turnLeft: 10,
+        wrongTriesLeft: 3,
+        myMines: ['رافاييل فاران', 'كلود ماكيليلي'],
+        rivalMines: ['زين الدين زيدان', 'أوريلين تشواميني', 'نيكولا أنيلكا'],
+        exploded: [],
+        meHearts: 3,
+        rivalHearts: 3,
+        meScore: 0,
+        rivalScore: 0,
+        turnOf: 'me',
+        detectorLeft: 1,
+        scanMode: false,
+        answersLeft: 24,
+        feed: [],
+        banner: null,
+        buryAlert: null,
+        draft: 'كامافينجا',
+      };
+    }
+    if (start === 'scan') {
+      return {
+        phase: 'TURNS',
+        buryLeft: 0,
+        turnLeft: 5,
+        wrongTriesLeft: 3,
+        myMines: ['رافاييل فاران', 'كلود ماكيليلي', 'إدواردو كامافينجا'],
+        rivalMines: ['زين الدين زيدان', 'أوريلين تشواميني', 'نيكولا أنيلكا'],
+        exploded: [],
+        meHearts: 3,
+        rivalHearts: 3,
+        meScore: 1,
+        rivalScore: 1,
+        turnOf: 'me',
+        detectorLeft: 0,
+        scanMode: true,
+        answersLeft: 22,
+        feed: baseFeed,
+        banner: {
+          kind: 'radar-mine',
+          title: 'نتيجة الكاشف (ليك بس): زيدان لغم خصمك!',
+          body: 'خصمك عرف بس إنك استخدمت الكاشف (−3 ث من وقتك). ابعد عن زيدان وكمّل دورك.',
+        },
+        buryAlert: null,
+        draft: 'ميندي',
+      };
+    }
+    if (start === 'mineBoom') {
+      return {
+        phase: 'TURNS',
+        buryLeft: 0,
+        turnLeft: 8,
+        wrongTriesLeft: 3,
+        myMines: ['رافاييل فاران', 'كلود ماكيليلي', 'إدواردو كامافينجا'],
+        rivalMines: ['زين الدين زيدان', 'أوريلين تشواميني', 'نيكولا أنيلكا'],
+        exploded: ['زين الدين زيدان'],
+        meHearts: 2,
+        rivalHearts: 3,
+        meScore: 1,
+        rivalScore: 1,
+        turnOf: 'rival',
+        detectorLeft: 1,
+        scanMode: false,
+        answersLeft: 21,
+        feed: [
+          { who: 'me', name: 'زين الدين زيدان', outcome: 'MINE', sub: 'أنت · لغم دفنه كريم!' },
+          baseFeed[1],
+          baseFeed[0],
+        ],
+        banner: {
+          kind: 'boom',
+          title: 'بوووم! زيدان طلع لغم كريم',
+          body: 'خسرت قلب (−1) واللغم اتكشف للاتنين. الدور دلوقتي على كريم.',
+        },
+        buryAlert: null,
+        draft: '',
+      };
+    }
+    if (start === 'botTurn') {
+      return {
+        phase: 'TURNS',
+        buryLeft: 0,
+        turnLeft: 7,
+        wrongTriesLeft: 3,
+        myMines: ['رافاييل فاران', 'كلود ماكيليلي', 'إدواردو كامافينجا'],
+        rivalMines: ['زين الدين زيدان', 'أوريلين تشواميني', 'نيكولا أنيلكا'],
+        exploded: [],
+        meHearts: 2,
+        rivalHearts: 2,
+        meScore: 2,
+        rivalScore: 1,
+        turnOf: 'rival',
+        detectorLeft: 1,
+        scanMode: false,
+        answersLeft: 21,
+        feed: [
+          { who: 'me', name: 'الوقت خلص', outcome: 'TIMEOUT', sub: 'أنت · مالحقتش تبعت إجابة' },
+          { who: 'rival', name: 'تييري هنري', outcome: 'WRONG', sub: 'البوت المحترف · مش في ريال مدريد' },
+          { who: 'me', name: 'تيو هرنانديز', outcome: 'SAFE', sub: 'أنت · إجابة آمنة' },
+          baseFeed[0],
+        ],
+        banner: {
+          kind: 'red',
+          title: 'الوقت خلص عليك.. خسرت قلب',
+          body: 'دور البوت المحترف دلوقتي (ماتش عشوائي قدام بوت متعلّم عليه).',
+        },
+        buryAlert: null,
+        draft: '',
+      };
+    }
+    return {
+      phase: 'TURNS',
+      buryLeft: 0,
+      turnLeft: 8,
+      wrongTriesLeft: 3,
+      myMines: ['رافاييل فاران', 'كلود ماكيليلي', 'إدواردو كامافينجا'],
+      rivalMines: ['زين الدين زيدان', 'أوريلين تشواميني', 'نيكولا أنيلكا'],
+      exploded: [],
+      meHearts: 3,
+      rivalHearts: 3,
+      meScore: 1,
+      rivalScore: 1,
+      turnOf: 'me',
+      detectorLeft: 1,
+      scanMode: false,
+      answersLeft: 22,
+      feed: baseFeed,
+      banner: null,
+      buryAlert: null,
+      draft: 'تيو هرنانديز',
+    };
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    if (s.meHearts <= 0 || s.rivalHearts <= 0) return;
+    if (s.phase === 'BURYING') {
+      if (s.buryLeft <= 1) {
+        const filled = s.myMines.slice();
+        const fallback = ['إدواردو كامافينجا', 'ريمون كوبا', 'فيرلاند ميندي'];
+        for (const name of fallback) {
+          if (filled.length < 3 && !filled.includes(name)) filled.push(name);
+        }
+        this.setState({ phase: 'TURNS', buryLeft: 0, myMines: filled, turnOf: 'me', turnLeft: 10, draft: 'كريم بنزيما', buryAlert: null });
+      } else {
+        this.setState({ buryLeft: s.buryLeft - 1 });
+      }
+      return;
+    }
+    if (s.turnLeft > 1) {
+      this.setState({ turnLeft: s.turnLeft - 1 });
+    } else if (s.turnOf === 'me') {
+      const nextHearts = Math.max(0, s.meHearts - 1);
+      this.setState({
+        meHearts: nextHearts,
+        turnOf: 'rival',
+        turnLeft: 10,
+        scanMode: false,
+        feed: [{ who: 'me', name: 'الوقت خلص', outcome: 'TIMEOUT', sub: 'أنت · مالحقتش تبعت إجابة' }].concat(s.feed),
+        banner: { kind: 'red', title: 'الوقت خلص عليك.. خسرت قلب', body: 'كل دور 10 ثواني بس. الدور راح لخصمك.' },
+      });
+    } else {
+      this.simulateRivalTurn();
+    }
+  }
+  handleInput(e) {
+    const val = e && e.target ? e.target.value : '';
+    this.setState({ draft: val });
+  }
+  toggleDetector() {
+    const s = this.current();
+    if (s.phase !== 'TURNS' || s.turnOf !== 'me' || s.detectorLeft <= 0) return;
+    this.setState({ scanMode: !s.scanMode, draft: !s.scanMode ? 'زيدان' : 'تيو هرنانديز' });
+  }
+  handleSubmit() {
+    const s = this.current();
+    if (s.meHearts <= 0 || s.rivalHearts <= 0) return;
+    const text = String(s.draft || '').trim();
+    if (!text) return;
+    const matched = this.matchPlayer(text);
+    if (s.phase === 'BURYING') {
+      if (!matched) {
+        const left = Math.max(0, s.wrongTriesLeft - 1);
+        this.setState({
+          wrongTriesLeft: left,
+          buryAlert: {
+            title: text + ' مش في ريال مدريد × فرنسا',
+            body: left > 0 ? 'المحاولات الغلط محدودة عشان ما تكشفش القائمة. فاضلك ' + left + ' محاولات.' : 'خلصت محاولاتك الغلط.. السيرفر هيكمّل الألغام تلقائي لما الوقت يخلص.',
+          },
+        });
+        return;
+      }
+      if (s.myMines.includes(matched.name)) {
+        this.setState({
+          buryAlert: { title: 'دفنت ' + matched.name + ' قبل كده', body: 'اختار لاعب تاني (محاولاتك الغلط زي ما هي).' },
+        });
+        return;
+      }
+      const nextMines = s.myMines.concat([matched.name]);
+      if (nextMines.length >= 3) {
+        this.setState({
+          phase: 'TURNS',
+          myMines: nextMines,
+          buryAlert: null,
+          turnOf: 'me',
+          turnLeft: 10,
+          draft: 'كريم بنزيما',
+          banner: { kind: 'radar-clear', title: 'الدفن خلص! دورك تبدأ', body: 'كسبت حجرة ورقة مقص. سمّي لاعب آمن من ريال مدريد × فرنسا.' },
+        });
+      } else {
+        this.setState({ myMines: nextMines, buryAlert: null, draft: '' });
+      }
+      return;
+    }
+    if (s.turnOf !== 'me') return;
+    if (s.scanMode && s.detectorLeft > 0) {
+      const isMine = !!(matched && s.rivalMines.includes(matched.name) && !s.exploded.includes(matched.name));
+      const newLeft = Math.max(1, s.turnLeft - 3);
+      this.setState({
+        detectorLeft: s.detectorLeft - 1,
+        scanMode: false,
+        turnLeft: newLeft,
+        draft: 'تيو هرنانديز',
+        banner: isMine
+          ? { kind: 'radar-mine', title: 'نتيجة الكاشف (ليك بس): ' + matched.name + ' لغم خصمك!', body: 'اتخصم 3 ثواني من دورك. ابعد عنه وقول اسم تاني دلوقتي.' }
+          : { kind: 'radar-clear', title: 'نتيجة الكاشف (ليك بس): مش لغم خصمك', body: 'اتخصم 3 ثواني من دورك. الكاشف بيدوّر على الألغام بس ومش بيأكد التصنيف.' },
+      });
+      return;
+    }
+    if (!matched) {
+      this.setState({
+        meHearts: Math.max(0, s.meHearts - 1),
+        turnOf: 'rival',
+        turnLeft: 10,
+        feed: [{ who: 'me', name: text, outcome: 'WRONG', sub: 'أنت · مش في التصنيف' }].concat(s.feed),
+        banner: { kind: 'red', title: text + ' مش في ريال مدريد × فرنسا', body: 'خسرت قلب (−1). الدور راح لخصمك.' },
+      });
+      return;
+    }
+    if (s.feed.some((f) => f.name === matched.name && (f.outcome === 'SAFE' || f.outcome === 'MINE'))) {
+      this.setState({
+        meHearts: Math.max(0, s.meHearts - 1),
+        turnOf: 'rival',
+        turnLeft: 10,
+        feed: [{ who: 'me', name: matched.name, outcome: 'REPEATED', sub: 'أنت · اتقال قبل كده' }].concat(s.feed),
+        banner: { kind: 'red', title: matched.name + ' اتقال قبل كده!', body: 'التكرار بيخصم قلب (−1). الدور راح لخصمك.' },
+      });
+      return;
+    }
+    if (s.myMines.includes(matched.name) && !s.exploded.includes(matched.name)) {
+      this.setState({
+        banner: { kind: 'own', title: matched.name + ' ده لغمك إنت!', body: 'السيرفر رفضه ومفيش حاجة اتكشفت لخصمك.. وقتك لسه شغال، قول اسم تاني.' },
+        draft: 'ميندي',
+      });
+      return;
+    }
+    if (s.rivalMines.includes(matched.name) && !s.exploded.includes(matched.name)) {
+      this.setState({
+        meHearts: Math.max(0, s.meHearts - 1),
+        exploded: s.exploded.concat([matched.name]),
+        answersLeft: Math.max(0, s.answersLeft - 1),
+        turnOf: 'rival',
+        turnLeft: 10,
+        feed: [{ who: 'me', name: matched.name, outcome: 'MINE', sub: 'أنت · لغم دفنه كريم!' }].concat(s.feed),
+        banner: { kind: 'boom', title: 'بوووم! ' + matched.name + ' طلع لغم خصمك', body: 'خسرت قلب (−1) واللغم اتكشف للاتنين. الدور راح لخصمك.' },
+      });
+      return;
+    }
+    this.setState({
+      meScore: s.meScore + 1,
+      answersLeft: Math.max(0, s.answersLeft - 1),
+      turnOf: 'rival',
+      turnLeft: 10,
+      feed: [{ who: 'me', name: matched.name, outcome: 'SAFE', sub: 'أنت · إجابة آمنة' }].concat(s.feed),
+      banner: null,
+      draft: 'ريمون كوبا',
+    });
+  }
+  simulateRivalTurn() {
+    const s = this.current();
+    if (s.meHearts <= 0 || s.rivalHearts <= 0) return;
+    const saidNames = s.feed.map((f) => f.name);
+    const rivalLabel = (this.props.start ?? 'bury') === 'botTurn' ? 'البوت المحترف' : 'كريم';
+    const nextSafe = ['كيليان مبابي', 'فيرلاند ميندي', 'ريمون كوبا', 'كريستيان كاريمبو'].find((n) => !saidNames.includes(n) && !s.myMines.includes(n) && !s.rivalMines.includes(n));
+    if (nextSafe) {
+      this.setState({
+        rivalScore: s.rivalScore + 1,
+        answersLeft: Math.max(0, s.answersLeft - 1),
+        turnOf: 'me',
+        turnLeft: 10,
+        feed: [{ who: 'rival', name: nextSafe, outcome: 'SAFE', sub: rivalLabel + ' · إجابة آمنة' }].concat(s.feed),
+        banner: null,
+        draft: 'تيو هرنانديز',
+      });
+    } else {
+      const hitMine = s.myMines.find((m) => !s.exploded.includes(m)) || s.myMines[0];
+      this.setState({
+        rivalHearts: Math.max(0, s.rivalHearts - 1),
+        exploded: s.exploded.concat([hitMine]),
+        answersLeft: Math.max(0, s.answersLeft - 1),
+        turnOf: 'me',
+        turnLeft: 10,
+        feed: [{ who: 'rival', name: hitMine, outcome: 'MINE', sub: rivalLabel + ' · داس على لغمك!' }].concat(s.feed),
+        banner: { kind: 'radar-clear', title: rivalLabel + ' داس على لغمك (' + hitMine + ')!', body: 'خصمك خسر قلب (−1). دورك دلوقتي.' },
+      });
+    }
+  }
+  buildHearts(count, activeColor) {
+    return [1, 2, 3].map((i) => ({
+      fill: i <= count ? activeColor : 'none',
+      stroke: i <= count ? activeColor : '#5E7366',
+    }));
+  }
+  renderVals() {
+    const s = this.current();
+    const pad = (n) => String(n).padStart(2, '0');
+    const isBurying = s.phase === 'BURYING';
+    const isTurns = !isBurying;
+    const isRoundOver = s.meHearts <= 0 || s.rivalHearts <= 0;
+    const isBot = (this.props.start ?? 'bury') === 'botTurn';
+    const rivalLabel = isBot ? 'البوت المحترف' : 'كريم';
+    const isMyTurn = isTurns && s.turnOf === 'me' && !isRoundOver;
+    const isRivalTurn = isTurns && s.turnOf === 'rival' && !isRoundOver;
+    const meMinesLeft = s.myMines.filter((m) => !s.exploded.includes(m)).length;
+    const rivalMinesLeft = s.rivalMines.filter((m) => !s.exploded.includes(m)).length;
+    const safeApprox = Math.max(0, s.answersLeft - meMinesLeft - rivalMinesLeft);
+
+    const burySlots = [0, 1, 2].map((i) => {
+      const name = s.myMines[i] || null;
+      const isNext = !name && i === s.myMines.length;
+      return {
+        no: String(i + 1),
+        name: name || (isNext ? 'اكتب اسمه تحت' : 'مستني'),
+        bg: name ? '#1D3326' : '#15261C',
+        border: name ? '1.5px solid #FFB21A' : isNext ? '1.5px dashed #FFB21A' : '1px dashed rgba(238,243,234,0.16)',
+        numColor: name || isNext ? '#FFB21A' : '#93A89A',
+        textColor: name ? '#F3F6EF' : '#93A89A',
+      };
+    });
+
+    const myMinesChips = s.myMines.map((name) => {
+      const gone = s.exploded.includes(name);
+      return {
+        name,
+        bg: gone ? '#15261C' : '#1D3326',
+        border: gone ? '1px solid rgba(240,68,58,0.45)' : '1px solid rgba(255,178,26,0.45)',
+        color: gone ? '#93A89A' : '#FFB21A',
+        deco: gone ? 'line-through' : 'none',
+      };
+    });
+
+    const outcomeStyle = {
+      SAFE: { badge: 'آمن +1', badgeBg: '#1D3326', badgeColor: '#2FD36B', border: '1px solid rgba(47,211,107,0.22)' },
+      MINE: { badge: 'لغم! −1 قلب', badgeBg: 'rgba(240,68,58,0.18)', badgeColor: '#F0443A', border: '1px solid rgba(240,68,58,0.55)' },
+      WRONG: { badge: 'غلط −1 قلب', badgeBg: 'rgba(240,68,58,0.16)', badgeColor: '#F0443A', border: '1px solid rgba(240,68,58,0.35)' },
+      REPEATED: { badge: 'متكرر −1 قلب', badgeBg: 'rgba(240,68,58,0.16)', badgeColor: '#F0443A', border: '1px solid rgba(240,68,58,0.35)' },
+      TIMEOUT: { badge: 'الوقت خلص', badgeBg: 'rgba(240,68,58,0.16)', badgeColor: '#F0443A', border: '1px solid rgba(240,68,58,0.35)' },
+    };
+
+    const feed = s.feed.map((item) => {
+      const st = outcomeStyle[item.outcome] || outcomeStyle.SAFE;
+      return Object.assign({
+        name: item.name,
+        sub: item.sub,
+        whoColor: item.who === 'me' ? '#FFB21A' : '#5BB8FF',
+      }, st);
+    });
+
+    const b = s.banner;
+    let worldMode = 'play';
+    if (isBurying) worldMode = 'bury';
+    else if (b && b.kind === 'boom') worldMode = 'boom';
+    else if (s.scanMode || (b && b.kind === 'radar-mine')) worldMode = 'scan';
+    else if (isRivalTurn) worldMode = 'rival';
+
+    const bannerStyles = {
+      boom: { border: '#F0443A', titleColor: '#F0443A', isRedCard: true, isRadar: false },
+      red: { border: '#F0443A', titleColor: '#F3F6EF', isRedCard: true, isRadar: false },
+      own: { border: '#FFB21A', titleColor: '#FFB21A', isRedCard: false, isRadar: true },
+      'radar-mine': { border: '#F6D21E', titleColor: '#F6D21E', isRedCard: false, isRadar: true },
+      'radar-clear': { border: '#2FD36B', titleColor: '#2FD36B', isRedCard: false, isRadar: true },
+    };
+    const bStyle = (b && bannerStyles[b.kind]) || bannerStyles.red;
+
+    return {
+      worldMode,
+      isBot,
+      roundLabel: isBurying ? 'الجولة 1 من 1 · دفن الألغام' : 'الجولة 1 من 1',
+      meScore: String(s.meScore),
+      rivalScore: String(s.rivalScore),
+      barTurn: isBurying ? 'none' : isMyTurn ? 'me' : isRivalTurn ? 'rival' : 'none',
+      isBurying,
+      isTurns,
+      buryClock: '00:' + pad(s.buryLeft),
+      buryClockColor: s.buryLeft <= 5 ? '#F0443A' : '#FFB21A',
+      buryShare: String(Math.round((s.buryLeft / 20) * 100)),
+      wrongTriesLeft: String(s.wrongTriesLeft),
+      wrongTriesColor: s.wrongTriesLeft <= 1 ? '#F0443A' : '#F3F6EF',
+      buriedCount: String(s.myMines.length),
+      burySlots,
+      hasBuryAlert: !!s.buryAlert,
+      noBuryAlert: !s.buryAlert,
+      buryAlertTitle: s.buryAlert ? s.buryAlert.title : '',
+      buryAlertBody: s.buryAlert ? s.buryAlert.body : '',
+      buryPrompt: 'ادفن لغم #' + Math.min(3, s.myMines.length + 1) + ' من ريال مدريد × فرنسا',
+      fieldBorder: s.scanMode ? 'rgba(246,210,30,0.55)' : b && b.kind === 'boom' ? 'rgba(240,68,58,0.55)' : 'rgba(238,243,234,0.14)',
+      meHeartIcons: this.buildHearts(s.meHearts, '#FFB21A'),
+      rivalHeartIcons: this.buildHearts(s.rivalHearts, '#5BB8FF'),
+      meMinesLeft: String(meMinesLeft),
+      rivalMinesLeft: String(rivalMinesLeft),
+      safeApprox: String(safeApprox),
+      turnPillBg: isMyTurn ? '#FFB21A' : '#15261C',
+      turnPillColor: isMyTurn ? '#1A1200' : '#5BB8FF',
+      turnDotColor: isMyTurn ? '#1A1200' : '#5BB8FF',
+      turnPillText: isRoundOver ? 'الجولة خلصت' : isMyTurn ? 'دورك' : 'دور ' + rivalLabel,
+      showDetectorBtn: isMyTurn,
+      showRivalTimer: isRivalTurn,
+      scanMode: s.scanMode,
+      detectorBg: s.scanMode ? '#F6D21E' : '#15261C',
+      detectorBorder: s.detectorLeft <= 0 ? '1px solid rgba(238,243,234,0.10)' : s.scanMode ? '1.5px solid #F6D21E' : '1px solid rgba(246,210,30,0.45)',
+      detectorColor: s.scanMode ? '#1A1200' : s.detectorLeft > 0 ? '#F6D21E' : '#93A89A',
+      detectorLabel: s.detectorLeft <= 0 ? 'الكاشف اتستخدم' : s.scanMode ? 'إلغاء الكاشف' : 'كاشف الألغام (−3ث)',
+      myMinesChips,
+      hasTurnBanner: !!b,
+      bannerBorder: bStyle.border,
+      bannerTitleColor: bStyle.titleColor,
+      bannerIsRedCard: bStyle.isRedCard,
+      bannerIsRadar: bStyle.isRadar,
+      bannerTitle: b ? b.title : '',
+      bannerBody: b ? b.body : '',
+      feedTop: b ? '394px' : '308px',
+      feedBottom: isMyTurn ? '170px' : isRoundOver ? '96px' : '130px',
+      feed,
+      showAnswerBar: isMyTurn,
+      showRivalWait: isRivalTurn,
+      isRoundOver,
+      turnClock: '00:' + pad(s.turnLeft),
+      turnShare: String(Math.round((s.turnLeft / 10) * 100)),
+      turnPrompt: s.scanMode ? 'افحص اسم بالكاشف (−3 ث من دورك · ليك بس)' : 'سمّي لاعب آمن من ريال مدريد × فرنسا',
+      turnPlaceholder: s.scanMode ? 'اكتب الاسم اللي عايز تفحصه' : 'اكتب اسم اللاعب',
+      answerBtnLabel: s.scanMode ? 'افحص' : 'ابعت',
+      answerAccent: s.scanMode ? '#F6D21E' : '#FFB21A',
+      rivalWaitLine: rivalLabel + ' بيكتب إجابته…',
+      draft: s.draft,
+      handleInput: (e) => this.handleInput(e),
+      handleSubmit: () => this.handleSubmit(),
+      toggleDetector: () => this.toggleDetector(),
+      simRivalTurn: () => this.simulateRivalTurn(),
+    };
+  }
+}
+</script>
+</body>
+</html>

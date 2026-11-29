@@ -1,5 +1,5 @@
 // VAULT (الخزنة, 08 §12) battles against the bot on the local backend: no first mover, both
-// players race on the same 4-digit code, wrong tries lock only the sender out, digits leak over
+// players race on the same 4 answer slots, wrong tries lock only the sender out, answers leak over
 // time. One run drops the socket after a wrong try and must come back through battle:resync.
 // Without published VAULT rounds the server answers NO_CONTENT and both tests are reported as
 // skipped. Run by hand, see README.md.
@@ -8,13 +8,13 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/battles/application/battle_session_controller.dart';
-import 'package:the_game/features/battles/application/battle_state.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/battles/data/battle_socket_connection.dart';
+import 'package:the_game/core/models/game_type.dart';
 
 import 'live_backend.dart';
 import 'live_battle.dart';
+import 'support/battle_completion_checks.dart';
+import 'support/battle_session_waits.dart';
+import 'support/game_types.dart';
 
 void main() {
   setUpAll(stopUnlessLiveBackendIsReachable);
@@ -62,7 +62,7 @@ void main() {
       final restored = run.stateAfterReconnect!;
       expect(restored.phase, BattlePhase.inProgress);
       final restoredRound = restored.currentRound! as VaultRound;
-      expect(restoredRound.questions, hasLength(restoredRound.digits));
+      expect(restoredRound.questions, hasLength(restoredRound.slotCount));
       expect(
         restoredRound.triesByParticipant[restored.youParticipantId],
         greaterThan(0),
@@ -92,14 +92,18 @@ Future<bool> _startUnlessNoVaultContent(LiveBattleRun run) async {
 }
 
 /// A wrong try was acked to this device only, the try sent while locked out was refused, and
-/// each closed round revealed the code and every question's digit.
+/// each closed round revealed the answers array and every question's answer.
 void _expectVaultTriesAndReveals(LiveBattleRun run, BattleSessionState result) {
-  expect(run.vaultWrongTries, greaterThan(0), reason: 'no wrong try acked');
-  expect(run.vaultRefusals, contains('LOCKED_OUT'));
+  expect(
+    run.moves.vault.wrongTries,
+    greaterThan(0),
+    reason: 'no wrong try acked',
+  );
+  expect(run.moves.vault.refusals, contains('LOCKED_OUT'));
   for (final round in result.battle!.finishedRounds) {
     final reveal = round.reveal;
     final code = reveal['code'];
-    expect(code, isA<String>(), reason: 'round ${round.roundNo}');
+    expect(code, isA<List<Object?>>(), reason: 'round ${round.roundNo}');
     expect(
       ['OPENED', 'NOBODY'],
       contains(reveal['outcome']),
@@ -107,7 +111,7 @@ void _expectVaultTriesAndReveals(LiveBattleRun run, BattleSessionState result) {
     );
     expect(
       reveal['answers'],
-      hasLength((code! as String).length),
+      hasLength((code! as List<Object?>).length),
       reason: 'round ${round.roundNo}',
     );
   }
@@ -116,5 +120,5 @@ void _expectVaultTriesAndReveals(LiveBattleRun run, BattleSessionState result) {
 String _summarizeVault(LiveBattleRun run, BattleSessionState result) =>
     '${run.summarize(result)}, '
     'outcomes ${result.battle!.finishedRounds.map((round) => round.reveal['outcome']).join('/')}, '
-    'wrong tries ${run.vaultWrongTries}, refusals ${run.vaultRefusals.join('/')}, '
-    'leaks ${run.vaultLeaks}';
+    'wrong tries ${run.moves.vault.wrongTries}, refusals ${run.moves.vault.refusals.join('/')}, '
+    'leaks ${run.moves.vault.leaks}';

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لقينالك خصم</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Pitch" lights="On" hint-size="390px,844px"></dc-import>
+  </div>
+
+  <h1 style="position: absolute; top: 96px; left: 0; right: 0; margin: 0; text-align: center; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.2">لقينالك خصم!</h1>
+
+  <div style="position: absolute; top: 176px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: center">
+    <div style="width: 130px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <span style="width: 84px; height: 84px; box-sizing: border-box; border-radius: 42px; background: #1D3326; border: 3px solid #FFB21A; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #FFB21A">أس</span>
+      <span style="font-size: 17px; font-weight: 600">أنت</span>
+      <span style="font-size: 12px; color: #93A89A">#42 الأسبوع ده</span>
+    </div>
+    <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 36px; color: #93A89A">VS</span>
+    <div style="width: 130px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <span style="width: 84px; height: 84px; box-sizing: border-box; border-radius: 42px; background: #1D3326; border: 3px solid #5BB8FF; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #5BB8FF">ك س</span>
+      <span style="font-size: 17px; font-weight: 600">كريم سامي</span>
+      <span style="font-size: 12px; color: #93A89A">#57 الأسبوع ده</span>
+    </div>
+  </div>
+
+  <section aria-label="فقرات الماتش" style="position: absolute; top: 420px; left: 24px; right: 24px; padding: 16px; border-radius: 22px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.16); display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 13px; font-weight: 500; color: #93A89A">الماتش ده 3 فقرات</h2>
+    <sc-for list="{{ segments }}" as="segment" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="flex: none; width: 32px; height: 32px; border-radius: 16px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 16px; color: #FFB21A">{{ segment.no }}</span>
+        <span style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-size: 16px; font-weight: 600">{{ segment.name }}</span>
+          <span style="font-size: 12px; color: #93A89A">{{ segment.rule }}</span>
+        </span>
+        <span style="flex: none; font-size: 12px; color: #93A89A">{{ segment.rounds }}</span>
+      </div>
+    </sc-for>
+  </section>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 34px; display: flex; flex-direction: column; gap: 10px; align-items: center">
+    <span role="status" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #15261C; font-size: 13px; color: #2FD36B">
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: #2FD36B"></span>
+      كريم جاهز
+    </span>
+    <a href="BuzzerReveal.dc.html" style="width: 100%; height: 56px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; text-decoration: none">
+      جاهز
+      <span style="font-family: Oswald, sans-serif; font-weight: 700">{{ countdown }}</span>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.tick = setInterval(() => this.setState({ left: Math.max(0, this.secondsLeft() - 1) }), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  secondsLeft() {
+    const left = this.state && this.state.left;
+    return typeof left === 'number' ? left : 10;
+  }
+  renderVals() {
+    return {
+      countdown: '00:' + String(this.secondsLeft()).padStart(2, '0'),
+      segments: [
+        { no: '1', name: 'البازر', rule: 'أول واحد يعرف يدوس ويجاوب', rounds: '3 جولات' },
+        { no: '2', name: 'إكس أو', rule: 'تلاتة في صف بلاعيبة تنفع للخانة', rounds: 'جولة' },
+        { no: '3', name: 'الخزنة', rule: 'افتح الكود قبل خصمك', rounds: 'جولة' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

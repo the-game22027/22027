@@ -85,8 +85,11 @@ export const bundle = (
   lines: object[],
   catalog?: object[],
   graph?: { links: object[]; matches: object[] },
+  press?: { cards: object[]; facts: object[] },
 ) => {
   const questionsJsonl = jsonl(lines);
+  const pressCardsJsonl = press ? jsonl(press.cards) : undefined;
+  const playerFactsJsonl = press ? jsonl(press.facts) : undefined;
   const catalogJsonl = catalog ? jsonl(catalog) : undefined;
   const linksJsonl = graph ? jsonl(graph.links) : undefined;
   const linkMatchesJsonl = graph ? jsonl(graph.matches) : undefined;
@@ -104,10 +107,35 @@ export const bundle = (
           linkMatchesChecksum: computeChecksum(linkMatchesJsonl),
         }
       : {}),
+    ...(press && pressCardsJsonl && playerFactsJsonl
+      ? {
+          pressCardCount: press.cards.length,
+          pressCardsChecksum: computeChecksum(pressCardsJsonl),
+          playerFactCount: press.facts.length,
+          playerFactsChecksum: computeChecksum(playerFactsJsonl),
+        }
+      : {}),
     categories: [{ slug: 'players', names: { en: 'Players', ar: 'لاعبون' } }],
   };
-  return { manifestJson: JSON.stringify(manifest), questionsJsonl, catalogJsonl, linksJsonl, linkMatchesJsonl };
+  return {
+    manifestJson: JSON.stringify(manifest),
+    questionsJsonl,
+    catalogJsonl,
+    linksJsonl,
+    linkMatchesJsonl,
+    pressCardsJsonl,
+    playerFactsJsonl,
+  };
 };
+
+/** The same bundle with these topics listed in its manifest (07 §5.9); tag the lines with `topics: [slug]`. */
+export const withTopics = (files: ReturnType<typeof bundle>, slugs: readonly string[]) => ({
+  ...files,
+  manifestJson: JSON.stringify({
+    ...(JSON.parse(files.manifestJson) as object),
+    topics: slugs.map((slug) => ({ slug, names: { en: `Topic ${slug}`, ar: `موضوع ${slug}` } })),
+  }),
+});
 
 /** Three clubs × three countries; every cell has one player, the top-left cell two. */
 export const gridFixture = () => {
@@ -197,15 +225,15 @@ export const auctionFixture = () => {
   return { entities: players.flat(), line, players };
 };
 
-/** A VAULT round: one question per digit of `code` (08 §12.4). */
-export const vaultLine = (key: string, code = '7653') => ({
+/** A VAULT round: one question per numeric answer in `answers` (08 §12.4). */
+export const vaultLine = (key: string, answers: readonly number[] = [11, 6, 23, 3]) => ({
   ...common(key),
   gameType: 'VAULT',
   content: {
-    questions: [...code].map((digit, position) => ({
+    questions: answers.map((answerNumber, position) => ({
       template: 'TEAM_GOALS',
       text: { en: `Vault question ${String(position + 1)}?`, ar: `سؤال الخزنة ${String(position + 1)}؟` },
-      answerNumber: Number(digit),
+      answerNumber,
     })),
   },
 });
@@ -333,6 +361,196 @@ export const oneTwoFixture = () => {
     club,
     links,
     matches,
+    line,
+  };
+};
+
+/**
+ * A 3 × 3 BRIDGE board (08 §16.4) whose clubs all conceded to the same 14 scorers, so every line has every scorer;
+ * the outsider is a catalog player who scored against one club only: a known name that is wrong on every line.
+ */
+export const bridgeFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const entity = (name: string, kind = 'PLAYER') => ({
+    externalRef: `test:bridge-${name}-${id}`,
+    kind,
+    names: { en: `${name}${id}`, ar: `${name}${id}` },
+    aliases: { en: [], ar: [] },
+    popularity: 50,
+    search: [`${name}${id}`],
+  });
+  const clubs = Array.from({ length: 9 }, (_, index) => entity(`club${String(index)}`, 'CLUB'));
+  const scorers = Array.from({ length: 14 }, (_, index) => entity(`scorer${String(index)}`));
+  const outsider = entity('outsider');
+  const match = `test:bridge-match-${id}`;
+  const scored = (player: { externalRef: string }, club: { externalRef: string }) => ({
+    from: player.externalRef,
+    type: 'SCORED_AGAINST',
+    to: club.externalRef,
+    match,
+  });
+  const links = [...scorers.flatMap((player) => clubs.map((club) => scored(player, club))), scored(outsider, clubs[0])];
+  const matches = [{ key: match, evidence: { en: `Goal ${id}`, ar: `هدف ${id}` } }];
+  /** `order` reorders the clubs, so a second board of the same clubs is different content. */
+  const line = (key: string, order: 'AS_IS' | 'REVERSED' = 'AS_IS') => ({
+    ...common(key),
+    gameType: 'BRIDGE',
+    content: {
+      size: 3,
+      clubs: (order === 'AS_IS' ? clubs : [...clubs].reverse()).map((club) => club.externalRef),
+    },
+    answers: [],
+  });
+  return { entities: [...clubs, ...scorers, outsider], clubs, scorers, outsider, links, matches, line };
+};
+
+/**
+ * IMPOSTER rounds (08 §18.5): a secret player, and a second player whose name a clue may not use either. Each has
+ * a distinctive name word, so a clue with that one word is refused too.
+ */
+export const imposterFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const player = (name: string) => ({
+    externalRef: `test:imposter-${name}-${id}`,
+    kind: 'PLAYER',
+    names: { en: `${name} Star${id}`, ar: `${name} نجم${id}` },
+    aliases: { en: [], ar: [] },
+    popularity: 90,
+    search: [`${name.toLowerCase()} star${id}`],
+    nameWords: [{ form: `star${id}`, sharedBy: 1 }],
+  });
+  const secret = player('Secret');
+  const other = player('Other');
+  // Both share the word star…: give the other its own distinctive word.
+  other.nameWords = [{ form: `other${id}`, sharedBy: 1 }];
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'IMPOSTER',
+    content: { secret: secret.externalRef },
+    answers: [{ slot: 0, entities: [secret.externalRef] }],
+  });
+  return { entities: [secret, other], secret, other, otherWord: `Other${id}`, line };
+};
+
+/**
+ * THREAD rounds (08 §17.4) over five entities of three kinds: a club, the club it beat, a captain, the player who
+ * set up a goal, a country. `variant` changes the texts, so several threads of the same answers are different content.
+ */
+export const threadFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const entity = (name: string, kind: string) => ({
+    externalRef: `test:thread-${name}-${id}`,
+    kind,
+    names: { en: `${name}${id}`, ar: `${name}${id}` },
+    aliases: { en: [], ar: [] },
+    popularity: 50,
+    search: [`${name}${id}`],
+  });
+  const answers = [
+    entity('winner', 'CLUB'),
+    entity('beaten', 'CLUB'),
+    entity('captain', 'PLAYER'),
+    entity('provider', 'PLAYER'),
+    entity('homeland', 'COUNTRY'),
+  ];
+  const hops = ['FINAL_WINNER', 'FINAL_OPPONENT', 'CAPTAIN', 'ASSIST', 'NATIONALITY'];
+  const line = (key: string, variant = 1) => ({
+    ...common(key),
+    gameType: 'THREAD',
+    content: {
+      rooms: answers.map((answer, room) => ({
+        hop: hops[room],
+        answerKind: answer.kind,
+        text: {
+          en: `Thread ${String(variant)} room ${String(room)}?`,
+          ar: `خيط ${String(variant)} غرفة ${String(room)}؟`,
+        },
+        jumpText:
+          room === answers.length - 1
+            ? null
+            : {
+                en: `Thread ${String(variant)} jump ${String(room)}?`,
+                ar: `خيط ${String(variant)} قفزة ${String(room)}؟`,
+              },
+      })),
+    },
+    answers: answers.map((answer, slot) => ({ slot, entities: [answer.externalRef] })),
+  });
+  return { entities: answers, answers, line };
+};
+
+/**
+ * HIGH_PRESS cards and facts (08 §20.5): six players fit the base club; a league, an honour and an era split them.
+ * `outsider` is a known player who does not fit the club; `unknown` is not eligible but fits everything.
+ */
+export const highPressFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const entity = (name: string, popularity: number) => ({
+    externalRef: `test:press-${name}-${id}`,
+    kind: 'PLAYER',
+    names: { en: `${name}${id}`, ar: `${name}${id}` },
+    aliases: { en: [], ar: [] },
+    popularity,
+    search: [`${name}${id}`],
+  });
+  const players = Array.from({ length: 6 }, (_, index) => entity(`presser${String(index)}`, 100 - index));
+  const outsider = entity('pressoutsider', 90);
+  const unknown = entity('pressunknown', 1);
+  const card = (cardId: string, group: string, en: string) => ({
+    cardId,
+    group,
+    parentCardId: null,
+    labels: { en, ar: en },
+    entityRef: null,
+  });
+  const base = card(`club:test-${id}`, 'CLUB', `Played for Club ${id}`);
+  const league = card(`league:test-${id}`, 'LEAGUE', `Played in League ${id}`);
+  const honour = card(`honour:test-${id}`, 'HONOUR', `Won Cup ${id}`);
+  const era = card('era:1985-1990', 'ERA', 'Born 1985–1990');
+  const fitsOf: Record<string, number[]> = {
+    [base.cardId]: [0, 1, 2, 3, 4, 5],
+    [league.cardId]: [0, 1, 2],
+    [honour.cardId]: [0, 1, 3],
+    [era.cardId]: [0, 3, 5],
+  };
+  const fact = (player: { externalRef: string }, eligible: boolean, cardIds: string[]) => ({
+    externalRef: player.externalRef,
+    eligible,
+    cards: cardIds,
+    evidence: Object.fromEntries(cardIds.map((cardId) => [cardId, { en: `proof ${cardId}`, ar: `دليل ${cardId}` }])),
+  });
+  const facts = [
+    ...players.map((player, index) =>
+      fact(
+        player,
+        true,
+        Object.keys(fitsOf).filter((cardId) => fitsOf[cardId]?.includes(index)),
+      ),
+    ),
+    fact(outsider, true, [league.cardId]),
+    fact(unknown, false, [base.cardId, league.cardId, honour.cardId, era.cardId]),
+  ];
+  /** The best-known eligible player who fits every one of `cardIds`, not one of `burned`. */
+  const fittingPlayer = (cardIds: readonly string[], burned: readonly string[] = []) =>
+    players.find(
+      (player, index) =>
+        !burned.includes(player.names.en) && cardIds.every((cardId) => fitsOf[cardId]?.includes(index)),
+    );
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'HIGH_PRESS',
+    content: { baseCardId: base.cardId },
+    answers: [],
+  });
+  return {
+    entities: [...players, outsider, unknown],
+    players,
+    outsider,
+    unknown,
+    cards: [base, league, honour, era],
+    facts,
+    base,
+    fittingPlayer,
     line,
   };
 };

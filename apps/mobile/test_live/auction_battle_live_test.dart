@@ -8,13 +8,13 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/battles/application/battle_session_controller.dart';
-import 'package:the_game/features/battles/application/battle_state.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/battles/data/battle_socket_connection.dart';
+import 'package:the_game/core/models/game_type.dart';
 
 import 'live_backend.dart';
 import 'live_battle.dart';
+import 'support/battle_completion_checks.dart';
+import 'support/battle_session_waits.dart';
+import 'support/game_types.dart';
 
 void main() {
   setUpAll(stopUnlessLiveBackendIsReachable);
@@ -94,8 +94,15 @@ void _expectAuctionRoundsRevealed(
   LiveBattleRun run,
   BattleSessionState result,
 ) {
-  expect(run.auctionProofReasons, isNotEmpty, reason: 'no proof started');
-  expect(run.auctionProofReasons, isNot(contains(AuctionProofReason.unknown)));
+  expect(
+    run.moves.auction.proofReasons,
+    isNotEmpty,
+    reason: 'no proof started',
+  );
+  expect(
+    run.moves.auction.proofReasons,
+    isNot(contains(AuctionProofReason.unknown)),
+  );
   for (final round in result.battle!.finishedRounds) {
     final reveal = round.reveal;
     expect(reveal['list'], isA<int>(), reason: 'round ${round.roundNo}');
@@ -110,6 +117,6 @@ void _expectAuctionRoundsRevealed(
 
 String _summarizeAuction(LiveBattleRun run, BattleSessionState result) =>
     '${run.summarize(result)}, '
-    'proofs ${run.auctionProofReasons.map((reason) => reason.name).join('/')}, '
+    'proofs ${run.moves.auction.proofReasons.map((reason) => reason.name).join('/')}, '
     'outcomes ${result.battle!.finishedRounds.map((round) => round.reveal['outcome']).join('/')}, '
-    'names typed: proof ${run.auctionProofAnswers}, steal ${run.auctionStealAnswers}';
+    'names typed: proof ${run.moves.auction.proofAnswers}, steal ${run.moves.auction.stealAnswers}';

@@ -49,13 +49,13 @@ import 'package:api_client/api_client.dart';
 
 
 final api = ApiClient().getAuthApi();
-final RefreshDto refreshDto = ; // RefreshDto | 
+final LoginDto loginDto = ; // LoginDto | 
 
 try {
-    final response = await api.authControllerRefreshV1(refreshDto);
+    final response = await api.authControllerLoginV1(loginDto);
     print(response);
 } on DioException catch (e) {
-    print("Exception when calling AuthApi->authControllerRefreshV1: $e\n");
+    print("Exception when calling AuthApi->authControllerLoginV1: $e\n");
 }
 
 ```
@@ -66,14 +66,27 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AuthApi*](doc/AuthApi.md) | [**authControllerLoginV1**](doc/AuthApi.md#authcontrollerloginv1) | **POST** /v1/auth/login | Every failure is &#x60;401 INVALID_CREDENTIALS&#x60; (a locked account answers &#x60;429&#x60;), so a name cannot be probed.
 [*AuthApi*](doc/AuthApi.md) | [**authControllerRefreshV1**](doc/AuthApi.md#authcontrollerrefreshv1) | **POST** /v1/auth/refresh | Rotates the refresh token: the old one stops working, and presenting it again revokes the whole sign-in.
+[*AuthApi*](doc/AuthApi.md) | [**authControllerRegisterV1**](doc/AuthApi.md#authcontrollerregisterv1) | **POST** /v1/auth/register | Username + password sign-up (ADR-0031). Always 201.
 [*AuthApi*](doc/AuthApi.md) | [**authControllerSignInWithGoogleV1**](doc/AuthApi.md#authcontrollersigninwithgooglev1) | **POST** /v1/auth/google | 201 for a new account, 200 for an existing one.
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerListV1**](doc/AuthApi.md#sessionscontrollerlistv1) | **GET** /v1/auth/sessions | 
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerLogoutV1**](doc/AuthApi.md#sessionscontrollerlogoutv1) | **POST** /v1/auth/logout | 
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerRevokeV1**](doc/AuthApi.md#sessionscontrollerrevokev1) | **DELETE** /v1/auth/sessions/{sessionId} | 
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomInvitesControllerDeclineV1**](doc/BattleRoomsApi.md#roominvitescontrollerdeclinev1) | **DELETE** /v1/me/room-invites/{inviteId} | 204 also for a repeat or someone else&#39;s invite; the inviter is not told (DEC-90).
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomInvitesControllerInviteV1**](doc/BattleRoomsApi.md#roominvitescontrollerinvitev1) | **POST** /v1/battle-rooms/{roomId}/invites | Any member, in the lobby, friends only; one result per id (&#x60;NOT_AVAILABLE&#x60; hides blocks). &#x60;400 TOO_MANY_INVITEES&#x60; past &#x60;rooms.invites.maxPerRequest&#x60;.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomInvitesControllerListWaitingV1**](doc/BattleRoomsApi.md#roominvitescontrollerlistwaitingv1) | **GET** /v1/me/room-invites | Waiting invites, newest first; accept one by joining with its code.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerCloseV1**](doc/BattleRoomsApi.md#roomscontrollerclosev1) | **DELETE** /v1/battle-rooms/{roomId} | Host only, in the lobby.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerCreateV1**](doc/BattleRoomsApi.md#roomscontrollercreatev1) | **POST** /v1/battle-rooms | The caller is the host; share the &#x60;code&#x60; with friends.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerGetV1**](doc/BattleRoomsApi.md#roomscontrollergetv1) | **GET** /v1/battle-rooms/{roomId} | 
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerJoinV1**](doc/BattleRoomsApi.md#roomscontrollerjoinv1) | **POST** /v1/battle-rooms/join | 200 also when already a member. A block with any member answers ROOM_NOT_FOUND, like a wrong code.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerLeaveV1**](doc/BattleRoomsApi.md#roomscontrollerleavev1) | **DELETE** /v1/battle-rooms/{roomId}/members/{userId} | Leave (your own id), or the host removes a member in the lobby. The host leaving passes the host on.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerStartV1**](doc/BattleRoomsApi.md#roomscontrollerstartv1) | **POST** /v1/battle-rooms/{roomId}/start | Host only: a battle with every member; the game itself arrives on the socket as &#x60;battle:found&#x60;.
+[*BattleRoomsApi*](doc/BattleRoomsApi.md) | [**roomsControllerUpdateV1**](doc/BattleRoomsApi.md#roomscontrollerupdatev1) | **PATCH** /v1/battle-rooms/{roomId} | Host only, in the lobby.
 [*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerJoinV1**](doc/BattlesApi.md#battlescontrollerjoinv1) | **POST** /v1/battles/matchmaking | Same as WS &#x60;matchmaking:join&#x60;; the match itself still arrives on the socket as &#x60;battle:found&#x60;.
 [*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerLeaveV1**](doc/BattlesApi.md#battlescontrollerleavev1) | **DELETE** /v1/battles/matchmaking | 
 [*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerPlayStateV1**](doc/BattlesApi.md#battlescontrollerplaystatev1) | **GET** /v1/me/play-state | 
+[*BattlesApi*](doc/BattlesApi.md) | [**battlesControllerTopicsV1**](doc/BattlesApi.md#battlescontrollertopicsv1) | **GET** /v1/battle-topics | Topics a room host can pick for a game (08 §8.1), with rounds per level in the caller&#39;s language. Topics without rounds are left out; a start can still fail with NOT_ENOUGH_CONTENT once the room&#39;s players have seen them.
 [*DevApi*](doc/DevApi.md) | [**devAuthControllerDevSignInV1**](doc/DevApi.md#devauthcontrollerdevsigninv1) | **POST** /v1/_dev/auth/sign-in | 
 [*DevApi*](doc/DevApi.md) | [**devControllerEchoV1**](doc/DevApi.md#devcontrollerechov1) | **POST** /v1/_dev/echo | 
 [*DevApi*](doc/DevApi.md) | [**devControllerSampleConflictV1**](doc/DevApi.md#devcontrollersampleconflictv1) | **GET** /v1/_dev/sample-conflict | 
@@ -84,6 +97,7 @@ Class | Method | HTTP request | Description
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerMyRankV1**](doc/LeaderboardsApi.md#leaderboardscontrollermyrankv1) | **GET** /v1/leaderboards/{kind}/{periodKey}/me | 
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerPageV1**](doc/LeaderboardsApi.md#leaderboardscontrollerpagev1) | **GET** /v1/leaderboards/{kind}/{periodKey} | 
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerPeriodsV1**](doc/LeaderboardsApi.md#leaderboardscontrollerperiodsv1) | **GET** /v1/leaderboards/periods | 
+[*MeApi*](doc/MeApi.md) | [**meControllerChangePasswordV1**](doc/MeApi.md#mecontrollerchangepasswordv1) | **POST** /v1/me/password | Ends every session and returns a fresh one for this device, so the caller stays signed in.
 [*MeApi*](doc/MeApi.md) | [**meControllerDeleteMeV1**](doc/MeApi.md#mecontrollerdeletemev1) | **DELETE** /v1/me | 
 [*MeApi*](doc/MeApi.md) | [**meControllerGetMeV1**](doc/MeApi.md#mecontrollergetmev1) | **GET** /v1/me | 
 [*MeApi*](doc/MeApi.md) | [**meControllerUpdateMeV1**](doc/MeApi.md#mecontrollerupdatemev1) | **PATCH** /v1/me | 
@@ -111,10 +125,17 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AuthTokensDto](doc/AuthTokensDto.md)
+ - [BattleRoomDto](doc/BattleRoomDto.md)
+ - [BattleRoomMemberDto](doc/BattleRoomMemberDto.md)
+ - [BattleTopicCountsDto](doc/BattleTopicCountsDto.md)
+ - [BattleTopicDto](doc/BattleTopicDto.md)
+ - [BattleTopicsDto](doc/BattleTopicsDto.md)
+ - [ChangePasswordDto](doc/ChangePasswordDto.md)
  - [CompetitionDto](doc/CompetitionDto.md)
  - [CompetitionListDto](doc/CompetitionListDto.md)
  - [ConnectedUserDto](doc/ConnectedUserDto.md)
  - [ConnectedUserPageDto](doc/ConnectedUserPageDto.md)
+ - [CreateBattleRoomDto](doc/CreateBattleRoomDto.md)
  - [DevSignInDto](doc/DevSignInDto.md)
  - [DeviceDto](doc/DeviceDto.md)
  - [FriendPredictionDto](doc/FriendPredictionDto.md)
@@ -123,11 +144,16 @@ Class | Method | HTTP request | Description
  - [FriendRequestPageDto](doc/FriendRequestPageDto.md)
  - [GoogleSignInDto](doc/GoogleSignInDto.md)
  - [IdentityDto](doc/IdentityDto.md)
+ - [InviteFriendsToRoomDto](doc/InviteFriendsToRoomDto.md)
+ - [InviteResultDto](doc/InviteResultDto.md)
+ - [InviteResultsDto](doc/InviteResultsDto.md)
+ - [JoinBattleRoomDto](doc/JoinBattleRoomDto.md)
  - [JoinMatchmakingDto](doc/JoinMatchmakingDto.md)
  - [LeaderboardPageDto](doc/LeaderboardPageDto.md)
  - [LeaderboardPeriodDto](doc/LeaderboardPeriodDto.md)
  - [LeaderboardPeriodListDto](doc/LeaderboardPeriodListDto.md)
  - [LeaderboardRowDto](doc/LeaderboardRowDto.md)
+ - [LoginDto](doc/LoginDto.md)
  - [MatchCompetitionDto](doc/MatchCompetitionDto.md)
  - [MatchDetailDto](doc/MatchDetailDto.md)
  - [MatchPageDto](doc/MatchPageDto.md)
@@ -144,7 +170,13 @@ Class | Method | HTTP request | Description
  - [PrivacyDto](doc/PrivacyDto.md)
  - [PublicUserDto](doc/PublicUserDto.md)
  - [RefreshDto](doc/RefreshDto.md)
+ - [RegisterDto](doc/RegisterDto.md)
  - [ReportQuestionDto](doc/ReportQuestionDto.md)
+ - [RoomBattleStartedDto](doc/RoomBattleStartedDto.md)
+ - [RoomInviteDto](doc/RoomInviteDto.md)
+ - [RoomInvitesDto](doc/RoomInvitesDto.md)
+ - [RoomSegmentChoiceDto](doc/RoomSegmentChoiceDto.md)
+ - [RoomSegmentDto](doc/RoomSegmentDto.md)
  - [ScoreDto](doc/ScoreDto.md)
  - [SendFriendRequestDto](doc/SendFriendRequestDto.md)
  - [SessionInfoDto](doc/SessionInfoDto.md)
@@ -153,6 +185,7 @@ Class | Method | HTTP request | Description
  - [SubmitPredictionDto](doc/SubmitPredictionDto.md)
  - [SubmittedPickDto](doc/SubmittedPickDto.md)
  - [TeamDto](doc/TeamDto.md)
+ - [UpdateBattleRoomDto](doc/UpdateBattleRoomDto.md)
  - [UpdateMeDto](doc/UpdateMeDto.md)
  - [UserProfileDto](doc/UserProfileDto.md)
  - [UserSearchPageDto](doc/UserSearchPageDto.md)

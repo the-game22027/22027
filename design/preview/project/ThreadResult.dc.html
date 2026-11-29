@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الخيط · النتيجة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="ThreadLine" mode="{{ worldMode }}" me="{{ meRoom }}" rival="{{ rivalRoom }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="الخيط" round="خلصت · 3 خيوط" segment-no="1" me-score="2" rival-score="1" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <div role="status" style="position: absolute; top: 128px; left: 16px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+    <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 36px; line-height: 1.1; color: #2FD36B">كسبت الفقرة</h1>
+    <span style="font-size: 13px; color: #93A89A">خيطين لواحد · <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #FFB21A">2</span> – <span style="font-family: Oswald, sans-serif; font-weight: 700; color: #5BB8FF">1</span></span>
+  </div>
+
+  <div style="position: absolute; top: 200px; left: 16px; right: 16px; display: flex; gap: 6px">
+    <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="3">
+      <button type="button" onClick="{{ tab.pick }}" style="flex: 1; min-height: 44px; padding: 0 6px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ tab.bg }}; color: {{ tab.color }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25">
+        <span>{{ tab.title }}</span>
+        <span style="font-size: 10.5px; font-weight: 500">{{ tab.winner }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <section aria-label="الخيط كامل" style="position: absolute; top: 256px; left: 16px; right: 16px; bottom: 128px; box-sizing: border-box; padding: 12px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.14); display: flex; flex-direction: column; gap: 6px; overflow-y: auto">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+      <span style="font-size: 13px; font-weight: 600">{{ summary }}</span>
+      <span style="flex: none; font-size: 11.5px; color: #93A89A">{{ timeLine }}</span>
+    </div>
+    <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px">
+      <sc-for list="{{ rooms }}" as="room" hint-placeholder-count="5">
+        <li style="box-sizing: border-box; padding: 7px 10px; border-radius: 10px; background: #15261C; display: flex; gap: 10px; align-items: flex-start">
+          <span style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: #1D3326; color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 12px">{{ room.no }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 11px; color: #93A89A; line-height: 1.4">{{ room.question }}</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 600">{{ room.answer }}</span><sc-if value="{{ room.isNew }}" hint-placeholder-val="{{ false }}"><span style="padding: 0 6px; border-radius: 999px; border: 1px solid rgba(255,178,26,0.55); color: #FFB21A; font-size: 9.5px">سؤال جديد</span></sc-if></span>
+            <span style="font-size: 10.5px; color: #93A89A">{{ room.source }}</span>
+          </span>
+          <span style="flex: none; display: flex; flex-direction: column; gap: 3px">
+            <span style="min-width: 44px; padding: 1px 6px; box-sizing: border-box; border-radius: 999px; background: {{ room.meBg }}; border: {{ room.meBorder }}; color: {{ room.meColor }}; font-size: 10px; font-weight: 600; text-align: center">{{ room.meTag }}</span>
+            <span style="min-width: 44px; padding: 1px 6px; box-sizing: border-box; border-radius: 999px; background: {{ room.rivalBg }}; color: {{ room.rivalColor }}; font-size: 10px; font-weight: 600; text-align: center">{{ room.rivalTag }}</span>
+          </span>
+        </li>
+      </sc-for>
+    </ol>
+  </section>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; gap: 8px">
+      <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+      <a href="ThreadPlay.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">العب تاني</a>
+    </div>
+    <button type="button" style="min-height: 44px; background: none; border: 0; color: #93A89A; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer">في سؤال أو إجابة غلط؟ بلّغ</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  threads() {
+    const r = (question, answer, source, isNew) => ({ question, answer, source, isNew: !!isNew });
+    return [
+      {
+        title: 'نهائي 2015', winner: 'me', me: 5, rival: 4, jumped: 2, time: 'خلص في 1:12',
+        summary: 'وصلت الأول بالقفزة',
+        rooms: [
+          r('مين كسب نهائي دوري أبطال أوروبا 2015؟', 'برشلونة', 'برلين 2015 · برشلونة 3–1 يوفنتوس'),
+          r('مين جاب أول جول ليهم الليلة دي؟', 'إيفان راكيتيتش', 'الدقيقة 4'),
+          r('مين صنع له الجول ده؟', 'أندريس إنييستا', 'إنييستا مرر لراكيتيتش'),
+          r('جاب جول في نهائي كأس العالم 2010.. في مين؟', 'هولندا', 'جوهانسبرج 2010 · إسبانيا 1–0 هولندا'),
+          r('مين كان حارسهم في الماتش ده؟', 'مارتن ستيكلنبورج', 'حارس هولندا في النهائي', true),
+        ],
+      },
+      {
+        title: 'نهائي 2014', winner: 'rival', me: 3, rival: 5, jumped: null, time: 'خلص في 1:06',
+        summary: 'كريم وصل الأول · وقفت عند الحارس',
+        rooms: [
+          r('مين كسب نهائي دوري أبطال أوروبا 2014؟', 'ريال مدريد', 'لشبونة 2014 · ريال مدريد 4–1 أتلتيكو مدريد'),
+          r('مين جاب جول الفوز ليهم الليلة دي؟', 'جاريث بيل', 'راسية في الدقيقة 110 خلّت النتيجة 2–1', true),
+          r('جاب جول في نهائي الأبطال 2018.. في مين؟', 'ليفربول', 'كييف 2018 · ريال مدريد 3–1 ليفربول'),
+          r('مين كان حارسهم في الماتش ده؟', 'لوريس كاريوس', 'حارس ليفربول في كييف', true),
+          r('من أنهي بلد؟', 'ألمانيا', 'ألماني'),
+        ],
+      },
+      {
+        title: 'نهائي 2017', winner: 'me', me: 5, rival: 3, jumped: null, time: 'خلص في 0:58',
+        summary: 'وصلت الأول من غير قفزة',
+        rooms: [
+          r('مين كسب نهائي دوري أبطال أوروبا 2017؟', 'ريال مدريد', 'كارديف 2017 · ريال مدريد 4–1 يوفنتوس'),
+          r('مين جاب جولين ليهم الليلة دي؟', 'كريستيانو رونالدو', 'الدقيقة 20 و64', true),
+          r('جاب جول في نهائي الأبطال 2014.. في مين؟', 'أتلتيكو مدريد', 'لشبونة 2014 · ضربة جزاء في الدقيقة 120'),
+          r('مين كان لابس شارة الكابتن بتاعتهم في الماتش ده؟', 'جابي', 'كابتن أتلتيكو في لشبونة'),
+          r('من أنهي بلد؟', 'إسبانيا', 'إسباني'),
+        ],
+      },
+    ];
+  }
+  renderVals() {
+    const pick = (this.state && this.state.thread) || 0;
+    const threads = this.threads();
+    const t = threads[pick];
+    return {
+      tabs: threads.map((thread, i) => ({
+        title: thread.title,
+        winner: thread.winner === 'me' ? 'ليك' : 'لكريم',
+        bg: i === pick ? '#FFB21A' : '#0E1B14',
+        color: i === pick ? '#1A1200' : '#F3F6EF',
+        pick: () => this.setState({ thread: i }),
+      })),
+      worldMode: t.winner === 'me' ? 'win' : 'lose',
+      meRoom: String(t.me),
+      rivalRoom: String(t.rival),
+      summary: t.summary,
+      timeLine: t.time,
+      rooms: t.rooms.map((room, i) => {
+        const jumped = t.jumped === i;
+        const mine = t.me > i;
+        return Object.assign({ no: String(i + 1) }, room, {
+          meTag: jumped ? 'قفزتها' : mine ? 'أنت' : 'موصلتش',
+          meBg: jumped ? 'rgba(255,178,26,0.12)' : mine ? '#FFB21A' : 'transparent',
+          meBorder: jumped ? '1px dashed rgba(255,178,26,0.7)' : mine ? '1px solid #FFB21A' : '1px solid rgba(238,243,234,0.14)',
+          meColor: jumped ? '#FFB21A' : mine ? '#1A1200' : '#93A89A',
+          rivalTag: t.rival > i ? 'كريم' : 'موصلش',
+          rivalBg: t.rival > i ? '#5BB8FF' : 'rgba(238,243,234,0.06)',
+          rivalColor: t.rival > i ? '#07110C' : '#93A89A',
+        });
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

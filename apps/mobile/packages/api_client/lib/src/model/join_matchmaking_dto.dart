@@ -17,15 +17,16 @@ part 'join_matchmaking_dto.g.dart';
 )
 class JoinMatchmakingDto {
   /// Returns a new [JoinMatchmakingDto] instance.
-  JoinMatchmakingDto({required this.gameType});
+  JoinMatchmakingDto({this.gameType});
 
+  /// Leave out for the random match of segments (08 §19.3). A game only where `singleGameQueues` is on (development).
   @JsonKey(
     name: r'gameType',
-    required: true,
+    required: false,
     includeIfNull: false,
     unknownEnumValue: JoinMatchmakingDtoGameTypeEnum.unknownDefaultOpenApi,
   )
-  final JoinMatchmakingDtoGameTypeEnum gameType;
+  final JoinMatchmakingDtoGameTypeEnum? gameType;
 
   @override
   bool operator ==(Object other) =>
@@ -46,6 +47,7 @@ class JoinMatchmakingDto {
   }
 }
 
+/// Leave out for the random match of segments (08 §19.3). A game only where `singleGameQueues` is on (development).
 enum JoinMatchmakingDtoGameTypeEnum {
   @JsonValue(r'BUZZER')
   BUZZER(r'BUZZER'),
@@ -67,6 +69,14 @@ enum JoinMatchmakingDtoGameTypeEnum {
   LINEUP(r'LINEUP'),
   @JsonValue(r'ONE_TWO')
   ONE_TWO(r'ONE_TWO'),
+  @JsonValue(r'BRIDGE')
+  BRIDGE(r'BRIDGE'),
+  @JsonValue(r'THREAD')
+  THREAD(r'THREAD'),
+  @JsonValue(r'IMPOSTER')
+  IMPOSTER(r'IMPOSTER'),
+  @JsonValue(r'HIGH_PRESS')
+  HIGH_PRESS(r'HIGH_PRESS'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
