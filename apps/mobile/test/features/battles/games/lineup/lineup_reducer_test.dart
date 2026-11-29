@@ -7,6 +7,8 @@ import 'package:the_game/features/battles/games/lineup/domain/models/lineup_roun
 import '../../support/battle_fixtures.dart';
 import '../../support/battle_state_helpers.dart';
 
+import 'lineup_point_value_fixtures.dart';
+
 void main() {
   group('a lineup round', () {
     Map<String, Object?> slot(int index, String line, {bool captain = false}) =>
@@ -30,6 +32,7 @@ void main() {
         'title': 'ليفربول أمام توتنهام، النهائي',
         'slots': slots,
         'shown': shown,
+        'pointValues': lineupPointValuesJson,
         'roundDeadlineAt': '2026-11-12T10:01:00.000Z',
         'hintsAt': '2026-11-12T10:00:30.000Z',
       }),
@@ -38,6 +41,7 @@ void main() {
         'slot': 5,
         'player': {'entityId': 'p5', 'name': 'القائد'},
         'participantId': 'p-bot',
+        'points': {'p-bot': 2},
       }),
       event('lineup:hint', 4, {
         'roundNo': 1,
@@ -69,18 +73,21 @@ void main() {
             'slot': 3,
             'player': {'entityId': 'p3', 'name': 'مدافع'},
             'participantId': 'p-human',
+            'points': {'p-bot': 2, 'p-human': 1},
           }),
           event('lineup:accused', 6, {
             'roundNo': 1,
             'participantId': 'p-human',
             'right': true,
             'player': {'entityId': 'fake', 'name': 'البديل'},
+            'points': {'p-bot': 2, 'p-human': 4},
           }),
           event('lineup:placed', 7, {
             'roundNo': 1,
             'slot': 1,
             'player': {'entityId': 'p1', 'name': 'لاعب ١'},
             'participantId': null,
+            'points': {'p-bot': 2, 'p-human': 4},
           }),
         ]);
         final round = state.currentRound! as LineupRound;
@@ -90,6 +97,8 @@ void main() {
         expect(round.hasUsedYourAccusation, isTrue);
         expect(round.slots[1].placed?.entityId, 'p1');
         expect(round.slots[1].placedBy, isNull);
+        expect(round.pointsByParticipant, {'p-bot': 2, 'p-human': 4});
+        expect(round.pointValues.accuseRight, 3);
       },
     );
 
@@ -101,11 +110,14 @@ void main() {
             'roundNo': 1,
             'participantId': 'p-bot',
             'right': false,
+            'points': {'p-bot': 0},
           }),
         ]);
         final round = state.currentRound! as LineupRound;
         expect(round.fake, isNull);
         expect(round.hasUsedYourAccusation, isFalse);
+        // The penalty is the server's: the app does not subtract it itself.
+        expect(round.pointsByParticipant, {'p-bot': 0});
       },
     );
 
@@ -143,6 +155,7 @@ void main() {
             'lockedUntil': '2026-11-12T10:00:20.000Z',
             'accusationUsed': true,
             'points': {'p-bot': 5},
+            'pointValues': lineupPointValuesJson,
             'roundDeadlineAt': '2026-11-12T10:01:00.000Z',
             'hintsAt': null,
           },
@@ -157,6 +170,7 @@ void main() {
         expect(round.letters, {0: 'أ'});
         expect(round.yourLockedUntil, DateTime.utc(2026, 11, 12, 10, 0, 20));
         expect(round.hasUsedYourAccusation, isTrue);
+        expect(round.pointsByParticipant, {'p-bot': 5});
       },
     );
   });

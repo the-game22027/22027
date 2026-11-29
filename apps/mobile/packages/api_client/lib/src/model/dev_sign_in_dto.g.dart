@@ -13,13 +13,20 @@ abstract class _$DevSignInDtoCWProxy {
 
   DevSignInDto subject(String subject);
 
+  DevSignInDto withoutUsername(bool? withoutUsername);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `DevSignInDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
   /// ```dart
   /// DevSignInDto(...).copyWith(id: 12, name: "My name")
   /// ````
-  DevSignInDto call({DeviceDto? device, String? displayName, String subject});
+  DevSignInDto call({
+    DeviceDto? device,
+    String? displayName,
+    String subject,
+    bool? withoutUsername,
+  });
 }
 
 /// Proxy class for `copyWith` functionality. This is a callable class and can be used as follows: `instanceOfDevSignInDto.copyWith(...)`. Additionally contains functions for specific fields e.g. `instanceOfDevSignInDto.copyWith.fieldName(...)`
@@ -39,6 +46,10 @@ class _$DevSignInDtoCWProxyImpl implements _$DevSignInDtoCWProxy {
   DevSignInDto subject(String subject) => this(subject: subject);
 
   @override
+  DevSignInDto withoutUsername(bool? withoutUsername) =>
+      this(withoutUsername: withoutUsername);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `DevSignInDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -49,6 +60,7 @@ class _$DevSignInDtoCWProxyImpl implements _$DevSignInDtoCWProxy {
     Object? device = const $CopyWithPlaceholder(),
     Object? displayName = const $CopyWithPlaceholder(),
     Object? subject = const $CopyWithPlaceholder(),
+    Object? withoutUsername = const $CopyWithPlaceholder(),
   }) {
     return DevSignInDto(
       device: device == const $CopyWithPlaceholder()
@@ -63,6 +75,10 @@ class _$DevSignInDtoCWProxyImpl implements _$DevSignInDtoCWProxy {
           ? _value.subject
           // ignore: cast_nullable_to_non_nullable
           : subject as String,
+      withoutUsername: withoutUsername == const $CopyWithPlaceholder()
+          ? _value.withoutUsername
+          // ignore: cast_nullable_to_non_nullable
+          : withoutUsername as bool?,
     );
   }
 }
@@ -88,6 +104,7 @@ DevSignInDto _$DevSignInDtoFromJson(Map<String, dynamic> json) =>
         ),
         displayName: $checkedConvert('displayName', (v) => v as String?),
         subject: $checkedConvert('subject', (v) => v as String),
+        withoutUsername: $checkedConvert('withoutUsername', (v) => v as bool?),
       );
       return val;
     });
@@ -97,4 +114,5 @@ Map<String, dynamic> _$DevSignInDtoToJson(DevSignInDto instance) =>
       'device': ?instance.device?.toJson(),
       'displayName': ?instance.displayName,
       'subject': instance.subject,
+      'withoutUsername': ?instance.withoutUsername,
     };

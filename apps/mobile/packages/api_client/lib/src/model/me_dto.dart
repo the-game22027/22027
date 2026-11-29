@@ -32,6 +32,8 @@ class MeDto {
 
     required this.locale,
 
+    required this.needsProfileSetup,
+
     required this.privacy,
 
     required this.username,
@@ -55,6 +57,9 @@ class MeDto {
   @JsonKey(name: r'locale', required: true, includeIfNull: false)
   final String locale;
 
+  @JsonKey(name: r'needsProfileSetup', required: true, includeIfNull: false)
+  final bool needsProfileSetup;
+
   @JsonKey(name: r'privacy', required: true, includeIfNull: false)
   final PrivacyDto privacy;
 
@@ -71,6 +76,7 @@ class MeDto {
           other.id == id &&
           other.identities == identities &&
           other.locale == locale &&
+          other.needsProfileSetup == needsProfileSetup &&
           other.privacy == privacy &&
           other.username == username;
 
@@ -82,6 +88,7 @@ class MeDto {
       id.hashCode +
       identities.hashCode +
       locale.hashCode +
+      needsProfileSetup.hashCode +
       privacy.hashCode +
       (username == null ? 0 : username.hashCode);
 

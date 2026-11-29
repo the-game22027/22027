@@ -21,17 +21,17 @@ body{margin:0}
 
   <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 0">
     <defs>
-      <linearGradient id="forgedLamp" x1="0" y1="0" x2="0" y2="1">
+      <radialGradient id="forgedLamp" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0" stop-color="{{ lampColor }}" stop-opacity="{{ lampOpacity }}"></stop>
         <stop offset="1" stop-color="{{ lampColor }}" stop-opacity="0"></stop>
-      </linearGradient>
+      </radialGradient>
     </defs>
     <g stroke="rgba(238,243,234,0.05)" stroke-width="1.4">
       <rect x="18" y="96" width="354" height="700" rx="2"></rect>
       <line x1="18" y1="446" x2="372" y2="446"></line>
       <circle cx="195" cy="446" r="64"></circle>
     </g>
-    <path d="M300 0 L 360 0 L 390 300 L 120 760 Z" fill="url(#forgedLamp)"></path>
+    <ellipse cx="330" cy="40" rx="300" ry="340" fill="url(#forgedLamp)"></ellipse>
     <g transform="rotate(-5 195 430)">
       <rect x="44" y="196" width="302" height="470" rx="16" fill="rgba(14,27,20,0.45)" stroke="{{ sheetEdge }}" stroke-width="1.2"></rect>
     </g>

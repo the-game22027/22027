@@ -49,13 +49,13 @@ import 'package:api_client/api_client.dart';
 
 
 final api = ApiClient().getAuthApi();
-final RefreshDto refreshDto = ; // RefreshDto | 
+final LoginDto loginDto = ; // LoginDto | 
 
 try {
-    final response = await api.authControllerRefreshV1(refreshDto);
+    final response = await api.authControllerLoginV1(loginDto);
     print(response);
 } on DioException catch (e) {
-    print("Exception when calling AuthApi->authControllerRefreshV1: $e\n");
+    print("Exception when calling AuthApi->authControllerLoginV1: $e\n");
 }
 
 ```
@@ -66,7 +66,9 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AuthApi*](doc/AuthApi.md) | [**authControllerLoginV1**](doc/AuthApi.md#authcontrollerloginv1) | **POST** /v1/auth/login | Every failure is &#x60;401 INVALID_CREDENTIALS&#x60; (a locked account answers &#x60;429&#x60;), so a name cannot be probed.
 [*AuthApi*](doc/AuthApi.md) | [**authControllerRefreshV1**](doc/AuthApi.md#authcontrollerrefreshv1) | **POST** /v1/auth/refresh | Rotates the refresh token: the old one stops working, and presenting it again revokes the whole sign-in.
+[*AuthApi*](doc/AuthApi.md) | [**authControllerRegisterV1**](doc/AuthApi.md#authcontrollerregisterv1) | **POST** /v1/auth/register | Username + password sign-up (ADR-0031). Always 201.
 [*AuthApi*](doc/AuthApi.md) | [**authControllerSignInWithGoogleV1**](doc/AuthApi.md#authcontrollersigninwithgooglev1) | **POST** /v1/auth/google | 201 for a new account, 200 for an existing one.
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerListV1**](doc/AuthApi.md#sessionscontrollerlistv1) | **GET** /v1/auth/sessions | 
 [*AuthApi*](doc/AuthApi.md) | [**sessionsControllerLogoutV1**](doc/AuthApi.md#sessionscontrollerlogoutv1) | **POST** /v1/auth/logout | 
@@ -95,6 +97,7 @@ Class | Method | HTTP request | Description
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerMyRankV1**](doc/LeaderboardsApi.md#leaderboardscontrollermyrankv1) | **GET** /v1/leaderboards/{kind}/{periodKey}/me | 
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerPageV1**](doc/LeaderboardsApi.md#leaderboardscontrollerpagev1) | **GET** /v1/leaderboards/{kind}/{periodKey} | 
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerPeriodsV1**](doc/LeaderboardsApi.md#leaderboardscontrollerperiodsv1) | **GET** /v1/leaderboards/periods | 
+[*MeApi*](doc/MeApi.md) | [**meControllerChangePasswordV1**](doc/MeApi.md#mecontrollerchangepasswordv1) | **POST** /v1/me/password | Ends every session and returns a fresh one for this device, so the caller stays signed in.
 [*MeApi*](doc/MeApi.md) | [**meControllerDeleteMeV1**](doc/MeApi.md#mecontrollerdeletemev1) | **DELETE** /v1/me | 
 [*MeApi*](doc/MeApi.md) | [**meControllerGetMeV1**](doc/MeApi.md#mecontrollergetmev1) | **GET** /v1/me | 
 [*MeApi*](doc/MeApi.md) | [**meControllerUpdateMeV1**](doc/MeApi.md#mecontrollerupdatemev1) | **PATCH** /v1/me | 
@@ -127,6 +130,7 @@ Class | Method | HTTP request | Description
  - [BattleTopicCountsDto](doc/BattleTopicCountsDto.md)
  - [BattleTopicDto](doc/BattleTopicDto.md)
  - [BattleTopicsDto](doc/BattleTopicsDto.md)
+ - [ChangePasswordDto](doc/ChangePasswordDto.md)
  - [CompetitionDto](doc/CompetitionDto.md)
  - [CompetitionListDto](doc/CompetitionListDto.md)
  - [ConnectedUserDto](doc/ConnectedUserDto.md)
@@ -149,6 +153,7 @@ Class | Method | HTTP request | Description
  - [LeaderboardPeriodDto](doc/LeaderboardPeriodDto.md)
  - [LeaderboardPeriodListDto](doc/LeaderboardPeriodListDto.md)
  - [LeaderboardRowDto](doc/LeaderboardRowDto.md)
+ - [LoginDto](doc/LoginDto.md)
  - [MatchCompetitionDto](doc/MatchCompetitionDto.md)
  - [MatchDetailDto](doc/MatchDetailDto.md)
  - [MatchPageDto](doc/MatchPageDto.md)
@@ -165,6 +170,7 @@ Class | Method | HTTP request | Description
  - [PrivacyDto](doc/PrivacyDto.md)
  - [PublicUserDto](doc/PublicUserDto.md)
  - [RefreshDto](doc/RefreshDto.md)
+ - [RegisterDto](doc/RegisterDto.md)
  - [ReportQuestionDto](doc/ReportQuestionDto.md)
  - [RoomBattleStartedDto](doc/RoomBattleStartedDto.md)
  - [RoomInviteDto](doc/RoomInviteDto.md)

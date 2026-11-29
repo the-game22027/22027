@@ -29,7 +29,7 @@ Phone and email as login names were considered first. Both are unverifiable with
 ## Consequences
 + Anyone can join with two fields; no vendor, no cost.
 + Small code: one table, two endpoints, reuse of `SignInService`, sessions and rate limiting.
-− **Passwords bring credential stuffing back** (`04-auth.md` §9 is updated): argon2id, rate limits per IP and per username, and temporary lockout are mandatory, not optional.
+− **Passwords bring credential stuffing back** (`04-auth.md` §9 is updated): argon2id behind a concurrency limit, limits per username + IP, and lockouts that skip a known device (so a stranger cannot lock the owner out) are mandatory (`04-auth.md` §3.6).
 − **No recovery in phase 1.** Mitigation: encourage linking a social identity; phase 2 adds verified email + reset.
 − Second accounts are as cheap as with social sign-in (K-10); mitigations from ADR-0012 still apply.
 − `409 USERNAME_TAKEN` reveals that a username exists; accepted, limited by rate limits.

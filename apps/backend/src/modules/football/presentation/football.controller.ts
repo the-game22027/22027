@@ -1,4 +1,5 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import { AllowWithoutProfile } from '@shared/infrastructure/http/allow-without-profile.decorator';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { RequestLocale } from '@shared/infrastructure/http/request-locale.decorator';
 import type { Locale } from '@shared/kernel';
@@ -15,6 +16,7 @@ import { matchSummary } from './football-response';
 
 @ApiTags('football')
 @ApiBearerAuth()
+@AllowWithoutProfile()
 @Controller({ version: '1' })
 export class FootballController {
   constructor(private readonly football: FootballQuery) {}

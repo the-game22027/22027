@@ -24,6 +24,35 @@ model AuthIdentity {
   @@map("auth_identities")
 }
 
+/// Username + password sign-in (ADR-0031). One row per account that has a password.
+model PasswordCredential {
+  userId         String    @id @map("user_id") @db.Uuid
+  passwordHash   String    @map("password_hash")
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz(3)
+  updatedAt      DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("password_credentials")
+}
+
+/// A device that signed in with the password before (OWASP "device cookie", ADR-0031). Its token lets
+/// the owner past the lockout a stranger can trigger by guessing on purpose.
+model PasswordKnownDevice {
+  id             String   @id @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  tokenHash      Bytes    @unique @map("token_hash")
+  failedAttempts Int      @default(0) @map("failed_attempts")
+  createdAt      DateTime @map("created_at") @db.Timestamptz(3)
+  lastUsedAt     DateTime @map("last_used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("password_known_devices")
+}
+
 model Session {
   id                  String    @id @db.Uuid
   userId              String    @map("user_id") @db.Uuid

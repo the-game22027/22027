@@ -115,7 +115,7 @@ class StudioLook implements WorldLook<StudioLook> {
   int get hashCode => Object.hash(tint, beam, wall, led, ring);
 }
 
-/// Draws [look]: back wall glow, lamp rail, two crossing beams, floor rings, LED floor.
+/// Draws [look]: back wall glow, lamp rail with its soft haze, floor rings, LED floor.
 class StudioPainter extends CustomPainter {
   StudioPainter(this.look);
 
@@ -134,15 +134,12 @@ class StudioPainter extends CustomPainter {
       Paint()..color = NightMatchColors.chalk.withValues(alpha: 0.08),
     );
     _paintLampRail(canvas, space);
-    for (final (left, degrees) in [(22.0, -16.0), (238.0, 16.0)]) {
-      paintBeam(
-        canvas,
-        space.rect(left, 40, 130, 780),
-        degrees: degrees,
-        color: look.tintAt(look.beam),
-        blur: space.length(8),
-      );
-    }
+    // No light beams in the app (PO, 2026-11-29): the lamp rail spreads a soft haze downwards.
+    paintRadialGlow(
+      canvas,
+      space.rect(-110, -260, 610, 640),
+      colors: [look.tintAt(look.beam), look.tint.withValues(alpha: 0)],
+    );
     for (final (radius, stroke) in [(200.0, 1.0), (160.0, 1.0), (120.0, 1.5)]) {
       paintRing(
         canvas,
