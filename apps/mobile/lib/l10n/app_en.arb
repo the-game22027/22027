@@ -620,6 +620,161 @@
   "@playWithFriendsButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "highPressActionHintBase": "\"Prove it!\" works on {rival}'s card only, not on the base card.",
+  "@highPressActionHintBase": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressActionHintClaimDepth": "\"I know it\" unlocks from card {depth}.",
+  "@highPressActionHintClaimDepth": {
+    "placeholders": { "depth": { "type": "int" } }
+  },
+  "highPressActionHintClaimUsed": "\"I know it\" was already used this round.",
+  "highPressActionHintDefault": "\"Prove it!\": {rival} must name a player fitting every card. \"I know it\": prove it yourself and take the pot.",
+  "@highPressActionHintDefault": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressActionHintOwnCard": "\"Prove it!\" works on {rival}'s card only.",
+  "@highPressActionHintOwnCard": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressAddedByMe": "Added by you",
+  "highPressAddedByRival": "Added by {rival}",
+  "@highPressAddedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressAtStake": "At stake: {pot} pts",
+  "@highPressAtStake": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressBaseBadge": "Base",
+  "highPressBurnedNotice": "{player} is burned: nobody can name them again in this match.",
+  "@highPressBurnedNotice": {
+    "placeholders": { "player": { "type": "String" } }
+  },
+  "highPressCardCount": "Card {depth} of {max}",
+  "@highPressCardCount": {
+    "placeholders": {
+      "depth": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "highPressChallengeButton": "Prove it!",
+  "highPressClaimButton": "I know · I'll prove",
+  "highPressEmptySlotLabel": "Card {slot} · Pot {pot}",
+  "@highPressEmptySlotLabel": {
+    "placeholders": {
+      "slot": { "type": "int" },
+      "pot": { "type": "int" }
+    }
+  },
+  "highPressExamplesEmpty": "Nobody else fitted.. razor-thin stack",
+  "highPressExamplesTitle": "Could also fit",
+  "highPressGroupClub": "Club",
+  "highPressGroupEra": "Era",
+  "highPressGroupHonour": "Honour",
+  "highPressGroupLeague": "League",
+  "highPressGroupOrigin": "Origin",
+  "highPressGroupPosition": "Role",
+  "highPressHandGrowPot": "Stacking raises the pot to {pot}",
+  "@highPressHandGrowPot": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressHandTitle": "Your cards · hidden from everyone else",
+  "highPressMaxDepthBody": "{max} cards on the table. Either challenge {rival}'s card or prove it yourself.",
+  "@highPressMaxDepthBody": {
+    "placeholders": {
+      "max": { "type": "int" },
+      "rival": { "type": "String" }
+    }
+  },
+  "highPressMaxPressureBody": "No card narrows this further. Either call \"Prove it!\" or prove it yourself.",
+  "highPressMaxPressureTitle": "Maximum pressure",
+  "highPressNamedByMe": "You named",
+  "highPressNamedByRival": "{rival} named",
+  "@highPressNamedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressNamedNone": "No name",
+  "highPressNotInRecords": "Not in our records",
+  "highPressPhaseDone": "Ended",
+  "highPressPhaseMyTurn": "Your turn",
+  "highPressPhaseProve": "Prove it!",
+  "highPressPhaseRivalTurn": "{rival}'s turn",
+  "@highPressPhaseRivalTurn": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressPointsForMe": "+{pot} to you",
+  "@highPressPointsForMe": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressPointsForRival": "+{pot} to {rival}",
+  "@highPressPointsForRival": {
+    "placeholders": {
+      "pot": { "type": "int" },
+      "rival": { "type": "String" }
+    }
+  },
+  "highPressProveBody": "One player must fit every card. Right: you take the pot. Wrong or late: it goes to {rival}.",
+  "@highPressProveBody": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressProveChallengedTitle": "{rival} called: Prove it!",
+  "@highPressProveChallengedTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressProveClaimTitle": "You claimed it.. show us",
+  "highPressProvePlaceholder": "Type player name",
+  "highPressProvePrompt": "A player who fits every card",
+  "highPressProveSend": "Prove",
+  "highPressResultBurnedWhy": "Already named earlier in this match (burned)",
+  "highPressResultClaimFailed": "Claimed and missed",
+  "highPressResultClaimWon": "Nailed it and took the pot!",
+  "highPressResultFitsAllWhy": "Fits every card on the stack",
+  "highPressResultMissedCardsWhy": "Does not fit every card",
+  "highPressResultMyFailed": "Couldn't prove it",
+  "highPressResultMyTimeout": "Time ran out on you",
+  "highPressResultMyTimeoutWhy": "Didn't stack or challenge in time",
+  "highPressResultNoNameWhy": "Time ran out without a name",
+  "highPressResultProvenByMe": "Proven! Pot is yours",
+  "highPressResultProvenByRival": "{rival} proved it.. takes the pot",
+  "@highPressResultProvenByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalClaimWon": "{rival} claimed it and took the pot",
+  "@highPressResultRivalClaimWon": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalFailed": "{rival} missed.. pot is yours",
+  "@highPressResultRivalFailed": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalTimeout": "{rival} froze.. pot is yours",
+  "@highPressResultRivalTimeout": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalTimeoutWhy": "Didn't stack or challenge in time",
+  "highPressRivalProveChallengedTitle": "You told {rival}: Prove it!",
+  "@highPressRivalProveChallengedTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressRivalProveClaimTitle": "{rival} claimed they know",
+  "@highPressRivalProveClaimTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressRivalProvingBody": "{rival} is typing a name. If wrong or late, the {pot} pts are yours.",
+  "@highPressRivalProvingBody": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "pot": { "type": "int" }
+    }
+  },
+  "highPressRivalTurnBody": "Either stacks a card to raise the pot or calls \"Prove it!\" on yours. Their hand is hidden.",
+  "highPressRivalTurnTitle": "{rival} is choosing from their cards..",
+  "@highPressRivalTurnTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressStackAction": "Stack",
+  "highPressStackHeading": "One player must fit all of these cards",
   "lineupAccusationAvailable": "Name the fake: +{rightPoints} · wrong: −{wrongPenalty}",
   "@lineupAccusationAvailable": {
     "placeholders": {
