@@ -15,6 +15,15 @@ class ArenaExitPill extends StatelessWidget {
   }) : icon = AppIcons.chevronDownHeavy,
        isOverWorld = true;
 
+  /// A back pill over a game's world: translucent like [ArenaExitPill.overWorld], with the back
+  /// chevron of a pushed screen.
+  const ArenaExitPill.overWorldBack({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  }) : icon = AppIcons.chevronStart,
+       isOverWorld = true;
+
   const ArenaExitPill.solid({
     required this.label,
     required this.onPressed,
