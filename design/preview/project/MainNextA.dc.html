@@ -32,7 +32,7 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
       <div style="display: flex; padding: 6px 6px 10px">
         <sc-for list="{{ days }}" as="day" hint-placeholder-count="7">
           <button type="button" onClick="{{ day.pick }}" aria-pressed="{{ day.pressed }}" style="position: relative; flex: 1; min-width: 0; height: 92px; padding: 0; border: 0; border-radius: 14px; background: {{ day.background }}; color: {{ day.color }}; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; overflow: hidden">
-            <span aria-hidden="true" style="position: absolute; top: -40px; left: 50%; width: 70px; height: 110px; margin-left: -35px; background: linear-gradient(180deg, rgba(255,244,214,0.38), rgba(255,244,214,0)); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); opacity: {{ day.beam }}"></span>
+            <span aria-hidden="true" style="position: absolute; top: 6px; left: 50%; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,244,214,0.22), rgba(255,244,214,0)); opacity: {{ day.beam }}"></span>
             <span style="position: relative; font-size: 11px; color: {{ day.labelColor }}">{{ day.label }}</span>
             <span style="position: relative; font-family: Oswald, sans-serif; font-weight: 700; font-size: 24px; line-height: 1">{{ day.date }}</span>
             <span style="position: relative; display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: {{ day.countColor }}">
@@ -97,7 +97,7 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
 class Component extends DCLogic {
   renderVals() {
     // Option A, the matchday ribbon: the week as a stadium scoreboard. Each day shows how many matches it has;
-    // today is lit by a floodlight beam; a day with a live match has a red dot. Counts come from the server.
+    // today glows softly; a day with a live match has a red dot. Counts come from the server.
     const selected = (this.state && this.state.day) ?? 2;
     const filtered = (this.state && this.state.filter) ?? (this.props.filter ?? 'All') === 'OneLeague';
     const raw = [

@@ -20,11 +20,15 @@ body{margin:0}
         <stop offset="0.45" stop-color="#07110C"></stop>
         <stop offset="1" stop-color="#050D09"></stop>
       </linearGradient>
-      <linearGradient id="sw-beam" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#FFF4D6" stop-opacity="0.30"></stop>
-        <stop offset="0.6" stop-color="#FFF4D6" stop-opacity="0.06"></stop>
+      <radialGradient id="sw-haze" cx="0.5" cy="0" r="0.75">
+        <stop offset="0" stop-color="#FFF4D6" stop-opacity="0.10"></stop>
+        <stop offset="0.55" stop-color="#FFF4D6" stop-opacity="0.03"></stop>
         <stop offset="1" stop-color="#FFF4D6" stop-opacity="0"></stop>
-      </linearGradient>
+      </radialGradient>
+      <radialGradient id="sw-lampglow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#FFF4D6" stop-opacity="0.16"></stop>
+        <stop offset="1" stop-color="#FFF4D6" stop-opacity="0"></stop>
+      </radialGradient>
       <radialGradient id="sw-pitchglow" cx="0.5" cy="0.35" r="0.65">
         <stop offset="0" stop-color="#1E4A2E" stop-opacity="0.55"></stop>
         <stop offset="1" stop-color="#0A1F14" stop-opacity="0"></stop>
@@ -48,8 +52,9 @@ body{margin:0}
       <circle cx="258" cy="256" r="1"></circle><circle cx="318" cy="271" r="1"></circle>
     </g>
 
-    <path d="M46 62 L-60 844 L150 844 Z" fill="url(#sw-beam)" opacity="{{ beams }}"></path>
-    <path d="M344 62 L240 844 L450 844 Z" fill="url(#sw-beam)" opacity="{{ beams }}"></path>
+    <ellipse cx="195" cy="0" rx="330" ry="420" fill="url(#sw-haze)" opacity="{{ haze }}"></ellipse>
+    <circle cx="46" cy="62" r="110" fill="url(#sw-lampglow)" opacity="{{ haze }}"></circle>
+    <circle cx="344" cy="62" r="110" fill="url(#sw-lampglow)" opacity="{{ haze }}"></circle>
 
     <path d="M-30 844 L84 330 L306 330 L420 844 Z" fill="url(#sw-pitchglow)"></path>
     <g fill="none" stroke="rgba(238,243,234,0.11)" stroke-width="1.5">
@@ -66,10 +71,10 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"presence":{"editor":"enum","options":["Full","Faint"],"default":"Full"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
-    // The matches tab. Static drawing (export as one SVG); the app animates only the beams' strength and the
-    // presence. The beams start at the lamp banks of the top bar (x 46 and 344, y 62).
+    // The matches tab. Static drawing (export as one SVG). No light beams anywhere in the app (PO, 2026-11-29):
+    // the lamps of the top bar only spread a soft haze from the top and a small glow around each bank (x 46/344).
     const full = (this.props.presence ?? 'Full') === 'Full';
-    return { presence: full ? 1 : 0.45, beams: full ? 1 : 0.6 };
+    return { presence: full ? 1 : 0.45, haze: full ? 1 : 0.6 };
   }
 }
 </script>

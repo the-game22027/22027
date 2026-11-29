@@ -15,10 +15,14 @@ body{margin:0}
 <div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #070C0A">
   <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; inset: 0; opacity: {{ presence }}">
     <defs>
-      <linearGradient id="tr-cone" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#FFF4D6" stop-opacity="0.26"></stop>
-        <stop offset="1" stop-color="#FFF4D6" stop-opacity="0.02"></stop>
-      </linearGradient>
+      <radialGradient id="tr-haze" cx="0.5" cy="0" r="0.75">
+        <stop offset="0" stop-color="#FFF4D6" stop-opacity="0.09"></stop>
+        <stop offset="1" stop-color="#FFF4D6" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="tr-pool" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#FFF4D6" stop-opacity="0.12"></stop>
+        <stop offset="1" stop-color="#FFF4D6" stop-opacity="0"></stop>
+      </radialGradient>
       <linearGradient id="tr-gold" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#FFD36B"></stop>
         <stop offset="1" stop-color="#B9790A"></stop>
@@ -36,9 +40,8 @@ body{margin:0}
       <circle cx="40" cy="206" r="9"></circle><circle cx="72" cy="206" r="9"></circle><circle cx="318" cy="206" r="9"></circle><circle cx="350" cy="206" r="9"></circle>
       <path d="M36 306h12v-14h-12zM66 306h12v-18h-12zM312 306h12v-16h-12zM344 306h12v-12h-12z"></path>
     </g>
-    <path d="M195 62 L120 690 L270 690 Z" fill="url(#tr-cone)"></path>
-    <path d="M46 62 L40 720 L130 720 Z" fill="url(#tr-cone)" opacity="0.6"></path>
-    <path d="M344 62 L260 720 L350 720 Z" fill="url(#tr-cone)" opacity="0.6"></path>
+    <ellipse cx="195" cy="0" rx="330" ry="420" fill="url(#tr-haze)"></ellipse>
+    <ellipse cx="195" cy="640" rx="200" ry="150" fill="url(#tr-pool)"></ellipse>
     <ellipse cx="195" cy="560" rx="110" ry="110" fill="url(#tr-halo)"></ellipse>
     <g fill="url(#tr-gold)" opacity="0.85">
       <path d="M170 500 h50 v12 a25 25 0 0 1 -25 25 a25 25 0 0 1 -25 -25 z"></path>
@@ -64,7 +67,7 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"presence":{"editor":"enum","options":["Full","Faint"],"default":"Full"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
-    // The ranking tab: a dark trophy room, a spotlight on the cup over a 1-2-3 podium, medals on the shelves.
+    // The ranking tab: a dark trophy room, a soft pool of light on the cup over a 1-2-3 podium (no beams), medals on the shelves.
     return { presence: (this.props.presence ?? 'Full') === 'Full' ? 1 : 0.45 };
   }
 }
