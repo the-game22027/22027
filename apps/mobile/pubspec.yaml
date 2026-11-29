@@ -45,6 +45,9 @@ flutter:
     - path: assets/icons/
       transformers:
         - package: vector_graphics_compiler
+    - path: assets/worlds/
+      transformers:
+        - package: vector_graphics_compiler
   # Night match type (docs/design/README.md), bundled so the app works offline. Static weights cut from
   # the Google Fonts variable files (OFL licences next to them).
   fonts:
