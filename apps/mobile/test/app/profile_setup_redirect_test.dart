@@ -25,7 +25,7 @@ void main() {
         AppRoutes.splash,
         AppRoutes.signIn,
         AppRoutes.home,
-        AppRoutes.me,
+        AppRoutes.account,
       ]) {
         expect(redirectFrom(location), playerCardSetupRoute);
       }

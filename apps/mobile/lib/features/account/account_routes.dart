@@ -17,14 +17,6 @@ const playerCardSetupRoute = '/account/setup';
 const passwordSignInRoute = '/sign-in/password';
 const passwordRegisterRoute = '/sign-in/register';
 
-/// The account tab (Neon's track, screens-plan §3.3).
-final List<RouteBase> accountTabRoutes = [
-  GoRoute(
-    path: AppRoutes.me,
-    builder: (context, state) => const AccountScreen(),
-  ),
-];
-
 /// Sign-in and the account screens pushed over the tabs. Dev sign-in exists only in the dev flavor.
 List<RouteBase> buildAccountRoutes({required bool isDevFlavor}) => [
   GoRoute(
