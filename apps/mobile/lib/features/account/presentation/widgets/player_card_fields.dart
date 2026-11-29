@@ -81,6 +81,8 @@ class PlayerCardFields extends StatelessWidget {
               enabledBorder: hasUsernameError ? errorBorder : null,
               focusedBorder: hasUsernameError ? errorBorder : null,
             ),
+            validator: (value) =>
+                (value ?? '').trim().isEmpty ? l10n.fieldRequiredMessage : null,
           ),
         ),
         const SizedBox(height: MatchSpacing.tiny),

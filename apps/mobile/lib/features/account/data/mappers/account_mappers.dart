@@ -17,6 +17,7 @@ StoredSession convertAuthTokensToStoredSession(AuthTokensDto tokens) {
     accessToken: tokens.accessToken,
     accessTokenExpiresAt: expiresAt,
     refreshToken: tokens.refreshToken,
+    needsProfileSetup: tokens.user.needsProfileSetup,
   );
 }
 
@@ -26,6 +27,7 @@ SignedInAccount convertAuthTokensToSignedInAccount(AuthTokensDto tokens) =>
       userId: tokens.user.id,
       profileLocale: tokens.user.locale,
       isNewUser: tokens.isNewUser,
+      knownDeviceToken: tokens.knownDeviceToken,
     );
 
 PlayerAccountProfile convertMeToProfile(MeDto me) => PlayerAccountProfile(
@@ -73,7 +75,6 @@ UpdateMeDto convertProfileChangesToRequest(ProfileChanges changes) =>
       avatarUrl: changes.avatarUrl,
       favouriteTeamId: changes.favouriteTeamId,
       fieldsToClear: {
-        if (changes.removeUsername) 'username',
         if (changes.removeAvatar) 'avatarUrl',
         if (changes.removeFavouriteTeam) 'favouriteTeamId',
       },

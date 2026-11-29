@@ -94,19 +94,23 @@ class _FriendPickRow extends StatelessWidget {
               children: [
                 Text(
                   friend.user.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: context.matchText.label.copyWith(fontSize: 15),
                 ),
                 Text(pickLabel, style: context.matchText.caption),
               ],
             ),
           ),
-          if (pointsLabel != null)
+          if (pointsLabel != null) ...[
+            const SizedBox(width: MatchSpacing.small),
             Pill(
               label: pointsLabel,
               color: hasPositivePoints
                   ? NightMatchColors.right
                   : NightMatchColors.muted,
             ),
+          ],
         ],
       ),
     );

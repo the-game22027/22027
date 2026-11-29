@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
@@ -15,16 +16,19 @@ import 'package:the_game/features/account/data/services/app_language_controller_
 import 'package:the_game/features/account/data/services/auth_service.dart';
 import 'package:the_game/features/account/data/services/me_service.dart';
 import 'package:the_game/features/account/data/services/plugin_google_identity_gateway.dart';
+import 'package:the_game/features/account/data/services/secure_known_device_tokens.dart';
 import 'package:the_game/features/account/data/services/session_controller_local_session.dart';
 import 'package:the_game/features/account/data/services/sessions_service.dart';
 import 'package:the_game/features/account/domain/ports/app_language_setting.dart';
 import 'package:the_game/features/account/domain/ports/google_identity_gateway.dart';
+import 'package:the_game/features/account/domain/ports/known_device_tokens.dart';
 import 'package:the_game/features/account/domain/ports/local_session.dart';
 import 'package:the_game/features/account/domain/repositories/auth_repository.dart';
 import 'package:the_game/features/account/domain/repositories/profile_repository.dart';
 import 'package:the_game/features/account/domain/repositories/sessions_repository.dart';
 import 'package:the_game/features/account/domain/use_cases/keep_signed_in_account.dart';
 import 'package:the_game/features/account/domain/use_cases/request_account_deletion.dart';
+import 'package:the_game/features/account/domain/use_cases/sign_in_with_password.dart';
 import 'package:the_game/features/account/domain/use_cases/sign_out_of_this_device.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -77,6 +81,18 @@ final keepSignedInAccountProvider = Provider<KeepSignedInAccount>(
     session: ref.watch(localSessionProvider),
     language: ref.watch(appLanguageSettingProvider),
     profiles: ref.watch(profileRepositoryProvider),
+  ),
+);
+
+final knownDeviceTokensProvider = Provider<KnownDeviceTokens>(
+  (ref) => const SecureKnownDeviceTokens(FlutterSecureStorage()),
+);
+
+final signInWithPasswordProvider = Provider<SignInWithPassword>(
+  (ref) => SignInWithPassword(
+    auth: ref.watch(authRepositoryProvider),
+    knownDeviceTokens: ref.watch(knownDeviceTokensProvider),
+    keepSignedInAccount: ref.watch(keepSignedInAccountProvider),
   ),
 );
 

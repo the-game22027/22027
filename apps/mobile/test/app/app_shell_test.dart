@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/app/app.dart';
+import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
-import 'package:the_game/features/account/presentation/views/account_screen.dart';
+import 'package:the_game/core/design/components/side_menu_frame.dart';
+import 'package:the_game/core/widgets/screen_coming_soon.dart';
 import 'package:the_game/features/battles/arena/presentation/views/play_home_screen.dart';
 import 'package:the_game/features/home/presentation/views/home_screen.dart';
 import 'package:the_game/features/leaderboards/presentation/views/leaderboard_screen.dart';
@@ -45,13 +47,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LeaderboardScreen), findsOneWidget);
 
-    await tester.tap(find.text('Me'));
+    await tester.tap(find.text('Discover'));
     await tester.pumpAndSettle();
-    expect(find.byType(AccountScreen), findsOneWidget);
+    expect(find.byType(ScreenComingSoon), findsOneWidget);
 
     await tester.tap(find.text('Matches'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('the avatar in the top bar opens the side menu', (tester) async {
+    await _pumpSignedInApp(tester);
+    expect(find.byType(SideMenuFrame), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Menu and your account'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SideMenuFrame), findsOneWidget);
+    expect(find.text('My account'), findsOneWidget);
+  });
+
+  testWidgets('the tabs start under the top bar, not under the lamps', (
+    tester,
+  ) async {
+    await _pumpSignedInApp(tester);
+    expect(find.byType(AppTopBar), findsOneWidget);
+    expect(tester.getRect(find.byType(AppTopBar)).height, AppTopBar.height);
   });
 
   testWidgets(
@@ -77,6 +98,16 @@ void main() {
     await expectLater(
       find.byType(MatchNavBar),
       matchesGoldenFile('goldens/nav_bar_ar.png'),
+    );
+  });
+
+  testWidgets('the top bar matches the TopBar artboard', (tester) async {
+    await pumpComponentsOnPhone(tester, [
+      AppTopBar(initials: 'م ع', hasNews: true, onAvatarPressed: () {}),
+    ]);
+    await expectLater(
+      find.byType(AppTopBar),
+      matchesGoldenFile('goldens/top_bar_ar.png'),
     );
   });
 }

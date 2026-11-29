@@ -36,6 +36,36 @@ class ApiAuthRepository implements AuthRepository {
           ),
         ),
       );
+
+  @override
+  Future<SignedInAccount> signInWithUsernameAndPassword({
+    required String username,
+    required String password,
+    String? knownDeviceToken,
+  }) async => convertAuthTokensToSignedInAccount(
+    await _service.signInWithUsernameAndPassword(
+      LoginDto(
+        username: username,
+        password: password,
+        knownDeviceToken: knownDeviceToken,
+        device: DeviceDto(platform: _describeCurrentPlatform()),
+      ),
+    ),
+  );
+
+  @override
+  Future<SignedInAccount> registerWithUsernameAndPassword({
+    required String username,
+    required String password,
+  }) async => convertAuthTokensToSignedInAccount(
+    await _service.registerWithUsernameAndPassword(
+      RegisterDto(
+        username: username,
+        password: password,
+        device: DeviceDto(platform: _describeCurrentPlatform()),
+      ),
+    ),
+  );
 }
 
 DeviceDtoPlatformEnum _describeCurrentPlatform() =>

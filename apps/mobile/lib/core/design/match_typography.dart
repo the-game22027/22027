@@ -84,6 +84,8 @@ class MatchTypography extends ThemeExtension<MatchTypography> {
     ),
     digits: TextStyle(
       fontFamily: 'Oswald',
+      // Oswald has no Arabic letters: a mixed line like "+3 نقطة" would show empty boxes.
+      fontFamilyFallback: ['ReadexPro'],
       fontSize: 18,
       fontWeight: FontWeight.w700,
       height: 1.1,

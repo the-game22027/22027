@@ -139,9 +139,11 @@ class _StepButton extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(MatchSpacing.small),
-        child: SizedBox(
-          width: MatchSizes.touchTarget,
-          height: 32,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: MatchSizes.touchTarget,
+            minHeight: 32,
+          ),
           child: Center(
             child: Text(
               symbol,

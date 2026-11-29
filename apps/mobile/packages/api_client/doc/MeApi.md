@@ -9,10 +9,52 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**meControllerChangePasswordV1**](MeApi.md#mecontrollerchangepasswordv1) | **POST** /v1/me/password | Ends every session and returns a fresh one for this device, so the caller stays signed in.
 [**meControllerDeleteMeV1**](MeApi.md#mecontrollerdeletemev1) | **DELETE** /v1/me | 
 [**meControllerGetMeV1**](MeApi.md#mecontrollergetmev1) | **GET** /v1/me | 
 [**meControllerUpdateMeV1**](MeApi.md#mecontrollerupdatemev1) | **PATCH** /v1/me | 
 
+
+# **meControllerChangePasswordV1**
+> AuthTokensDto meControllerChangePasswordV1(changePasswordDto)
+
+Ends every session and returns a fresh one for this device, so the caller stays signed in.
+
+### Example
+```dart
+import 'package:api_client/api.dart';
+
+final api = ApiClient().getMeApi();
+final ChangePasswordDto changePasswordDto = ; // ChangePasswordDto | 
+
+try {
+    final response = api.meControllerChangePasswordV1(changePasswordDto);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling MeApi->meControllerChangePasswordV1: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **changePasswordDto** | [**ChangePasswordDto**](ChangePasswordDto.md)|  | 
+
+### Return type
+
+[**AuthTokensDto**](AuthTokensDto.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **meControllerDeleteMeV1**
 > meControllerDeleteMeV1()

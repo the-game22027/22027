@@ -20,6 +20,11 @@ void main() {
     test('puts username and display-name codes on their fields', () {
       expect(assign('USERNAME_TAKEN').username, english.usernameTaken);
       expect(assign('USERNAME_INVALID').username, english.usernameInvalid);
+      expect(assign('USERNAME_RESERVED').username, english.usernameInvalid);
+      expect(
+        assign('USERNAME_CHANGE_TOO_SOON').username,
+        english.usernameChangeTooSoon,
+      );
       expect(
         assign('DISPLAY_NAME_INVALID').displayName,
         english.displayNameInvalid,

@@ -52,3 +52,6 @@ lib/l10n/generated/
 
 # Local config with real (public) client ids
 config/*.local.json
+
+# Golden test failure output (written by flutter test on a mismatch)
+**/failures/
