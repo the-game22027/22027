@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-import 'package:the_game/core/design/match_typography.dart';
+import 'package:the_game/core/design/components/nav_tab_button.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The four tabs of the app, in reading order around the center button.
-enum AppTab { matches, ranking, squad, account }
+/// The four tabs of the app, in reading order around the center button. حسابي is no longer a tab:
+/// it lives in the side menu behind the avatar of the top bar (UI overhaul, PO 2026-11-29).
+enum AppTab { matches, ranking, squad, network }
 
-/// The bottom bar (artboard `Nav`): الماتشات · الترتيب · العب · الشلة · حسابي. The center button is
+/// The floating bottom bar (artboard `NavNext`): الماتشات · الترتيب · العب · الشلة · اكتشف. The center button is
 /// an action, not a tab: it opens the arena full screen (`docs/design/README.md`).
 class MatchNavBar extends StatelessWidget {
   const MatchNavBar({
@@ -21,7 +22,8 @@ class MatchNavBar extends StatelessWidget {
   final ValueChanged<AppTab> onTabSelected;
   final VoidCallback onPlayPressed;
 
-  static const _barHeight = 88.0;
+  static const _barHeight = 64.0;
+  static const _bottomGap = 22.0;
   static const _playButtonSize = 64.0;
 
   @override
@@ -29,7 +31,7 @@ class MatchNavBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     Widget tab(AppTab value, IconData icon, String label) => Expanded(
-      child: _TabButton(
+      child: NavTabButton(
         icon: icon,
         label: label,
         isSelected: value == currentTab,
@@ -37,101 +39,62 @@ class MatchNavBar extends StatelessWidget {
       ),
     );
     return SizedBox(
-      height: _barHeight + 30 + bottomInset,
+      height: _barHeight + _bottomGap + 40 + bottomInset,
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
-          Container(
-            height: _barHeight + bottomInset,
+          Padding(
             padding: EdgeInsetsDirectional.only(
-              start: 6,
-              end: 6,
-              bottom: bottomInset,
+              start: 10,
+              end: 10,
+              bottom: _bottomGap + bottomInset,
             ),
-            decoration: const BoxDecoration(
-              color: NightMatchColors.card,
-              border: Border(top: BorderSide(color: NightMatchColors.line)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                tab(
-                  AppTab.matches,
-                  Icons.calendar_month_outlined,
-                  l10n.commonTabMatches,
-                ),
-                tab(
-                  AppTab.ranking,
-                  Icons.leaderboard_outlined,
-                  l10n.commonTabRanking,
-                ),
-                const SizedBox(width: 80),
-                tab(AppTab.squad, Icons.groups_outlined, l10n.commonTabSquad),
-                tab(
-                  AppTab.account,
-                  Icons.person_outline_rounded,
-                  l10n.commonTabAccount,
-                ),
-              ],
+            child: Container(
+              height: _barHeight,
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                color: NightMatchColors.card.withValues(alpha: 0.94),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: NightMatchColors.faintLine),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x73000000),
+                    blurRadius: 30,
+                    offset: Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  tab(
+                    AppTab.matches,
+                    Icons.calendar_month_outlined,
+                    l10n.commonTabMatches,
+                  ),
+                  tab(
+                    AppTab.ranking,
+                    Icons.leaderboard_outlined,
+                    l10n.commonTabRanking,
+                  ),
+                  const SizedBox(width: 76),
+                  tab(AppTab.squad, Icons.groups_outlined, l10n.commonTabSquad),
+                  tab(
+                    AppTab.network,
+                    Icons.hub_outlined,
+                    l10n.commonTabNetwork,
+                  ),
+                ],
+              ),
             ),
           ),
           PositionedDirectional(
-            top: 0,
+            bottom: _bottomGap + bottomInset + _barHeight - 34,
             child: _PlayButton(
               label: l10n.commonTabPlay,
               onPressed: onPlayPressed,
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TabButton extends StatelessWidget {
-  const _TabButton({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isSelected ? NightMatchColors.amber : NightMatchColors.muted;
-    return Semantics(
-      selected: isSelected,
-      button: true,
-      child: InkResponse(
-        onTap: onTap,
-        child: Column(
-          children: [
-            Container(
-              width: 22,
-              height: 3,
-              decoration: BoxDecoration(
-                color: isSelected ? NightMatchColors.amber : Colors.transparent,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Icon(icon, size: 24, color: color),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: context.matchText.caption.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: color,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -158,7 +121,7 @@ class _PlayButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: NightMatchColors.amber,
               shape: BoxShape.circle,
-              border: Border.all(color: NightMatchColors.card, width: 4),
+              border: Border.all(color: NightMatchColors.pitchNight, width: 5),
               boxShadow: [
                 BoxShadow(
                   color: NightMatchColors.amber.withValues(alpha: 0.45),
@@ -170,15 +133,6 @@ class _PlayButton extends StatelessWidget {
               Icons.sports_soccer,
               size: 32,
               color: NightMatchColors.onAmber,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: context.matchText.caption.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: NightMatchColors.ink,
             ),
           ),
         ],

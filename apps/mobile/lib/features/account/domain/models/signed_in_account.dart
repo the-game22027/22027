@@ -17,5 +17,9 @@ abstract class SignedInAccount with _$SignedInAccount {
     /// True when this sign-in created the account: its [profileLocale] is then the server's
     /// default, not a language the player chose.
     required bool isNewUser,
+
+    /// Only from a password sign-in, when this device had no valid one: keep it for the next
+    /// sign-in with this username (ADR-0031).
+    String? knownDeviceToken,
   }) = _SignedInAccount;
 }

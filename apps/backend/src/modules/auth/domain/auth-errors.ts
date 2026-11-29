@@ -71,3 +71,67 @@ export class RecentSignInRequiredError extends DomainError {
     super('Sign in again to confirm this action.');
   }
 }
+
+export class InvalidCredentialsError extends DomainError {
+  readonly code = 'INVALID_CREDENTIALS';
+  readonly kind = 'UNAUTHENTICATED';
+
+  constructor() {
+    super('The username or password is wrong.');
+  }
+}
+
+export class TooManyLoginAttemptsError extends DomainError {
+  readonly code = 'TOO_MANY_ATTEMPTS';
+  readonly kind = 'RATE_LIMITED';
+
+  constructor() {
+    super('Too many failed sign-in attempts. Try again later.');
+  }
+}
+
+export class InvalidPasswordError extends DomainError {
+  readonly code = 'PASSWORD_INVALID';
+  readonly kind = 'VALIDATION';
+
+  constructor(minLength: number, maxLength: number) {
+    super(`The password must be between ${minLength} and ${maxLength} characters.`, { minLength, maxLength });
+  }
+}
+
+export class ProfileSetupRequiredError extends DomainError {
+  readonly code = 'PROFILE_SETUP_REQUIRED';
+  readonly kind = 'FORBIDDEN';
+
+  constructor() {
+    super('Choose a username before you continue.');
+  }
+}
+
+/** 403, never 401: the app treats a 401 on a signed-in route as an ended session and signs the player out. */
+export class CurrentPasswordWrongError extends DomainError {
+  readonly code = 'CURRENT_PASSWORD_WRONG';
+  readonly kind = 'FORBIDDEN';
+
+  constructor() {
+    super('The current password is wrong.');
+  }
+}
+
+export class PasswordNotSetError extends DomainError {
+  readonly code = 'PASSWORD_NOT_SET';
+  readonly kind = 'CONFLICT';
+
+  constructor() {
+    super('This account signs in with Google, Facebook or X and has no password to change.');
+  }
+}
+
+export class SignInBusyError extends DomainError {
+  readonly code = 'TRY_AGAIN_LATER';
+  readonly kind = 'RATE_LIMITED';
+
+  constructor() {
+    super('Too many sign-ins right now. Try again in a few seconds.');
+  }
+}

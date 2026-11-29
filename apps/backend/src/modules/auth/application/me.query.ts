@@ -7,6 +7,8 @@ export interface MeView {
   readonly id: string;
   readonly displayName: string;
   readonly username: string | null;
+  /** True until the player has a username (a first social sign-in); the app shows the "pick your name" screen. */
+  readonly needsProfileSetup: boolean;
   readonly avatarUrl: string | null;
   readonly locale: string;
   readonly favouriteTeamId: string | null;
@@ -32,6 +34,7 @@ export class MeQuery {
       id: account.id,
       displayName: account.displayName,
       username: account.username,
+      needsProfileSetup: account.username === null,
       avatarUrl: account.avatarUrl,
       locale: account.locale,
       favouriteTeamId: account.favouriteTeamId,

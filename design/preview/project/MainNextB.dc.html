@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الماتشات · خط الوقت</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #050D09; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="StadiumWorld" presence="Full" hint-size="390px,844px"></dc-import>
+  </div>
+
+  <div style="position: absolute; inset: 132px 0 0 0; overflow-y: auto; box-sizing: border-box; padding: 4px 16px 128px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 32px; line-height: 1.2">الماتشات</h1>
+      <a href="CompetitionSheet.dc.html" aria-label="فلتر الدوريات" style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: rgba(21,38,28,0.95); border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; font-size: 13px; font-weight: 600; text-decoration: none">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
+        كل الدوريات
+      </a>
+    </div>
+
+    <nav aria-label="الأسبوع" style="display: flex; justify-content: space-between; padding: 8px 6px; border-radius: 18px; background: rgba(10,21,16,0.92); border: 1px solid rgba(238,243,234,0.10)">
+      <sc-for list="{{ week }}" as="day" hint-placeholder-count="7">
+        <button type="button" onClick="{{ day.pick }}" aria-pressed="{{ day.pressed }}" style="width: 44px; min-height: 58px; padding: 0; border: 0; border-radius: 22px; background: {{ day.background }}; color: {{ day.color }}; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer">
+          <span style="font-size: 10.5px; color: {{ day.labelColor }}">{{ day.label }}</span>
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; line-height: 1">{{ day.date }}</span>
+          <span style="width: 5px; height: 5px; border-radius: 3px; background: {{ day.dot }}"></span>
+        </button>
+      </sc-for>
+    </nav>
+
+    <div style="position: sticky; top: 0; z-index: 1; display: flex; align-items: baseline; gap: 8px; padding: 6px 0; background: linear-gradient(180deg, rgba(5,13,9,0.95), rgba(5,13,9,0))">
+      <span style="font-family: Lalezar, sans-serif; font-size: 22px">النهارده</span>
+      <span style="font-size: 13px; color: #93A89A">الأربع 25 نوفمبر · 6 ماتشات</span>
+    </div>
+
+    <div style="position: relative; margin: 0 -8px 0 -4px; padding-right: 22px">
+      <div aria-hidden="true" style="position: absolute; top: 10px; bottom: 8px; right: 6px; width: 2px; background: linear-gradient(180deg, #F0443A 0%, rgba(240,68,58,0.4) 22%, rgba(238,243,234,0.14) 30%, rgba(238,243,234,0.14) 100%)"></div>
+      <sc-for list="{{ slots }}" as="slot" hint-placeholder-count="3">
+        <div style="position: relative; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span aria-hidden="true" style="position: absolute; top: 4px; right: -22px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 7px; background: {{ slot.node }}; border: 3px solid #050D09; box-shadow: {{ slot.nodeGlow }}"></span>
+            <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: {{ slot.timeColor }}; direction: ltr">{{ slot.time }}</span>
+            <span style="font-size: 12px; color: {{ slot.timeColor }}">{{ slot.period }}</span>
+            <span style="margin-right: auto; font-size: 12px; color: #93A89A">{{ slot.competition }}</span>
+          </div>
+          <sc-if value="{{ slot.isLive }}" hint-placeholder-val="{{ true }}">
+            <dc-import name="MatchCard" state="Live" home="مانشستر سيتي" away="بنفيكا" home-code="MCI" away-code="BEN" kickoff="7:45 م" home-score="1" away-score="1" footer="توقعك: سيتي يكسب 2-0" hint-size="342px,200px"></dc-import>
+          </sc-if>
+          <sc-if value="{{ slot.isEgypt }}" hint-placeholder-val="{{ false }}">
+            <dc-import name="MatchCard" state="Predicted" home="الأهلي" away="الزمالك" home-code="AHL" away-code="ZAM" kickoff="8:00 م" home-score="2" away-score="1" hint-size="342px,230px"></dc-import>
+          </sc-if>
+          <sc-if value="{{ slot.isLate }}" hint-placeholder-val="{{ false }}">
+            <dc-import name="MatchCard" state="Open" home="برشلونة" away="بايرن ميونخ" home-code="BAR" away-code="BAY" kickoff="10:00 م" home-score="–" away-score="–" hint-size="342px,230px"></dc-import>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="TopBar" layout="UnderLamps" hint-size="390px,132px"></dc-import>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0">
+    <dc-import name="NavNext" active="matches" hint-size="390px,104px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Option B, the timeline: a small week bar (a dot under days with matches, red when one is live), then the
+    // day as a vertical time rail. Matches hang from their kickoff time; the rail is red down to the live ones.
+    // The day's title sticks while scrolling.
+    const selected = (this.state && this.state.day) ?? 3;
+    const labels = ['الحد', 'الإتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+    const dates = ['22', '23', '24', '25', '26', '27', '28'];
+    const dots = ['#93A89A', '#93A89A', 'rgba(0,0,0,0)', '#F0443A', '#93A89A', '#93A89A', '#93A89A'];
+    const week = labels.map((label, index) => {
+      const on = index === selected;
+      return {
+        label: index === 3 ? 'النهارده' : label,
+        date: dates[index],
+        dot: dots[index],
+        pressed: on ? 'true' : 'false',
+        background: on ? '#FFB21A' : 'rgba(0,0,0,0)',
+        color: on ? '#1A1200' : '#F3F6EF',
+        labelColor: on ? '#1A1200' : '#93A89A',
+        pick: () => this.setState({ day: index }),
+      };
+    });
+    const slot = (time, period, competition, kind, live) => ({
+      time, period, competition,
+      isLive: kind === 'live', isEgypt: kind === 'egypt', isLate: kind === 'late',
+      node: live ? '#F0443A' : '#FFB21A',
+      nodeGlow: live ? '0 0 10px #F0443A' : 'none',
+      timeColor: live ? '#FF8A80' : '#F3F6EF',
+    });
+    return {
+      week,
+      slots: [
+        slot('7:45', 'م · لايف', 'أبطال أوروبا · ج 5', 'live', true),
+        slot('8:00', 'م', 'الدوري المصري · ج 12', 'egypt', false),
+        slot('10:00', 'م', 'أبطال أوروبا · ج 5', 'late', false),
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
