@@ -136,3 +136,8 @@ extension MatchTypographyOfContext on BuildContext {
   /// The Night match text styles of the app theme.
   MatchTypography get matchText => Theme.of(this).extension<MatchTypography>()!;
 }
+
+/// One size for the title of every page, tab roots and pushed screens alike (PO, 2026-11-29).
+extension PageTitleStyle on MatchTypography {
+  TextStyle get pageTitle => headline.copyWith(fontSize: 30, height: 1.2);
+}

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,11 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/segmented_tabs.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/core/design/worlds/pitch_world.dart';
-import 'package:the_game/core/design/worlds/world_look.dart';
+import 'package:the_game/core/design/worlds/art_world.dart';
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
@@ -65,18 +63,15 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
     final offlineError = friendsState.error;
     final showOfflineBanner =
         offlineError != null && isOfflineError(offlineError);
-    // Keep the title well below PitchWorld's floodlight lamps (y = 61).
-    final topClearance = math.max(
-      MediaQuery.paddingOf(context).top + MatchSpacing.large,
-      MatchSpacing.huge * 2 + MatchSpacing.medium,
-    );
+    // The shell's top padding already clears the top bar.
+    final topClearance = MediaQuery.paddingOf(context).top + MatchSpacing.large;
 
     return Scaffold(
       backgroundColor: NightMatchColors.pitchNight,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const PitchWorld(presence: WorldPresence.faint),
+          const ArtWorld(WorldArts.dugout),
           Column(
             children: [
               if (showOfflineBanner)
@@ -90,7 +85,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
                     MatchSpacing.screenGutter,
                     showOfflineBanner ? MatchSpacing.large : topClearance,
                     MatchSpacing.screenGutter,
-                    MatchSpacing.huge,
+                    MediaQuery.paddingOf(context).bottom + MatchSpacing.large,
                   ),
                   children: [
                     Row(
@@ -98,7 +93,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
                         Expanded(
                           child: Text(
                             l10n.squadTitle,
-                            style: context.matchText.headlineLarge,
+                            style: context.matchText.pageTitle,
                           ),
                         ),
                         Material(

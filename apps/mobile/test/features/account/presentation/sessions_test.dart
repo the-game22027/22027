@@ -2,12 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:the_game/app/app.dart';
 import 'package:the_game/features/account/presentation/views/sign_in_screen.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../../../helpers/in_memory_token_storage.dart';
+import '../../../helpers/open_account.dart';
 import '../../../helpers/test_overrides.dart';
 
 Map<String, Object?> _sessionJson(String id, {required bool current}) => {
@@ -55,8 +55,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('open-account')));
-    await tester.pumpAndSettle();
+    await openAccountFromSideMenu(tester);
     await tester.tap(find.byKey(const Key('open-sessions')));
     await tester.pumpAndSettle();
   }

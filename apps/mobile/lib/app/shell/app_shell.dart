@@ -15,8 +15,8 @@ import 'package:the_game/features/battles/lobby/presentation/widgets/room_link_o
 /// stack (go_router's stateful shell), so switching tabs never loses a player's place; the
 /// center button opens the arena over them, and the avatar opens the side menu.
 ///
-/// The tabs' worlds fill the whole screen; their content starts under the top bar because the
-/// shell raises the top padding they read from `MediaQuery`.
+/// The tabs' worlds fill the whole screen; their content starts under the top bar and ends above
+/// the nav bar because the shell sets the paddings they read from `MediaQuery`.
 class AppShell extends ConsumerWidget {
   const AppShell({required this.navigationShell, super.key});
 
@@ -29,9 +29,6 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileViewModelProvider).value;
     final media = MediaQuery.of(context);
-    final topPadding = media.padding.top > AppTopBar.height
-        ? media.padding.top
-        : AppTopBar.height;
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
@@ -41,7 +38,11 @@ class AppShell extends ConsumerWidget {
           children: [
             MediaQuery(
               data: media.copyWith(
-                padding: media.padding.copyWith(top: topPadding),
+                // The tabs start under the top bar and end above the floating nav bar.
+                padding: media.padding.copyWith(
+                  top: AppTopBar.heightOf(context),
+                  bottom: MatchNavBar.coveredHeightOf(context),
+                ),
               ),
               child: RoomLinkOutcomeListener(
                 child: RoomInviteBannerHost(child: navigationShell),

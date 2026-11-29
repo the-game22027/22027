@@ -10,6 +10,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/worlds/pitch_world.dart';
 import 'package:the_game/core/design/worlds/world_look.dart';
+import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
@@ -35,51 +36,56 @@ class PlayerCardSetupScreen extends ConsumerWidget {
     );
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: PitchWorld(
         presence: WorldPresence.faint,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                MatchSpacing.screenGutter,
-                topClearance,
-                MatchSpacing.screenGutter,
-                MatchSpacing.small,
-              ),
-              child: Text(
-                l10n.signInPlayerCardTitle,
-                style: context.matchText.headline.copyWith(fontSize: 36),
-              ),
-            ),
-            Expanded(
-              child: switch (profile) {
-                AsyncData(:final value) => ProfileForm(
-                  profile: value,
-                  submitLabel: l10n.signInStartButton,
-                  teams: teams,
-                  onSaved: () => context.go(AppRoutes.home),
+        child: KeyboardInsetPadding(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  MatchSpacing.screenGutter,
+                  topClearance,
+                  MatchSpacing.screenGutter,
+                  MatchSpacing.small,
                 ),
-                AsyncError(:final error) => Center(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.all(
-                      MatchSpacing.extraLarge,
-                    ),
-                    child: ErrorCard(
-                      title: l10n.signInPlayerCardTitle,
-                      message: describeErrorForUser(error, l10n),
-                      retryLabel: l10n.tryAgainButton,
-                      onRetry: () => ref.invalidate(profileViewModelProvider),
+                child: Text(
+                  l10n.signInPlayerCardTitle,
+                  style: context.matchText.headline.copyWith(fontSize: 36),
+                ),
+              ),
+              Expanded(
+                child: switch (profile) {
+                  AsyncData(:final value) => ProfileForm(
+                    profile: value,
+                    submitLabel: l10n.signInStartButton,
+                    teams: teams,
+                    onSaved: () => context.go(AppRoutes.home),
+                  ),
+                  AsyncError(:final error) => Center(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.all(
+                        MatchSpacing.extraLarge,
+                      ),
+                      child: ErrorCard(
+                        title: l10n.signInPlayerCardTitle,
+                        message: describeErrorForUser(error, l10n),
+                        retryLabel: l10n.tryAgainButton,
+                        onRetry: () => ref.invalidate(profileViewModelProvider),
+                      ),
                     ),
                   ),
-                ),
-                _ => const Padding(
-                  padding: EdgeInsetsDirectional.all(MatchSpacing.screenGutter),
-                  child: LoadingCards(),
-                ),
-              },
-            ),
-          ],
+                  _ => const Padding(
+                    padding: EdgeInsetsDirectional.all(
+                      MatchSpacing.screenGutter,
+                    ),
+                    child: LoadingCards(),
+                  ),
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

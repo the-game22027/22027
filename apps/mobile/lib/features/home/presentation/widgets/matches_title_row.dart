@@ -42,10 +42,7 @@ class MatchesTitleRow extends StatelessWidget {
             l10n.matchesHeaderTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.matchText.headline.copyWith(
-              fontSize: 32,
-              height: 1.2,
-            ),
+            style: context.matchText.pageTitle,
           ),
         ),
         const SizedBox(width: MatchSpacing.small),

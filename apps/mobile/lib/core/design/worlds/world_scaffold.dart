@@ -67,3 +67,18 @@ class WorldScaffold extends StatelessWidget {
     );
   }
 }
+
+/// For a screen whose world is inside its body: turn off the Scaffold's resize
+/// (`resizeToAvoidBottomInset: false`) and wrap the content in this, so only the content rises
+/// with the keyboard and the world stays still (PO, 2026-11-29).
+class KeyboardInsetPadding extends StatelessWidget {
+  const KeyboardInsetPadding({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: child,
+  );
+}

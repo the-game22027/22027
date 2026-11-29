@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_join_refusal.dart';
@@ -13,7 +14,7 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 Future<void> playWithFriend(BuildContext context, PublicUser friend) async {
   final container = ProviderScope.containerOf(context);
   final router = GoRouter.of(context);
-  final messenger = ScaffoldMessenger.of(context);
+  final overlay = Overlay.of(context, rootOverlay: true);
   final l10n = AppLocalizations.of(context);
   final refusal = await container
       .read(playWithFriendViewModelProvider.notifier)
@@ -24,6 +25,6 @@ Future<void> playWithFriend(BuildContext context, PublicUser friend) async {
     case 'PLAYER_BUSY':
       await router.push(PlayPaths.linkFailed(RoomJoinRefusal.busy));
     case _:
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorUnexpected)));
+      TopNotice.showOn(overlay, l10n.errorUnexpected);
   }
 }

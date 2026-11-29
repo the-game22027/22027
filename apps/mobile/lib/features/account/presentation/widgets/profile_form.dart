@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/design/components/match_buttons.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -77,9 +78,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
           );
       if (!mounted) return;
       if (hasSaved && widget.onSaved == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).profileSaved)),
-        );
+        TopNotice.show(context, AppLocalizations.of(context).profileSaved);
       }
       if (widget.onSaved != null) {
         widget.onSaved!();

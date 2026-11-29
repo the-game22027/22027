@@ -7,6 +7,7 @@ import 'package:the_game/core/design/components/pill.dart';
 import 'package:the_game/core/design/components/screen_header.dart';
 import 'package:the_game/core/design/components/solid_card.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -49,9 +50,7 @@ class SessionsScreen extends ConsumerWidget {
         .read(sessionsViewModelProvider.notifier)
         .revoke(session);
     if (error == null || !context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(describeErrorForUser(error, l10n))));
+    TopNotice.show(context, describeErrorForUser(error, l10n));
   }
 
   @override

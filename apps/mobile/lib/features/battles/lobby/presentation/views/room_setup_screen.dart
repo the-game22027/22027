@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/screen_header.dart';
 import 'package:the_game/core/design/components/segmented_tabs.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -39,9 +40,7 @@ class RoomSetupScreen extends ConsumerWidget {
       })
       ..listen(provider.select((state) => state.errorCode), (_, code) {
         if (code == null) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_errorText(l10n, code))));
+        TopNotice.show(context, _errorText(l10n, code));
       });
     final draft = setup.draft;
     return Scaffold(

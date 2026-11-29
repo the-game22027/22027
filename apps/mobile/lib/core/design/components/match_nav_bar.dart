@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/components/nav_tab_button.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
+import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -26,7 +27,14 @@ class MatchNavBar extends StatelessWidget {
 
   static const _barHeight = 64.0;
   static const _bottomGap = 22.0;
-  static const _playButtonSize = 64.0;
+  static const _playButtonSize = 48.0;
+
+  /// How far the button rises above the bar: highlighted, not oversized (PO, 2026-11-29).
+  static const _playButtonRise = 12.0;
+
+  /// How much of the screen bottom the bar covers on this phone; tabs keep their content above it.
+  static double coveredHeightOf(BuildContext context) =>
+      _barHeight + _bottomGap + MediaQuery.paddingOf(context).bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +49,7 @@ class MatchNavBar extends StatelessWidget {
       ),
     );
     return SizedBox(
-      height: _barHeight + _bottomGap + 40 + bottomInset,
+      height: _barHeight + _bottomGap + _playButtonRise + bottomInset,
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
@@ -78,7 +86,7 @@ class MatchNavBar extends StatelessWidget {
                     AppIcons.navRanking,
                     l10n.commonTabRanking,
                   ),
-                  const SizedBox(width: 76),
+                  _PlayLabel(label: l10n.commonTabPlay, onTap: onPlayPressed),
                   tab(AppTab.squad, AppIcons.navSquad, l10n.commonTabSquad),
                   tab(
                     AppTab.network,
@@ -90,7 +98,12 @@ class MatchNavBar extends StatelessWidget {
             ),
           ),
           PositionedDirectional(
-            bottom: _bottomGap + bottomInset + _barHeight - 34,
+            bottom:
+                _bottomGap +
+                bottomInset +
+                _barHeight +
+                _playButtonRise -
+                _playButtonSize,
             child: _PlayButton(
               label: l10n.commonTabPlay,
               onPressed: onPlayPressed,
@@ -123,7 +136,7 @@ class _PlayButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: NightMatchColors.amber,
               shape: BoxShape.circle,
-              border: Border.all(color: NightMatchColors.pitchNight, width: 5),
+              border: Border.all(color: NightMatchColors.pitchNight, width: 4),
               boxShadow: [
                 BoxShadow(
                   color: NightMatchColors.amber.withValues(alpha: 0.45),
@@ -133,11 +146,44 @@ class _PlayButton extends StatelessWidget {
             ),
             child: const AppIcon(
               AppIcons.ball,
-              size: 34,
+              size: 26,
               color: NightMatchColors.onAmber,
             ),
           ),
         ],
+      ),
+    ),
+  );
+}
+
+/// The title under the play button, like the other tabs' titles, in amber.
+class _PlayLabel extends StatelessWidget {
+  const _PlayLabel({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 76,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(bottom: 10),
+            child: Text(
+              label,
+              style: context.matchText.caption.copyWith(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: NightMatchColors.amber,
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );

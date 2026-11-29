@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/screen_header.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/errors/app_error.dart';
@@ -29,9 +30,7 @@ class FriendRequestsScreen extends ConsumerWidget {
       await action();
     } on Object catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(describeErrorForUser(error, l10n))),
-      );
+      TopNotice.show(context, describeErrorForUser(error, l10n));
     }
   }
 

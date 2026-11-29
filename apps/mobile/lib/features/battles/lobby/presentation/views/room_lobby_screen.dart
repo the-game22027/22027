@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/design/components/screen_header.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/worlds/pitch_world.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
@@ -30,9 +31,7 @@ class RoomLobbyScreen extends ConsumerWidget {
         code,
       ) {
         if (code == null) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_errorText(l10n, code))));
+        TopNotice.show(context, _errorText(l10n, code));
       })
       ..listen(
         battleSessionProvider.select((session) => session.battle?.battleId),
@@ -76,9 +75,7 @@ class RoomLobbyScreen extends ConsumerWidget {
     };
     context.go(AppRoutes.play);
     if (message != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      TopNotice.show(context, message);
     }
   }
 
