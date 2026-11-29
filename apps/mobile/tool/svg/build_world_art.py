@@ -18,6 +18,9 @@ import math
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python3 -I` leaves the script folder out
+from svg_paths import fix_quadratics_in_markup  # noqa: E402
+
 OUT = Path(__file__).resolve().parent.parent.parent / "assets" / "worlds"
 
 CHALK, AMBER, BLUE, RED, GREEN = "#EEF3EA", "#FFB21A", "#5BB8FF", "#F0443A", "#2FD36B"
@@ -60,7 +63,7 @@ def svg(base, body, defs="", fade=None):
     if fade:
         pieces.append(f'<rect x="0" y="{n(844 - fade[0])}" width="390" height="{n(fade[0])}" fill="url(#bottomFade)"/>')
     pieces.append("</svg>")
-    return "".join(pieces) + "\n"
+    return fix_quadratics_in_markup("".join(pieces)) + "\n"
 
 
 def blob_gradient(name, color, alpha):
