@@ -10,7 +10,8 @@ import 'package:the_game/core/design/night_match_colors.dart';
 enum MatchCardState { open, predicted, live, finished, postponed, cancelled }
 
 /// Component artboard `MatchCard`: one match with its prediction steppers or score. Takes plain
-/// values and callbacks (ADR-0030); the matches tab and the onboarding both show it.
+/// values and callbacks (ADR-0030); the matches tab and the onboarding both show it. Its team columns (96 px) shrink
+/// on a 360 px phone at 1.3× text size instead of overflowing (F18).
 class MatchCard extends StatelessWidget {
   const MatchCard({
     required this.state,
@@ -97,13 +98,18 @@ class MatchCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    kickoffLabel,
-                    style: context.matchText.caption.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                  Flexible(
+                    child: Text(
+                      kickoffLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.matchText.caption.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: MatchSpacing.small),
                   Pill(
                     label: pillLabel,
                     color: pillColor,
@@ -115,9 +121,13 @@ class MatchCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _TeamBadge(code: homeCode, name: homeName),
+                  Flexible(
+                    child: _TeamBadge(code: homeCode, name: homeName),
+                  ),
                   MatchCardScoreCenter(card: this),
-                  _TeamBadge(code: awayCode, name: awayName),
+                  Flexible(
+                    child: _TeamBadge(code: awayCode, name: awayName),
+                  ),
                 ],
               ),
               const SizedBox(height: MatchSpacing.medium),
@@ -161,6 +171,8 @@ class _TeamBadge extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             code,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: context.matchText.caption.copyWith(
               fontWeight: FontWeight.w500,
             ),
@@ -169,6 +181,8 @@ class _TeamBadge extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: context.matchText.label.copyWith(
             fontSize: 13,
