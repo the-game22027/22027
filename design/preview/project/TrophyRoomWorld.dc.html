@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>World · trophy room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #070C0A">
+  <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; inset: 0; opacity: {{ presence }}">
+    <defs>
+      <radialGradient id="tr-haze" cx="0.5" cy="0" r="0.75">
+        <stop offset="0" stop-color="#FFF4D6" stop-opacity="0.09"></stop>
+        <stop offset="1" stop-color="#FFF4D6" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="tr-pool" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#FFF4D6" stop-opacity="0.12"></stop>
+        <stop offset="1" stop-color="#FFF4D6" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="tr-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFD36B"></stop>
+        <stop offset="1" stop-color="#B9790A"></stop>
+      </linearGradient>
+      <radialGradient id="tr-halo" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#FFB21A" stop-opacity="0.35"></stop>
+        <stop offset="1" stop-color="#FFB21A" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <rect width="390" height="844" fill="#070C0A"></rect>
+    <g fill="none" stroke="rgba(238,243,234,0.06)" stroke-width="1">
+      <path d="M0 230h390M0 330h390"></path>
+    </g>
+    <g fill="none" stroke="rgba(255,178,26,0.22)" stroke-width="1.2">
+      <circle cx="40" cy="206" r="9"></circle><circle cx="72" cy="206" r="9"></circle><circle cx="318" cy="206" r="9"></circle><circle cx="350" cy="206" r="9"></circle>
+      <path d="M36 306h12v-14h-12zM66 306h12v-18h-12zM312 306h12v-16h-12zM344 306h12v-12h-12z"></path>
+    </g>
+    <ellipse cx="195" cy="0" rx="330" ry="420" fill="url(#tr-haze)"></ellipse>
+    <ellipse cx="195" cy="640" rx="200" ry="150" fill="url(#tr-pool)"></ellipse>
+    <ellipse cx="195" cy="560" rx="110" ry="110" fill="url(#tr-halo)"></ellipse>
+    <g fill="url(#tr-gold)" opacity="0.85">
+      <path d="M170 500 h50 v12 a25 25 0 0 1 -25 25 a25 25 0 0 1 -25 -25 z"></path>
+      <path d="M170 504 h-12 a10 10 0 0 0 12 18 M220 504 h12 a10 10 0 0 1 -12 18" fill="none" stroke="#E5A52A" stroke-width="3"></path>
+      <path d="M190 537 h10 v16 h-10z"></path>
+      <path d="M178 553 h34 v8 h-34z"></path>
+    </g>
+    <g fill="#0F1D16" stroke="rgba(238,243,234,0.10)" stroke-width="1">
+      <rect x="150" y="600" width="90" height="110" rx="4"></rect>
+      <rect x="60" y="640" width="88" height="70" rx="4"></rect>
+      <rect x="242" y="660" width="88" height="50" rx="4"></rect>
+    </g>
+    <g font-family="Oswald, sans-serif" font-weight="700" font-size="28" text-anchor="middle">
+      <text x="195" y="650" fill="rgba(255,178,26,0.45)">1</text>
+      <text x="104" y="680" fill="rgba(238,243,234,0.22)">2</text>
+      <text x="286" y="694" fill="rgba(238,243,234,0.18)">3</text>
+    </g>
+    <rect x="0" y="710" width="390" height="134" fill="#060A08"></rect>
+    <ellipse cx="195" cy="712" rx="170" ry="8" fill="rgba(255,178,26,0.08)"></ellipse>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"presence":{"editor":"enum","options":["Full","Faint"],"default":"Full"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The ranking tab: a dark trophy room, a soft pool of light on the cup over a 1-2-3 podium (no beams), medals on the shelves.
+    return { presence: (this.props.presence ?? 'Full') === 'Full' ? 1 : 0.45 };
+  }
+}
+</script>
+</body>
+</html>

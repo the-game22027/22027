@@ -22,8 +22,10 @@ ProfileFormErrors assignProfileSaveErrorToFields(
     switch (problem.code) {
       case 'DISPLAY_NAME_INVALID':
         return ProfileFormErrors(displayName: l10n.displayNameInvalid);
-      case 'USERNAME_INVALID':
+      case 'USERNAME_INVALID' || 'USERNAME_RESERVED':
         return ProfileFormErrors(username: l10n.usernameInvalid);
+      case 'USERNAME_CHANGE_TOO_SOON':
+        return ProfileFormErrors(username: l10n.usernameChangeTooSoon);
       case 'USERNAME_TAKEN':
         return ProfileFormErrors(username: l10n.usernameTaken);
       case 'VALIDATION_FAILED':

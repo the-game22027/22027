@@ -51,15 +51,6 @@ void main() {
       });
     });
 
-    test('removing the username sends an explicit null', () async {
-      await repository.updatePlayerAccountProfile(
-        const ProfileChanges(removeUsername: true),
-      );
-
-      final body = readJsonBody(adapter.sentRequests.single);
-      expect(body, {'username': null});
-    });
-
     test('sends the locale as its code', () async {
       await repository.updatePlayerAccountProfile(
         const ProfileChanges(locale: 'ar'),

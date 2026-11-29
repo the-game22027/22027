@@ -23,9 +23,7 @@ class _FakeProfileRepository implements ProfileRepository {
     ProfileChanges changes,
   ) async => profile = profile.copyWith(
     displayName: changes.displayName ?? profile.displayName,
-    username: changes.removeUsername
-        ? null
-        : (changes.username ?? profile.username),
+    username: changes.username ?? profile.username,
     favouriteTeamId: changes.removeFavouriteTeam
         ? null
         : (changes.favouriteTeamId ?? profile.favouriteTeamId),

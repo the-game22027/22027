@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/core/network/auth_interceptor.dart';
+import 'package:the_game/core/network/profile_setup_interceptor.dart';
 import 'package:the_game/core/network/request_headers_interceptor.dart';
 import 'package:the_game/core/network/safe_logging_interceptor.dart';
 import 'package:the_game/core/session/access_token_refresher.dart';
@@ -24,17 +25,26 @@ final dioWithoutAuthProvider = Provider<Dio>(
 final dioProvider = Provider<Dio>(
   (ref) => _createDioWithHeadersAndLogging(
     ref,
-    addAuthInterceptor: (interceptors) => interceptors.add(
-      AuthInterceptor(
-        retryDio: ref.watch(dioWithoutAuthProvider),
-        readSession: () => ref.read(sessionControllerProvider).value,
-        startSession: (session) =>
-            ref.read(sessionControllerProvider.notifier).startSession(session),
-        endSession: () =>
-            ref.read(sessionControllerProvider.notifier).endSession(),
-        accessTokenRefresher: ref.watch(accessTokenRefresherProvider),
+    addAuthInterceptor: (interceptors) => interceptors
+      ..add(
+        ProfileSetupInterceptor(
+          rememberProfileSetupIsNeeded: () => ref
+              .read(sessionControllerProvider.notifier)
+              .rememberWhetherProfileSetupIsNeeded(true),
+        ),
+      )
+      ..add(
+        AuthInterceptor(
+          retryDio: ref.watch(dioWithoutAuthProvider),
+          readSession: () => ref.read(sessionControllerProvider).value,
+          startSession: (session) => ref
+              .read(sessionControllerProvider.notifier)
+              .startSession(session),
+          endSession: () =>
+              ref.read(sessionControllerProvider.notifier).endSession(),
+          accessTokenRefresher: ref.watch(accessTokenRefresherProvider),
+        ),
       ),
-    ),
   ),
 );
 

@@ -36,11 +36,17 @@ String? findRedirectForSession({
 
   final isOnSignInScreen =
       location == AppRoutes.signIn ||
+      location == passwordSignInRoute ||
+      location == passwordRegisterRoute ||
       (isDevFlavor && location == AppRoutes.devSignIn);
 
   return switch (session) {
     AsyncData(value: null) ||
     AsyncError() => isOnSignInScreen ? null : AppRoutes.signIn,
+    AsyncData(value: final signedIn?) when signedIn.needsProfileSetup =>
+      location == playerCardSetupRoute ? null : playerCardSetupRoute,
+    // A new password account goes on to the player card for its name and team (optional).
+    AsyncData() when location == passwordRegisterRoute => playerCardSetupRoute,
     AsyncData() =>
       isOnSignInScreen || location == AppRoutes.splash ? AppRoutes.home : null,
     _ => location == AppRoutes.splash ? null : AppRoutes.splash,
