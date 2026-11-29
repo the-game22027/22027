@@ -66,13 +66,6 @@ class MatchNavBar extends StatelessWidget {
                 color: NightMatchColors.card,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: NightMatchColors.faintLine),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x73000000),
-                    blurRadius: 30,
-                    offset: Offset(0, 10),
-                  ),
-                ],
               ),
               child: Row(
                 children: [
@@ -137,12 +130,6 @@ class _PlayButton extends StatelessWidget {
               color: NightMatchColors.card,
               shape: BoxShape.circle,
               border: Border.all(color: NightMatchColors.line, width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: NightMatchColors.studioNight.withValues(alpha: 0.6),
-                  blurRadius: 14,
-                ),
-              ],
             ),
             child: const AppIcon(
               AppIcons.ball,

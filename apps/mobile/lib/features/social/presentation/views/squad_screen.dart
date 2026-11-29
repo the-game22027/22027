@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:the_game/core/design/components/message_cards.dart';
+import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/segmented_tabs.dart';
 import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
@@ -80,76 +80,91 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
                   child: OfflineBanner(message: l10n.friendsOfflineBanner),
                 ),
               Expanded(
-                child: ListView(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    MatchSpacing.screenGutter,
-                    showOfflineBanner ? MatchSpacing.large : topClearance,
-                    MatchSpacing.screenGutter,
-                    MediaQuery.paddingOf(context).bottom + MatchSpacing.large,
-                  ),
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.squadTitle,
-                            style: context.matchText.pageTitle,
-                          ),
-                        ),
-                        Material(
-                          color: NightMatchColors.raised,
-                          shape: const CircleBorder(),
-                          child: IconButton(
-                            key: const Key('squad-open-search'),
-                            tooltip: l10n.squadSearchTooltip,
-                            constraints: const BoxConstraints.tightFor(
-                              width: MatchSizes.touchTarget,
-                              height: MatchSizes.touchTarget,
-                            ),
-                            icon: const Icon(
-                              Icons.person_add_alt_1_outlined,
-                              color: NightMatchColors.ink,
-                            ),
-                            onPressed: () => context.push(squadSearchRoute),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (widget.roomInvite case final invite?) ...[
-                      const SizedBox(height: MatchSpacing.medium + 2),
-                      SquadRoomInviteBanner(
-                        invite: invite,
-                        onJoin: widget.onJoinRoomInvite,
-                        onDismiss: widget.onDismissRoomInvite,
-                      ),
-                    ],
-                    const SizedBox(height: MatchSpacing.medium + 2),
-                    SegmentedTabs<SquadTab>(
-                      options: [
-                        (SquadTab.friends, l10n.squadTabFriends),
-                        (SquadTab.leagues, l10n.squadTabLeagues),
-                      ],
-                      selected: _tab,
-                      onSelected: (next) => setState(() => _tab = next),
-                    ),
-                    const SizedBox(height: MatchSpacing.medium + 2),
-                    if (_tab == SquadTab.leagues)
-                      EmptyState(
-                        title: l10n.squadLeaguesEmptyTitle,
-                        message: l10n.squadLeaguesEmptyMessage,
+                child: PullToRefresh(
+                  onRefresh: () async {
+                    ref
+                      ..invalidate(friendsProvider)
+                      ..invalidate(
+                        friendRequestsProvider(FriendRequestDirection.incoming),
                       )
-                    else
-                      SquadFriendsTab(
-                        incomingCount: incomingCount,
-                        friendsState: friendsState,
-                        onOpenRequests: () => context.push(squadRequestsRoute),
-                        onOpenSearch: () => context.push(squadSearchRoute),
-                        onOpenProfile: (id) =>
-                            context.push(squadPlayerRoute(id)),
-                        onRetry: () => ref.invalidate(friendsProvider),
-                        onPlayWithFriend: widget.onPlayWithFriend,
+                      ..invalidate(
+                        friendRequestsProvider(FriendRequestDirection.outgoing),
+                      );
+                    await ref.read(friendsProvider.future);
+                  },
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      MatchSpacing.screenGutter,
+                      showOfflineBanner ? MatchSpacing.large : topClearance,
+                      MatchSpacing.screenGutter,
+                      MediaQuery.paddingOf(context).bottom + MatchSpacing.large,
+                    ),
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.squadTitle,
+                              style: context.matchText.pageTitle,
+                            ),
+                          ),
+                          Material(
+                            color: NightMatchColors.raised,
+                            shape: const CircleBorder(),
+                            child: IconButton(
+                              key: const Key('squad-open-search'),
+                              tooltip: l10n.squadSearchTooltip,
+                              constraints: const BoxConstraints.tightFor(
+                                width: MatchSizes.touchTarget,
+                                height: MatchSizes.touchTarget,
+                              ),
+                              icon: const Icon(
+                                Icons.person_add_alt_1_outlined,
+                                color: NightMatchColors.ink,
+                              ),
+                              onPressed: () => context.push(squadSearchRoute),
+                            ),
+                          ),
+                        ],
                       ),
-                  ],
+                      if (widget.roomInvite case final invite?) ...[
+                        const SizedBox(height: MatchSpacing.medium + 2),
+                        SquadRoomInviteBanner(
+                          invite: invite,
+                          onJoin: widget.onJoinRoomInvite,
+                          onDismiss: widget.onDismissRoomInvite,
+                        ),
+                      ],
+                      const SizedBox(height: MatchSpacing.medium + 2),
+                      SegmentedTabs<SquadTab>(
+                        options: [
+                          (SquadTab.friends, l10n.squadTabFriends),
+                          (SquadTab.leagues, l10n.squadTabLeagues),
+                        ],
+                        selected: _tab,
+                        onSelected: (next) => setState(() => _tab = next),
+                      ),
+                      const SizedBox(height: MatchSpacing.medium + 2),
+                      if (_tab == SquadTab.leagues)
+                        EmptyState(
+                          title: l10n.squadLeaguesEmptyTitle,
+                          message: l10n.squadLeaguesEmptyMessage,
+                        )
+                      else
+                        SquadFriendsTab(
+                          incomingCount: incomingCount,
+                          friendsState: friendsState,
+                          onOpenRequests: () =>
+                              context.push(squadRequestsRoute),
+                          onOpenSearch: () => context.push(squadSearchRoute),
+                          onOpenProfile: (id) =>
+                              context.push(squadPlayerRoute(id)),
+                          onRetry: () => ref.invalidate(friendsProvider),
+                          onPlayWithFriend: widget.onPlayWithFriend,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ],

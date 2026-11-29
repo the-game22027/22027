@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -68,84 +69,95 @@ class HomeScreen extends ConsumerWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  MatchSpacing.screenGutter,
-                  top,
-                  MatchSpacing.screenGutter,
-                  MatchSpacing.medium,
-                ),
-                sliver: SliverList.list(
-                  children: [
-                    MatchesTitleRow(
-                      chosenCount: chosen.length,
-                      onOpenFilter: hubState == null
-                          ? null
-                          : () => _openFilter(context, ref, hubState, overview),
-                    ),
-                    const SizedBox(height: MatchSpacing.medium),
-                    MatchesWeekBar(
-                      todayUtc: todayUtc,
-                      selectedDayOffset: dayOffset,
-                      overview: overview,
-                      onSelectDayOffset: ref
-                          .read(matchesDayOffsetProvider.notifier)
-                          .selectDayOffset,
-                    ),
-                  ],
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: MatchSpacing.screenGutter,
-                ),
-                sliver: SliverPersistentHeader(
-                  pinned: true,
-                  delegate: MatchesDayHeaderDelegate(
-                    dayUtc: todayUtc.add(Duration(days: dayOffset)),
-                    isToday: dayOffset == 0,
-                    matchCount: hubState == null
-                        ? null
-                        : slots.fold<int>(
-                            0,
-                            (sum, slot) => sum + slot.matches.length,
-                          ),
-                    l10n: l10n,
+          PullToRefresh(
+            edgeOffset: MediaQuery.paddingOf(context).top,
+            onRefresh: () async {
+              ref
+                ..invalidate(matchesHubViewModelProvider)
+                ..invalidate(matchesWeekOverviewProvider);
+              await ref.read(matchesHubViewModelProvider.future);
+            },
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    MatchSpacing.screenGutter,
+                    top,
+                    MatchSpacing.screenGutter,
+                    MatchSpacing.medium,
+                  ),
+                  sliver: SliverList.list(
+                    children: [
+                      MatchesTitleRow(
+                        chosenCount: chosen.length,
+                        onOpenFilter: hubState == null
+                            ? null
+                            : () =>
+                                  _openFilter(context, ref, hubState, overview),
+                      ),
+                      const SizedBox(height: MatchSpacing.medium),
+                      MatchesWeekBar(
+                        todayUtc: todayUtc,
+                        selectedDayOffset: dayOffset,
+                        overview: overview,
+                        onSelectDayOffset: ref
+                            .read(matchesDayOffsetProvider.notifier)
+                            .selectDayOffset,
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              SliverPadding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  MatchSpacing.screenGutter,
-                  MatchSpacing.small,
-                  MatchSpacing.screenGutter,
-                  bottomPadding,
+                SliverPadding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: MatchSpacing.screenGutter,
+                  ),
+                  sliver: SliverPersistentHeader(
+                    pinned: true,
+                    delegate: MatchesDayHeaderDelegate(
+                      dayUtc: todayUtc.add(Duration(days: dayOffset)),
+                      isToday: dayOffset == 0,
+                      matchCount: hubState == null
+                          ? null
+                          : slots.fold<int>(
+                              0,
+                              (sum, slot) => sum + slot.matches.length,
+                            ),
+                      l10n: l10n,
+                    ),
+                  ),
                 ),
-                sliver: MatchesDaySlivers(
-                  hub: hub,
-                  slots: slots,
-                  nowUtc: nowUtc,
-                  onAdjustPrediction:
-                      (match, {required isHome, required delta}) {
-                        unawaited(
-                          ref
-                              .read(matchesHubViewModelProvider.notifier)
-                              .adjustPrediction(
-                                match,
-                                isHome: isHome,
-                                delta: delta,
-                              ),
-                        );
-                      },
-                  onOpenMatch: (match) =>
-                      context.push(HomePaths.matchDetails(match.id)),
-                  onPlay: () => context.push(AppRoutes.play),
-                  onRetry: () => ref.invalidate(matchesHubViewModelProvider),
+                SliverPadding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    MatchSpacing.screenGutter,
+                    MatchSpacing.small,
+                    MatchSpacing.screenGutter,
+                    bottomPadding,
+                  ),
+                  sliver: MatchesDaySlivers(
+                    hub: hub,
+                    slots: slots,
+                    nowUtc: nowUtc,
+                    onAdjustPrediction:
+                        (match, {required isHome, required delta}) {
+                          unawaited(
+                            ref
+                                .read(matchesHubViewModelProvider.notifier)
+                                .adjustPrediction(
+                                  match,
+                                  isHome: isHome,
+                                  delta: delta,
+                                ),
+                          );
+                        },
+                    onOpenMatch: (match) =>
+                        context.push(HomePaths.matchDetails(match.id)),
+                    onPlay: () => context.push(AppRoutes.play),
+                    onRetry: () => ref.invalidate(matchesHubViewModelProvider),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

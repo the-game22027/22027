@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -80,7 +81,7 @@ class _TopNoticeCardState extends State<_TopNoticeCard>
 
   /// Jumps to the leaving part of the animation.
   void _close() {
-    if (_life.value < 0.92) _life.value = 0.92;
+    if (_life.value < 0.92) _life.forward(from: 0.92);
   }
 
   @override
@@ -91,7 +92,8 @@ class _TopNoticeCardState extends State<_TopNoticeCard>
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top + MatchSpacing.small;
+    // Under the top bar, so it never covers it.
+    final top = AppTopBar.heightOf(context) + MatchSpacing.small;
     return PositionedDirectional(
       top: top,
       start: MatchSpacing.screenGutter,
@@ -106,9 +108,11 @@ class _TopNoticeCardState extends State<_TopNoticeCard>
           ),
         ),
         child: GestureDetector(
+          // A flick up, left or right sends it away.
           onVerticalDragEnd: (details) {
             if ((details.primaryVelocity ?? 0) < 0) _close();
           },
+          onHorizontalDragEnd: (_) => _close(),
           child: Semantics(
             liveRegion: true,
             child: Material(
@@ -141,7 +145,12 @@ class _TopNoticeCardState extends State<_TopNoticeCard>
                             ),
                           ),
                           if (widget.detail case final detail?)
-                            Text(detail, style: context.matchText.caption),
+                            Text(
+                              detail,
+                              style: context.matchText.caption.copyWith(
+                                fontSize: 11.5,
+                              ),
+                            ),
                         ],
                       ),
                     ),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/pill.dart';
+import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/screen_header.dart';
 import 'package:the_game/core/design/components/solid_card.dart';
 import 'package:the_game/core/design/components/status_views.dart';
@@ -83,14 +83,21 @@ class SessionsScreen extends ConsumerWidget {
                   title: l10n.accountSessionsEmptyTitle,
                   message: l10n.accountSessionsEmptyMessage,
                 ),
-                AsyncData(:final value) => ListView.separated(
-                  itemCount: value.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: MatchSpacing.small),
-                  itemBuilder: (context, index) => _SessionRow(
-                    session: value[index],
-                    onRevoke: () =>
-                        _confirmAndRevoke(context, ref, value[index]),
+                AsyncData(:final value) => PullToRefresh(
+                  onRefresh: () async {
+                    ref.invalidate(sessionsViewModelProvider);
+                    await ref.read(sessionsViewModelProvider.future);
+                  },
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: value.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: MatchSpacing.small),
+                    itemBuilder: (context, index) => _SessionRow(
+                      session: value[index],
+                      onRevoke: () =>
+                          _confirmAndRevoke(context, ref, value[index]),
+                    ),
                   ),
                 ),
                 AsyncError(:final error) => ErrorCard(
