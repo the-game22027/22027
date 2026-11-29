@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/pill.dart';
 import 'package:the_game/core/design/components/player_avatar.dart';
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -68,7 +70,7 @@ class RoomMemberTile extends StatelessWidget {
             if (onRemove != null)
               IconButton(
                 tooltip: l10n.roomRemoveMemberLabel(name),
-                icon: const Icon(Icons.close_rounded, size: 18),
+                icon: const AppIcon(AppIcons.close, size: 18),
                 color: NightMatchColors.muted,
                 onPressed: onRemove,
               ),

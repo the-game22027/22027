@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -72,7 +74,7 @@ class RoomInviteSheet extends ConsumerWidget {
                     backgroundColor: NightMatchColors.raised,
                     foregroundColor: NightMatchColors.ink,
                   ),
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: const AppIcon(AppIcons.close, size: 18),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -82,7 +84,7 @@ class RoomInviteSheet extends ConsumerWidget {
               onChanged: viewModel.search,
               decoration: InputDecoration(
                 hintText: l10n.roomInviteSearchHint,
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: const AppIcon(AppIcons.search),
               ),
             ),
             const SizedBox(height: 14),

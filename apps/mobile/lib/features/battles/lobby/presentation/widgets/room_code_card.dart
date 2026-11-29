@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/solid_card.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -55,7 +56,7 @@ class RoomCodeCard extends StatelessWidget {
               Expanded(
                 child: AmberButton(
                   label: l10n.roomShareLinkButton,
-                  icon: Icons.ios_share_rounded,
+                  icon: AppIcons.share,
                   onPressed: onShareLink,
                 ),
               ),
@@ -63,7 +64,7 @@ class RoomCodeCard extends StatelessWidget {
               Expanded(
                 child: SecondaryButton(
                   label: l10n.roomInviteFriendsButton,
-                  icon: Icons.person_add_alt_1_rounded,
+                  icon: AppIcons.userPlus,
                   onPressed: onInviteFriends,
                 ),
               ),

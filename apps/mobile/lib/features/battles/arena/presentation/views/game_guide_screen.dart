@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/pill.dart';
 import 'package:the_game/core/design/game_accents.dart';
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -59,8 +61,8 @@ class GameGuideScreen extends StatelessWidget {
                 shape: const CircleBorder(),
                 child: IconButton(
                   tooltip: l10n.playBackToGamesButton,
-                  icon: const Icon(
-                    Icons.close_rounded,
+                  icon: const AppIcon(
+                    AppIcons.close,
                     color: NightMatchColors.ink,
                   ),
                   onPressed: () => context.pop(),
@@ -132,7 +134,7 @@ class _GuideSheet extends StatelessWidget {
           const SizedBox(height: MatchSpacing.extraLarge),
           AmberButton(
             label: l10n.playWithFriendsButton,
-            icon: Icons.group_add_outlined,
+            icon: AppIcons.userPlus,
             onPressed: () => context.push(
               '${PlayPaths.newRoom}?gameType=${convertGameTypeToCode(gameType)}',
             ),

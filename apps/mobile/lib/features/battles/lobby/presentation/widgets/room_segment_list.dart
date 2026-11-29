@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -70,7 +72,7 @@ class RoomSegmentList extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: l10n.roomRemoveGameLabel,
-                      icon: const Icon(Icons.close_rounded, size: 18),
+                      icon: const AppIcon(AppIcons.close, size: 18),
                       color: NightMatchColors.muted,
                       onPressed: segments.length > 1
                           ? () => onRemove(index)
@@ -133,7 +135,7 @@ class _Stepper extends StatelessWidget {
         children: [
           IconButton(
             tooltip: l10n.roomRoundsLess,
-            icon: const Icon(Icons.remove_rounded, size: 18),
+            icon: const AppIcon(AppIcons.minus, size: 18),
             color: NightMatchColors.ink,
             disabledColor: NightMatchColors.disabled,
             onPressed: rounds > 1 ? () => onChange(-1) : null,
@@ -148,7 +150,7 @@ class _Stepper extends StatelessWidget {
           ),
           IconButton(
             tooltip: l10n.roomRoundsMore,
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const AppIcon(AppIcons.plus, size: 18),
             color: NightMatchColors.ink,
             disabledColor: NightMatchColors.disabled,
             onPressed: rounds < maxRounds ? () => onChange(1) : null,
