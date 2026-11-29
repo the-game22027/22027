@@ -34,7 +34,15 @@ class FakeMatchesHubRepository implements MatchesHubRepository {
     required DateTime toUtc,
     String? competitionId,
   }) async {
-    final matches = matchesByDay[fromUtc.day] ?? const [];
+    // Every day of the range [fromUtc, toUtc), like the server.
+    final matches = [
+      for (
+        var day = fromUtc;
+        day.isBefore(toUtc);
+        day = day.add(const Duration(days: 1))
+      )
+        ...?matchesByDay[day.day],
+    ];
     if (competitionId == null) return matches;
     return [
       for (final match in matches)

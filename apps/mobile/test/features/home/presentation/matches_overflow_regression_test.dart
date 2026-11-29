@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/features/home/domain/repositories/matches_hub_repository.dart';
 import 'package:the_game/features/home/home_providers.dart';
+import 'package:the_game/features/home/presentation/view_models/matches_competition_filter.dart';
 import 'package:the_game/features/home/presentation/view_models/matches_hub_view_model.dart';
 import 'package:the_game/features/home/presentation/views/home_screen.dart';
 import 'package:the_game/features/home/presentation/views/match_details_screen.dart';
@@ -91,12 +92,15 @@ void main() {
           child: const HomeScreen(),
         );
         for (var step = 0; step < 5; step++) {
-          await tester.drag(find.byType(ListView), const Offset(0, -350));
+          await tester.drag(
+            find.byType(CustomScrollView),
+            const Offset(0, -350),
+          );
           await tester.pumpAndSettle();
         }
-        container
-            .read(matchesHubViewModelProvider.notifier)
-            .selectCompetition('c-2');
+        container.read(matchesCompetitionFilterProvider.notifier).choose({
+          'c-2',
+        });
         await tester.pumpAndSettle();
 
         await _pumpMatchesSurface(

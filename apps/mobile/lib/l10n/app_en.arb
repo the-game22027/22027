@@ -1148,6 +1148,21 @@
     "description": "Matches (Carbon's matches block, screens-plan §4)."
   },
   "matchesFilterAll": "All",
+  "matchesFilterPillAll": "All leagues",
+  "matchesFilterPillMany": "{count} leagues",
+  "@matchesFilterPillMany": {"placeholders": {"count": {"type": "int"}}},
+  "matchesFilterPillLabel": "Filter leagues",
+  "matchesWeekBarLabel": "The week",
+  "matchesDayCount": "{count, plural, =0{No matches} =1{1 match} other{{count} matches}}",
+  "@matchesDayCount": {"placeholders": {"count": {"type": "int"}}},
+  "matchesSlotLive": "Live",
+  "matchesSheetTitle": "Leagues",
+  "matchesSheetClear": "Clear",
+  "matchesSheetHint": "Pick one league or more. The numbers are the matches of the days in the bar.",
+  "matchesSheetApplyAll": "Show all leagues",
+  "matchesSheetApplyOne": "Show 1 league",
+  "matchesSheetApplyMany": "Show {count} leagues",
+  "@matchesSheetApplyMany": {"placeholders": {"count": {"type": "int"}}},
   "@matchesFilterAll": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."
   },
