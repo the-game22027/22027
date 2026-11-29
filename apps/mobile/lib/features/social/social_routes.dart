@@ -6,12 +6,15 @@ import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/social/presentation/views/friend_profile_screen.dart';
 import 'package:the_game/features/social/presentation/views/friend_requests_screen.dart';
 import 'package:the_game/features/social/presentation/views/friend_search_screen.dart';
+import 'package:the_game/features/social/presentation/views/network_screen.dart';
 import 'package:the_game/features/social/presentation/views/squad_screen.dart';
 
-/// Sub-routes owned by the social feature inside the squad tab.
+/// Sub-routes owned by the social feature inside the squad and network tabs.
 const squadSearchRoute = '${AppRoutes.squad}/search';
 const squadRequestsRoute = '${AppRoutes.squad}/requests';
 String squadPlayerRoute(String userId) => '${AppRoutes.squad}/player/$userId';
+String networkPlayerRoute(String userId) =>
+    '${AppRoutes.network}/player/$userId';
 
 /// Starts a game with a friend; the app router passes the battles feature's action, so this
 /// feature never imports battles.
@@ -36,6 +39,25 @@ List<RouteBase> buildSquadTabRoutes({
         path: 'requests',
         builder: (context, state) => const FriendRequestsScreen(),
       ),
+      GoRoute(
+        path: 'player/:userId',
+        builder: (context, state) => FriendProfileScreen(
+          userId: state.pathParameters['userId']!,
+          onPlayWith: (friend) => playWithFriend(context, friend),
+        ),
+      ),
+    ],
+  ),
+];
+
+/// The Network / Discover tab (Neon's track, F4b): its root and player profile sub-route.
+List<RouteBase> buildNetworkTabRoutes({
+  required PlayWithFriendAction playWithFriend,
+}) => [
+  GoRoute(
+    path: AppRoutes.network,
+    builder: (context, state) => const NetworkScreen(),
+    routes: [
       GoRoute(
         path: 'player/:userId',
         builder: (context, state) => FriendProfileScreen(

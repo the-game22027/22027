@@ -13,6 +13,8 @@ import 'package:the_game/features/social/presentation/view_models/social_queries
 class NetworkViewModel extends Notifier<NetworkState> {
   final Map<String, String> _idempotencyKeys = {};
   int _keySequence = 0;
+  List<FriendRequest>? _lastIncoming;
+  List<FriendRequest>? _lastOutgoing;
 
   @override
   NetworkState build() {
@@ -23,9 +25,10 @@ class NetworkViewModel extends Notifier<NetworkState> {
     final outgoingPage = ref.watch(
       friendRequestsProvider(FriendRequestDirection.outgoing),
     );
+    if (incomingPage.asData case final data?) _lastIncoming = data.value.items;
+    if (outgoingPage.asData case final data?) _lastOutgoing = data.value.items;
     final friends =
-        ref.watch(friendsProvider).asData?.value.items ??
-        const <ConnectedUser>[];
+        ref.watch(friendsProvider).value?.items ?? const <ConnectedUser>[];
     final searchPage = draft.searchQuery.length >= 2
         ? ref.watch(userSearchProvider(draft.searchQuery))
         : null;
@@ -34,6 +37,8 @@ class NetworkViewModel extends Notifier<NetworkState> {
     return NetworkState(
       incomingRequests: incomingPage.whenData((page) => page.items),
       outgoingRequests: outgoingPage.whenData((page) => page.items),
+      cachedIncoming: _lastIncoming,
+      cachedOutgoing: _lastOutgoing,
       friendIds: {for (final friend in friends) friend.user.id},
       sentUserIds: draft.sentUserIds,
       searchQuery: draft.searchQuery,

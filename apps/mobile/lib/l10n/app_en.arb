@@ -1868,6 +1868,54 @@
   "@minesYouLabel": {
     "description": "Short self label in Mines feed subtitles."
   },
+  "networkAcceptButton": "Accept",
+  "@networkAcceptButton": {
+    "description": "Primary button on an incoming friend request card on the Discover tab."
+  },
+  "networkCancelButton": "Cancel",
+  "@networkCancelButton": {
+    "description": "Text button on an outgoing friend request card on the Discover tab."
+  },
+  "networkClearSearchTooltip": "Clear search",
+  "@networkClearSearchTooltip": {
+    "description": "Tooltip for the clear button inside the Discover tab search field."
+  },
+  "networkEmptyMessage": "No requests right now. Search for your friends by username, or send them a room link.",
+  "@networkEmptyMessage": {
+    "description": "Body copy when the Discover tab has no incoming or outgoing requests."
+  },
+  "networkEmptyTitle": "The stands are quiet",
+  "@networkEmptyTitle": {
+    "description": "Headline when the Discover tab has no incoming or outgoing requests."
+  },
+  "networkIncomingHeading": "Incoming requests",
+  "@networkIncomingHeading": {
+    "description": "Section heading for incoming friend requests on the Discover tab."
+  },
+  "networkOfflineBanner": "You're offline. Showing the last data we saw; requests will send when you're back.",
+  "@networkOfflineBanner": {
+    "description": "Banner shown on the Discover tab while the device cannot reach the server."
+  },
+  "networkOutgoingHeading": "Sent requests",
+  "@networkOutgoingHeading": {
+    "description": "Section heading for outgoing friend requests on the Discover tab."
+  },
+  "networkSearchLabel": "Find someone",
+  "@networkSearchLabel": {
+    "description": "Accessibility label for the Discover tab search field."
+  },
+  "networkSearchPlaceholder": "Search by name or @username",
+  "@networkSearchPlaceholder": {
+    "description": "Placeholder text inside the Discover tab search field."
+  },
+  "networkSubtitle": "Friend requests and people to play with",
+  "@networkSubtitle": {
+    "description": "Subtitle under the Discover tab headline."
+  },
+  "networkTitle": "Discover",
+  "@networkTitle": {
+    "description": "Headline of the Network / Discover tab."
+  },
   "onboardingBattleAnswerLabel": "Your answer",
   "@onboardingBattleAnswerLabel": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
