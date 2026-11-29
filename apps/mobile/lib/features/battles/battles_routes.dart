@@ -15,6 +15,10 @@ import 'package:the_game/features/battles/lobby/presentation/views/room_setup_sc
 abstract final class PlayPaths {
   static String gameGuide(GameType gameType) =>
       '${AppRoutes.play}/games/${convertGameTypeToCode(gameType)}';
+
+  /// Customize a game before playing it: rounds, level and a new round (ADR-0032).
+  static String gameSetup(GameType gameType) =>
+      '${AppRoutes.play}/games/${convertGameTypeToCode(gameType)}/setup';
   static const searching = '${AppRoutes.play}/searching';
 
   /// The live battle: match found, segment intros, the game, the end (one host screen).
@@ -40,6 +44,18 @@ final List<RouteBase> battlesRoutes = [
         builder: (context, state) => GameGuideScreen(
           gameType: findGameTypeByCode(state.pathParameters['gameType'] ?? ''),
         ),
+        routes: [
+          // TODO(orchestrator): the customization screen (ADR-0032) replaces this stub, which
+          // opens how the game plays until it lands.
+          GoRoute(
+            path: 'setup',
+            builder: (context, state) => GameGuideScreen(
+              gameType: findGameTypeByCode(
+                state.pathParameters['gameType'] ?? '',
+              ),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: 'searching',

@@ -308,6 +308,10 @@
   "@playAuctionTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "playBackButton": "Back",
+  "@playBackButton": {
+    "description": "Play home: the pill under the floodlights that closes the arena."
+  },
   "playBackToGamesButton": "Back to games",
   "@playBackToGamesButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
@@ -352,6 +356,76 @@
   "@playBuzzerTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "playCardHookAuction": "Bid on how many names.. then prove it",
+  "@playCardHookAuction": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookBridge": "A player who scored for both clubs",
+  "@playCardHookBridge": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookBuzzer": "Clues appear one by one.. buzz first",
+  "@playCardHookBuzzer": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookGrid": "Each cell is two clubs.. a player for both",
+  "@playCardHookGrid": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookHex": "A cell, a letter.. reach the other side",
+  "@playCardHookHex": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookHighPress": "Condition cards pile up.. raise or challenge",
+  "@playCardHookHighPress": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookImposter": "Everyone knows the player.. except one",
+  "@playCardHookImposter": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookLineup": "A famous lineup.. with a fake in it",
+  "@playCardHookLineup": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookMines": "Bury mines in the list",
+  "@playCardHookMines": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookOneTwo": "Every name links to the one before",
+  "@playCardHookOneTwo": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookThread": "5 rooms, each answer opens the next",
+  "@playCardHookThread": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookVault": "4 numbers = the code.. open it first",
+  "@playCardHookVault": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookWhoIsPlayer": "Facts one by one.. guess before your rival",
+  "@playCardHookWhoIsPlayer": {
+    "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHowToPlayLabel": "How to play {game}",
+  "@playCardHowToPlayLabel": {
+    "description": "Play home: the label a screen reader says for a game card button.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "playCardOpenLabel": "Set up {game}",
+  "@playCardOpenLabel": {
+    "description": "Play home: the label a screen reader says for a game card button.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
   "playExit": "Exit",
   "@playExit": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
@@ -360,7 +434,7 @@
   "@playFriendsRoomButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playGamesHint": "Tap a game to see how it plays",
+  "playGamesHint": "Tap a game to set it up · (i) = how it plays",
   "@playGamesHint": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
