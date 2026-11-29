@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_choice_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -26,7 +28,8 @@ class RoomTopicRow extends StatelessWidget {
     return RoomChoiceRow(
       cards: [
         RoomChoiceCard(
-          icon: Icons.public_rounded,
+          buildMark: (color) =>
+              AppIcon(AppIcons.stadium, color: color, size: 19),
           label: l10n.roomTopicsGeneral,
           actionLabel: l10n.roomPickTopicLabel(l10n.roomTopicsGeneral),
           actionKey: const Key('topic-general'),
@@ -35,7 +38,8 @@ class RoomTopicRow extends StatelessWidget {
         ),
         for (final topic in topics)
           RoomChoiceCard(
-            icon: Icons.sell_outlined,
+            buildMark: (color) =>
+                AppIcon(AppIcons.ball, color: color, size: 19),
             label: topic.name,
             actionLabel: l10n.roomPickTopicLabel(topic.name),
             actionKey: Key('topic-${topic.slug}'),

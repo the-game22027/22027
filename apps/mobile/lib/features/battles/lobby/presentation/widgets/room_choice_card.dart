@@ -31,7 +31,7 @@ class RoomChoiceRow extends StatelessWidget {
 /// once it is picked). Only the button acts; the card is a label.
 class RoomChoiceCard extends StatelessWidget {
   const RoomChoiceCard({
-    required this.icon,
+    required this.buildMark,
     required this.label,
     required this.actionLabel,
     required this.onPressed,
@@ -44,7 +44,8 @@ class RoomChoiceCard extends StatelessWidget {
 
   static const width = 124.0;
 
-  final IconData icon;
+  /// Draws the card's mark in the given colour (a game's logo, a topic's ball).
+  final Widget Function(Color color) buildMark;
   final String label;
   final String actionLabel;
   final String? tag;
@@ -82,7 +83,7 @@ class RoomChoiceCard extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: accent.withValues(alpha: 0.5)),
               ),
-              child: Icon(icon, color: accent, size: 19),
+              child: buildMark(accent),
             ),
             const Spacer(),
             if (tag != null)

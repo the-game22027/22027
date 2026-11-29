@@ -21,7 +21,8 @@ class RoomGameRow extends StatelessWidget {
       cards: [
         for (final gameType in playableGameTypes)
           RoomChoiceCard(
-            icon: findGameIcon(gameType),
+            buildMark: (color) =>
+                Icon(findGameIcon(gameType), color: color, size: 19),
             label: describeGameGuide(gameType, l10n).name,
             actionLabel: l10n.roomAddGameLabel(
               describeGameGuide(gameType, l10n).name,
