@@ -200,7 +200,6 @@ def auction_hall():
         + f'<g {ink(CHALK, 0.10)} stroke-width="1.6"><path d="M55 770 A 140 90 0 0 1 335 770"/>'
           f'<path d="M95 770 A 100 62 0 0 1 295 770" stroke-dasharray="5 7"/>' + rect(165, 654, 60, 22, rx=6)
         + line(195, 676, 195, 736) + line(145, 736, 245, 736) + "</g>"
-        + f'<g {ink(CHALK, 0.05)} stroke-width="1.4"><path d="M195 130 L42 660"/><path d="M195 130 L348 660"/></g>'
         + rect(0, 742.5, 390, 17, f'{ink(fill, 0.45, "fill")} {ink(CHALK, edge)} stroke-width="1"')
     )
     return base, svg(base, body, fade=(240, 0.45, 0.96))
