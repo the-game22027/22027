@@ -61,6 +61,21 @@ An SVG that uses any of these is refused in review (TEAM-RULES §5):
 2. Add it to the gallery test and look at `goldens/icon_gallery_*.png`, or for a world, at its golden
    next to the artboard.
 
+## Worlds
+
+`assets/worlds/<world>.svg` are the scenery of the game worlds, 390 × 844, written by
+`python3 -I tool/svg/build_world_art.py` (`--check` fails when the files differ). The script holds the
+geometry copied from each artboard; edit it, never the SVG. `worlds.md` lists, per world, what the file
+holds and what the world engine must draw (glows, tint, lamps, players, per-mode colours) with the numbers.
+
+```dart
+Stack(children: [ColoredBox(color: WorldArts.minefield.baseColor), /* glows */ WorldArt(WorldArts.minefield), /* props, tint */])
+```
+
+`WorldArtCache.precacheAll(context)` decodes every world once at startup (the shell calls it); `WorldArt`
+then paints on the first frame. Without it, a world appears a moment after its screen.
+A vector_graphics gotcha: `opacity="0"` crashes the compiler (`Infinity or NaN toInt`); the script never writes it.
+
 ## Why `vector_graphics` and not `SvgPicture.asset`
 
 `SvgPicture.asset` parses the SVG text when the screen first draws, which shows as a flicker. A
