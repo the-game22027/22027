@@ -2,22 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/screen_header.dart';
-import 'package:the_game/core/design/components/segmented_tabs.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
-import 'package:the_game/core/design/match_typography.dart';
-import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/design/worlds/arena_world.dart';
+import 'package:the_game/core/design/worlds/world_scaffold.dart';
+import 'package:the_game/features/battles/arena/presentation/widgets/lamp_bank.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
-import 'package:the_game/features/battles/games/shared/domain/models/game_catalog.dart';
-import 'package:the_game/features/battles/games/shared/presentation/widgets/game_guide.dart';
-import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_limits.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/room_setup_view_model.dart';
-import 'package:the_game/features/battles/lobby/presentation/widgets/room_length_picker.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_game_grid.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_segment_list.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_setup_footer.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_setup_section.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_topic_grid.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The host chooses the length, the games, the topics and the level (artboard `RoomSetup`).
@@ -43,114 +41,70 @@ class RoomSetupScreen extends ConsumerWidget {
         TopNotice.show(context, _errorText(l10n, code));
       });
     final draft = setup.draft;
-    return Scaffold(
-      body: Column(
+    return WorldScaffold(
+      world: const ArenaWorld(),
+      reservesFloodlightBand: false,
+      bottomBar: RoomSetupFooter(
+        draft: draft,
+        isEditing: isEditing,
+        isSaving: setup.isSaving,
+        onPickLength: viewModel.pickLength,
+        onPickLevel: viewModel.pickLevel,
+        onSave: viewModel.save,
+      ),
+      body: Stack(
         children: [
-          ScreenHeader(title: l10n.roomLobbyTitle),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                MatchSpacing.screenGutter,
-                MatchSpacing.small,
-                MatchSpacing.screenGutter,
-                MatchSpacing.huge,
-              ),
-              children: [
-                RoomSetupSection(
-                  title: l10n.roomSetupLengthTitle,
-                  child: RoomLengthPicker(
-                    selected: draft.length,
-                    onSelected: viewModel.pickLength,
+          const PositionedDirectional(top: 58, start: 24, child: LampBank()),
+          const PositionedDirectional(top: 58, end: 24, child: LampBank()),
+          Column(
+            children: [
+              ScreenHeader(title: l10n.roomLobbyTitle),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    MatchSpacing.screenGutter,
+                    MatchSpacing.small,
+                    MatchSpacing.screenGutter,
+                    MatchSpacing.extraLarge,
                   ),
-                ),
-                const SizedBox(height: 22),
-                RoomSetupSection(
-                  title: l10n.roomSetupGamesTitle,
-                  note: l10n.roomSetupGamesCount(
-                    draft.segments.length,
-                    maxRoomSegments,
-                  ),
-                  child: Column(
-                    children: [
-                      RoomSegmentList(
+                  children: [
+                    RoomSetupSection(
+                      title: l10n.roomSetupGamesTitle,
+                      note: l10n.roomSetupGamesCount(
+                        draft.segments.length,
+                        maxRoomSegments,
+                      ),
+                      child: RoomSegmentList(
                         segments: draft.segments,
                         onChangeRounds: viewModel.changeRounds,
                         onRemove: viewModel.removeGame,
                       ),
-                      _TotalCard(
-                        rounds: draft.totalRounds,
-                        minutes: draft.estimatedMinutes,
+                    ),
+                    const SizedBox(height: MatchSpacing.large),
+                    RoomSetupSection(
+                      title: draft.isFull
+                          ? l10n.roomSetupAddFull(maxRoomSegments)
+                          : l10n.roomSetupAddTitle,
+                      child: RoomGameGrid(
+                        isFull: draft.isFull,
+                        onAdd: viewModel.addGame,
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-                RoomSetupSection(
-                  title: draft.isFull
-                      ? l10n.roomSetupAddFull(maxRoomSegments)
-                      : l10n.roomSetupAddTitle,
-                  child: Wrap(
-                    spacing: MatchSpacing.small,
-                    runSpacing: MatchSpacing.small,
-                    children: [
-                      for (final gameType in playableGameTypes)
-                        RoomChoiceChip(
-                          label: '+ ${describeGameGuide(gameType, l10n).name}',
-                          tag: findGameSeats(gameType) == GameSeats.fourOrMore
-                              ? '4+'
-                              : null,
-                          isEnabled: !draft.isFull,
-                          onTap: () => viewModel.addGame(gameType),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-                RoomSetupSection(
-                  title: l10n.roomSetupTopicsTitle,
-                  note: l10n.roomSetupTopicsLimit(maxRoomTopics),
-                  child: Wrap(
-                    spacing: MatchSpacing.small,
-                    runSpacing: MatchSpacing.small,
-                    children: [
-                      RoomChoiceChip(
-                        label: l10n.roomTopicsGeneral,
-                        isSelected: draft.topics.isEmpty,
-                        onTap: viewModel.pickGeneralTopic,
+                    ),
+                    const SizedBox(height: MatchSpacing.large),
+                    RoomSetupSection(
+                      title: l10n.roomSetupTopicsTitle,
+                      note: l10n.roomSetupTopicsLimit(maxRoomTopics),
+                      child: RoomTopicGrid(
+                        topics: setup.topics,
+                        pickedSlugs: draft.topics,
+                        onPickGeneral: viewModel.pickGeneralTopic,
+                        onToggle: viewModel.toggleTopic,
                       ),
-                      for (final topic in setup.topics)
-                        RoomChoiceChip(
-                          label: topic.name,
-                          isSelected: draft.topics.contains(topic.slug),
-                          onTap: () => viewModel.toggleTopic(topic.slug),
-                        ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 22),
-                RoomSetupSection(
-                  title: l10n.roomSetupLevelTitle,
-                  child: SegmentedTabs<RoomDifficultyLevel>(
-                    options: [
-                      (RoomDifficultyLevel.mixed, l10n.roomLevelMixed),
-                      (RoomDifficultyLevel.easy, l10n.roomLevelEasy),
-                      (RoomDifficultyLevel.medium, l10n.roomLevelMedium),
-                      (RoomDifficultyLevel.hard, l10n.roomLevelHard),
-                    ],
-                    selected: draft.level,
-                    onSelected: viewModel.pickLevel,
-                  ),
-                ),
-                const SizedBox(height: 22),
-                AmberButton(
-                  label: isEditing
-                      ? l10n.roomSetupSaveButton
-                      : l10n.roomSetupCreateButton,
-                  isBusy: setup.isSaving,
-                  onPressed: viewModel.save,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
@@ -162,38 +116,4 @@ class RoomSetupScreen extends ConsumerWidget {
     'PLAYER_BUSY' => l10n.errorConflict,
     _ => l10n.errorUnexpected,
   };
-}
-
-class _TotalCard extends StatelessWidget {
-  const _TotalCard({required this.rounds, required this.minutes});
-
-  final int rounds;
-  final int minutes;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: 14,
-        vertical: 12,
-      ),
-      decoration: BoxDecoration(
-        color: NightMatchColors.raised,
-        borderRadius: BorderRadius.circular(MatchRadius.medium),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(l10n.roomSetupTotalTitle, style: context.matchText.label),
-          Text(
-            l10n.roomSetupTotalValue(rounds, minutes),
-            style: context.matchText.label.copyWith(
-              color: NightMatchColors.amber,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

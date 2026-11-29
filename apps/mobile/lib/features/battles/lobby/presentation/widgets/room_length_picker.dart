@@ -36,7 +36,7 @@ class RoomLengthPicker extends StatelessWidget {
               child: GestureDetector(
                 onTap: () => onSelected(length),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 64),
+                  constraints: const BoxConstraints(minHeight: 48),
                   decoration: BoxDecoration(
                     color: NightMatchColors.card,
                     borderRadius: BorderRadius.circular(MatchRadius.medium),

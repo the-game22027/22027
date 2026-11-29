@@ -6,11 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_game_grid.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../arena/arena_harness.dart';
 import '../support/battle_session_harness.dart';
 import 'lobby_fixtures.dart';
+
+Finder _inGameGrid(String name) =>
+    find.descendant(of: find.byType(RoomGameGrid), matching: find.text(name));
 
 void main() {
   late BattleSessionHarness harness;
@@ -54,6 +58,7 @@ void main() {
       location: PlayPaths.newRoom,
       locale: locale,
       height: height,
+      isMotionOff: true,
     );
     await settle(tester);
   }
@@ -83,8 +88,8 @@ void main() {
     tester,
   ) async {
     await openSetup(tester);
-    await tester.tap(find.text('+ الخزنة'));
-    await tester.tap(find.text('+ لغم'));
+    await tester.tap(_inGameGrid('الخزنة'));
+    await tester.tap(_inGameGrid('لغم'));
     await settle(tester);
     expect(find.text('5 من 5 ألعاب'), findsOneWidget);
     expect(find.text('وصلت 5 ألعاب، شيل واحدة عشان تزوّد'), findsOneWidget);
@@ -97,7 +102,6 @@ void main() {
       await tester.tap(find.text('الإسباني'));
       await tester.tap(find.text('صعب'));
       await tester.pump();
-      await tester.ensureVisible(find.text('اعمل الأوضة'));
       await tester.tap(find.text('اعمل الأوضة'));
       await settle(tester);
 

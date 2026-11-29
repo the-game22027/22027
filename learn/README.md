@@ -147,6 +147,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/server-sent-totals](mobile/server-sent-totals.md) | M2 | The server sends round totals and point values; the app never adds points up or copies the rules |
 | [mobile/game-modules-and-a-registry](mobile/game-modules-and-a-registry.md) | M1.6 | Each game plugs into the engine through one contract; only the registry knows every game |
 | [mobile/custom-painter-worlds](mobile/custom-painter-worlds.md) | M2 | Backgrounds drawn in code: a look per state, blended by one engine, still in between |
+| [mobile/looping-worlds-and-reduced-motion](mobile/looping-worlds-and-reduced-motion.md) | M2 | A moving background as a looping 0..1 value, and standing still when motion is off |
 | [testing/real-data-smoke-run](testing/real-data-smoke-run.md) | D.2 | Run the real pipeline once; the strict importer finds what fixtures miss |
 | [devops/deterministic-output](devops/deterministic-output.md) | D.2 | Same input, same bytes: sort everything, no randomness, no timestamps |
 | [devops/ci-job-timeouts](devops/ci-job-timeouts.md) | CI | A time limit per job: a stuck runner fails in minutes, not after 6 hours |
