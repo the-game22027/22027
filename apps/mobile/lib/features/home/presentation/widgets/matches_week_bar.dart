@@ -30,7 +30,7 @@ class MatchesWeekBar extends StatelessWidget {
       label: l10n.matchesWeekBarLabel,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: NightMatchColors.card.withValues(alpha: 0.92),
+          color: NightMatchColors.card,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: NightMatchColors.faintLine),
         ),

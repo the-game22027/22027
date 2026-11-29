@@ -6,10 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/design/components/top_notice.dart';
-import 'package:the_game/core/design/icons/world_art.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
+import 'package:the_game/core/design/worlds/art_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/social/presentation/view_models/network_view_model.dart';
@@ -92,10 +92,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
 
     return WorldScaffold(
       reservesFloodlightBand: false,
-      world: ColoredBox(
-        color: WorldArts.stands.baseColor,
-        child: const WorldArt(WorldArts.stands),
-      ),
+      world: const ArtWorld(WorldArts.stands),
       body: ListView(
         padding: EdgeInsetsDirectional.fromSTEB(
           MatchSpacing.screenGutter,

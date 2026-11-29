@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -13,16 +15,17 @@ abstract final class TopNotice {
   static OverlayEntry? _current;
 
   /// Shows [message] over the screen of [context].
-  static void show(BuildContext context, String message) =>
-      showOn(Overlay.of(context, rootOverlay: true), message);
+  static void show(BuildContext context, String message, {String? detail}) =>
+      showOn(Overlay.of(context, rootOverlay: true), message, detail: detail);
 
   /// For callers that looked the overlay up before an `await`.
-  static void showOn(OverlayState overlay, String message) {
+  static void showOn(OverlayState overlay, String message, {String? detail}) {
     _current?.remove();
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (context) => _TopNoticeCard(
         message: message,
+        detail: detail,
         onDone: () {
           if (entry.mounted) entry.remove();
           if (identical(_current, entry)) _current = null;
@@ -35,9 +38,14 @@ abstract final class TopNotice {
 }
 
 class _TopNoticeCard extends StatefulWidget {
-  const _TopNoticeCard({required this.message, required this.onDone});
+  const _TopNoticeCard({
+    required this.message,
+    required this.onDone,
+    this.detail,
+  });
 
   final String message;
+  final String? detail;
   final VoidCallback onDone;
 
   @override
@@ -70,6 +78,11 @@ class _TopNoticeCardState extends State<_TopNoticeCard>
     ),
   ]).animate(_life);
 
+  /// Jumps to the leaving part of the animation.
+  void _close() {
+    if (_life.value < 0.92) _life.value = 0.92;
+  }
+
   @override
   void dispose() {
     _life.dispose();
@@ -92,29 +105,59 @@ class _TopNoticeCardState extends State<_TopNoticeCard>
             child: child,
           ),
         ),
-        child: Semantics(
-          liveRegion: true,
-          child: Material(
-            key: TopNotice.cardKey,
-            color: NightMatchColors.raisedHigh,
-            elevation: 8,
-            shadowColor: NightMatchColors.studioNight,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(MatchRadius.medium),
-              side: const BorderSide(color: NightMatchColors.line),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(MatchRadius.medium),
-              onTap: () =>
-                  _life.value = _life.value < 0.92 ? 0.92 : _life.value,
+        child: GestureDetector(
+          onVerticalDragEnd: (details) {
+            if ((details.primaryVelocity ?? 0) < 0) _close();
+          },
+          child: Semantics(
+            liveRegion: true,
+            child: Material(
+              key: TopNotice.cardKey,
+              color: NightMatchColors.raisedHigh,
+              elevation: 8,
+              shadowColor: NightMatchColors.studioNight,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(MatchRadius.medium),
+                side: const BorderSide(color: NightMatchColors.line),
+              ),
               child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: MatchSpacing.large,
-                  vertical: MatchSpacing.medium,
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  MatchSpacing.large,
+                  MatchSpacing.small,
+                  MatchSpacing.small,
+                  MatchSpacing.small,
                 ),
-                child: Text(
-                  widget.message,
-                  style: context.matchText.body.copyWith(fontSize: 15),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.message,
+                            style: context.matchText.body.copyWith(
+                              fontSize: 15,
+                            ),
+                          ),
+                          if (widget.detail case final detail?)
+                            Text(detail, style: context.matchText.caption),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _close,
+                      constraints: const BoxConstraints.tightFor(
+                        width: MatchSizes.touchTarget,
+                        height: MatchSizes.touchTarget,
+                      ),
+                      icon: const AppIcon(
+                        AppIcons.close,
+                        size: 18,
+                        color: NightMatchColors.muted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

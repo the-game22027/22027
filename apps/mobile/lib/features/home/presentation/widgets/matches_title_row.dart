@@ -51,7 +51,7 @@ class MatchesTitleRow extends StatelessWidget {
           label: l10n.matchesFilterPillLabel,
           excludeSemantics: true,
           child: Material(
-            color: NightMatchColors.raised.withValues(alpha: 0.95),
+            color: NightMatchColors.raised,
             shape: shape,
             child: InkWell(
               customBorder: shape,

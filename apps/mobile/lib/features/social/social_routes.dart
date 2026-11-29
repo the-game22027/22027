@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/core/routing/root_navigator_key.dart';
 import 'package:the_game/features/social/presentation/views/friend_profile_screen.dart';
 import 'package:the_game/features/social/presentation/views/friend_requests_screen.dart';
 import 'package:the_game/features/social/presentation/views/friend_search_screen.dart';
@@ -32,14 +33,17 @@ List<RouteBase> buildSquadTabRoutes({
     ),
     routes: [
       GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
         path: 'search',
         builder: (context, state) => const FriendSearchScreen(),
       ),
       GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
         path: 'requests',
         builder: (context, state) => const FriendRequestsScreen(),
       ),
       GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
         path: 'player/:userId',
         builder: (context, state) => FriendProfileScreen(
           userId: state.pathParameters['userId']!,
@@ -59,6 +63,7 @@ List<RouteBase> buildNetworkTabRoutes({
     builder: (context, state) => const NetworkScreen(),
     routes: [
       GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
         path: 'player/:userId',
         builder: (context, state) => FriendProfileScreen(
           userId: state.pathParameters['userId']!,

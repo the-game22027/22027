@@ -40,7 +40,7 @@ class NetworkOutgoingCard extends StatelessWidget {
         vertical: 10,
       ),
       decoration: BoxDecoration(
-        color: NightMatchColors.card.withValues(alpha: 0.85),
+        color: NightMatchColors.card,
         borderRadius: BorderRadius.circular(MatchRadius.medium + 2),
       ),
       child: Row(

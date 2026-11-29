@@ -63,7 +63,7 @@ class MatchNavBar extends StatelessWidget {
               height: _barHeight,
               padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
               decoration: BoxDecoration(
-                color: NightMatchColors.card.withValues(alpha: 0.94),
+                color: NightMatchColors.card,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: NightMatchColors.faintLine),
                 boxShadow: const [
@@ -134,20 +134,20 @@ class _PlayButton extends StatelessWidget {
             width: MatchNavBar._playButtonSize,
             height: MatchNavBar._playButtonSize,
             decoration: BoxDecoration(
-              color: NightMatchColors.amber,
+              color: NightMatchColors.card,
               shape: BoxShape.circle,
-              border: Border.all(color: NightMatchColors.pitchNight, width: 4),
+              border: Border.all(color: NightMatchColors.line, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: NightMatchColors.amber.withValues(alpha: 0.45),
-                  blurRadius: 18,
+                  color: NightMatchColors.studioNight.withValues(alpha: 0.6),
+                  blurRadius: 14,
                 ),
               ],
             ),
             child: const AppIcon(
               AppIcons.ball,
               size: 26,
-              color: NightMatchColors.onAmber,
+              color: NightMatchColors.muted,
             ),
           ),
         ],
@@ -156,7 +156,7 @@ class _PlayButton extends StatelessWidget {
   );
 }
 
-/// The title under the play button, like the other tabs' titles, in amber.
+/// The title under the play button, like the other tabs' titles, in the unselected colour.
 class _PlayLabel extends StatelessWidget {
   const _PlayLabel({required this.label, required this.onTap});
 
@@ -178,8 +178,8 @@ class _PlayLabel extends StatelessWidget {
               label,
               style: context.matchText.caption.copyWith(
                 fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: NightMatchColors.amber,
+                fontWeight: FontWeight.w500,
+                color: NightMatchColors.muted,
               ),
             ),
           ),

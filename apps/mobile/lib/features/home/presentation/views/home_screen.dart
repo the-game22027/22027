@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/worlds/art_world.dart';
@@ -21,7 +21,6 @@ import 'package:the_game/features/home/presentation/widgets/matches_day_header.d
 import 'package:the_game/features/home/presentation/widgets/matches_day_slivers.dart';
 import 'package:the_game/features/home/presentation/widgets/matches_title_row.dart';
 import 'package:the_game/features/home/presentation/widgets/matches_week_bar.dart';
-import 'package:the_game/features/home/presentation/widgets/no_matches_view.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Root of the Matches tab (`AppRoutes.home`): artboards `MainNextB` (the week bar and the day as
@@ -48,6 +47,20 @@ class HomeScreen extends ConsumerWidget {
     final navBottom = MediaQuery.paddingOf(context).bottom;
     final bottomPadding = math.max(navBottom + 14, 132.0);
     final hubState = hub.value;
+    ref.listen(
+      matchesHubViewModelProvider.select(
+        (hub) => hub.value?.isShowingSavedToast ?? false,
+      ),
+      (was, isShowing) {
+        if (isShowing && !(was ?? false)) {
+          TopNotice.show(
+            context,
+            l10n.predictionsSavedToastTitle,
+            detail: l10n.predictionsSavedToastBody,
+          );
+        }
+      },
+    );
 
     return WorldScaffold(
       reservesFloodlightBand: false,
@@ -134,13 +147,6 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
           ),
-          if (hubState?.isShowingSavedToast ?? false)
-            PositionedDirectional(
-              start: MatchSpacing.extraLarge,
-              end: MatchSpacing.extraLarge,
-              bottom: navBottom > 0 ? navBottom + MatchSpacing.small : 126.0,
-              child: const PredictionSavedToast(),
-            ),
         ],
       ),
     );
