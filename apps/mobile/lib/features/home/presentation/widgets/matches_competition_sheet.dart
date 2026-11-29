@@ -42,6 +42,11 @@ class _CompetitionSheet extends StatefulWidget {
 }
 
 class _CompetitionSheetState extends State<_CompetitionSheet> {
+  static const _applyButtonHeight = 48.0;
+
+  /// The share of the screen the sheet takes; the leagues get what the title and button leave.
+  static const _sheetHeightShare = 0.6;
+
   late final Set<String> _chosen = {...widget.chosen};
 
   void _toggle(String id) => setState(
@@ -66,10 +71,10 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
         border: Border(top: BorderSide(color: NightMatchColors.line)),
       ),
       child: SafeArea(
-        // A fixed height, about half the screen: the leagues scroll inside it while the title and
-        // the apply button stay (PO, 2026-11-29).
+        // A fixed height, most of the screen: the leagues scroll inside it while the title and
+        // the apply button stay (PO, 2026-11-30).
         child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.58,
+          height: MediaQuery.sizeOf(context).height * _sheetHeightShare,
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
             child: Column(
@@ -99,47 +104,45 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
                 ),
                 Text(l10n.matchesSheetHint, style: text.caption),
                 const SizedBox(height: MatchSpacing.medium),
-                // The leagues and the apply button are one list: they scroll together, and the
-                // button is the last thing of the sheet.
+                // Only the leagues scroll; the apply button stays under them, in a small box.
                 Expanded(
-                  child: ListView(
+                  child: ListView.separated(
                     padding: EdgeInsets.zero,
-                    children: [
-                      for (final competition in widget.competitions) ...[
-                        CompetitionSheetRow(
-                          competition: competition,
-                          matchCount:
-                              widget.matchesPerCompetition[competition.id] ?? 0,
-                          isChosen: _chosen.contains(competition.id),
-                          onTap: () => _toggle(competition.id),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-                      const SizedBox(height: MatchSpacing.small),
-                      Material(
-                        color: NightMatchColors.amber,
-                        borderRadius: BorderRadius.circular(MatchRadius.medium),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(
-                            MatchRadius.medium,
-                          ),
-                          onTap: () => Navigator.of(context).pop(_chosen),
-                          child: SizedBox(
-                            height: MatchSizes.buttonHeight,
-                            child: Center(
-                              child: Text(
-                                applyLabel,
-                                style: text.button.copyWith(
-                                  color: NightMatchColors.onAmber,
-                                ),
-                              ),
-                            ),
+                    itemCount: widget.competitions.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 6),
+                    itemBuilder: (context, index) {
+                      final competition = widget.competitions[index];
+                      return CompetitionSheetRow(
+                        competition: competition,
+                        matchCount:
+                            widget.matchesPerCompetition[competition.id] ?? 0,
+                        isChosen: _chosen.contains(competition.id),
+                        onTap: () => _toggle(competition.id),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: MatchSpacing.medium),
+                SizedBox(
+                  height: _applyButtonHeight,
+                  child: Material(
+                    color: NightMatchColors.amber,
+                    borderRadius: BorderRadius.circular(MatchRadius.medium),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(MatchRadius.medium),
+                      onTap: () => Navigator.of(context).pop(_chosen),
+                      child: Center(
+                        child: Text(
+                          applyLabel,
+                          style: text.button.copyWith(
+                            color: NightMatchColors.onAmber,
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
+                const SizedBox(height: MatchSpacing.medium),
               ],
             ),
           ),

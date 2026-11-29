@@ -82,12 +82,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('كل الدوريات'));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.text('المصري'),
-        ),
+      final egyptianLeague = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('المصري'),
       );
+      // Only the leagues scroll, so on a short screen the row is scrolled into view first.
+      await tester.ensureVisible(egyptianLeague);
+      await tester.pumpAndSettle();
+      await tester.tap(egyptianLeague);
       await tester.pumpAndSettle();
       await tester.tap(find.text('وريني دوري واحد'));
       await tester.pumpAndSettle();
