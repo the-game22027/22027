@@ -47,7 +47,7 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
     <section aria-label="كام جولة" style="padding: 14px; border-radius: 18px; background: rgba(14,27,20,0.96); border: 1px solid rgba(238,243,234,0.10); display: flex; justify-content: space-between; align-items: center">
       <span style="display: flex; flex-direction: column; gap: 2px">
         <span style="font-size: 15px; font-weight: 600">كام جولة؟</span>
-        <span style="font-size: 12px; color: #93A89A">من 1 لـ 5</span>
+        <span style="font-size: 12px; color: #93A89A">{{ roundsNote }}</span>
       </span>
       <span style="display: flex; align-items: center; gap: 6px">
         <button type="button" onClick="{{ less }}" aria-label="جولة أقل" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(238,243,234,0.16); background: #15261C; color: #F3F6EF; font: 600 22px 'Readex Pro', sans-serif; cursor: pointer">−</button>
@@ -94,11 +94,13 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
-    // GameSetup: rounds (bounds from config, DEC to open), topic (only for games with topics, GET /v1/battle-topics),
-    // level (the question difficulty 1-5; counts per level come from the same endpoint; a level without enough
-    // questions for the chosen rounds is greyed). Creates a private room with this one game.
-    const s = Object.assign({ rounds: 3, topic: 0, level: 2 }, this.state || {});
+    // GameSetup (ADR-0032): a private room with this one game. Rounds: 1 to 2 x the game's official count (config).
+    // Category = topics, only for games that have some (GET /v1/battle-topics). Level: the room levels.
+    const s = Object.assign({ rounds: 1, topic: 0, level: 0 }, this.state || {});
     const set = (c) => this.setState(Object.assign({}, s, c));
+    // The Vault plays 1 round by default (its official count), so the stepper goes from 1 to 2 (maxRoundsMultiplier 2).
+    const official = 1;
+    const maxRounds = official * 2;
     const topicsRaw = [['كل حاجة', '312'], ['أبطال أوروبا', '120'], ['كاس العالم', '64'], ['الدوري المصري', '40'], ['منتخبات', '30']];
     const topics = topicsRaw.map(([name, count], i) => {
       const on = i === s.topic;
@@ -111,14 +113,16 @@ class Component extends DCLogic {
         pick: () => set({ topic: i }),
       };
     });
-    const levelsRaw = [['سهل', 140], ['عادي', 96], ['صعب', 52], ['خبير', 18], ['أسطوري', 2]];
+    // The room levels (DEC-64): MIXED plus EASY / MEDIUM / HARD, each with its question count for this game.
+    // A level that cannot fill the chosen rounds is greyed (the server answers NOT_ENOUGH_CONTENT otherwise).
+    const levelsRaw = [['مختلط', 308, 0], ['سهل', 140, 1], ['عادي', 96, 2], ['صعب', 70, 3]];
     const needed = s.rounds * 4;
-    const levels = levelsRaw.map(([name, count], i) => {
+    const levels = levelsRaw.map(([name, count, bars], i) => {
       const on = i === s.level;
       const enough = count >= needed;
       return {
         name, count: String(count),
-        bars: [1, 2, 3].map((b) => ({ height: (b <= Math.ceil((i + 1) * 3 / 5) ? 6 + b * 3 : 4) + 'px' })),
+        bars: [1, 2, 3].map((b) => ({ height: (b <= bars ? 6 + b * 3 : 4) + 'px' })),
         pressed: on ? 'true' : 'false',
         disabled: enough ? 'false' : 'true',
         edge: on ? '#FFB21A' : 'rgba(238,243,234,0.12)',
@@ -130,8 +134,9 @@ class Component extends DCLogic {
     });
     return {
       rounds: String(s.rounds),
+      roundsNote: 'من 1 لـ ' + maxRounds + ' (الأساسي ' + official + ')',
       less: () => set({ rounds: Math.max(1, s.rounds - 1) }),
-      more: () => set({ rounds: Math.min(5, s.rounds + 1) }),
+      more: () => set({ rounds: Math.min(maxRounds, s.rounds + 1) }),
       topics,
       levels,
       levelNote: 'المستوى الرمادي مفيهوش أسئلة كفاية للجولات اللي اخترتها.',
