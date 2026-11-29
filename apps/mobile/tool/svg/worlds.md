@@ -167,6 +167,24 @@ Notes:
   Glow `left -185, top 40, 760 × 760`.
 - Approximated: the colour of the first lit stretch (amber in the SVG; the mode's thread colour otherwise).
 
+## Tab worlds (complete drawings, `build_tab_world_art.py`)
+
+Unlike the game worlds these files are the **whole** drawing of the artboard: their own sky, glows, lamp haze and props.
+Put nothing behind them (`WorldArts.<world>.baseColor` is only the colour beyond the crop) and no glow on top.
+The files are the `Full` presence. The engine fades a world with `WorldPresence`; the canvas's `Faint` values are
+stadium / trophy room / tunnel / dugout opacity 0.45 (stadium's haze 0.6 of that), stands and locker 0.5.
+
+| File | Artboard | Where | What the engine adds |
+|---|---|---|---|
+| `stadium.svg` | StadiumWorld | matches tab | nothing; the lamp haze and the two 110 px lamp glows (x 46 and 344, y 62) are in the file |
+| `trophy-room.svg` | TrophyRoomWorld | ranking tab | nothing; the podium numbers 1, 2, 3 are paths (Oswald 700) |
+| `tunnel.svg` | TunnelWorld | play tab | idle exit glow is 0.7; while searching, draw the exit again at 1 (`M150 330 Q195 300 240 330 L240 470 L150 470 Z`, cream, plus a 150 px glow at 195,400) |
+| `dugout.svg` | DugoutWorld | squad tab | nothing |
+| `stands.svg` | StandsWorld | network tab | nothing; you are the amber seat, friends the blue ones |
+| `locker.svg` | LockerWorld | side menu | nothing; the shirt numbers (10, 7, 4, 23) are paths |
+
+Each is one entry of `TAB_WORLDS` in the script; the canvas is the source, so a change there is one re-run.
+
 ## GridBoard
 
 Not a world: it is the 3 × 3 board component (342 × 340). The Grid game's world is `TacticsBoard`.
