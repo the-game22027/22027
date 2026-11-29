@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/player_avatar.dart';
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -110,8 +112,8 @@ class _TickBox extends StatelessWidget {
       ),
     ),
     child: isPicked
-        ? const Icon(
-            Icons.check_rounded,
+        ? const AppIcon(
+            AppIcons.check,
             size: 16,
             color: NightMatchColors.onAmber,
           )

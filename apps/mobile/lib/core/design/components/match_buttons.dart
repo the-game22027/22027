@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -17,7 +19,7 @@ class AmberButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final AppIcons? icon;
 
   /// Shows a spinner instead of the label while the server answers.
   final bool isBusy;
@@ -44,7 +46,7 @@ class SecondaryButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final AppIcons? icon;
   final bool isBusy;
 
   @override
@@ -93,7 +95,7 @@ class _MatchButton extends StatelessWidget {
   final _ButtonLook look;
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final AppIcons? icon;
   final bool isBusy;
 
   @override
@@ -147,7 +149,7 @@ class _MatchButton extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (icon != null) ...[
-                        Icon(icon, size: 18, color: foreground),
+                        AppIcon(icon!, size: 18, color: foreground),
                         const SizedBox(width: MatchSpacing.small),
                       ],
                       Text(

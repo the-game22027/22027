@@ -12,11 +12,7 @@ import '../../../helpers/component_golden.dart';
 List<Widget> _buttonsAndCards() => [
   AmberButton(label: 'العب دلوقتي', onPressed: () {}),
   const AmberButton(label: 'اختار صحاب تعزمهم', onPressed: null),
-  SecondaryButton(
-    label: 'أوضة صحاب',
-    icon: Icons.group_add_outlined,
-    onPressed: () {},
-  ),
+  SecondaryButton(label: 'أوضة صحاب', onPressed: () {}),
   DangerButton(label: 'اخرج من الأوضة', onPressed: () {}),
   const SolidCard(child: Text('كارت عادي')),
   const SolidCard(isHighlighted: true, child: Text('ماتش عشوائي')),
