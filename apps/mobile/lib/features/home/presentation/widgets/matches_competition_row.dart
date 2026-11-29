@@ -81,9 +81,10 @@ class CompetitionSheetRow extends StatelessWidget {
 /// The competition's code on a disc. The canvas colours each crest with its league's own colour;
 /// the app has no league colours, so every disc wears the same token.
 class CompetitionCrest extends StatelessWidget {
-  const CompetitionCrest({required this.code, super.key});
+  const CompetitionCrest({required this.code, this.size = 32, super.key});
 
   final String code;
+  final double size;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -92,12 +93,12 @@ class CompetitionCrest extends StatelessWidget {
       shape: BoxShape.circle,
     ),
     child: SizedBox.square(
-      dimension: 32,
+      dimension: size,
       child: Center(
         child: Text(
           code.length > 3 ? code.substring(0, 3) : code,
           style: context.matchText.digits.copyWith(
-            fontSize: 11,
+            fontSize: size <= 26 ? 9.5 : 11,
             color: NightMatchColors.amber,
           ),
         ),

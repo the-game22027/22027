@@ -24,8 +24,8 @@ import 'package:the_game/features/home/presentation/widgets/matches_title_row.da
 import 'package:the_game/features/home/presentation/widgets/matches_week_bar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Root of the Matches tab (`AppRoutes.home`): artboards `MainNextB` (the week bar and the day as
-/// a time rail) and `CompetitionSheet` (the league filter), on the stadium world.
+/// Root of the Matches tab (`AppRoutes.home`): week bar, sticky day header, matches grouped by
+/// competition with compact cards, and `CompetitionSheet` (league filter) on the stadium world.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -40,7 +40,9 @@ class HomeScreen extends ConsumerWidget {
     final overview =
         ref.watch(matchesWeekOverviewProvider).value ??
         MatchesWeekOverview.empty;
-    final slots = hub.value?.timeSlotsFor(chosen) ?? const <MatchesTimeSlot>[];
+    final groups =
+        hub.value?.competitionGroupsFor(chosen) ??
+        const <MatchesCompetitionGroup>[];
     final top = math.max(
       MediaQuery.paddingOf(context).top + MatchSpacing.tiny,
       56.0,
@@ -119,9 +121,9 @@ class HomeScreen extends ConsumerWidget {
                       isToday: dayOffset == 0,
                       matchCount: hubState == null
                           ? null
-                          : slots.fold<int>(
+                          : groups.fold<int>(
                               0,
-                              (sum, slot) => sum + slot.matches.length,
+                              (sum, group) => sum + group.matches.length,
                             ),
                       l10n: l10n,
                     ),
@@ -136,7 +138,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   sliver: MatchesDaySlivers(
                     hub: hub,
-                    slots: slots,
+                    groups: groups,
                     nowUtc: nowUtc,
                     onAdjustPrediction:
                         (match, {required isHome, required delta}) {
