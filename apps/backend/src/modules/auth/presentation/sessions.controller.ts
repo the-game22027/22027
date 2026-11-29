@@ -1,4 +1,5 @@
 import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { AllowWithoutProfile } from '@shared/infrastructure/http/allow-without-profile.decorator';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthRateLimitGuard } from '@shared/infrastructure/rate-limit/auth-rate-limit.guard';
 import type { AuthContext } from '../application/ports/access-tokens';
@@ -6,6 +7,7 @@ import { SessionsService } from '../application/sessions.service';
 import { CurrentUser } from './current-user.decorator';
 import { SessionInfoDto } from './dto/session-info.dto';
 
+@AllowWithoutProfile()
 @ApiTags('auth')
 @ApiBearerAuth()
 @Controller({ path: 'auth', version: '1' })

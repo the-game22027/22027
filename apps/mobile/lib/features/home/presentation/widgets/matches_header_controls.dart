@@ -19,10 +19,18 @@ class MatchesTopHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          l10n.matchesHeaderTitle,
-          style: context.matchText.headline.copyWith(fontSize: 30, height: 1.2),
+        Flexible(
+          child: Text(
+            l10n.matchesHeaderTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.matchText.headline.copyWith(
+              fontSize: 30,
+              height: 1.2,
+            ),
+          ),
         ),
+        const SizedBox(width: MatchSpacing.small),
         Pill(
           label: l10n.matchesPointsPill(totalPoints),
           color: NightMatchColors.amber,
@@ -106,33 +114,42 @@ class _DateTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           customBorder: shape,
-          child: SizedBox(
-            height: 64,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.matchText.caption.copyWith(
-                    color: isSelected
-                        ? NightMatchColors.ink
-                        : NightMatchColors.muted,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: MatchSpacing.tiny,
+                vertical: 6,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.matchText.caption.copyWith(
+                      color: isSelected
+                          ? NightMatchColors.ink
+                          : NightMatchColors.muted,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${date.day}',
-                  textDirection: TextDirection.ltr,
-                  style: context.matchText.digits.copyWith(
-                    fontSize: 20,
-                    color: isSelected
-                        ? NightMatchColors.amber
-                        : NightMatchColors.ink,
+                  const SizedBox(height: 2),
+                  Text(
+                    '${date.day}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.ltr,
+                    style: context.matchText.digits.copyWith(
+                      fontSize: 20,
+                      color: isSelected
+                          ? NightMatchColors.amber
+                          : NightMatchColors.ink,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

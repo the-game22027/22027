@@ -71,6 +71,7 @@ Content-Type: application/problem+json
 | `PROVIDER_TOKEN_INVALID` | 401 | Google/Facebook/X credential rejected (forged, expired, other app) |
 | `ACCOUNT_DISABLED` | 403 | Suspended or deleted account tried to sign in |
 | `REFRESH_TOKEN_INVALID` | 401 | Refresh token unknown, expired or revoked: sign in again |
+| `PROFILE_SETUP_REQUIRED` | 403 | The player has no username yet (first social sign-in). Only `/v1/me*`, `/v1/auth/*` sessions and the football catalogue work until `PATCH /v1/me {username}`; the socket handshake is refused with the same code |
 | `FORBIDDEN` | 403 | Authenticated but not allowed (only when existence is not secret) |
 | `NOT_FOUND` | 404 | Missing or not visible |
 | `RATE_LIMITED` | 429 | Throttled; `Retry-After` header |
@@ -125,11 +126,12 @@ Content-Type: application/problem+json
 
 ```ts
 // ---- Auth ----
-interface AuthTokens { accessToken: string; accessTokenExpiresAt: string; refreshToken: string; user: Me; isNewUser: boolean }
+interface AuthTokens { accessToken: string; accessTokenExpiresAt: string; refreshToken: string; user: Me; isNewUser: boolean;
+  knownDeviceToken?: string /* password routes only, when the device had no valid one: keep it in secure storage, send it on the next login */ }
 interface SessionInfo { id: string; platform?: string; deviceName?: string; createdAt: string; lastUsedAt: string; current: boolean }
 
 // ---- Users ----
-interface Me { id: string; displayName: string; username?: string | null; avatarUrl?: string | null; locale: 'ar' | 'en';
+interface Me { id: string; displayName: string; username?: string | null; needsProfileSetup: boolean; /* true while username is null: show the "pick your name" screen (username required, favourite team optional) */ avatarUrl?: string | null; locale: 'ar' | 'en';
   favouriteTeamId?: string | null; identities: { id: string; provider: 'GOOGLE'|'FACEBOOK'|'X'; label: string }[];
   privacy: { predictionVisibility: string | null } }
 interface PublicUser { id: string; displayName: string; username?: string | null; avatarUrl?: string | null }
@@ -222,9 +224,9 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | ✅ | POST | `/v1/auth/google` | P | `{idToken, device?: {platform?: 'ios'\|'android'\|'web', name?}}` → `AuthTokens` (`201` new user / `200` existing) |
 | ✅ | POST | `/v1/auth/facebook` | P | `{accessToken}` or `{authenticationToken, nonce}` |
 | ✅ | POST | `/v1/auth/x` | P | `{code, codeVerifier, redirectUri}` |
-| 🔜 | POST | `/v1/auth/register` | P | `{username, password, device?}` → `AuthTokens` (`201`); `409 USERNAME_TAKEN`, `400` on a bad username or short password (ADR-0031) |
-| 🔜 | POST | `/v1/auth/login` | P | `{username, password, device?}` → `AuthTokens` (`200`); any failure is `401 INVALID_CREDENTIALS`, `429` when locked |
-| 🔜 | POST | `/v1/me/password` | U | `{currentPassword, newPassword}` → `204`; revokes the other sessions |
+| ✅ | POST | `/v1/auth/register` | P | `{username, password, device?}` → `AuthTokens` (`201`); `409 USERNAME_TAKEN`, `400 USERNAME_INVALID` / `400 PASSWORD_INVALID` (ADR-0031) |
+| ✅ | POST | `/v1/auth/login` | P | `{username, password, knownDeviceToken?, device?}` → `AuthTokens` (`200`); any failure is `401 INVALID_CREDENTIALS`; `429 TOO_MANY_ATTEMPTS` while this device may not try (`04-auth.md` §3.6); `429 TRY_AGAIN_LATER` when too many sign-ins are being checked at once |
+| ✅ | POST | `/v1/me/password` | U | `{currentPassword, newPassword, device?}` → `AuthTokens` (`200`): every session is revoked and a fresh one is returned for this device; wrong current password `403 CURRENT_PASSWORD_WRONG` (never 401: the app would read it as an ended session and sign out); a social-only account `409 PASSWORD_NOT_SET` |
 | ✅ | POST | `/v1/auth/refresh` | P (refresh token) | `{refreshToken}` → `AuthTokens` (rotation) |
 | ✅ | POST | `/v1/auth/logout` | U | Revoke current session → `204` |
 | ✅ | GET | `/v1/auth/sessions` | U | `SessionInfo[]` |
@@ -237,7 +239,7 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | | Method | Path | Auth | Purpose / notes |
 |---|---|---|---|---|
 | ✅ | GET | `/v1/me` | U | `Me` |
-| ✅ | PATCH | `/v1/me` | U | displayName, username (`null` clears), avatarUrl (`https`, `null` clears), locale, favouriteTeamId (`null` clears) → `Me` |
+| ✅ | PATCH | `/v1/me` | U | displayName, username (required for every player: `null` or `""` → `400 USERNAME_INVALID`; a reserved name → `400 USERNAME_RESERVED`; after the first pick and one free fix, one change per 30 days, else `409 USERNAME_CHANGE_TOO_SOON {nextChangeAt}`, DEC-92), avatarUrl (`https`, `null` clears), locale, favouriteTeamId (`null` clears) → `Me` |
 | 🔜 | PATCH | `/v1/me/privacy` | U | **P8e (designed):** `{ showOnlineStatus: boolean }` → `200 { showOnlineStatus }` (default `true`, DEC-91). Prediction visibility stays fixed in v1.0 (DEC-21: friends after kickoff) |
 | ✅ | DELETE | `/v1/me` | U (recent sign-in) | Request deletion → `202`; signs out every device; signing in during the grace period cancels it. `403 RECENT_SIGN_IN_REQUIRED` when the sign-in is too old |
 | ✅ | GET | `/v1/users/{userId}` | U | `PublicUser` + `relationship` (`SELF`, `NONE`, `FRIENDS`, `REQUEST_SENT`, `REQUEST_RECEIVED`, + `requestId`); a block → `404` (03 §7.1) |

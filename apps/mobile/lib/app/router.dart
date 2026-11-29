@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:the_game/app/shell/app_shell.dart';
+import 'package:the_game/app/shell/network_tab_routes.dart';
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/routing/app_routes.dart';
@@ -35,11 +36,17 @@ String? findRedirectForSession({
 
   final isOnSignInScreen =
       location == AppRoutes.signIn ||
+      location == passwordSignInRoute ||
+      location == passwordRegisterRoute ||
       (isDevFlavor && location == AppRoutes.devSignIn);
 
   return switch (session) {
     AsyncData(value: null) ||
     AsyncError() => isOnSignInScreen ? null : AppRoutes.signIn,
+    AsyncData(value: final signedIn?) when signedIn.needsProfileSetup =>
+      location == playerCardSetupRoute ? null : playerCardSetupRoute,
+    // A new password account goes on to the player card for its name and team (optional).
+    AsyncData() when location == passwordRegisterRoute => playerCardSetupRoute,
     AsyncData() =>
       isOnSignInScreen || location == AppRoutes.splash ? AppRoutes.home : null,
     _ => location == AppRoutes.splash ? null : AppRoutes.splash,
@@ -99,7 +106,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: buildSquadTabRoutes(playWithFriend: playWithFriend),
           ),
-          StatefulShellBranch(routes: accountTabRoutes),
+          StatefulShellBranch(routes: networkTabRoutes),
         ],
       ),
     ],

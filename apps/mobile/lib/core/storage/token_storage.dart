@@ -19,6 +19,7 @@ class SecureTokenStorage implements TokenStorage {
   static const _accessTokenKey = 'access_token';
   static const _accessTokenExpiresAtKey = 'access_token_expires_at';
   static const _refreshTokenKey = 'refresh_token';
+  static const _needsProfileSetupKey = 'needs_profile_setup';
 
   @override
   Future<StoredSession?> readSession() async {
@@ -33,6 +34,7 @@ class SecureTokenStorage implements TokenStorage {
       accessToken: accessToken,
       accessTokenExpiresAt: expiresAt,
       refreshToken: refreshToken,
+      needsProfileSetup: values[_needsProfileSetupKey] == 'true',
     );
   }
 
@@ -44,6 +46,10 @@ class SecureTokenStorage implements TokenStorage {
       value: session.accessTokenExpiresAt.toUtc().toIso8601String(),
     );
     await _storage.write(key: _refreshTokenKey, value: session.refreshToken);
+    await _storage.write(
+      key: _needsProfileSetupKey,
+      value: '${session.needsProfileSetup}',
+    );
   }
 
   @override
@@ -51,6 +57,7 @@ class SecureTokenStorage implements TokenStorage {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _accessTokenExpiresAtKey);
     await _storage.delete(key: _refreshTokenKey);
+    await _storage.delete(key: _needsProfileSetupKey);
   }
 }
 

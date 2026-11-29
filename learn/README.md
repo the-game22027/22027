@@ -144,6 +144,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/server-clock-offset](mobile/server-clock-offset.md) | M1.5 | Countdowns use the server clock, estimated from the fastest `time:sync` |
 | [mobile/sequenced-events-and-resync](mobile/sequenced-events-and-resync.md) | M1.5 | Apply battle events strictly by `seq`; a gap means resync |
 | [mobile/server-sent-action-flags](mobile/server-sent-action-flags.md) | N10 | The server says what you may do and what only you may see; the app never works it out |
+| [mobile/server-sent-totals](mobile/server-sent-totals.md) | M2 | The server sends round totals and point values; the app never adds points up or copies the rules |
 | [mobile/game-modules-and-a-registry](mobile/game-modules-and-a-registry.md) | M1.6 | Each game plugs into the engine through one contract; only the registry knows every game |
 | [mobile/custom-painter-worlds](mobile/custom-painter-worlds.md) | M2 | Backgrounds drawn in code: a look per state, blended by one engine, still in between |
 | [testing/real-data-smoke-run](testing/real-data-smoke-run.md) | D.2 | Run the real pipeline once; the strict importer finds what fixtures miss |
@@ -192,6 +193,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/rank-points-across-games](backend/rank-points-across-games.md) | P8d | Rank each game's raw score into a place, then add places, never raw scores of different games |
 | [mobile/api-error-codes-as-typed-failures](mobile/api-error-codes-as-typed-failures.md) | M1.5 | Map problem+json codes to a feature enum so screens switch on typed reasons |
 | [mobile/live-check-against-real-server](mobile/live-check-against-real-server.md) | M1.5 | Run the data layer against the real backend to test what the fakes assume |
+| [mobile/widget-tests-run-frames-only-when-you-pump](mobile/widget-tests-run-frames-only-when-you-pump.md) | ADR-0031 | `setState` only schedules a rebuild; `pump` before tapping a button that just turned on |
 | [database/raw-landing-zone](database/raw-landing-zone.md) | D.3a | Keep outside files exactly as they arrived, with a checksum; clean in a later step |
 | [database/copy-for-bulk-loads](database/copy-for-bulk-loads.md) | D.3a | `COPY … FROM STDIN` streams millions of rows; build names with `sql.Identifier` |
 | [database/id-crosswalk](database/id-crosswalk.md) | D.3b | Map every outside id to our one id; exact ids first, names only with review |
@@ -203,4 +205,5 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [data/bitset-intersection-for-constraints](data/bitset-intersection-for-constraints.md) | N10 | One bitmask per constraint card turns multi-card provability checks and tier dealing into bitwise AND + popcount |
 | [data/facts-have-a-time](data/facts-have-a-time.md) | N10 | A club's league is true for some seasons only: join spells and league seasons on the years they share |
 | [backend/rebuild-a-cache-when-the-data-changes](backend/rebuild-a-cache-when-the-data-changes.md) | N10 | Keep the facts index in memory, check the latest import id before each round, rebuild only when it changed |
+| [backend/password-hashing-and-lockout](backend/password-hashing-and-lockout.md) | ADR-0031 | argon2id behind a limiter, one error for every failure, known devices so strangers cannot lock the owner out |
 | [backend/expire-on-read](backend/expire-on-read.md) | P8e | Save `expires_at` and filter on every read instead of a timer per row; tidy the status when the row is touched anyway |

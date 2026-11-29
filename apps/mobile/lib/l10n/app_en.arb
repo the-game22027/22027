@@ -41,12 +41,13 @@
   "profileTitle": "Profile",
   "displayNameLabel": "Display name",
   "usernameLabel": "Username",
-  "usernameHelper": "Leave empty to remove your username.",
+  "usernameHelper": "Every player needs a username.",
   "saveButton": "Save",
   "profileSaved": "Profile saved.",
   "displayNameInvalid": "This display name is not allowed.",
   "usernameInvalid": "This username is not allowed.",
   "usernameTaken": "This username is already taken.",
+  "usernameChangeTooSoon": "You changed your username recently. You can change it again in a few weeks.",
   "fieldValueInvalid": "This value is not valid.",
   "sessionsTitle": "Signed-in devices",
   "thisDeviceBadge": "This device",
@@ -256,7 +257,7 @@
   "signInTagline": "Predict, play, and beat your squad.",
   "signInUsernameFormatError": "No spaces — English letters, numbers and _ only.",
   "signInUsernameLabel": "Username",
-  "signInUsernameOptionalHint": "(optional, friends find you with it)",
+  "signInUsernameOptionalHint": "(friends find you with it)",
   "signInUsernameRuleHint": "3 to 20 English letters, numbers or _.",
   "squadEmptyMessage": "Search for friends by name or username to build your squad.",
   "squadEmptyTitle": "Your squad is empty",
@@ -619,6 +620,335 @@
   "@playWithFriendsButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "highPressActionHintBase": "\"Prove it!\" works on {rival}'s card only, not on the base card.",
+  "@highPressActionHintBase": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressActionHintClaimDepth": "\"I know it\" unlocks from card {depth}.",
+  "@highPressActionHintClaimDepth": {
+    "placeholders": { "depth": { "type": "int" } }
+  },
+  "highPressActionHintClaimUsed": "\"I know it\" was already used this round.",
+  "highPressActionHintDefault": "\"Prove it!\": {rival} must name a player fitting every card. \"I know it\": prove it yourself and take the pot.",
+  "@highPressActionHintDefault": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressActionHintOwnCard": "\"Prove it!\" works on {rival}'s card only.",
+  "@highPressActionHintOwnCard": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressAddedByMe": "Added by you",
+  "highPressAddedByRival": "Added by {rival}",
+  "@highPressAddedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressAtStake": "At stake: {pot} pts",
+  "@highPressAtStake": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressBaseBadge": "Base",
+  "highPressBurnedNotice": "{player} is burned: nobody can name them again in this match.",
+  "@highPressBurnedNotice": {
+    "placeholders": { "player": { "type": "String" } }
+  },
+  "highPressCardCount": "Card {depth} of {max}",
+  "@highPressCardCount": {
+    "placeholders": {
+      "depth": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "highPressChallengeButton": "Prove it!",
+  "highPressClaimButton": "I know · I'll prove",
+  "highPressEmptySlotLabel": "Card {slot} · Pot {pot}",
+  "@highPressEmptySlotLabel": {
+    "placeholders": {
+      "slot": { "type": "int" },
+      "pot": { "type": "int" }
+    }
+  },
+  "highPressExamplesEmpty": "Nobody else fitted.. razor-thin stack",
+  "highPressExamplesTitle": "Could also fit",
+  "highPressGroupClub": "Club",
+  "highPressGroupEra": "Era",
+  "highPressGroupHonour": "Honour",
+  "highPressGroupLeague": "League",
+  "highPressGroupOrigin": "Origin",
+  "highPressGroupPosition": "Role",
+  "highPressHandGrowPot": "Stacking raises the pot to {pot}",
+  "@highPressHandGrowPot": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressHandTitle": "Your cards · hidden from everyone else",
+  "highPressMaxDepthBody": "{max} cards on the table. Either challenge {rival}'s card or prove it yourself.",
+  "@highPressMaxDepthBody": {
+    "placeholders": {
+      "max": { "type": "int" },
+      "rival": { "type": "String" }
+    }
+  },
+  "highPressMaxPressureBody": "No card narrows this further. Either call \"Prove it!\" or prove it yourself.",
+  "highPressMaxPressureTitle": "Maximum pressure",
+  "highPressNamedByMe": "You named",
+  "highPressNamedByRival": "{rival} named",
+  "@highPressNamedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressNamedNone": "No name",
+  "highPressNotInRecords": "Not in our records",
+  "highPressPhaseDone": "Ended",
+  "highPressPhaseMyTurn": "Your turn",
+  "highPressPhaseProve": "Prove it!",
+  "highPressPhaseRivalTurn": "{rival}'s turn",
+  "@highPressPhaseRivalTurn": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressPointsForMe": "+{pot} to you",
+  "@highPressPointsForMe": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressPointsForRival": "+{pot} to {rival}",
+  "@highPressPointsForRival": {
+    "placeholders": {
+      "pot": { "type": "int" },
+      "rival": { "type": "String" }
+    }
+  },
+  "highPressProveBody": "One player must fit every card. Right: you take the pot. Wrong or late: it goes to {rival}.",
+  "@highPressProveBody": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressProveChallengedTitle": "{rival} called: Prove it!",
+  "@highPressProveChallengedTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressProveClaimTitle": "You claimed it.. show us",
+  "highPressProvePlaceholder": "Type player name",
+  "highPressProvePrompt": "A player who fits every card",
+  "highPressProveSend": "Prove",
+  "highPressResultBurnedWhy": "Already named earlier in this match (burned)",
+  "highPressResultClaimFailed": "Claimed and missed",
+  "highPressResultClaimWon": "Nailed it and took the pot!",
+  "highPressResultFitsAllWhy": "Fits every card on the stack",
+  "highPressResultMissedCardsWhy": "Does not fit every card",
+  "highPressResultMyFailed": "Couldn't prove it",
+  "highPressResultMyTimeout": "Time ran out on you",
+  "highPressResultMyTimeoutWhy": "Didn't stack or challenge in time",
+  "highPressResultNoNameWhy": "Time ran out without a name",
+  "highPressResultProvenByMe": "Proven! Pot is yours",
+  "highPressResultProvenByRival": "{rival} proved it.. takes the pot",
+  "@highPressResultProvenByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalClaimWon": "{rival} claimed it and took the pot",
+  "@highPressResultRivalClaimWon": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalFailed": "{rival} missed.. pot is yours",
+  "@highPressResultRivalFailed": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalTimeout": "{rival} froze.. pot is yours",
+  "@highPressResultRivalTimeout": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalTimeoutWhy": "Didn't stack or challenge in time",
+  "highPressRivalProveChallengedTitle": "You told {rival}: Prove it!",
+  "@highPressRivalProveChallengedTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressRivalProveClaimTitle": "{rival} claimed they know",
+  "@highPressRivalProveClaimTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressRivalProvingBody": "{rival} is typing a name. If wrong or late, the {pot} pts are yours.",
+  "@highPressRivalProvingBody": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "pot": { "type": "int" }
+    }
+  },
+  "highPressRivalTurnBody": "Either stacks a card to raise the pot or calls \"Prove it!\" on yours. Their hand is hidden.",
+  "highPressRivalTurnTitle": "{rival} is choosing from their cards..",
+  "@highPressRivalTurnTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressStackAction": "Stack",
+  "highPressStackHeading": "One player must fit all of these cards",
+  "lineupAccusationAvailable": "Name the fake: +{rightPoints} · wrong: −{wrongPenalty}",
+  "@lineupAccusationAvailable": {
+    "placeholders": {
+      "rightPoints": { "type": "int" },
+      "wrongPenalty": { "type": "int" }
+    }
+  },
+  "lineupAccusationUsed": "Accusation used",
+  "lineupAllFound": "All 11 starters found",
+  "lineupAnswerPlaceholder": "Player name",
+  "lineupAnswerPrompt": "A starter in the XI, or the fake",
+  "lineupBenchReason": "Sat on the bench all match",
+  "lineupCompleteReason": "Lineup complete",
+  "lineupFakeHeading": "The fake: {name}",
+  "@lineupFakeHeading": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "lineupFakeTag": "Fake",
+  "lineupFeedAccusedWrongByMe": "Wrong accusation.. real starter · −{penalty}",
+  "@lineupFeedAccusedWrongByMe": {
+    "placeholders": { "penalty": { "type": "int" } }
+  },
+  "lineupFeedAccusedWrongByRival": "{rival} accused a real starter · −{penalty}",
+  "@lineupFeedAccusedWrongByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "penalty": { "type": "int" }
+    }
+  },
+  "lineupFeedAlreadyTaken": "Already placed",
+  "lineupFeedAlreadyTried": "You already tried that name",
+  "lineupFeedHintsOut": "First letter of every empty slot revealed",
+  "lineupFeedLockedOut": "Still locked out.. wait a moment",
+  "lineupFeedOpening": "Type any starter from the XI.. first to name them takes the spot",
+  "lineupFeedPlacedByMe": "You placed {player} · +{points}",
+  "@lineupFeedPlacedByMe": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedByRival": "{rival} placed {player} · +{points}",
+  "@lineupFeedPlacedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedCaptainByMe": "You placed {player} · Captain +{points}",
+  "@lineupFeedPlacedCaptainByMe": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedCaptainByRival": "{rival} placed {player} · Captain +{points}",
+  "@lineupFeedPlacedCaptainByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedUnmaskedByMe": "Unmasked the fake! {fake} was on the bench · +{points}",
+  "@lineupFeedUnmaskedByMe": {
+    "placeholders": {
+      "fake": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedUnmaskedByRival": "{rival} unmasked the fake: {fake} · +{points}",
+  "@lineupFeedUnmaskedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "fake": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedWrongByMe": "Not in the starting XI · locked for 2s",
+  "lineupFeedWrongByRival": "{rival} guessed {player}: wrong",
+  "@lineupFeedWrongByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" }
+    }
+  },
+  "lineupFeedWrongUnnamedByRival": "{rival} guessed wrong",
+  "@lineupFeedWrongUnnamedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "lineupHintsDone": "Ended",
+  "lineupHintsOut": "Letters shown",
+  "lineupHintsScheduled": "Letters at 0:30",
+  "lineupLockedButton": "Locked",
+  "lineupLockedPrompt": "Locked out.. wrong name",
+  "lineupMissedNames": "Missed: {names}",
+  "@lineupMissedNames": {
+    "placeholders": { "names": { "type": "String" } }
+  },
+  "lineupOwnerNobody": "Nobody",
+  "lineupOwnerShown": "Shown",
+  "lineupReportButton": "Wrong name or role? Report",
+  "lineupReportSent": "Report received, thank you",
+  "lineupResultButton": "Full lineup",
+  "lineupRoleAm": "AM",
+  "lineupRoleCb": "CB",
+  "lineupRoleCf": "CF",
+  "lineupRoleCm": "CM",
+  "lineupRoleDef": "DEF",
+  "lineupRoleDm": "DM",
+  "lineupRoleFwd": "FWD",
+  "lineupRoleGk": "GK",
+  "lineupRoleLb": "LB",
+  "lineupRoleLm": "LM",
+  "lineupRoleLw": "LW",
+  "lineupRoleMid": "MID",
+  "lineupRoleRb": "RB",
+  "lineupRoleRm": "RM",
+  "lineupRoleRw": "RW",
+  "lineupRoleSs": "SS",
+  "lineupRoundDraw": "Round tied",
+  "lineupRoundForMe": "Your round",
+  "lineupRoundForRival": "{rival}'s round",
+  "@lineupRoundForRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "lineupRoundScoreLabel": "Round:",
+  "lineupSegmentDraw": "Segment tied",
+  "lineupSegmentLost": "Lost segment",
+  "lineupSegmentSummary": "You {me} · {rivalName} {rival} · Unmasked {unmasked} of {total}",
+  "@lineupSegmentSummary": {
+    "placeholders": {
+      "me": { "type": "int" },
+      "rivalName": { "type": "String" },
+      "rival": { "type": "int" },
+      "unmasked": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "lineupSegmentWon": "Won segment",
+  "lineupSendButton": "Send",
+  "lineupShownHeading": "Two starters.. and one fake",
+  "lineupStarterTag": "Starter",
+  "lineupTeamHeading": "{team} XI",
+  "@lineupTeamHeading": {
+    "placeholders": { "team": { "type": "String" } }
+  },
+  "lineupTimeUpReason": "Time up",
+  "lineupUnmaskedByMe": "Unmasked by you +{points}",
+  "@lineupUnmaskedByMe": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "lineupUnmaskedByNobody": "Nobody unmasked",
+  "lineupUnmaskedByRival": "Unmasked by {rival} +{points}",
+  "@lineupUnmaskedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupWrongTriesLine": "Wrong guesses: {entries}",
+  "@lineupWrongTriesLine": {
+    "placeholders": { "entries": { "type": "String" } }
+  },
+  "lineupWrongEntry": "{player} ({who})",
+  "@lineupWrongEntry": {
+    "description": "One wrong name in the reveal's wrong guesses line; who typed it is 'you' or the rival's name.",
+    "placeholders": { "player": { "type": "String" }, "who": { "type": "String" } }
+  },
+  "lineupListSeparator": ", ",
+  "@lineupListSeparator": {
+    "description": "Between the entries of a list written in one line."
+  },
   "matchesCardCancelledFooter": "Match cancelled.. prediction voided",
   "@matchesCardCancelledFooter": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."
@@ -797,6 +1127,672 @@
         "type": "int"
       }
     }
+  },
+  "gridAnswerPlaceholder": "Type player's name",
+  "gridAnswerSend": "Send",
+  "gridBoardSemanticsLabel": "Tic-tac-toe board",
+  "gridCellMissedTop": "Wrong",
+  "gridCellSampleTop": "e.g.",
+  "gridCellSelectedTop": "Selected",
+  "gridContinueButton": "Continue",
+  "gridMissEmptyCellBody": "{answer} doesn't fit {row} × {col}. The square is still open.",
+  "@gridMissEmptyCellBody": {
+    "placeholders": {
+      "answer": { "type": "String" },
+      "row": { "type": "String" },
+      "col": { "type": "String" }
+    }
+  },
+  "gridMissHeadline": "{who} said {answer}.. wrong",
+  "@gridMissHeadline": {
+    "placeholders": {
+      "who": { "type": "String" },
+      "answer": { "type": "String" }
+    }
+  },
+  "gridMissSkippedHeadline": "{who} skipped their turn",
+  "@gridMissSkippedHeadline": {
+    "placeholders": { "who": { "type": "String" } }
+  },
+  "gridMissTimeoutHeadline": "{who} ran out of time",
+  "@gridMissTimeoutHeadline": {
+    "placeholders": { "who": { "type": "String" } }
+  },
+  "gridMyMissHeadline": "Your answer {answer}.. wrong",
+  "@gridMyMissHeadline": {
+    "placeholders": { "answer": { "type": "String" } }
+  },
+  "gridMyTurnHint": "Pick a square and type a player who fits both",
+  "gridMyTurnPill": "Your turn",
+  "gridNoRepeatRule": "One player cannot be named twice on the same board.",
+  "gridPointsAdded": "+{points}",
+  "@gridPointsAdded": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "gridPromptPair": "{row} × {col}",
+  "@gridPromptPair": {
+    "placeholders": {
+      "row": { "type": "String" },
+      "col": { "type": "String" }
+    }
+  },
+  "gridReportLink": "Does a square look wrong? Report",
+  "gridReportedConfirmation": "Report received, thank you",
+  "gridResultBreakdown": "Round bonus + claimed squares. Open squares show sample valid players.",
+  "gridResultDrawHeadline": "Draw",
+  "gridResultLinePlayers": "Three in a row: {players}",
+  "@gridResultLinePlayers": {
+    "placeholders": { "players": { "type": "String" } }
+  },
+  "gridResultLineSummary": "Three in the {criterion} line: {players}",
+  "@gridResultLineSummary": {
+    "placeholders": {
+      "criterion": { "type": "String" },
+      "players": { "type": "String" }
+    }
+  },
+  "gridResultMostCellsSummary": "Board finished · decided by claimed squares ({mine} vs {rival}).",
+  "@gridResultMostCellsSummary": {
+    "placeholders": {
+      "mine": { "type": "int" },
+      "rival": { "type": "int" }
+    }
+  },
+  "gridResultRivalWonHeadline": "{rival} won the round",
+  "@gridResultRivalWonHeadline": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "gridResultWonHeadline": "You won the round!",
+  "gridRivalTurnPill": "{rival}'s turn",
+  "@gridRivalTurnPill": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "gridSkipTurn": "Skip turn",
+  "gridTurnComingUp": "Your turn is coming up…",
+  "minesAnswerBadgeMine": "Mine! -1 heart",
+  "@minesAnswerBadgeMine": {
+    "description": "Mines game badge when a player hits a mine."
+  },
+  "minesAnswerBadgeRepeated": "Repeated -1 heart",
+  "@minesAnswerBadgeRepeated": {
+    "description": "Mines game badge when a player repeats a named player."
+  },
+  "minesAnswerBadgeSafe": "Safe +1",
+  "@minesAnswerBadgeSafe": {
+    "description": "Mines game badge for a safe answer."
+  },
+  "minesAnswerBadgeTimeout": "Time's up",
+  "@minesAnswerBadgeTimeout": {
+    "description": "Mines game badge for a turn timeout."
+  },
+  "minesAnswerBadgeWrong": "Wrong -1 heart",
+  "@minesAnswerBadgeWrong": {
+    "description": "Mines game badge for a wrong answer."
+  },
+  "minesAnswerPlaceholder": "Type a player's name",
+  "@minesAnswerPlaceholder": {
+    "description": "AnswerBar placeholder during Mines turns."
+  },
+  "minesAnswerPrompt": "Name a safe player from {category}",
+  "@minesAnswerPrompt": {
+    "description": "AnswerBar prompt during Mines turns.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesAnswerSend": "Send",
+  "@minesAnswerSend": {
+    "description": "AnswerBar submit button label during Mines turns."
+  },
+  "minesBannerBoomBody": "You lost a heart (-1) and the mine is revealed to both. {rival}'s turn now.",
+  "@minesBannerBoomBody": {
+    "description": "Body of boom banner when you hit a rival's mine.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerBoomTitle": "Boom! {player} was {rival}'s mine",
+  "@minesBannerBoomTitle": {
+    "description": "Headline of boom banner when you hit a rival's mine.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerOwnMineBody": "The server rejected it silently.. your clock is still running, name another player.",
+  "@minesBannerOwnMineBody": {
+    "description": "Body of banner when you name your own live mine."
+  },
+  "minesBannerOwnMineTitle": "{player} is your own mine!",
+  "@minesBannerOwnMineTitle": {
+    "description": "Headline of banner when you name your own live mine.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerRepeatedTitle": "{player} was already named!",
+  "@minesBannerRepeatedTitle": {
+    "description": "Headline of banner when you repeat a player.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerRivalBoomBody": "Your rival lost a heart (-1). Your turn now.",
+  "@minesBannerRivalBoomBody": {
+    "description": "Body of banner when your rival steps on your mine."
+  },
+  "minesBannerRivalBoomTitle": "{rival} stepped on your mine ({player})!",
+  "@minesBannerRivalBoomTitle": {
+    "description": "Headline of banner when your rival steps on your mine.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      },
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerScanClearBody": "-{seconds}s from your turn. The detector checks rival mines only, not the category.",
+  "@minesBannerScanClearBody": {
+    "description": "Body of detector clear banner.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBannerScanClearTitle": "Detector (only you): not your rival's mine",
+  "@minesBannerScanClearTitle": {
+    "description": "Headline of detector clear banner."
+  },
+  "minesBannerScanMineBody": "Your rival only sees you used the detector (-{seconds}s). Avoid it and keep playing.",
+  "@minesBannerScanMineBody": {
+    "description": "Body of detector hit banner.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBannerScanMineGenericTitle": "Detector (only you): that's your rival's mine!",
+  "@minesBannerScanMineGenericTitle": {
+    "description": "Fallback headline of detector hit banner when scanned name is unknown."
+  },
+  "minesBannerScanMineTitle": "Detector (only you): {player} is your rival's mine!",
+  "@minesBannerScanMineTitle": {
+    "description": "Headline of detector hit banner.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerTimeoutBody": "{rival}'s turn now.",
+  "@minesBannerTimeoutBody": {
+    "description": "Body of timeout banner.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBannerTimeoutTitle": "Time's up.. you lost a heart",
+  "@minesBannerTimeoutTitle": {
+    "description": "Headline of timeout banner."
+  },
+  "minesBannerWrongBody": "You lost a heart (-1). Turn goes to your rival.",
+  "@minesBannerWrongBody": {
+    "description": "Body of wrong or repeated answer banner."
+  },
+  "minesBannerWrongTitle": "{player} is not in {category}",
+  "@minesBannerWrongTitle": {
+    "description": "Headline of wrong answer banner.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBuryAllDoneBody": "Waiting for your rival to finish burying mines.",
+  "@minesBuryAllDoneBody": {
+    "description": "Body shown after you finish burying all your mines."
+  },
+  "minesBuryAllDoneTitle": "All your mines are buried!",
+  "@minesBuryAllDoneTitle": {
+    "description": "Headline shown after you finish burying all your mines."
+  },
+  "minesBuryBadge": "Bury {count} mines in secret",
+  "@minesBuryBadge": {
+    "description": "Top pill during Mines burying phase.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryCount": "{count} players in category",
+  "@minesBuryCount": {
+    "description": "Category size shown next to the category title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryDuplicateBody": "Pick another player (your wrong tries stay the same).",
+  "@minesBuryDuplicateBody": {
+    "description": "Body shown when burying a duplicate mine."
+  },
+  "minesBuryDuplicateTitle": "You already buried {player}",
+  "@minesBuryDuplicateTitle": {
+    "description": "Title shown when burying a duplicate mine.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBuryHiddenTag": "Hidden from rival",
+  "@minesBuryHiddenTag": {
+    "description": "Lock caption on the buried mines card."
+  },
+  "minesBuryHint": "Pick tricky names.. if your rival says one, boom",
+  "@minesBuryHint": {
+    "description": "Subtitle under the category during burying."
+  },
+  "minesBuryPlaceholder": "Type a player from {category}",
+  "@minesBuryPlaceholder": {
+    "description": "AnswerBar placeholder during burying.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBuryPrompt": "Bury mine #{number} from {category}",
+  "@minesBuryPrompt": {
+    "description": "AnswerBar prompt during burying.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesBurySecretBody": "Your rival can't see who you buried or how many. If time runs out, the server fills the rest automatically.",
+  "@minesBurySecretBody": {
+    "description": "Secret burying explanation body."
+  },
+  "minesBurySecretTitle": "Burying is completely secret",
+  "@minesBurySecretTitle": {
+    "description": "Secret burying explanation title."
+  },
+  "minesBurySend": "Bury",
+  "@minesBurySend": {
+    "description": "AnswerBar submit button during burying."
+  },
+  "minesBurySlotLabel": "Mine {number}",
+  "@minesBurySlotLabel": {
+    "description": "Slot heading on the buried mines grid.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBurySlotNext": "Type name below",
+  "@minesBurySlotNext": {
+    "description": "Placeholder inside the next active mine slot."
+  },
+  "minesBurySlotWaiting": "Waiting",
+  "@minesBurySlotWaiting": {
+    "description": "Placeholder inside future empty mine slots."
+  },
+  "minesBuryWrongBody": "Wrong tries are limited so the pool stays hidden.",
+  "@minesBuryWrongBody": {
+    "description": "Alert body when a buried name is not in the category."
+  },
+  "minesBuryWrongTries": "Wrong left: {left}",
+  "@minesBuryWrongTries": {
+    "description": "Remaining wrong bury attempts pill.",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryWrongTriesOfMax": "Wrong left: {left}/{max}",
+  "@minesBuryWrongTriesOfMax": {
+    "description": "Wrong bury tries left out of the server's maximum (burying.maxWrongTries).",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "minesBuryYourMinesHeader": "Your mines ({count} of {total})",
+  "@minesBuryYourMinesHeader": {
+    "description": "Header of your secret mines grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDecade": "{year}s",
+  "@minesDecade": {
+    "description": "Decade criterion label in Mines: a spell at the club in those ten years. Arabic shows the range.",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "lastYear": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDetectorButton": "Detector (-{seconds}s)",
+  "@minesDetectorButton": {
+    "description": "Button to arm the mine detector.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDetectorCancel": "Cancel scan",
+  "@minesDetectorCancel": {
+    "description": "Button label while mine detector mode is armed."
+  },
+  "minesDetectorPlaceholder": "Type the name to scan",
+  "@minesDetectorPlaceholder": {
+    "description": "AnswerBar placeholder while mine detector mode is armed."
+  },
+  "minesDetectorPrompt": "Scan a name with detector (-{seconds}s · only you)",
+  "@minesDetectorPrompt": {
+    "description": "AnswerBar prompt while mine detector mode is armed.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "minesDetectorSend": "Scan",
+  "@minesDetectorSend": {
+    "description": "AnswerBar submit button while mine detector mode is armed."
+  },
+  "minesDetectorUsed": "Detector used",
+  "@minesDetectorUsed": {
+    "description": "Disabled detector button label after use."
+  },
+  "minesFeedEmpty": "No players named yet in this round",
+  "@minesFeedEmpty": {
+    "description": "Empty feed placeholder before the first turn answer."
+  },
+  "minesFeedNoRepeat": "No repeating named players",
+  "@minesFeedNoRepeat": {
+    "description": "Right caption on the Mines feed card."
+  },
+  "minesFeedSubRepeated": "{speaker} · already named",
+  "@minesFeedSubRepeated": {
+    "description": "Feed subtitle for a repeated answer.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubRivalTimeout": "{speaker} · ran out of time",
+  "@minesFeedSubRivalTimeout": {
+    "description": "Mines feed subtitle when the rival ran out of time on their turn.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubRivalsMine": "{speaker} · mine buried by {owner}!",
+  "@minesFeedSubRivalsMine": {
+    "description": "Mines feed subtitle when you stepped on a mine the rival buried.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      },
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubSafe": "{speaker} · safe answer",
+  "@minesFeedSubSafe": {
+    "description": "Feed subtitle for a safe answer.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubTimeout": "{speaker} · ran out of time",
+  "@minesFeedSubTimeout": {
+    "description": "Mines feed subtitle when you ran out of time on your turn.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubWrong": "{speaker} · not in category",
+  "@minesFeedSubWrong": {
+    "description": "Feed subtitle for a wrong answer.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedSubYourMine": "{speaker} · stepped on your mine!",
+  "@minesFeedSubYourMine": {
+    "description": "Mines feed subtitle when the rival stepped on a mine you buried.",
+    "placeholders": {
+      "speaker": {
+        "type": "String"
+      }
+    }
+  },
+  "minesFeedTimeoutName": "Time's up",
+  "@minesFeedTimeoutName": {
+    "description": "Feed row title when a turn timed out."
+  },
+  "minesFeedTitle": "Named this round",
+  "@minesFeedTitle": {
+    "description": "Header of the Mines round answers feed."
+  },
+  "minesFeedUnknownPlayer": "Unaccepted name",
+  "@minesFeedUnknownPlayer": {
+    "description": "Feed row title when server hides the wrong player's name."
+  },
+  "minesMyMinesCount": "Your mines: {count}",
+  "@minesMyMinesCount": {
+    "description": "Live mines remaining under your hearts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesMyMinesStrip": "Your mines (only you):",
+  "@minesMyMinesStrip": {
+    "description": "Label on your private mines strip during turns."
+  },
+  "minesResultDrawHeadline": "Draw on the pitch!",
+  "@minesResultDrawHeadline": {
+    "description": "Mines result headline for a draw."
+  },
+  "minesResultLossHeadline": "{rival} won the round",
+  "@minesResultLossHeadline": {
+    "description": "Mines result headline when your rival won.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultMineTagAuto": "Auto",
+  "@minesResultMineTagAuto": {
+    "description": "Mine chip tag when the server auto-buried it."
+  },
+  "minesResultMineTagExploded": "Boom",
+  "@minesResultMineTagExploded": {
+    "description": "Mine chip tag when the mine exploded."
+  },
+  "minesResultMineTagIntact": "Intact",
+  "@minesResultMineTagIntact": {
+    "description": "Mine chip tag when the mine was never triggered."
+  },
+  "minesResultPoints": "+{points} pts",
+  "@minesResultPoints": {
+    "description": "Points earned summary on Mines result.",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "minesResultReasonForfeit": "Your rival left the round",
+  "@minesResultReasonForfeit": {
+    "description": "Mines result reason when rival forfeited."
+  },
+  "minesResultReasonLastHeartLoss": "You lost your last heart",
+  "@minesResultReasonLastHeartLoss": {
+    "description": "Mines result reason when you lost your last heart."
+  },
+  "minesResultReasonLastHeartWin": "{rival} lost their last heart",
+  "@minesResultReasonLastHeartWin": {
+    "description": "Mines result reason when your rival lost their last heart.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultReasonMaxTurns": "All turns in the round finished",
+  "@minesResultReasonMaxTurns": {
+    "description": "Mines result reason when max turns were reached."
+  },
+  "minesResultReasonNoSafe": "No safe answers left in the category",
+  "@minesResultReasonNoSafe": {
+    "description": "Mines result reason when no safe answers remain."
+  },
+  "minesResultRevealHeader": "All mines revealed · {category}",
+  "@minesResultRevealHeader": {
+    "description": "Header of the revealed mines card.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultRevealTag": "Revealed at end",
+  "@minesResultRevealTag": {
+    "description": "Right tag on the revealed mines card."
+  },
+  "minesResultRivalMines": "{rival}'s mines",
+  "@minesResultRivalMines": {
+    "description": "Section title for rival's revealed mines.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesResultSamplesTitle": "Unsaid safe answers ({count} samples)",
+  "@minesResultSamplesTitle": {
+    "description": "Header of the sample unsaid safe answers card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesResultWaiting": "Next round starting…",
+  "@minesResultWaiting": {
+    "description": "Bottom waiting bar on Mines result screen."
+  },
+  "minesResultWinHeadline": "You won the round!",
+  "@minesResultWinHeadline": {
+    "description": "Mines result headline when you won."
+  },
+  "minesResultYourMines": "Your mines (You)",
+  "@minesResultYourMines": {
+    "description": "Section title for your revealed mines."
+  },
+  "minesRivalMinesCount": "Rival mines: {count}",
+  "@minesRivalMinesCount": {
+    "description": "Live mines remaining under rival's hearts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesRivalTurnPill": "{rival}'s turn",
+  "@minesRivalTurnPill": {
+    "description": "Turn pill when it is your rival's turn.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesRivalWaiting": "{rival} is typing an answer…",
+  "@minesRivalWaiting": {
+    "description": "Bottom waiting card headline during rival's turn.",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "minesSafeApprox": "Safe answers ≈ {count}",
+  "@minesSafeApprox": {
+    "description": "Approximate remaining safe answers under category title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesTurnYou": "Your turn",
+  "@minesTurnYou": {
+    "description": "Turn pill when it is your turn."
+  },
+  "minesYouLabel": "You",
+  "@minesYouLabel": {
+    "description": "Short self label in Mines feed subtitles."
   },
   "onboardingBattleAnswerLabel": "Your answer",
   "@onboardingBattleAnswerLabel": {
@@ -1939,5 +2935,128 @@
   "battleSearchFailedTitle": "Couldn't start the match",
   "@battleSearchFailedTitle": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."
-  }
+  },
+  "vaultAllLeaksShown": "All hints revealed",
+  "vaultBackspaceAria": "Delete last digit",
+  "vaultBackspaceLabel": "Del",
+  "vaultCompleteCodeHint": "Fill all {count} numbers",
+  "@vaultCompleteCodeHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLeakBadge": "Leaked",
+  "vaultLeakToast": "Answer #{position} revealed to everyone!",
+  "@vaultLeakToast": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLockedHint": "No hint tells you which number is wrong. The next lockout is longer.",
+  "vaultLockedTitle": "Wrong code.. the vault locked",
+  "vaultMoreLeakIn": "Another digit reveals in {time}",
+  "@vaultMoreLeakIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNextLeakIn": "A digit reveals to both in {time}",
+  "@vaultNextLeakIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNextSlotAria": "Next slot",
+  "vaultNextSlotLabel": "Next",
+  "vaultNextVaultSoon": "Next vault coming up…",
+  "vaultNobodyOpenedTitle": "Nobody opened the vault",
+  "vaultOpenButton": "Open the vault",
+  "vaultOpenedByRivalTitle": "{name} opened the vault",
+  "@vaultOpenedByRivalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultOpenedByYouTitle": "You opened the vault!",
+  "vaultPointsEarnedSummary": "+{points} pts",
+  "@vaultPointsEarnedSummary": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultQuestionNumber": "Question {number}",
+  "@vaultQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultRivalTries": "{name} tried {count, plural, =1{once} other{{count} times}}",
+  "@vaultRivalTries": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultYourWrongTries": "Your wrong tries: {count}",
+  "@vaultYourWrongTries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonTabNetwork": "Discover",
+  "@commonTabNetwork": {
+    "description": "The bottom bar tab for requests and finding people (replaces Me)."
+  },
+  "sideMenuOpenButton": "Menu and your account",
+  "sideMenuCloseButton": "Close the menu",
+  "sideMenuAccount": "My account",
+  "sideMenuLeagues": "Leagues",
+  "sideMenuSettings": "Settings",
+  "sideMenuDevices": "Devices",
+  "signInOr": "or",
+  "signInWithUsernameButton": "Sign in with username and password",
+  "passwordLabel": "Password",
+  "passwordShowButton": "Show password",
+  "passwordHideButton": "Hide password",
+  "passwordSignInTitle": "Sign in",
+  "passwordSignInSubmit": "Sign in",
+  "passwordSignInForgotNote": "Forgot your password? There is no recovery yet. If your account is linked to Google, Facebook or X, sign in with it from the sign-in page.",
+  "passwordSignInNoAccountPrompt": "No account?",
+  "passwordSignInCreateAccountLink": "Create one",
+  "passwordSignInWrongCredentials": "Wrong username or password.",
+  "passwordSignInTooManyAttempts": "Too many wrong tries from this device. Wait a quarter of an hour and try again.",
+  "passwordSignInBusy": "Lots of people are signing in right now. Try again in a few seconds.",
+  "passwordRegisterTitle": "Create an account",
+  "passwordRegisterUsernameHint": "(you sign in with it, and friends find you with it)",
+  "passwordRegisterPasswordHint": "At least 8 characters. An easy sentence you remember beats a hard word.",
+  "passwordRegisterPasswordInvalid": "The password is too short or too long.",
+  "passwordRegisterNoRecovery": "Keep your password safe: there is no recovery yet. You can link Google, Facebook or X from your account later, to get back in if you forget it.",
+  "passwordRegisterSubmit": "Create account",
+  "passwordRegisterHaveAccountPrompt": "Have an account?",
+  "passwordRegisterSignInLink": "Sign in",
+  "passwordRegisterUsernameTaken": "That username is taken. Try another.",
+  "passwordRegisterUsernameReserved": "That username is reserved. Try another.",
+  "passwordRegisterBusy": "Lots of people are signing up right now. Try again in a few seconds.",
+  "signInFacebookShort": "Facebook",
+  "signInXShort": "X"
 }

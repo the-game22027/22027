@@ -7,7 +7,8 @@ export interface SessionState {
 
 export type RefreshVerdict = 'ACTIVE' | 'REUSED' | 'REVOKED' | 'EXPIRED';
 
-export type RevokeReason = 'ROTATED' | 'REUSE_DETECTED' | 'LOGOUT' | 'REVOKED_BY_USER' | 'ACCOUNT_DISABLED';
+export type RevokeReason =
+  'ROTATED' | 'REUSE_DETECTED' | 'LOGOUT' | 'REVOKED_BY_USER' | 'ACCOUNT_DISABLED' | 'PASSWORD_CHANGED';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

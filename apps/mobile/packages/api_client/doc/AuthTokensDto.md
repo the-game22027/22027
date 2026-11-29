@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **accessToken** | **String** |  | 
 **accessTokenExpiresAt** | **String** |  | 
 **isNewUser** | **bool** |  | 
+**knownDeviceToken** | **String** | Only from the password routes, and only when the device had no valid one: store it and send it on the next login. | [optional] 
 **refreshToken** | **String** |  | 
 **user** | [**MeDto**](MeDto.md) |  | 
 

@@ -12,13 +12,31 @@ export class PrismaUserRepository implements UserRepository {
   constructor(private readonly txHost: TransactionHost<TransactionalAdapterPrisma<PrismaService>>) {}
 
   async create(user: NewUser): Promise<void> {
-    await this.txHost.tx.user.create({
-      data: {
-        id: user.id,
-        profile: { create: { displayName: user.displayName, avatarUrl: user.avatarUrl } },
-        privacySettings: { create: {} },
-      },
-    });
+    try {
+      await this.txHost.tx.user.create({
+        data: {
+          id: user.id,
+          profile: {
+            create: {
+              displayName: user.displayName,
+              avatarUrl: user.avatarUrl,
+              ...(user.username ? { username: user.username } : {}),
+            },
+          },
+          privacySettings: { create: {} },
+        },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new UsernameTakenError();
+      }
+      throw error;
+    }
+  }
+
+  async findUserIdByUsername(username: string): Promise<string | null> {
+    const profile = await this.txHost.tx.userProfile.findUnique({ where: { username }, select: { userId: true } });
+    return profile?.userId ?? null;
   }
 
   async findAccount(userId: string): Promise<UserAccount | null> {
@@ -64,7 +82,15 @@ export class PrismaUserRepository implements UserRepository {
       LIMIT ${limit}`;
   }
 
-  async updateProfile(userId: string, patch: ProfilePatch): Promise<void> {
+  async findUsernameForUpdate(userId: string): Promise<{ username: string | null; changedAt: Date | null } | null> {
+    // Raw SQL because Prisma's query API has no FOR UPDATE.
+    const rows = await this.txHost.tx.$queryRaw<{ username: string | null; changedAt: Date | null }[]>`
+      SELECT username::text AS username, username_changed_at AS "changedAt"
+      FROM user_profiles WHERE user_id = ${userId}::uuid FOR UPDATE`;
+    return rows[0] ?? null;
+  }
+
+  async updateProfile(userId: string, patch: ProfilePatch & { readonly usernameChangedAt?: Date }): Promise<void> {
     try {
       await this.txHost.tx.userProfile.update({ where: { userId }, data: patch });
     } catch (error) {
