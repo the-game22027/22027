@@ -798,6 +798,87 @@
       }
     }
   },
+  "gridAnswerPlaceholder": "Type player's name",
+  "gridAnswerSend": "Send",
+  "gridBoardSemanticsLabel": "Tic-tac-toe board",
+  "gridCellMissedTop": "Wrong",
+  "gridCellSampleTop": "e.g.",
+  "gridCellSelectedTop": "Selected",
+  "gridContinueButton": "Continue",
+  "gridMissEmptyCellBody": "{answer} doesn't fit {row} × {col}. The square is still open.",
+  "@gridMissEmptyCellBody": {
+    "placeholders": {
+      "answer": { "type": "String" },
+      "row": { "type": "String" },
+      "col": { "type": "String" }
+    }
+  },
+  "gridMissHeadline": "{who} said {answer}.. wrong",
+  "@gridMissHeadline": {
+    "placeholders": {
+      "who": { "type": "String" },
+      "answer": { "type": "String" }
+    }
+  },
+  "gridMissSkippedHeadline": "{who} skipped their turn",
+  "@gridMissSkippedHeadline": {
+    "placeholders": { "who": { "type": "String" } }
+  },
+  "gridMissTimeoutHeadline": "{who} ran out of time",
+  "@gridMissTimeoutHeadline": {
+    "placeholders": { "who": { "type": "String" } }
+  },
+  "gridMyMissHeadline": "Your answer {answer}.. wrong",
+  "@gridMyMissHeadline": {
+    "placeholders": { "answer": { "type": "String" } }
+  },
+  "gridMyTurnHint": "Pick a square and type a player who fits both",
+  "gridMyTurnPill": "Your turn",
+  "gridNoRepeatRule": "One player cannot be named twice on the same board.",
+  "gridPointsAdded": "+{points}",
+  "@gridPointsAdded": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "gridPromptPair": "{row} × {col}",
+  "@gridPromptPair": {
+    "placeholders": {
+      "row": { "type": "String" },
+      "col": { "type": "String" }
+    }
+  },
+  "gridReportLink": "Does a square look wrong? Report",
+  "gridReportedConfirmation": "Report received, thank you",
+  "gridResultBreakdown": "Round bonus + claimed squares. Open squares show sample valid players.",
+  "gridResultDrawHeadline": "Draw",
+  "gridResultLinePlayers": "Three in a row: {players}",
+  "@gridResultLinePlayers": {
+    "placeholders": { "players": { "type": "String" } }
+  },
+  "gridResultLineSummary": "Three in the {criterion} line: {players}",
+  "@gridResultLineSummary": {
+    "placeholders": {
+      "criterion": { "type": "String" },
+      "players": { "type": "String" }
+    }
+  },
+  "gridResultMostCellsSummary": "Board finished · decided by claimed squares ({mine} vs {rival}).",
+  "@gridResultMostCellsSummary": {
+    "placeholders": {
+      "mine": { "type": "int" },
+      "rival": { "type": "int" }
+    }
+  },
+  "gridResultRivalWonHeadline": "{rival} won the round",
+  "@gridResultRivalWonHeadline": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "gridResultWonHeadline": "You won the round!",
+  "gridRivalTurnPill": "{rival}'s turn",
+  "@gridRivalTurnPill": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "gridSkipTurn": "Skip turn",
+  "gridTurnComingUp": "Your turn is coming up…",
   "onboardingBattleAnswerLabel": "Your answer",
   "@onboardingBattleAnswerLabel": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
