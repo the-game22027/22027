@@ -65,12 +65,6 @@ class MatchesHubViewModel extends AsyncNotifier<MatchesHubState> {
     );
   }
 
-  void selectCompetition(String? competitionId) {
-    final current = state.value;
-    if (current == null) return;
-    state = AsyncData(current.copyWith(selectedCompetitionId: competitionId));
-  }
-
   Future<void> adjustPrediction(
     HubMatch match, {
     required bool isHome,

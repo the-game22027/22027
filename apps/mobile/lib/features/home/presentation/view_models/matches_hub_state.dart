@@ -4,13 +4,15 @@ import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 
 part 'matches_hub_state.freezed.dart';
 
-@freezed
-abstract class MatchesDayGroup with _$MatchesDayGroup {
-  const factory MatchesDayGroup({
-    required String groupKey,
-    required String headerLabel,
-    required List<HubMatch> matches,
-  }) = _MatchesDayGroup;
+/// Matches that kick off at the same time: one stop on the day's time rail (artboard `MainNextB`).
+class MatchesTimeSlot {
+  const MatchesTimeSlot({required this.kickoffAt, required this.matches});
+
+  final DateTime kickoffAt;
+  final List<HubMatch> matches;
+
+  bool get hasLiveMatch =>
+      matches.any((match) => match.status == HubMatchStatus.live);
 }
 
 @freezed
@@ -23,42 +25,28 @@ abstract class MatchesHubState with _$MatchesHubState {
     required List<HubCompetition> competitions,
     required List<HubMatch> dayMatches,
     required Map<String, HubOwnPrediction> ownPredictions,
-    String? selectedCompetitionId,
     @Default(false) bool isShowingSavedToast,
   }) = _MatchesHubState;
 
-  List<HubMatch> get filteredMatches {
-    final compId = selectedCompetitionId;
-    if (compId == null) return dayMatches;
-    return [
+  /// The day's matches that [competitionIds] allow (none chosen = all), grouped by kickoff time,
+  /// earliest first.
+  List<MatchesTimeSlot> timeSlotsFor(Set<String> competitionIds) {
+    final allowed = [
       for (final match in dayMatches)
-        if (match.competitionId == compId) match,
-    ];
-  }
-
-  List<MatchesDayGroup> get groupedMatches {
-    final groups = <MatchesDayGroup>[];
-    final indexByKey = <String, int>{};
-    for (final match in filteredMatches) {
-      final round = match.roundLabel?.trim();
-      final hasRound = round != null && round.isNotEmpty;
-      final header = hasRound
-          ? '${match.competitionName} · $round'
-          : match.competitionName;
-      final key = '${match.competitionId}::$header';
-      final existingIndex = indexByKey[key];
-      if (existingIndex == null) {
-        indexByKey[key] = groups.length;
-        groups.add(
-          MatchesDayGroup(groupKey: key, headerLabel: header, matches: [match]),
-        );
+        if (competitionIds.isEmpty ||
+            competitionIds.contains(match.competitionId))
+          match,
+    ]..sort((a, b) => a.kickoffAt.compareTo(b.kickoffAt));
+    final slots = <MatchesTimeSlot>[];
+    for (final match in allowed) {
+      if (slots.isNotEmpty && slots.last.kickoffAt == match.kickoffAt) {
+        slots.last.matches.add(match);
       } else {
-        final current = groups[existingIndex];
-        groups[existingIndex] = current.copyWith(
-          matches: [...current.matches, match],
+        slots.add(
+          MatchesTimeSlot(kickoffAt: match.kickoffAt, matches: [match]),
         );
       }
     }
-    return groups;
+    return slots;
   }
 }

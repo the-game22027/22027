@@ -105,6 +105,29 @@ void main() {
     }
   });
 
+  testWidgets('the league sheet matches the CompetitionSheet artboard', (
+    tester,
+  ) async {
+    await _pumpShellChild(
+      tester,
+      child: const HomeScreen(),
+      repository: buildSampleMatchesHub(isArabic: true),
+    );
+    await tester.tap(find.text('كل الدوريات'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('أبطال أوروبا'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/main_league_sheet_ar.png'),
+    );
+  });
+
   testWidgets('Main saved prediction toast & Details match artboards', (
     tester,
   ) async {
@@ -114,6 +137,8 @@ void main() {
       child: const HomeScreen(),
       repository: arRepo,
     );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('زوّد أهداف برشلونة'));
     await tester.pump();
     await expectLater(

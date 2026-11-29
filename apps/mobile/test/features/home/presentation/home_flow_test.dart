@@ -58,6 +58,12 @@ void main() {
       final repo = buildSampleMatchesHub(isArabic: true);
       await _pumpHomeRouter(tester, repo);
 
+      await tester.scrollUntilVisible(
+        find.text('برشلونة'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('زوّد أهداف برشلونة'));
       await tester.pump();
       expect(find.text('اتحفظ توقعك'), findsOneWidget);
@@ -70,7 +76,18 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       expect(find.text('اتحفظ توقعك'), findsNothing);
 
-      await tester.tap(find.text('المصري').first);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 1500));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('كل الدوريات'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('المصري'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('وريني دوري واحد'));
       await tester.pumpAndSettle();
       expect(find.text('بيراميدز'), findsOneWidget);
       expect(find.text('برشلونة'), findsNothing);
@@ -91,7 +108,12 @@ void main() {
       final repo = buildSampleMatchesHub(isArabic: true);
       await _pumpHomeRouter(tester, repo);
 
-      await tester.ensureVisible(find.text('أتلتيكو مدريد'));
+      await tester.scrollUntilVisible(
+        find.text('أتلتيكو مدريد'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 150));
       await tester.pumpAndSettle();
       await tester.tap(find.text('أتلتيكو مدريد'));
       await tester.pump();
