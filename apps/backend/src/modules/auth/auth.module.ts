@@ -50,7 +50,7 @@ export class AuthModule {
         MeController,
         ...(config.devToolsEnabled ? [DevAuthController] : []),
       ],
-      exports: [SocketAuthenticator],
+      exports: [SocketAuthenticator, PasswordSignInService],
       providers: [
         SignInService,
         PasswordSignInService,
