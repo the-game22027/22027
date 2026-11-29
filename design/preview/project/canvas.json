@@ -1326,6 +1326,24 @@
    "h": 844,
    "title": "نبعتلك إشعارات؟",
    "page": "app"
+  },
+  "PasswordSignIn.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "الدخول باليوزرنيم",
+   "w": 390,
+   "x": 2320,
+   "y": 0
+  },
+  "PasswordRegister.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "حساب جديد باليوزرنيم",
+   "w": 390,
+   "x": 2790,
+   "y": 0
   }
  },
  "createdOnFiles": {
@@ -1398,7 +1416,9 @@
   "flow8",
   "flow9",
   "flow10",
-  "flow11"
+  "flow11",
+  "note-aysmkj",
+  "note-6cgj0n"
  ],
  "notes": {
   "auctionHow": {
@@ -1465,7 +1485,7 @@
   "flow0why": {
    "fill": "teal",
    "page": "onboarding",
-   "text": "تلات شاشات بس، وكل واحدة بتتجرّب: اكتب إجابة في البازر (الاستوديو بيتلوّن صح أو غلط)، دوس + في التوقع، وغيّر فترة الترتيب. \"تخطّي\" موجود في كل شاشة. الدخول آخر خطوة: Apple أول على iOS، وعلى Android يظهر Google بس. النقط في الترتيب أمثلة (DEC-01 لسه مفتوح).",
+   "text": "تلات شاشات بس، وكل واحدة بتتجرّب: اكتب إجابة في البازر (الاستوديو بيتلوّن صح أو غلط)، دوس + في التوقع، وغيّر فترة الترتيب. \"تخطّي\" موجود في كل شاشة. الدخول آخر خطوة: Google وFacebook وX، أو اليوزرنيم والباسورد (ADR-0031، مفيش Apple). أول دخول بحساب سوشيال يروح على كارت اللاعب: اليوزرنيم إجباري والفريق اختياري. الدخول باليوزرنيم: حالة state = wrong / locked / busy هي ردود السيرفر؛ الجهاز اللي دخل قبل كده ما يتقفلش من تخمين حد غريب. النقط في الترتيب أمثلة (DEC-01 لسه مفتوح).",
    "w": 360,
    "x": 1880,
    "y": 0
@@ -1897,7 +1917,8 @@
    "text": "Flow 6 · الأوضة",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow7": {
    "x": 0,
@@ -1905,7 +1926,8 @@
    "text": "Flow 7 · الدوريات",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow8": {
    "x": 0,
@@ -1913,7 +1935,8 @@
    "text": "Flow 8 · الصحاب",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow9": {
    "x": 0,
@@ -1921,7 +1944,8 @@
    "text": "Flow 9 · الترتيب",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow10": {
    "x": 0,
@@ -1929,7 +1953,8 @@
    "text": "Flow 10 · حسابي",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
   },
   "flow11": {
    "x": 0,
@@ -1937,7 +1962,28 @@
    "text": "Flow 11 · حالات عامة",
    "kind": "title1",
    "maxW": 2740,
-   "page": "app"
+   "page": "app",
+   "w": 240
+  },
+  "note-6cgj0n": {
+   "bold": false,
+   "kind": "title1",
+   "page": "imposter",
+   "size": 24,
+   "text": "لأ",
+   "w": 240,
+   "x": 2231,
+   "y": 1055
+  },
+  "note-aysmkj": {
+   "bold": false,
+   "kind": "title1",
+   "page": "onetwo",
+   "size": 24,
+   "text": "ds'h",
+   "w": 240,
+   "x": -63,
+   "y": 215
   }
  },
  "order": [
@@ -2098,7 +2144,9 @@
   "NotificationsAsk.dc.html",
   "BuzzerRivalAnswering.dc.html",
   "BuzzerLockedOut.dc.html",
-  "BuzzerRoundLost.dc.html"
+  "BuzzerRoundLost.dc.html",
+  "PasswordSignIn.dc.html",
+  "PasswordRegister.dc.html"
  ],
  "pages": [
   {

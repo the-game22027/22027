@@ -38,7 +38,7 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
     </label>
 
     <label style="display: flex; flex-direction: column; gap: 6px">
-      <span style="font-size: 14px; font-weight: 600">يوزرنيم <span style="font-weight: 400; color: #93A89A">(اختياري، صحابك بيدوّروا بيه)</span></span>
+      <span style="font-size: 14px; font-weight: 600">يوزرنيم <span style="font-weight: 400; color: #93A89A">(صحابك بيدوّروا بيه)</span></span>
       <span style="display: flex; align-items: center; height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #15261C; border: 1.5px solid {{ usernameEdge }}; direction: ltr">
         <span style="color: #93A89A; font-size: 16px">@</span>
         <input type="text" value="{{ username }}" onInput="{{ typeUsername }}" maxlength="20" autocomplete="off" spellcheck="false" style="flex: 1; min-width: 0; border: 0; background: none; color: #F3F6EF; font: 600 16px 'Readex Pro', sans-serif; outline: none; direction: ltr">
@@ -57,32 +57,38 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
   </div>
 
   <div style="position: absolute; left: 16px; right: 16px; bottom: 34px">
-    <a href="Main.dc.html" style="height: 56px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">يلا</a>
+    <a href="{{ submitHref }}" style="height: 56px; border-radius: 14px; background: {{ submitBackground }}; color: {{ submitColor }}; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">يلا</a>
   </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
-    // The name comes prefilled from the sign-in provider. Username rule: DEC-49 (^[A-Za-z0-9_]{3,20}$), taken
-    // ones answer USERNAME_TAKEN from the server.
+    // Shown while Me.needsProfileSetup is true (first social sign-in) and after a new username account. The name
+    // comes prefilled from the sign-in provider; after X sign-in the X handle is prefilled as the username, to
+    // confirm or change. The username is required (ADR-0031): rule DEC-49 (^[A-Za-z0-9_]{3,20}$); the server
+    // answers USERNAME_TAKEN or USERNAME_RESERVED. The team stays optional.
     const state = Object.assign({ name: 'محمد عادل', username: 'm adel', team: 'الزمالك' }, this.state || {});
     const set = (change) => this.setState(Object.assign({}, state, change));
     const username = state.username;
-    const isValid = username === '' || /^[A-Za-z0-9_]{3,20}$/.test(username);
+    const isValid = /^[A-Za-z0-9_]{3,20}$/.test(username);
+    const isEmpty = username === '';
     const teams = ['الأهلي', 'الزمالك', 'ريال مدريد', 'برشلونة', 'ليفربول', 'مانشستر سيتي', 'دوّر على فريق'];
     return {
       name: state.name,
       username,
       initial: (state.name.trim().charAt(0) || '؟'),
       shownName: state.name.trim() || 'اسمك',
-      shownUsername: username ? `@${username}` : 'من غير يوزرنيم',
+      shownUsername: username ? `@${username}` : '@…',
       shownTeam: state.team ? `بيشجع ${state.team}` : '',
       typeName: (event) => set({ name: event.target.value }),
       typeUsername: (event) => set({ username: event.target.value }),
-      usernameEdge: isValid ? 'rgba(238,243,234,0.16)' : '#F0443A',
-      usernameNote: isValid ? 'حروف إنجليزي وأرقام و _ من 3 لـ 20.' : 'من غير مسافات، حروف إنجليزي وأرقام و _ بس.',
-      usernameNoteColor: isValid ? '#93A89A' : '#F0443A',
+      usernameEdge: isValid || isEmpty ? 'rgba(238,243,234,0.16)' : '#F0443A',
+      usernameNote: isValid || isEmpty ? 'حروف إنجليزي وأرقام و _ من 3 لـ 20.' : 'من غير مسافات، حروف إنجليزي وأرقام و _ بس.',
+      usernameNoteColor: isValid || isEmpty ? '#93A89A' : '#F0443A',
+      submitBackground: isValid ? '#FFB21A' : '#2A3A30',
+      submitColor: isValid ? '#1A1200' : '#93A89A',
+      submitHref: isValid ? 'Main.dc.html' : '#',
       teams: teams.map((name) => {
         const selected = name === state.team;
         return {
