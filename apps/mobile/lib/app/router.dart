@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:the_game/app/shell/app_shell.dart';
-import 'package:the_game/app/shell/network_tab_routes.dart';
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/routing/app_routes.dart';
@@ -106,7 +105,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: buildSquadTabRoutes(playWithFriend: playWithFriend),
           ),
-          StatefulShellBranch(routes: networkTabRoutes),
+          StatefulShellBranch(
+            routes: buildNetworkTabRoutes(playWithFriend: playWithFriend),
+          ),
         ],
       ),
     ],

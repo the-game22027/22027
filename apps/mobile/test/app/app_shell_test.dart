@@ -6,10 +6,10 @@ import 'package:the_game/app/app.dart';
 import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
-import 'package:the_game/core/widgets/screen_coming_soon.dart';
 import 'package:the_game/features/battles/arena/presentation/views/play_home_screen.dart';
 import 'package:the_game/features/home/presentation/views/home_screen.dart';
 import 'package:the_game/features/leaderboards/presentation/views/leaderboard_screen.dart';
+import 'package:the_game/features/social/presentation/views/network_screen.dart';
 
 import '../helpers/component_golden.dart';
 import '../helpers/fake_http_adapter.dart';
@@ -49,7 +49,7 @@ void main() {
 
     await tester.tap(find.text('Discover'));
     await tester.pumpAndSettle();
-    expect(find.byType(ScreenComingSoon), findsOneWidget);
+    expect(find.byType(NetworkScreen), findsOneWidget);
 
     await tester.tap(find.text('Matches'));
     await tester.pumpAndSettle();

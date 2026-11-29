@@ -141,6 +141,10 @@ tool/generate_api_client.sh                  # Docker: regenerate packages/api_c
 
 # freezed models (domain, round and view-model states; output committed, ADR-0028)
 fvm dart run build_runner build --delete-conflicting-outputs --force-jit
+
+# SVG icons and world art (tool/svg/README.md); the canvas copy in design/preview is the source
+python3 -I tool/svg/extract_canvas_icons.py [--check --strict]   # canvas icons → assets/icons; --check fails on drift
+python3 -I tool/svg/add_lucide_icon.py <folder>/package/icons <lucide-name> [<our-name>]   # an icon the canvas does not draw (Lucide, ISC; npm pack lucide-static first)
 ```
 
 Football simulator, development only (from `apps/backend`; `npm run cli -- --help` lists every command):
@@ -149,6 +153,7 @@ Football simulator, development only (from `apps/backend`; `npm run cli -- --hel
 npm run cli -- mock:run-day --speed 60x      # play the next matchday in accelerated time
 npm run cli -- mock:scenario postponed       # kickoff-change | postponed | result-corrected | abandoned
 npm run cli -- mock:kickoff <matchId>        # also mock:score, finish, postpone, reschedule, cancel, abandon, correct-result, correct-end-time
+npm run cli -- dev:seed-showcase --password <password>   # the showcase account with friends, requests, matches and predictions; rerun is a no-op; refused in production
 ```
 
 Question bank (from `apps/backend`; available in every environment, not only development):
