@@ -20,6 +20,7 @@ MinesRound readMinesSnapshotRound(
       'CLOSED' => MinesPhase.closed,
       _ => MinesPhase.burying,
     },
+    minesPerPlayer: round.readOptionalInt('minesPerPlayer'),
     buryDeadlineAt: round.readOptionalTimestamp('buryDeadlineAt'),
     yourMines: round.json.containsKey('yourMines')
         ? readMines(round.readObjectList('yourMines'))

@@ -4,6 +4,7 @@ import 'package:api_client/src/model/battle_room_member_dto.dart';
 import 'package:api_client/src/model/battle_topic_counts_dto.dart';
 import 'package:api_client/src/model/battle_topic_dto.dart';
 import 'package:api_client/src/model/battle_topics_dto.dart';
+import 'package:api_client/src/model/change_password_dto.dart';
 import 'package:api_client/src/model/competition_dto.dart';
 import 'package:api_client/src/model/competition_list_dto.dart';
 import 'package:api_client/src/model/connected_user_dto.dart';
@@ -26,6 +27,7 @@ import 'package:api_client/src/model/leaderboard_page_dto.dart';
 import 'package:api_client/src/model/leaderboard_period_dto.dart';
 import 'package:api_client/src/model/leaderboard_period_list_dto.dart';
 import 'package:api_client/src/model/leaderboard_row_dto.dart';
+import 'package:api_client/src/model/login_dto.dart';
 import 'package:api_client/src/model/match_competition_dto.dart';
 import 'package:api_client/src/model/match_detail_dto.dart';
 import 'package:api_client/src/model/match_page_dto.dart';
@@ -42,6 +44,7 @@ import 'package:api_client/src/model/prediction_score_dto.dart';
 import 'package:api_client/src/model/privacy_dto.dart';
 import 'package:api_client/src/model/public_user_dto.dart';
 import 'package:api_client/src/model/refresh_dto.dart';
+import 'package:api_client/src/model/register_dto.dart';
 import 'package:api_client/src/model/report_question_dto.dart';
 import 'package:api_client/src/model/room_battle_started_dto.dart';
 import 'package:api_client/src/model/room_invite_dto.dart';
@@ -102,6 +105,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'BattleTopicsDto':
       return BattleTopicsDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ChangePasswordDto':
+      return ChangePasswordDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CompetitionDto':
       return CompetitionDto.fromJson(value as Map<String, dynamic>)
@@ -166,6 +172,8 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'LeaderboardRowDto':
       return LeaderboardRowDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'LoginDto':
+      return LoginDto.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'MatchCompetitionDto':
       return MatchCompetitionDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -207,6 +215,8 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'RefreshDto':
       return RefreshDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'RegisterDto':
+      return RegisterDto.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReportQuestionDto':
       return ReportQuestionDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;

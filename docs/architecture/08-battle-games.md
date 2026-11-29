@@ -840,12 +840,12 @@ stateDiagram-v2
 |---|---|---|
 | C→S | `lineup:answer { roundNo, text }` | A typed name: a slot, an accusation or a wrong name, decided by the server |
 | S→C | ack of `lineup:answer` | Only to the player: `data: { result: PLACED \| WRONG \| ACCUSED_RIGHT \| ACCUSED_WRONG, slot?, lockedUntil }` (§2.4, private results in acks) |
-| S→C | `round:start` | `title` (the match and the team, in the viewer's language), `slots: [{ slot, line, role, captain }]`, `shown: EntityRef[]`, `roundDeadlineAt`, `hintsAt` |
-| S→C | `lineup:placed` | `slot`, `player`, `participantId` (null for the real shown names placed after an unmasking) |
+| S→C | `round:start` | `title` (the match and the team, in the viewer's language), `slots: [{ slot, line, role, captain }]`, `shown: EntityRef[]`, `pointValues: { correct, captain, accuseRight, accuseWrong }` (from `points`, §14.6), `roundDeadlineAt`, `hintsAt` |
+| S→C | `lineup:placed` | `slot`, `player`, `participantId` (null for the real shown names placed after an unmasking), `points` (this round's points per participant after the move) |
 | S→C | `lineup:wrong` | `participantId`; `player` (whom the text matched) with `showWrongAnswers` |
-| S→C | `lineup:accused` | `participantId`, `right`; `player` (the fake) only when right |
+| S→C | `lineup:accused` | `participantId`, `right`; `player` (the fake) only when right; `points` (this round's points per participant after the move) |
 | S→C | `lineup:hint` | `letters: [{ slot, letter }]` in the viewer's language |
-| S→C | `round:result` | `reveal: { slots: [{ slot, player, shirtNumber, placedBy }], fake: { player, reason: "BENCH", unmaskedBy } }` |
+| S→C | `round:result` | `reveal: { title, pointValues, slots: [{ slot, line, role, captain, player, shirtNumber, placedBy }], fake: { player, reason: "BENCH", unmaskedBy } }` |
 
 Refusals: `LOCKED_OUT`, `ALREADY_TAKEN`, `ACCUSATION_USED` (a shown name after the player's accusation is spent), `ALREADY_TRIED`, `EMPTY_ANSWER`, `ROUND_CLOSED`.
 

@@ -2,6 +2,7 @@ import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/engine/domain/events/game_round_event.dart';
 import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
 import 'package:the_game/features/battles/engine/domain/models/round_context.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 import 'package:the_game/features/battles/games/lineup/domain/reducers/lineup_reducer.dart';
 
@@ -24,6 +25,7 @@ class LineupRoundStarted extends LineupEvent implements GameRoundStarted {
     required this.title,
     required this.slots,
     required this.shown,
+    required this.pointValues,
     required this.roundDeadlineAt,
     this.hintsAt,
   });
@@ -36,6 +38,9 @@ class LineupRoundStarted extends LineupEvent implements GameRoundStarted {
 
   /// Three names beside the pitch; one of them was on the bench (the fake).
   final List<EntityRef> shown;
+
+  /// What each move is worth this round.
+  final LineupPointValues pointValues;
   final DateTime roundDeadlineAt;
 
   /// When the first letters come out; null when the round has no hints.
@@ -52,12 +57,16 @@ class LineupNamePlaced extends LineupEvent {
     required this.roundNo,
     required this.slot,
     required this.player,
+    required this.points,
     this.participantId,
   });
 
   final int roundNo;
   final int slot;
   final EntityRef player;
+
+  /// This round's points per participant after the move, as the server counted them.
+  final Map<String, int> points;
   final String? participantId;
 }
 
@@ -88,6 +97,7 @@ class LineupAccused extends LineupEvent {
     required this.roundNo,
     required this.participantId,
     required this.isRight,
+    required this.points,
     this.player,
   });
 
@@ -95,6 +105,9 @@ class LineupAccused extends LineupEvent {
   final String participantId;
   final bool isRight;
   final EntityRef? player;
+
+  /// This round's points per participant after the move, as the server counted them.
+  final Map<String, int> points;
 }
 
 /// `lineup:hint`: the first letter of each empty slot's player, in the viewer's language.

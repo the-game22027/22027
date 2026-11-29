@@ -16,6 +16,7 @@ CurrentRound? applyLineupEvent(
         title: event.title,
         slots: [for (final spec in event.slots) LineupSlotView(spec: spec)],
         shown: event.shown,
+        pointValues: event.pointValues,
         roundDeadlineAt: event.roundDeadlineAt,
         hintsAt: event.hintsAt,
       );
@@ -28,9 +29,11 @@ CurrentRound? applyLineupEvent(
                 : slot,
         ],
         letters: {...round.letters}..remove(event.slot),
+        pointsByParticipant: event.points,
       );
     case LineupAccused() when round is LineupRound:
       return round.copyWith(
+        pointsByParticipant: event.points,
         fake: event.isRight ? () => event.player : null,
         fakeUnmaskedBy: event.isRight ? () => event.participantId : null,
         hasUsedYourAccusation: event.participantId == context.youParticipantId

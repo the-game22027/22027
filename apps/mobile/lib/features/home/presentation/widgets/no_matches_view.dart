@@ -15,39 +15,46 @@ class NoMatchesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(
-          Icons.sports_soccer_outlined,
-          size: 56,
-          color: NightMatchColors.muted.withValues(alpha: 0.75),
-        ),
-        const SizedBox(height: MatchSpacing.medium),
-        Text(
-          l10n.matchesEmptyDayTitle,
-          textAlign: TextAlign.center,
-          style: context.matchText.headline.copyWith(
-            fontSize: 28,
-            height: 1.25,
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.sports_soccer_outlined,
+                size: 56,
+                color: NightMatchColors.muted.withValues(alpha: 0.75),
+              ),
+              const SizedBox(height: MatchSpacing.medium),
+              Text(
+                l10n.matchesEmptyDayTitle,
+                textAlign: TextAlign.center,
+                style: context.matchText.headline.copyWith(
+                  fontSize: 28,
+                  height: 1.25,
+                ),
+              ),
+              const SizedBox(height: MatchSpacing.medium),
+              Text(
+                l10n.matchesEmptyDayBody,
+                textAlign: TextAlign.center,
+                style: context.matchText.body.copyWith(
+                  fontSize: 17,
+                  height: 1.65,
+                  color: NightMatchColors.muted,
+                ),
+              ),
+              const SizedBox(height: 20),
+              AmberButton(
+                label: l10n.matchesEmptyPlayButton,
+                onPressed: onPlayPressed,
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: MatchSpacing.medium),
-        Text(
-          l10n.matchesEmptyDayBody,
-          textAlign: TextAlign.center,
-          style: context.matchText.body.copyWith(
-            fontSize: 17,
-            height: 1.65,
-            color: NightMatchColors.muted,
-          ),
-        ),
-        const SizedBox(height: 20),
-        AmberButton(
-          label: l10n.matchesEmptyPlayButton,
-          onPressed: onPlayPressed,
-        ),
-      ],
+      ),
     );
   }
 }

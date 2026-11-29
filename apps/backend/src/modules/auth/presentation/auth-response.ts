@@ -15,12 +15,18 @@ export function deviceFrom(device: DeviceDto | undefined, req: Request): DeviceI
   };
 }
 
-export function authTokens(session: IssuedSession, me: MeView, isNewUser: boolean): AuthTokensDto {
+export function authTokens(
+  session: IssuedSession,
+  me: MeView,
+  isNewUser: boolean,
+  knownDeviceToken?: string | null,
+): AuthTokensDto {
   return {
     accessToken: session.accessToken,
     accessTokenExpiresAt: session.accessTokenExpiresAt.toISOString(),
     refreshToken: session.refreshToken,
     user: { ...me, identities: [...me.identities] },
     isNewUser,
+    ...(knownDeviceToken ? { knownDeviceToken } : {}),
   };
 }

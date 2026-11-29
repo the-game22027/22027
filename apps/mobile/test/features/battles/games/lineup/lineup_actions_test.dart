@@ -35,6 +35,12 @@ void main() {
             {'entityId': 'fake', 'name': 'Bench'},
             {'entityId': 'p2', 'name': 'Two'},
           ],
+          'pointValues': {
+            'correct': 1,
+            'captain': 2,
+            'accuseRight': 3,
+            'accuseWrong': -2,
+          },
           'roundDeadlineAt': '2026-11-12T10:01:00.000Z',
           'hintsAt': null,
         }),
