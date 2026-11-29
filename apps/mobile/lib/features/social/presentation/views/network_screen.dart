@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/icons/world_art.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -78,9 +79,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
     } on Object catch (error) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(describeErrorForUser(error, l10n))),
-      );
+      TopNotice.show(context, describeErrorForUser(error, l10n));
     }
   }
 
@@ -105,10 +104,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
           math.max(padding.bottom + MatchSpacing.extraLarge, 128),
         ),
         children: [
-          Text(
-            l10n.networkTitle,
-            style: context.matchText.headline.copyWith(fontSize: 32),
-          ),
+          Text(l10n.networkTitle, style: context.matchText.pageTitle),
           const SizedBox(height: 2),
           Text(
             l10n.networkSubtitle,

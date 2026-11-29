@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
+import 'package:the_game/core/design/worlds/art_world.dart';
+import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/leaderboards/presentation/view_models/leaderboard_view_model.dart';
 import 'package:the_game/features/leaderboards/presentation/widgets/leaderboard_controls.dart';
@@ -26,13 +29,15 @@ class LeaderboardScreen extends ConsumerWidget {
     final filterNotifier = ref.read(leaderboardFilterProvider.notifier);
     final boardAsync = ref.watch(leaderboardBoardProvider(selection));
     final topInset = math.max(
-      MediaQuery.paddingOf(context).top + MatchSpacing.small,
+      MediaQuery.paddingOf(context).top + MatchSpacing.medium,
       60.0,
     );
     // Leaves room for the shell's extended MatchNavBar (when inside AppShell) plus MyRankBar.
     final myRankBottom =
         MediaQuery.paddingOf(context).bottom + MatchSpacing.medium;
-    return Scaffold(
+    return WorldScaffold(
+      reservesFloodlightBand: false,
+      world: const ArtWorld(WorldArts.trophyRoom),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -55,10 +60,7 @@ class LeaderboardScreen extends ConsumerWidget {
                 myRankBottom + 88,
               ),
               children: [
-                Text(
-                  l10n.rankingTitle,
-                  style: context.matchText.headline.copyWith(height: 1.15),
-                ),
+                Text(l10n.rankingTitle, style: context.matchText.pageTitle),
                 const SizedBox(height: 14),
                 LeaderboardControls(
                   selection: selection,

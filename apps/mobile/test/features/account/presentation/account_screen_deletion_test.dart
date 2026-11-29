@@ -6,8 +6,10 @@ import 'package:the_game/app/app.dart';
 import 'package:the_game/features/account/account_providers.dart';
 import 'package:the_game/features/account/presentation/views/account_screen.dart';
 import 'package:the_game/features/account/presentation/views/sign_in_screen.dart';
+
 import '../../../helpers/fake_http_adapter.dart';
 import '../../../helpers/in_memory_token_storage.dart';
+import '../../../helpers/open_account.dart';
 import '../../../helpers/test_overrides.dart';
 import '../support/fake_deletion_server.dart';
 
@@ -38,8 +40,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('open-account')));
-      await tester.pumpAndSettle();
+      await openAccountFromSideMenu(tester);
       await tester.tap(find.byKey(const Key('delete-account')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('confirm-delete-account')));
@@ -71,8 +72,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('open-account')));
-        await tester.pumpAndSettle();
+        await openAccountFromSideMenu(tester);
         await tester.tap(find.byKey(const Key('delete-account')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('confirm-delete-account')));

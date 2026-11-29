@@ -72,7 +72,10 @@ void main() {
   ) async {
     await _pumpSignedInApp(tester);
     expect(find.byType(AppTopBar), findsOneWidget);
-    expect(tester.getRect(find.byType(AppTopBar)).height, AppTopBar.height);
+    expect(
+      tester.getRect(find.byType(AppTopBar)).height,
+      greaterThanOrEqualTo(AppTopBar.barHeight),
+    );
   });
 
   testWidgets(

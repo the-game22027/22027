@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/icons/world_art.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
@@ -79,9 +80,7 @@ class PlayHomeScreen extends StatelessWidget {
                   Text(
                     l10n.playTitle,
                     textAlign: TextAlign.center,
-                    style: context.matchText.headline.copyWith(
-                      fontSize: 46,
-                      height: 1.1,
+                    style: context.matchText.pageTitle.copyWith(
                       shadows: [
                         Shadow(
                           blurRadius: 20,

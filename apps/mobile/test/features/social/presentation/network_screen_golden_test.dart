@@ -122,7 +122,7 @@ void main() {
             final media = MediaQuery.of(context);
             return MediaQuery(
               data: media.copyWith(
-                padding: media.padding.copyWith(top: AppTopBar.height),
+                padding: media.padding.copyWith(top: AppTopBar.barHeight),
               ),
               child: child!,
             );

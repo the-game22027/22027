@@ -9,6 +9,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/pitch_world.dart';
+import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_join_refusal.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_link.dart';
@@ -50,59 +51,62 @@ class _JoinCodeScreenState extends ConsumerState<JoinCodeScreen> {
     });
     final isNotFound = join.refusal == RoomJoinRefusal.notFound;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: PitchWorld(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ScreenHeader(title: l10n.roomJoinTitle),
-            Padding(
-              padding: const EdgeInsetsDirectional.all(
-                MatchSpacing.screenGutter,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.roomJoinHint,
-                    style: context.matchText.body.copyWith(
-                      color: NightMatchColors.muted,
+        child: KeyboardInsetPadding(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ScreenHeader(title: l10n.roomJoinTitle),
+              Padding(
+                padding: const EdgeInsetsDirectional.all(
+                  MatchSpacing.screenGutter,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.roomJoinHint,
+                      style: context.matchText.body.copyWith(
+                        color: NightMatchColors.muted,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: MatchSpacing.extraLarge),
-                  CodeCells(
-                    controller: _controller,
-                    allowedCharacters: roomCodeCharacter,
-                    hasError: isNotFound,
-                    semanticLabel: l10n.roomJoinCodeLabel,
-                    onCompleted: (_) => _join(),
-                  ),
-                  const SizedBox(height: MatchSpacing.medium),
-                  SizedBox(
-                    height: 22,
-                    child: isNotFound
-                        ? Text(
-                            l10n.roomJoinNotFound,
-                            style: context.matchText.caption.copyWith(
-                              color: NightMatchColors.wrong,
-                            ),
-                          )
-                        : null,
-                  ),
-                  const SizedBox(height: MatchSpacing.medium),
-                  ListenableBuilder(
-                    listenable: _controller,
-                    builder: (context, _) => AmberButton(
-                      label: l10n.roomJoinButton,
-                      isBusy: join.isJoining,
-                      onPressed: _controller.text.length == roomCodeLength
-                          ? _join
+                    const SizedBox(height: MatchSpacing.extraLarge),
+                    CodeCells(
+                      controller: _controller,
+                      allowedCharacters: roomCodeCharacter,
+                      hasError: isNotFound,
+                      semanticLabel: l10n.roomJoinCodeLabel,
+                      onCompleted: (_) => _join(),
+                    ),
+                    const SizedBox(height: MatchSpacing.medium),
+                    SizedBox(
+                      height: 22,
+                      child: isNotFound
+                          ? Text(
+                              l10n.roomJoinNotFound,
+                              style: context.matchText.caption.copyWith(
+                                color: NightMatchColors.wrong,
+                              ),
+                            )
                           : null,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: MatchSpacing.medium),
+                    ListenableBuilder(
+                      listenable: _controller,
+                      builder: (context, _) => AmberButton(
+                        label: l10n.roomJoinButton,
+                        isBusy: join.isJoining,
+                        onPressed: _controller.text.length == roomCodeLength
+                            ? _join
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

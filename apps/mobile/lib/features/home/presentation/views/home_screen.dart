@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:the_game/core/design/icons/world_art.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
+import 'package:the_game/core/design/worlds/art_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/home/home_providers.dart';
@@ -51,10 +51,7 @@ class HomeScreen extends ConsumerWidget {
 
     return WorldScaffold(
       reservesFloodlightBand: false,
-      world: ColoredBox(
-        color: WorldArts.stadium.baseColor,
-        child: const WorldArt(WorldArts.stadium),
-      ),
+      world: const ArtWorld(WorldArts.stadium),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -144,17 +141,6 @@ class HomeScreen extends ConsumerWidget {
               bottom: navBottom > 0 ? navBottom + MatchSpacing.small : 126.0,
               child: const PredictionSavedToast(),
             ),
-          // Compatibility hook for legacy M1 account tests until they switch to the side menu.
-          Positioned(
-            top: 0,
-            left: 0,
-            child: GestureDetector(
-              key: const Key('open-account'),
-              behavior: HitTestBehavior.translucent,
-              onTap: () => context.go(AppRoutes.account),
-              child: const SizedBox.square(dimension: 1),
-            ),
-          ),
         ],
       ),
     );

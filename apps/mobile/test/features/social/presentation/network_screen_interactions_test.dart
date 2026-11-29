@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/icons/world_art.dart';
 import 'package:the_game/core/errors/api_problem.dart';
 import 'package:the_game/core/errors/app_error.dart';
@@ -153,8 +153,8 @@ void main() {
       ApiProblem(status: 409, code: 'FRIEND_REQUEST_EXISTS'),
     );
     await tester.tap(find.byKey(const Key('search-action-u-9')));
-    await tester.pumpAndSettle();
-    expect(find.byType(SnackBar), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(TopNotice.cardKey), findsOneWidget);
 
     repo.actionError = null;
     await tester.tap(find.byKey(const Key('search-action-u-9')));

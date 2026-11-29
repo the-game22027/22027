@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/design/worlds/world_scaffold.dart';
 
 /// The top of a pushed screen (artboard `ScreenHeader`): a round back button, the title, and an
 /// optional text action at the end ("اقفل الأوضة", "الإعدادات").
@@ -23,12 +24,13 @@ class ScreenHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isRightToLeft = Directionality.of(context) == TextDirection.rtl;
-    return SafeArea(
-      bottom: false,
+    // Starts under the floodlight band, so the title and its action never cover a lamp.
+    return Padding(
+      padding: EdgeInsets.only(top: FloodlightSafeArea.topPaddingOf(context)),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
           MatchSpacing.screenGutter,
-          MatchSpacing.small,
+          0,
           MatchSpacing.screenGutter,
           MatchSpacing.small,
         ),
@@ -54,7 +56,7 @@ class ScreenHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: context.matchText.title,
+                style: context.matchText.pageTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

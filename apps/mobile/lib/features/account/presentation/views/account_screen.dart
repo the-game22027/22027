@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -36,9 +37,7 @@ class AccountScreen extends ConsumerWidget {
     final config = ref.read(appConfigProvider);
     void showMessage(String message) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      TopNotice.show(context, message);
     }
 
     try {
@@ -120,7 +119,7 @@ class AccountScreen extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           l10n.accountTabTitle,
-                          style: context.matchText.headlineLarge,
+                          style: context.matchText.pageTitle,
                         ),
                       ),
                       Material(
