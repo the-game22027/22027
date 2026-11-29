@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/match_card.dart';
+import 'package:the_game/core/design/components/match_card_team_row.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// Center score/stepper column of [MatchCard].
-class MatchCardScoreCenter extends StatelessWidget {
-  const MatchCardScoreCenter({required this.card, super.key});
+/// Two-row team and score/stepper body of [MatchCard]. Each team shares a row with its own
+/// score or stepper so RTL reading direction never flips which score belongs to whom.
+class MatchCardScoreBody extends StatelessWidget {
+  const MatchCardScoreBody({required this.card, super.key});
 
   final MatchCard card;
 
@@ -15,145 +17,116 @@ class MatchCardScoreCenter extends StatelessWidget {
   Widget build(BuildContext context) {
     final dashColor = NightMatchColors.muted.withValues(alpha: 0.65);
     return switch (card.state) {
-      MatchCardState.open || MatchCardState.predicted => Row(
-        mainAxisSize: MainAxisSize.min,
+      MatchCardState.open || MatchCardState.predicted => _buildSteppers(
+        card.state == MatchCardState.predicted
+            ? NightMatchColors.amber
+            : dashColor,
+      ),
+      MatchCardState.live || MatchCardState.finished => _buildScoreboard(),
+      MatchCardState.postponed || MatchCardState.cancelled => Row(
         children: [
-          _ScoreStepper(
-            scoreText: card.homeScoreText,
-            digitColor: card.state == MatchCardState.predicted
-                ? NightMatchColors.amber
-                : dashColor,
-            plusTooltip: card.plusHomeTooltip,
-            minusTooltip: card.minusHomeTooltip,
-            onPlus: card.onIncrementHome,
-            onMinus: card.onDecrementHome,
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
-            child: Text(
-              '-',
-              style: context.matchText.digits.copyWith(
-                fontSize: 28,
-                color: dashColor,
-              ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MatchCardTeamRow(code: card.homeCode, name: card.homeName),
+                const SizedBox(height: 6),
+                MatchCardTeamRow(code: card.awayCode, name: card.awayName),
+              ],
             ),
           ),
-          _ScoreStepper(
-            scoreText: card.awayScoreText,
-            digitColor: card.state == MatchCardState.predicted
-                ? NightMatchColors.amber
-                : dashColor,
-            plusTooltip: card.plusAwayTooltip,
-            minusTooltip: card.minusAwayTooltip,
-            onPlus: card.onIncrementAway,
-            onMinus: card.onDecrementAway,
-          ),
-        ],
-      ),
-      MatchCardState.live || MatchCardState.finished => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+          const SizedBox(width: MatchSpacing.small),
           Text(
-            card.homeScoreText,
-            style: context.matchText.digits.copyWith(fontSize: 40, height: 1),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
-            child: Text(
-              '-',
-              style: context.matchText.digits.copyWith(
-                fontSize: 28,
-                color: dashColor,
-              ),
+            card.versusLabel,
+            style: context.matchText.caption.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: NightMatchColors.muted,
             ),
           ),
-          Text(
-            card.awayScoreText,
-            style: context.matchText.digits.copyWith(fontSize: 40, height: 1),
-          ),
         ],
-      ),
-      MatchCardState.postponed || MatchCardState.cancelled => Text(
-        card.versusLabel,
-        style: context.matchText.body.copyWith(
-          fontWeight: FontWeight.w600,
-          color: NightMatchColors.muted,
-        ),
       ),
     };
   }
-}
 
-class _ScoreStepper extends StatelessWidget {
-  const _ScoreStepper({
-    required this.scoreText,
-    required this.digitColor,
-    this.plusTooltip,
-    this.minusTooltip,
-    this.onPlus,
-    this.onMinus,
-  });
-
-  final String scoreText;
-  final Color digitColor;
-  final String? plusTooltip;
-  final String? minusTooltip;
-  final VoidCallback? onPlus;
-  final VoidCallback? onMinus;
-
-  @override
-  Widget build(BuildContext context) => Column(
+  Widget _buildSteppers(Color digitColor) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _StepButton(symbol: '+', tooltip: plusTooltip, onPressed: onPlus),
-      const SizedBox(height: MatchSpacing.tiny),
-      Text(
-        scoreText,
-        style: context.matchText.digits.copyWith(
-          fontSize: 40,
-          height: 1,
-          color: digitColor,
+      MatchCardTeamRow(
+        code: card.homeCode,
+        name: card.homeName,
+        trailing: MatchCardScoreStepper(
+          scoreText: card.homeScoreText,
+          digitColor: digitColor,
+          plusTooltip: card.plusHomeTooltip,
+          minusTooltip: card.minusHomeTooltip,
+          onPlus: card.onIncrementHome,
+          onMinus: card.onDecrementHome,
         ),
       ),
-      const SizedBox(height: MatchSpacing.tiny),
-      _StepButton(symbol: '−', tooltip: minusTooltip, onPressed: onMinus),
+      const SizedBox(height: 6),
+      MatchCardTeamRow(
+        code: card.awayCode,
+        name: card.awayName,
+        trailing: MatchCardScoreStepper(
+          scoreText: card.awayScoreText,
+          digitColor: digitColor,
+          plusTooltip: card.plusAwayTooltip,
+          minusTooltip: card.minusAwayTooltip,
+          onPlus: card.onIncrementAway,
+          onMinus: card.onDecrementAway,
+        ),
+      ),
     ],
   );
+
+  Widget _buildScoreboard() {
+    final homeGoals = int.tryParse(card.homeScoreText);
+    final awayGoals = int.tryParse(card.awayScoreText);
+    final hasScores =
+        card.state == MatchCardState.finished &&
+        homeGoals != null &&
+        awayGoals != null;
+    final homeMuted = hasScores && homeGoals < awayGoals;
+    final awayMuted = hasScores && awayGoals < homeGoals;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MatchCardTeamRow(
+          code: card.homeCode,
+          name: card.homeName,
+          isMuted: homeMuted,
+          trailing: _ScoreDigit(text: card.homeScoreText, isMuted: homeMuted),
+        ),
+        const SizedBox(height: 6),
+        MatchCardTeamRow(
+          code: card.awayCode,
+          name: card.awayName,
+          isMuted: awayMuted,
+          trailing: _ScoreDigit(text: card.awayScoreText, isMuted: awayMuted),
+        ),
+      ],
+    );
+  }
 }
 
-class _StepButton extends StatelessWidget {
-  const _StepButton({required this.symbol, this.tooltip, this.onPressed});
+class _ScoreDigit extends StatelessWidget {
+  const _ScoreDigit({required this.text, required this.isMuted});
 
-  final String symbol;
-  final String? tooltip;
-  final VoidCallback? onPressed;
+  final String text;
+  final bool isMuted;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: tooltip,
-    excludeSemantics: tooltip != null,
-    child: Material(
-      color: NightMatchColors.raisedHigh,
-      borderRadius: BorderRadius.circular(MatchSpacing.small),
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(MatchSpacing.small),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: MatchSizes.touchTarget,
-            minHeight: 32,
-          ),
-          child: Center(
-            child: Text(
-              symbol,
-              style: context.matchText.button.copyWith(
-                fontSize: 18,
-                color: NightMatchColors.ink,
-              ),
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => SizedBox(
+    width: 28,
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+      style: context.matchText.digits.copyWith(
+        fontSize: 21,
+        height: 1.05,
+        color: isMuted ? NightMatchColors.muted : NightMatchColors.ink,
       ),
     ),
   );

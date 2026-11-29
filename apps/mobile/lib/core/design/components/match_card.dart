@@ -6,12 +6,11 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// Every state of `design/preview/project/MatchCard.dc.html`.
+/// Every state of a match card on the matches tab and onboarding.
 enum MatchCardState { open, predicted, live, finished, postponed, cancelled }
 
-/// Component artboard `MatchCard`: one match with its prediction steppers or score. Takes plain
-/// values and callbacks (ADR-0030); the matches tab and the onboarding both show it. Its team columns (96 px) shrink
-/// on a 360 px phone at 1.3× text size instead of overflowing (F18).
+/// Compact match card: kickoff + status pill, two sleek team rows with inline steppers or scores,
+/// and the prediction/status footer. Takes plain values and callbacks (ADR-0030).
 class MatchCard extends StatelessWidget {
   const MatchCard({
     required this.state,
@@ -83,14 +82,11 @@ class MatchCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: NightMatchColors.card,
-          borderRadius: BorderRadius.circular(MatchRadius.card),
+          borderRadius: BorderRadius.circular(MatchRadius.large),
           border: Border.all(color: borderColor),
         ),
         child: Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: MatchSpacing.large,
-            vertical: 14,
-          ),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 9),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,7 +100,7 @@ class MatchCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.matchText.caption.copyWith(
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -114,26 +110,27 @@ class MatchCard extends StatelessWidget {
                     label: pillLabel,
                     color: pillColor,
                     dotColor: hasDot ? pillColor : null,
+                    compact: true,
                   ),
                 ],
               ),
-              const SizedBox(height: MatchSpacing.medium),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: _TeamBadge(code: homeCode, name: homeName),
-                  ),
-                  MatchCardScoreCenter(card: this),
-                  Flexible(
-                    child: _TeamBadge(code: awayCode, name: awayName),
-                  ),
-                ],
+              const SizedBox(height: MatchSpacing.small),
+              MatchCardScoreBody(card: this),
+              const SizedBox(height: 8),
+              const DecoratedBox(
+                decoration: BoxDecoration(color: NightMatchColors.faintLine),
+                child: SizedBox(height: 1),
               ),
-              const SizedBox(height: MatchSpacing.medium),
+              const SizedBox(height: 6),
               Text(
                 footerText,
-                style: context.matchText.caption.copyWith(color: footerColor),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: context.matchText.caption.copyWith(
+                  fontSize: 11.5,
+                  height: 1.35,
+                  color: footerColor,
+                ),
               ),
             ],
           ),
@@ -147,49 +144,4 @@ class MatchCard extends StatelessWidget {
       child: card,
     );
   }
-}
-
-class _TeamBadge extends StatelessWidget {
-  const _TeamBadge({required this.code, required this.name});
-
-  final String code;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 96,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: const BoxDecoration(
-            color: NightMatchColors.raisedHigh,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            code,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.matchText.caption.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          name,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: context.matchText.label.copyWith(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    ),
-  );
 }
