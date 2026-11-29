@@ -287,6 +287,10 @@ The in-game `score` (`points.*` above) decides placements inside one battle. **L
 - **Availability:** `GET /v1/battle-topics?gameType=` lists topics with published content in the caller's locale and counts per level, so the app only offers choices that can fill a battle. A room start that cannot fill `roundCount` rounds fails with `409 NOT_ENOUGH_CONTENT` and changes nothing.
 - **Random matchmaking** stays unfiltered (DEC-65).
 
+### 8.0 Game setup (ADR-0032, design 2026-11-29)
+
+Tapping a game's card in العب opens the **game setup** screen: rounds, topics (category) and level for that one game, then a private room is created with them. It is the room machinery above with one segment: no new endpoint. Levels are the room levels (`MIXED`, `EASY`, `MEDIUM`, `HARD`), rounds go from 1 to `maxRoundsMultiplier` × the game's official count, and topics are offered only where `GET /v1/battle-topics` lists some.
+
 ### 8.1 P8c build (design 2026-11-24)
 
 - **Storage (question-bank):** `questions.topics text[]` with a GIN index (02 §4), and a `question_topics` table (slug, en/ar names) filled from the manifest like `question_categories`. Re-importing a bundle updates its rounds' topics.
