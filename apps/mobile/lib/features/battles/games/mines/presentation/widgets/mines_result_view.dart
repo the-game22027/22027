@@ -105,6 +105,7 @@ class MinesResultView extends StatelessWidget {
                 l10n.minesResultPoints(yourPoints),
                 style: context.matchText.digits.copyWith(
                   fontSize: 22,
+                  fontFamilyFallback: [?context.matchText.label.fontFamily],
                   color: NightMatchColors.amber,
                 ),
               ),

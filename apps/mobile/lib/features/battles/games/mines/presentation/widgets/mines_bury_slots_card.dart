@@ -118,6 +118,7 @@ class _BurySlotTile extends StatelessWidget {
             l10n.minesBurySlotLabel(index + 1),
             style: context.matchText.digits.copyWith(
               fontSize: 12,
+              fontFamilyFallback: [?context.matchText.label.fontFamily],
               color: filled || isNext
                   ? NightMatchColors.amber
                   : NightMatchColors.muted,
