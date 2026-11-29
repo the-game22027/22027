@@ -55,6 +55,7 @@ class GridRound extends CurrentRound {
     DateTime? turnDeadlineAt,
     int? attemptsLeft,
     GridTurnMissed? lastMiss,
+    bool clearLastMiss = false,
   }) => GridRound(
     roundNo: roundNo,
     rows: rows,
@@ -63,6 +64,6 @@ class GridRound extends CurrentRound {
     turnParticipantId: turnParticipantId ?? this.turnParticipantId,
     turnDeadlineAt: turnDeadlineAt ?? this.turnDeadlineAt,
     attemptsLeft: attemptsLeft ?? this.attemptsLeft,
-    lastMiss: lastMiss ?? this.lastMiss,
+    lastMiss: clearLastMiss ? null : (lastMiss ?? this.lastMiss),
   );
 }

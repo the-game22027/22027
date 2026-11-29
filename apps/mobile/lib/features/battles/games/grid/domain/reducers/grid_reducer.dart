@@ -26,6 +26,7 @@ CurrentRound? applyGridEvent(
     case GridCellClaimed() when round is GridRound:
       return round.copyWith(
         cellOwners: {...round.cellOwners, event.cell: event.participantId},
+        clearLastMiss: true,
       );
     case GridTurnMissed() when round is GridRound:
       return round.copyWith(lastMiss: event);
