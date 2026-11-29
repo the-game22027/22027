@@ -6,8 +6,12 @@ import 'package:vector_graphics/vector_graphics.dart';
 /// One icon of the app, drawn from its compiled SVG (never a Material icon, ADR-0030).
 ///
 /// The colour paints the whole icon, as `currentColor` does on the canvas; without [color] the
-/// ambient [IconTheme] decides. An icon that points along the reading direction (a back chevron)
-/// is mirrored in left-to-right, because the canvas draws it for right-to-left.
+/// ambient [IconTheme] decides.
+///
+/// Direction: the canvas is right-to-left first, so every file is drawn as the canvas draws it for
+/// right-to-left. An icon marked `isDirectional` in [AppIcons] (`chevronStart`, `arrowEnd`,
+/// `arrowEndSmall`) is mirrored horizontally in left-to-right, so it points along the reading
+/// direction in both. Every other icon is never mirrored.
 class AppIcon extends StatelessWidget {
   const AppIcon(
     this.icon, {
