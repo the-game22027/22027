@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 /// The layers every world is built from. Each function draws one layer onto a canvas; a world's
@@ -21,34 +20,6 @@ void paintRadialGlow(
     ..shader = Gradient.radial(Offset.zero, radius, colors, stops);
   canvas
     ..drawCircle(Offset.zero, radius, paint)
-    ..restore();
-}
-
-/// A floodlight beam: [area] turned by [degrees] around its top centre, [color] fading out at
-/// 80% of its length, its edges softened by [blur].
-void paintBeam(
-  Canvas canvas,
-  Rect area, {
-  required double degrees,
-  required Color color,
-  required double blur,
-}) {
-  final pivot = area.topCenter;
-  canvas
-    ..save()
-    ..translate(pivot.dx, pivot.dy)
-    ..rotate(degrees * math.pi / 180)
-    ..translate(-pivot.dx, -pivot.dy);
-  final paint = Paint()
-    ..shader = Gradient.linear(
-      area.topCenter,
-      area.bottomCenter,
-      [color, color.withValues(alpha: 0)],
-      [0, 0.8],
-    )
-    ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur);
-  canvas
-    ..drawRect(area, paint)
     ..restore();
 }
 
