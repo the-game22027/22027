@@ -1,11 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PasswordSignInService } from '@modules/auth';
-import {
-  FootballQuery,
-  FootballSyncService,
-  MatchSimulator,
-  type MatchView,
-} from '@modules/football';
+import { FootballQuery, FootballSyncService, MatchSimulator, type MatchView } from '@modules/football';
 import { PredictionQuery, PredictionsFacade } from '@modules/predictions';
 import { SocialFacade, SocialQuery } from '@modules/social';
 import { UsersFacade } from '@modules/users';

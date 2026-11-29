@@ -85,7 +85,12 @@ describe('dev:seed-showcase (e2e)', () => {
       expect(body.user.needsProfileSetup).toBe(false);
       const auth: [string, string] = ['Authorization', `Bearer ${body.accessToken}`];
       const get = async <T>(path: string): Promise<T> =>
-        (await request(api.getHttpServer()).get(path).set(...auth).expect(200)).body as T;
+        (
+          await request(api.getHttpServer())
+            .get(path)
+            .set(...auth)
+            .expect(200)
+        ).body as T;
 
       const friends = await get<{ items: unknown[] }>('/v1/me/friends?limit=50');
       expect(friends.items).toHaveLength(8);
@@ -113,9 +118,9 @@ describe('dev:seed-showcase (e2e)', () => {
 
   it('is refused in production, and nothing is created', async () => {
     const before = await fingerprint();
-    await expect(
-      runCli({ NODE_ENV: 'production' }, 'dev:seed-showcase', '--password', PASSWORD),
-    ).rejects.toThrow(/refused when NODE_ENV=production/);
+    await expect(runCli({ NODE_ENV: 'production' }, 'dev:seed-showcase', '--password', PASSWORD)).rejects.toThrow(
+      /refused when NODE_ENV=production/,
+    );
     expect(await fingerprint()).toBe(before);
   }, 60_000);
 });

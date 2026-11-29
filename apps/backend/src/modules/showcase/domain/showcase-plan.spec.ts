@@ -74,9 +74,9 @@ describe('showcase plan: matches', () => {
   });
 
   it('refuses when fewer than three competitions have enough scheduled matches', () => {
-    expect(() => assignMatchesToSlots([...scheduled('a', 9), ...scheduled('b', 9), ...scheduled('c', 1)], MATCH_SLOTS)).toThrow(
-      /at least 3 competitions/,
-    );
+    expect(() =>
+      assignMatchesToSlots([...scheduled('a', 9), ...scheduled('b', 9), ...scheduled('c', 1)], MATCH_SLOTS),
+    ).toThrow(/at least 3 competitions/);
   });
 });
 
@@ -93,9 +93,7 @@ describe('showcase plan: predictions', () => {
   });
 
   it('has some friends predict and some not, per match', () => {
-    const predicting = FRIENDS.flatMap((friend) =>
-      MATCH_SLOTS.map((_, slot) => friendPredicts(friend.username, slot)),
-    );
+    const predicting = FRIENDS.flatMap((friend) => MATCH_SLOTS.map((_, slot) => friendPredicts(friend.username, slot)));
     expect(predicting.some(Boolean)).toBe(true);
     expect(predicting.some((value) => !value)).toBe(true);
   });
