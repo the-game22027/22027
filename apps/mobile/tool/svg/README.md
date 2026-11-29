@@ -74,7 +74,19 @@ Stack(children: [ColoredBox(color: WorldArts.minefield.baseColor), /* glows */ W
 
 `WorldArtCache.precacheAll(context)` decodes every world once at startup (the shell calls it); `WorldArt`
 then paints on the first frame. Without it, a world appears a moment after its screen.
-A vector_graphics gotcha: `opacity="0"` crashes the compiler (`Infinity or NaN toInt`); the script never writes it.
+
+The six **tab worlds** (`stadium`, `trophy-room`, `tunnel`, `dugout`, `stands`, `locker`) are already one SVG
+on the canvas, so `python3 -I tool/svg/build_tab_world_art.py [--canvas DIR] [--check]` converts them: it
+fills the `{{ }}` values, turns `rgba()` into colour + opacity and numbers into paths
+(`oswald_digits.py`, made once by `extract_oswald_digits.py` from `Oswald-700.ttf`). One entry per world.
+
+Compiler gotchas, all handled by the scripts and checked by `test/core/design/icons/svg_assets_test.dart`:
+
+- `opacity="0"` crashes it (`Infinity or NaN toInt`): the scripts never write 0.
+- A quadratic curve (`Q`) is drawn wrong when the path goes through its path-ops step (a translucent fill does):
+  it bulges. `svg_paths.py` rewrites every `Q` as a cubic with its second control point moved 0.2 px.
+- `rgba()` colours are avoided; the scripts write `#rrggbb` + `fill-opacity`.
+- No text: an exported SVG has paths, never `<text>`.
 
 ## Why `vector_graphics` and not `SvgPicture.asset`
 
