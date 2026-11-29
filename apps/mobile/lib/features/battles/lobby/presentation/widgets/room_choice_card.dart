@@ -11,7 +11,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 class RoomChoiceRow extends StatelessWidget {
   const RoomChoiceRow({required this.cards, super.key});
 
-  static const height = 128.0;
+  static const height = 56.0;
 
   final List<Widget> cards;
 
@@ -42,7 +42,7 @@ class RoomChoiceCard extends StatelessWidget {
     this.actionKey,
   });
 
-  static const width = 124.0;
+  static const width = 188.0;
 
   /// Draws the card's mark in the given colour (a game's logo, a topic's ball).
   final Widget Function(Color color) buildMark;
@@ -59,7 +59,7 @@ class RoomChoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: width,
-    padding: const EdgeInsetsDirectional.all(10),
+    padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 0),
     decoration: BoxDecoration(
       color: isPicked
           ? accent.withValues(alpha: 0.12)
@@ -70,63 +70,51 @@ class RoomChoiceCard extends StatelessWidget {
         width: isPicked ? 1.5 : 1,
       ),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    child: Row(
       children: [
-        Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-                border: Border.all(color: accent.withValues(alpha: 0.5)),
-              ),
-              child: buildMark(accent),
-            ),
-            const Spacer(),
-            if (tag != null)
-              Text(
-                tag!,
-                style: context.matchText.digits.copyWith(
-                  fontSize: 12,
-                  color: NightMatchColors.muted,
-                ),
-              ),
-          ],
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.14),
+            shape: BoxShape.circle,
+            border: Border.all(color: accent.withValues(alpha: 0.5)),
+          ),
+          child: buildMark(accent),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(width: MatchSpacing.small),
         Expanded(
           child: Text(
             label,
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.matchText.label.copyWith(fontSize: 13, height: 1.25),
+            style: context.matchText.label.copyWith(fontSize: 13),
           ),
         ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Material(
-            color: isPicked ? accent : NightMatchColors.raised,
-            shape: CircleBorder(
-              side: BorderSide(
-                color: isPicked ? accent : NightMatchColors.line,
-              ),
+        if (tag != null) ...[
+          Text(
+            tag!,
+            style: context.matchText.digits.copyWith(
+              fontSize: 12,
+              color: NightMatchColors.muted,
             ),
-            child: IconButton(
-              key: actionKey,
-              tooltip: actionLabel,
-              constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-              padding: EdgeInsets.zero,
-              icon: AppIcon(
-                isPicked ? AppIcons.check : AppIcons.plus,
-                size: 18,
-              ),
-              color: isPicked ? NightMatchColors.onAmber : NightMatchColors.ink,
-              disabledColor: NightMatchColors.disabled,
-              onPressed: onPressed,
-            ),
+          ),
+          const SizedBox(width: MatchSpacing.small - 2),
+        ],
+        Material(
+          color: isPicked ? accent : NightMatchColors.raised,
+          shape: CircleBorder(
+            side: BorderSide(color: isPicked ? accent : NightMatchColors.line),
+          ),
+          child: IconButton(
+            key: actionKey,
+            tooltip: actionLabel,
+            constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+            padding: EdgeInsets.zero,
+            icon: AppIcon(isPicked ? AppIcons.check : AppIcons.plus, size: 18),
+            color: isPicked ? NightMatchColors.onAmber : NightMatchColors.ink,
+            disabledColor: NightMatchColors.disabled,
+            onPressed: onPressed,
           ),
         ),
       ],

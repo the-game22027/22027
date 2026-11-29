@@ -13,7 +13,7 @@ import 'package:the_game/features/battles/lobby/domain/models/room_limits.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/room_setup_view_model.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_game_row.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_segment_list.dart';
-import 'package:the_game/features/battles/lobby/presentation/widgets/room_setup_footer.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_setup_options.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_setup_section.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_topic_row.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -44,14 +44,6 @@ class RoomSetupScreen extends ConsumerWidget {
     return WorldScaffold(
       world: const ArenaWorld(),
       reservesFloodlightBand: false,
-      bottomBar: RoomSetupFooter(
-        draft: draft,
-        isEditing: isEditing,
-        isSaving: setup.isSaving,
-        onPickLength: viewModel.pickLength,
-        onPickLevel: viewModel.pickLevel,
-        onSave: viewModel.save,
-      ),
       body: Stack(
         children: [
           const PositionedDirectional(top: 58, start: 24, child: LampBank()),
@@ -61,11 +53,11 @@ class RoomSetupScreen extends ConsumerWidget {
               ScreenHeader(title: l10n.roomLobbyTitle),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                     MatchSpacing.screenGutter,
                     MatchSpacing.small,
                     MatchSpacing.screenGutter,
-                    MatchSpacing.extraLarge,
+                    MatchSpacing.huge + MediaQuery.paddingOf(context).bottom,
                   ),
                   children: [
                     RoomSetupSection(
@@ -100,6 +92,15 @@ class RoomSetupScreen extends ConsumerWidget {
                         onPickGeneral: viewModel.pickGeneralTopic,
                         onToggle: viewModel.toggleTopic,
                       ),
+                    ),
+                    const SizedBox(height: MatchSpacing.large),
+                    RoomSetupOptions(
+                      draft: draft,
+                      isEditing: isEditing,
+                      isSaving: setup.isSaving,
+                      onPickLength: viewModel.pickLength,
+                      onPickLevel: viewModel.pickLevel,
+                      onSave: viewModel.save,
                     ),
                   ],
                 ),
