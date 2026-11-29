@@ -6,7 +6,7 @@
 
 The Figma file (`design/figma-plugin/`) is an older copy. When it disagrees with the canvas, the canvas wins.
 
-Synced with published version `1795960230-ebbd` (version 149) on 2026-11-29: this folder and the canvas match. The page التجديد ١ holds the UI overhaul batch 1, waiting for the product owner's comments.
+Synced with published version `1795982934-191d` (version 150) on 2026-11-29: this folder and the canvas match. The page التجديد ١ holds the UI overhaul batch 1, waiting for the product owner's comments.
 
 ## What is here
 
