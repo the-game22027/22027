@@ -1,7 +1,9 @@
 # Mobile checks. Path-filtered: only runs when the app (or this workflow) changes (ADR-0011).
+# Runner: GitHub-hosted by default; the repo variable CI_RUNNER=self-hosted moves it to the owner's own machine (CLAUDE.md §5).
 name: mobile
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'apps/mobile/**'
@@ -26,7 +28,7 @@ defaults:
 jobs:
   analyze-test-build:
     name: format, analyze, test, build dev apk
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     # A stuck runner fails fast instead of waiting for the 6-hour default.
     timeout-minutes: 25
     steps:
