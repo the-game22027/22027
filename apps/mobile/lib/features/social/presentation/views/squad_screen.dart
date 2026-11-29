@@ -5,11 +5,10 @@ import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/segmented_tabs.dart';
 import 'package:the_game/core/design/components/status_views.dart';
-import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/core/design/worlds/art_world.dart';
+import 'package:the_game/core/design/worlds/simple_worlds.dart';
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
@@ -71,7 +70,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const ArtWorld(WorldArts.locker),
+          const SimpleWorldView(SimpleWorld.linkedDots),
           Column(
             children: [
               if (showOfflineBanner)

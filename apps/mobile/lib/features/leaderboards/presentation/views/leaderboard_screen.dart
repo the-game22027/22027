@@ -6,10 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/status_views.dart';
-import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
-import 'package:the_game/core/design/worlds/art_world.dart';
+import 'package:the_game/core/design/worlds/simple_worlds.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/leaderboards/presentation/view_models/leaderboard_view_model.dart';
@@ -37,7 +36,7 @@ class LeaderboardScreen extends ConsumerWidget {
         MediaQuery.paddingOf(context).bottom + MatchSpacing.medium;
     return WorldScaffold(
       reservesFloodlightBand: false,
-      world: const ArtWorld(WorldArts.tunnel),
+      world: const SimpleWorldView(SimpleWorld.podiumGlow),
       body: Stack(
         fit: StackFit.expand,
         children: [
