@@ -27,6 +27,7 @@ SignedInAccount convertAuthTokensToSignedInAccount(AuthTokensDto tokens) =>
       userId: tokens.user.id,
       profileLocale: tokens.user.locale,
       isNewUser: tokens.isNewUser,
+      knownDeviceToken: tokens.knownDeviceToken,
     );
 
 PlayerAccountProfile convertMeToProfile(MeDto me) => PlayerAccountProfile(
