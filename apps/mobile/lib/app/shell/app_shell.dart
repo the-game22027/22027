@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/app/shell/side_menu/side_menu_content.dart';
 import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
@@ -34,7 +35,7 @@ class AppShell extends ConsumerWidget {
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
-      endDrawer: const SideMenuFrame(),
+      endDrawer: const SideMenuFrame(content: SideMenuContent()),
       body: Builder(
         builder: (context) => Stack(
           children: [

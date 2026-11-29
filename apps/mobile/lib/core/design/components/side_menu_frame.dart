@@ -1,87 +1,55 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import 'package:the_game/core/design/icons/app_icon.dart';
-import 'package:the_game/core/design/icons/app_icons.dart';
+import 'package:the_game/core/design/icons/world_art.dart';
+import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
-import 'package:the_game/core/design/match_typography.dart';
-import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/core/design/worlds/pitch_world.dart';
-import 'package:the_game/core/design/worlds/world_look.dart';
-import 'package:the_game/core/routing/app_routes.dart';
-import 'package:the_game/l10n/generated/app_localizations.dart';
-
-/// What the side menu shows under its world. The account feature overrides it with the player
-/// card and the full list (artboard `SideMenu`); until then the default has the three
-/// destinations that already exist.
-final sideMenuContentProvider = Provider<WidgetBuilder>(
-  (ref) =>
-      (context) => const DefaultSideMenuItems(),
-);
 
 /// The side menu (artboard `SideMenu`): opens from the avatar of the top bar like X's menu, on
-/// its own world, with [content] on top. The frame is shared; the content is the account's.
-class SideMenuFrame extends ConsumerWidget {
-  const SideMenuFrame({super.key});
+/// the locker room world, with [content] on top. The frame is shared; the content is the app's
+/// (`lib/app/shell/side_menu/`), because it reads several features.
+class SideMenuFrame extends StatelessWidget {
+  const SideMenuFrame({required this.content, super.key});
+
+  final Widget content;
 
   static const width = 318.0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final content = ref.watch(sideMenuContentProvider);
-    return Drawer(
-      width: width,
-      backgroundColor: NightMatchColors.studioNight,
-      shape: const RoundedRectangleBorder(),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const ExcludeSemantics(
-            child: PitchWorld(presence: WorldPresence.faint),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              MatchSpacing.large + 2,
-              84,
-              MatchSpacing.large + 2,
-              MatchSpacing.bottomSafeGap,
-            ),
-            child: content(context),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The destinations that exist today, as a plain list.
-class DefaultSideMenuItems extends StatelessWidget {
-  const DefaultSideMenuItems({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    Widget item(String label, AppIcons icon, String route) => ListTile(
-      minTileHeight: 52,
-      leading: AppIcon(icon, color: NightMatchColors.ink),
-      title: Text(label, style: context.matchText.body.copyWith(fontSize: 17)),
-      onTap: () {
-        Navigator.of(context).maybePop();
-        context.push(route);
-      },
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => Drawer(
+    width: width,
+    backgroundColor: WorldArts.locker.baseColor,
+    shape: const RoundedRectangleBorder(),
+    child: Stack(
+      fit: StackFit.expand,
       children: [
-        item(l10n.sideMenuAccount, AppIcons.menuAccount, AppRoutes.account),
-        item(l10n.sideMenuSettings, AppIcons.menuSettings, AppRoutes.settings),
-        item(
-          l10n.sideMenuDevices,
-          AppIcons.menuDevices,
-          AppRoutes.accountSessions,
+        const WorldArt(WorldArts.locker),
+        // The canvas darkens the world towards the bottom so the list reads on it.
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, 0.4, 0.7],
+                colors: [
+                  WorldArts.locker.baseColor.withValues(alpha: 0.15),
+                  WorldArts.locker.baseColor.withValues(alpha: 0.55),
+                  WorldArts.locker.baseColor.withValues(alpha: 0.92),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            MatchSpacing.large,
+            84,
+            MatchSpacing.large,
+            28,
+          ),
+          child: content,
         ),
       ],
-    );
-  }
+    ),
+  );
 }
