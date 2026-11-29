@@ -37,7 +37,7 @@ class LeaderboardScreen extends ConsumerWidget {
         MediaQuery.paddingOf(context).bottom + MatchSpacing.medium;
     return WorldScaffold(
       reservesFloodlightBand: false,
-      world: const ArtWorld(WorldArts.trophyRoom),
+      world: const ArtWorld(WorldArts.tunnel),
       body: Stack(
         fit: StackFit.expand,
         children: [

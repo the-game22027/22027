@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/core/routing/root_navigator_key.dart';
 import 'package:the_game/features/home/presentation/views/home_screen.dart';
 import 'package:the_game/features/home/presentation/views/match_details_screen.dart';
 
@@ -17,6 +18,7 @@ final List<RouteBase> matchesTabRoutes = [
     builder: (context, state) => const HomeScreen(),
     routes: [
       GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
         path: 'matches/:matchId',
         builder: (context, state) =>
             MatchDetailsScreen(matchId: state.pathParameters['matchId']!),

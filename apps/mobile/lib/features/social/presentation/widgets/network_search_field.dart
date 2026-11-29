@@ -30,7 +30,7 @@ class NetworkSearchField extends StatelessWidget {
         height: 52,
         padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: NightMatchColors.raised.withValues(alpha: 0.95),
+          color: NightMatchColors.raised,
           borderRadius: BorderRadius.circular(MatchRadius.medium + 2),
           border: Border.all(color: NightMatchColors.line, width: 1.5),
         ),

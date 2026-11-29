@@ -7,6 +7,7 @@ import 'package:the_game/app/shell/app_shell.dart';
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/core/routing/root_navigator_key.dart';
 import 'package:the_game/core/session/session_controller.dart';
 import 'package:the_game/features/account/account_routes.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
@@ -68,6 +69,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..onDispose(sessionChanges.dispose);
 
   final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: sessionChanges,
     redirect: (context, state) {

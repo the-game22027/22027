@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/core/routing/root_navigator_key.dart';
 import 'package:the_game/features/home/home_providers.dart';
 import 'package:the_game/features/home/home_routes.dart';
 import 'package:the_game/features/home/presentation/views/match_details_screen.dart';
@@ -21,6 +22,7 @@ Future<void> _pumpHomeRouter(
     ..devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.home,
     routes: [
       ...matchesTabRoutes,
@@ -73,7 +75,7 @@ void main() {
         away: 0,
       ));
 
-      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
       expect(find.text('اتحفظ توقعك'), findsNothing);
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 1500));

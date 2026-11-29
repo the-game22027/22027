@@ -66,65 +66,77 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
         border: Border(top: BorderSide(color: NightMatchColors.line)),
       ),
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: NightMatchColors.line,
-                    borderRadius: BorderRadius.circular(2),
+        // A fixed height, about half the screen: the leagues scroll inside it while the title and
+        // the apply button stay (PO, 2026-11-29).
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.58,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: NightMatchColors.line,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    child: const SizedBox(width: 40, height: 4),
                   ),
-                  child: const SizedBox(width: 40, height: 4),
                 ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.matchesSheetTitle,
-                    style: text.headline.copyWith(fontSize: 26),
-                  ),
-                  TextButton(
-                    onPressed: () => setState(_chosen.clear),
-                    child: Text(l10n.matchesSheetClear),
-                  ),
-                ],
-              ),
-              Text(l10n.matchesSheetHint, style: text.caption),
-              const SizedBox(height: MatchSpacing.medium),
-              for (final competition in widget.competitions) ...[
-                CompetitionSheetRow(
-                  competition: competition,
-                  matchCount: widget.matchesPerCompetition[competition.id] ?? 0,
-                  isChosen: _chosen.contains(competition.id),
-                  onTap: () => _toggle(competition.id),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      l10n.matchesSheetTitle,
+                      style: text.headline.copyWith(fontSize: 26),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(_chosen.clear),
+                      child: Text(l10n.matchesSheetClear),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
-              ],
-              const SizedBox(height: MatchSpacing.small),
-              Material(
-                color: NightMatchColors.amber,
-                borderRadius: BorderRadius.circular(MatchRadius.medium),
-                child: InkWell(
+                Text(l10n.matchesSheetHint, style: text.caption),
+                const SizedBox(height: MatchSpacing.medium),
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: widget.competitions.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 6),
+                    itemBuilder: (context, index) {
+                      final competition = widget.competitions[index];
+                      return CompetitionSheetRow(
+                        competition: competition,
+                        matchCount:
+                            widget.matchesPerCompetition[competition.id] ?? 0,
+                        isChosen: _chosen.contains(competition.id),
+                        onTap: () => _toggle(competition.id),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: MatchSpacing.medium),
+                Material(
+                  color: NightMatchColors.amber,
                   borderRadius: BorderRadius.circular(MatchRadius.medium),
-                  onTap: () => Navigator.of(context).pop(_chosen),
-                  child: SizedBox(
-                    height: MatchSizes.buttonHeight,
-                    child: Center(
-                      child: Text(
-                        applyLabel,
-                        style: text.button.copyWith(
-                          color: NightMatchColors.onAmber,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(MatchRadius.medium),
+                    onTap: () => Navigator.of(context).pop(_chosen),
+                    child: SizedBox(
+                      height: MatchSizes.buttonHeight,
+                      child: Center(
+                        child: Text(
+                          applyLabel,
+                          style: text.button.copyWith(
+                            color: NightMatchColors.onAmber,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

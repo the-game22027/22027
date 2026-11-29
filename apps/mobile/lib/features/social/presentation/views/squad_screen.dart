@@ -71,7 +71,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const ArtWorld(WorldArts.dugout),
+          const ArtWorld(WorldArts.locker),
           Column(
             children: [
               if (showOfflineBanner)
