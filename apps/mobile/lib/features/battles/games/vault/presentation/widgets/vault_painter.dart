@@ -7,7 +7,7 @@ import 'package:the_game/core/design/worlds/design_space.dart';
 import 'package:the_game/core/design/worlds/world_layers.dart';
 import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_world.dart';
 
-/// Paints [VaultLook]: vault door rings, 48 dial ticks, 8 bolts, 2 hinges, rays, bottom fade.
+/// Paints [VaultLook]: vault door rings, 48 dial ticks, 8 bolts, 2 hinges, soft haze, bottom fade.
 class VaultPainter extends CustomPainter {
   VaultPainter(this.look);
 
@@ -23,7 +23,14 @@ class VaultPainter extends CustomPainter {
       space.rect(-165, -20, 720, 640),
       colors: [look.glow, NightMatchColors.pitchNight.withValues(alpha: 0)],
     );
-    if (look.ray.a > 0) _paintRays(canvas, doorCenter, space.length(240));
+    if (look.haze.a > 0) {
+      // No light rays in the app (PO, 2026-11-29): the opened vault spreads a soft haze.
+      paintRadialGlow(
+        canvas,
+        Rect.fromCircle(center: doorCenter, radius: space.length(240)),
+        colors: [look.haze, look.haze.withValues(alpha: 0)],
+      );
+    }
 
     final outerRadius = space.length(230);
     canvas.drawCircle(
@@ -80,24 +87,6 @@ class VaultPainter extends CustomPainter {
           stops: const [0.55, 1.0],
         ).createShader(bottomFade),
     );
-  }
-
-  void _paintRays(Canvas canvas, Offset center, double radius) {
-    final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [look.ray, look.ray.withValues(alpha: 0)],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-    for (var i = 0; i < 20; i++) {
-      final start = (i * 18) * math.pi / 180;
-      const sweep = 4 * math.pi / 180;
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        start,
-        sweep,
-        true,
-        paint,
-      );
-    }
   }
 
   void _paintDialTicks(Canvas canvas, Offset center, DesignSpace space) {

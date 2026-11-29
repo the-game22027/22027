@@ -37,7 +37,7 @@ class VaultLook implements WorldLook<VaultLook> {
     required this.steel,
     required this.tick,
     required this.glow,
-    required this.ray,
+    required this.haze,
     required this.tint,
   });
 
@@ -46,21 +46,21 @@ class VaultLook implements WorldLook<VaultLook> {
       steel: NightMatchColors.chalk.withValues(alpha: 0.14),
       tick: NightMatchColors.chalk.withValues(alpha: 0.12),
       glow: NightMatchColors.chalk.withValues(alpha: 0.05),
-      ray: NightMatchColors.amber.withValues(alpha: 0),
+      haze: NightMatchColors.amber.withValues(alpha: 0),
       tint: NightMatchColors.wrong.withValues(alpha: 0),
     ),
     VaultMode.locked => VaultLook(
       steel: NightMatchColors.wrong.withValues(alpha: 0.40),
       tick: NightMatchColors.wrong.withValues(alpha: 0.22),
       glow: NightMatchColors.wrong.withValues(alpha: 0.10),
-      ray: NightMatchColors.amber.withValues(alpha: 0),
+      haze: NightMatchColors.amber.withValues(alpha: 0),
       tint: NightMatchColors.wrong.withValues(alpha: 0.05),
     ),
     VaultMode.open => VaultLook(
       steel: NightMatchColors.amber.withValues(alpha: 0.55),
       tick: NightMatchColors.amber.withValues(alpha: 0.30),
       glow: NightMatchColors.amber.withValues(alpha: 0.22),
-      ray: NightMatchColors.floodlight.withValues(alpha: 0.10),
+      haze: NightMatchColors.floodlight.withValues(alpha: 0.10),
       tint: NightMatchColors.wrong.withValues(alpha: 0),
     ),
   };
@@ -68,7 +68,7 @@ class VaultLook implements WorldLook<VaultLook> {
   final Color steel;
   final Color tick;
   final Color glow;
-  final Color ray;
+  final Color haze;
   final Color tint;
 
   @override
@@ -76,7 +76,7 @@ class VaultLook implements WorldLook<VaultLook> {
     steel: blendColor(steel, target.steel, progress),
     tick: blendColor(tick, target.tick, progress),
     glow: blendColor(glow, target.glow, progress),
-    ray: blendColor(ray, target.ray, progress),
+    haze: blendColor(haze, target.haze, progress),
     tint: blendColor(tint, target.tint, progress),
   );
 
@@ -86,9 +86,9 @@ class VaultLook implements WorldLook<VaultLook> {
       other.steel == steel &&
       other.tick == tick &&
       other.glow == glow &&
-      other.ray == ray &&
+      other.haze == haze &&
       other.tint == tint;
 
   @override
-  int get hashCode => Object.hash(steel, tick, glow, ray, tint);
+  int get hashCode => Object.hash(steel, tick, glow, haze, tint);
 }
