@@ -28,7 +28,7 @@ class RoomTopicRow extends StatelessWidget {
     return RoomChoiceRow(
       cards: [
         RoomChoiceCard(
-          key: const Key('topic-general'),
+          actionKey: const Key('topic-general'),
           buildMark: (color) =>
               AppIcon(AppIcons.stadium, color: color, size: 19),
           label: l10n.roomTopicsGeneral,
@@ -38,7 +38,7 @@ class RoomTopicRow extends StatelessWidget {
         ),
         for (final topic in topics)
           RoomChoiceCard(
-            key: Key('topic-${topic.slug}'),
+            actionKey: Key('topic-${topic.slug}'),
             buildMark: (color) =>
                 AppIcon(AppIcons.ball, color: color, size: 19),
             label: topic.name,
