@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الماتشات · شريط الجولة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #050D09; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="StadiumWorld" presence="Full" hint-size="390px,844px"></dc-import>
+  </div>
+
+  <div style="position: absolute; inset: 132px 0 0 0; overflow-y: auto; box-sizing: border-box; padding: 4px 24px 128px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 32px; line-height: 1.2">الماتشات</h1>
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(21,38,28,0.9); color: #FFB21A; font-size: 13px; font-weight: 600">
+        <span style="font-family: Oswald, sans-serif; font-size: 15px">124</span> نقطة
+      </span>
+    </div>
+
+    <section aria-label="أيام الجولة" style="position: relative; overflow: hidden; border-radius: 20px; background: rgba(10,21,16,0.92); border: 1px solid rgba(255,178,26,0.22); box-shadow: 0 12px 30px rgba(0,0,0,0.35)">
+      <div aria-hidden="true" style="height: 6px; background-image: radial-gradient(rgba(255,178,26,0.55) 1px, transparent 1.6px); background-size: 8px 6px; opacity: 0.7"></div>
+      <div style="display: flex; padding: 6px 6px 10px">
+        <sc-for list="{{ days }}" as="day" hint-placeholder-count="7">
+          <button type="button" onClick="{{ day.pick }}" aria-pressed="{{ day.pressed }}" style="position: relative; flex: 1; min-width: 0; height: 92px; padding: 0; border: 0; border-radius: 14px; background: {{ day.background }}; color: {{ day.color }}; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; overflow: hidden">
+            <span aria-hidden="true" style="position: absolute; top: -40px; left: 50%; width: 70px; height: 110px; margin-left: -35px; background: linear-gradient(180deg, rgba(255,244,214,0.38), rgba(255,244,214,0)); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); opacity: {{ day.beam }}"></span>
+            <span style="position: relative; font-size: 11px; color: {{ day.labelColor }}">{{ day.label }}</span>
+            <span style="position: relative; font-family: Oswald, sans-serif; font-weight: 700; font-size: 24px; line-height: 1">{{ day.date }}</span>
+            <span style="position: relative; display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: {{ day.countColor }}">
+              <span style="width: 6px; height: 6px; border-radius: 3px; background: #F0443A; box-shadow: 0 0 6px #F0443A; opacity: {{ day.live }}"></span>
+              {{ day.count }}
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: center; gap: 8px">
+      <a href="CompetitionSheet.dc.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 999px; background: rgba(21,38,28,0.95); border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; font-size: 14px; font-weight: 600; text-decoration: none">
+        <span aria-hidden="true" style="display: inline-flex">
+          <span style="width: 18px; height: 18px; border-radius: 9px; background: #1F4FA8; border: 2px solid #15261C"></span>
+          <span style="width: 18px; height: 18px; margin-right: -8px; border-radius: 9px; background: #C8102E; border: 2px solid #15261C"></span>
+          <span style="width: 18px; height: 18px; margin-right: -8px; border-radius: 9px; background: #3D195B; border: 2px solid #15261C"></span>
+        </span>
+        {{ filterLabel }}
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      </a>
+      <sc-if value="{{ hasFilter }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ clearFilter }}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: rgba(255,178,26,0.14); border: 1px solid rgba(255,178,26,0.5); color: #FFB21A; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer">
+          أبطال أوروبا
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </sc-if>
+      <span style="margin-right: auto; font-size: 12px; color: #93A89A">{{ summary }}</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px">
+      <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: #1F4FA8; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-size: 11px; font-weight: 700">UCL</span>
+      <span style="display: flex; flex-direction: column">
+        <span style="font-size: 14px; font-weight: 600">دوري أبطال أوروبا</span>
+        <span style="font-size: 11.5px; color: #93A89A">الجولة 5 · 4 ماتشات</span>
+      </span>
+    </div>
+    <dc-import name="MatchCard" state="Live" home="مانشستر سيتي" away="بنفيكا" home-code="MCI" away-code="BEN" kickoff="7:45 م" home-score="1" away-score="1" footer="توقعك: سيتي يكسب 2-0 · 3 من صحابك توقعوا" hint-size="342px,200px"></dc-import>
+    <dc-import name="MatchCard" state="Open" home="برشلونة" away="بايرن ميونخ" home-code="BAR" away-code="BAY" kickoff="10:00 م" home-score="–" away-score="–" hint-size="342px,230px"></dc-import>
+
+    <sc-if value="{{ showEgypt }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px">
+        <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: #C8102E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-size: 11px; font-weight: 700">EPL</span>
+        <span style="display: flex; flex-direction: column">
+          <span style="font-size: 14px; font-weight: 600">الدوري المصري</span>
+          <span style="font-size: 11.5px; color: #93A89A">الجولة 12 · ماتشين</span>
+        </span>
+      </div>
+      <dc-import name="MatchCard" state="Predicted" home="الأهلي" away="الزمالك" home-code="AHL" away-code="ZAM" kickoff="8:00 م" home-score="2" away-score="1" hint-size="342px,230px"></dc-import>
+    </sc-if>
+  </div>
+
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="TopBar" layout="UnderLamps" scrolled="{{ no }}" hint-size="390px,132px"></dc-import>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0">
+    <dc-import name="NavNext" active="matches" hint-size="390px,104px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"filter":{"editor":"enum","options":["All","OneLeague"],"default":"All"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Option A, the matchday ribbon: the week as a stadium scoreboard. Each day shows how many matches it has;
+    // today is lit by a floodlight beam; a day with a live match has a red dot. Counts come from the server.
+    const selected = (this.state && this.state.day) ?? 2;
+    const filtered = (this.state && this.state.filter) ?? (this.props.filter ?? 'All') === 'OneLeague';
+    const raw = [
+      { label: 'امبارح', date: '23', count: '5 ماتشات', live: false },
+      { label: 'الإتنين', date: '24', count: '', live: false },
+      { label: 'النهارده', date: '25', count: '6 · لايف', live: true },
+      { label: 'الأربع', date: '26', count: '4 ماتشات', live: false },
+      { label: 'الخميس', date: '27', count: 'مفيش', live: false },
+      { label: 'الجمعة', date: '28', count: '9 ماتشات', live: false },
+      { label: 'السبت', date: '29', count: '11 ماتش', live: false },
+    ];
+    raw[1].count = '3 ماتشات';
+    const days = raw.map((d, index) => {
+      const isSelected = index === selected;
+      const isToday = index === 2;
+      const empty = d.count === 'مفيش';
+      return {
+        label: d.label,
+        date: d.date,
+        count: d.count,
+        live: d.live ? 1 : 0,
+        beam: isToday ? 1 : 0,
+        pressed: isSelected ? 'true' : 'false',
+        background: isSelected ? 'rgba(255,178,26,0.16)' : 'rgba(0,0,0,0)',
+        color: isSelected ? '#FFB21A' : (empty ? '#4F6457' : '#F3F6EF'),
+        labelColor: isSelected ? '#FFD580' : '#93A89A',
+        countColor: d.live ? '#FF8A80' : (empty ? '#4F6457' : '#93A89A'),
+        pick: () => this.setState({ day: index, filter: filtered }),
+      };
+    });
+    return {
+      days,
+      no: false,
+      hasFilter: filtered,
+      showEgypt: !filtered,
+      filterLabel: filtered ? 'دوري واحد' : 'كل الدوريات',
+      summary: filtered ? 'ماتشين' : '6 ماتشات',
+      clearFilter: () => this.setState({ day: selected, filter: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1344,6 +1344,134 @@
    "w": 390,
    "x": 2790,
    "y": 0
+  },
+  "TopBar.dc.html": {
+   "h": 132,
+   "page": "overhaul",
+   "title": "Top bar · اللوجو والبروفايل تحت الكشافات",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "NavNext.dc.html": {
+   "h": 104,
+   "page": "overhaul",
+   "title": "Nav (جديد) · اكتشف بدل حسابي",
+   "w": 390,
+   "x": 0,
+   "y": 212,
+   "is_interactive": true
+  },
+  "StadiumWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم الماتشات · استاد بالليل",
+   "w": 390,
+   "x": 0,
+   "y": 1264
+  },
+  "MainNextA.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الماتشات · اختيار أ: شريط الجولة",
+   "w": 390,
+   "x": 0,
+   "y": 2528,
+   "is_interactive": true
+  },
+  "SideMenu.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "القايمة الجانبية (من صورة البروفايل)",
+   "w": 390,
+   "x": 470,
+   "y": 0,
+   "is_interactive": true
+  },
+  "Network.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "اكتشف · الطلبات والبحث",
+   "w": 390,
+   "x": 940,
+   "y": 0,
+   "is_interactive": true
+  },
+  "StandsWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم اكتشف · المدرجات",
+   "w": 390,
+   "x": 1880,
+   "y": 1264
+  },
+  "LockerWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم القايمة · غرفة اللبس",
+   "w": 390,
+   "x": 2350,
+   "y": 1264
+  },
+  "TrophyRoomWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم الترتيب · أوضة الكاسات",
+   "w": 390,
+   "x": 470,
+   "y": 1264
+  },
+  "TunnelWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم العب · النفق قبل الماتش",
+   "w": 390,
+   "x": 940,
+   "y": 1264
+  },
+  "DugoutWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم الشلة · الدكة",
+   "w": 390,
+   "x": 1410,
+   "y": 1264
+  },
+  "MainNextB.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الماتشات · اختيار ب: خط الوقت",
+   "w": 390,
+   "x": 470,
+   "y": 2528,
+   "is_interactive": true
+  },
+  "CompetitionSheet.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "فلتر الدوريات · شيت",
+   "w": 390,
+   "x": 940,
+   "y": 2528,
+   "is_interactive": true
+  },
+  "PlayHomeNext.dc.html": {
+   "h": 1640,
+   "page": "overhaul",
+   "title": "العب · الألعاب (كروت بعوالمها)",
+   "w": 390,
+   "x": 0,
+   "y": 3792,
+   "is_interactive": true
+  },
+  "GameSetup.dc.html": {
+   "h": 900,
+   "page": "overhaul",
+   "title": "العب · خصّص اللعبة",
+   "w": 390,
+   "x": 470,
+   "y": 3792,
+   "is_interactive": true
   }
  },
  "createdOnFiles": {
@@ -1418,7 +1546,15 @@
   "flow10",
   "flow11",
   "note-aysmkj",
-  "note-6cgj0n"
+  "note-6cgj0n",
+  "ovTitle1",
+  "ovTitle2",
+  "ovTitle3",
+  "ovTitle4",
+  "ovFrame",
+  "ovWorlds",
+  "ovCalendar",
+  "ovPlay"
  ],
  "notes": {
   "auctionHow": {
@@ -1984,6 +2120,74 @@
    "w": 240,
    "x": -63,
    "y": 215
+  },
+  "ovTitle1": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "overhaul",
+   "text": "التجديد ١ · الإطار: البار، الناف، القايمة، اكتشف",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "ovTitle2": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "overhaul",
+   "text": "عوالم التابات",
+   "w": 240,
+   "x": 0,
+   "y": 964
+  },
+  "ovTitle3": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "overhaul",
+   "text": "الماتشات: الكالندر والفلتر (اختار أ أو ب)",
+   "w": 240,
+   "x": 0,
+   "y": 2228
+  },
+  "ovTitle4": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "overhaul",
+   "text": "العب: الألعاب والتخصيص",
+   "w": 240,
+   "x": 0,
+   "y": 3492
+  },
+  "ovFrame": {
+   "fill": "teal",
+   "page": "overhaul",
+   "w": 360,
+   "x": 1410,
+   "y": 0,
+   "text": "البار العلوي ثابت وهو اللي شايل الكشافات: محدش يحط حاجة عليها. Top bar فيه اختيارين (layout): تحت الكشافات (افتراضي) أو الكشافات جوه نفس السطر. لما المحتوى يطلع تحته (scrolled) بيبقى إزاز غامق. صورة البروفايل بتفتح القايمة الجانبية زي X، وحسابي اتنقل جواها. الناف بقى عايم وأوطى، واكتشف مكان حسابي. الحركة: البيل الأصفر بيتزحلق للتابة الجديدة والأيكون بيتملي ويتنطط."
+  },
+  "ovWorlds": {
+   "fill": "teal",
+   "page": "overhaul",
+   "w": 360,
+   "x": 2820,
+   "y": 1264,
+   "text": "كل تابة ليها عالم مرسوم SVG ثابت (مش بيتحرك مع الكيبورد). الشعاع بيطلع من الكشافات بتاعة البار. Presence: Full في التابة، Faint ورا الشيتات والقوايم. ده اللي Sonnet هيحوله لملفات SVG في الأبلكيشن."
+  },
+  "ovCalendar": {
+   "fill": "teal",
+   "page": "overhaul",
+   "w": 360,
+   "x": 1410,
+   "y": 2528,
+   "text": "اختار واحد: أ = شريط الجولة زي لوحة نتايج الاستاد (كل يوم عدد ماتشاته، النهارده منوّر بشعاع، اليوم اللي فيه لايف عليه نقطة حمرا). ب = خط وقت رأسي: الماتشات متجمعة حسب الساعة على خط، وفوقها أسبوع صغير للتنقل. الفلتر في الاتنين: زرار واحد \"كل الدوريات\" بيفتح شيت فيه الدوريات بشعاراتها وعدد ماتشاتها (اختيار أكتر من دوري)، والفلتر الشغال بيظهر شيب تقدر تشيلها."
+  },
+  "ovPlay": {
+   "fill": "teal",
+   "page": "overhaul",
+   "w": 360,
+   "x": 940,
+   "y": 3792,
+   "text": "كل كارت فيه عالم اللعبة نفسه. أيكون (i) بتفتح شرح اللعبة خطوة خطوة. الضغط على الكارت بيفتح \"خصّص اللعبة\": عدد الجولات، التصنيف (للألعاب اللي ليها تصنيفات)، المستوى بعدد الأسئلة المتاحة، وبعدين اعمل الجولة. زرار الخروج بقى نص \"رجوع\" تحت الكشافات بدل الأيكون."
   }
  },
  "order": [
@@ -2146,7 +2350,22 @@
   "BuzzerLockedOut.dc.html",
   "BuzzerRoundLost.dc.html",
   "PasswordSignIn.dc.html",
-  "PasswordRegister.dc.html"
+  "PasswordRegister.dc.html",
+  "TopBar.dc.html",
+  "NavNext.dc.html",
+  "StadiumWorld.dc.html",
+  "MainNextA.dc.html",
+  "SideMenu.dc.html",
+  "Network.dc.html",
+  "StandsWorld.dc.html",
+  "LockerWorld.dc.html",
+  "TrophyRoomWorld.dc.html",
+  "TunnelWorld.dc.html",
+  "DugoutWorld.dc.html",
+  "MainNextB.dc.html",
+  "CompetitionSheet.dc.html",
+  "PlayHomeNext.dc.html",
+  "GameSetup.dc.html"
  ],
  "pages": [
   {
@@ -2212,6 +2431,10 @@
   {
    "id": "sync",
    "name": "توارد"
+  },
+  {
+   "id": "overhaul",
+   "name": "التجديد ١"
   }
  ],
  "title": "The Game — screen preview"
