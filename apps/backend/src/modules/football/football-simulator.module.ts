@@ -9,6 +9,6 @@ import { MOCK_MATCH_COMMANDS } from './presentation/cli/mock-match.commands';
 @Module({
   imports: [FootballIngestionModule],
   providers: [MatchSimulator, MatchdayRunner, MatchScenarios, ...MOCK_MATCH_COMMANDS, ...MOCK_DAY_COMMANDS],
-  exports: [MatchSimulator, MatchdayRunner, MatchScenarios],
+  exports: [MatchSimulator, MatchdayRunner, MatchScenarios, FootballIngestionModule],
 })
 export class FootballSimulatorModule {}
