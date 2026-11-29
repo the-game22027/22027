@@ -10,11 +10,12 @@ import 'package:the_game/core/design/worlds/pitch_world.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/core/widgets/app_bar_shortcuts.dart';
+import 'package:the_game/features/account/account_routes.dart';
 import 'package:the_game/features/account/domain/models/google_identity_result.dart';
 import 'package:the_game/features/account/presentation/view_models/account_deletion_notice.dart';
 import 'package:the_game/features/account/presentation/view_models/google_sign_in_view_model.dart';
 import 'package:the_game/features/account/presentation/widgets/sign_in_banners.dart';
-import 'package:the_game/features/account/presentation/widgets/sign_in_provider_buttons.dart';
+import 'package:the_game/features/account/presentation/widgets/sign_in_buttons.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Sign-in screen on the Night match pitch (`design/preview/project/SignIn.dc.html`, DEC-26).
@@ -101,34 +102,17 @@ class SignInScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: MatchSpacing.medium),
                         ],
-                        OAuthProviderButton(
-                          key: const Key('continue-with-google'),
-                          badgeText: 'G',
-                          label: l10n.signInContinueWithGoogle,
-                          isPrimary: true,
-                          isBusy: googleSignIn.isLoading,
-                          onPressed: !config.isGoogleSignInConfigured
+                        SignInButtons(
+                          isGoogleBusy: googleSignIn.isLoading,
+                          onGoogle: !config.isGoogleSignInConfigured
                               ? null
                               : () => ref
                                     .read(
                                       googleSignInViewModelProvider.notifier,
                                     )
                                     .signInWithGoogle(),
-                        ),
-                        const SizedBox(height: MatchSpacing.small),
-                        // Facebook and X auth endpoints are pending in the backend (DEC-26).
-                        OAuthProviderButton(
-                          key: const Key('continue-with-facebook'),
-                          badgeText: 'f',
-                          label: l10n.signInContinueWithFacebook,
-                          onPressed: null,
-                        ),
-                        const SizedBox(height: MatchSpacing.small),
-                        OAuthProviderButton(
-                          key: const Key('continue-with-x'),
-                          badgeText: 'X',
-                          label: l10n.signInContinueWithX,
-                          onPressed: null,
+                          onUsernameAndPassword: () =>
+                              context.push(passwordSignInRoute),
                         ),
                         if (!config.isGoogleSignInConfigured) ...[
                           const SizedBox(height: MatchSpacing.small),

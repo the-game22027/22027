@@ -41,12 +41,13 @@
   "profileTitle": "Profile",
   "displayNameLabel": "Display name",
   "usernameLabel": "Username",
-  "usernameHelper": "Leave empty to remove your username.",
+  "usernameHelper": "Every player needs a username.",
   "saveButton": "Save",
   "profileSaved": "Profile saved.",
   "displayNameInvalid": "This display name is not allowed.",
   "usernameInvalid": "This username is not allowed.",
   "usernameTaken": "This username is already taken.",
+  "usernameChangeTooSoon": "You changed your username recently. You can change it again in a few weeks.",
   "fieldValueInvalid": "This value is not valid.",
   "sessionsTitle": "Signed-in devices",
   "thisDeviceBadge": "This device",
@@ -256,7 +257,7 @@
   "signInTagline": "Predict, play, and beat your squad.",
   "signInUsernameFormatError": "No spaces — English letters, numbers and _ only.",
   "signInUsernameLabel": "Username",
-  "signInUsernameOptionalHint": "(optional, friends find you with it)",
+  "signInUsernameOptionalHint": "(friends find you with it)",
   "signInUsernameRuleHint": "3 to 20 English letters, numbers or _.",
   "squadEmptyMessage": "Search for friends by name or username to build your squad.",
   "squadEmptyTitle": "Your squad is empty",
@@ -618,6 +619,335 @@
   "playWithFriendsButton": "Play it with friends",
   "@playWithFriendsButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "highPressActionHintBase": "\"Prove it!\" works on {rival}'s card only, not on the base card.",
+  "@highPressActionHintBase": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressActionHintClaimDepth": "\"I know it\" unlocks from card {depth}.",
+  "@highPressActionHintClaimDepth": {
+    "placeholders": { "depth": { "type": "int" } }
+  },
+  "highPressActionHintClaimUsed": "\"I know it\" was already used this round.",
+  "highPressActionHintDefault": "\"Prove it!\": {rival} must name a player fitting every card. \"I know it\": prove it yourself and take the pot.",
+  "@highPressActionHintDefault": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressActionHintOwnCard": "\"Prove it!\" works on {rival}'s card only.",
+  "@highPressActionHintOwnCard": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressAddedByMe": "Added by you",
+  "highPressAddedByRival": "Added by {rival}",
+  "@highPressAddedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressAtStake": "At stake: {pot} pts",
+  "@highPressAtStake": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressBaseBadge": "Base",
+  "highPressBurnedNotice": "{player} is burned: nobody can name them again in this match.",
+  "@highPressBurnedNotice": {
+    "placeholders": { "player": { "type": "String" } }
+  },
+  "highPressCardCount": "Card {depth} of {max}",
+  "@highPressCardCount": {
+    "placeholders": {
+      "depth": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "highPressChallengeButton": "Prove it!",
+  "highPressClaimButton": "I know · I'll prove",
+  "highPressEmptySlotLabel": "Card {slot} · Pot {pot}",
+  "@highPressEmptySlotLabel": {
+    "placeholders": {
+      "slot": { "type": "int" },
+      "pot": { "type": "int" }
+    }
+  },
+  "highPressExamplesEmpty": "Nobody else fitted.. razor-thin stack",
+  "highPressExamplesTitle": "Could also fit",
+  "highPressGroupClub": "Club",
+  "highPressGroupEra": "Era",
+  "highPressGroupHonour": "Honour",
+  "highPressGroupLeague": "League",
+  "highPressGroupOrigin": "Origin",
+  "highPressGroupPosition": "Role",
+  "highPressHandGrowPot": "Stacking raises the pot to {pot}",
+  "@highPressHandGrowPot": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressHandTitle": "Your cards · hidden from everyone else",
+  "highPressMaxDepthBody": "{max} cards on the table. Either challenge {rival}'s card or prove it yourself.",
+  "@highPressMaxDepthBody": {
+    "placeholders": {
+      "max": { "type": "int" },
+      "rival": { "type": "String" }
+    }
+  },
+  "highPressMaxPressureBody": "No card narrows this further. Either call \"Prove it!\" or prove it yourself.",
+  "highPressMaxPressureTitle": "Maximum pressure",
+  "highPressNamedByMe": "You named",
+  "highPressNamedByRival": "{rival} named",
+  "@highPressNamedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressNamedNone": "No name",
+  "highPressNotInRecords": "Not in our records",
+  "highPressPhaseDone": "Ended",
+  "highPressPhaseMyTurn": "Your turn",
+  "highPressPhaseProve": "Prove it!",
+  "highPressPhaseRivalTurn": "{rival}'s turn",
+  "@highPressPhaseRivalTurn": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressPointsForMe": "+{pot} to you",
+  "@highPressPointsForMe": {
+    "placeholders": { "pot": { "type": "int" } }
+  },
+  "highPressPointsForRival": "+{pot} to {rival}",
+  "@highPressPointsForRival": {
+    "placeholders": {
+      "pot": { "type": "int" },
+      "rival": { "type": "String" }
+    }
+  },
+  "highPressProveBody": "One player must fit every card. Right: you take the pot. Wrong or late: it goes to {rival}.",
+  "@highPressProveBody": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressProveChallengedTitle": "{rival} called: Prove it!",
+  "@highPressProveChallengedTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressProveClaimTitle": "You claimed it.. show us",
+  "highPressProvePlaceholder": "Type player name",
+  "highPressProvePrompt": "A player who fits every card",
+  "highPressProveSend": "Prove",
+  "highPressResultBurnedWhy": "Already named earlier in this match (burned)",
+  "highPressResultClaimFailed": "Claimed and missed",
+  "highPressResultClaimWon": "Nailed it and took the pot!",
+  "highPressResultFitsAllWhy": "Fits every card on the stack",
+  "highPressResultMissedCardsWhy": "Does not fit every card",
+  "highPressResultMyFailed": "Couldn't prove it",
+  "highPressResultMyTimeout": "Time ran out on you",
+  "highPressResultMyTimeoutWhy": "Didn't stack or challenge in time",
+  "highPressResultNoNameWhy": "Time ran out without a name",
+  "highPressResultProvenByMe": "Proven! Pot is yours",
+  "highPressResultProvenByRival": "{rival} proved it.. takes the pot",
+  "@highPressResultProvenByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalClaimWon": "{rival} claimed it and took the pot",
+  "@highPressResultRivalClaimWon": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalFailed": "{rival} missed.. pot is yours",
+  "@highPressResultRivalFailed": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalTimeout": "{rival} froze.. pot is yours",
+  "@highPressResultRivalTimeout": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressResultRivalTimeoutWhy": "Didn't stack or challenge in time",
+  "highPressRivalProveChallengedTitle": "You told {rival}: Prove it!",
+  "@highPressRivalProveChallengedTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressRivalProveClaimTitle": "{rival} claimed they know",
+  "@highPressRivalProveClaimTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressRivalProvingBody": "{rival} is typing a name. If wrong or late, the {pot} pts are yours.",
+  "@highPressRivalProvingBody": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "pot": { "type": "int" }
+    }
+  },
+  "highPressRivalTurnBody": "Either stacks a card to raise the pot or calls \"Prove it!\" on yours. Their hand is hidden.",
+  "highPressRivalTurnTitle": "{rival} is choosing from their cards..",
+  "@highPressRivalTurnTitle": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "highPressStackAction": "Stack",
+  "highPressStackHeading": "One player must fit all of these cards",
+  "lineupAccusationAvailable": "Name the fake: +{rightPoints} · wrong: −{wrongPenalty}",
+  "@lineupAccusationAvailable": {
+    "placeholders": {
+      "rightPoints": { "type": "int" },
+      "wrongPenalty": { "type": "int" }
+    }
+  },
+  "lineupAccusationUsed": "Accusation used",
+  "lineupAllFound": "All 11 starters found",
+  "lineupAnswerPlaceholder": "Player name",
+  "lineupAnswerPrompt": "A starter in the XI, or the fake",
+  "lineupBenchReason": "Sat on the bench all match",
+  "lineupCompleteReason": "Lineup complete",
+  "lineupFakeHeading": "The fake: {name}",
+  "@lineupFakeHeading": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "lineupFakeTag": "Fake",
+  "lineupFeedAccusedWrongByMe": "Wrong accusation.. real starter · −{penalty}",
+  "@lineupFeedAccusedWrongByMe": {
+    "placeholders": { "penalty": { "type": "int" } }
+  },
+  "lineupFeedAccusedWrongByRival": "{rival} accused a real starter · −{penalty}",
+  "@lineupFeedAccusedWrongByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "penalty": { "type": "int" }
+    }
+  },
+  "lineupFeedAlreadyTaken": "Already placed",
+  "lineupFeedAlreadyTried": "You already tried that name",
+  "lineupFeedHintsOut": "First letter of every empty slot revealed",
+  "lineupFeedLockedOut": "Still locked out.. wait a moment",
+  "lineupFeedOpening": "Type any starter from the XI.. first to name them takes the spot",
+  "lineupFeedPlacedByMe": "You placed {player} · +{points}",
+  "@lineupFeedPlacedByMe": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedByRival": "{rival} placed {player} · +{points}",
+  "@lineupFeedPlacedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedCaptainByMe": "You placed {player} · Captain +{points}",
+  "@lineupFeedPlacedCaptainByMe": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedPlacedCaptainByRival": "{rival} placed {player} · Captain +{points}",
+  "@lineupFeedPlacedCaptainByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedUnmaskedByMe": "Unmasked the fake! {fake} was on the bench · +{points}",
+  "@lineupFeedUnmaskedByMe": {
+    "placeholders": {
+      "fake": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedUnmaskedByRival": "{rival} unmasked the fake: {fake} · +{points}",
+  "@lineupFeedUnmaskedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "fake": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupFeedWrongByMe": "Not in the starting XI · locked for 2s",
+  "lineupFeedWrongByRival": "{rival} guessed {player}: wrong",
+  "@lineupFeedWrongByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "player": { "type": "String" }
+    }
+  },
+  "lineupFeedWrongUnnamedByRival": "{rival} guessed wrong",
+  "@lineupFeedWrongUnnamedByRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "lineupHintsDone": "Ended",
+  "lineupHintsOut": "Letters shown",
+  "lineupHintsScheduled": "Letters at 0:30",
+  "lineupLockedButton": "Locked",
+  "lineupLockedPrompt": "Locked out.. wrong name",
+  "lineupMissedNames": "Missed: {names}",
+  "@lineupMissedNames": {
+    "placeholders": { "names": { "type": "String" } }
+  },
+  "lineupOwnerNobody": "Nobody",
+  "lineupOwnerShown": "Shown",
+  "lineupReportButton": "Wrong name or role? Report",
+  "lineupReportSent": "Report received, thank you",
+  "lineupResultButton": "Full lineup",
+  "lineupRoleAm": "AM",
+  "lineupRoleCb": "CB",
+  "lineupRoleCf": "CF",
+  "lineupRoleCm": "CM",
+  "lineupRoleDef": "DEF",
+  "lineupRoleDm": "DM",
+  "lineupRoleFwd": "FWD",
+  "lineupRoleGk": "GK",
+  "lineupRoleLb": "LB",
+  "lineupRoleLm": "LM",
+  "lineupRoleLw": "LW",
+  "lineupRoleMid": "MID",
+  "lineupRoleRb": "RB",
+  "lineupRoleRm": "RM",
+  "lineupRoleRw": "RW",
+  "lineupRoleSs": "SS",
+  "lineupRoundDraw": "Round tied",
+  "lineupRoundForMe": "Your round",
+  "lineupRoundForRival": "{rival}'s round",
+  "@lineupRoundForRival": {
+    "placeholders": { "rival": { "type": "String" } }
+  },
+  "lineupRoundScoreLabel": "Round:",
+  "lineupSegmentDraw": "Segment tied",
+  "lineupSegmentLost": "Lost segment",
+  "lineupSegmentSummary": "You {me} · {rivalName} {rival} · Unmasked {unmasked} of {total}",
+  "@lineupSegmentSummary": {
+    "placeholders": {
+      "me": { "type": "int" },
+      "rivalName": { "type": "String" },
+      "rival": { "type": "int" },
+      "unmasked": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "lineupSegmentWon": "Won segment",
+  "lineupSendButton": "Send",
+  "lineupShownHeading": "Two starters.. and one fake",
+  "lineupStarterTag": "Starter",
+  "lineupTeamHeading": "{team} XI",
+  "@lineupTeamHeading": {
+    "placeholders": { "team": { "type": "String" } }
+  },
+  "lineupTimeUpReason": "Time up",
+  "lineupUnmaskedByMe": "Unmasked by you +{points}",
+  "@lineupUnmaskedByMe": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "lineupUnmaskedByNobody": "Nobody unmasked",
+  "lineupUnmaskedByRival": "Unmasked by {rival} +{points}",
+  "@lineupUnmaskedByRival": {
+    "placeholders": {
+      "rival": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "lineupWrongTriesLine": "Wrong guesses: {entries}",
+  "@lineupWrongTriesLine": {
+    "placeholders": { "entries": { "type": "String" } }
+  },
+  "lineupWrongEntry": "{player} ({who})",
+  "@lineupWrongEntry": {
+    "description": "One wrong name in the reveal's wrong guesses line; who typed it is 'you' or the rival's name.",
+    "placeholders": { "player": { "type": "String" }, "who": { "type": "String" } }
+  },
+  "lineupListSeparator": ", ",
+  "@lineupListSeparator": {
+    "description": "Between the entries of a list written in one line."
   },
   "matchesCardCancelledFooter": "Match cancelled.. prediction voided",
   "@matchesCardCancelledFooter": {
@@ -2524,5 +2854,128 @@
   "battleSearchFailedTitle": "Couldn't start the match",
   "@battleSearchFailedTitle": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."
-  }
+  },
+  "vaultAllLeaksShown": "All hints revealed",
+  "vaultBackspaceAria": "Delete last digit",
+  "vaultBackspaceLabel": "Del",
+  "vaultCompleteCodeHint": "Fill all {count} numbers",
+  "@vaultCompleteCodeHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLeakBadge": "Leaked",
+  "vaultLeakToast": "Answer #{position} revealed to everyone!",
+  "@vaultLeakToast": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLockedHint": "No hint tells you which number is wrong. The next lockout is longer.",
+  "vaultLockedTitle": "Wrong code.. the vault locked",
+  "vaultMoreLeakIn": "Another digit reveals in {time}",
+  "@vaultMoreLeakIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNextLeakIn": "A digit reveals to both in {time}",
+  "@vaultNextLeakIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNextSlotAria": "Next slot",
+  "vaultNextSlotLabel": "Next",
+  "vaultNextVaultSoon": "Next vault coming up…",
+  "vaultNobodyOpenedTitle": "Nobody opened the vault",
+  "vaultOpenButton": "Open the vault",
+  "vaultOpenedByRivalTitle": "{name} opened the vault",
+  "@vaultOpenedByRivalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultOpenedByYouTitle": "You opened the vault!",
+  "vaultPointsEarnedSummary": "+{points} pts",
+  "@vaultPointsEarnedSummary": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultQuestionNumber": "Question {number}",
+  "@vaultQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultRivalTries": "{name} tried {count, plural, =1{once} other{{count} times}}",
+  "@vaultRivalTries": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultYourWrongTries": "Your wrong tries: {count}",
+  "@vaultYourWrongTries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonTabNetwork": "Discover",
+  "@commonTabNetwork": {
+    "description": "The bottom bar tab for requests and finding people (replaces Me)."
+  },
+  "sideMenuOpenButton": "Menu and your account",
+  "sideMenuCloseButton": "Close the menu",
+  "sideMenuAccount": "My account",
+  "sideMenuLeagues": "Leagues",
+  "sideMenuSettings": "Settings",
+  "sideMenuDevices": "Devices",
+  "signInOr": "or",
+  "signInWithUsernameButton": "Sign in with username and password",
+  "passwordLabel": "Password",
+  "passwordShowButton": "Show password",
+  "passwordHideButton": "Hide password",
+  "passwordSignInTitle": "Sign in",
+  "passwordSignInSubmit": "Sign in",
+  "passwordSignInForgotNote": "Forgot your password? There is no recovery yet. If your account is linked to Google, Facebook or X, sign in with it from the sign-in page.",
+  "passwordSignInNoAccountPrompt": "No account?",
+  "passwordSignInCreateAccountLink": "Create one",
+  "passwordSignInWrongCredentials": "Wrong username or password.",
+  "passwordSignInTooManyAttempts": "Too many wrong tries from this device. Wait a quarter of an hour and try again.",
+  "passwordSignInBusy": "Lots of people are signing in right now. Try again in a few seconds.",
+  "passwordRegisterTitle": "Create an account",
+  "passwordRegisterUsernameHint": "(you sign in with it, and friends find you with it)",
+  "passwordRegisterPasswordHint": "At least 8 characters. An easy sentence you remember beats a hard word.",
+  "passwordRegisterPasswordInvalid": "The password is too short or too long.",
+  "passwordRegisterNoRecovery": "Keep your password safe: there is no recovery yet. You can link Google, Facebook or X from your account later, to get back in if you forget it.",
+  "passwordRegisterSubmit": "Create account",
+  "passwordRegisterHaveAccountPrompt": "Have an account?",
+  "passwordRegisterSignInLink": "Sign in",
+  "passwordRegisterUsernameTaken": "That username is taken. Try another.",
+  "passwordRegisterUsernameReserved": "That username is reserved. Try another.",
+  "passwordRegisterBusy": "Lots of people are signing up right now. Try again in a few seconds.",
+  "signInFacebookShort": "Facebook",
+  "signInXShort": "X"
 }

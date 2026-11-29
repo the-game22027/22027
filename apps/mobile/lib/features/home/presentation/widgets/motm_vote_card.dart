@@ -87,6 +87,7 @@ class _MotmVoteCardState extends State<MotmVoteCard> {
                   style: context.matchText.title.copyWith(fontSize: 18),
                 ),
               ),
+              const SizedBox(width: MatchSpacing.small),
               Text(
                 formatMotmCountdown(remaining),
                 textDirection: TextDirection.ltr,
@@ -163,14 +164,19 @@ class _MotmCandidateChip extends StatelessWidget {
               horizontal: 14,
               vertical: MatchSpacing.small,
             ),
-            child: Text(
-              candidate.name,
-              style: context.matchText.label.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: isSelected
-                    ? NightMatchColors.pitchNight
-                    : NightMatchColors.ink,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 240),
+              child: Text(
+                candidate.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.matchText.label.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: isSelected
+                      ? NightMatchColors.pitchNight
+                      : NightMatchColors.ink,
+                ),
               ),
             ),
           ),

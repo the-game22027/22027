@@ -32,6 +32,7 @@ describe('auth (e2e)', () => {
         isNewUser: true,
         user: {
           displayName: 'Fan',
+          needsProfileSetup: true,
           locale: 'ar',
           identities: [{ provider: 'GOOGLE', label: 'fan@example.com' }],
         },

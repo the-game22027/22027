@@ -11,6 +11,7 @@ doc/BattleTopicCountsDto.md
 doc/BattleTopicDto.md
 doc/BattleTopicsDto.md
 doc/BattlesApi.md
+doc/ChangePasswordDto.md
 doc/CompetitionDto.md
 doc/CompetitionListDto.md
 doc/ConnectedUserDto.md
@@ -36,6 +37,7 @@ doc/LeaderboardPeriodDto.md
 doc/LeaderboardPeriodListDto.md
 doc/LeaderboardRowDto.md
 doc/LeaderboardsApi.md
+doc/LoginDto.md
 doc/MatchCompetitionDto.md
 doc/MatchDetailDto.md
 doc/MatchPageDto.md
@@ -56,6 +58,7 @@ doc/PrivacyDto.md
 doc/PublicUserDto.md
 doc/QuestionsApi.md
 doc/RefreshDto.md
+doc/RegisterDto.md
 doc/ReportQuestionDto.md
 doc/RoomBattleStartedDto.md
 doc/RoomInviteDto.md
@@ -102,6 +105,7 @@ lib/src/model/battle_room_member_dto.dart
 lib/src/model/battle_topic_counts_dto.dart
 lib/src/model/battle_topic_dto.dart
 lib/src/model/battle_topics_dto.dart
+lib/src/model/change_password_dto.dart
 lib/src/model/competition_dto.dart
 lib/src/model/competition_list_dto.dart
 lib/src/model/connected_user_dto.dart
@@ -124,6 +128,7 @@ lib/src/model/leaderboard_page_dto.dart
 lib/src/model/leaderboard_period_dto.dart
 lib/src/model/leaderboard_period_list_dto.dart
 lib/src/model/leaderboard_row_dto.dart
+lib/src/model/login_dto.dart
 lib/src/model/match_competition_dto.dart
 lib/src/model/match_detail_dto.dart
 lib/src/model/match_page_dto.dart
@@ -140,6 +145,7 @@ lib/src/model/prediction_score_dto.dart
 lib/src/model/privacy_dto.dart
 lib/src/model/public_user_dto.dart
 lib/src/model/refresh_dto.dart
+lib/src/model/register_dto.dart
 lib/src/model/report_question_dto.dart
 lib/src/model/room_battle_started_dto.dart
 lib/src/model/room_invite_dto.dart

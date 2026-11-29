@@ -65,9 +65,27 @@ describe('/v1/me (e2e)', () => {
 
     it('clears a nullable field with null', async () => {
       const session = await devSignIn(app);
+      await patch(session, { avatarUrl: 'https://example.com/a.png' }).expect(200);
+      const res = await patch(session, { avatarUrl: null }).expect(200);
+      expect(res.body).toMatchObject({ avatarUrl: null });
+    });
+
+    it.each([null, ''])('never removes the username (%j): every player needs one (ADR-0031)', async (username) => {
+      const session = await devSignIn(app);
+      const res = await patch(session, { username }).expect(400);
+      expect(res.body).toMatchObject({ code: 'USERNAME_INVALID' });
+    });
+
+    it('refuses a reserved name in any letter case (DEC-92)', async () => {
+      const res = await patch(await devSignIn(app), { username: 'Support' }).expect(400);
+      expect(res.body).toMatchObject({ code: 'USERNAME_RESERVED' });
+    });
+
+    it('allows one free fix after the first name, then one change per cooldown (DEC-92)', async () => {
+      const session = await devSignIn(app); // starts with a placeholder name: the first pick
       await patch(session, { username: uniqueUsername() }).expect(200);
-      const res = await patch(session, { username: null }).expect(200);
-      expect(res.body).toMatchObject({ username: null });
+      const res = await patch(session, { username: uniqueUsername() }).expect(409);
+      expect(res.body).toMatchObject({ code: 'USERNAME_CHANGE_TOO_SOON', nextChangeAt: expect.any(String) });
     });
 
     it('treats usernames as case-insensitive when checking they are free', async () => {

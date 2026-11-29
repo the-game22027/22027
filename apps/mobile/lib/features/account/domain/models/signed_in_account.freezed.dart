@@ -16,7 +16,9 @@ mixin _$SignedInAccount {
 
  StoredSession get session; String get userId; String get profileLocale;/// True when this sign-in created the account: its [profileLocale] is then the server's
 /// default, not a language the player chose.
- bool get isNewUser;
+ bool get isNewUser;/// Only from a password sign-in, when this device had no valid one: keep it for the next
+/// sign-in with this username (ADR-0031).
+ String? get knownDeviceToken;
 /// Create a copy of SignedInAccount
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +29,16 @@ $SignedInAccountCopyWith<SignedInAccount> get copyWith => _$SignedInAccountCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignedInAccount&&(identical(other.session, session) || other.session == session)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.profileLocale, profileLocale) || other.profileLocale == profileLocale)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignedInAccount&&(identical(other.session, session) || other.session == session)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.profileLocale, profileLocale) || other.profileLocale == profileLocale)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.knownDeviceToken, knownDeviceToken) || other.knownDeviceToken == knownDeviceToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,session,userId,profileLocale,isNewUser);
+int get hashCode => Object.hash(runtimeType,session,userId,profileLocale,isNewUser,knownDeviceToken);
 
 @override
 String toString() {
-  return 'SignedInAccount(session: $session, userId: $userId, profileLocale: $profileLocale, isNewUser: $isNewUser)';
+  return 'SignedInAccount(session: $session, userId: $userId, profileLocale: $profileLocale, isNewUser: $isNewUser, knownDeviceToken: $knownDeviceToken)';
 }
 
 
@@ -47,7 +49,7 @@ abstract mixin class $SignedInAccountCopyWith<$Res>  {
   factory $SignedInAccountCopyWith(SignedInAccount value, $Res Function(SignedInAccount) _then) = _$SignedInAccountCopyWithImpl;
 @useResult
 $Res call({
- StoredSession session, String userId, String profileLocale, bool isNewUser
+ StoredSession session, String userId, String profileLocale, bool isNewUser, String? knownDeviceToken
 });
 
 
@@ -64,13 +66,14 @@ class _$SignedInAccountCopyWithImpl<$Res>
 
 /// Create a copy of SignedInAccount
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? session = null,Object? userId = null,Object? profileLocale = null,Object? isNewUser = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? session = null,Object? userId = null,Object? profileLocale = null,Object? isNewUser = null,Object? knownDeviceToken = freezed,}) {
   return _then(_self.copyWith(
 session: null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
 as StoredSession,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,profileLocale: null == profileLocale ? _self.profileLocale : profileLocale // ignore: cast_nullable_to_non_nullable
 as String,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,knownDeviceToken: freezed == knownDeviceToken ? _self.knownDeviceToken : knownDeviceToken // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -155,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StoredSession session,  String userId,  String profileLocale,  bool isNewUser)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StoredSession session,  String userId,  String profileLocale,  bool isNewUser,  String? knownDeviceToken)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SignedInAccount() when $default != null:
-return $default(_that.session,_that.userId,_that.profileLocale,_that.isNewUser);case _:
+return $default(_that.session,_that.userId,_that.profileLocale,_that.isNewUser,_that.knownDeviceToken);case _:
   return orElse();
 
 }
@@ -176,10 +179,10 @@ return $default(_that.session,_that.userId,_that.profileLocale,_that.isNewUser);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StoredSession session,  String userId,  String profileLocale,  bool isNewUser)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StoredSession session,  String userId,  String profileLocale,  bool isNewUser,  String? knownDeviceToken)  $default,) {final _that = this;
 switch (_that) {
 case _SignedInAccount():
-return $default(_that.session,_that.userId,_that.profileLocale,_that.isNewUser);case _:
+return $default(_that.session,_that.userId,_that.profileLocale,_that.isNewUser,_that.knownDeviceToken);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +199,10 @@ return $default(_that.session,_that.userId,_that.profileLocale,_that.isNewUser);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StoredSession session,  String userId,  String profileLocale,  bool isNewUser)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StoredSession session,  String userId,  String profileLocale,  bool isNewUser,  String? knownDeviceToken)?  $default,) {final _that = this;
 switch (_that) {
 case _SignedInAccount() when $default != null:
-return $default(_that.session,_that.userId,_that.profileLocale,_that.isNewUser);case _:
+return $default(_that.session,_that.userId,_that.profileLocale,_that.isNewUser,_that.knownDeviceToken);case _:
   return null;
 
 }
@@ -211,7 +214,7 @@ return $default(_that.session,_that.userId,_that.profileLocale,_that.isNewUser);
 
 
 class _SignedInAccount implements SignedInAccount {
-  const _SignedInAccount({required this.session, required this.userId, required this.profileLocale, required this.isNewUser});
+  const _SignedInAccount({required this.session, required this.userId, required this.profileLocale, required this.isNewUser, this.knownDeviceToken});
   
 
 @override final  StoredSession session;
@@ -220,6 +223,9 @@ class _SignedInAccount implements SignedInAccount {
 /// True when this sign-in created the account: its [profileLocale] is then the server's
 /// default, not a language the player chose.
 @override final  bool isNewUser;
+/// Only from a password sign-in, when this device had no valid one: keep it for the next
+/// sign-in with this username (ADR-0031).
+@override final  String? knownDeviceToken;
 
 /// Create a copy of SignedInAccount
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +237,16 @@ _$SignedInAccountCopyWith<_SignedInAccount> get copyWith => __$SignedInAccountCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignedInAccount&&(identical(other.session, session) || other.session == session)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.profileLocale, profileLocale) || other.profileLocale == profileLocale)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignedInAccount&&(identical(other.session, session) || other.session == session)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.profileLocale, profileLocale) || other.profileLocale == profileLocale)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.knownDeviceToken, knownDeviceToken) || other.knownDeviceToken == knownDeviceToken));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,session,userId,profileLocale,isNewUser);
+int get hashCode => Object.hash(runtimeType,session,userId,profileLocale,isNewUser,knownDeviceToken);
 
 @override
 String toString() {
-  return 'SignedInAccount(session: $session, userId: $userId, profileLocale: $profileLocale, isNewUser: $isNewUser)';
+  return 'SignedInAccount(session: $session, userId: $userId, profileLocale: $profileLocale, isNewUser: $isNewUser, knownDeviceToken: $knownDeviceToken)';
 }
 
 
@@ -251,7 +257,7 @@ abstract mixin class _$SignedInAccountCopyWith<$Res> implements $SignedInAccount
   factory _$SignedInAccountCopyWith(_SignedInAccount value, $Res Function(_SignedInAccount) _then) = __$SignedInAccountCopyWithImpl;
 @override @useResult
 $Res call({
- StoredSession session, String userId, String profileLocale, bool isNewUser
+ StoredSession session, String userId, String profileLocale, bool isNewUser, String? knownDeviceToken
 });
 
 
@@ -268,13 +274,14 @@ class __$SignedInAccountCopyWithImpl<$Res>
 
 /// Create a copy of SignedInAccount
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? session = null,Object? userId = null,Object? profileLocale = null,Object? isNewUser = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? session = null,Object? userId = null,Object? profileLocale = null,Object? isNewUser = null,Object? knownDeviceToken = freezed,}) {
   return _then(_SignedInAccount(
 session: null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
 as StoredSession,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,profileLocale: null == profileLocale ? _self.profileLocale : profileLocale // ignore: cast_nullable_to_non_nullable
 as String,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,knownDeviceToken: freezed == knownDeviceToken ? _self.knownDeviceToken : knownDeviceToken // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

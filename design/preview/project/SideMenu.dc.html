@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>القايمة الجانبية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #050D09; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div aria-hidden="true" style="position: absolute; inset: 0">
+    <dc-import name="MainNextB" hint-size="390px,844px"></dc-import>
+  </div>
+  <a href="MainNextB.dc.html" aria-label="اقفل القايمة" style="position: absolute; inset: 0; background: rgba(2,6,4,0.66)"></a>
+
+  <aside aria-label="القايمة" style="position: absolute; top: 0; bottom: 0; left: 0; width: 318px; overflow: hidden; background: #070E0B; border-right: 1px solid rgba(238,243,234,0.10); box-shadow: 12px 0 40px rgba(0,0,0,0.55)">
+    <div aria-hidden="true" style="position: absolute; top: 0; left: -36px; width: 390px; height: 844px">
+      <dc-import name="LockerWorld" presence="Faint" hint-size="390px,844px"></dc-import>
+    </div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,14,11,0.15) 0%, rgba(7,14,11,0.55) 40%, rgba(7,14,11,0.92) 70%)"></div>
+
+    <div style="position: relative; box-sizing: border-box; height: 100%; padding: 84px 18px 34px; display: flex; flex-direction: column; gap: 18px">
+      <section aria-label="كارت اللاعب" style="display: flex; flex-direction: column; gap: 12px">
+        <span style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #1D3326; border: 2.5px solid #FFB21A; color: #FFB21A; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; box-shadow: 0 0 18px rgba(255,178,26,0.3)">م ع</span>
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 20px; font-weight: 600">محمد عادل</span>
+          <span style="font-size: 14px; color: #93A89A; direction: ltr; text-align: right">@m_adel</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; color: #C9D6CD">
+            <span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 7px; background: #FFFFFF; border: 3px solid #C8102E; box-sizing: border-box"></span>
+            بيشجع الزمالك
+          </span>
+        </span>
+        <div style="display: flex; gap: 18px; font-size: 13px; color: #93A89A">
+          <span><strong style="font-family: Oswald, sans-serif; font-size: 16px; color: #F3F6EF">8</strong> صحاب</span>
+          <span><strong style="font-family: Oswald, sans-serif; font-size: 16px; color: #F3F6EF">124</strong> نقطة</span>
+          <span><strong style="font-family: Oswald, sans-serif; font-size: 16px; color: #F3F6EF">#42</strong> الأسبوع</span>
+        </div>
+      </section>
+
+      <div aria-hidden="true" style="height: 1px; background: rgba(238,243,234,0.10)"></div>
+
+      <nav aria-label="حسابك" style="display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{ items }}" as="item" hint-placeholder-count="5">
+          <a href="{{ item.href }}" style="display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 6px; border-radius: 12px; color: #F3F6EF; text-decoration: none; font-size: 17px; font-weight: 500">
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ item.icon }}"></path></svg>
+            <span style="flex: 1">{{ item.label }}</span>
+            <span style="font-size: 13px; color: #93A89A">{{ item.value }}</span>
+          </a>
+        </sc-for>
+      </nav>
+
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px">
+        <div aria-hidden="true" style="height: 1px; background: rgba(238,243,234,0.10)"></div>
+        <button type="button" style="display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 6px; border: 0; background: none; color: #F0443A; font: 500 16px 'Readex Pro', sans-serif; cursor: pointer">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"></path></svg>
+          تسجيل الخروج
+        </button>
+      </div>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Opens from the avatar on the left of the top bar and slides in from the left (the avatar's side), like X.
+    // Swipe left or tap outside to close. حسابي (the old tab) lives here now.
+    const item = (label, href, icon, value) => ({ label, href, icon, value: value || '' });
+    return {
+      items: [
+        item('حسابي', 'Account.dc.html', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6'),
+        item('الدوريات', 'SquadLeagues.dc.html', 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3'),
+        item('الإعدادات', 'Settings.dc.html', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'),
+        item('الأجهزة', 'Settings.dc.html', 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2', '2'),
+        item('اللغة', 'Settings.dc.html', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z', 'عربي'),
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

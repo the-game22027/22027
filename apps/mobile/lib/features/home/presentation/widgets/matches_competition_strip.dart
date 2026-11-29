@@ -79,14 +79,19 @@ class _CompetitionChip extends StatelessWidget {
               horizontal: 14,
               vertical: MatchSpacing.small,
             ),
-            child: Text(
-              label,
-              style: context.matchText.label.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: isSelected
-                    ? NightMatchColors.pitchNight
-                    : NightMatchColors.ink,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 240),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.matchText.label.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: isSelected
+                      ? NightMatchColors.pitchNight
+                      : NightMatchColors.ink,
+                ),
               ),
             ),
           ),

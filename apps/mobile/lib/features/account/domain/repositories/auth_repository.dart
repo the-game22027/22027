@@ -11,4 +11,17 @@ abstract interface class AuthRepository {
 
   /// `POST /v1/auth/google`: the backend verifies the Google ID token itself (DEC-25).
   Future<SignedInAccount> signInWithGoogle({required String idToken});
+
+  /// `POST /v1/auth/login`. [knownDeviceToken] comes from an earlier password sign-in here.
+  Future<SignedInAccount> signInWithUsernameAndPassword({
+    required String username,
+    required String password,
+    String? knownDeviceToken,
+  });
+
+  /// `POST /v1/auth/register`: a new account whose login name is [username] (ADR-0031).
+  Future<SignedInAccount> registerWithUsernameAndPassword({
+    required String username,
+    required String password,
+  });
 }
