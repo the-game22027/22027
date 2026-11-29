@@ -3224,5 +3224,11 @@
   "gameSetupFootnote": "A room with only this game is created, and you invite whoever you want.",
   "@gameSetupFootnote": {"description": "Arena game setup and room setup redesign (2026-11-29)."},
   "gameSetupHowToPlayButton": "How to play",
-  "@gameSetupHowToPlayButton": {"description": "Arena game setup and room setup redesign (2026-11-29)."}
+  "@gameSetupHowToPlayButton": {"description": "Arena game setup and room setup redesign (2026-11-29)."},
+  "roomAddGameLabel": "Add {game}",
+  "@roomAddGameLabel": {"description": "Arena game setup and room setup redesign (2026-11-29).", "placeholders": {"game": {"type": "String"}}},
+  "roomPickTopicLabel": "Pick {topic}",
+  "@roomPickTopicLabel": {"description": "Arena game setup and room setup redesign (2026-11-29).", "placeholders": {"topic": {"type": "String"}}},
+  "roomSetupLengthTotal": "{rounds} rounds · about {minutes} min",
+  "@roomSetupLengthTotal": {"description": "Arena game setup and room setup redesign (2026-11-29).", "placeholders": {"rounds": {"type": "int"}, "minutes": {"type": "int"}}}
 }

@@ -885,5 +885,8 @@
   "gameSetupLevelNote": "المستوى الرمادي مفيهوش أسئلة كفاية للجولات اللي اخترتها.",
   "gameSetupCreateButton": "اعمل الجولة واعزم صحابك",
   "gameSetupFootnote": "هتتعمل أوضة فيها اللعبة دي بس، وتعزم اللي إنت عايزه.",
-  "gameSetupHowToPlayButton": "إزاي تتلعب"
+  "gameSetupHowToPlayButton": "إزاي تتلعب",
+  "roomAddGameLabel": "ضيف {game}",
+  "roomPickTopicLabel": "اختار {topic}",
+  "roomSetupLengthTotal": "{rounds} جولة · حوالي {minutes} دقيقة"
 }

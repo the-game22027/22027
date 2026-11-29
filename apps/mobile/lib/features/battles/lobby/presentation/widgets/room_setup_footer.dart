@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/segmented_tabs.dart';
 import 'package:the_game/core/design/match_spacing.dart';
-import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_draft.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_length_picker.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_setup_section.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The bottom of the room setup, always in reach: the match length, the level, the total and the
-/// button that makes the room. Above it the host customizes the games and topics.
+/// The bottom of the room setup, always in reach, in this order: the match length (with the total
+/// beside its title), the level, and the button that makes the room. No card around them: each
+/// has its own label on the screen's solid floor.
 class RoomSetupFooter extends StatelessWidget {
   const RoomSetupFooter({
     required this.draft,
@@ -33,14 +34,8 @@ class RoomSetupFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: NightMatchColors.card,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(MatchRadius.sheet),
-        ),
-        border: Border(top: BorderSide(color: NightMatchColors.line)),
-      ),
+    return ColoredBox(
+      color: NightMatchColors.pitchNight,
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           MatchSpacing.screenGutter,
@@ -52,35 +47,32 @@ class RoomSetupFooter extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            RoomLengthPicker(selected: draft.length, onSelected: onPickLength),
-            const SizedBox(height: MatchSpacing.small),
-            SegmentedTabs<RoomDifficultyLevel>(
-              options: [
-                (RoomDifficultyLevel.mixed, l10n.roomLevelMixed),
-                (RoomDifficultyLevel.easy, l10n.roomLevelEasy),
-                (RoomDifficultyLevel.medium, l10n.roomLevelMedium),
-                (RoomDifficultyLevel.hard, l10n.roomLevelHard),
-              ],
-              selected: draft.level,
-              onSelected: onPickLevel,
+            RoomSetupSection(
+              title: l10n.roomSetupLengthTitle,
+              note: l10n.roomSetupLengthTotal(
+                draft.totalRounds,
+                draft.estimatedMinutes,
+              ),
+              child: RoomLengthPicker(
+                selected: draft.length,
+                onSelected: onPickLength,
+              ),
             ),
-            const SizedBox(height: MatchSpacing.small),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(l10n.roomSetupTotalTitle, style: context.matchText.label),
-                Text(
-                  l10n.roomSetupTotalValue(
-                    draft.totalRounds,
-                    draft.estimatedMinutes,
-                  ),
-                  style: context.matchText.label.copyWith(
-                    color: NightMatchColors.amber,
-                  ),
-                ),
-              ],
+            const SizedBox(height: MatchSpacing.medium),
+            RoomSetupSection(
+              title: l10n.roomSetupLevelTitle,
+              child: SegmentedTabs<RoomDifficultyLevel>(
+                options: [
+                  (RoomDifficultyLevel.mixed, l10n.roomLevelMixed),
+                  (RoomDifficultyLevel.easy, l10n.roomLevelEasy),
+                  (RoomDifficultyLevel.medium, l10n.roomLevelMedium),
+                  (RoomDifficultyLevel.hard, l10n.roomLevelHard),
+                ],
+                selected: draft.level,
+                onSelected: onPickLevel,
+              ),
             ),
-            const SizedBox(height: MatchSpacing.small),
+            const SizedBox(height: MatchSpacing.medium),
             AmberButton(
               label: isEditing
                   ? l10n.roomSetupSaveButton

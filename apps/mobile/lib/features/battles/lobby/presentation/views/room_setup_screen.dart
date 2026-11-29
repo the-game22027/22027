@@ -11,11 +11,11 @@ import 'package:the_game/features/battles/arena/presentation/widgets/lamp_bank.d
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_limits.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/room_setup_view_model.dart';
-import 'package:the_game/features/battles/lobby/presentation/widgets/room_game_grid.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_game_row.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_segment_list.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_setup_footer.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_setup_section.dart';
-import 'package:the_game/features/battles/lobby/presentation/widgets/room_topic_grid.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_topic_row.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The host chooses the length, the games, the topics and the level (artboard `RoomSetup`).
@@ -85,7 +85,7 @@ class RoomSetupScreen extends ConsumerWidget {
                       title: draft.isFull
                           ? l10n.roomSetupAddFull(maxRoomSegments)
                           : l10n.roomSetupAddTitle,
-                      child: RoomGameGrid(
+                      child: RoomGameRow(
                         isFull: draft.isFull,
                         onAdd: viewModel.addGame,
                       ),
@@ -94,7 +94,7 @@ class RoomSetupScreen extends ConsumerWidget {
                     RoomSetupSection(
                       title: l10n.roomSetupTopicsTitle,
                       note: l10n.roomSetupTopicsLimit(maxRoomTopics),
-                      child: RoomTopicGrid(
+                      child: RoomTopicRow(
                         topics: setup.topics,
                         pickedSlugs: draft.topics,
                         onPickGeneral: viewModel.pickGeneralTopic,
