@@ -28,6 +28,13 @@ const materialIconAllowlist = <String, Set<String>>{
   'lib/features/battles/games/high_press/presentation/widgets': {
     'high_press_check_row.dart',
   },
+  'lib/features/battles/games/mines/presentation/widgets': {
+    'mines_bury_header_card.dart',
+    'mines_bury_slots_card.dart',
+    'mines_heart_column.dart',
+    'mines_notice_banner.dart',
+    'mines_turn_controls.dart',
+  },
   'lib/features/battles/games/shared/presentation/widgets': {'game_guide.dart'},
   'lib/features/battles/lobby/presentation/widgets': {
     'invite_friend_row.dart',

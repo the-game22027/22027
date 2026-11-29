@@ -16,6 +16,8 @@ CurrentRound? applyMinesEvent(
         criteria: event.criteria,
         answerCount: event.answerCount,
         phase: MinesPhase.burying,
+        minesPerPlayer: event.minesPerPlayer,
+        maxHearts: event.hearts,
         buryDeadlineAt: event.buryDeadlineAt,
         answersLeft: event.answerCount,
         heartsByParticipant: {
@@ -77,6 +79,8 @@ CurrentRound? applyMinesEvent(
         detectorUsesLeft: result != null && round.detectorUsesLeft != null
             ? round.detectorUsesLeft! - 1
             : null,
+        // Only the scanner's copy carries a result: the rival's scans are not yours.
+        yourScanCount: result != null ? round.yourScanCount + 1 : null,
       );
     default:
       return round;
