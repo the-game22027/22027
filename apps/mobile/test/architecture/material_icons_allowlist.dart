@@ -25,6 +25,9 @@ const materialIconAllowlist = <String, Set<String>>{
     'game_guide_screen.dart',
     'play_home_screen.dart',
   },
+  'lib/features/battles/games/high_press/presentation/widgets': {
+    'high_press_check_row.dart',
+  },
   'lib/features/battles/games/shared/presentation/widgets': {'game_guide.dart'},
   'lib/features/battles/lobby/presentation/widgets': {
     'invite_friend_row.dart',
