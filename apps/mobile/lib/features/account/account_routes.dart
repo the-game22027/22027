@@ -11,14 +11,6 @@ import 'package:the_game/features/account/presentation/views/sign_in_screen.dart
 /// First-time player card setup path owned by the account feature.
 const playerCardSetupRoute = '/account/setup';
 
-/// The account tab (Neon's track, screens-plan §3.3).
-final List<RouteBase> accountTabRoutes = [
-  GoRoute(
-    path: AppRoutes.me,
-    builder: (context, state) => const AccountScreen(),
-  ),
-];
-
 /// Sign-in and the account screens pushed over the tabs. Dev sign-in exists only in the dev flavor.
 List<RouteBase> buildAccountRoutes({required bool isDevFlavor}) => [
   GoRoute(

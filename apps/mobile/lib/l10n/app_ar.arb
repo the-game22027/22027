@@ -515,5 +515,12 @@
   "battleWonTitle": "كسبت الماتش!",
   "battleYou": "أنت",
   "battleRoundNumber": "الجولة {number}",
-  "battleSearchFailedTitle": "مقدرناش نبدأ الماتش"
+  "battleSearchFailedTitle": "مقدرناش نبدأ الماتش",
+  "commonTabNetwork": "اكتشف",
+  "sideMenuOpenButton": "القايمة وحسابك",
+  "sideMenuCloseButton": "اقفل القايمة",
+  "sideMenuAccount": "حسابي",
+  "sideMenuLeagues": "الدوريات",
+  "sideMenuSettings": "الإعدادات",
+  "sideMenuDevices": "الأجهزة"
 }

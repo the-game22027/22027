@@ -12,7 +12,7 @@ abstract final class AppRoutes {
   /// The other tab roots (`MatchNavBar`); each feature adds its screens under its own routes file.
   static const ranking = '/ranking';
   static const squad = '/squad';
-  static const me = '/me';
+  static const network = '/network';
 
   /// The arena, opened full screen by the center button.
   static const play = '/play';

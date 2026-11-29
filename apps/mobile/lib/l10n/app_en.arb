@@ -1939,5 +1939,15 @@
   "battleSearchFailedTitle": "Couldn't start the match",
   "@battleSearchFailedTitle": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."
-  }
+  },
+  "commonTabNetwork": "Discover",
+  "@commonTabNetwork": {
+    "description": "The bottom bar tab for requests and finding people (replaces Me)."
+  },
+  "sideMenuOpenButton": "Menu and your account",
+  "sideMenuCloseButton": "Close the menu",
+  "sideMenuAccount": "My account",
+  "sideMenuLeagues": "Leagues",
+  "sideMenuSettings": "Settings",
+  "sideMenuDevices": "Devices"
 }
