@@ -3,6 +3,7 @@ import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/features/battles/engine/data/parsers/battle_event_header.dart';
 import 'package:the_game/features/battles/engine/domain/events/game_round_event.dart';
 import 'package:the_game/features/battles/games/lineup/domain/events/lineup_events.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 
 GameRoundStarted parseLineupRoundStart(
@@ -19,6 +20,7 @@ GameRoundStarted parseLineupRoundStart(
     shown: [
       for (final name in data.readObjectList('shown')) readEntityRef(name),
     ],
+    pointValues: LineupPointValues.fromJson(data.readObject('pointValues')),
     roundDeadlineAt: data.readTimestamp('roundDeadlineAt'),
     hintsAt: data.readOptionalTimestamp('hintsAt'),
   );
@@ -39,6 +41,7 @@ GameRoundEvent parseLineupEvent(
         slot: data.readInt('slot'),
         player: readEntityRef(data.readObject('player')),
         participantId: data.readOptionalString('participantId'),
+        points: readIntMap(data.readObject('points')),
       );
     case 'lineup:wrong':
       final wrongName = data.readOptionalObject('player');
@@ -59,6 +62,7 @@ GameRoundEvent parseLineupEvent(
         roundNo: data.readInt('roundNo'),
         participantId: data.readString('participantId'),
         isRight: data.readBool('right'),
+        points: readIntMap(data.readObject('points')),
         player: fake == null ? null : readEntityRef(fake),
       );
     case 'lineup:hint':
@@ -74,13 +78,7 @@ GameRoundEvent parseLineupEvent(
 }
 
 List<LineupSlotSpec> readLineupSlots(List<JsonObjectReader> slots) => [
-  for (final slot in slots)
-    LineupSlotSpec(
-      slot: slot.readInt('slot'),
-      line: slot.readString('line'),
-      role: slot.readOptionalString('role'),
-      isCaptain: slot.readBool('captain'),
-    ),
+  for (final slot in slots) LineupSlotSpec.fromJson(slot),
 ];
 
 Map<int, String> readLineupLetters(List<JsonObjectReader> letters) => {

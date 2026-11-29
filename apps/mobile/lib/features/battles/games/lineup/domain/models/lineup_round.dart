@@ -1,5 +1,7 @@
+import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
 
 /// One slot of a `LINEUP` formation: where the app draws it. Names stay on the server until placed.
 class LineupSlotSpec {
@@ -9,6 +11,14 @@ class LineupSlotSpec {
     required this.isCaptain,
     this.role,
   });
+
+  /// One slot of `round:start`, the snapshot or the reveal: `{ slot, line, role, captain }`.
+  factory LineupSlotSpec.fromJson(JsonObjectReader slot) => LineupSlotSpec(
+    slot: slot.readInt('slot'),
+    line: slot.readString('line'),
+    role: slot.readOptionalString('role'),
+    isCaptain: slot.readBool('captain'),
+  );
 
   final int slot;
 
@@ -45,8 +55,10 @@ class LineupRound extends CurrentRound {
     required this.title,
     required this.slots,
     required this.shown,
+    required this.pointValues,
     required this.roundDeadlineAt,
     this.hintsAt,
+    this.pointsByParticipant = const {},
     this.letters = const {},
     this.fake,
     this.fakeUnmaskedBy,
@@ -57,8 +69,12 @@ class LineupRound extends CurrentRound {
   final String title;
   final List<LineupSlotView> slots;
   final List<EntityRef> shown;
+  final LineupPointValues pointValues;
   final DateTime roundDeadlineAt;
   final DateTime? hintsAt;
+
+  /// This round's points per participant, as the server last sent them.
+  final Map<String, int> pointsByParticipant;
 
   /// First letters of the empty slots once the hints are out: slot → letter.
   final Map<int, String> letters;
@@ -75,6 +91,7 @@ class LineupRound extends CurrentRound {
 
   LineupRound copyWith({
     List<LineupSlotView>? slots,
+    Map<String, int>? pointsByParticipant,
     Map<int, String>? letters,
     EntityRef? Function()? fake,
     String? Function()? fakeUnmaskedBy,
@@ -85,8 +102,10 @@ class LineupRound extends CurrentRound {
     title: title,
     slots: slots ?? this.slots,
     shown: shown,
+    pointValues: pointValues,
     roundDeadlineAt: roundDeadlineAt,
     hintsAt: hintsAt,
+    pointsByParticipant: pointsByParticipant ?? this.pointsByParticipant,
     letters: letters ?? this.letters,
     fake: fake != null ? fake() : this.fake,
     fakeUnmaskedBy: fakeUnmaskedBy != null
