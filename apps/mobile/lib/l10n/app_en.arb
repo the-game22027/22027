@@ -2115,6 +2115,93 @@
   "@battleSearchFailedTitle": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."
   },
+  "vaultAllLeaksShown": "All hints revealed",
+  "vaultBackspaceAria": "Delete last digit",
+  "vaultBackspaceLabel": "Del",
+  "vaultCompleteCodeHint": "Fill all {count} numbers",
+  "@vaultCompleteCodeHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLeakBadge": "Leaked",
+  "vaultLeakToast": "Answer #{position} revealed to everyone!",
+  "@vaultLeakToast": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLockedHint": "No hint tells you which number is wrong. The next lockout is longer.",
+  "vaultLockedTitle": "Wrong code.. the vault locked",
+  "vaultMoreLeakIn": "Another digit reveals in {time}",
+  "@vaultMoreLeakIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNextLeakIn": "A digit reveals to both in {time}",
+  "@vaultNextLeakIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultNextSlotAria": "Next slot",
+  "vaultNextSlotLabel": "Next",
+  "vaultNextVaultSoon": "Next vault coming up…",
+  "vaultNobodyOpenedTitle": "Nobody opened the vault",
+  "vaultOpenButton": "Open the vault",
+  "vaultOpenedByRivalTitle": "{name} opened the vault",
+  "@vaultOpenedByRivalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultOpenedByYouTitle": "You opened the vault!",
+  "vaultPointsEarnedSummary": "+{points} pts",
+  "@vaultPointsEarnedSummary": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultQuestionNumber": "Question {number}",
+  "@vaultQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultRivalTries": "{name} tried {count, plural, =1{once} other{{count} times}}",
+  "@vaultRivalTries": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultYourWrongTries": "Your wrong tries: {count}",
+  "@vaultYourWrongTries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "commonTabNetwork": "Discover",
   "@commonTabNetwork": {
     "description": "The bottom bar tab for requests and finding people (replaces Me)."
