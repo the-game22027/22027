@@ -62,7 +62,7 @@ Notes:
 - In the SVG: the dial (centre 195,300; face r 229; tick ring r 191–210, 48 ticks; inner ring r 190; eight bolts at r 205; two hinges at x -14, y 190 and 340), in steel `200,215,205,0.14`.
 - Engine, per mode `steel` / `tick` / `glow` / `ray` / `tint`: play `200,215,205` 0.14 / 0.12 / 0.05 / none / none;
   locked `240,68,58` 0.40 / 0.22 / 0.10 / none / `…,0.05`; open `255,178,26` 0.55 / 0.30 / 0.22 / `255,214,120,0.10` / none.
-  Glow `left -165, top -20, 720 × 640`. The canvas still draws conic **rays** in `open` (`left -45, top 60, 480 × 480`, 4° lit every 18°): a ray is refused by the no-beams rule (flagged to Opus); use a stronger glow instead.
+  Glow `left -165, top -20, 720 × 640`. In `open` a second soft glow, the `ray` colour (`255,214,120,0.10`, otherwise none), `left -45, top 60, 480 × 480`, `closest-side` to transparent (canvas version 148 replaced the conic rays with it).
 - Approximated: steel, tick and bolt colours of `locked` (red) and `open` (amber); the SVG is the grey `play` look.
 
 ## Spotlight · `spotlight.svg` · base `#07110C` · المندس (IMPOSTER)
@@ -98,7 +98,7 @@ Notes:
 ## ForgedDesk · `forged-desk.svg` · base `#07110C` · مضروبة
 
 - In the SVG: the faint pitch, the two tilted sheets (rotate -5° and 3.5° about 195,430) with their ruled lines, and the pen and lens at their `calm` alphas.
-- Engine: glow 640 × 640 at (`left`, `top`) per mode; **not the desk lamp cone** `M300 0 L360 0 L390 300 L120 760 Z` that the canvas still draws: it is a cone, which the no-beams rule refuses (flagged to Opus). Use a small round glow at the lamp instead;
+- Engine: glow 640 × 640 at (`left`, `top`) per mode; the lamp is a soft radial glow, ellipse centre 330,40, rx 300, ry 340, the lamp colour at alpha `lampOn` fading to transparent (canvas version 148 replaced the cone);
   pen `M372 604 → 292 700` + tip + two ink dots, amber, alpha `pen`; lens circle r 54 at 96,636 + handle, blue, alpha `lens`; the scan band (blue 0.09, 140 px, 4.5 s linear) in `investigate`;
   the stamp (Lalezar 70, rotated -12°, border 5).
   Mode (glow / glow at / lamp / lampOn / pen / lens / sheet edge): calm cream 0.05 / -125,110 / amber / 0.03 / 0.10 / 0.08 / chalk 0.08;
