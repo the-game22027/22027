@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الشلة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div aria-hidden="true" style="position: absolute; inset: 0; opacity: 0.55">
+    <dc-import name="Pitch" lights="On" hint-size="390px,844px"></dc-import>
+  </div>
+
+  <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 118px; box-sizing: border-box; padding: 60px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.15; width: 37px; height: 20px">الشلة</h1><button type="button" aria-label="دوّر على صاحب" style="width: 38px; height: 40px; border-radius: 22px; border: 0; background: #15261C; color: #F3F6EF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M19 8v6M16 11h6"></path></svg>
+      </button>
+      
+    </div>
+
+    <section aria-label="عزومة مستنياك" style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: #0E1B14; border: 1.5px solid #FFB21A">
+      <span style="width: 40px; height: 40px; flex: none; border-radius: 20px; background: #1D3326; color: #FFB21A; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">م ع</span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 600">محمد عادل بيعزمك على أوضة</span>
+        <span style="font-size: 12px; color: #93A89A">بازر + خزنة · 3 من 8</span>
+      </span>
+      <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 12px; border: 0; background: #FFB21A; color: #1A1200; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">ادخل</button>
+      <button type="button" aria-label="لأ، مش دلوقتي" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: #15261C; color: #93A89A; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </section>
+
+    <div role="tablist" aria-label="الشلة" style="display: flex; padding: 4px; border-radius: 999px; background: #15261C">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="2">
+        <button type="button" role="tab" aria-selected="{{ tab.selected }}" onClick="{{ tab.pick }}" style="flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: {{ tab.background }}; color: {{ tab.color }}; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">{{ tab.name }}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ isFriends }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <a href="#" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 14px; background: #0E1B14; color: #F3F6EF; text-decoration: none">
+          <span style="font-size: 14px; font-weight: 500">طلبات صداقة</span>
+          <span style="min-width: 24px; height: 24px; padding: 0 8px; box-sizing: border-box; border-radius: 12px; background: #FFB21A; color: #1A1200; display: inline-flex; align-items: center; justify-content: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 13px">2</span>
+        </a>
+        <section aria-label="صحابك" style="display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0 0 2px; font-size: 13px; font-weight: 500; color: #93A89A">أونلاين دلوقتي · 2</h2>
+          <sc-for list="{{ online }}" as="friend" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #0E1B14">
+              <span style="position: relative; width: 36px; height: 36px; flex: none; border-radius: 18px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">
+                {{ friend.initials }}
+                <span aria-hidden="true" style="position: absolute; bottom: -1px; left: -1px; width: 11px; height: 11px; border-radius: 6px; background: #2FD36B; border: 2px solid #0E1B14"></span>
+              </span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 14px; font-weight: 600">{{ friend.name }}</span>
+                <span style="font-size: 12px; color: #93A89A">{{ friend.team }}</span>
+              </span>
+              <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,178,26,0.5); background: none; color: #FFB21A; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">العب معاه</button>
+            </div>
+          </sc-for>
+          <h2 style="margin: 10px 0 2px; font-size: 13px; font-weight: 500; color: #93A89A">باقي الشلة</h2>
+          <sc-for list="{{ offline }}" as="friend" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #0E1B14">
+              <span style="width: 36px; height: 36px; flex: none; border-radius: 18px; background: #15261C; color: #93A89A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">{{ friend.initials }}</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 14px; font-weight: 600">{{ friend.name }}</span>
+                <span style="font-size: 12px; color: #93A89A">{{ friend.team }}</span>
+              </span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isLeagues }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{ leagues }}" as="league" hint-placeholder-count="2">
+          <a href="#" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.10); color: #F3F6EF; text-decoration: none">
+            <span style="display: flex; justify-content: space-between; align-items: center">
+              <span style="font-size: 16px; font-weight: 600">{{ league.name }}</span>
+              <span style="padding: 3px 10px; border-radius: 999px; background: #15261C; font-size: 12px; color: #93A89A">{{ league.kind }}</span>
+            </span>
+            <span style="display: flex; justify-content: space-between; align-items: center">
+              <span style="font-size: 13px; color: #93A89A">{{ league.members }}</span>
+              <span style="font-size: 13px; font-weight: 600; color: #FFB21A">{{ league.rank }}</span>
+            </span>
+          </a>
+        </sc-for>
+        <div style="display: flex; gap: 10px; margin-top: 4px">
+          <button type="button" style="flex: 1; min-height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">اعمل دوري</button>
+          <button type="button" style="flex: 1; min-height: 52px; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">ادخل بكود</button>
+        </div>
+        <p style="margin: 2px 0 0; font-size: 12px; line-height: 1.6; color: #93A89A">الدوري بيجمع نقط التوقعات أو الماتشات بينك وبين صحابك بس.</p>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0">
+    <dc-import name="Nav" active="social" hint-size="390px,118px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["friends","leagues"],"default":"friends"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (this.state && this.state.tab) || this.props.tab || 'friends';
+    const names = { friends: 'صحابي', leagues: 'الدوريات' };
+    return {
+      isFriends: tab === 'friends',
+      isLeagues: tab === 'leagues',
+      tabs: Object.keys(names).map((key) => ({
+        name: names[key],
+        selected: key === tab ? 'true' : 'false',
+        background: key === tab ? '#FFB21A' : 'transparent',
+        color: key === tab ? '#1A1200' : '#93A89A',
+        pick: () => this.setState({ tab: key }),
+      })),
+      online: [
+        { initials: 'ك س', name: 'كريم سامي', team: 'الأهلي' },
+        { initials: 'ع', name: 'عمر', team: 'ريال مدريد' },
+      ],
+      offline: [
+        { initials: 'ي', name: 'يوسف', team: 'برشلونة' },
+        { initials: 'م ع', name: 'محمد عادل', team: 'الزمالك' },
+        { initials: 'س', name: 'سارة', team: 'ليفربول' },
+      ],
+      leagues: [
+        { name: 'شلة القهوة', kind: 'توقعات', members: '8 أعضاء', rank: 'أنت التاني الشهر ده' },
+        { name: 'دوري الشغل', kind: 'ماتشات', members: '12 عضو', rank: 'أنت الخامس الشهر ده' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

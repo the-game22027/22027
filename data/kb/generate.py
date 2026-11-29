@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from kb.careers import Spell, merge_consecutive_spells_at_same_club
 from kb.normalize import matching_form_of_name
+from kb.topics import TOPIC_PIECES_KEY, topic_pieces
 
 MIN_CAREER_SPELLS = 3
 # Fewer clues than this makes "who is the player" a guess, not a game (07 §5.8).
@@ -328,7 +329,7 @@ def _buzzer_line(
     }
     if gives_away_an_answer(steps, answer_names):
         return None
-    return _game_line(
+    line = _game_line(
         key=key,
         game_type="BUZZER",
         category=template.category,
@@ -338,6 +339,10 @@ def _buzzer_line(
         facts=facts,
         kb_version=kb_version,
     )
+    # Topics (07 §5.9): the player the steps are about, and the clubs or nation they answer.
+    answer_piece = topic_pieces(clubs=answers) if answer_kind == "CLUB" else topic_pieces(nations=answers)
+    line[TOPIC_PIECES_KEY] = [topic_pieces(players=[player.external_ref]), answer_piece]
+    return line
 
 
 def _game_line(

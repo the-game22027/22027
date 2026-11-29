@@ -13,11 +13,19 @@ import { CLOCK, type Clock } from '@shared/kernel';
 import { BattleEngine } from '../application/battle-engine';
 import type { Ack } from '../application/live-battle';
 import { MatchmakingService } from '../application/matchmaking.service';
+import { RoomService } from '../application/room.service';
+import { RoomActionRefusedError } from '../domain/battle-errors';
 import {
   answerCommand,
   auctionBidCommand,
   auctionCallCommand,
   auctionPickCommand,
+  bridgePickCommand,
+  threadAnswerCommand,
+  imposterClueCommand,
+  imposterGuessCommand,
+  imposterVoteCommand,
+  threadJumpCommand,
   buzzCommand,
   forfeitCommand,
   gridClaimCommand,
@@ -26,8 +34,12 @@ import {
   leaveMatchmakingCommand,
   minesTextCommand,
   oneTwoPassCommand,
+  pressCallCommand,
+  pressProveCommand,
+  pressStackCommand,
   readyCommand,
   resyncCommand,
+  roomResyncCommand,
   vaultTryCommand,
   hexPickCommand,
   rockPaperScissorsPickCommand,
@@ -54,6 +66,7 @@ export class BattlesGateway
     private readonly notifier: SocketBattleNotifier,
     private readonly engine: BattleEngine,
     private readonly matchmaking: MatchmakingService,
+    private readonly rooms: RoomService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -86,7 +99,7 @@ export class BattlesGateway
   @SubscribeMessage('matchmaking:join')
   async joinMatchmaking(socket: Socket, body: unknown): Promise<Ack> {
     return this.withPayload(joinMatchmakingCommand, body, async (command) => {
-      const code = await this.matchmaking.join(userIdOf(socket), command.gameType);
+      const code = await this.matchmaking.join(userIdOf(socket), command.gameType ?? null);
       return code
         ? { clientMsgId: command.clientMsgId, accepted: false, code }
         : { clientMsgId: command.clientMsgId, accepted: true };
@@ -306,15 +319,169 @@ export class BattlesGateway
     );
   }
 
+  @SubscribeMessage('bridge:pick')
+  pickBridgeLine(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(bridgePickCommand, body, (command) =>
+      this.engine.sendBridgeCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'BRIDGE_PICK', line: command.line },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('bridge:answer')
+  answerOnBridge(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(minesTextCommand, body, (command) =>
+      this.engine.sendBridgeCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'BRIDGE_ANSWER', answer: { text: command.answer.text } },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('press:stack')
+  stackPressCard(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(pressStackCommand, body, (command) =>
+      this.engine.sendHighPressCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'PRESS_STACK', cardId: command.cardId },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('press:challenge')
+  challengePressStack(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(pressCallCommand, body, (command) =>
+      this.engine.sendHighPressCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'PRESS_CHALLENGE' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('press:claim')
+  claimPressStack(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(pressCallCommand, body, (command) =>
+      this.engine.sendHighPressCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'PRESS_CLAIM' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('press:prove')
+  provePressStack(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(pressProveCommand, body, (command) =>
+      this.engine.sendHighPressCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'PRESS_PROVE', answer: { text: command.answer.text } },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('thread:answer')
+  answerInThread(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(threadAnswerCommand, body, (command) =>
+      this.engine.sendThreadCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'THREAD_ANSWER', room: command.room, answer: { text: command.answer.text } },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('thread:jump')
+  jumpInThread(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(threadJumpCommand, body, (command) =>
+      this.engine.sendThreadCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'THREAD_JUMP', room: command.room },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('imposter:clue')
+  giveImposterClue(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(imposterClueCommand, body, (command) =>
+      this.engine.sendImposterCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'IMPOSTER_CLUE', text: command.text },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('imposter:vote')
+  voteForImposter(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(imposterVoteCommand, body, (command) =>
+      this.engine.sendImposterCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'IMPOSTER_VOTE', participantId: command.participantId },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('imposter:guess')
+  guessImposterSecret(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(imposterGuessCommand, body, (command) =>
+      this.engine.sendImposterCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'IMPOSTER_GUESS', answer: { text: command.answer.text } },
+        command.clientMsgId,
+      ),
+    );
+  }
+
   @SubscribeMessage('vault:try')
-  tryVaultCode(socket: Socket, body: unknown): Promise<Ack> {
+  tryVaultAnswers(socket: Socket, body: unknown): Promise<Ack> {
     return this.withPayload(vaultTryCommand, body, (command) =>
       this.engine.sendVaultTry(
         command.battleId,
         userIdOf(socket),
         socket.id,
         command.roundNo,
-        command.code,
+        command.answers,
         command.clientMsgId,
       ),
     );
@@ -325,6 +492,22 @@ export class BattlesGateway
     return this.withPayload(resyncCommand, body, (command) =>
       this.engine.resync(command.battleId, userIdOf(socket), socket.id, command.clientMsgId),
     );
+  }
+
+  /** The room as it is now (WEBSOCKET.md §3), for a lobby screen after a reconnect. */
+  @SubscribeMessage('room:resync')
+  resyncRoom(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(roomResyncCommand, body, async (command) => {
+      try {
+        const room = await this.rooms.getRoom(userIdOf(socket), command.roomId);
+        return { clientMsgId: command.clientMsgId, accepted: true, data: { room } };
+      } catch (error) {
+        if (error instanceof RoomActionRefusedError) {
+          return { clientMsgId: command.clientMsgId, accepted: false, code: error.code };
+        }
+        throw error;
+      }
+    });
   }
 
   @SubscribeMessage('battle:forfeit')

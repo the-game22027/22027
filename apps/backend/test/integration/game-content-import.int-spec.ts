@@ -1,14 +1,24 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { ImportQuestionBundle } from '../../src/modules/question-bank/application/import-question-bundle';
+import { PlayerFactsQuery } from '../../src/modules/question-bank/application/player-facts.query';
 import {
   BundleVersionReusedError,
   InvalidBundleError,
 } from '../../src/modules/question-bank/domain/question-bank-errors';
 import { QuestionBankCliModule } from '../../src/modules/question-bank/question-bank-cli.module';
+import { QuestionBankModule } from '../../src/modules/question-bank/question-bank.module';
 import { CoreModule } from '../../src/shared/infrastructure/core.module';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
-import { buzzerLine, bundle, careerLine, entitySet, oneTwoFixture } from '../support/question-bundles';
+import {
+  bridgeFixture,
+  buzzerLine,
+  bundle,
+  careerLine,
+  entitySet,
+  highPressFixture,
+  oneTwoFixture,
+} from '../support/question-bundles';
 import { testConfig } from '../support/test-app';
 
 describe('importing a bundle with an answer catalog and game content', () => {
@@ -20,7 +30,7 @@ describe('importing a bundle with an answer catalog and game content', () => {
 
   beforeAll(async () => {
     moduleRef = await Test.createTestingModule({
-      imports: [CoreModule.register(testConfig()), QuestionBankCliModule],
+      imports: [CoreModule.register(testConfig()), QuestionBankCliModule, QuestionBankModule],
     }).compile();
     await moduleRef.init();
     importer = moduleRef.get(ImportQuestionBundle);
@@ -241,6 +251,20 @@ describe('importing a bundle with an answer catalog and game content', () => {
     });
   });
 
+  it('imports a BRIDGE board whose lines all have scorers, and refuses one with a line nobody can answer', async () => {
+    const board = bridgeFixture();
+    await expect(
+      importer.importBundle(bundle(newVersion(), [board.line(newKey())], board.entities, board)),
+    ).resolves.toMatchObject({ counts: { inserted: 1 } });
+
+    // Club 4 sits in the middle of the board and conceded to nobody here: its four lines have no answer.
+    const lonely = board.clubs[4].externalRef;
+    const graph = { links: board.links.filter((link) => link.to !== lonely), matches: board.matches };
+    const attempt = importer.importBundle(bundle(newVersion(), [board.line(newKey())], board.entities, graph));
+    await expect(attempt).rejects.toThrow(InvalidBundleError);
+    await expect(attempt).rejects.toThrow(/bridge line 2 .* has no player who scored against both clubs/);
+  });
+
   it('drops the links of names a newer catalog without a graph no longer lists', async () => {
     const graph = oneTwoFixture();
     await importer.importBundle(bundle(newVersion(), [graph.line(newKey())], graph.entities, graph));
@@ -257,5 +281,57 @@ describe('importing a bundle with an answer catalog and game content', () => {
       where: { entityId_passType: { entityId: seed.id, passType: 'FACED_IN_FINAL' } },
     });
     expect(finals.neighbourCount).toBe(2);
+  });
+
+  it('imports HIGH_PRESS cards and facts, judges a proof against them, and refuses a round without a real base card', async () => {
+    const press = highPressFixture();
+    const files = bundle(newVersion(), [press.line(newKey())], press.entities, undefined, {
+      cards: press.cards,
+      facts: press.facts,
+    });
+    await expect(importer.importBundle(files)).resolves.toMatchObject({
+      counts: { inserted: 1 },
+      pressFacts: { cardCount: 4, playerCount: 8 },
+    });
+    await expect(importer.importBundle(files)).resolves.toMatchObject({ alreadyImported: true });
+    expect(await prisma.pressCard.count()).toBe(4);
+
+    const facts = moduleRef.get(PlayerFactsQuery);
+    const index = await facts.loadPressFactsIndex();
+    expect(index.eligiblePlayers.map((player) => player.popularity)).toEqual([100, 99, 98, 97, 96, 95, 90]);
+    const [league, honour] = [press.cards[1].cardId, press.cards[2].cardId];
+    const stack = [press.base.cardId, league, honour];
+    const rules = { maxLength: 60, typoTolerance: [{ fromLetters: 4, edits: 1 }], singleWordMaxSharedBy: 1 };
+    const best = press.players[0];
+    await expect(facts.judgeTypedProof(index, stack, best.names.en, rules, [])).resolves.toMatchObject({
+      verdict: 'RIGHT',
+      match: 'EXACT',
+    });
+    await expect(facts.judgeTypedProof(index, stack, press.unknown.names.en, rules, [])).resolves.toMatchObject({
+      verdict: 'RIGHT',
+    });
+    const bestId = (await entityByRef(best.externalRef)).id;
+    await expect(facts.judgeTypedProof(index, stack, best.names.en, rules, [bestId])).resolves.toMatchObject({
+      verdict: 'BURNED',
+    });
+    await expect(facts.judgeTypedProof(index, stack, press.outsider.names.en, rules, [])).resolves.toMatchObject({
+      verdict: 'WRONG',
+      match: 'OTHER_ENTITY',
+    });
+    expect(facts.checkCardsOfPlayer(index, bestId, stack).every((check) => check.fits)).toBe(true);
+
+    const noSuchBase = { ...press.line(newKey()), content: { baseCardId: 'club:nowhere' } };
+    const attempt = importer.importBundle(bundle(newVersion(), [noSuchBase], press.entities));
+    await expect(attempt).rejects.toThrow(InvalidBundleError);
+    await expect(attempt).rejects.toThrow(/base card club:nowhere is not a HIGH_PRESS card/);
+    const strayFact = { ...press.facts[0], externalRef: 'test:nobody-at-all' };
+    await expect(
+      importer.importBundle(
+        bundle(newVersion(), [press.line(newKey())], press.entities, undefined, {
+          cards: press.cards,
+          facts: [...press.facts, strayFact],
+        }),
+      ),
+    ).rejects.toThrow(/test:nobody-at-all is not in the answer catalog/);
   });
 });

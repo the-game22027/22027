@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الإعدادات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 1000px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <dc-import name="ScreenHeader" title="الإعدادات" back-href="Account.dc.html" hint-size="390px,104px"></dc-import>
+
+  <div style="box-sizing: border-box; padding: 4px 16px 32px; display: flex; flex-direction: column; gap: 20px">
+    <section aria-label="اللغة" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 500; color: #93A89A">اللغة</h2>
+      <div role="radiogroup" aria-label="اللغة" style="display: flex; padding: 4px; border-radius: 999px; background: #15261C">
+        <sc-for list="{{ languages }}" as="language" hint-placeholder-count="2">
+          <button type="button" role="radio" aria-checked="{{ language.selected }}" onClick="{{ language.pick }}" style="flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: {{ language.background }}; color: {{ language.color }}; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">{{ language.name }}</button>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-for list="{{ groups }}" as="group" hint-placeholder-count="2">
+      <section aria-label="{{ group.title }}" style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 500; color: #93A89A">{{ group.title }}</h2>
+        <div style="border-radius: 16px; background: #0E1B14; overflow: hidden">
+          <sc-for list="{{ group.switches }}" as="item" hint-placeholder-count="2">
+            <button type="button" role="switch" aria-checked="{{ item.on }}" onClick="{{ item.toggle }}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; border: 0; border-bottom: 1px solid rgba(238,243,234,0.08); background: none; color: #F3F6EF; font-family: inherit; text-align: right; cursor: pointer">
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 15px; font-weight: 500">{{ item.name }}</span>
+                <span style="font-size: 12px; line-height: 1.5; color: #93A89A">{{ item.hint }}</span>
+              </span>
+              <span aria-hidden="true" style="width: 48px; height: 28px; flex: none; box-sizing: border-box; padding: 3px; border-radius: 14px; background: {{ item.track }}; display: flex; justify-content: {{ item.side }}">
+                <span style="width: 22px; height: 22px; border-radius: 11px; background: #F3F6EF"></span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+
+    <section aria-label="الحساب" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 500; color: #93A89A">الحساب</h2>
+      <div style="border-radius: 16px; background: #0E1B14; overflow: hidden">
+        <sc-for list="{{ links }}" as="link" hint-placeholder-count="4">
+          <a href="#" style="display: flex; align-items: center; justify-content: space-between; padding: 14px; border-bottom: 1px solid rgba(238,243,234,0.08); color: {{ link.color }}; text-decoration: none">
+            <span style="font-size: 15px; font-weight: 500">{{ link.name }}</span>
+            <span style="font-size: 13px; color: #93A89A">{{ link.detail }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <p style="margin: 0; text-align: center; font-size: 12px; color: #93A89A">الشروط · سياسة الخصوصية · مصادر الداتا · نسخة 0.1.0</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const state = Object.assign({ language: 'ar', online: true, invites: true, kickoff: true, motm: false }, this.state || {});
+    const set = (change) => this.setState(Object.assign({}, state, change));
+    const toggle = (key, name, hint) => ({
+      name,
+      hint,
+      on: state[key] ? 'true' : 'false',
+      track: state[key] ? '#2FD36B' : '#2A4033',
+      side: state[key] ? 'flex-start' : 'flex-end',
+      toggle: () => set({ [key]: !state[key] }),
+    });
+    return {
+      languages: [['ar', 'العربي'], ['en', 'English']].map(([key, name]) => ({
+        name,
+        selected: key === state.language ? 'true' : 'false',
+        background: key === state.language ? '#FFB21A' : 'transparent',
+        color: key === state.language ? '#1A1200' : '#93A89A',
+        pick: () => set({ language: key }),
+      })),
+      groups: [
+        { title: 'الخصوصية', switches: [toggle('online', 'صحابي يشوفوا إني أونلاين', state.online ? 'وإنت كمان بتشوفهم.' : 'لما تقفلها، إنت كمان مش هتشوف مين أونلاين.')] },
+        {
+          title: 'الإشعارات',
+          switches: [
+            toggle('invites', 'عزومات الأوض', 'لما صاحبك يعزمك وإنت قافل الأبلكيشن.'),
+            toggle('kickoff', 'قبل ما التوقع يتقفل', 'تذكير قبل ماتش لسه ما توقعتوش.'),
+            toggle('motm', 'نتيجة نجم الماتش', 'لما التصويت يقفل وتطلع النتيجة.'),
+          ],
+        },
+      ],
+      links: [
+        { name: 'الأجهزة اللي داخل منها', detail: '2 أجهزة', color: '#F3F6EF' },
+        { name: 'الحسابات المربوطة', detail: 'Google', color: '#F3F6EF' },
+        { name: 'اخرج من الحساب', detail: '', color: '#F3F6EF' },
+        { name: 'امسح حسابي', detail: '', color: '#F0443A' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

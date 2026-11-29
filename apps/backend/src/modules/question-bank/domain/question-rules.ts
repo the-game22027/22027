@@ -1,7 +1,7 @@
 import type { KnownEntity } from './answer-catalog';
 import {
   type AnswerKind,
-  answerKindOfGame,
+  answerKindOfSlot,
   type BundleQuestion,
   type EntityKind,
   type GameContent,
@@ -29,10 +29,34 @@ export const MAX_AUCTION_TITLE_LENGTH = 200;
 export const MIN_VAULT_QUESTIONS = 2;
 export const MAX_VAULT_QUESTIONS = 9;
 export const MAX_VAULT_QUESTION_LENGTH = 300;
+/** The largest answer a vault slot may have. The one source: battles reads it through this module's public entry. */
+export const MAX_VAULT_ANSWER = 9999;
 // A starting XI: football's rule, not a game setting.
 export const LINEUP_STARTERS = 11;
 export const MIN_HEX_SIZE = 3;
 export const MAX_HEX_SIZE = 7;
+// A bridge board is clubs per side: 3 (4 squares) up to 5 (16 squares); the played size is chosen in DEC-85.
+export const MIN_BRIDGE_SIZE = 3;
+export const MAX_BRIDGE_SIZE = 5;
+// A thread is 3 to 7 rooms; the played length is a generator choice (DEC-86 default: 5).
+export const MIN_THREAD_ROOMS = 3;
+export const MAX_THREAD_ROOMS = 7;
+export const MAX_THREAD_TEXT_LENGTH = 300;
+
+/**
+ * The two clubs of every line of a bridge board, numbered as the battle numbers them (08 §16.1): horizontal lines
+ * row by row, then vertical lines row by row. `clubs` are row by row.
+ */
+export function listBridgeLineClubs<Club>(size: number, clubs: readonly Club[]): [Club, Club][] {
+  const pairs: [Club, Club][] = [];
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size - 1; col++) pairs.push([clubs[row * size + col], clubs[row * size + col + 1]]);
+  }
+  for (let row = 0; row < size - 1; row++) {
+    for (let col = 0; col < size; col++) pairs.push([clubs[row * size + col], clubs[(row + 1) * size + col]]);
+  }
+  return pairs;
+}
 
 const checkText = (problems: string[], field: string, value: string, maxLength: number): void => {
   if (value.trim() === '') problems.push(`${field} is empty`);
@@ -40,12 +64,20 @@ const checkText = (problems: string[], field: string, value: string, maxLength: 
 };
 
 /** Every rule a question breaks without looking at the catalog. An empty list means the shape is valid. */
-export function findQuestionProblems(question: BundleQuestion, knownCategories: ReadonlySet<string>): string[] {
+export function findQuestionProblems(
+  question: BundleQuestion,
+  knownCategories: ReadonlySet<string>,
+  knownTopics: ReadonlySet<string> = new Set(),
+): string[] {
   const problems: string[] = [];
   const { content } = question;
   const locales = localesOfQuestion(content);
 
   if (!knownCategories.has(content.category)) problems.push(`category "${content.category}" is not in the manifest`);
+  for (const topic of question.topics.filter((slug) => !knownTopics.has(slug))) {
+    problems.push(`topic "${topic}" is not in the manifest`);
+  }
+  for (const topic of findRepeatedValues(question.topics)) problems.push(`topic "${topic}" is listed twice`);
   if (!Number.isInteger(content.difficulty) || content.difficulty < 1 || content.difficulty > 5) {
     problems.push('difficulty must be an integer from 1 to 5');
   }
@@ -275,6 +307,56 @@ function findGameShapeProblems(content: GameContent): string[] {
       if (answers.length > 0) problems.push('a one-two seed has no answer slots: its answers come from the link graph');
       break;
     }
+    case 'HIGH_PRESS': {
+      if (answers.length > 0) problems.push('a high press round has no answer slots: its answers are the player facts');
+      break;
+    }
+    case 'IMPOSTER':
+      problems.push(...findAnswerIsThePlayerProblems(answers, body.secret));
+      break;
+    case 'THREAD': {
+      const roomCount = body.rooms.length;
+      if (roomCount < MIN_THREAD_ROOMS || roomCount > MAX_THREAD_ROOMS) {
+        problems.push(`a thread has ${MIN_THREAD_ROOMS} to ${MAX_THREAD_ROOMS} rooms`);
+      }
+      const locales = Object.keys(body.rooms[0]?.text ?? {})
+        .sort()
+        .join();
+      body.rooms.forEach((room, index) => {
+        const isLast = index === roomCount - 1;
+        if (Object.keys(room.text).sort().join() !== locales) {
+          problems.push(`thread room ${index + 1} must have text in exactly the locales of room 1`);
+        }
+        for (const [locale, text] of Object.entries(room.text)) {
+          checkText(problems, `thread room ${index + 1} ${locale} text`, text, MAX_THREAD_TEXT_LENGTH);
+        }
+        if (isLast && room.jumpText !== null) problems.push('the last thread room has no jump question');
+        if (!isLast && room.jumpText !== null && Object.keys(room.jumpText).sort().join() !== locales) {
+          problems.push(`thread room ${index + 1} jump question must be in exactly the locales of room 1`);
+        }
+        for (const [locale, text] of Object.entries(room.jumpText ?? {})) {
+          checkText(problems, `thread room ${index + 1} ${locale} jump question`, text, MAX_THREAD_TEXT_LENGTH);
+        }
+        const answer = answers.find((slot) => slot.slot === index);
+        if (answer?.entities.length !== 1) problems.push(`thread room ${index + 1} needs exactly one answer`);
+      });
+      if (answers.some((answer) => answer.slot < 0 || answer.slot >= roomCount)) {
+        problems.push(`thread answer slots must be 0 to ${roomCount - 1}`);
+      }
+      const named = answers.flatMap((answer) => answer.entities);
+      for (const entity of findRepeatedValues(named)) problems.push(`${entity} answers two thread rooms`);
+      break;
+    }
+    case 'BRIDGE': {
+      if (!Number.isInteger(body.size) || body.size < MIN_BRIDGE_SIZE || body.size > MAX_BRIDGE_SIZE) {
+        problems.push(`a bridge board is ${MIN_BRIDGE_SIZE} to ${MAX_BRIDGE_SIZE} clubs wide`);
+      } else if (body.clubs.length !== body.size * body.size) {
+        problems.push(`a bridge board of size ${body.size} has ${body.size ** 2} clubs`);
+      }
+      for (const club of findRepeatedValues(body.clubs)) problems.push(`club ${club} appears twice on the board`);
+      if (answers.length > 0) problems.push('a bridge board has no answer slots: its answers come from the link graph');
+      break;
+    }
     case 'VAULT': {
       if (body.questions.length < MIN_VAULT_QUESTIONS || body.questions.length > MAX_VAULT_QUESTIONS) {
         problems.push(`a vault has ${MIN_VAULT_QUESTIONS} to ${MAX_VAULT_QUESTIONS} questions`);
@@ -289,11 +371,15 @@ function findGameShapeProblems(content: GameContent): string[] {
         for (const [locale, text] of Object.entries(question.text)) {
           checkText(problems, `vault question ${index + 1} ${locale} text`, text, MAX_VAULT_QUESTION_LENGTH);
         }
-        if (question.answerNumber < 0 || question.answerNumber > 9) {
-          problems.push(`vault question ${index + 1} answer must be a digit 0-9`);
+        if (
+          !Number.isInteger(question.answerNumber) ||
+          question.answerNumber < 0 ||
+          question.answerNumber > MAX_VAULT_ANSWER
+        ) {
+          problems.push(`vault question ${index + 1} answer must be an integer from 0 to ${MAX_VAULT_ANSWER}`);
         }
       });
-      if (answers.length > 0) problems.push('a vault has no answer slots: its digits are in the questions');
+      if (answers.length > 0) problems.push('a vault has no answer slots: its answers are in the questions');
       break;
     }
     case 'MINES': {
@@ -348,8 +434,8 @@ export function findCatalogReferenceProblems(
   };
 
   const { body } = content;
-  const answerKind = answerKindOfGame(body);
   for (const answer of content.answers) {
+    const answerKind = answerKindOfSlot(body, answer.slot);
     for (const entity of answer.entities) expect(entity, answerKind, `answer (slot ${answer.slot})`);
   }
   switch (body.gameType) {
@@ -374,6 +460,9 @@ export function findCatalogReferenceProblems(
     case 'WHO_IS_PLAYER':
       expect(body.player, 'PLAYER', 'player');
       break;
+    case 'IMPOSTER':
+      expect(body.secret, 'PLAYER', 'secret');
+      break;
     case 'GRID':
       for (const criterion of [...body.rows, ...body.cols]) {
         expect(criterion.entity, GRID_CRITERION_KIND[criterion.kind], `${criterion.kind} criterion`);
@@ -394,6 +483,9 @@ export function findCatalogReferenceProblems(
         problems.push(`seed ${body.seed} is a ${seed.kind}, expected PLAYER or CLUB`);
       break;
     }
+    case 'BRIDGE':
+      body.clubs.forEach((club, index) => expect(club, 'CLUB', `board club ${index + 1}`));
+      break;
   }
   return problems;
 }

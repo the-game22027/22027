@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.thegame.dev",
+      "sha256_cert_fingerprints": [
+        "62:61:FB:0D:91:FB:04:9C:33:6A:FB:DF:F3:6D:C3:0D:66:C5:52:64:52:D9:97:60:35:40:08:1A:B9:8C:3B:A7"
+      ]
+    }
+  }
+]

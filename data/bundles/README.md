@@ -5,13 +5,53 @@ Each folder is one bundle: `manifest.json`, `questions.jsonl` and optionally `ca
 Import one into the app database (from `apps/backend`):
 
 ```bash
-npm run cli -- questions:import ../../data/bundles/dev-0011
-npm run cli -- questions:publish dev-0011 --include-drafts   # development only: the rounds are unreviewed
+npm run cli -- questions:import ../../data/bundles/dev-0015
+npm run cli -- questions:publish dev-0015 --include-drafts   # development only: the rounds are unreviewed
 ```
 
 Importing the same bundle twice changes nothing. A bundle version is never reused: a changed bundle gets a new folder and a new `bundleVersion`.
 
-## dev-0011 (use this one)
+## dev-0016 (N10 `HIGH_PRESS` data slice)
+
+dev-0015 plus **80 `HIGH_PRESS` base-card rounds**, **`press-cards.jsonl`** (300 constraint cards: `ORIGIN` 71, `POSITION` 4, `ERA` 3, `CLUB` 206, `LEAGUE` 8, `HONOUR` 8) and **`player-facts.jsonl`** (6,462 catalog players: the 2,102 at sitelinks ≥ 40 are `eligible` and decide the cards and the dealer, the rest only let a less known name win a proof; 08 §20.5, ADR-0027). League cards come from the seasons a club was in the league, and the card rules (eras, honours, minimums) from `config/press.toml`. Import it with `npm run cli -- questions:import ../../data/bundles/dev-0016` (backend N10, 2026-11-25); then `questions:publish dev-0016 --include-drafts` in development.
+
+```bash
+.venv/bin/python -m kb bundle --version dev-0016 --out bundles/dev-0016 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40
+```
+
+## dev-0015 (current backend bundle)
+
+dev-0014 with **topic tags** (07 §5.9, P8c): every line has `topics`, and the manifest lists the 14 topics at least one line uses (`copa-america` has none). Same 689 rounds, catalog and link graph: importing over dev-0014 leaves every round unchanged and only retags them. 529 rounds have a topic; 160 have none and play only under General: every `BRIDGE` and 29 of 30 `HEX` (no league holds half the board's clubs), 68 `THREAD` (finals of competitions outside `topics.toml`), 12 `VAULT`, 11 `MINES`. Rounds per topic: premier-league 240, serie-a 212, ligue-1 167, national-teams 169, la-liga 163, bundesliga 159, primeira-liga 74, champions-league 67, saudi-pro-league 64, eredivisie 46, euro 40, world-cup 18, afcon 14, egyptian-premier-league 6.
+
+```bash
+.venv/bin/python -m kb bundle --version dev-0015 --out bundles/dev-0015 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40
+```
+
+## dev-0014
+
+dev-0013 plus **40 `IMPOSTER` secrets** (08 §18.5): the best-known catalog players with a club in the catalog, 20 at difficulty 1 and 20 at difficulty 2 (only those exist above 60 sitelinks). 689 rounds; the 8,192-entity catalog and the 22,876-link graph are identical to dev-0013 (every secret was already in the catalog). Importing over dev-0013 adds the 40 rounds and leaves the other 649 unchanged.
+
+```bash
+.venv/bin/python -m kb bundle --version dev-0014 --out bundles/dev-0014 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40
+```
+
+## dev-0013
+
+dev-0012 plus **100 `THREAD` chains** (08 §17.4): five rooms from a final, one answer per room, at most 3 threads per final, spread over difficulties 1–5 (23, 22, 22, 22, 11). 649 rounds; the catalog grows to 8,192 entities (thread answers below the development cut are kept), the 22,876-link graph is the same.
+
+```bash
+.venv/bin/python -m kb bundle --version dev-0013 --out bundles/dev-0013 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40
+```
+
+## dev-0012
+
+dev-0011 plus **40 `BRIDGE` boards** (08 §16.4): 4 × 4 boards of the 60 most popular catalog clubs, every neighbouring pair with at least 3 common scorers in the bundle's own link graph. 549 rounds; the catalog and the 22,876-link graph are the same as dev-0011. Because this graph links only players with 60+ sitelinks, the boards come out hard (difficulty 3–5: 6, 15, 19); boards from the full graph spread over 1–5.
+
+```bash
+.venv/bin/python -m kb bundle --version dev-0012 --out bundles/dev-0012 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40
+```
+
+## dev-0011
 
 Every game type so far: 60 `CAREER`, 60 `BUZZER`, 60 `WHO_IS_PLAYER`, 19 `GRID`, 40 `MINES`, 60 `AUCTION`, 60 `VAULT`, 30 `HEX`, 60 `LINEUP` and 60 `ONE_TWO` seeds (509 rounds), a catalog of 8,187 entities, and a link graph of 22,876 links between players with 60+ sitelinks and clubs (08 §15.4). Importing it replaces the app's whole link graph. dev-0008 to dev-0010 are the same without the later game types.
 

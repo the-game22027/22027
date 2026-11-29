@@ -68,6 +68,45 @@ describe('the engine view of stored content', () => {
     expect(listEntityReferencesOfBody(seed)).toEqual(['wd:ronaldo']);
   });
 
+  it('turns a BRIDGE board into entity ids, row by row', () => {
+    const board: GameBody = { gameType: 'BRIDGE', size: 3, clubs: ['wd:sporting', 'wd:united'] };
+    expect(toEngineBody(board, idOf, ['en'])).toEqual({
+      gameType: 'BRIDGE',
+      size: 3,
+      clubEntityIds: ['id-sporting', 'id-united'],
+    });
+    expect(listEntityReferencesOfBody(board)).toEqual(['wd:sporting', 'wd:united']);
+  });
+
+  it('turns the IMPOSTER secret into an entity id', () => {
+    const imposter: GameBody = { gameType: 'IMPOSTER', secret: 'wd:ronaldo' };
+    expect(toEngineBody(imposter, idOf, ['en'])).toEqual({ gameType: 'IMPOSTER', secretEntityId: 'id-ronaldo' });
+    expect(listEntityReferencesOfBody(imposter)).toEqual(['wd:ronaldo']);
+  });
+
+  it("keeps the viewers' locales of every THREAD room and its jump question", () => {
+    const thread: GameBody = {
+      gameType: 'THREAD',
+      rooms: [
+        {
+          hop: 'FINAL_WINNER',
+          answerKind: 'CLUB',
+          text: { en: 'Who won?', ar: 'من فاز؟' },
+          jumpText: { en: 'J', ar: 'ق' },
+        },
+        { hop: 'CAPTAIN', answerKind: 'PLAYER', text: { en: 'Captain?', ar: 'القائد؟' }, jumpText: null },
+      ],
+    };
+    expect(toEngineBody(thread, idOf, ['ar'])).toEqual({
+      gameType: 'THREAD',
+      rooms: [
+        { hop: 'FINAL_WINNER', answerKind: 'CLUB', text: { ar: 'من فاز؟' }, jumpText: { ar: 'ق' } },
+        { hop: 'CAPTAIN', answerKind: 'PLAYER', text: { ar: 'القائد؟' }, jumpText: null },
+      ],
+    });
+    expect(listEntityReferencesOfBody(thread)).toEqual([]);
+  });
+
   it('fails loudly when content lacks a locale or points outside the catalog', () => {
     const englishOnly: GameBody = { ...buzzer, steps: { en: ['a', 'b'] } };
     expect(() => toEngineBody(englishOnly, idOf, ['ar'])).toThrow('no text in locale ar');
@@ -126,14 +165,14 @@ describe('the engine view of stored content', () => {
     expect(listEntityReferencesOfBody(auction)).toEqual([]);
   });
 
-  it('keeps vault questions with their digits for the engine, in the battle locales only', () => {
+  it('keeps vault questions with their answers for the engine, in the battle locales only', () => {
     const vault: GameBody = {
       gameType: 'VAULT',
-      questions: [{ template: 'TEAM_GOALS', text: { en: 'How many?', ar: 'كم؟' }, answerNumber: 7 }],
+      questions: [{ template: 'SHIRT_NUMBER', text: { en: 'Which number?', ar: 'أي رقم؟' }, answerNumber: 11 }],
     };
     expect(toEngineBody(vault, idOf, ['en'])).toEqual({
       gameType: 'VAULT',
-      questions: [{ template: 'TEAM_GOALS', text: { en: 'How many?' }, answerNumber: 7 }],
+      questions: [{ template: 'SHIRT_NUMBER', text: { en: 'Which number?' }, answerNumber: 11 }],
     });
     expect(listEntityReferencesOfBody(vault)).toEqual([]);
   });

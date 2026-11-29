@@ -13,6 +13,8 @@ abstract class _$AuthTokensDtoCWProxy {
 
   AuthTokensDto isNewUser(bool isNewUser);
 
+  AuthTokensDto knownDeviceToken(String? knownDeviceToken);
+
   AuthTokensDto refreshToken(String refreshToken);
 
   AuthTokensDto user(MeDto user);
@@ -27,6 +29,7 @@ abstract class _$AuthTokensDtoCWProxy {
     String accessToken,
     String accessTokenExpiresAt,
     bool isNewUser,
+    String? knownDeviceToken,
     String refreshToken,
     MeDto user,
   });
@@ -50,6 +53,10 @@ class _$AuthTokensDtoCWProxyImpl implements _$AuthTokensDtoCWProxy {
   AuthTokensDto isNewUser(bool isNewUser) => this(isNewUser: isNewUser);
 
   @override
+  AuthTokensDto knownDeviceToken(String? knownDeviceToken) =>
+      this(knownDeviceToken: knownDeviceToken);
+
+  @override
   AuthTokensDto refreshToken(String refreshToken) =>
       this(refreshToken: refreshToken);
 
@@ -67,6 +74,7 @@ class _$AuthTokensDtoCWProxyImpl implements _$AuthTokensDtoCWProxy {
     Object? accessToken = const $CopyWithPlaceholder(),
     Object? accessTokenExpiresAt = const $CopyWithPlaceholder(),
     Object? isNewUser = const $CopyWithPlaceholder(),
+    Object? knownDeviceToken = const $CopyWithPlaceholder(),
     Object? refreshToken = const $CopyWithPlaceholder(),
     Object? user = const $CopyWithPlaceholder(),
   }) {
@@ -83,6 +91,10 @@ class _$AuthTokensDtoCWProxyImpl implements _$AuthTokensDtoCWProxy {
           ? _value.isNewUser
           // ignore: cast_nullable_to_non_nullable
           : isNewUser as bool,
+      knownDeviceToken: knownDeviceToken == const $CopyWithPlaceholder()
+          ? _value.knownDeviceToken
+          // ignore: cast_nullable_to_non_nullable
+          : knownDeviceToken as String?,
       refreshToken: refreshToken == const $CopyWithPlaceholder()
           ? _value.refreshToken
           // ignore: cast_nullable_to_non_nullable
@@ -124,6 +136,10 @@ AuthTokensDto _$AuthTokensDtoFromJson(Map<String, dynamic> json) =>
           (v) => v as String,
         ),
         isNewUser: $checkedConvert('isNewUser', (v) => v as bool),
+        knownDeviceToken: $checkedConvert(
+          'knownDeviceToken',
+          (v) => v as String?,
+        ),
         refreshToken: $checkedConvert('refreshToken', (v) => v as String),
         user: $checkedConvert(
           'user',
@@ -138,6 +154,7 @@ Map<String, dynamic> _$AuthTokensDtoToJson(AuthTokensDto instance) =>
       'accessToken': instance.accessToken,
       'accessTokenExpiresAt': instance.accessTokenExpiresAt,
       'isNewUser': instance.isNewUser,
+      'knownDeviceToken': ?instance.knownDeviceToken,
       'refreshToken': instance.refreshToken,
       'user': instance.user.toJson(),
     };

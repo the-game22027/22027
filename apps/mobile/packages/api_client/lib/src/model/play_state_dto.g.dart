@@ -11,7 +11,7 @@ abstract class _$PlayStateDtoCWProxy {
 
   PlayStateDto queue(MatchmakingTicketDto? queue);
 
-  PlayStateDto room(Map<String, Object>? room);
+  PlayStateDto room(BattleRoomDto? room);
 
   PlayStateDto serverTime(String serverTime);
 
@@ -24,7 +24,7 @@ abstract class _$PlayStateDtoCWProxy {
   PlayStateDto call({
     PlayStateBattleDto? battle,
     MatchmakingTicketDto? queue,
-    Map<String, Object>? room,
+    BattleRoomDto? room,
     String serverTime,
   });
 }
@@ -42,7 +42,7 @@ class _$PlayStateDtoCWProxyImpl implements _$PlayStateDtoCWProxy {
   PlayStateDto queue(MatchmakingTicketDto? queue) => this(queue: queue);
 
   @override
-  PlayStateDto room(Map<String, Object>? room) => this(room: room);
+  PlayStateDto room(BattleRoomDto? room) => this(room: room);
 
   @override
   PlayStateDto serverTime(String serverTime) => this(serverTime: serverTime);
@@ -72,7 +72,7 @@ class _$PlayStateDtoCWProxyImpl implements _$PlayStateDtoCWProxy {
       room: room == const $CopyWithPlaceholder()
           ? _value.room
           // ignore: cast_nullable_to_non_nullable
-          : room as Map<String, Object>?,
+          : room as BattleRoomDto?,
       serverTime: serverTime == const $CopyWithPlaceholder()
           ? _value.serverTime
           // ignore: cast_nullable_to_non_nullable
@@ -112,9 +112,9 @@ PlayStateDto _$PlayStateDtoFromJson(Map<String, dynamic> json) =>
         ),
         room: $checkedConvert(
           'room',
-          (v) => (v as Map<String, dynamic>?)?.map(
-            (k, e) => MapEntry(k, e as Object),
-          ),
+          (v) => v == null
+              ? null
+              : BattleRoomDto.fromJson(v as Map<String, dynamic>),
         ),
         serverTime: $checkedConvert('serverTime', (v) => v as String),
       );
@@ -125,6 +125,6 @@ Map<String, dynamic> _$PlayStateDtoToJson(PlayStateDto instance) =>
     <String, dynamic>{
       'battle': instance.battle?.toJson(),
       'queue': instance.queue?.toJson(),
-      'room': instance.room,
+      'room': instance.room?.toJson(),
       'serverTime': instance.serverTime,
     };

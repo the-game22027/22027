@@ -1,4 +1,4 @@
-// Owned by the battles module (docs/architecture/02-database.md §4.8). Rooms come in P8.
+// Owned by the battles module (docs/architecture/02-database.md §4.8), private rooms included (P8a).
 
 enum BattleStatus {
   WAITING_READY
@@ -17,6 +17,79 @@ enum BattleMode {
   @@map("battle_mode")
 }
 
+enum BattleRoomStatus {
+  LOBBY
+  IN_BATTLE
+  CLOSED
+
+  @@map("battle_room_status")
+}
+
+/// A private room: a lobby that plays battles, with rematches (03 §3.4, DEC-42).
+model BattleRoom {
+  id              String           @id @db.Uuid
+  /// 6 characters without look-alikes; unique among live rooms only (partial index in the migration).
+  code            String
+  hostUserId      String           @map("host_user_id") @db.Uuid
+  status          BattleRoomStatus @default(LOBBY)
+  gameType        BattleGameType   @map("game_type")
+  /// { maxPlayers } snapshotted at creation (DEC-38), and the host's filters { difficultyLevel, topics } (ADR-0020).
+  config          Json
+  currentBattleId String?          @map("current_battle_id") @db.Uuid
+  createdAt       DateTime         @map("created_at") @db.Timestamptz(3)
+  lastActivityAt  DateTime         @map("last_activity_at") @db.Timestamptz(3)
+  /// Idle timeout (DEC-42), pushed forward on activity.
+  expiresAt       DateTime         @map("expires_at") @db.Timestamptz(3)
+  closedAt        DateTime?        @map("closed_at") @db.Timestamptz(3)
+  /// HOST_CLOSED | EMPTY | IDLE
+  closeReason     String?          @map("close_reason")
+  version         Int              @default(0)
+
+  host    User               @relation("BattleRoomHost", fields: [hostUserId], references: [id])
+  members BattleRoomMember[]
+  invites BattleRoomInvite[]
+  battles Battle[]
+
+  @@index([status, expiresAt])
+  @@map("battle_rooms")
+}
+
+model BattleRoomMember {
+  roomId    String    @map("room_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  /// The earliest-joined remaining member becomes host when the host leaves.
+  joinedAt  DateTime  @map("joined_at") @db.Timestamptz(3)
+  leftAt    DateTime? @map("left_at") @db.Timestamptz(3)
+  removedBy String?   @map("removed_by") @db.Uuid
+
+  room BattleRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User       @relation("BattleRoomMembership", fields: [userId], references: [id])
+
+  @@id([roomId, userId])
+  @@map("battle_room_members")
+}
+
+/// P8e (03 §3.6): a member invited a friend from inside the app. One live invite per friend per room (partial
+/// unique index in the migration); expiry is read from `expiresAt`, so no timer is needed.
+model BattleRoomInvite {
+  id         String    @id @db.Uuid
+  roomId     String    @map("room_id") @db.Uuid
+  inviterId  String    @map("inviter_id") @db.Uuid
+  inviteeId  String    @map("invitee_id") @db.Uuid
+  /// PENDING | ACCEPTED | DECLINED | EXPIRED (text, so a new state needs no migration)
+  status     String
+  createdAt  DateTime  @map("created_at") @db.Timestamptz(3)
+  /// createdAt + rooms.invites.ttlMs (DEC-90)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  answeredAt DateTime? @map("answered_at") @db.Timestamptz(3)
+
+  room    BattleRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  inviter User       @relation("RoomInvitesSent", fields: [inviterId], references: [id])
+  invitee User       @relation("RoomInvitesReceived", fields: [inviteeId], references: [id])
+
+  @@map("battle_room_invites")
+}
+
 enum ParticipantKind {
   HUMAN
   BOT
@@ -33,29 +106,31 @@ enum BattleOutcome {
 }
 
 model Battle {
-  id              String         @id @db.Uuid
+  id              String          @id @db.Uuid
   status          BattleStatus
   mode            BattleMode
-  gameType        BattleGameType @map("game_type")
-  /// Set when mode = ROOM; the foreign key to battle_rooms comes with rooms (P8).
-  roomId          String?        @map("room_id") @db.Uuid
-  hasBot          Boolean        @default(false) @map("has_bot")
-  /// Snapshot of the game type's config and the engine timers at creation (ADR-0018).
+  /// The game of a one-segment battle; null for a battle of several games (08 §19.5).
+  gameType        BattleGameType? @map("game_type")
+  /// Set when mode = ROOM: the room that played it (rematches share it).
+  roomId          String?         @map("room_id") @db.Uuid
+  hasBot          Boolean         @default(false) @map("has_bot")
+  /// Snapshot at creation (ADR-0018): each segment's game config, the engine timers, place points (08 §19).
   config          Json
   /// First-mover decisions, one per round that has one: winner, how it was decided, rock-paper-scissors throws (08 §9.1, ADR-0023).
-  firstMover      Json?          @map("first_mover")
+  firstMover      Json?           @map("first_mover")
   /// The BATTLE scoring rule set active at creation; null when none was (08 §6.1).
-  ruleSetId       String?        @map("rule_set_id") @db.Uuid
-  createdAt       DateTime       @map("created_at") @db.Timestamptz(3)
-  readyDeadlineAt DateTime       @map("ready_deadline_at") @db.Timestamptz(3)
-  startedAt       DateTime?      @map("started_at") @db.Timestamptz(3)
-  endedAt         DateTime?      @map("ended_at") @db.Timestamptz(3)
+  ruleSetId       String?         @map("rule_set_id") @db.Uuid
+  createdAt       DateTime        @map("created_at") @db.Timestamptz(3)
+  readyDeadlineAt DateTime        @map("ready_deadline_at") @db.Timestamptz(3)
+  startedAt       DateTime?       @map("started_at") @db.Timestamptz(3)
+  endedAt         DateTime?       @map("ended_at") @db.Timestamptz(3)
   /// COMPLETED | FORFEIT | ABANDONED | CANCELLED
-  endReason       String?        @map("end_reason")
-  ownerInstanceId String?        @map("owner_instance_id")
-  version         Int            @default(0)
+  endReason       String?         @map("end_reason")
+  ownerInstanceId String?         @map("owner_instance_id")
+  version         Int             @default(0)
 
   ruleSet      ScoringRuleSet?     @relation(fields: [ruleSetId], references: [id], onDelete: Restrict)
+  room         BattleRoom?         @relation(fields: [roomId], references: [id], onDelete: SetNull)
   participants BattleParticipant[]
   rounds       BattleRound[]
 
@@ -94,6 +169,8 @@ model BattleParticipant {
 model BattleRound {
   battleId            String    @map("battle_id") @db.Uuid
   roundNo             Int       @map("round_no") @db.SmallInt
+  /// The segment the round belongs to, from 1 (08 §19.1).
+  segmentNo           Int       @default(1) @map("segment_no") @db.SmallInt
   questionId          String    @map("question_id") @db.Uuid
   startedAt           DateTime? @map("started_at") @db.Timestamptz(3)
   closedAt            DateTime? @map("closed_at") @db.Timestamptz(3)
@@ -127,6 +204,8 @@ model BattleRoundAction {
   /// EXACT | TYPO | OTHER_ENTITY | NONE: how the text was judged, for tuning the typo tolerance.
   answerMatch   String?  @map("answer_match")
   cell          Int?     @db.SmallInt
+  /// HIGH_PRESS: the card a PRESS_STACK added (08 §20.6).
+  cardId        String?  @map("card_id")
   isCorrect     Boolean? @map("is_correct")
   points        Int      @default(0)
   /// Null for bots and timeouts.

@@ -14,6 +14,7 @@ from kb.ingest import collect_snapshot
 from kb.lineups import ingest_lineups
 from kb.linking import link_transfermarkt
 from kb.matches import ingest_matches
+from kb.press import PRESS_CONFIG_FILE
 from kb.sources import download_source_file, load_file_into_raw, load_source_registry
 from kb.store import replace_knowledge_base_contents
 from kb.wikidata import WikidataClient
@@ -58,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     bundle.add_argument(
         "--auction-known-share", type=float, default=0.6, help="share of known players an AUCTION list needs"
     )
-    bundle.add_argument("--vaults", type=int, default=0, help="VAULT (الخزنة) rounds of 4 digit questions")
+    bundle.add_argument("--vaults", type=int, default=0, help="VAULT (الخزنة) rounds of 4 numeric questions")
     bundle.add_argument(
         "--vault-min-player-sitelinks",
         type=int,
@@ -90,6 +91,59 @@ def main(argv: list[str] | None = None) -> int:
     )
     bundle.add_argument(
         "--one-twos", type=int, default=0, help="ONE_TWO (وان تو) seed rounds; writes the link graph too"
+    )
+    bundle.add_argument(
+        "--bridges", type=int, default=0, help="BRIDGE (الكوبري) boards; writes the link graph too"
+    )
+    bundle.add_argument(
+        "--bridge-clubs", type=int, default=60, help="BRIDGE boards use only this many most popular clubs"
+    )
+    bundle.add_argument(
+        "--bridge-size", type=int, default=4, help="clubs per side of a BRIDGE board (DEC-85: 4, or 3)"
+    )
+    bundle.add_argument(
+        "--bridge-min-answers", type=int, default=3, help="fewest common scorers on every BRIDGE line"
+    )
+    bundle.add_argument("--threads", type=int, default=0, help="THREAD (الخيط) chains of five rooms")
+    bundle.add_argument(
+        "--thread-min-player-sitelinks", type=int, default=30, help="how known every THREAD answer must be"
+    )
+    bundle.add_argument(
+        "--threads-per-final", type=int, default=3, help="most THREAD chains that start from one final"
+    )
+    bundle.add_argument("--imposters", type=int, default=0, help="IMPOSTER (المندس) secrets, one player each")
+    bundle.add_argument(
+        "--press-rounds",
+        type=int,
+        default=0,
+        help="HIGH_PRESS (الضغط العالي) base-card rounds; also writes press-cards.jsonl and player-facts.jsonl",
+    )
+    bundle.add_argument(
+        "--press-min-player-sitelinks",
+        type=int,
+        default=40,
+        help="how known a player must be to enter player-facts.jsonl for HIGH_PRESS (08 §20.5)",
+    )
+    bundle.add_argument(
+        "--press-min-base-pool",
+        type=int,
+        default=40,
+        help="fewest eligible players a HIGH_PRESS base card must fit (08 §20.1)",
+    )
+    bundle.add_argument(
+        "--press-config",
+        type=Path,
+        default=PRESS_CONFIG_FILE,
+        help="HIGH_PRESS card rules: eras, honours, club and country minimums (default config/press.toml)",
+    )
+    bundle.add_argument(
+        "--topic-board-share",
+        type=float,
+        default=0.5,
+        help="a GRID, HEX or BRIDGE board takes a topic when at least this share of it belongs to it (07 §5.9)",
+    )
+    bundle.add_argument(
+        "--imposter-min-sitelinks", type=int, default=60, help="how known every IMPOSTER secret must be"
     )
     bundle.add_argument(
         "--links-min-player-sitelinks",
@@ -181,11 +235,51 @@ def main(argv: list[str] | None = None) -> int:
                 links=args.links,
                 one_two_count=args.one_twos,
                 links_min_player_sitelinks=args.links_min_player_sitelinks,
+                bridge_count=args.bridges,
+                bridge_clubs=args.bridge_clubs,
+                bridge_min_answers=args.bridge_min_answers,
+                bridge_size=args.bridge_size,
+                thread_count=args.threads,
+                thread_min_player_sitelinks=args.thread_min_player_sitelinks,
+                threads_per_final=args.threads_per_final,
+                imposter_count=args.imposters,
+                imposter_min_sitelinks=args.imposter_min_sitelinks,
+                press_rounds=args.press_rounds,
+                press_min_player_sitelinks=args.press_min_player_sitelinks,
+                press_min_base_pool=args.press_min_base_pool,
+                press_config_path=args.press_config,
+                topic_board_share=args.topic_board_share,
             )
             print(
                 f"{args.version}: {summary.question_count} rounds {summary.by_game_type}, "
                 f"catalog {summary.catalog_size} entities, {summary.link_count} links → {args.out}"
             )
+            if summary.press_measurement is not None:
+                m = summary.press_measurement
+                print(
+                    f"high-press: {m.eligible_players} eligible players "
+                    f"(position {m.players_with_position}, era {m.players_with_era}, "
+                    f"origin {m.players_with_origin}, honour {m.players_with_honour}), "
+                    f"cards {m.cards_by_group}, base cards >= {args.press_min_base_pool}: "
+                    f"{m.total_base_cards} {m.base_cards_by_group}"
+                )
+                print(
+                    f"high-press provability (1000 trials): "
+                    f"random 4-card stacks uniform {m.random_4_card_stacks_provable_share:.1%} / "
+                    f"group-balanced {m.group_balanced_4_card_stacks_provable_share:.1%}; "
+                    f"dealer rounds (3-round battles, names burned) reached depth 4: "
+                    f"{m.dealer_4_card_stacks_reached_share:.1%}, depth 5: {m.dealer_5_card_stacks_reached_share:.1%}; "
+                    "full hand by depth: "
+                    + ", ".join(
+                        f"{depth}: {share:.1%}" for depth, share in m.full_hand_share_by_depth.items()
+                    )
+                )
+            if summary.press_countries_without_continent:
+                print(
+                    "high-press warning: countries without a continent in kb/press.py COUNTRY_CONTINENT "
+                    f"(eligible players): {summary.press_countries_without_continent}"
+                )
+            print(f"rounds per topic: {dict(sorted(summary.rounds_by_topic.items()))}")
         elif args.command == "link":
             client = WikidataClient(connection, refresh=args.refresh)
             # Registry order whatever the command line says: Transfermarkt first, so a person it knows as a

@@ -32,13 +32,14 @@ class MatchmakingTicketDto {
   @JsonKey(name: r'botFallbackAt', required: true, includeIfNull: true)
   final String? botFallbackAt;
 
+  /// Null: the random match, its segments drawn when it starts.
   @JsonKey(
     name: r'gameType',
     required: true,
-    includeIfNull: false,
+    includeIfNull: true,
     unknownEnumValue: MatchmakingTicketDtoGameTypeEnum.unknownDefaultOpenApi,
   )
-  final MatchmakingTicketDtoGameTypeEnum gameType;
+  final MatchmakingTicketDtoGameTypeEnum? gameType;
 
   @JsonKey(name: r'queuedAt', required: true, includeIfNull: false)
   final String queuedAt;
@@ -67,7 +68,7 @@ class MatchmakingTicketDto {
   @override
   int get hashCode =>
       (botFallbackAt == null ? 0 : botFallbackAt.hashCode) +
-      gameType.hashCode +
+      (gameType == null ? 0 : gameType.hashCode) +
       queuedAt.hashCode +
       status.hashCode +
       ticketId.hashCode;
@@ -83,6 +84,7 @@ class MatchmakingTicketDto {
   }
 }
 
+/// Null: the random match, its segments drawn when it starts.
 enum MatchmakingTicketDtoGameTypeEnum {
   @JsonValue(r'BUZZER')
   BUZZER(r'BUZZER'),
@@ -104,6 +106,14 @@ enum MatchmakingTicketDtoGameTypeEnum {
   LINEUP(r'LINEUP'),
   @JsonValue(r'ONE_TWO')
   ONE_TWO(r'ONE_TWO'),
+  @JsonValue(r'BRIDGE')
+  BRIDGE(r'BRIDGE'),
+  @JsonValue(r'THREAD')
+  THREAD(r'THREAD'),
+  @JsonValue(r'IMPOSTER')
+  IMPOSTER(r'IMPOSTER'),
+  @JsonValue(r'HIGH_PRESS')
+  HIGH_PRESS(r'HIGH_PRESS'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 

@@ -12,6 +12,7 @@ import {
   ContentSelector,
   type GameType,
   LinkGraphQuery,
+  PlayerFactsQuery,
   RoundContentQuery,
 } from '@modules/question-bank';
 import { ScoringRuleSets } from '@modules/points';
@@ -20,8 +21,16 @@ import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator, type Locale } from '
 import { type BattlePointsRuleSet, selectRuleForBattleMode } from '../domain/leaderboard-points';
 import type { RockPaperScissorsChoice } from '../domain/first-mover/rock-paper-scissors-duel';
 import { SeededRandom } from '../domain/random-source';
+import { shufflePoolForDraw } from '../domain/segments';
 import { parseBattlePointsRuleSet } from './battle-points-rule-set';
-import { BATTLE_SETTINGS, type BattleConfigSnapshot, type BattleSettings, findGameSettings } from './battle-settings';
+import {
+  BATTLE_SETTINGS,
+  type BattleConfigSnapshot,
+  type BattleSegmentSnapshot,
+  type BattleSettings,
+  findGameSettings,
+  findSegmentRoundCount,
+} from './battle-settings';
 import { type Ack, LiveBattle, type LiveParticipant } from './live-battle';
 import { pickContentSkippingSeen } from './pick-content-skipping-seen';
 import { ACTIVITY_GUARD, type Activity, type ActivityGuard } from './ports/activity-guard';
@@ -31,8 +40,9 @@ import { TIMER_SCHEDULER, type TimerScheduler } from './ports/timer-scheduler';
 import type { PlayerAnswer, PlayerCommand } from './rounds/round-runner';
 
 export class NoPlayableContentError extends Error {
-  constructor(gameType: GameType, locales: Locale[]) {
-    super(`No published ${gameType} content in ${locales.join(' and ')}`);
+  /** `gameType` null: no game of the random pool had content left (08 §19.3). */
+  constructor(gameType: GameType | null, locales: Locale[]) {
+    super(`No published ${gameType ?? 'random pool'} content in ${locales.join(' and ')}`);
   }
 }
 
@@ -51,6 +61,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
   private shuttingDown = false;
   /** Parsed BATTLE rule sets by id: a rule set never changes once stored. */
   private readonly pointsRuleSets = new Map<string, BattlePointsRuleSet>();
+  private readonly roomBattleListeners: ((roomId: string, battleId: string) => Promise<void>)[] = [];
 
   constructor(
     @Inject(BATTLE_REPOSITORY) private readonly battles: BattleRepository,
@@ -65,6 +76,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     private readonly checker: AnswerChecker,
     private readonly catalog: AnswerCatalogQuery,
     private readonly linkGraph: LinkGraphQuery,
+    private readonly playerFacts: PlayerFactsQuery,
     private readonly users: UsersFacade,
     private readonly scoringRuleSets: ScoringRuleSets,
   ) {}
@@ -106,45 +118,143 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
 
   /**
    * A matchmaking battle (03 §3.3): two queued players, or one queued player and a bot (DEC-39). Moves
-   * every player from their queue ticket to the battle. Throws NoPlayableContentError when the bank has
-   * nothing playable in all the players' languages.
+   * every player from their queue ticket to the battle. `gameType` null: the random match, segments drawn
+   * from the pool (08 §19.3). Throws NoPlayableContentError when the bank has nothing playable in all the
+   * players' languages.
    */
   async createMatchmakingBattle(
-    gameType: GameType,
+    gameType: GameType | null,
     players: { userId: string; queueActivity: Activity }[],
     withBot: boolean,
   ): Promise<string> {
+    const battleId = this.ids.next();
+    await this.openBattle({
+      battleId,
+      mode: 'MATCHMAKING',
+      roomId: null,
+      segments: gameType ? [{ gameType, roundCount: null }] : 'DRAW_FROM_POOL',
+      userIds: players.map((player) => player.userId),
+      withBot,
+      difficulties: null,
+      // DEC-65: random matches play every topic.
+      topics: [],
+      moveActivities: async () => {
+        const moved: string[] = [];
+        for (const { userId, queueActivity } of players) {
+          if (await this.activities.replaceActivity(userId, queueActivity, battleActivity(battleId))) {
+            moved.push(userId);
+          }
+        }
+        return moved;
+      },
+    });
+    return battleId;
+  }
+
+  /**
+   * A room battle (03 §3.4 step 6): every present member, never a bot (03 §3.5). Members keep their ROOM
+   * activity while they play. `difficulties` is the host's level (ADR-0020), null for any; `topics` the host's topics
+   * (08 §8.1), empty for General.
+   */
+  async createRoomBattle(battle: {
+    battleId: string;
+    roomId: string;
+    /** The host's games in order; a null `roundCount` is the game's official count (08 §19.4). */
+    segments: { gameType: GameType; roundCount: number | null }[];
+    userIds: string[];
+    difficulties: number[] | null;
+    topics: string[];
+  }): Promise<void> {
+    await this.openBattle({
+      ...battle,
+      mode: 'ROOM',
+      withBot: false,
+      moveActivities: null,
+    });
+  }
+
+  /** Called with the room and battle when a room battle ends for any reason (the room goes back to its lobby). */
+  whenRoomBattleEnds(listener: (roomId: string, battleId: string) => Promise<void>): void {
+    this.roomBattleListeners.push(listener);
+  }
+
+  private async openBattle(request: {
+    battleId: string;
+    mode: 'MATCHMAKING' | 'ROOM';
+    roomId: string | null;
+    /**
+     * In order; a null `roundCount` is the game's official count for this many players (08 §19.4).
+     * DRAW_FROM_POOL: the random match's segments, drawn with the battle's seed (08 §19.3).
+     */
+    segments: { gameType: GameType; roundCount: number | null }[] | 'DRAW_FROM_POOL';
+    userIds: string[];
+    withBot: boolean;
+    difficulties: number[] | null;
+    /** Any of these topics; empty = no topic filter. */
+    topics: string[];
+    /** Matchmaking: moves each player to the battle, returning those it moved; null keeps activities as they are. */
+    moveActivities: (() => Promise<string[]>) | null;
+  }): Promise<void> {
+    const { battleId, mode, roomId, withBot } = request;
     if (this.shuttingDown) throw new Error('The API is shutting down');
-    const game = findGameSettings(this.settings, gameType);
-    if (!game) throw new Error(`${gameType} has no battle config`);
     const accounts = await Promise.all(
-      players.map(async ({ userId }) => {
+      request.userIds.map(async (userId) => {
         const account = await this.users.getAccount(userId);
         if (!account) throw new Error(`User ${userId} not found`);
         return account;
       }),
     );
     const locales = [...new Set(accounts.map((account) => account.locale))];
-    const questionIds = await this.pickContent(
-      accounts.map((account) => account.id),
-      gameType,
-      locales,
-      game.roundCount,
-    );
     const seed = randomInt(2 ** 31);
     const random = new SeededRandom(seed);
+    const questionIds: string[] = [];
+    const segments: BattleSegmentSnapshot[] = [];
+    const drawing = request.segments === 'DRAW_FROM_POOL';
+    const plans: { gameType: GameType; roundCount: number | null }[] =
+      request.segments === 'DRAW_FROM_POOL'
+        ? shufflePoolForDraw(
+            this.settings.matchmaking.segments.pool.filter(
+              ({ gameType }) => findGameSettings(this.settings, gameType)?.enabled === true,
+            ),
+            random,
+          )
+        : request.segments;
+    for (const plan of plans) {
+      if (drawing && segments.length === this.settings.matchmaking.segments.count) break;
+      const game = findGameSettings(this.settings, plan.gameType);
+      if (!game) throw new Error(`${plan.gameType} has no battle config`);
+      let picked: string[];
+      try {
+        picked = await this.pickContent(
+          accounts.map((account) => account.id),
+          plan.gameType,
+          locales,
+          findSegmentRoundCount(game, request.userIds.length, plan.roundCount),
+          { difficulties: request.difficulties, topics: request.topics },
+          questionIds,
+        );
+      } catch (error) {
+        // A drawn game with nothing left for these players gives way to the next one in the draw.
+        if (drawing && error instanceof NoPlayableContentError) continue;
+        throw error;
+      }
+      questionIds.push(...picked);
+      segments.push({ segmentNo: segments.length + 1, gameType: plan.gameType, roundCount: picked.length, game });
+    }
+    if (segments.length === 0) throw new NoPlayableContentError(null, locales);
     const profileKeys = Object.keys(this.settings.bots.profiles).sort();
     const botProfileKey = withBot ? profileKeys[Math.floor(random.next() * profileKeys.length)] : null;
     const now = this.clock.now();
-    const battleId = this.ids.next();
     const readyDeadlineAt = new Date(now.getTime() + this.settings.engine.readyTimeoutMs);
     const config: BattleConfigSnapshot = {
-      game,
+      segments,
       engine: this.settings.engine,
+      pointsPerPlayerBeaten: this.settings.segments.pointsPerPlayerBeaten,
       answers: this.settings.answers,
       botProfile: botProfileKey,
       seed,
-      leaderboardPoints: await this.findLeaderboardPointsOfMatchmakingBattle(botProfileKey !== null),
+      leaderboardPoints: await this.findLeaderboardPointsOfBattle(mode, botProfileKey !== null),
+      ...(mode === 'ROOM' ? { roomFilters: { topics: request.topics, difficulties: request.difficulties } } : {}),
     };
 
     const participants: LiveParticipant[] = accounts.map((account, seat) => ({
@@ -183,8 +293,10 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
 
     await this.battles.createBattle({
       id: battleId,
-      mode: 'MATCHMAKING',
-      gameType,
+      mode,
+      roomId,
+      // A battle of several games has no single game type (08 §19.5).
+      gameType: segments.length === 1 ? segments[0].gameType : null,
       hasBot: botProfileKey !== null,
       config,
       ruleSetId: config.leaderboardPoints?.ruleSetId ?? null,
@@ -202,18 +314,15 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
         readyAt: participant.kind === 'BOT' ? now : null,
       })),
     });
-    const moved: string[] = [];
-    for (const { userId, queueActivity } of players) {
-      if (await this.activities.replaceActivity(userId, queueActivity, battleActivity(battleId))) moved.push(userId);
-    }
-    if (moved.length < players.length) {
+    const moved = request.moveActivities ? await request.moveActivities() : request.userIds;
+    if (moved.length < request.userIds.length) {
       // A player's ticket was no longer theirs (they left at the same moment): nobody plays this battle.
       await this.battles.cancelBattle(battleId, this.clock.now(), 'CANCELLED');
       for (const userId of moved) await this.activities.releaseActivity(userId, battleActivity(battleId));
       throw new Error(`A player left the queue before battle ${battleId} started`);
     }
 
-    const battle = new LiveBattle(battleId, gameType, participants, questionIds, config, readyDeadlineAt, {
+    const battle = new LiveBattle(battleId, mode, roomId, participants, questionIds, config, readyDeadlineAt, {
       repository: this.battles,
       notifier: this.notifier,
       timers: this.timers,
@@ -222,18 +331,19 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       checker: this.checker,
       catalog: this.catalog,
       linkGraph: this.linkGraph,
+      playerFacts: this.playerFacts,
       logger: this.logger,
       random,
       onFinished: (finished) => this.forgetBattle(finished),
     });
     this.live.set(battleId, battle);
-    for (const { userId } of players) this.battleOfUser.set(userId, battleId);
+    for (const userId of request.userIds) this.battleOfUser.set(userId, battleId);
     await battle.open();
-    return battleId;
   }
 
   /** The active BATTLE rule set's section for this mode (08 §6.1); null when none is active. */
-  private async findLeaderboardPointsOfMatchmakingBattle(
+  private async findLeaderboardPointsOfBattle(
+    mode: 'MATCHMAKING' | 'ROOM',
     hasBot: boolean,
   ): Promise<BattleConfigSnapshot['leaderboardPoints']> {
     const active = await this.scoringRuleSets.findActiveRuleSet('BATTLE');
@@ -246,7 +356,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       ruleSet = parseBattlePointsRuleSet(active.config);
       this.pointsRuleSets.set(active.id, ruleSet);
     }
-    return { ruleSetId: active.id, rule: selectRuleForBattleMode(ruleSet, 'MATCHMAKING', hasBot) };
+    return { ruleSetId: active.id, rule: selectRuleForBattleMode(ruleSet, mode, hasBot) };
   }
 
   ready(battleId: string, userId: string, socketId: string, clientMsgId: string): Promise<Ack> {
@@ -378,17 +488,80 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `bridge:pick` and `bridge:answer` (08 §16.3). */
+  sendBridgeCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command: { type: 'BRIDGE_PICK'; line: number } | { type: 'BRIDGE_ANSWER'; answer: { text: string } },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
+  /** `press:stack`, `press:challenge`, `press:claim` and `press:prove` (08 §20.4, WEBSOCKET.md §3). */
+  sendHighPressCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command:
+      | { type: 'PRESS_STACK'; cardId: string }
+      | { type: 'PRESS_CHALLENGE' }
+      | { type: 'PRESS_CLAIM' }
+      | { type: 'PRESS_PROVE'; answer: { text: string } },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
+  /** `thread:answer` and `thread:jump` (08 §17.3). */
+  sendThreadCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command: { type: 'THREAD_ANSWER'; room: number; answer: { text: string } } | { type: 'THREAD_JUMP'; room: number },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
+  /** `imposter:clue`, `imposter:vote` and `imposter:guess` (08 §18.4). */
+  sendImposterCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command:
+      | { type: 'IMPOSTER_CLUE'; text: string }
+      | { type: 'IMPOSTER_VOTE'; participantId: string }
+      | { type: 'IMPOSTER_GUESS'; answer: { text: string } },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
   /** `vault:try` (08 §12.3). */
   sendVaultTry(
     battleId: string,
     userId: string,
     socketId: string,
     roundNo: number,
-    code: string,
+    answers: number[],
     clientMsgId: string,
   ): Promise<Ack> {
     return this.withBattle(battleId, clientMsgId, (battle) =>
-      battle.roundCommand(userId, socketId, roundNo, { type: 'VAULT_TRY', code }, clientMsgId),
+      battle.roundCommand(userId, socketId, roundNo, { type: 'VAULT_TRY', answers }, clientMsgId),
     );
   }
 
@@ -434,18 +607,25 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     gameType: GameType,
     locales: Locale[],
     roundCount: number,
+    room: { difficulties: number[] | null; topics: string[] },
+    pickedAlready: readonly string[],
   ): Promise<string[]> {
     const game = findGameSettings(this.settings, gameType);
+    // A room's level (ADR-0020) replaces the game type's own selection, unless the game type keeps its own.
+    // Topics always apply: an IMPOSTER room on la-liga plays La Liga players (08 §8.1).
+    const levelDifficulties = game?.selection.followsRoomLevel === false ? null : room.difficulties;
+    const difficulties = levelDifficulties ?? game?.selection.difficulties ?? null;
     const filter = {
       gameType,
       count: roundCount,
       locales,
-      ...(game?.selection.difficulties ? { difficulties: game.selection.difficulties } : {}),
+      ...(difficulties ? { difficulties } : {}),
+      ...(room.topics.length > 0 ? { topics: room.topics } : {}),
       // A grid is picked only when every cell has enough valid players (08 §6).
       ...(game && 'minAnswersPerCell' in game ? { minAnswersPerSlot: game.minAnswersPerCell } : {}),
     };
     const seen = await this.battles.findSeenQuestionIdsMostRecentFirst(userIds);
-    const { contentIds, repeatedCount } = await pickContentSkippingSeen(this.selector, filter, seen);
+    const { contentIds, repeatedCount } = await pickContentSkippingSeen(this.selector, filter, seen, pickedAlready);
     if (contentIds.length === 0) throw new NoPlayableContentError(gameType, locales);
     if (repeatedCount > 0) {
       this.logger.warn(
@@ -461,5 +641,12 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       if (this.battleOfUser.get(userId) === battle.id) this.battleOfUser.delete(userId);
     }
     for (const userId of battle.humanUserIds) await this.activities.releaseActivity(userId, battleActivity(battle.id));
+    if (battle.roomId) {
+      for (const listener of this.roomBattleListeners) {
+        await listener(battle.roomId, battle.id).catch((error: unknown) => {
+          this.logger.error(`Room ${battle.roomId ?? ''} did not return to its lobby: ${String(error)}`);
+        });
+      }
+    }
   }
 }

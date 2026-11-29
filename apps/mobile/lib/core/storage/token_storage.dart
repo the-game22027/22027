@@ -1,23 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// The tokens of the signed-in player, as returned in `AuthTokens` (API §5).
-class StoredSession {
-  const StoredSession({
-    required this.accessToken,
-    required this.accessTokenExpiresAt,
-    required this.refreshToken,
-  });
-
-  final String accessToken;
-  final DateTime accessTokenExpiresAt;
-  final String refreshToken;
-
-  // Never print tokens, even in debug logs.
-  @override
-  String toString() =>
-      'StoredSession(accessTokenExpiresAt: $accessTokenExpiresAt)';
-}
+import 'package:the_game/core/models/stored_session.dart';
 
 /// Port so tests can replace the platform keystore with memory.
 abstract interface class TokenStorage {
@@ -35,6 +19,7 @@ class SecureTokenStorage implements TokenStorage {
   static const _accessTokenKey = 'access_token';
   static const _accessTokenExpiresAtKey = 'access_token_expires_at';
   static const _refreshTokenKey = 'refresh_token';
+  static const _needsProfileSetupKey = 'needs_profile_setup';
 
   @override
   Future<StoredSession?> readSession() async {
@@ -49,6 +34,7 @@ class SecureTokenStorage implements TokenStorage {
       accessToken: accessToken,
       accessTokenExpiresAt: expiresAt,
       refreshToken: refreshToken,
+      needsProfileSetup: values[_needsProfileSetupKey] == 'true',
     );
   }
 
@@ -60,6 +46,10 @@ class SecureTokenStorage implements TokenStorage {
       value: session.accessTokenExpiresAt.toUtc().toIso8601String(),
     );
     await _storage.write(key: _refreshTokenKey, value: session.refreshToken);
+    await _storage.write(
+      key: _needsProfileSetupKey,
+      value: '${session.needsProfileSetup}',
+    );
   }
 
   @override
@@ -67,6 +57,7 @@ class SecureTokenStorage implements TokenStorage {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _accessTokenExpiresAtKey);
     await _storage.delete(key: _refreshTokenKey);
+    await _storage.delete(key: _needsProfileSetupKey);
   }
 }
 

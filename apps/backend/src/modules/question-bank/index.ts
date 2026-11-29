@@ -6,11 +6,15 @@ export { QuestionBankFacade, type PublishSummary } from './application/question-
 export { QuestionReports } from './application/question-reports';
 export { ContentSelector } from './application/content-selector';
 export { RoundContentQuery } from './application/round-content.query';
+export { TopicQuery, type TopicWithRoundCounts } from './application/topic.query';
 export { AnswerChecker } from './application/answer-checker';
 export { AnswerCatalogQuery } from './application/answer-catalog.query';
-export { LinkGraphQuery, type LinkedAnswers } from './application/link-graph.query';
+export { type CommonNeighbours, LinkGraphQuery, type LinkedAnswers } from './application/link-graph.query';
 export type { LinkedAnswer } from './application/ports/question-read-repository';
 export { PASS_TYPES, type PassType } from './domain/link-graph';
+export { PlayerFactsQuery, type PressProofJudgement } from './application/player-facts.query';
+export { PRESS_BASE_CARD_GROUPS, PRESS_CARD_GROUPS, type PressCardGroup } from './domain/press-facts';
+export type { PressCardCheck, PressCardView, PressFactsIndex } from './domain/press-facts-index';
 export type {
   CatalogEntityView,
   ContentFilter,
@@ -20,3 +24,4 @@ export type { EngineContent, EngineGameBody } from './domain/engine-content';
 export type { TextMatch, TypedAnswerRules, TypedTextJudgement } from './domain/typed-text-judgement';
 export { convertToMatchingForm } from './domain/name-normalizer';
 export { GAME_TYPES, type AnswerKind, type EntityKind, type GameType } from './domain/question-content';
+export { MAX_VAULT_ANSWER, MAX_VAULT_QUESTIONS } from './domain/question-rules';

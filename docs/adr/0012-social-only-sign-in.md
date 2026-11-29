@@ -1,6 +1,6 @@
 # ADR-0012: Social sign-in only (Google, Facebook, X); no phone number or OTP
 
-- **Status:** Accepted
+- **Status:** Accepted; the "no email + password" part is superseded by ADR-0031 (username + password added 2026-11-28); no phone/OTP still stands
 - **Date:** 2026-11-08
 - **Related:** DEC-26, DEC-48, DEC-07, ADR-0008 (phone part superseded), 04-auth.md, K-01, K-10, K-12
 

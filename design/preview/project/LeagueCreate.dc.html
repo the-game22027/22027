@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دوري جديد</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <dc-import name="ScreenHeader" title="دوري جديد" back-href="SquadLeagues.dc.html" hint-size="390px,104px"></dc-import>
+
+  <form style="box-sizing: border-box; padding: 12px 16px 0; margin: 0; display: flex; flex-direction: column; gap: 24px">
+    <label style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; font-weight: 600">اسم الدوري</span>
+      <input type="text" value="{{ name }}" onInput="{{ typeName }}" maxlength="30" placeholder="مثلاً: شلة القهوة" style="height: 56px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; background: #15261C; border: 1.5px solid rgba(238,243,234,0.16); color: #F3F6EF; font: 600 17px 'Readex Pro', sans-serif; outline: none">
+      <span style="font-size: 12px; color: #93A89A">صحابك هيشوفوه. تقدر تغيّره بعدين.</span>
+    </label>
+
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+      <legend style="margin-bottom: 10px; font-size: 15px; font-weight: 600">الدوري بيعد نقط إيه؟</legend>
+      <sc-for list="{{ kinds }}" as="kind" hint-placeholder-count="3">
+        <button type="button" role="radio" aria-checked="{{ kind.selected }}" onClick="{{ kind.pick }}" style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 1.5px solid {{ kind.edge }}; background: #0E1B14; color: #F3F6EF; font-family: inherit; text-align: right; cursor: pointer">
+          <span aria-hidden="true" style="width: 22px; height: 22px; flex: none; box-sizing: border-box; border-radius: 11px; border: 2px solid {{ kind.edge }}; display: flex; align-items: center; justify-content: center">
+            <span style="width: 10px; height: 10px; border-radius: 5px; background: #FFB21A; opacity: {{ kind.dot }}"></span>
+          </span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 600">{{ kind.name }}</span>
+            <span style="font-size: 12px; line-height: 1.5; color: #93A89A">{{ kind.hint }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </fieldset>
+  </form>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 34px; display: flex; flex-direction: column; gap: 10px">
+    <a href="LeagueCreated.dc.html" style="height: 56px; border-radius: 14px; background: {{ buttonBackground }}; color: {{ buttonColor }}; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">اعمل الدوري</a>
+    <p style="margin: 0; text-align: center; font-size: 12px; line-height: 1.6; color: #93A89A">النقط بتتحسب من وقت ما كل واحد يدخل الدوري.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const state = Object.assign({ name: 'شلة القهوة', kind: 'predictions' }, this.state || {});
+    // Room battles never count (DEC-41): a battles league counts random matches only.
+    const kinds = {
+      predictions: ['التوقعات', 'نقط توقعات الماتشات الحقيقية'],
+      battles: ['ماتشات الأسئلة', 'نقط الماتشات العشوائية (الأوض مش بتتحسب)'],
+      both: ['الاتنين', 'ترتيب لكل واحد فيهم'],
+    };
+    const hasName = state.name.trim().length > 0;
+    return {
+      name: state.name,
+      typeName: (event) => this.setState(Object.assign({}, state, { name: event.target.value })),
+      kinds: Object.keys(kinds).map((key) => ({
+        name: kinds[key][0],
+        hint: kinds[key][1],
+        selected: key === state.kind ? 'true' : 'false',
+        edge: key === state.kind ? '#FFB21A' : 'rgba(238,243,234,0.16)',
+        dot: key === state.kind ? 1 : 0,
+        pick: () => this.setState(Object.assign({}, state, { kind: key })),
+      })),
+      buttonBackground: hasName ? '#FFB21A' : '#15261C',
+      buttonColor: hasName ? '#1A1200' : '#93A89A',
+    };
+  }
+}
+</script>
+</body>
+</html>

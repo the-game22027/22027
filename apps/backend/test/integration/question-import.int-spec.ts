@@ -35,7 +35,7 @@ const line = ({ key, winner = 'Spain', reviewed = { en: true, ar: true } }: Line
   humanReviewed: reviewed,
 });
 
-const bundle = (bundleVersion: string, lines: object[]) => {
+const bundle = (bundleVersion: string, lines: object[], topics: string[] = []) => {
   const questionsJsonl = Buffer.from(lines.map((value) => JSON.stringify(value)).join('\n') + '\n');
   const manifest = {
     bundleVersion,
@@ -44,6 +44,7 @@ const bundle = (bundleVersion: string, lines: object[]) => {
     questionCount: lines.length,
     checksum: computeChecksum(questionsJsonl),
     categories: [{ slug: 'world-cup', names: { en: 'World Cup', ar: 'كأس العالم' } }],
+    topics: topics.map((slug) => ({ slug, names: { en: `topic ${slug}`, ar: `موضوع ${slug}` } })),
   };
   return { manifestJson: JSON.stringify(manifest), questionsJsonl };
 };
@@ -87,6 +88,7 @@ describe('importing a question bundle', () => {
       alreadyImported: false,
       catalogSize: null,
       linkCount: null,
+      pressFacts: null,
       counts: { inserted: 2, unchanged: 0, reviewsRecorded: 0, contentReplaced: 0, newVersions: 0 },
     });
     const [stored] = await versionsOf(reviewed);
@@ -151,6 +153,29 @@ describe('importing a question bundle', () => {
     expect(after).toMatchObject({ id: before?.id, contentHash: before?.contentHash, keyVersion: before?.keyVersion });
     // Publishing the later bundle must cover it (07 §5.5).
     expect(after?.importBatchId).not.toBe(before?.importBatchId);
+  });
+
+  it('stores topics, and a later bundle retags a round without a new version (07 §5.9)', async () => {
+    const key = newKey();
+    await importer.importBundle(bundle(newVersion(), [{ ...line({ key }), topics: ['la-liga'] }], ['la-liga']));
+    const [before] = await versionsOf(key);
+    expect(before?.topics).toEqual(['la-liga']);
+
+    const summary = await importer.importBundle(
+      bundle(newVersion(), [{ ...line({ key }), topics: ['la-liga', 'world-cup'] }], ['la-liga', 'world-cup']),
+    );
+
+    expect(summary.counts.unchanged).toBe(1);
+    const [after] = await versionsOf(key);
+    expect(after).toMatchObject({ id: before?.id, keyVersion: 1, topics: ['la-liga', 'world-cup'] });
+    const names = await prisma.questionTopic.findMany({ where: { slug: { in: ['la-liga', 'world-cup'] } } });
+    expect(names.map((topic) => topic.slug).sort()).toEqual(['la-liga', 'world-cup']);
+  });
+
+  it('refuses a round tagged with a topic the manifest does not list', async () => {
+    await expect(
+      importer.importBundle(bundle(newVersion(), [{ ...line({ key: newKey() }), topics: ['mars-league'] }])),
+    ).rejects.toThrow(InvalidBundleError);
   });
 
   it('records a new review and approves the draft without touching its content', async () => {

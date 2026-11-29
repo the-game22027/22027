@@ -2,13 +2,15 @@
 
 import hashlib
 import json
+from collections import Counter, defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import psycopg
 
 from kb.auctions import auction_rounds, build_goal_lists
+from kb.bridges import bridge_rounds
 from kb.careers import Spell
 from kb.catalog import load_catalog_entries, write_catalog_file
 from kb.generate import (
@@ -22,12 +24,29 @@ from kb.generate import (
 )
 from kb.grids import grid_rounds
 from kb.hexes import hex_rounds, letter_lists
+from kb.imposters import imposter_rounds
 from kb.lineup_rounds import LineupPlayer, SourcedLineup, lineup_rounds, without_sort_fields
 from kb.links import LinkGraph, LinkMatch, build_link_graph, one_two_rounds
+from kb.match_resolution import winner_ref_of_result
 from kb.mines import mines_rounds
+from kb.press import (
+    PRESS_CONFIG_FILE,
+    HonourWin,
+    LeagueInfo,
+    PressDataset,
+    PressMeasurement,
+    SeasonFacts,
+    build_press_dataset,
+    load_press_config,
+    measure_press_dataset,
+)
+from kb.threads import FinalGoal, collect_thread_facts, thread_rounds
+from kb.topics import TOPIC_PIECES_KEY, TopicFacts, load_topics, tag_line_topics
 from kb.vaults import KNOCKOUT_STAGES, VaultMatch, vault_facts, vault_rounds
 
-GENERATOR_VERSION = "kb-generate-3"  # 2: catalog lines carry nameWords (ADR-0021); 3: optional link graph
+GENERATOR_VERSION = (
+    "kb-generate-4"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027)
+)
 CATEGORIES = [
     {"slug": "careers", "names": {"en": "Careers", "ar": "المسيرة"}},
     {"slug": "transfers", "names": {"en": "Transfers", "ar": "الانتقالات"}},
@@ -40,6 +59,9 @@ CATEGORIES = [
     {"slug": "hexes", "names": {"en": "Hex boards", "ar": "الهجمة"}},
     {"slug": "lineups", "names": {"en": "Lineups", "ar": "التشكيلة"}},
     {"slug": "one-twos", "names": {"en": "One-twos", "ar": "وان تو"}},
+    {"slug": "bridges", "names": {"en": "Bridges", "ar": "الكوبري"}},
+    {"slug": "threads", "names": {"en": "Threads", "ar": "الخيط"}},
+    {"slug": "high-press", "names": {"en": "High press", "ar": "الضغط العالي"}},
 ]
 
 
@@ -52,6 +74,12 @@ class BundleSummary:
     catalog_checksum: str
     link_count: int = 0
     links_checksum: str | None = None
+    press_card_count: int = 0
+    player_fact_count: int = 0
+    press_measurement: PressMeasurement | None = None
+    press_countries_without_continent: dict[str, int] = field(default_factory=dict)
+    # Rounds per topic slug (07 §5.9), to see before import which topics can fill a battle.
+    rounds_by_topic: dict[str, int] = field(default_factory=dict)
 
 
 def build_bundle(
@@ -83,6 +111,20 @@ def build_bundle(
     links: bool = False,
     one_two_count: int = 0,
     links_min_player_sitelinks: int = 0,
+    bridge_count: int = 0,
+    bridge_clubs: int = 60,
+    bridge_min_answers: int = 3,
+    bridge_size: int = 4,
+    thread_count: int = 0,
+    thread_min_player_sitelinks: int = 30,
+    threads_per_final: int = 3,
+    imposter_count: int = 0,
+    imposter_min_sitelinks: int = 60,
+    press_rounds: int = 0,
+    press_min_player_sitelinks: int = 40,
+    press_min_base_pool: int = 40,
+    press_config_path: Path = PRESS_CONFIG_FILE,
+    topic_board_share: float = 0.5,
 ) -> BundleSummary:
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
     kb_version = _kb_version(connection)
@@ -112,6 +154,10 @@ def build_bundle(
         pick_spread_over_difficulties(careers, career_count)
         + buzzers
         + pick_spread_over_difficulties(whos, who_count)
+        + pick_spread_over_difficulties(
+            imposter_rounds(players, club_names_of, kb_version, min_sitelinks=imposter_min_sitelinks),
+            imposter_count,
+        )
         + grid_rounds(
             players,
             club_names_of,
@@ -129,7 +175,7 @@ def build_bundle(
             current_year=_year_of_kb_version(kb_version),
             min_answers=mines_min_answers,
             max_answers=mines_max_answers,
-            allowed_clubs=_most_popular_refs(catalog, "CLUB", mines_clubs),
+            allowed_clubs=frozenset(_most_popular_refs(catalog, "CLUB", mines_clubs)),
         )
         + auction_rounds(
             build_goal_lists(load_goal_rows(connection)) if auction_count else [],
@@ -201,11 +247,67 @@ def build_bundle(
         key=lambda line: line["externalKey"],
     )
 
+    if thread_count:
+        facts = collect_thread_facts(
+            load_link_matches(connection),
+            load_final_goals(connection),
+            load_final_captains(connection),
+            ((player.external_ref, country) for player in players for country in player.country_refs),
+        )
+        threads = thread_rounds(
+            facts,
+            lambda ref: catalog[ref]["kind"] if ref in catalog else None,
+            lambda ref: catalog[ref]["popularity"] if ref in catalog else 0,
+            kb_version,
+            min_player_sitelinks=thread_min_player_sitelinks,
+            threads_per_final=threads_per_final,
+        )
+        lines = sorted(
+            lines + pick_spread_over_difficulties(threads, thread_count), key=lambda line: line["externalKey"]
+        )
+
+    topics = load_topics()
+    topic_facts = load_topic_facts(connection)
+    press_dataset: PressDataset | None = None
+    press_measurement: PressMeasurement | None = None
+    if press_rounds:
+        leagues_by_ref = {
+            league_ref: LeagueInfo(topic.slug, league_ref, topic.names)
+            for topic in topics
+            for league_ref in topic.leagues
+        }
+        press_dataset = build_press_dataset(
+            players,
+            load_player_position_counts(connection),
+            load_press_season_facts(connection, sorted(leagues_by_ref)),
+            leagues_by_ref,
+            load_final_honour_wins(connection),
+            club_names_of,
+            country_names_of,
+            kb_version,
+            config=load_press_config(press_config_path),
+            current_year=_year_of_kb_version(kb_version),
+            min_player_sitelinks=press_min_player_sitelinks,
+            min_base_pool=press_min_base_pool,
+            round_count=press_rounds,
+        )
+        press_measurement = measure_press_dataset(press_dataset, min_base_pool=press_min_base_pool)
+        lines = sorted(lines + press_dataset.rounds, key=lambda line: line["externalKey"])
+
     entries = list(catalog.values())
     if catalog_min_player_sitelinks is not None:
-        entries = _catalog_for_development(entries, players, lines, catalog_min_player_sitelinks)
+        entries = _catalog_for_development(
+            entries, players, lines, catalog_min_player_sitelinks, press_dataset
+        )
+    if press_dataset is not None:
+        # A facts line is only useful for a player the answer checker can resolve: one in the written catalog.
+        written = {entry["externalRef"] for entry in entries}
+        press_dataset = replace(
+            press_dataset,
+            player_facts=[row for row in press_dataset.player_facts if row["externalRef"] in written],
+        )
     graph = None
-    if links or one_two_count:
+    if links or one_two_count or bridge_count:
         # The graph only joins entities the written catalog keeps, so every link can be imported (08 §15.4).
         kept = {
             entry["externalRef"]
@@ -224,8 +326,147 @@ def build_bundle(
         seeds = pick_spread_over_difficulties(
             one_two_rounds(graph, player_popularity_of, kb_version), one_two_count
         )
-        lines = sorted(lines + seeds, key=lambda line: line["externalKey"])
-    return _write_bundle(out_dir, bundle_version, kb_version, lines, entries, graph)
+        # Board clubs come from the written catalog, so every board's answers are in the written graph.
+        board_clubs = [ref for ref in _most_popular_refs(catalog, "CLUB", len(catalog)) if ref in kept]
+        boards = pick_spread_over_difficulties(
+            bridge_rounds(
+                graph,
+                board_clubs[:bridge_clubs],
+                kb_version,
+                count=bridge_count,
+                size=bridge_size,
+                min_answers=bridge_min_answers,
+            ),
+            bridge_count,
+        )
+        lines = sorted(lines + seeds + boards, key=lambda line: line["externalKey"])
+    for line in lines:
+        line["topics"] = tag_line_topics(line, topics, topic_facts, topic_board_share)
+        line.pop(TOPIC_PIECES_KEY, None)
+    used = {slug for line in lines for slug in line["topics"]}
+    listed = [{"slug": topic.slug, "names": topic.names} for topic in topics if topic.slug in used]
+    return _write_bundle(
+        out_dir, bundle_version, kb_version, lines, entries, graph, listed, press_dataset, press_measurement
+    )
+
+
+def load_player_position_counts(connection: psycopg.Connection) -> dict[str, Counter[str]]:
+    """Each player's lineup position counts across usable matches (`core.lineup_slot`, 08 §20.2)."""
+    counts: dict[str, Counter[str]] = defaultdict(Counter)
+    for player_ref, position, total in connection.execute(
+        """SELECT s.player_ref, s.position, count(*)
+           FROM core.lineup_slot s JOIN core.match m ON m.id = s.match_id
+           WHERE m.usable AND s.player_ref IS NOT NULL AND s.position IS NOT NULL
+           GROUP BY 1, 2"""
+    ):
+        counts[player_ref][position] += total
+    return dict(counts)
+
+
+def load_press_season_facts(connection: psycopg.Connection, league_refs: list[str]) -> SeasonFacts:
+    """Each club's leagues per season and each player's league lineups per season (08 §20.2), from usable matches."""
+    league_seasons: dict[str, dict[str, set[int]]] = defaultdict(lambda: defaultdict(set))
+    covered: dict[str, tuple[int, int]] = {}
+    for league_ref, season, team_ref in connection.execute(
+        """SELECT e.competition_ref, e.final_year, t.team_ref
+           FROM core.match m
+           JOIN core.edition e ON e.id = m.edition_id
+           CROSS JOIN LATERAL (VALUES (m.home_team_ref), (m.away_team_ref)) AS t(team_ref)
+           WHERE m.usable AND e.competition_ref = ANY(%s)
+           GROUP BY 1, 2, 3""",
+        (league_refs,),
+    ):
+        league_seasons[team_ref][league_ref].add(season)
+        first, last = covered.get(league_ref, (season, season))
+        covered[league_ref] = (min(first, season), max(last, season))
+    lineup_seasons: dict[str, set[int]] = defaultdict(set)
+    lineup_clubs: dict[str, dict[int, set[str]]] = defaultdict(lambda: defaultdict(set))
+    for player_ref, team_ref, season in connection.execute(
+        """SELECT s.player_ref, s.team_ref, e.final_year
+           FROM core.lineup_slot s
+           JOIN core.match m ON m.id = s.match_id
+           JOIN core.edition e ON e.id = m.edition_id
+           WHERE m.usable AND e.competition_ref = ANY(%s)
+           GROUP BY 1, 2, 3""",
+        (league_refs,),
+    ):
+        lineup_seasons[team_ref].add(season)
+        if player_ref is not None:
+            lineup_clubs[player_ref][season].add(team_ref)
+    return SeasonFacts(
+        league_seasons_of_club={
+            club: {league: frozenset(seasons) for league, seasons in by_league.items()}
+            for club, by_league in league_seasons.items()
+        },
+        covered_seasons_of_league=covered,
+        lineup_seasons_of_club={club: frozenset(seasons) for club, seasons in lineup_seasons.items()},
+        lineup_clubs_of_player={
+            player: {season: frozenset(clubs) for season, clubs in by_season.items()}
+            for player, by_season in lineup_clubs.items()
+        },
+    )
+
+
+def load_final_honour_wins(connection: psycopg.Connection) -> list[HonourWin]:
+    """Every linked player in the winning squad of a usable final with stored lineups (08 §20.2, DEC-89 a).
+
+    A two-legged final has no single winning match, so finals with a leg are left out (none in the honours today).
+    """
+    rows = connection.execute(
+        """SELECT DISTINCT s.player_ref, s.team_ref, co.key, co.competition_ref, co.name_en, co.name_ar,
+                  e.season_label, s.source, s.license,
+                  m.home_team_ref, m.away_team_ref, m.home_goals, m.away_goals, m.shootout_winner_ref
+           FROM core.match m
+           JOIN core.edition e ON e.id = m.edition_id
+           JOIN core.competition co ON co.competition_ref = e.competition_ref
+           JOIN core.lineup_slot s ON s.match_id = m.id
+           WHERE m.usable AND m.stage = 'FINAL' AND m.leg IS NULL AND s.player_ref IS NOT NULL
+           ORDER BY 1, 3, 7"""
+    ).fetchall()
+    return [
+        HonourWin(
+            player_ref=player_ref,
+            competition_key=competition_key,
+            competition_ref=competition_ref,
+            competition_names={"en": name_en, "ar": name_ar},
+            season_label=season_label,
+            source=source,
+            license=license_name,
+        )
+        for (
+            player_ref,
+            team_ref,
+            competition_key,
+            competition_ref,
+            name_en,
+            name_ar,
+            season_label,
+            source,
+            license_name,
+            home_ref,
+            away_ref,
+            home_goals,
+            away_goals,
+            shootout_winner_ref,
+        ) in rows
+        if team_ref == winner_ref_of_result(home_ref, away_ref, home_goals, away_goals, shootout_winner_ref)
+    ]
+
+
+def load_topic_facts(connection: psycopg.Connection) -> TopicFacts:
+    """Each club's league today (core.club_league), each player's senior clubs, and every entity's kind."""
+    kinds = dict(connection.execute("SELECT external_ref, kind FROM core.entity").fetchall())
+    leagues: dict[str, set[str]] = defaultdict(set)
+    for club_ref, league_ref in connection.execute("SELECT club_ref, league_ref FROM core.club_league"):
+        leagues[club_ref].add(league_ref)
+    clubs: dict[str, set[str]] = defaultdict(set)
+    for player_ref, team_ref in connection.execute("SELECT player_ref, team_ref FROM core.career_spell"):
+        clubs[player_ref].add(team_ref)
+    return TopicFacts(
+        leagues_of_club={club: frozenset(refs) for club, refs in leagues.items()},
+        clubs_of_player={player: frozenset(refs) for player, refs in clubs.items()},
+        kind_of=kinds.get,
+    )
 
 
 def pick_buzzer_rounds(
@@ -271,6 +512,24 @@ def load_link_goals(connection: psycopg.Connection) -> list[tuple]:
     return connection.execute(
         """SELECT g.match_id, g.team_ref, g.scorer_ref, g.assist_ref FROM core.goal g JOIN core.match m ON m.id = g.match_id
            WHERE m.usable AND NOT g.own_goal AND g.scorer_ref IS NOT NULL ORDER BY g.id"""
+    ).fetchall()
+
+
+def load_final_goals(connection: psycopg.Connection) -> list[FinalGoal]:
+    """Every goal of a usable final, own goals and unlinked scorers included: THREAD drops scorer hops for them."""
+    rows = connection.execute(
+        """SELECT g.match_id, g.team_ref, coalesce(g.scorer_ref, ''), g.minute, g.assist_ref, g.own_goal
+           FROM core.goal g JOIN core.match m ON m.id = g.match_id
+           WHERE m.usable AND m.stage = 'FINAL' ORDER BY g.id"""
+    ).fetchall()
+    return [FinalGoal(*row) for row in rows]
+
+
+def load_final_captains(connection: psycopg.Connection) -> list[tuple]:
+    """(match, team, player) for the captain of each team in a usable final."""
+    return connection.execute(
+        """SELECT l.match_id, l.team_ref, l.player_ref FROM core.lineup_slot l JOIN core.match m ON m.id = l.match_id
+           WHERE m.usable AND m.stage = 'FINAL' AND l.captain AND l.player_ref IS NOT NULL ORDER BY l.id"""
     ).fetchall()
 
 
@@ -417,7 +676,11 @@ def _names_lookup(catalog: dict[str, dict], kind: str) -> Callable[[str], dict[s
 
 
 def _catalog_for_development(
-    entries: list[dict], players: list[PlayerFacts], lines: list[dict], min_player_sitelinks: int
+    entries: list[dict],
+    players: list[PlayerFacts],
+    lines: list[dict],
+    min_player_sitelinks: int,
+    press_dataset: PressDataset | None = None,
 ) -> list[dict]:
     """A smaller catalog that is small enough to commit (07 §5.8): popular players and what they point at."""
     kept = {player.external_ref for player in players if player.sitelinks >= min_player_sitelinks}
@@ -427,6 +690,9 @@ def _catalog_for_development(
             kept.update(player.country_refs)
     for line in lines:
         kept.update(_references_of_line(line))
+    if press_dataset is not None:
+        kept.update(row["externalRef"] for row in press_dataset.player_facts if row["eligible"])
+        kept.update(card["entityRef"] for card in press_dataset.cards if card.get("entityRef"))
     return [entry for entry in entries if entry["externalRef"] in kept]
 
 
@@ -448,6 +714,8 @@ def _references_of_line(line: dict) -> set[str]:
         refs.update(criterion["entity"] for criterion in content["criteria"] if "entity" in criterion)
     if line["gameType"] == "ONE_TWO":
         refs.add(content["seed"])
+    if line["gameType"] == "BRIDGE":
+        refs.update(content["clubs"])
     return refs
 
 
@@ -458,6 +726,9 @@ def _write_bundle(
     lines: list[dict],
     entries: list[dict],
     graph: LinkGraph | None = None,
+    topics: list[dict] | None = None,
+    press_dataset: PressDataset | None = None,
+    press_measurement: PressMeasurement | None = None,
 ) -> BundleSummary:
     out_dir.mkdir(parents=True, exist_ok=True)
     body = "".join(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n" for line in lines).encode(
@@ -474,6 +745,8 @@ def _write_bundle(
         "checksum": checksum,
         "catalogChecksum": catalog_checksum,
         "categories": CATEGORIES,
+        # Only the topics some line uses (07 §5.9).
+        "topics": topics or [],
     }
     links_checksum = None
     if graph is not None:
@@ -483,12 +756,22 @@ def _write_bundle(
             "linksChecksum": links_checksum,
             "linkMatchesChecksum": _write_lines(out_dir / "link-matches.jsonl", graph.matches),
         }
+    if press_dataset is not None:
+        manifest |= {
+            "pressCardCount": len(press_dataset.cards),
+            "pressCardsChecksum": _write_lines(out_dir / "press-cards.jsonl", press_dataset.cards),
+            "playerFactCount": len(press_dataset.player_facts),
+            "playerFactsChecksum": _write_lines(out_dir / "player-facts.jsonl", press_dataset.player_facts),
+        }
     (out_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     by_game_type: dict[str, int] = {}
+    rounds_by_topic: dict[str, int] = {}
     for line in lines:
         by_game_type[line["gameType"]] = by_game_type.get(line["gameType"], 0) + 1
+        for slug in line.get("topics", []):
+            rounds_by_topic[slug] = rounds_by_topic.get(slug, 0) + 1
     return BundleSummary(
         len(lines),
         by_game_type,
@@ -497,6 +780,11 @@ def _write_bundle(
         catalog_checksum,
         len(graph.links) if graph else 0,
         links_checksum,
+        len(press_dataset.cards) if press_dataset else 0,
+        len(press_dataset.player_facts) if press_dataset else 0,
+        press_measurement,
+        press_dataset.countries_without_continent if press_dataset else {},
+        rounds_by_topic,
     )
 
 
@@ -516,12 +804,13 @@ def _kb_version(connection: psycopg.Connection) -> str:
     return f"wikidata-{last_ingest.isoformat() if last_ingest else 'empty'}"
 
 
-def _most_popular_refs(catalog: dict[str, dict], kind: str, limit: int) -> frozenset[str]:
+def _most_popular_refs(catalog: dict[str, dict], kind: str, limit: int) -> list[str]:
+    """Up to `limit` refs of this kind, the most popular first."""
     entries = sorted(
         (entry for entry in catalog.values() if entry["kind"] == kind),
         key=lambda entry: (-entry["popularity"], _qid_number(entry["externalRef"])),
     )
-    return frozenset(entry["externalRef"] for entry in entries[:limit])
+    return [entry["externalRef"] for entry in entries[:limit]]
 
 
 def _year_of_kb_version(kb_version: str) -> int:

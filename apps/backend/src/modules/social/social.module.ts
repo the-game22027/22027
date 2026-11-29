@@ -15,6 +15,6 @@ import { UserDirectoryController } from './presentation/user-directory.controlle
   imports: [UsersModule, RateLimitModule],
   controllers: [FriendRequestsController, MyConnectionsController, UserDirectoryController],
   providers: [SocialFacade, SocialPages, SocialQuery, { provide: SOCIAL_REPOSITORY, useClass: PrismaSocialRepository }],
-  exports: [SocialQuery],
+  exports: [SocialQuery, SocialFacade],
 })
 export class SocialModule {}

@@ -106,7 +106,7 @@ Removed with the Daily Quiz (ADR-0010, 2026-11-07). The section number is kept s
   - **Game rules:** `RevealAndBuzzRules` (`BUZZER`, `CAREER`, `WHO_IS_PLAYER`) and `GridRules` (`GRID`), pure domain code with their bot strategies.
   - **Bots:** server-side participants driven by bot profiles (DEC-43) and an injected random source. They answer through the same path as humans.
   - **One activity per user:** a user can be in the matchmaking queue, a room lobby, or a battle, never two at once.
-- **Owned tables:** `battle_rooms`, `battle_room_members`, `battles`, `battle_participants`, `battle_rounds`, `battle_round_actions`. Redis keys: `mm:*` (queue, tickets) and `act:*` (current activity per user).
+- **Owned tables:** `battle_rooms`, `battle_room_members`, `battle_room_invites` (P8e, 03 §3.6), `battles`, `battle_participants`, `battle_rounds`, `battle_round_actions`. Redis keys: `mm:*` (queue, tickets) and `act:*` (current activity per user).
 - **Public interface:** WS namespace `/battles` (`api/WEBSOCKET.md`). REST through `MatchmakingFacade.join()/leave()`, `RoomsFacade.create()/join(code)/leave()/remove()/start()/close()`, `BattleQuery.get(id, viewer)`, `BattleQuery.listForUser(userId, cursor)`, `PlayStateQuery.get(userId)` (current queue, room or battle, used for app resume).
 - **Depends on:** `question-bank` (selector + answer key + playable payloads), `points` (active BATTLE rule set), `users` (public profiles), `social` (`isBlocked` checks when joining rooms).
 - **Publishes:** `BattleCompleted {battleId, gameType, mode, hasBot, roomId?, endReason, ruleSetId, participants[{participantId, kind, userId?, score, placement, outcome, points}], questionResults[{questionId, roundNo, endReason, served, solved, wrongAnswers, stepsRevealed}], endedAt}` (stats count humans only, 08 §5.7) (`questionResults` has one item per round, so the payload stays small; it feeds difficulty calibration).
@@ -145,9 +145,9 @@ Removed with the Daily Quiz (ADR-0010, 2026-11-07). The section number is kept s
 
 ### 2.12 `social`
 - **Purpose:** Relationships between users.
-- **Responsibilities:** Friend requests (send, accept, decline, cancel), friendships (mutual), unfriend, blocking (Recommended for abuse prevention), friendship queries.
-- **Owned tables:** `friend_requests`, `friendships`, `user_blocks`.
-- **Public interface:** `SocialQuery.areFriends(a, b)`, `listFriendIds(userId)`, `isBlocked(a, b)`, `findBlockedPairs(userIds)` (the matcher). Also serves `GET /v1/users` and `/v1/users/{id}`, because they must hide blocks and `users` cannot depend on `social` (03 §7.1).
+- **Responsibilities:** Friend requests (send, accept, decline, cancel), friendships (mutual), unfriend, blocking (Recommended for abuse prevention), friendship queries, and friends' online status (P8e, 03 §3.6).
+- **Owned tables:** `friend_requests`, `friendships`, `user_blocks`. Redis keys: `presence:*` (open socket ids per user, cleared on boot).
+- **Public interface:** `SocialQuery.areFriends(a, b)`, `listFriendIds(userId)`, `isBlocked(a, b)`, `findBlockedPairs(userIds)` (the matcher); `PresenceFacade.recordSocketConnected/recordSocketDisconnected(userId, socketId)`, called by the `battles` gateway (P8e). Also serves `GET /v1/me/friends/online`, and `GET /v1/users` and `/v1/users/{id}`, because these must hide blocks and `users` cannot depend on `social` (03 §7.1).
 - **Depends on:** `users`.
 - **Publishes:** `FriendshipCreated`, `FriendshipRemoved`, `UserBlocked`.
 - **Consumes:** `UserDeleted`.
@@ -276,6 +276,7 @@ src/modules/predictions/
 | `MotmResultFinalized` | motm | matchId, pollId, winnerPlayerIds | predictions (MOTM picks, DEC-08), points |
 | `QuestionsPublished` | question-bank | batchId, publishedCount | none yet |
 | `QuestionDisabled` | question-bank | questionId, reason | none yet |
+| `RoomInviteSent` | battles | inviteId, roomId, inviterId, inviteeId, expiresAt | (future) notifications: push when the invitee has no socket open (P8e step two, 03 §3.6) |
 | `BattleCompleted` | battles | battleId, mode, hasBot, roomId?, participants (kind, userId?, score, placement, outcome, points), questionResults, endedAt | points (humans only, per-mode rule set), question-bank (stats) |
 | `PointsRecorded` / `PointsSuperseded` | points | userIds, categories, occurredAt range | leaderboards |
 | `ScoringRuleSetActivated` | points | ruleSetId, gameType, recalcFrom | predictions, battles (optional recalculation job) |

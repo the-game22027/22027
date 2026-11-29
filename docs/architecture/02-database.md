@@ -18,7 +18,7 @@ PostgreSQL (16+), managed by Prisma migrations. One **app** database (this docum
 | Enum | Values | Notes |
 |---|---|---|
 | `user_status` | `ACTIVE`, `SUSPENDED`, `PENDING_DELETION`, `DELETED` | |
-| `auth_provider` | `GOOGLE`, `FACEBOOK`, `X` | No `PHONE` (ADR-0012); `APPLE` only if DEC-48 adds it |
+| `auth_provider` | `GOOGLE`, `FACEBOOK`, `X` | No `PHONE` (ADR-0012), no `APPLE` (DEC-48). Username + password is not a provider: it lives in `password_credentials` (ADR-0031) |
 | `match_status` | `SCHEDULED`, `LIVE`, `FINISHED`, `POSTPONED`, `CANCELLED`, `ABANDONED` | |
 | `match_decided_by` | `REGULAR_TIME`, `EXTRA_TIME`, `PENALTIES` | Which score counts for predictions is DEC-01 related |
 | `pick_type` | `RESULT`, `EXACT_SCORE`, `MOTM` | `MOTM` disabled until DEC-08; new types = new enum value |
@@ -80,6 +80,7 @@ erDiagram
   users ||--o{ battle_rooms : hosts
   battle_rooms ||--o{ battle_room_members : has
   users ||--o{ battle_room_members : "joins"
+  battle_rooms ||--o{ battle_room_invites : has
   battle_rooms ||--o{ battles : "plays (rematches)"
   battles ||--o{ battle_participants : has
   users ||--o{ battle_participants : "plays as (humans only)"
@@ -124,7 +125,8 @@ users (
 user_profiles (
   user_id uuid PK FK → users ON DELETE CASCADE,
   display_name text,                    -- 1..40 chars (app validation)
-  username citext NULL UQ,              -- optional handle for search/sharing
+  username citext NULL UQ,              -- login name and handle; NULL only until the first pick after a social sign-in (ADR-0031)
+  username_changed_at timestamptz NULL, -- set when a name replaces another; limits renames (DEC-92)
   avatar_url text NULL,
   locale text DEFAULT 'ar',             -- 'ar' | 'en' (A: Arabic-first; changeable)
   country_code char(2) NULL,
@@ -135,6 +137,7 @@ user_profiles (
 user_privacy_settings (
   user_id uuid PK FK → users ON DELETE CASCADE,
   prediction_visibility text NULL,      -- unused in v1.0: visibility is fixed to friends-after-kickoff (DEC-21); kept for future settings
+  show_online_status boolean DEFAULT true,   -- P8e: false = friends always see you offline (DEC-91); no row = the default
   updated_at timestamptz
 )
 ```
@@ -142,6 +145,14 @@ user_privacy_settings (
 ### 4.2 `auth`
 
 ```sql
+password_credentials (
+  user_id uuid PK FK users,        -- ADR-0031, owned by auth; phase 1 of username + password sign-in
+  password_hash text NOT NULL,     -- argon2id
+  failed_attempts int NOT NULL DEFAULT 0,
+  locked_until timestamptz,
+  updated_at timestamptz NOT NULL
+)
+
 auth_identities (
   id uuid PK,
   user_id uuid FK → users,
@@ -306,6 +317,7 @@ motm_votes (
 
 ```sql
 question_categories ( id uuid PK, slug text UQ, names jsonb, parent_id uuid NULL FK → question_categories )
+question_topics ( slug text PK, names jsonb )   -- {en, ar} from bundle manifests (07 §5.9); never deleted, rooms hold slugs
 question_import_batches (
   id uuid PK, bundle_version text UQ, checksum text, generator_version text, kb_version text,
   status text, stats jsonb NULL, imported_at timestamptz   -- stats: counts per import outcome
@@ -461,6 +473,15 @@ battle_room_members (
   PRIMARY KEY (room_id, user_id)        -- re-joining clears left_at
 )
   IX (user_id) WHERE left_at IS NULL
+battle_room_invites (                   -- P8e (03 §3.6): a member invited a friend from inside the app
+  id uuid PK,
+  room_id uuid FK → battle_rooms, inviter_id uuid FK → users, invitee_id uuid FK → users,
+  status text,                          -- PENDING | ACCEPTED | DECLINED | EXPIRED (text, so new states need no migration)
+  created_at timestamptz, expires_at timestamptz,   -- created_at + rooms.invites.ttlMs (DEC-90)
+  answered_at timestamptz NULL
+)
+  UQ (room_id, invitee_id) WHERE status = 'PENDING'   -- one live invite per friend per room
+  IX (invitee_id, expires_at) WHERE status = 'PENDING' -- the invitee's list
 battles (
   id uuid PK, status battle_status,
   mode battle_mode,
@@ -721,7 +742,7 @@ These statements are written as Prisma `$queryRaw` inside repository methods (ty
 | `leaderboard_snapshots` | Forever | Prize evidence |
 | `motm_votes` | Life of account; anonymized on deletion | Audit of results |
 | `battle_round_actions` | 12 months (stats are already folded into `question_stats` on completion) | Volume; calibration only needs aggregates |
-| `battle_rooms`, `battle_room_members` | Delete 30 days after close | Lobbies have no long-term value; battles keep `room_id` as a plain id |
+| `battle_rooms`, `battle_room_members`, `battle_room_invites` | Delete 30 days after close | Lobbies have no long-term value; battles keep `room_id` as a plain id |
 | `question_stats_applied` | 30 days | Only needed while `BattleCompleted` redeliveries are possible |
 | `sessions` | Delete 30 days after expiry/revocation | Security hygiene |
 | `outbox_events` | Delete 7 days after publish; dead letters stay until handled | Volume |

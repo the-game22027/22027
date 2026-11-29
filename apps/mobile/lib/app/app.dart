@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_game/app/router.dart';
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/l10n/app_language_controller.dart';
-import 'package:the_game/features/account/application/profile_locale_sync.dart';
+import 'package:the_game/features/account/presentation/view_models/profile_locale_sync.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 class TheGameApp extends ConsumerWidget {
@@ -20,8 +20,7 @@ class TheGameApp extends ConsumerWidget {
       locale: language.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: buildAppTheme(Brightness.light),
-      darkTheme: buildAppTheme(Brightness.dark),
+      theme: buildNightMatchTheme(),
       routerConfig: ref.watch(routerProvider),
     );
   }

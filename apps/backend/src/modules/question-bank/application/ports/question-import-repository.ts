@@ -2,6 +2,7 @@ import type { Locale } from '@shared/kernel';
 import type { CatalogEntity, KnownEntity } from '../../domain/answer-catalog';
 import type { LatestQuestionVersion, QuestionStatus } from '../../domain/import-decision';
 import type { PassReading } from '../../domain/link-graph';
+import type { BundlePressFacts, PressCardGroup } from '../../domain/press-facts';
 import type { BundleQuestion, LocalizedText } from '../../domain/question-content';
 
 export const QUESTION_IMPORT_REPOSITORY = Symbol('QUESTION_IMPORT_REPOSITORY');
@@ -12,12 +13,18 @@ export interface CategoryWrite {
   names: { en: string; ar?: string };
 }
 
+export interface TopicWrite {
+  slug: string;
+  names: { en: string; ar: string };
+}
+
 export interface ImportBatchWrite {
   id: string;
   bundleVersion: string;
   checksum: string;
   catalogChecksum: string | null;
   linkGraphChecksum: string | null;
+  pressFactsChecksum: string | null;
   generatorVersion: string;
   kbVersion: string;
   stats: Record<string, number>;
@@ -28,6 +35,13 @@ export interface ImportedBatchChecksums {
   checksum: string;
   catalogChecksum: string | null;
   linkGraphChecksum: string | null;
+  pressFactsChecksum: string | null;
+}
+
+/** A HIGH_PRESS card as stored, with how many eligible active players it fits. */
+export interface PressCardFit {
+  group: PressCardGroup;
+  eligiblePlayers: number;
 }
 
 /** A catalog entity with the id it gets if it is new (an existing entity keeps its id). */
@@ -79,6 +93,10 @@ export interface QuestionImportRepository {
   findActiveEntities(externalRefs: readonly string[]): Promise<Map<string, ActiveEntity>>;
   /** Creates missing categories, renames existing ones; returns the id of every slug. */
   saveCategories(categories: readonly CategoryWrite[]): Promise<Map<string, string>>;
+  /** Adds the bundle's topics and refreshes their names (07 §5.9); a topic is never removed, rooms may hold it. */
+  saveTopics(topics: readonly TopicWrite[]): Promise<void>;
+  /** The topics of questions kept as they were, so a new tag reaches rounds whose content did not change. */
+  updateTopics(updates: readonly { questionId: string; topics: readonly string[] }[]): Promise<void>;
   findLatestVersions(externalKeys: readonly string[]): Promise<Map<string, LatestQuestionVersion>>;
   insertQuestions(questions: readonly QuestionWrite[]): Promise<void>;
   replaceContent(questions: readonly QuestionWrite[]): Promise<void>;
@@ -92,8 +110,20 @@ export interface QuestionImportRepository {
    */
   pruneLinkGraphToActiveCatalog(): Promise<void>;
   /**
+   * Positions (0-based) of the club pairs with no active player linked to both by `CONCEDED_TO`: a BRIDGE line
+   * nobody can answer (08 §16.4). Reads the graph as this transaction sees it.
+   */
+  findClubPairsWithoutCommonScorer(pairs: readonly (readonly [string, string])[]): Promise<number[]>;
+  /**
    * Makes the ONE_TWO link graph exactly these readings (08 §15.8): every old link, count and match is removed.
    * Every reference must be an active catalog entity and every match key one of `matches` (checked before).
    */
   replaceLinkGraph(matches: readonly LinkMatchWrite[], readings: readonly PassReading[]): Promise<void>;
+  /**
+   * Makes the HIGH_PRESS cards and facts exactly these (07 §5.5): every old card and fact is removed. Every fact
+   * player must be an active catalog PLAYER (checked before).
+   */
+  replacePressFacts(pressFacts: BundlePressFacts): Promise<void>;
+  /** The stored cards among `cardIds`, as this transaction sees them; ids that are not cards are missing. */
+  findPressCardFits(cardIds: readonly string[]): Promise<Map<string, PressCardFit>>;
 }

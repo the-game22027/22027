@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>توارد</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="SyncRadar" mode="{{ worldMode }}" groups="{{ groupsText }}" locked="{{ lockedText }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="RoomBar" game="توارد" round="{{ roundLabel }}" code="K7M2QX" names="أنت,كريم,مريم,يوسف,نور" scores="{{ scoresText }}" focus="-1" ticks="{{ ticksText }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <sc-if value="{{ isAnswering }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="الحالة" style="position: absolute; top: 124px; left: 16px; right: 16px; height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 16px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; align-items: center; gap: 10px">
+      <span style="flex: none; padding: 4px 10px; border-radius: 999px; background: {{ chipBg }}; color: {{ chipColor }}; font-size: 12px; font-weight: 600">{{ chip }}</span>
+      <span role="status" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #93A89A">
+        <span style="display: flex; gap: 4px" aria-hidden="true">
+          <sc-for list="{{ attemptDots }}" as="dot" hint-placeholder-count="3">
+            <span style="width: 8px; height: 8px; border-radius: 4px; background: {{ dot.color }}"></span>
+          </sc-for>
+        </span>
+        {{ attemptsLine }}
+      </span>
+      <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ clockColor }}">{{ clockText }}</span>
+    </section>
+
+    <section aria-label="القايمة" style="position: absolute; top: 178px; left: 16px; right: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: #0E1B14; border: 1.5px solid rgba(91,184,255,0.45); display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #93A89A">
+        <span>اكتبوا اسم من القايمة دي</span>
+        <span style="padding: 2px 8px; border-radius: 999px; background: #1D3326; font-size: 11px"><span style="font-family: Oswald, sans-serif; font-weight: 700; color: #F3F6EF">{{ answerCount }}</span> اسم</span>
+      </div>
+      <span style="font-family: Lalezar, sans-serif; font-size: 26px; line-height: 1.3">{{ listTitle }}</span>
+      <span style="font-size: 12px; line-height: 1.5; color: #93A89A">كل ما القايمة أطول، التوارد أصعب. اتطابق مع غيرك، بس مع الكل لأ.</span>
+    </section>
+
+    <section aria-label="إجابتك" style="position: absolute; top: 322px; left: 16px; right: 16px; box-sizing: border-box; padding: 10px 14px; border-radius: 16px; background: #0E1B14; border: 1.5px solid {{ mineEdge }}; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; color: #93A89A">إجابتك · محدش شايفها لحد الكشف</span>
+      <span style="font-family: Lalezar, sans-serif; font-size: 22px; line-height: 1.4; color: {{ mineColor }}">{{ mineName }}</span>
+    </section>
+
+    <section aria-label="باقي اللاعيبة" style="position: absolute; top: 418px; left: 16px; right: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+      <sc-for list="{{ others }}" as="other" hint-placeholder-count="4">
+        <div style="min-height: 44px; box-sizing: border-box; padding: 6px 10px; border-radius: 12px; background: #0E1B14; border: 1px solid {{ other.edge }}; display: flex; align-items: center; justify-content: space-between; gap: 6px">
+          <span style="font-size: 13px; font-weight: 600">{{ other.name }}</span>
+          <span style="font-size: 11.5px; color: {{ other.color }}">{{ other.state }}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-label="النقط" style="position: absolute; top: 536px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; color: #93A89A">كل واحد بياخد كام لما يتطابق</span>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px">
+        <sc-for list="{{ pointChips }}" as="chip" hint-placeholder-count="4">
+          <div style="padding: 6px 0; border-radius: 12px; background: #15261C; border: 1px solid rgba(238,243,234,0.10); display: flex; flex-direction: column; align-items: center; gap: 0">
+            <span style="font-size: 11px; color: #93A89A">{{ chip.label }}</span>
+            <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: {{ chip.color }}">{{ chip.points }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}">
+    <p role="alert" style="position: absolute; left: 16px; right: 16px; bottom: 222px; margin: 0; padding: 6px 12px; border-radius: 12px; background: rgba(240,68,58,0.14); border: 1px solid rgba(240,68,58,0.45); color: #FF8A84; font-size: 12.5px; line-height: 1.5">{{ error }}</p>
+  </sc-if>
+
+  <sc-if value="{{ canLock }}" hint-placeholder-val="{{ false }}">
+    <button type="button" onClick="{{ lockAnswer }}" style="position: absolute; left: 16px; right: 16px; bottom: 164px; height: 48px; border-radius: 14px; border: 1.5px solid rgba(47,211,107,0.55); background: #15261C; color: #2FD36B; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">اقفل إجابتك · مش هتغيّرها</button>
+  </sc-if>
+
+  <sc-if value="{{ canType }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <dc-import name="AnswerBar" prompt="{{ answerPrompt }}" value="{{ draft }}" placeholder="اكتب اسم" timer-text="{{ clockText }}" timer-share="{{ clockShare }}" button-label="ابعت" accent="#FFB21A" on-input="{{ handleInput }}" on-send="{{ handleSend }}" hint-size="390px,150px"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isLocked }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 16px 24px 38px; background: #0E1B14; border-top: 1px solid rgba(47,211,107,0.40); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <span style="font-size: 13px; font-weight: 600; color: #2FD36B">قفلت إجابتك</span>
+      <span style="font-size: 12.5px; color: #93A89A; line-height: 1.5">{{ waitLine }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isReveal }}" hint-placeholder-val="{{ false }}">
+    <section role="status" style="position: absolute; top: 122px; left: 16px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 34px; line-height: 1.15; color: {{ verdictColor }}">{{ verdictTitle }}</h1>
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ verdictPointsColor }}">{{ verdictPoints }}</span>
+      <span style="font-size: 12.5px; line-height: 1.5; color: #93A89A">{{ verdictLine }}</span>
+    </section>
+
+    <section aria-label="مين اتطابق مع مين" style="position: absolute; top: 236px; left: 16px; right: 16px; bottom: 96px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto">
+      <span style="font-size: 12px; font-weight: 600">{{ listTitle }}</span>
+      <sc-for list="{{ groups }}" as="group" hint-placeholder-count="3">
+        <div style="padding: 8px 12px; border-radius: 14px; background: #0E1B14; border: 1.5px solid {{ group.edge }}; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+          <span style="display: flex; flex-direction: column; gap: 0; min-width: 0">
+            <span style="font-size: 15px; font-weight: 600; line-height: 1.5">{{ group.name }}</span>
+            <span style="font-size: 12px; color: {{ group.membersColor }}; line-height: 1.5">{{ group.members }}</span>
+          </span>
+          <span style="flex: none; min-width: 44px; padding: 4px 8px; box-sizing: border-box; border-radius: 12px; background: #15261C; text-align: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: {{ group.pointsColor }}">{{ group.points }}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{ hasUnanswered }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 8px 12px; border-radius: 14px; border: 1px dashed rgba(238,243,234,0.20); font-size: 12px; color: #93A89A; line-height: 1.5">{{ unansweredLine }}</div>
+      </sc-if>
+      <span style="margin-top: 4px; font-size: 12px; color: #93A89A">أشهر الأسماء في القايمة</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ topAnswers }}" as="top" hint-placeholder-count="5">
+          <span style="padding: 4px 10px; border-radius: 999px; background: #15261C; border: 1px solid {{ top.edge }}; font-size: 12px; color: {{ top.color }}">{{ top.name }}</span>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; display: flex; gap: 8px">
+      <sc-if value="{{ moreRounds }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ nextRound }}" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #1D3326; color: #F3F6EF; font: 600 16px 'Readex Pro', sans-serif; cursor: pointer">الجولة الجاية</button>
+      </sc-if>
+      <sc-if value="{{ lastRound }}" hint-placeholder-val="{{ false }}">
+        <a href="SyncResult.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">الترتيب النهائي</a>
+        <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["answering","rejected","matched","locked","revealGroup","revealAlone","revealAll"],"default":"answering"},"freeze":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (this.props.freeze) return;
+    this.tick = setInterval(() => this.advanceOneSecond(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  config() {
+    // Pending defaults (DEC-91): seconds, tries, and points by group size (the last value repeats).
+    return { rounds: 3, answerSeconds: 20, attempts: 3, byGroupSize: [0, 3, 2, 1], consensusBonus: 0, revealTop: 5 };
+  }
+  names() {
+    return ['أنت', 'كريم', 'مريم', 'يوسف', 'نور'];
+  }
+  lists() {
+    // Real Champions League and World Cup final scorers. weight = how likely a fan names them (the bots use it).
+    return [
+      { title: 'جابوا جول لريال مدريد في نهائي أبطال أوروبا', items: [
+        ['ronaldo', 'كريستيانو رونالدو|رونالدو|كريستيانو|ronaldo|cristiano', 24], ['ramos', 'سيرجيو راموس|راموس|ramos', 14],
+        ['bale', 'جاريث بيل|بيل|bale', 14], ['benzema', 'كريم بنزيما|بنزيما|benzema', 12], ['marcelo', 'مارسيلو|marcelo', 8],
+        ['casemiro', 'كاسيميرو|casemiro', 6], ['vinicius', 'فينيسيوس جونيور|فينيسيوس|vinicius', 6],
+        ['zidane', 'زين الدين زيدان|زيدان|zidane', 5], ['raul', 'راؤول جونزاليس|راؤول|راول|raul', 5],
+        ['asensio', 'ماركو أسينسيو|أسينسيو|asensio', 4], ['mijatovic', 'بريدراج ميهاتوفيتش|ميهاتوفيتش|mijatovic', 1],
+        ['morientes', 'فرناندو مورينتيس|مورينتيس|morientes', 1], ['mcmanaman', 'ستيف ماكمانامان|ماكمانامان|mcmanaman', 1],
+      ] },
+      { title: 'جابوا جول لليفربول في نهائي أبطال أوروبا', items: [
+        ['salah', 'محمد صلاح|صلاح|salah', 20], ['gerrard', 'ستيفن جيرارد|جيرارد|gerrard', 20], ['mane', 'ساديو ماني|ماني|mane', 12],
+        ['alonso', 'تشابي ألونسو|ألونسو|alonso', 10], ['kuyt', 'ديرك كاوت|كاوت|كويت|kuyt', 8], ['origi', 'ديفوك أوريجي|أوريجي|origi', 8],
+        ['dalglish', 'كيني دالجليش|دالجليش|dalglish', 7], ['smicer', 'فلاديمير شميتسر|شميتسر|smicer', 4], ['neal', 'فيل نيل|نيل|neal', 3],
+        ['mcdermott', 'تيري ماكديرموت|ماكديرموت|mcdermott', 3], ['smith', 'تومي سميث|سميث|smith', 3], ['kennedy', 'آلان كينيدي|كينيدي|kennedy', 2],
+      ] },
+      { title: 'جابوا جول في نهائي كأس العالم من 2010 لـ 2022', items: [
+        ['messi', 'ليونيل ميسي|ميسي|messi', 25], ['mbappe', 'كيليان مبابي|مبابي|mbappe', 22], ['griezmann', 'أنطوان جريزمان|جريزمان|griezmann', 14],
+        ['iniesta', 'أندريس إنييستا|إنييستا|انيستا|iniesta', 10], ['pogba', 'بول بوجبا|بوجبا|pogba', 8], ['gotze', 'ماريو جوتزه|جوتزه|gotze', 8],
+        ['dimaria', 'أنخيل دي ماريا|دي ماريا|di maria', 6], ['mandzukic', 'ماريو ماندزوكيتش|ماندزوكيتش|mandzukic', 4], ['perisic', 'إيفان بيريسيتش|بيريسيتش|perisic', 3],
+      ] },
+    ];
+  }
+  listOf(round) {
+    const raw = this.lists()[(round - 1) % this.lists().length];
+    if (!this.listCache) this.listCache = {};
+    if (this.listCache[round]) return this.listCache[round];
+    const items = raw.items.map(([id, aliases, weight]) => ({ id, name: aliases.split('|')[0], aliases: aliases.split('|'), weight }));
+    const owners = {};
+    items.forEach((it, i) => {
+      const forms = new Set();
+      it.aliases.forEach((a) => {
+        const n = this.norm(a);
+        forms.add(n);
+        const words = n.split(' ');
+        if (words.length > 1) words.forEach((w) => { if (w.length > 2) forms.add(w); });
+      });
+      forms.forEach((f) => { owners[f] = Array.from(new Set((owners[f] || []).concat([i]))); });
+    });
+    // A spelling two names share counts for nobody.
+    const spellings = Object.keys(owners).filter((f) => owners[f].length === 1).map((f) => [f, owners[f][0]]);
+    this.listCache[round] = { title: raw.title, items, spellings, byId: Object.fromEntries(items.map((it) => [it.id, it])) };
+    return this.listCache[round];
+  }
+  norm(text) {
+    return String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  }
+  distance(a, b) {
+    const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = d[0];
+      d[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const t = d[j];
+        d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = t;
+      }
+    }
+    return d[b.length];
+  }
+  /** The server's judge: typo-tolerant match of one text against the list. The entity id, or null. */
+  judge(round, text) {
+    const s = this.norm(text);
+    if (!s) return null;
+    const list = this.listOf(round);
+    let best = null;
+    let bestDistance = 99;
+    for (const [form, i] of list.spellings) {
+      if (form === s) return list.items[i].id;
+      const limit = s.length >= 9 ? 2 : s.length >= 5 ? 1 : 0;
+      const d = this.distance(s, form);
+      if (d <= limit && d < bestDistance) { best = list.items[i].id; bestDistance = d; }
+    }
+    return best;
+  }
+  /** A stable 0..1 number per key, so the simulated players are the same on every replay. */
+  chance(key) {
+    let h = 2166136261;
+    for (const c of String(key)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13;
+    return ((h >>> 0) % 100000) / 100000;
+  }
+  /**
+   * The four simulated players, scripted so a prototype round always has something to match:
+   * the name they type, when (seconds in), and when they lock (null = never). Their timing is stable per round.
+   */
+  bots(round) {
+    const plan = [
+      ['ronaldo', 'bale', 'ronaldo', 'ramos'],
+      ['salah', 'gerrard', 'salah', 'mane'],
+      ['messi', 'mbappe', 'messi', null],
+    ][(round - 1) % 3];
+    return plan.map((entity, i) => {
+      const at = entity ? 3 + Math.floor(this.chance('r' + round + 'b' + i + 'at') * 11) : 99;
+      const lock = entity ? at + 1 + Math.floor(this.chance('r' + round + 'b' + i + 'lk') * 5) : null;
+      return { entity, at, lock };
+    });
+  }
+  pointsFor(size) {
+    const table = this.config().byGroupSize;
+    return table[Math.min(size, table.length) - 1];
+  }
+  /** Group the answers by entity: [{ id, seats, points }], biggest group first. answers[i] is a seat's entity or null. */
+  groupAnswers(answers) {
+    const byEntity = {};
+    answers.forEach((id, seat) => { if (id) byEntity[id] = (byEntity[id] || []).concat([seat]); });
+    return Object.keys(byEntity).map((id) => ({ id, seats: byEntity[id], points: this.pointsFor(byEntity[id].length) }))
+      .sort((a, b) => b.seats.length - a.seats.length);
+  }
+  roundStart(round, scores, extra) {
+    return Object.assign({
+      round,
+      phase: 'answer',
+      clock: this.config().answerSeconds,
+      attemptsLeft: this.config().attempts,
+      draft: '',
+      error: '',
+      myAnswer: null,
+      myLocked: false,
+      answers: null,
+      closeReason: '',
+      scores: scores || [0, 0, 0, 0, 0],
+    }, extra || {});
+  }
+  closeRound(s, reason) {
+    const elapsed = this.config().answerSeconds - s.clock;
+    const bots = this.bots(s.round);
+    const answers = [s.myAnswer].concat(bots.map((b) => (b.at <= elapsed ? b.entity : null)));
+    return this.finishRound(s, answers, reason);
+  }
+  finishRound(s, answers, reason) {
+    const groups = this.groupAnswers(answers);
+    const scores = s.scores.slice();
+    const everybody = answers.every((a) => a && a === answers[0]);
+    groups.forEach((g) => g.seats.forEach((seat) => { scores[seat] += g.points + (everybody ? this.config().consensusBonus : 0); }));
+    return { phase: 'reveal', answers, scores, closeReason: reason, error: '', draft: '' };
+  }
+  initialState() {
+    const start = this.props.start ?? 'answering';
+    const base = this.roundStart(1);
+    if (start === 'rejected') return Object.assign(base, { clock: 11, attemptsLeft: 2, draft: 'ميسي', error: '«ميسي» مش في القايمة · فاضلك محاولتين' });
+    if (start === 'matched') return Object.assign(base, { clock: 9, attemptsLeft: 2, myAnswer: 'ronaldo' });
+    if (start === 'locked') return Object.assign(base, { clock: 8, attemptsLeft: 2, myAnswer: 'ronaldo', myLocked: true });
+    if (start === 'answering') return Object.assign(base, { clock: 12 });
+    // reveal presets: who typed what, seat 0 is me
+    const answers = {
+      revealGroup: ['ronaldo', 'ronaldo', 'ramos', 'ronaldo', 'bale'],
+      revealAlone: ['morientes', 'ronaldo', 'bale', 'ronaldo', 'bale'],
+      revealAll: ['ronaldo', 'ronaldo', 'ronaldo', 'ronaldo', 'ronaldo'],
+    }[start];
+    if (!answers) return base;
+    return Object.assign(base, { myAnswer: answers[0], myLocked: true, clock: 4 }, this.finishRound(base, answers, 'ALL_LOCKED'));
+  }
+  current() {
+    return Object.assign(this.initialState(), this.state || {});
+  }
+  elapsedOf(s) {
+    return this.config().answerSeconds - s.clock;
+  }
+  /** Seats that already locked: the other four show a lock only after their locking second. */
+  lockedSeats(s) {
+    const elapsed = this.elapsedOf(s);
+    const seats = s.myLocked ? [0] : [];
+    this.bots(s.round).forEach((b, i) => { if (b.lock !== null && b.lock <= elapsed) seats.push(i + 1); });
+    return seats;
+  }
+  advanceOneSecond() {
+    const s = this.current();
+    if (s.phase !== 'answer') return;
+    const next = Object.assign({}, s, { clock: s.clock - 1 });
+    const botsDone = this.bots(s.round).every((b) => b.lock !== null && b.lock <= this.elapsedOf(next));
+    if (next.clock <= 0) return this.setState(Object.assign({ clock: 0 }, this.closeRound(Object.assign({}, next, { clock: 0 }), 'TIME_UP')));
+    if (next.myLocked && botsDone) return this.setState(Object.assign({ clock: next.clock }, this.closeRound(next, 'ALL_LOCKED')));
+    this.setState({ clock: next.clock });
+  }
+  handleInput(e) {
+    this.setState({ draft: e && e.target ? e.target.value : '', error: '' });
+  }
+  /** sync:answer. Every send uses one try, right or wrong, so nobody can probe the list for free. */
+  handleSend() {
+    const s = this.current();
+    if (s.phase !== 'answer' || s.myLocked) return;
+    if (!String(s.draft || '').trim()) return this.setState({ error: 'اكتب اسم الأول.' });
+    if (s.attemptsLeft <= 0) return this.setState({ error: 'خلّصت محاولاتك. إجابتك الأخيرة هي اللي معاك.' });
+    const entity = this.judge(s.round, s.draft);
+    const left = s.attemptsLeft - 1;
+    if (!entity) return this.setState({ attemptsLeft: left, error: '«' + s.draft.trim() + '» مش في القايمة · ' + (left > 0 ? 'فاضلك ' + (left === 1 ? 'محاولة' : 'محاولتين') : 'خلّصت المحاولات') });
+    this.setState({ attemptsLeft: left, myAnswer: entity, draft: '', error: '' });
+  }
+  /** sync:lock: freezes my answer. Closing early is only a speed-up when everybody locked. */
+  lockAnswer() {
+    const s = this.current();
+    if (s.phase !== 'answer' || s.myLocked || !s.myAnswer) return;
+    const next = Object.assign({}, s, { myLocked: true });
+    const botsDone = this.bots(s.round).every((b) => b.lock !== null && b.lock <= this.elapsedOf(next));
+    if (botsDone) return this.setState(this.closeRound(next, 'ALL_LOCKED'));
+    this.setState({ myLocked: true });
+  }
+  nextRound() {
+    const s = this.current();
+    if (s.round >= this.config().rounds) return;
+    this.setState(this.roundStart(s.round + 1, s.scores));
+  }
+  renderVals() {
+    const s = this.current();
+    const cfg = this.config();
+    const names = this.names();
+    const list = this.listOf(s.round);
+    const answering = s.phase === 'answer';
+    const reveal = s.phase === 'reveal';
+    const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+    const locked = this.lockedSeats(s);
+    const mineItem = s.myAnswer ? list.byId[s.myAnswer] : null;
+    const vals = {
+      verdictTitle: '', verdictPoints: '', verdictLine: '', verdictColor: '#F3F6EF', verdictPointsColor: '#FFB21A',
+      groups: [], unansweredLine: '', hasUnanswered: false, topAnswers: [], groupsText: '',
+    };
+    let worldMode = answering ? 'answering' : 'calm';
+    if (reveal) {
+      const groups = this.groupAnswers(s.answers);
+      const mySize = s.myAnswer ? groups.find((g) => g.id === s.myAnswer).seats.length : 0;
+      const everybody = s.answers.every((a) => a && a === s.answers[0]);
+      const seatNames = (seats) => seats.map((i) => names[i]).join(' · ');
+      vals.groups = groups.map((g) => {
+        const mine = g.seats.includes(0);
+        return {
+          name: list.byId[g.id].name,
+          members: seatNames(g.seats),
+          membersColor: mine ? '#FFB21A' : '#93A89A',
+          edge: mine ? 'rgba(255,178,26,0.65)' : g.seats.length > 1 ? 'rgba(47,211,107,0.45)' : 'rgba(238,243,234,0.12)',
+          points: '+' + (g.points + (everybody ? cfg.consensusBonus : 0)),
+          pointsColor: g.points > 0 ? '#2FD36B' : '#93A89A',
+        };
+      });
+      const quiet = s.answers.map((a, i) => (a ? -1 : i)).filter((i) => i >= 0);
+      vals.hasUnanswered = quiet.length > 0;
+      vals.unansweredLine = quiet.length ? 'مكتبوش حاجة: ' + quiet.map((i) => names[i]).join(' · ') : '';
+      const typed = new Set(s.answers.filter(Boolean));
+      vals.topAnswers = list.items.slice().sort((a, b) => b.weight - a.weight).slice(0, cfg.revealTop)
+        .map((it) => ({ name: it.name, color: typed.has(it.id) ? '#F3F6EF' : '#93A89A', edge: typed.has(it.id) ? 'rgba(47,211,107,0.45)' : 'rgba(238,243,234,0.10)' }));
+      const gained = s.answers[0] ? this.pointsFor(mySize) : 0;
+      if (everybody) {
+        vals.verdictTitle = 'اتفقتوا كلكم!'; vals.verdictColor = '#FFB21A';
+        vals.verdictLine = 'الخمسة كتبوا ' + list.byId[s.myAnswer].name + '. كل واحد +' + gained + ' بس: الاسم المعروف بيدّي أقل.';
+      } else if (!s.answers[0]) {
+        vals.verdictTitle = 'مكتبتش حاجة'; vals.verdictColor = '#F0443A';
+        vals.verdictLine = 'من غير إجابة مفيش توارد. الإجابة المقفولة بتتحسب حتى لو الوقت خلص.';
+      } else if (mySize === 1) {
+        vals.verdictTitle = 'لوحدك'; vals.verdictColor = '#F0443A';
+        vals.verdictLine = list.byId[s.myAnswer].name + ' ماحدش غيرك كتبه. التوارد محتاج حد تاني.';
+      } else {
+        vals.verdictTitle = 'توارد!'; vals.verdictColor = '#2FD36B';
+        vals.verdictLine = mySize + ' منكم كتبوا ' + list.byId[s.myAnswer].name + (mySize === 2 ? '. الاتنين بياخدوا أكتر.' : '.');
+      }
+      vals.verdictPoints = '+' + gained + ' ليك';
+      vals.verdictPointsColor = gained > 0 ? '#FFB21A' : '#93A89A';
+      worldMode = everybody ? 'all' : !s.answers[0] || mySize === 1 ? 'alone' : 'match';
+      vals.groupsText = groups.map((g) => g.seats.join(',')).join(';');
+    }
+    const botList = this.bots(s.round);
+    const others = botList.map((b, i) => {
+      const done = locked.includes(i + 1);
+      return { name: names[i + 1], state: done ? 'قفل' : 'بيفكر..', color: done ? '#2FD36B' : '#93A89A', edge: done ? 'rgba(47,211,107,0.40)' : 'rgba(238,243,234,0.10)' };
+    });
+    const waiting = names.length - locked.length;
+    const attemptDots = [0, 1, 2].map((i) => ({ color: i < s.attemptsLeft ? '#FFB21A' : 'rgba(238,243,234,0.18)' }));
+    return Object.assign(vals, {
+      worldMode,
+      lockedText: reveal ? '' : locked.join(','),
+      roundLabel: 'جولة ' + s.round + ' من ' + cfg.rounds,
+      scoresText: s.scores.join(','),
+      ticksText: reveal ? '0,1,2,3,4'.split(',').filter((_, i) => s.answers[i]).join(',') : locked.join(','),
+      isAnswering: answering,
+      isReveal: reveal,
+      isLocked: answering && s.myLocked,
+      canType: answering && !s.myLocked,
+      canLock: answering && !s.myLocked && !!s.myAnswer,
+      showError: answering && !s.myLocked && !!s.error,
+      error: s.error,
+      chip: s.myLocked ? 'قفلت' : s.myAnswer ? 'اقفل أو غيّر' : 'اكتب اسم',
+      chipBg: s.myLocked ? '#15261C' : '#FFB21A',
+      chipColor: s.myLocked ? '#2FD36B' : '#1A1200',
+      attemptDots,
+      attemptsLine: s.attemptsLeft === 3 ? '3 محاولات' : s.attemptsLeft === 0 ? 'خلصت المحاولات' : 'فاضل ' + s.attemptsLeft,
+      clockText: '00:' + pad(s.clock),
+      clockColor: s.clock <= 5 ? '#F0443A' : '#F3F6EF',
+      clockShare: String(Math.round((Math.max(0, s.clock) / cfg.answerSeconds) * 100)),
+      answerCount: String(list.items.length),
+      listTitle: list.title,
+      mineName: mineItem ? mineItem.name : 'لسه مكتبتش اسم',
+      mineColor: mineItem ? '#FFB21A' : '#93A89A',
+      mineEdge: mineItem ? 'rgba(255,178,26,0.55)' : 'rgba(238,243,234,0.12)',
+      others,
+      pointChips: [
+        { label: 'اتنين', points: '+' + this.pointsFor(2), color: '#2FD36B' },
+        { label: 'تلاتة', points: '+' + this.pointsFor(3), color: '#2FD36B' },
+        { label: '4 أو أكتر', points: '+' + this.pointsFor(4), color: '#93A89A' },
+        { label: 'لوحدك', points: '+' + this.pointsFor(1), color: '#F0443A' },
+      ],
+      answerPrompt: s.myAnswer ? 'غيّرها لو عايز · الأخيرة هي اللي بتتحسب' : 'اكتب اسم من القايمة',
+      draft: s.draft,
+      handleInput: (e) => this.handleInput(e),
+      handleSend: () => this.handleSend(),
+      lockAnswer: () => this.lockAnswer(),
+      waitLine: waiting > 0 ? 'لسه ' + waiting + ' ما قفلوش · الإجابات بتتكشف مع بعض' : 'الكل قفل · بنكشف..',
+      moreRounds: reveal && s.round < cfg.rounds,
+      lastRound: reveal && s.round >= cfg.rounds,
+      nextRound: () => this.nextRound(),
+    });
+  }
+}
+</script>
+</body>
+</html>

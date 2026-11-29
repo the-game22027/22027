@@ -8,19 +8,22 @@ export interface PickedContent {
 
 /**
  * DEC-44: questions none of the players has seen, at random. When the bank cannot fill the battle, the
- * missing rounds are the seen questions they saw longest ago, played after the fresh ones.
+ * missing rounds are the seen questions they saw longest ago, played after the fresh ones. `pickedAlready`
+ * (an earlier segment of the same battle, 08 §19.4) is never picked, not even as a repeat.
  */
 export async function pickContentSkippingSeen(
   selector: Pick<ContentSelector, 'pickContentIds' | 'pickContentIdsInGivenOrder'>,
   filter: ContentFilter,
   seenContentIdsMostRecentFirst: readonly string[],
+  pickedAlready: readonly string[] = [],
 ): Promise<PickedContent> {
-  const fresh = await selector.pickContentIds({ ...filter, excludeContentIds: seenContentIdsMostRecentFirst });
+  const fresh = await selector.pickContentIds({
+    ...filter,
+    excludeContentIds: [...pickedAlready, ...seenContentIdsMostRecentFirst],
+  });
   const missing = filter.count - fresh.length;
-  if (missing === 0 || seenContentIdsMostRecentFirst.length === 0) return { contentIds: fresh, repeatedCount: 0 };
-  const repeated = await selector.pickContentIdsInGivenOrder(
-    { ...filter, count: missing },
-    [...seenContentIdsMostRecentFirst].reverse(),
-  );
+  const repeatable = seenContentIdsMostRecentFirst.filter((contentId) => !pickedAlready.includes(contentId));
+  if (missing === 0 || repeatable.length === 0) return { contentIds: fresh, repeatedCount: 0 };
+  const repeated = await selector.pickContentIdsInGivenOrder({ ...filter, count: missing }, [...repeatable].reverse());
   return { contentIds: [...fresh, ...repeated], repeatedCount: repeated.length };
 }

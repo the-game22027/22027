@@ -1,6 +1,6 @@
 ---
 name: mobile
-description: Flutter app work in apps/mobile (Riverpod, go_router, generated REST client, Socket.IO battles, ARB l10n, widget and unit tests). Until the user lifts it, no new UI - data sources, repositories and use cases only.
+description: Flutter app work in apps/mobile (Riverpod, go_router, generated REST client, Socket.IO battles, ARB l10n, widget and golden tests). Screens only from artboards on the design canvas (AGENTS.md §3), read from design/preview/project/.
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
 ---
@@ -17,8 +17,8 @@ Never touch `apps/backend/`, `data/`, `docs/`, `CLAUDE.md`, `.claude/` or `/home
 - Flutter pinned with fvm (`.fvmrc`), Riverpod for state, go_router for navigation. Do not switch framework, state library or router.
 - The REST client is generated from `apps/mobile/openapi/openapi.json`; the WebSocket contract is `docs/api/WEBSOCKET.md`.
 - The app never decides lock state, correctness or timers: it shows what the server says (`serverTime`, problem+json `code`). Answers are typed text (ADR-0021).
-- **No new UI** until the user lifts it (since 2026-11-12): build data sources, repositories and use cases with tests for finished backend features, no screens.
-- Text lives in the Arabic and English ARB files; every layout works right-to-left. UI style: Material 3 with solid surfaces (`docs/PRD.md`).
+- **Screens follow the design canvas** (product owner, 2026-11-27; `AGENTS.md` §2-3): build a screen only from its artboard in `design/preview/project/` (the brief names it), matching copy, states, colours and spacing; a component artboard becomes one widget with the same name; numbers in artboards are samples. A missing state or screen goes under "Needs from others", never invented. Never edit `design/preview/`.
+- Text lives in the Arabic and English ARB files; every layout works right-to-left. UI style: Night match (`docs/design/README.md`).
 - File names `snake_case.dart`; clear function names; minimal comments.
 
 ## Checks (from `apps/mobile`)

@@ -1,20 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:the_game/app/shell/app_shell.dart';
 import 'package:the_game/core/config/app_config.dart';
+import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/core/routing/root_navigator_key.dart';
 import 'package:the_game/core/session/session_controller.dart';
-import 'package:the_game/core/storage/token_storage.dart';
-import 'package:the_game/features/account/presentation/account_screen.dart';
-import 'package:the_game/features/account/presentation/dev_sign_in_screen.dart';
-import 'package:the_game/features/account/presentation/profile_screen.dart';
-import 'package:the_game/features/account/presentation/sessions_screen.dart';
-import 'package:the_game/features/account/presentation/sign_in_screen.dart';
-import 'package:the_game/features/home/presentation/home_screen.dart';
-import 'package:the_game/features/server_status/presentation/server_status_screen.dart';
-import 'package:the_game/features/settings/presentation/settings_screen.dart';
-import 'package:the_game/features/splash/presentation/splash_screen.dart';
+import 'package:the_game/features/account/account_routes.dart';
+import 'package:the_game/features/battles/battles_routes.dart';
+import 'package:the_game/features/battles/lobby/domain/models/room_link.dart';
+import 'package:the_game/features/battles/lobby/presentation/view_models/room_link_view_model.dart';
+import 'package:the_game/features/battles/lobby/presentation/views/play_with_friend.dart';
+import 'package:the_game/features/home/home_routes.dart';
+import 'package:the_game/features/leaderboards/leaderboards_routes.dart';
+import 'package:the_game/features/onboarding/onboarding_routes.dart';
+import 'package:the_game/features/server_status/server_status_routes.dart';
+import 'package:the_game/features/settings/settings_routes.dart';
+import 'package:the_game/features/social/social_routes.dart';
+import 'package:the_game/features/splash/splash_routes.dart';
 
 /// Screens anyone can open, signed in or not.
 const _publicRoutes = {AppRoutes.serverStatus, AppRoutes.settings};
@@ -30,11 +36,17 @@ String? findRedirectForSession({
 
   final isOnSignInScreen =
       location == AppRoutes.signIn ||
+      location == passwordSignInRoute ||
+      location == passwordRegisterRoute ||
       (isDevFlavor && location == AppRoutes.devSignIn);
 
   return switch (session) {
     AsyncData(value: null) ||
     AsyncError() => isOnSignInScreen ? null : AppRoutes.signIn,
+    AsyncData(value: final signedIn?) when signedIn.needsProfileSetup =>
+      location == playerCardSetupRoute ? null : playerCardSetupRoute,
+    // A new password account goes on to the player card for its name and team (optional).
+    AsyncData() when location == passwordRegisterRoute => playerCardSetupRoute,
     AsyncData() =>
       isOnSignInScreen || location == AppRoutes.splash ? AppRoutes.home : null,
     _ => location == AppRoutes.splash ? null : AppRoutes.splash,
@@ -57,50 +69,48 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..onDispose(sessionChanges.dispose);
 
   final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: sessionChanges,
-    redirect: (context, state) => findRedirectForSession(
-      session: sessionChanges.value,
-      location: state.matchedLocation,
-      isDevFlavor: config.isDevFlavor,
-    ),
+    redirect: (context, state) {
+      final roomCode = findRoomCodeInLink(state.uri);
+      if (roomCode != null) {
+        // After this navigation, not during it: providers must not change mid-build.
+        unawaited(
+          Future.microtask(
+            () => ref
+                .read(roomLinkViewModelProvider.notifier)
+                .rememberRoomCode(roomCode),
+          ),
+        );
+      }
+      return findRedirectForSession(
+        session: sessionChanges.value,
+        location: state.matchedLocation,
+        isDevFlavor: config.isDevFlavor,
+      );
+    },
+    // Each feature owns its routes file (screens-plan §4); this list only puts them together.
     routes: [
-      GoRoute(
-        path: AppRoutes.splash,
-        builder: (context, state) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.signIn,
-        builder: (context, state) => const SignInScreen(),
-      ),
-      if (config.isDevFlavor)
-        GoRoute(
-          path: AppRoutes.devSignIn,
-          builder: (context, state) => const DevSignInScreen(),
-        ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomeScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.account,
-        builder: (context, state) => const AccountScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.accountProfile,
-        builder: (context, state) => const ProfileScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.accountSessions,
-        builder: (context, state) => const SessionsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.serverStatus,
-        builder: (context, state) => const ServerStatusScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.settings,
-        builder: (context, state) => const SettingsScreen(),
+      ...splashRoutes,
+      ...onboardingRoutes,
+      ...buildAccountRoutes(isDevFlavor: config.isDevFlavor),
+      ...serverStatusRoutes,
+      ...settingsRoutes,
+      ...battlesRoutes,
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(routes: matchesTabRoutes),
+          StatefulShellBranch(routes: rankingTabRoutes),
+          StatefulShellBranch(
+            routes: buildSquadTabRoutes(playWithFriend: playWithFriend),
+          ),
+          StatefulShellBranch(
+            routes: buildNetworkTabRoutes(playWithFriend: playWithFriend),
+          ),
+        ],
       ),
     ],
   );

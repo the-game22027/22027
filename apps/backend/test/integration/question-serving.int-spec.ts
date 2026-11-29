@@ -7,6 +7,7 @@ import { ImportQuestionBundle } from '../../src/modules/question-bank/applicatio
 import type { ContentSelectionCriteria } from '../../src/modules/question-bank/application/ports/question-read-repository';
 import { QuestionBankFacade } from '../../src/modules/question-bank/application/question-bank.facade';
 import { RoundContentQuery } from '../../src/modules/question-bank/application/round-content.query';
+import { TopicQuery } from '../../src/modules/question-bank/application/topic.query';
 import {
   BundleNotImportedError,
   InvalidDisableReasonError,
@@ -17,7 +18,7 @@ import { QuestionBankCliModule } from '../../src/modules/question-bank/question-
 import { CoreModule } from '../../src/shared/infrastructure/core.module';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
 import { UuidV7Generator } from '../../src/shared/kernel';
-import { bundle, buzzerLine, careerLine, entitySet, gridFixture } from '../support/question-bundles';
+import { bundle, buzzerLine, careerLine, entitySet, gridFixture, withTopics } from '../support/question-bundles';
 import { testConfig } from '../support/test-app';
 
 const newKey = () => `test:${randomUUID()}`;
@@ -200,6 +201,52 @@ describe('serving content to battles', () => {
     it('skips a grid whose emptiest cell has fewer answers than the game wants', async () => {
       await expect(pickAll({ gameType: 'GRID', minAnswersPerSlot: 1 })).resolves.toContain(contentId.grid);
       await expect(pickAll({ gameType: 'GRID', minAnswersPerSlot: 2 })).resolves.not.toContain(contentId.grid);
+    });
+
+    it('filters by any of the topics and counts rounds per topic and difficulty (08 §8.1)', async () => {
+      const [laLiga, worldCup] = [`liga-${randomUUID().slice(0, 8)}`, `cup-${randomUUID().slice(0, 8)}`];
+      const tagged = { laLiga: newKey(), both: newKey(), hardWorldCup: newKey() };
+      const version = `test-${randomUUID()}`;
+      await moduleRef.get(ImportQuestionBundle).importBundle(
+        withTopics(
+          bundle(version, [
+            { ...careerLine(tagged.laLiga, e), topics: [laLiga] },
+            { ...careerLine(tagged.both, e), topics: [laLiga, worldCup] },
+            { ...careerLine(tagged.hardWorldCup, e, true), difficulty: 4, topics: [worldCup] },
+          ]),
+          [laLiga, worldCup],
+        ),
+      );
+      await questionBank.publishQuestionsOfBundle(version, { includeDrafts: true });
+      const id = async (key: string) => (await prisma.question.findFirstOrThrow({ where: { externalKey: key } })).id;
+      const [laLigaId, bothId, hardWorldCupId] = await Promise.all(Object.values(tagged).map(id));
+
+      const laLigaRounds = await pickAll({ gameType: 'CAREER', topics: [laLiga] });
+      expect(laLigaRounds.sort()).toEqual([laLigaId, bothId].sort());
+      const anyOfTwo = await pickAll({ gameType: 'CAREER', topics: [laLiga, worldCup] });
+      expect(anyOfTwo.sort()).toEqual([laLigaId, bothId, hardWorldCupId].sort());
+      await expect(pickAll({ gameType: 'CAREER', topics: [worldCup], difficulties: [4] })).resolves.toEqual([
+        hardWorldCupId,
+      ]);
+      await expect(pickAll({ gameType: 'CAREER', topics: [] })).resolves.toContain(contentId.career);
+
+      const counts = await moduleRef.get(TopicQuery).findTopicsWithRoundCounts('CAREER', 'en');
+      expect(counts.filter((topic) => [laLiga, worldCup].includes(topic.slug))).toEqual(
+        [
+          {
+            slug: worldCup,
+            names: { en: `Topic ${worldCup}`, ar: `موضوع ${worldCup}` },
+            roundsByDifficulty: { 2: 1, 4: 1 },
+          },
+          { slug: laLiga, names: { en: `Topic ${laLiga}`, ar: `موضوع ${laLiga}` }, roundsByDifficulty: { 2: 2 } },
+        ].sort((a, b) => a.slug.localeCompare(b.slug)),
+      );
+      await expect(moduleRef.get(TopicQuery).findTopicsWithRoundCounts('BUZZER', 'en')).resolves.not.toContainEqual(
+        expect.objectContaining({ slug: laLiga }),
+      );
+      await expect(moduleRef.get(TopicQuery).findUnknownTopicSlugs([laLiga, 'mars-league'])).resolves.toEqual([
+        'mars-league',
+      ]);
     });
   });
 

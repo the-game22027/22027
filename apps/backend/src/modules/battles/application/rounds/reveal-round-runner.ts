@@ -92,6 +92,7 @@ export class RevealRoundRunner implements RoundRunner {
       phase: state.phase,
       stepCount: state.stepCount,
       revealedClues: (this.stepsByLocale[viewer.locale] ?? []).slice(0, state.stepsRevealed),
+      pointsIfCorrect: this.rules.pointsForCorrectAnswer(state.stepCount, state.stepsRevealed),
       buzzHolder: state.buzzHolder,
       lockedOut: state.participants.filter((id) => this.rules.isLockedOut(state, id)),
       deadlines: {
@@ -204,6 +205,7 @@ export class RevealRoundRunner implements RoundRunner {
           index: event.index,
           clue: this.stepsByLocale[viewer.locale]?.[event.index - 1] ?? '',
           nextClueAt: event.nextClueAt?.toISOString() ?? null,
+          pointsIfCorrect: event.pointsIfCorrect,
         }));
       case 'BUZZED':
         this.scheduleBotAnswer(event.participantId);

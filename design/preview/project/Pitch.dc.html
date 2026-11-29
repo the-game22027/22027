@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Pitch at night</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: -185px; top: -360px; width: 760px; height: 620px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,242,209,0.20), rgba(255,242,209,0.06) 55%, rgba(255,255,255,0) 100%); opacity: {{ glow }}"></div>
+  <div style="position: absolute; top: 58px; left: 24px; display: flex; gap: 4px">
+    <sc-for list="{{ lamps }}" as="lamp" hint-placeholder-count="5">
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: {{ lampColor }}; box-shadow: {{ lampGlow }}"></span>
+    </sc-for>
+  </div>
+  <div style="position: absolute; top: 58px; right: 24px; display: flex; gap: 4px">
+    <sc-for list="{{ lamps }}" as="lamp" hint-placeholder-count="5">
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: {{ lampColor }}; box-shadow: {{ lampGlow }}"></span>
+    </sc-for>
+  </div>
+  <div style="position: absolute; inset: 0; opacity: {{ markings }}">
+    <div style="position: absolute; left: 45px; top: 148px; width: 300px; height: 300px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(238,243,234,0.10)"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 297px; height: 1.5px; background: rgba(238,243,234,0.10)"></div>
+    <div style="position: absolute; left: 191px; top: 294px; width: 8px; height: 8px; border-radius: 4px; background: rgba(238,243,234,0.10)"></div>
+    <div style="position: absolute; left: 140px; top: 690px; width: 110px; height: 55px; overflow: hidden">
+      <div style="width: 110px; height: 110px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(238,243,234,0.10)"></div>
+    </div>
+    <div style="position: absolute; left: 75px; top: 744px; width: 240px; height: 120px; box-sizing: border-box; border: 1.5px solid rgba(238,243,234,0.10)"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lights":{"editor":"enum","options":["On","Off"],"default":"On"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const on = (this.props.lights ?? 'On') === 'On';
+    return {
+      glow: on ? 1 : 0,
+      markings: on ? 1 : 0.3,
+      lampColor: on ? '#FFF5DB' : '#3D4A42',
+      lampGlow: on ? '0 0 8px rgba(255,237,178,0.9)' : 'none',
+      lamps: [1, 2, 3, 4, 5],
+    };
+  }
+}
+</script>
+</body>
+</html>

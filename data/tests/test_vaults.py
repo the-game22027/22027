@@ -78,9 +78,14 @@ def test_a_two_legged_tie_names_the_leg_and_a_group_match_gives_nothing():
     assert facts([match(stage="SEMI_FINAL", tier=2)]) == []
 
 
-def test_numbers_above_nine_are_never_answers():
-    found = facts([match(home=10, away=0)])
-    assert [fact.answer for fact in found] == [0]
+def test_multi_digit_answers_are_kept_while_out_of_range_values_are_dropped():
+    found = facts([match(home=10, away=0, shootout=(11, 10))])
+    assert sorted(fact.answer for fact in by_template(found, TEAM_GOALS)) == [0, 10]
+    assert [fact.answer for fact in by_template(found, FINAL_TOTAL_GOALS)] == [10]
+    assert sorted(fact.answer for fact in by_template(found, SHOOTOUT_SCORED)) == [10, 11]
+
+    above_ceiling = facts([match(home=10000, away=0)])
+    assert [fact.answer for fact in above_ceiling] == [0]
 
 
 def test_shootout_kicks_count_only_when_the_shootout_is_known():
@@ -103,15 +108,23 @@ def test_player_goals_need_a_brace_a_known_player_and_complete_goal_rows():
 def test_one_shirt_fact_per_player_team_and_number_from_the_best_known_match():
     shirts = [
         (2, "wikidata:Q1", "wikidata:Q10", 11),
+        (1, "wikidata:Q1", "wikidata:Q10", 0),
+        (1, "wikidata:Q1", "wikidata:Q10", 100),
         (1, "wikidata:Q1", "wikidata:Q11", 9),
         (2, "wikidata:Q1", "wikidata:Q11", 9),
     ]
     found = facts([match(match_id=1), match(match_id=2, stage="QUARTER_FINAL")], shirts=shirts)
-    [origi] = by_template(found, SHIRT_NUMBER)
-    assert (origi.answer, origi.group) == (9, "match:1")
+    shirt_facts = {fact.answer: fact for fact in by_template(found, SHIRT_NUMBER)}
+    assert sorted(shirt_facts) == [9, 11]
+    assert shirt_facts[9].group == "match:1"
+    assert shirt_facts[11].group == "match:2"
     assert (
-        origi.text["en"]
+        shirt_facts[9].text["en"]
         == "Which shirt number did Divock Origi wear for Liverpool in the final of the 2018-19 UEFA Champions League?"
+    )
+    assert (
+        shirt_facts[11].text["en"]
+        == "Which shirt number did Mohamed Salah wear for Liverpool in the quarter-final of the 2018-19 UEFA Champions League?"
     )
 
 
@@ -145,16 +158,21 @@ def test_title_counts_only_for_tournaments_with_every_final_since_2000():
 
 
 def test_a_vault_has_four_facts_from_four_matches_with_at_most_two_of_a_template():
-    matches = [match(match_id=n) for n in range(1, 9)]
+    matches = [match(match_id=n) for n in range(1, 9)] + [
+        match(match_id=n, stage="SEMI_FINAL") for n in range(9, 13)
+    ]
     rows = [(n, "wikidata:Q1", "wikidata:Q10", 2) for n in range(1, 9)]
-    found = facts(matches, player_goals=rows)
+    shirts = [(1, "wikidata:Q1", "wikidata:Q10", 11), (2, "wikidata:Q2", "wikidata:Q10", 23)]
+    found = facts(matches, player_goals=rows, shirts=shirts)
     rounds = vault_rounds(found, "kb", count=100)
     assert rounds
+    answers = {question["answerNumber"] for line in rounds for question in line["content"]["questions"]}
+    assert {11, 23} <= answers
     for line in rounds:
         questions = line["content"]["questions"]
         assert len(questions) == 4
         assert line["gameType"] == "VAULT" and line["answers"] == []
-        assert all(0 <= question["answerNumber"] <= 9 for question in questions)
+        assert all(0 <= question["answerNumber"] <= 9999 for question in questions)
         templates = [question["template"] for question in questions]
         assert max(templates.count(template) for template in templates) <= 2
         matches_used = [key.split(":")[1] for key in line["externalKey"].removeprefix("vault:").split("+")]

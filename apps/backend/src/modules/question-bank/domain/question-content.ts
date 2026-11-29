@@ -12,6 +12,10 @@ export const GAME_TYPES = [
   'HEX',
   'LINEUP',
   'ONE_TWO',
+  'BRIDGE',
+  'THREAD',
+  'IMPOSTER',
+  'HIGH_PRESS',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -61,7 +65,7 @@ export interface AuctionList {
   title: LocalizedText;
 }
 
-/** One VAULT question (08 §12.4): its template, its text in each locale, and its digit. */
+/** One VAULT question (08 §12.4): its template, its text in each locale, and its numeric answer. */
 export interface VaultQuestion {
   template: string;
   text: LocalizedText;
@@ -69,6 +73,16 @@ export interface VaultQuestion {
 }
 
 /** One HEX cell (08 §13.5): its letter in each locale and the lists asked behind it, in order. */
+/** One room of a thread (08 §17.4): its question points at the answer of the room before it. */
+export interface ThreadRoom {
+  hop: string;
+  /** What this room's one answer is: rooms of one thread mix clubs, players and countries. */
+  answerKind: EntityKind;
+  text: LocalizedText;
+  /** The room and the next folded into one harder question; null in the last room. */
+  jumpText: LocalizedText | null;
+}
+
 export interface HexCell {
   letter: LocalizedText;
   questions: AuctionList[];
@@ -109,7 +123,15 @@ export type GameBody =
   | { gameType: 'HEX'; size: number; cells: HexCell[] }
   | { gameType: 'LINEUP'; title: LocalizedText; slots: LineupSlot[]; shown: string[]; fake: string }
   /** A rally seed (08 §15.4): accepted answers come from the link graph, not from the question (ADR-0024). */
-  | { gameType: 'ONE_TWO'; seed: string };
+  | { gameType: 'ONE_TWO'; seed: string }
+  /** Dots and boxes on clubs, row by row (08 §16.4): a line's answers are the two clubs' common scorers in the link graph. */
+  | { gameType: 'BRIDGE'; size: number; clubs: string[] }
+  /** Five rooms on one chain of facts (08 §17.4): slot `r` holds room `r`'s one answer. */
+  | { gameType: 'THREAD'; rooms: ThreadRoom[] }
+  /** One secret footballer (08 §18.5): the players write the clues, slot 0 holds the secret for the last guess. */
+  | { gameType: 'IMPOSTER'; secret: string }
+  /** Stacked constraint cards (08 §20.5): the round is its base card; answers are the player facts (ADR-0027). */
+  | { gameType: 'HIGH_PRESS'; baseCardId: string };
 
 /** Accepted answers of one slot: slot 0 for reveal games, 0..8 for grid cells (row * 3 + col). */
 export interface AnswerSlot {
@@ -142,6 +164,11 @@ export interface BundleQuestion {
   content: QuestionContent;
   provenance: Provenance;
   reviewedLocales: Locale[];
+  /**
+   * What the round is about, for room filters (ADR-0020, 07 §5.9). Kept out of `content`: a new tag changes no
+   * content hash, so it never makes a new version of a question that was already served.
+   */
+  topics: string[];
 }
 
 /**
@@ -162,6 +189,12 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
       return LOCALES.filter((locale) => body.questions.every((question) => question.text[locale] !== undefined)).sort();
     case 'LINEUP':
       return LOCALES.filter((locale) => body.title[locale] !== undefined).sort();
+    case 'THREAD':
+      return LOCALES.filter((locale) =>
+        body.rooms.every(
+          (room) => room.text[locale] !== undefined && (room.jumpText === null || room.jumpText[locale] !== undefined),
+        ),
+      ).sort();
     case 'HEX':
       return LOCALES.filter((locale) =>
         body.cells.every(
@@ -174,6 +207,9 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
     case 'GRID':
     case 'MINES':
     case 'ONE_TWO':
+    case 'BRIDGE':
+    case 'IMPOSTER':
+    case 'HIGH_PRESS':
       return [...LOCALES].sort();
   }
 }
@@ -198,17 +234,30 @@ export function summaryTextOfQuestion(content: QuestionContent, locale: Locale):
       return body.cells.map((cell) => cell.letter[locale] ?? '').join(' ');
     case 'LINEUP':
       return body.title[locale] ?? '';
+    case 'THREAD':
+      return body.rooms.map((room) => room.text[locale] ?? '').join(' · ');
     case 'CAREER':
     case 'GRID':
     case 'MINES':
     case 'ONE_TWO':
+    case 'BRIDGE':
+    case 'IMPOSTER':
+    case 'HIGH_PRESS':
       return '';
   }
 }
 
 /** What kind of entity (or a number) answers this round. */
 export function answerKindOfGame(body: GameBody): AnswerKind {
-  return body.gameType === 'BUZZER' ? body.answerKind : 'PLAYER';
+  if (body.gameType === 'BUZZER') return body.answerKind;
+  // A thread's rooms each have their own kind (`answerKindOfSlot`); the round's kind is the first room's.
+  if (body.gameType === 'THREAD') return body.rooms[0]?.answerKind ?? 'PLAYER';
+  return 'PLAYER';
+}
+
+/** What the answers of one slot must be: a thread room's own kind, otherwise the round's. */
+export function answerKindOfSlot(body: GameBody, slot: number): AnswerKind {
+  return body.gameType === 'THREAD' ? (body.rooms[slot]?.answerKind ?? 'PLAYER') : answerKindOfGame(body);
 }
 
 /** JSON with object keys sorted at every level, so the same content always gives the same text. */

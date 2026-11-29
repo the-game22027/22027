@@ -266,6 +266,16 @@ A bundle is a directory `data/bundles/<bundleVersion>/` with two files:
 ```
 
   Symmetric types (`FACED_IN_FINAL`, `FACED_IN_KNOCKOUT`, `SCORED_IN_SAME_MATCH`) are written with `from` < `to`; `ASSISTED` goes from the assist provider to the scorer, `SCORED_AGAINST` from the player to the club. A bundle with a graph replaces the app's whole graph (`08` §15.8).
+- `press-cards.jsonl` and `player-facts.jsonl` (N10 `HIGH_PRESS`, optional, written together, each listed in the manifest with a count and its own checksum: `pressCardCount`, `pressCardsChecksum`, `playerFactCount`, `playerFactsChecksum`; `08` §20.5, ADR-0027). One constraint card per line, then one catalog player per line with the cards that are true for them and the evidence of each, in both locales:
+
+```json
+{ "cardId": "origin:country:Q79", "group": "ORIGIN", "parentCardId": "origin:continent:africa", "entityRef": "wikidata:Q79", "labels": { "en": "Egypt", "ar": "مصر" } }
+{ "cardId": "club:Q8682", "group": "CLUB", "parentCardId": null, "entityRef": "wikidata:Q8682", "labels": { "en": "Played for Real Madrid", "ar": "لعب في ريال مدريد" } }
+{ "externalRef": "wikidata:Q<bale>", "eligible": true, "cards": ["club:Q8682", "era:1985-1990", "league:la-liga", "league:premier-league", "pos:FWD"],
+  "evidence": { "club:Q8682": { "en": "Real Madrid 2013–2022", "ar": "ريال مدريد 2013–2022" }, "era:1985-1990": { "en": "Born 1989", "ar": "مواليد 1989" }, "…": "…" } }
+```
+
+  `group` is one of `ORIGIN`, `POSITION`, `ERA`, `CLUB`, `LEAGUE`, `HONOUR`. `parentCardId` is set only on a country card (its continent card). `entityRef` (the club, league, country or competition) is optional; a league or competition ref need not be in the catalog. `cardId` is stable across bundles (`club:<qid>`, `league:<topic slug>`, `honour:<competition key>`, `origin:continent:<slug>`, `origin:country:<qid>`, `pos:<GK|DEF|MID|FWD>`, `era:<window>`), because battle history stores it. `eligible` players (well-known, `--press-min-player-sitelinks`) decide which cards exist and feed the dealer; the others only let a less known name win a proof. A `HIGH_PRESS` round line has `content: { "baseCardId": "club:Q8682" }` and `answers: []`: its answers are the facts.
   `GRID` content holds `rows` and `cols` criteria (`{ "kind": "CLUB", "entity": "wikidata:Q8682" }`) and `answers` has one slot per cell (0..8) with every valid player. `WHO_IS_PLAYER` content holds ordered `clues` with `kind` and `text {en, ar}`.
 
 ### 5.5 Import and publish (app side, `question-bank`)
@@ -283,7 +293,7 @@ A bundle is a directory `data/bundles/<bundleVersion>/` with two files:
 
 Regeneration = new bundle version. Rollback = disable a batch.
 
-**Game content checks (P5.2), on top of the above:** the catalog is imported first, in the same transaction. **A bundle's catalog is always the whole catalog:** entities are upserted by `externalRef` (aliases replaced), and an active entity missing from it is set `HIDDEN`, never deleted, because battle history points at it. A bundle without `catalog.jsonl` uses the catalog already imported. The same `bundleVersion` is a no-op only when both checksums match. Every `externalRef` used by content or answers must be in the catalog, with the right `kind`. `BUZZER`: same number of steps in every locale (2 to 40), and the answer's name does not appear in any step; a `NUMBER` answer carries `answerNumber` and no entities. `CAREER`: at least 2 spells, in date order, and the player is an accepted answer. `WHO_IS_PLAYER`: at least 2 clues, every clue in the same locales. `GRID`: 3 rows, 3 columns, no repeated criterion, every cell has at least one valid player. These are sanity bounds on the data; how many clues, steps or answers a game wants is game config (`minAnswersPerCell` etc., 08 §6), applied when content is selected. `answers` are part of the content hash (they decide correctness).
+**Game content checks (P5.2), on top of the above:** the catalog is imported first, in the same transaction. **A bundle's catalog is always the whole catalog:** entities are upserted by `externalRef` (aliases replaced), and an active entity missing from it is set `HIDDEN`, never deleted, because battle history points at it. A bundle without `catalog.jsonl` uses the catalog already imported. **`HIGH_PRESS` (N10):** `press-cards.jsonl` and `player-facts.jsonl` come together or not at all, and a bundle with them replaces both tables as a whole, like the link graph (a bundle without them keeps the imported ones). Checks: unique `cardId`s; a known `group`; labels in both locales; `parentCardId` only on an `ORIGIN` card and pointing at an `ORIGIN` card without a parent; every fact player in the catalog as a `PLAYER`; every card of a fact in `press-cards.jsonl`, with evidence for exactly its cards; at most one `ERA` and one `POSITION` card per player; a `HIGH_PRESS` round's `baseCardId` is a stored `CLUB`, `LEAGUE` or `HONOUR` card that at least one eligible player fits (the pipeline's `--press-min-base-pool` makes it 40), and its `answers` are empty. The same `bundleVersion` is a no-op only when both checksums match. Every `externalRef` used by content or answers must be in the catalog, with the right `kind`. `BUZZER`: same number of steps in every locale (2 to 40), and the answer's name does not appear in any step; a `NUMBER` answer carries `answerNumber` and no entities. `CAREER`: at least 2 spells, in date order, and the player is an accepted answer. `WHO_IS_PLAYER`: at least 2 clues, every clue in the same locales. `GRID`: 3 rows, 3 columns, no repeated criterion, every cell has at least one valid player. These are sanity bounds on the data; how many clues, steps or answers a game wants is game config (`minAnswersPerCell` etc., 08 §6), applied when content is selected. `answers` are part of the content hash (they decide correctness).
 
 ### 5.6 How many questions the app needs
 
@@ -309,15 +319,27 @@ Test vectors (both implementations must pass them):
 | `مُحَمَّد صَلاح` | `محمد صلاح` |
 | `٢٠١٠` | `2010` |
 
-### 5.9 Topics (ADR-0020, D.3)
+### 5.9 Topics (ADR-0020, DEC-64; built in P8c)
 
-- **What:** each bundle line gets `topics: string[]`, and the manifest lists every topic once: `{ slug, names: { en, ar } }`. A line may only use listed topics (checked on import, like categories).
-- **Tagging rule (DEC-64, recommended):** a round gets every topic it touches.
-  - A club in a career or a question → that club's league. Wikidata gives the current league (`P118`), so a relegated club moves with the next ingest; accepted for v1.
-  - A match → its competition (`world-cup`, `champions-league`, a league).
-  - A national team → `national-teams`, plus the tournament when there is one.
-  - Nationality rounds → `national-teams`.
-- **Existing generators** (§5.8) get tags in D.3. Bundles without topics stay valid: their rounds only appear under General.
+- **What:** each bundle line gets `topics: string[]`, and the manifest lists every topic once: `{ slug, names: { en, ar } }`. A line may only use listed topics (checked on import, like categories). Bundles without topics stay valid: their rounds only appear under General.
+- **The topic list is config,** `data/config/topics.toml` (DEC-64 a): one entry per topic with its slug, en/ar names, and what it matches: a league's Wikidata id, competition refs (`config/competitions.toml`), or `national-teams`. Default list: the 9 leagues of `config/scope.toml` (`premier-league`, `la-liga`, `serie-a`, `bundesliga`, `ligue-1`, `primeira-liga`, `eredivisie`, `saudi-pro-league`, `egyptian-premier-league`), `champions-league`, `world-cup`, `euro`, `afcon`, `copa-america`, `national-teams`. A topic is written to the manifest only when at least one line uses it.
+- **Where a club's league comes from:** `kb ingest` already asks Wikidata for the clubs of each scope league (`P118`) and throws the answer away after picking clubs. It now keeps it in a new table `core.club_league (club_ref, league_ref)`. That is the club's league today: a relegated club moves with the next ingest, and a club outside the scope leagues has no league topic (accepted for v1, ADR-0020). Matches already carry their competition (`core.match` → `core.competition`).
+- **Tagging rule (DEC-64 c):** a round gets a topic when its **subject** belongs to it. A round about one player or one match takes every topic it touches; a board of many clubs takes a topic only when most of the board is in it, otherwise a 16-club board would be tagged with almost every league and the filter would mean nothing.
+
+| Game | Subject | Topics |
+|---|---|---|
+| `CAREER`, `WHO_IS_PLAYER`, `IMPOSTER` | the player | the league of every senior club in his career (loans too); `national-teams` when a clue or step uses his national team |
+| `BUZZER` | the answer and the clubs or nation the question names | the leagues of those clubs; `national-teams` for a nation |
+| `LINEUP`, `THREAD` | the match (the final) | its competition; `national-teams` for a national-team match |
+| `VAULT` | its questions' matches | every competition its questions use; `national-teams` when one is a national-team match |
+| `ONE_TWO` | the seed player | the seed's club leagues (the rally can leave them: a rally is free by design, 08 §15) |
+| `GRID`, `HEX` | the row and column labels | a league when at least `--topic-board-share` (default 0.5) of the club labels are in it; `national-teams` when at least that share are nations |
+| `MINES`, `AUCTION` | the category (a club, a nation, a competition) | the category club's league, the competition, or `national-teams` |
+| `BRIDGE` | the 16 clubs of the board | a league when at least `--topic-board-share` of the clubs are in it |
+| `HIGH_PRESS` | the base card | the club's league for a club card, the league for a league card, the competition for an honour card |
+
+- **Counted, not guessed:** `kb bundle` prints rounds per topic × game type × difficulty. A topic with fewer rounds than a battle needs is still written; the app hides it (08 §8, `GET /v1/battle-topics` counts).
+- **Not in v1:** league-only boards generated on purpose (a Premier League grid), historic leagues (a club's league in a given season), cups as topics (`fa-cup`, `copa-del-rey`). Each needs only a `topics.toml` entry or a generator option later.
 
 ### 5.10 D.3: match data from several sources (ADR-0022, DEC-66, DEC-67)
 
@@ -424,7 +446,7 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 - **`core.lineup_slot`** (D.3d) from Transfermarkt lineups of usable matches: match, team, player, starter, position, shirt number, captain. Players link through `core.entity_xref`; an unlinked player keeps its source id and is never used for a question. Fjelstul World Cup lineups come with N5 `LINEUP`.
 - **D.3f gates on it, applied here first:** a team's lineup has 11 starters and at most one captain; a match that fails is listed in `.out/review-lineups.csv` and its lineup is not used.
 - **Vault facts are read by `kb bundle --vaults`** straight from `core.match`, `core.goal` and `core.lineup_slot` (no `derived` view yet, as with N2). `TITLES_SINCE_2000` counts final winners (goals, then the shootout) only for competitions with a usable final for every edition since 2000.
-- Every number is checked to be 0–9 before it is written (D.3f).
+- Every number is checked to be a non-negative integer before it is written (D.3f; `SHIRT_NUMBER` 1–99; updated 2026-11-25 from the original 0–9 cap).
 - **Measured on 2026-11-20 (dev):** 40,187 matches with lineups, 1,595,649 slots (23,060 players not linked); the gates refused 81 matches (70 with two captains, 11 without 11 starters). `kb ingest:matches` now takes about 90 s. Check by hand: the 2019 Champions League final comes out with the right XIs, numbers and captains (Henderson, Lloris). The 2022 World Cup final has no Transfermarkt lineup; Fjelstul's lineups come with N5.
 
 **N5 slice: World Cup lineups and famous matches (2026-11-19 design).** For `LINEUP` (`08` §14.4):
@@ -442,11 +464,33 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 - **Built 2026-11-20:** `kb bundle --one-twos N` writes the seeds and the graph; `--links` writes the graph alone; `--links-min-player-sitelinks` (development only) links only players at or above that many sitelinks, so a committed dev bundle stays small. The full graph is 281,231 links (40 MB `links.jsonl`, 8 MB `link-matches.jsonl`) and builds in about 17 s.
 - **Size:** about 365,000 links on the dev knowledge base, with at most 45,322 evidence matches (every usable tier-1 and tier-2 match) (`08` §15.4). The committed dev bundle keeps only links between the entities its trimmed catalog keeps (`--catalog-min-player-sitelinks`), so it stays small.
 
-**N6 slice: edition facts for TIME_MACHINE (2026-11-20 design; the first part of D.3e).** For `TIME_MACHINE` (`08` §16.4):
+**N6 slice: edition facts for TIME_MACHINE (2026-11-20 design; the first part of D.3e).** For `TIME_MACHINE` (`08` §21.4):
 - **More goals into `core.goal`:** Fjelstul World Cup goals (player ids, linked through `core.entity_xref`, source `fjelstul`) and martj42 international goals (scorer names, linked by name among the players of that national team, ambiguous names left out and listed in `.out/review-goal-names.csv`). One goal list per match: Transfermarkt first, then Fjelstul, then martj42, the same rule as lineups (N5 slice); a disagreement on the scorers of a match is listed and that match's goals are not used.
 - **National team → country:** each national team entity points at its country (Wikidata P17), so a winner is answered as a catalog `COUNTRY`.
-- **`kb bundle --time-machines N`** reads `core.match` and `core.goal` straight away and builds the facts of `08` §16.4 per edition: winner and runner-up from the final (the shootout decides a draw), the final's scorers, the edition's top scorers (only when every match of the edition has goals that add up to its score), and the elimination of well-known teams in the knockouts. A fact is kept only when every accepted answer is a catalog entity.
+- **`kb bundle --time-machines N`** reads `core.match` and `core.goal` straight away and builds the facts of `08` §21.4 per edition: winner and runner-up from the final (the shootout decides a draw), the final's scorers, the edition's top scorers (only when every match of the edition has goals that add up to its score), and the elimination of well-known teams in the knockouts. A fact is kept only when every accepted answer is a catalog entity.
 - **Not in this slice:** the curated Champions League finals 2000–2012 (the rest of D.3e), venues and hosts (no source yet), Copa América (DEC-84).
+**N9 slice: bridge boards (2026-11-20 design).** For `BRIDGE` (`08` §16.4):
+- **No new data:** a board's answers are the scorers two clubs have in common in the `ONE_TWO` link graph (`SCORED_AGAINST` links, N8 slice).
+- **`kb bundle --bridges N`** builds boards of `size × size` clubs (default 4) from the `--bridge-clubs` most popular catalog clubs (default 60): a seeded shuffle, then a repair search that swaps clubs until every neighbouring pair has `--bridge-min-answers` (default 3) common scorers; a board that cannot be repaired is dropped. Boards with the same clubs in the same places are written once. `--bridges` writes the link graph too, because the answers live there.
+- **Measured on 2026-11-20 (dev):** 71% of random 4 × 4 boards from the top 60 clubs pass without repair; median 31 answers per line, 7 on the hardest.
+- **Built 2026-11-21:** `kb/bridges.py`; flags `--bridges`, `--bridge-clubs`, `--bridge-size`, `--bridge-min-answers`. Board clubs are taken from the written catalog (with `--links-min-player-sitelinks`, the graph only links the kept players), so every board's answers are in the written graph. 200 boards from the full graph in 24 s.
+
+**N7 slice: threads (2026-11-21 design).** For `THREAD` (`08` §17.4):
+- **No new source for v1:** hops run on `core.match` (tier-1 and tier-2 finals and knockouts), `core.goal` (scorers by minute, assists), `core.lineup_slot` (captains) and `core.player_country` (one citizenship).
+- **`kb bundle --threads N`** (`kb/threads.py`): walks from every final, hop by hop, and keeps a thread only when each room has exactly one answer given the room before it, the answers are all different and known (`--thread-min-player-sitelinks`, default 30), and no hop repeats in a row. Every hop names its match or stays in the current one, so nothing claims "ever" outside our data. Questions and jump questions are written from templates in both languages. Deterministic.
+- **Measured 2026-11-21 (prototype on the dev knowledge base):** 7,740 threads from 193 finals at 30+ sitelinks; at most 3 per final (`--threads-per-final`) gives about 580.
+- **Built 2026-11-21:** `kb/threads.py`; flags `--threads`, `--thread-min-player-sitelinks`, `--threads-per-final`. 313 threads from 154 finals on the full catalog (fewer than the prototype's 580: scorer hops are dropped in finals with an own goal, a missing minute or an unlinked scorer). Thread answers are added to a trimmed development catalog like any other answer.
+- **Later slice (DEC-86):** coaches linked to Wikidata (Transfermarkt manager names, Fjelstul World Cup managers) and stadiums as a new catalog kind, each with their own hops.
+
+**P8b slice: imposter secrets (2026-11-23).** For `IMPOSTER` (`08` §18.5):
+- **No new source:** the secret is any catalog player above a sitelinks floor who has at least one club in the catalog (the clues are the players' own words).
+- **`kb bundle --imposters N`** (`kb/imposters.py`; `--imposter-min-sitelinks`, default 60): lines `{ secret }` with slot 0 = the secret, spread over difficulties by sitelinks. Measured on the full catalog: 29 secrets at 100+, 418 at 60+, 2,102 at 40+.
+
+**N10 slice: constraint cards and player facts (2026-11-25).** For `HIGH_PRESS` (`08` §20.5, ADR-0027):
+- **No new source:** cards and facts come from careers, countries, birth years, lineups (positions) and finals with lineups (honours), read straight from `core`.
+- **`kb bundle --press-rounds N`** (`kb/press.py`; `--press-min-player-sitelinks` 40, `--press-min-base-pool` 40, `--press-config config/press.toml`) writes the two files and `N` base-card rounds spread over difficulties, and prints the §20.5 measurement. The card rules (era windows, honours, club and country minimums, the stable-seasons rule) are `config/press.toml`, because they are open (DEC-89).
+- **Facts have a time:** a league card needs a spell in a season the club played that league (league matches in `core.match`, 2012-13 on; before that only a club in the league at both ends of our data), never the club's league today (`core.club_league`); a club card needs a spell our league lineups do not contradict.
+- **Measured on dev-0016 (2026-11-25):** 2,102 eligible players, 300 cards (`CLUB` 206, `ORIGIN` 71, `LEAGUE` 8, `HONOUR` 8, `POSITION` 4, `ERA` 3), 86 base cards with 40+ players; dealer rounds in 3-round battles with burned names reach depth 4 in 73%, depth 5 in 34%; a full hand at depth 4 in 42%. Euro and AFCON finals have no lineups yet, so they give no honour card.
 
 **D.3d: typed match tables (resolved).**
 - `core.competition` (ref, kind `LEAGUE` | `CUP` | `INTERNATIONAL`, tier, country) and `core.edition` (competition, season label, final year, winner, runner-up, host).
@@ -462,7 +506,7 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 **D.3f: quality gates (deterministic, fail the run).**
 - A match's score equals its goals per team; a lineup has 11 starters and at most one captain per team.
 - An assist comes from the scoring team's lineup (found on 2026-11-17: a Liverpool assist credited to a Leicester player).
-- Numeric answers for `VAULT` are 0–9; every answer entity has an en and an ar name (§4.2).
+- Numeric answers for `VAULT` are non-negative integers (`SHIRT_NUMBER` 1–99); every answer entity has an en and an ar name (§4.2).
 - Every run prints facts per type per tier, link rate per source, and conflicts per source pair.
 
 #### Measured so far (2026-11-17, downloaded files)

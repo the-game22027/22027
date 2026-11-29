@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from kb.auctions import KNOWN_PLAYER_MIN_SITELINKS, GoalList, eligible_goal_lists, title_of
 from kb.generate import LICENSES, SOURCES, Names
 from kb.normalize import matching_form_of_name
+from kb.topics import TOPIC_PIECES_KEY, topic_pieces
 
 LOCALES = ("en", "ar")
 # A letter counts in a language only in its own alphabet: an Arabic alias written in Latin letters says
@@ -205,6 +206,12 @@ def _hex_line(
         "type": "GAME",
         "gameType": "HEX",
         "category": "hexes",
+        # Topics (07 §5.9): one piece per question; a board takes a topic only when most of it is in it.
+        TOPIC_PIECES_KEY: [
+            topic_pieces(clubs=[item.goal_list.team_ref], competitions=[item.goal_list.competition_key])
+            for _, picked in board
+            for item in picked
+        ],
         "difficulty": round(sum(difficulties) / len(difficulties)),
         "content": {
             "size": size,

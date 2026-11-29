@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الضغط العالي · نتيجة الجولة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="HighPress" mode="{{ worldMode }}" depth="{{ depth }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="الضغط العالي" round="جولة 2 من 3" segment-no="2" me-score="{{ meScore }}" rival-score="{{ rivalScore }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <div style="position: absolute; top: 124px; left: 16px; right: 16px; display: flex; gap: 6px">
+    <button type="button" onClick="{{ showProven }}" style="flex: 1; min-height: 44px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ provenBg }}; color: {{ provenColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">عرفتها</button>
+    <button type="button" onClick="{{ showFailed }}" style="flex: 1; min-height: 44px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ failedBg }}; color: {{ failedColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">مقدرتش تثبت</button>
+    <button type="button" onClick="{{ showTimeout }}" style="flex: 1; min-height: 44px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ timeoutBg }}; color: {{ timeoutColor }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">الوقت خلص</button>
+  </div>
+
+  <div role="status" style="position: absolute; top: 180px; left: 16px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+    <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 36px; line-height: 1.1; color: {{ headlineColor }}">{{ headline }}</h1>
+    <span style="font-size: 13px; color: #93A89A">{{ summaryLine }}</span>
+    <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 22px; color: {{ pointsColor }}">{{ pointsLine }}</span>
+  </div>
+
+  <section aria-label="الإثبات" style="position: absolute; top: 300px; left: 16px; right: 16px; bottom: 128px; box-sizing: border-box; padding: 14px; border-radius: 18px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.14); display: flex; flex-direction: column; gap: 8px; overflow-y: auto">
+    <sc-if value="{{ hasNamed }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 12px; background: #15261C; border: {{ namedBorder }}">
+        <span style="font-size: 12px; color: #93A89A">{{ namedBy }}</span>
+        <span style="font-size: 16px; font-weight: 600">{{ namedPlayer }}</span>
+      </div>
+    </sc-if>
+    <ul aria-label="الكروت" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{ checks }}" as="check" hint-placeholder-count="5">
+        <li style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: #15261C; border: {{ check.border }}">
+          <span aria-label="{{ check.markAria }}" style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: {{ check.markBg }}; display: flex; align-items: center; justify-content: center">
+            <sc-if value="{{ check.fits }}" hint-placeholder-val="{{ true }}">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#07110C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5 L5 9 L10 3"></path></svg>
+            </sc-if>
+            <sc-if value="{{ check.misses }}" hint-placeholder-val="{{ false }}">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#07110C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3 L9 9 M9 3 L3 9"></path></svg>
+            </sc-if>
+          </span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+            <span style="font-size: 12.5px; font-weight: 600">{{ check.label }}</span>
+            <span style="font-size: 11px; color: {{ check.byColor }}">{{ check.by }}</span>
+          </span>
+          <span style="flex: none; max-width: 140px; font-size: 11px; color: #93A89A; text-align: left">{{ check.evidence }}</span>
+        </li>
+      </sc-for>
+    </ul>
+    <div style="padding: 8px 10px; border-radius: 12px; border: 1px dashed rgba(238,243,234,0.18); display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; font-weight: 600">{{ examplesTitle }}</span>
+      <span style="font-size: 12px; color: #93A89A; line-height: 1.6">{{ examples }}</span>
+    </div>
+    <sc-if value="{{ hasBurn }}" hint-placeholder-val="{{ true }}">
+      <span style="font-size: 11.5px; color: #93A89A">{{ burnLine }}</span>
+    </sc-if>
+  </section>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; gap: 8px">
+      <a href="PressPlay.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">الجولة الجاية</a>
+      <a href="BattleEnd.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">نهاية الماتش</a>
+    </div>
+    <button type="button" style="min-height: 44px; background: none; border: 0; color: #93A89A; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer">في كارت أو معلومة غلط؟ بلّغ</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const view = (this.state && this.state.view) || 'proven';
+    const card = (label, by, fits, evidence) => ({
+      label,
+      by: by === 'base' ? 'الأساس' : by === 'me' ? 'أنت حطيته' : 'كريم حطه',
+      byColor: by === 'base' ? '#93A89A' : by === 'me' ? '#FFB21A' : '#5BB8FF',
+      fits: fits === true,
+      misses: fits === false,
+      markAria: fits === true ? 'ينطبق' : fits === false ? 'لا ينطبق' : '',
+      markBg: fits === true ? '#2FD36B' : fits === false ? '#F0443A' : '#1D3326',
+      border: fits === true ? '1px solid rgba(47,211,107,0.35)' : fits === false ? '1px solid rgba(240,68,58,0.35)' : '1px solid rgba(238,243,234,0.10)',
+      evidence,
+    });
+    const views = {
+      proven: {
+        worldMode: 'win',
+        depth: '5',
+        meScore: '40',
+        rivalScore: '16',
+        headline: 'عرفتها وخدت الجايزة!',
+        headlineColor: '#2FD36B',
+        summaryLine: 'كريم حط «لعب في تشيلسي» وانت قلت «أنا عارف»',
+        pointsLine: '+34 ليك',
+        pointsColor: '#FFB21A',
+        hasNamed: true,
+        namedBy: 'انت قلت',
+        namedPlayer: 'تيبو كورتوا',
+        namedBorder: '1px solid rgba(47,211,107,0.45)',
+        checks: [
+          card('لعب في ريال مدريد', 'base', true, 'ريال مدريد 2018–'),
+          card('كسب دوري أبطال أوروبا (من 2014)', 'me', true, 'نهائي 2022، 2024'),
+          card('مواليد بعد 1990', 'rival', true, 'مواليد 1992'),
+          card('لعب في الدوري الإنجليزي', 'me', true, 'تشيلسي 2014–2018'),
+          card('لعب في تشيلسي', 'rival', true, 'تشيلسي 2011–2018'),
+        ],
+        examplesTitle: 'كان ينفع كمان',
+        examples: 'أنطونيو روديجر',
+        hasBurn: true,
+        burnLine: 'تيبو كورتوا اتحرق: محدش يقدر يقوله تاني في الماتش ده.',
+      },
+      failed: {
+        worldMode: 'lose',
+        depth: '4',
+        meScore: '6',
+        rivalScore: '40',
+        headline: 'مقدرتش تثبت',
+        headlineColor: '#F0443A',
+        summaryLine: 'حطيت «لعب في الدوري الإنجليزي» وكريم قالك «أثبت!»',
+        pointsLine: '+24 لكريم',
+        pointsColor: '#5BB8FF',
+        hasNamed: true,
+        namedBy: 'انت قلت',
+        namedPlayer: 'كريم بنزيما',
+        namedBorder: '1px solid rgba(240,68,58,0.45)',
+        checks: [
+          card('لعب في ريال مدريد', 'base', true, 'ريال مدريد 2009–2023'),
+          card('كسب دوري أبطال أوروبا (من 2014)', 'me', true, 'نهائي 2014، 2016، 2017، 2018، 2022'),
+          card('مواليد بعد 1990', 'rival', false, 'مواليد 1987'),
+          card('لعب في الدوري الإنجليزي', 'me', false, 'مش في سجلاتنا'),
+        ],
+        examplesTitle: 'كانوا ينفعوا',
+        examples: 'رافائيل فاران، كاسيميرو، تيبو كورتوا، أنطونيو روديجر',
+        hasBurn: true,
+        burnLine: 'كريم بنزيما اتحرق لآخر الماتش، حتى لو كان غلط.',
+      },
+      timeout: {
+        worldMode: 'lose',
+        depth: '3',
+        meScore: '6',
+        rivalScore: '32',
+        headline: 'الوقت خلص عليك',
+        headlineColor: '#F0443A',
+        summaryLine: 'محطتش كارت ولا قلت «أثبت!» في الـ 12 ثانية',
+        pointsLine: '+16 لكريم',
+        pointsColor: '#5BB8FF',
+        hasNamed: false,
+        namedBy: '',
+        namedPlayer: '',
+        namedBorder: 'none',
+        checks: [
+          card('لعب في ريال مدريد', 'base', null, ''),
+          card('كسب دوري أبطال أوروبا (من 2014)', 'me', null, ''),
+          card('مواليد بعد 1990', 'rival', null, ''),
+        ],
+        examplesTitle: 'أسماء كانت تنفع',
+        examples: 'فينيسيوس جونيور، جود بيلينجهام، تيبو كورتوا، كاسيميرو، رافائيل فاران',
+        hasBurn: false,
+        burnLine: '',
+      },
+    };
+    const chosen = (name) => ({ bg: view === name ? '#FFB21A' : '#15261C', color: view === name ? '#1A1200' : '#93A89A' });
+    return Object.assign({}, views[view] || views.proven, {
+      provenBg: chosen('proven').bg,
+      provenColor: chosen('proven').color,
+      failedBg: chosen('failed').bg,
+      failedColor: chosen('failed').color,
+      timeoutBg: chosen('timeout').bg,
+      timeoutColor: chosen('timeout').color,
+      showProven: () => this.setState({ view: 'proven' }),
+      showFailed: () => this.setState({ view: 'failed' }),
+      showTimeout: () => this.setState({ view: 'timeout' }),
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2481 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "AnswerBar.dc.html": {
+   "h": 190,
+   "page": "match",
+   "title": "Battle / Answer bar",
+   "w": 390,
+   "x": 470,
+   "y": 1244
+  },
+  "ArenaHome.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "العب · الرئيسية",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "ArenaLeave.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "هتلغي البحث؟",
+   "w": 390,
+   "x": 940,
+   "y": 1244
+  },
+  "ArenaSearching.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "بندوّر على خصم",
+   "w": 390,
+   "x": 470,
+   "y": 1244
+  },
+  "AuctionAllIn.dc.html": {
+   "h": 844,
+   "page": "auction",
+   "title": "كله يا عم! (بـ 2 نقطة)",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "AuctionBid.dc.html": {
+   "h": 844,
+   "page": "auction",
+   "title": "المزايدة · ارفع أو اتفضل ورّيني",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "AuctionHall.dc.html": {
+   "h": 844,
+   "page": "auction",
+   "title": "عالم المزاد · قاعة المزاد",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "AuctionPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "auction",
+   "title": "المزاد · اختار وزايد واثبت (تفاعلية)",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "AuctionProve.dc.html": {
+   "h": 844,
+   "page": "auction",
+   "title": "اثبت كلامك · الإجابات مباشر",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "AuctionResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "auction",
+   "title": "نتيجة الجولة · كشف القائمة",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "AuctionRivalProve.dc.html": {
+   "h": 844,
+   "page": "auction",
+   "title": "البوت بيثبت المزايدة (مباشر)",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "AuctionSteal.dc.html": {
+   "h": 844,
+   "page": "auction",
+   "title": "خصمك وقع · فرصة سرقة الجولة",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "BattleBar.dc.html": {
+   "h": 120,
+   "page": "match",
+   "title": "Battle / Top bar",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "BattleEnd.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "match",
+   "title": "نهاية الماتش",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "BuzzerAnswering.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "buzzer",
+   "title": "دوست بازر · اكتب الإجابة",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "BuzzerResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "buzzer",
+   "title": "إجابة صح",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "BuzzerReveal.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "buzzer",
+   "title": "السؤال بيتكشف",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "BuzzerRivalWrong.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "buzzer",
+   "title": "خصمك جاوب غلط",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "BuzzerRivalAnswering.dc.html": {
+   "h": 844,
+   "page": "buzzer",
+   "title": "خصمك داس بازر",
+   "w": 390,
+   "x": 0,
+   "y": 964
+  },
+  "BuzzerLockedOut.dc.html": {
+   "h": 844,
+   "page": "buzzer",
+   "title": "جاوبت غلط · اتقفلت",
+   "w": 390,
+   "x": 470,
+   "y": 964
+  },
+  "BuzzerRoundLost.dc.html": {
+   "h": 844,
+   "page": "buzzer",
+   "title": "الجولة راحت (خصمك أو محدش)",
+   "w": 390,
+   "x": 940,
+   "y": 964
+  },
+  "Details.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "تفاصيل الماتش · التصويت مفتوح",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "DressingRoom.dc.html": {
+   "h": 844,
+   "page": "lineup",
+   "title": "عالم اللعبة · التشكيلة",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "ForgedCaught.dc.html": {
+   "h": 844,
+   "page": "forged",
+   "title": "كشفتها · الختم والصح",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "ForgedDesk.dc.html": {
+   "h": 844,
+   "page": "forged",
+   "title": "مكتب التزوير · العالم (mode)",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "ForgedFooled.dc.html": {
+   "h": 844,
+   "page": "forged",
+   "title": "عدّت عليك · كريم +2",
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "ForgedForge.dc.html": {
+   "h": 844,
+   "page": "forged",
+   "title": "زوّر لكريم · دوس على اسم",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "ForgedIntro.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "forged",
+   "title": "قبل الفقرة · إزاي تلعب",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "ForgedInvestigate.dc.html": {
+   "h": 844,
+   "page": "forged",
+   "title": "حقّق · الكارت اللي اتزوّرلك",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "ForgedLens.dc.html": {
+   "h": 844,
+   "page": "forged",
+   "title": "العدسة · التزوير في التشكيلة",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "ForgedPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "forged",
+   "title": "مضروبة · زوّر وحقّق (تفاعلية)",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "ForgedRejected.dc.html": {
+   "h": 844,
+   "page": "forged",
+   "title": "السيرفر رفض الكدبة · لازم من نفس الفريق",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "ForgedResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "forged",
+   "title": "ملف القضية · كدبة الماتش",
+   "w": 390,
+   "x": 3760,
+   "y": 0
+  },
+  "GridBoard.dc.html": {
+   "h": 340,
+   "page": "match",
+   "title": "Grid / Board",
+   "w": 342,
+   "x": 940,
+   "y": 1244
+  },
+  "GridMyTurn.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "grid",
+   "title": "دورك",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "GridResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "grid",
+   "title": "كسبت الجولة",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "GridRivalMissed.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "grid",
+   "title": "دور خصمك · إجابة غلط",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "GridRps.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "grid",
+   "title": "مين يبدأ؟ (حجرة ورقة مقص)",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "GridRpsResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "grid",
+   "title": "أنت اللي هتبدأ",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "HexClaimed.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "خدت الخلية · كشف باقي الأسماء",
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "HexClear.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "شيلها · شيل خلية من كريم",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "HexField.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "عالم اللعبة · ملعب الهجمة",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "HexIntro.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "قبل الفقرة · إزاي تلعب",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "HexLocked.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "اسم غلط · مقفول 3 ثواني",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "HexMyPick.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "دورك تختار · 5 ثواني",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "HexPlay.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "الهجمة · اختار واتسابق وشيلها (تفاعلية)",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "HexRace.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "السباق · جاوب بأول حرف",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "HexResult.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "نتيجة اللوحة · جووول بالتوصيل",
+   "w": 390,
+   "x": 3760,
+   "y": 0
+  },
+  "HexWrongLetter.dc.html": {
+   "h": 844,
+   "page": "hex",
+   "title": "حرف غلط · من غير قفل",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "HighPress.dc.html": {
+   "h": 844,
+   "page": "press",
+   "title": "عالم اللعبة · الضغط العالي",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "ImposterCaught.dc.html": {
+   "h": 844,
+   "page": "imposter",
+   "title": "اتمسك · مستنيين تخمينه",
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "ImposterIntro.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "imposter",
+   "title": "قبل الفقرة · إزاي تلعب",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "ImposterLastGuess.dc.html": {
+   "h": 844,
+   "page": "imposter",
+   "title": "إنت اتمسكت · التخمين الأخير",
+   "w": 390,
+   "x": 3760,
+   "y": 0
+  },
+  "ImposterMyClue.dc.html": {
+   "h": 844,
+   "page": "imposter",
+   "title": "دورك · تلميح واحد",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "ImposterPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "imposter",
+   "title": "المندس · لمّح وصوّت واكشف (تفاعلية)",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "ImposterRefused.dc.html": {
+   "h": 844,
+   "page": "imposter",
+   "title": "تلميح فيه اسم لاعب · اترفض",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "ImposterResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "imposter",
+   "title": "مين صوّت لمين · النقط",
+   "w": 390,
+   "x": 4230,
+   "y": 0
+  },
+  "ImposterRole.dc.html": {
+   "h": 844,
+   "page": "imposter",
+   "title": "اللاعب السري · كارت الدور",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "ImposterVote.dc.html": {
+   "h": 844,
+   "page": "imposter",
+   "title": "التصويت · مين المندس؟",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "ImposterYouAre.dc.html": {
+   "h": 844,
+   "page": "imposter",
+   "title": "إنت المندس · كارت الدور",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "Invite.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "عزومة على أوضة",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "LineupHints.dc.html": {
+   "h": 844,
+   "page": "lineup",
+   "title": "0:30 · أول حرف من كل اسم",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "LineupIntro.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "lineup",
+   "title": "قبل الفقرة · إزاي تلعب",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "LineupLockout.dc.html": {
+   "h": 844,
+   "page": "lineup",
+   "title": "اسم غلط · مقفول ثانيتين",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "LineupMidway.dc.html": {
+   "h": 844,
+   "page": "lineup",
+   "title": "نص الجولة · الاتنين بيكتبوا",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "LineupPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "lineup",
+   "title": "التشكيلة · اكتب واكشف المندس (تفاعلية)",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "LineupResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "lineup",
+   "title": "نتيجة الفقرة · الـ 3 تشكيلات",
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "LineupReveal.dc.html": {
+   "h": 844,
+   "page": "lineup",
+   "title": "آخر الجولة · كشف الـ 11 بالأرقام",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "LineupUnmasked.dc.html": {
+   "h": 844,
+   "page": "lineup",
+   "title": "المندس اتكشف · +3",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "Main.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "الماتشات · النهارده",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "MatchCard.dc.html": {
+   "h": 230,
+   "page": "app",
+   "title": "Card / Match",
+   "w": 342,
+   "x": 470,
+   "y": 2488
+  },
+  "MatchFound.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "match",
+   "title": "لقينالك خصم",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "Minefield.dc.html": {
+   "h": 844,
+   "page": "mines",
+   "title": "عالم لغم · ملعب الألغام",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "MinesBoom.dc.html": {
+   "h": 844,
+   "page": "mines",
+   "title": "بوووم · انفجر اللغم",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "MinesBotTurn.dc.html": {
+   "h": 844,
+   "page": "mines",
+   "title": "دور البوت · انتهاء الوقت",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "MinesDetector.dc.html": {
+   "h": 844,
+   "page": "mines",
+   "title": "كاشف الألغام (−3 ث)",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "MinesMyTurn.dc.html": {
+   "h": 844,
+   "page": "mines",
+   "title": "دورك · القلوب والألغام",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "MinesPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "mines",
+   "title": "لغم · ادفن والعب (تفاعلية)",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "MinesResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "mines",
+   "title": "نتيجة الجولة · كشف الألغام",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "Nav.dc.html": {
+   "h": 118,
+   "is_interactive": true,
+   "page": "app",
+   "title": "Nav / Tab bar",
+   "w": 390,
+   "x": 0,
+   "y": 2488
+  },
+  "NoMatches.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "مفيش ماتشات اليوم ده",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "OnboardBattle.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "أول مرة 1 · ماتش أسئلة لايف",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "OnboardLeague.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "أول مرة 3 · الشلة والترتيب",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "OnboardPredict.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "أول مرة 2 · توقّع قبل الصفارة",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "OneTwoBurned.dc.html": {
+   "h": 844,
+   "page": "onetwo",
+   "title": "اسم اتحرق · الرالي للي باصى",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "OneTwoIntro.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onetwo",
+   "title": "قبل الفقرة · إزاي تلعب",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "OneTwoMyPass.dc.html": {
+   "h": 844,
+   "page": "onetwo",
+   "title": "دورك تباصي · اختار سؤال خصمك",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "OneTwoPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onetwo",
+   "title": "وان تو · باصي ورجّع (تفاعلية)",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "OneTwoReceive.dc.html": {
+   "h": 844,
+   "page": "onetwo",
+   "title": "كريم باصيلك · 10 ثواني ومحاولة",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "OneTwoResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onetwo",
+   "title": "نتيجة الرالي · السلسلة بالدليل",
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "OneTwoRivalAnswering.dc.html": {
+   "h": 844,
+   "page": "onetwo",
+   "title": "باصيت لكريم · بيدوّر على اسم",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "OneTwoRivalPass.dc.html": {
+   "h": 844,
+   "page": "onetwo",
+   "title": "كريم بيختار · العروض قدام الاتنين",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "Pitch.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "Background / Pitch at night",
+   "w": 390,
+   "x": 892,
+   "y": 2488
+  },
+  "PlayGameSheet.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "العب · لعبة (الخزنة)",
+   "w": 390,
+   "x": 470,
+   "y": 3880
+  },
+  "PlayHome.dc.html": {
+   "h": 1480,
+   "page": "app",
+   "title": "العب · الألعاب",
+   "w": 390,
+   "x": 0,
+   "y": 3880
+  },
+  "PressChallenged.dc.html": {
+   "h": 844,
+   "page": "press",
+   "title": "كريم قالك أثبت! · 15 ثانية",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "PressIntro.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "press",
+   "title": "قبل الفقرة · إزاي تلعب",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "PressMaxDepth.dc.html": {
+   "h": 844,
+   "page": "press",
+   "title": "الضغط وصل للآخر · 5 كروت",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "PressMyTurn.dc.html": {
+   "h": 844,
+   "page": "press",
+   "title": "دورك · 3 كروت مستخبية",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "PressPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "press",
+   "title": "الضغط العالي · حط واضغط وأثبت (تفاعلية)",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "PressResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "press",
+   "title": "نتيجة الجولة · الإثبات بالدليل",
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "PressRivalProving.dc.html": {
+   "h": 844,
+   "page": "press",
+   "title": "قلت لكريم أثبت! · بيكتب",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "PressRivalTurn.dc.html": {
+   "h": 844,
+   "page": "press",
+   "title": "دور كريم · كروته مقلوبة",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "RallyPitch.dc.html": {
+   "h": 844,
+   "page": "onetwo",
+   "title": "عالم اللعبة · ملعب التمرير",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "RoomBar.dc.html": {
+   "h": 120,
+   "page": "match",
+   "title": "Battle / Room bar (4–8 players)",
+   "w": 390,
+   "x": 0,
+   "y": 1484
+  },
+  "SegmentIntro.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "match",
+   "title": "الفقرة الجاية",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "SignIn.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "الدخول",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "Spotlight.dc.html": {
+   "h": 844,
+   "page": "imposter",
+   "title": "عالم اللعبة · الترابيزة تحت اللمبة",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "Squad.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "الشلة · صحابي",
+   "w": 390,
+   "x": 0,
+   "y": 5908
+  },
+  "SquadLeagues.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "الشلة · الدوريات",
+   "w": 390,
+   "x": 470,
+   "y": 5908
+  },
+  "Studio.dc.html": {
+   "h": 844,
+   "page": "buzzer",
+   "title": "عالم البازر · الاستوديو",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "SyncAnswering.dc.html": {
+   "h": 844,
+   "page": "sync",
+   "title": "اكتب اسم · 4 بيفكروا",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "SyncIntro.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "sync",
+   "title": "قبل الفقرة · إزاي تلعب",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "SyncLocked.dc.html": {
+   "h": 844,
+   "page": "sync",
+   "title": "قفلت · مستنيين الباقي",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "SyncMatched.dc.html": {
+   "h": 844,
+   "page": "sync",
+   "title": "اتسجّل اسمك · اقفل أو غيّر",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "SyncPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "sync",
+   "title": "توارد · اكتب واقفل (تفاعلية)",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "SyncRadar.dc.html": {
+   "h": 844,
+   "page": "sync",
+   "title": "الرادار · العالم (mode)",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "SyncRejected.dc.html": {
+   "h": 844,
+   "page": "sync",
+   "title": "الاسم مش في القايمة · محاولة راحت",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "SyncResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "sync",
+   "title": "الترتيب · المراكز بتتشارك",
+   "w": 390,
+   "x": 4230,
+   "y": 0
+  },
+  "SyncRevealAll.dc.html": {
+   "h": 844,
+   "page": "sync",
+   "title": "اتفقتوا كلكم · نقطة بس",
+   "w": 390,
+   "x": 3760,
+   "y": 0
+  },
+  "SyncRevealAlone.dc.html": {
+   "h": 844,
+   "page": "sync",
+   "title": "لوحدك · صفر",
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "SyncRevealGroup.dc.html": {
+   "h": 844,
+   "page": "sync",
+   "title": "توارد! · 3 على نفس الاسم",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "TacticsBoard.dc.html": {
+   "h": 844,
+   "page": "grid",
+   "title": "عالم إكس أو · سبورة التكتيك",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "ThreadIntro.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "thread",
+   "title": "قبل الفقرة · إزاي تلعب",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "ThreadJump.dc.html": {
+   "h": 844,
+   "page": "thread",
+   "title": "القفزة · سؤال واحد بأوضتين",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "ThreadLine.dc.html": {
+   "h": 844,
+   "page": "thread",
+   "title": "عالم اللعبة · الخيط",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "ThreadLocked.dc.html": {
+   "h": 844,
+   "page": "thread",
+   "title": "غلط · مقفول 3، 6، 9 ثواني",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "ThreadNextRoom.dc.html": {
+   "h": 844,
+   "page": "thread",
+   "title": "صح · الأوضة 2 بتشاور على اللي قبلها",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "ThreadPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "thread",
+   "title": "الخيط · جاوب واجري واقفز (تفاعلية)",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "ThreadResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "thread",
+   "title": "نتيجة الفقرة · الـ 3 خيوط",
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "ThreadReveal.dc.html": {
+   "h": 844,
+   "page": "thread",
+   "title": "آخر الخيط · الـ 5 أوض بالإجابات",
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "ThreadRivalAhead.dc.html": {
+   "h": 844,
+   "page": "thread",
+   "title": "كريم سابقك · بتشوف أوضته بس، مش سؤاله",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "Vault.dc.html": {
+   "h": 844,
+   "page": "vault",
+   "title": "عالم الخزنة · باب الخزنة",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "VaultLeak.dc.html": {
+   "h": 844,
+   "page": "vault",
+   "title": "رقم اتكشف للاتنين",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "VaultLocked.dc.html": {
+   "h": 844,
+   "page": "vault",
+   "title": "كود غلط · قفلت عليك",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "VaultOpened.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "vault",
+   "title": "فتحت الخزنة",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "VaultPlay.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "vault",
+   "title": "الخزنة · العب (تفاعلية)",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "ScreenHeader.dc.html": {
+   "x": 1362,
+   "y": 2488,
+   "w": 390,
+   "h": 104,
+   "title": "Header / Screen title",
+   "page": "app"
+  },
+  "RoomSetup.dc.html": {
+   "x": 0,
+   "y": 7300,
+   "w": 390,
+   "h": 1240,
+   "title": "الأوضة · اختار الألعاب",
+   "page": "app",
+   "is_interactive": true
+  },
+  "RoomLobby.dc.html": {
+   "x": 470,
+   "y": 7300,
+   "w": 390,
+   "h": 844,
+   "title": "الأوضة · إنت الهوست",
+   "page": "app"
+  },
+  "RoomLobbyMember.dc.html": {
+   "x": 940,
+   "y": 7300,
+   "w": 390,
+   "h": 844,
+   "title": "الأوضة · مستني الهوست",
+   "page": "app"
+  },
+  "RoomInviteSheet.dc.html": {
+   "x": 1410,
+   "y": 7300,
+   "w": 390,
+   "h": 844,
+   "title": "الأوضة · اعزم صحابك",
+   "page": "app",
+   "is_interactive": true
+  },
+  "JoinCode.dc.html": {
+   "x": 1880,
+   "y": 7300,
+   "w": 390,
+   "h": 844,
+   "title": "ادخل بكود",
+   "page": "app",
+   "is_interactive": true
+  },
+  "RoomLinkFailed.dc.html": {
+   "x": 2350,
+   "y": 7300,
+   "w": 390,
+   "h": 844,
+   "title": "اللينك مش شغال",
+   "page": "app"
+  },
+  "LeagueCreate.dc.html": {
+   "x": 0,
+   "y": 8960,
+   "w": 390,
+   "h": 844,
+   "title": "دوري جديد",
+   "page": "app",
+   "is_interactive": true
+  },
+  "LeagueCreated.dc.html": {
+   "x": 470,
+   "y": 8960,
+   "w": 390,
+   "h": 844,
+   "title": "الدوري اتعمل",
+   "page": "app"
+  },
+  "LeagueDetail.dc.html": {
+   "x": 940,
+   "y": 8960,
+   "w": 390,
+   "h": 1100,
+   "title": "الدوري · الترتيب",
+   "page": "app",
+   "is_interactive": true
+  },
+  "LeagueJoin.dc.html": {
+   "x": 1410,
+   "y": 8960,
+   "w": 390,
+   "h": 844,
+   "title": "ادخل دوري بكود",
+   "page": "app"
+  },
+  "FriendSearch.dc.html": {
+   "x": 0,
+   "y": 10480,
+   "w": 390,
+   "h": 844,
+   "title": "دوّر على صاحب",
+   "page": "app",
+   "is_interactive": true
+  },
+  "FriendRequests.dc.html": {
+   "x": 470,
+   "y": 10480,
+   "w": 390,
+   "h": 844,
+   "title": "طلبات الصداقة",
+   "page": "app"
+  },
+  "FriendProfile.dc.html": {
+   "x": 940,
+   "y": 10480,
+   "w": 390,
+   "h": 844,
+   "title": "بروفايل صاحب",
+   "page": "app"
+  },
+  "Leaderboard.dc.html": {
+   "x": 0,
+   "y": 11744,
+   "w": 390,
+   "h": 1000,
+   "title": "الترتيب",
+   "page": "app",
+   "is_interactive": true
+  },
+  "Account.dc.html": {
+   "x": 0,
+   "y": 13164,
+   "w": 390,
+   "h": 1000,
+   "title": "حسابي",
+   "page": "app"
+  },
+  "Settings.dc.html": {
+   "x": 470,
+   "y": 13164,
+   "w": 390,
+   "h": 1000,
+   "title": "الإعدادات",
+   "page": "app",
+   "is_interactive": true
+  },
+  "PlayerCardSetup.dc.html": {
+   "x": 940,
+   "y": 13164,
+   "w": 390,
+   "h": 844,
+   "title": "كارت اللاعب · أول مرة",
+   "page": "app",
+   "is_interactive": true
+  },
+  "Splash.dc.html": {
+   "x": 0,
+   "y": 14584,
+   "w": 390,
+   "h": 844,
+   "title": "Splash",
+   "page": "app"
+  },
+  "OfflineStates.dc.html": {
+   "x": 470,
+   "y": 14584,
+   "w": 390,
+   "h": 844,
+   "title": "مفيش نت · حصل مشكلة",
+   "page": "app"
+  },
+  "NotificationsAsk.dc.html": {
+   "x": 940,
+   "y": 14584,
+   "w": 390,
+   "h": 844,
+   "title": "نبعتلك إشعارات؟",
+   "page": "app"
+  },
+  "PasswordSignIn.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "الدخول باليوزرنيم",
+   "w": 390,
+   "x": 2320,
+   "y": 0
+  },
+  "PasswordRegister.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "حساب جديد باليوزرنيم",
+   "w": 390,
+   "x": 2790,
+   "y": 0
+  },
+  "TopBar.dc.html": {
+   "h": 132,
+   "page": "overhaul",
+   "title": "Top bar · اللوجو والبروفايل تحت الكشافات",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "NavNext.dc.html": {
+   "h": 104,
+   "page": "overhaul",
+   "title": "Nav (جديد) · اكتشف بدل حسابي",
+   "w": 390,
+   "x": 0,
+   "y": 212,
+   "is_interactive": true
+  },
+  "StadiumWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم الماتشات · استاد بالليل",
+   "w": 390,
+   "x": 0,
+   "y": 1264
+  },
+  "MainNextA.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الماتشات · اختيار أ: شريط الجولة",
+   "w": 390,
+   "x": 0,
+   "y": 2528,
+   "is_interactive": true
+  },
+  "SideMenu.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "القايمة الجانبية (من صورة البروفايل)",
+   "w": 390,
+   "x": 470,
+   "y": 0,
+   "is_interactive": true
+  },
+  "Network.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "اكتشف · الطلبات والبحث",
+   "w": 390,
+   "x": 940,
+   "y": 0,
+   "is_interactive": true
+  },
+  "StandsWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم اكتشف · المدرجات",
+   "w": 390,
+   "x": 1880,
+   "y": 1264
+  },
+  "LockerWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم القايمة · غرفة اللبس",
+   "w": 390,
+   "x": 2350,
+   "y": 1264
+  },
+  "TrophyRoomWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم الترتيب · أوضة الكاسات",
+   "w": 390,
+   "x": 470,
+   "y": 1264
+  },
+  "TunnelWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم العب · النفق قبل الماتش",
+   "w": 390,
+   "x": 940,
+   "y": 1264
+  },
+  "DugoutWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم الشلة · الدكة",
+   "w": 390,
+   "x": 1410,
+   "y": 1264
+  },
+  "MainNextB.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الماتشات · اختيار ب: خط الوقت",
+   "w": 390,
+   "x": 470,
+   "y": 2528,
+   "is_interactive": true
+  },
+  "CompetitionSheet.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "فلتر الدوريات · شيت",
+   "w": 390,
+   "x": 940,
+   "y": 2528,
+   "is_interactive": true
+  },
+  "PlayHomeNext.dc.html": {
+   "h": 1640,
+   "page": "overhaul",
+   "title": "العب · الألعاب (كروت بعوالمها)",
+   "w": 390,
+   "x": 0,
+   "y": 3792,
+   "is_interactive": true
+  },
+  "GameSetup.dc.html": {
+   "h": 900,
+   "page": "overhaul",
+   "title": "العب · خصّص اللعبة",
+   "w": 390,
+   "x": 470,
+   "y": 3792,
+   "is_interactive": true
+  },
+  "RankingWorldA.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الترتيب · الخلفية أ (بقعة ضوء + منصة خافتة)",
+   "w": 390,
+   "x": 0,
+   "y": 4756,
+   "is_interactive": false
+  },
+  "RankingWorldB.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الترتيب · الخلفية ب (دواير الملعب + بقعة ضوء)",
+   "w": 390,
+   "x": 470,
+   "y": 4756,
+   "is_interactive": false
+  },
+  "SquadWorldA.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الشلة · الخلفية أ (نقط متوصلة)",
+   "w": 390,
+   "x": 940,
+   "y": 4756,
+   "is_interactive": false
+  },
+  "SquadWorldB.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الشلة · الخلفية ب (خطوط العشب)",
+   "w": 390,
+   "x": 1410,
+   "y": 4756,
+   "is_interactive": false
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-11-24T21:00:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "flow2",
+  "flow3",
+  "parts",
+  "howto",
+  "matchTitle",
+  "matchParts",
+  "matchHow",
+  "gridTitle",
+  "gridHow",
+  "buzzerTitle",
+  "buzzerHow",
+  "buzzerWorld",
+  "gridWorld",
+  "vaultTitle",
+  "vaultHow",
+  "vaultWorld",
+  "minesTitle",
+  "minesHow",
+  "minesWorld",
+  "auctionTitle",
+  "auctionHow",
+  "auctionWorld",
+  "pressTitle",
+  "pressHow",
+  "pressWorld",
+  "lineupTitle",
+  "lineupHow",
+  "lineupWorld",
+  "threadTitle",
+  "threadHow",
+  "threadWorld",
+  "note-gk8zjh",
+  "imposterTitle",
+  "imposterHow",
+  "imposterWorld",
+  "note-i1b4p8",
+  "note-h060ir",
+  "note-wszrk0",
+  "onetwoTitle",
+  "onetwoHow",
+  "onetwoWorld",
+  "forgedTitle",
+  "forgedWorld",
+  "forgedHow",
+  "hexTitle",
+  "hexWorld",
+  "hexHow",
+  "syncTitle",
+  "syncWorld",
+  "syncHow",
+  "flow0",
+  "flow0why",
+  "flow4",
+  "flow4why",
+  "flow5",
+  "flow5why",
+  "flow6",
+  "flow7",
+  "flow8",
+  "flow9",
+  "flow10",
+  "flow11",
+  "note-aysmkj",
+  "note-6cgj0n",
+  "ovTitle1",
+  "ovTitle2",
+  "ovTitle3",
+  "ovTitle4",
+  "ovFrame",
+  "ovWorlds",
+  "ovCalendar",
+  "ovPlay"
+ ],
+ "notes": {
+  "auctionHow": {
+   "fill": "teal",
+   "page": "auction",
+   "text": "Rules as built (08 §11): lot of 3 real lists from dev-0015 (titles and exact answer counts shown, DEC-76). RPS winner picks in round 1 (10 s, auto-picked on timeout); loser picks later rounds (after a BUST, pick passes). Bidding turns (8 s): open >= 1 (DEC-76), raise higher, call (اتفضل ورّيني) from turn 2, or bid full count for all-in (كله يا عم!). Proving (45 s): public live feed, 3 wrong/repeated strikes normal (1 on all-in). Bust opens 10 s steal for 1 unsaid name (DEC-76): right = STOLEN (+1), wrong/timeout = BUST (no winner). Proved = +1, proved all-in = +2. First to 3 (max 7 rounds).\n\nHow to play: on المزاد · اختار وزايد واثبت, pick one of the 3 lists (e.g. Liverpool 2018-19 UCL assisters, 12 players), raise or tap كله يا عم!, then type real names (صلاح، ماني، فيرمينو، فان دايك، أرنولد…) or a wrong name to trigger strikes and steal.\n\nPending defaults used: DEC-71 (firstMoverAfterRound1: LOSER_STARTS), DEC-77 (failed steal = BUST no winner; allIn.maxWrong: 1; first to 3, max 7 rounds; timers 10/8/45/10 s), DEC-60 (showWrongAnswers: true), DEC-33 (points 1 / 2 placeholders).",
+   "w": 360,
+   "x": 3290,
+   "y": 0
+  },
+  "auctionTitle": {
+   "kind": "title1",
+   "maxW": 3210,
+   "page": "auction",
+   "text": "المزاد",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "auctionWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "auction",
+   "text": "عالم اللعبة · قاعة المزاد",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "buzzerHow": {
+   "fill": "teal",
+   "page": "buzzer",
+   "text": "Rules as built (08 §3.1): the question appears piece by piece; the first buzz pauses it; a wrong answer locks that player out and the reveal goes on. An early right answer is worth more: 10 + 2 for every piece still hidden.\n\nPlay from السؤال بيتكشف: the pieces appear by themselves → press بازر → answer.",
+   "w": 360,
+   "x": 1880,
+   "y": 0
+  },
+  "buzzerTitle": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "buzzer",
+   "text": "البازر",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "buzzerWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "buzzer",
+   "text": "عالم اللعبة · الاستوديو بيتفاعل مع اللعب",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "flow0": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "onboarding",
+   "text": "Flow 0 · أول مرة",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "flow0why": {
+   "fill": "teal",
+   "page": "onboarding",
+   "text": "تلات شاشات بس، وكل واحدة بتتجرّب: اكتب إجابة في البازر (الاستوديو بيتلوّن صح أو غلط)، دوس + في التوقع، وغيّر فترة الترتيب. \"تخطّي\" موجود في كل شاشة. الدخول آخر خطوة: Google وFacebook وX، أو اليوزرنيم والباسورد (ADR-0031، مفيش Apple). أول دخول بحساب سوشيال يروح على كارت اللاعب: اليوزرنيم إجباري والفريق اختياري. الدخول باليوزرنيم: حالة state = wrong / locked / busy هي ردود السيرفر؛ الجهاز اللي دخل قبل كده ما يتقفلش من تخمين حد غريب. النقط في الترتيب أمثلة (DEC-01 لسه مفتوح).",
+   "w": 360,
+   "x": 1880,
+   "y": 0
+  },
+  "flow2": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "app",
+   "text": "Flow 2 · الماتشات والتوقعات",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "flow3": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "app",
+   "text": "Flow 3 · العب",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "flow4": {
+   "kind": "title1",
+   "maxW": 860,
+   "page": "app",
+   "text": "Flow 4 · العب: الألعاب",
+   "w": 240,
+   "x": 0,
+   "y": 3632
+  },
+  "flow4why": {
+   "fill": "teal",
+   "page": "app",
+   "text": "العب بيفتح على كل الألعاب في جريد. الماتش العشوائي فوق لأنه الطريق الأسرع، وبيجمع 3 فقرات من الألعاب دي (السيرفر بيختار). دوسة على لعبة بتفتح شرحها وزرار \"العبها مع صحابك\" اللي بيعمل أوضة واللعبة دي متختارة فيها. مفيش \"العب لوحدك\" (ADR-0010).",
+   "w": 360,
+   "x": 940,
+   "y": 3880
+  },
+  "flow5": {
+   "kind": "title1",
+   "maxW": 860,
+   "page": "app",
+   "text": "Flow 5 · الشلة",
+   "w": 240,
+   "x": 0,
+   "y": 5660
+  },
+  "flow5why": {
+   "fill": "teal",
+   "page": "app",
+   "text": "الشلة فيها حاجتين: صحابك (الأونلاين فوق، ومنهم تعزم على طول) والدوريات الخاصة. العزومة اللي مستنياك بتظهر فوق كبانر. \"العب معاه\" بيعمل أوضة ويعزمه في خطوة واحدة.",
+   "w": 360,
+   "x": 940,
+   "y": 5908
+  },
+  "forgedHow": {
+   "fill": "teal",
+   "page": "forged",
+   "text": "New game idea, not in docs/architecture/08 yet: rules come from the pitch page «مضروبة» (claude.ai artifact NFmVzANex2SgV3vfpV4V9p). 1v1 and rooms, live, both players play at the same time, so no rock-paper-scissors. Each round the server deals each player a different real match card: competition, year, teams, score and goal minutes are locked. Forge (25 s): change one name on the card going to your opponent: a scorer, an assist, one starter (swap in a player from that team's bench; the captain can't be swapped out here) or a captain (another starter). The server refuses a lie that isn't a player of that team in that match. Investigate (35 s): tap the name you think is forged and type the real one, or call the card clean. One try. Reveal: both cards flip together, the forged name gets a red stamp with the truth next to it. Points: found and typed right +3; found but typed wrong +1; picked something else, called clean on a forged card, or time up: the forger +2; called clean on a clean card +3. 3 rounds, highest total wins. Tools, once per match: «سيبه نضيف» (forger leaves the card clean, a bluff) and «العدسة» (investigator learns the part: goals, lineup or captain, or that the card is clean).\n\nHow to play: on «زوّر وحقّق» tap any name on كريم's card and type your lie (try «رونالدو» to see a refusal, or «إنزو فرنانديز» for Mac Allister's assist). Then find كريم's lie on your card: round 1 he put «إيسكو» in Real Madrid's lineup for «خضيرة», round 2 he leaves the card clean, round 3 «توريس» starts for «بيدرو». كريم (simulated) knows scorers best (85%) and assists least (45%). Six hand-written finals (2005, 2010, 2012, 2014, 2019, 2022); the bench lists only the subs who came on. Typos are forgiven like the server's judge.\n\nPending defaults used (all open in the pitch, no DEC yet): forge timeout = the server forges a random legal lie for you; any bench player may be swapped in; points 3/1/2/3 and the seconds are config; rooms (3+) not designed yet (pitch proposal: one forger per round in turn, +2 for each player fooled). Leaderboard points are placeholders (DEC-01).",
+   "w": 360,
+   "x": 4230,
+   "y": 0
+  },
+  "forgedTitle": {
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "forged",
+   "text": "مضروبة",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "forgedWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "forged",
+   "text": "عالم اللعبة · مكتب التزوير",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "gridHow": {
+   "fill": "teal",
+   "page": "grid",
+   "text": "Rules as built (08 §3.2): rock-paper-scissors picks who starts; turns alternate; a cell needs a player who fits its row AND column; 3 in a line wins the round; a full board is a draw.\n\nPlay from مين يبدأ؟: pick → you start → type a player → the opponent misses → you win the round.",
+   "w": 360,
+   "x": 2350,
+   "y": 0
+  },
+  "gridTitle": {
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "grid",
+   "text": "إكس أو 3×3",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "gridWorld": {
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "grid",
+   "text": "عالم اللعبة · سبورة التكتيك",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "hexHow": {
+   "fill": "teal",
+   "page": "hex",
+   "text": "Rules as built (08 §13, N4; backend and mobile data layer built): a 5×5 board of offset hex cells (odd rows shift half a cell right, up to 6 neighbours). The RPS winner picks first and connects WEST_EAST (أنت · يمين ↔ شمال, amber); the opponent connects NORTH_SOUTH (كريم · فوق ↕ تحت, blue). The picker has 5 s (pickMs) to pick an open cell (auto-picks randomly on timeout). Both players race on the cell question at once for 15 s (answerMs). First valid answer starting with the cell letter in the player language claims the cell. A right name starting with a different letter returns WRONG_LETTER (ack only, no lockout, DEC-79). A wrong name locks that player out for 3 s (lockoutMs: [3000], shown to opponent). If 15 s expire with no winner, the cell stays open and rotates to its next question. Turns alternate after every race regardless of who claimed the cell. Once per battle (clear.usesPerBattle = 1), on your pick you can tap «شيلها» and pick an opponent cell to clear it and race on its next question immediately. First to connect their two sides wins (CONNECTED, no draws on a full hex board); maxPicks = 60 ends the board with no winner (MAX_PICKS). Every race reveal shows up to 5 other valid names for the letter.\n\nHow to play: on «اختار واتسابق وشيلها», tap any empty hex cell to race against كريم (uses the same 0-1 BFS pathfinder and «شيلها» trigger as hex-rules.ts). Try cell «م» (محمد صلاح / مارسيلو), or type «فيرمينو» to see WRONG_LETTER with no lockout, or type any wrong name for the 3 s red-card lockout. Once كريم owns a cell, tap «شيلها» to clear it.\n\nDesign system note: the concept artifact used green/red for the two sides; mobile screens follow Night Match tokens (me = amber #FFB21A right/west-east, rival = blue #5BB8FF left/north-south) for consistency and color-blind clarity.",
+   "w": 360,
+   "x": 4230,
+   "y": 0
+  },
+  "hexTitle": {
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "hex",
+   "text": "الهجمة",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "hexWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "hex",
+   "text": "عالم اللعبة · ملعب الهجمة",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "howto": {
+   "fill": "teal",
+   "page": "app",
+   "text": "Preview of the Figma screens in HTML (same tokens and copy as the plugin).\n\nPress Play on الماتشات:\n• + / − on برشلونة × بايرن saves by itself\n• tap the finished match → details, vote for Man of the Match\n• the amber ball in the nav → battle mode\n• الأربع 25 in the date strip → empty day",
+   "w": 360,
+   "x": 1880,
+   "y": 0
+  },
+  "imposterHow": {
+   "fill": "teal",
+   "page": "imposter",
+   "text": "Rules as built (08 §18, P8b, DEC-58): rooms only, 4–8 friends, no bots. Everyone sees a famous footballer except the imposter, who sees only «إنت المندس». Two clue rounds in a random order (the same both rounds): one clue each, 20 s, 40 characters; a clue that names any catalog player is refused (not only the secret's, so a refusal tells the imposter nothing) and the turn goes on. Then a 30 s vote, changeable; who voted shows at once, for whom only at the reveal. Caught = the imposter alone has the most votes (a tie is no catch); a caught imposter gets 15 s for one last guess. Points: right vote +1 (+1 more if alone); the imposter +1 per player who missed them, +2 for a right guess. One round per player, everyone is imposter once.\n\nHow to play: on «لمّح وصوّت واكشف» you know the secret (محمد صلاح) and يوسف is the imposter. Give your clue on your turn (try «صلاح» to see the refusal), then vote. Next round you are the imposter (كيليان مبابي): give a clue that blends in, then type your last guess. The others are simulated; their clues take 4 s and the vote 15 s here (shortened for the preview).\n\nNew shared piece: RoomBar (page الماتش), the top bar for rooms of 4–8: one avatar per player with score, the speaker lit, a tick for who voted. Still open: the leaving rule (DEC-58; built: the imposter leaving ends the round with no winner) and report/mute for clues before strangers ever play it.",
+   "w": 360,
+   "x": 4700,
+   "y": 0
+  },
+  "imposterTitle": {
+   "kind": "title1",
+   "maxW": 4620,
+   "page": "imposter",
+   "text": "المندس",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "imposterWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "imposter",
+   "text": "عالم اللعبة · الترابيزة",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "lineupHow": {
+   "fill": "teal",
+   "page": "lineup",
+   "text": "Rules as designed (08 §14, N5, built in the backend): a famous match's starting XI with 11 empty slots (role and captain's armband only). Both players type at the same time, 60 s per round, 3 rounds. The first to type a starter takes the slot: +1, captain +2. A taken name is refused with no penalty. A wrong name locks you for 2 s (the opponent sees whom it matched, DEC-60). Three names are shown: two real starters and one fake who sat on the bench. Type the fake: +3, it is crossed out and the two real ones go to their slots with no owner. Type a real shown name: −2. One accusation per player per round. At 0:30 the first letter of every empty slot appears. Reveal: the XI with shirt numbers, who placed each, the fake and why.\n\nHow to play: on «اكتب واكشف المندس» type names (Arabic or English: صلاح، فان دايك، روبرتسون، salah…). كريم (simulated) types on a schedule and makes one wrong guess. Find the fake: شاكيري. Rounds 2 and 3: Real Madrid 2022 (he unmasks بيل at 0:36 if you don't) and Barcelona 2015 (تشافي).\n\nFound while designing: the 30 s hint must skip the two shown real starters' slots. With a letter on every empty slot, the shown name whose first letter matches no slot is the fake. The prototype skips them; 08 §14.1 step 5 needs that line (backend check).",
+   "w": 360,
+   "x": 3760,
+   "y": 0
+  },
+  "lineupTitle": {
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "lineup",
+   "text": "التشكيلة",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "lineupWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "lineup",
+   "text": "عالم اللعبة · غرفة اللبس",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "matchHow": {
+   "fill": "teal",
+   "page": "match",
+   "text": "A battle is several games in a row (الفقرات). These screens wrap every game:\n• لقينالك خصم: who you play, which games, the ready countdown\n• الفقرة الجاية: the game's name and its rule in one line\n• نهاية الماتش: place, points, every game's result\n\nMe = amber, my opponent = blue, on every screen.",
+   "w": 360,
+   "x": 1410,
+   "y": 0
+  },
+  "matchParts": {
+   "kind": "title1",
+   "maxW": 1290,
+   "page": "match",
+   "text": "Battle components",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "matchTitle": {
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "match",
+   "text": "الماتش · اللي كل الألعاب بتشاركه",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "minesHow": {
+   "fill": "teal",
+   "page": "mines",
+   "text": "Rules as built (08 §10): category of 20–40 players (here: ريال مدريد × فرنسا, 24 players from dev-0015). Bury 3 mines in secret (20 s, max 3 wrong tries, auto-filled on timeout). RPS picks first mover; 10 s turns, 3 hearts each. Safe name = +1; opponent's mine explodes (−1 heart, reveals burier); wrong/repeated/timeout = −1 heart. Mine detector once per battle (−3 s, result private to scanner). Round ends on 0 hearts, no safe answers, or maxTurns; all mines + 5 sample answers revealed.\n\nHow to play: on لغم · ادفن والعب, tap ادفن to bury كامافينجا (or type any French Real Madrid player, or a wrong name like ميسي). In turns, try تيو هرنانديز (safe), فاران (your own mine → rejected, clock keeps running), كاشف الألغام on زيدان (private mine warning), or say زيدان to trigger a blast.\n\nPending defaults used: DEC-72 (ownMine: REJECT), DEC-73 (3 mines, 20 s, 3 wrong tries, auto-fill, no swap), DEC-74 (club × nationality/decade), DEC-75 (3 hearts, detector 1/battle −3 s, tie-break hearts → safe → draw), DEC-60 (showWrongAnswers: true), DEC-33 (points 3/1/1 placeholders).",
+   "w": 360,
+   "x": 2820,
+   "y": 0
+  },
+  "minesTitle": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "mines",
+   "text": "لغم",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "minesWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "mines",
+   "text": "عالم اللعبة · ملعب الألغام",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "note-gk8zjh": {
+   "bold": false,
+   "kind": "title1",
+   "page": "thread",
+   "size": 24,
+   "text": "#page-thread",
+   "w": 240,
+   "x": 2346,
+   "y": 698
+  },
+  "note-h060ir": {
+   "bold": false,
+   "kind": "title1",
+   "page": "imposter",
+   "size": 24,
+   "text": "'f",
+   "w": 240,
+   "x": 3070,
+   "y": 886
+  },
+  "note-i1b4p8": {
+   "bold": false,
+   "kind": "title1",
+   "page": "imposter",
+   "size": 24,
+   "text": "'f",
+   "w": 240,
+   "x": 2516,
+   "y": 884
+  },
+  "note-wszrk0": {
+   "bold": false,
+   "kind": "title1",
+   "page": "imposter",
+   "size": 24,
+   "text": "'f",
+   "w": 240,
+   "x": 4034,
+   "y": 908
+  },
+  "onetwoHow": {
+   "fill": "teal",
+   "page": "onetwo",
+   "text": "Rules as built (08 §15, N8; backend and mobile data layer built): a round is one rally from a seed player. The player on the ball (the passer) picks one of up to 3 offered pass types (5 s; at the deadline the server picks one at random): faced him in a final, faced him in a knockout, scored in the same match, he set up / set him up, a club he scored against, a player who scored against them (club ball). The offer is public and never shows how many names fit. The receiver has 10 s for one typed try: a right name not said before in the battle becomes the next ball and the receiver passes; wrong, burned (the seed counts) or late = the passer wins the rally. No pass type left = dead end, nobody scores. First to 3 rallies, at most 7. The loser of a rally passes first in the next one. Every returned name is burned for the whole battle. Typed text is never shown to the opponent, only the entity it matched.\n\nHow to play: on «باصي ورجّع» tap a pass type; كريم (simulated) answers after 3 s with the best-known name he knows, and passes back the type with the fewest names. The prototype graph is 4 real Champions League finals only (2014, 2016, 2018, 2022: starters, scorers, assists), so offers often fall back to types with under 3 names and there are no knockout passes. Try: راموس, بنزيما, صلاح, مارسيلو, كاسيميرو, فان دايك, جريزمان.\n\nPending defaults used: DEC-81 (5 s pick, one try per pass, names burned for the battle, dead end = no winner, the loser passes first, at most 7 rallies), DEC-60 (the wrong entity is shown). Rally wins are the score; leaderboard points are placeholders (DEC-01).",
+   "w": 360,
+   "x": 3760,
+   "y": 0
+  },
+  "onetwoTitle": {
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "onetwo",
+   "text": "وان تو",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "onetwoWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "onetwo",
+   "text": "عالم اللعبة · ملعب التمرير",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "parts": {
+   "kind": "title1",
+   "maxW": 1300,
+   "page": "app",
+   "text": "Components",
+   "w": 240,
+   "x": 0,
+   "y": 2188
+  },
+  "pressHow": {
+   "fill": "teal",
+   "page": "press",
+   "text": "Rules as designed (08 §20, N10, not built yet): a round starts from one base card (a club, a league or an honour). On your turn (12 s) you get 3 cards only you see: one wide, one tight, one razor, tier never shown. Stack one and the pot rises 6, 10, 16, 24, 34 (max 5 cards). «أثبت!» on the opponent's last card: they must type one player who fits every card (15 s). «أنا عارف» (claim): from card 3, once per round, you prove it yourself. Right = the prover takes the pot; wrong, burned or late = the other player does. Turn timeout = the other player takes the pot. Every named player is burned for the battle. The result shows ✓/✗ per card with evidence from our data, and up to 5 players who also fitted.\n\nHow to play: on «حط واضغط وأثبت» tap a card to stack it; كريم (simulated) answers after 3 s: he stacks the tightest card he can prove, or calls «أثبت!» on you. The prototype deals from real facts of 17 Real Madrid players, so every hand stays provable. Try: كورتوا, فاران, روديجر, كاسيميرو, فينيسيوس, رونالدو, بنزيما.\n\nPending defaults used: DEC-89 (a) won = in the winning final's squad, honour cards say from when we hold finals ('من 2014'); (b) pots 6/10/16/24/34; (c) claim from depth 3, once per round; (d) 3 era windows; turn 12 s, prove 15 s, 3 rounds. DEC-60 (examples shown). Points are pots (placeholders, DEC-01).",
+   "w": 360,
+   "x": 3760,
+   "y": 0
+  },
+  "pressTitle": {
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "press",
+   "text": "الضغط العالي",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "pressWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "press",
+   "text": "عالم اللعبة · حلقات الضغط",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "syncHow": {
+   "fill": "teal",
+   "page": "sync",
+   "text": "Rules as designed (08 §21, N11, DEC-91 Pending; backend not built): a game for rooms of 3 or more, never matchmaking. Every round shows one list («جابوا جول لريال مدريد في نهائي أبطال أوروبا») and how many names it has. Everybody types ONE name from the list in secret (20 s). The server turns each text into an entity, so «رونالدو» and «كريستيانو» are the same answer; the ack tells only the sender which entity matched. A name outside the list is refused. Every send uses one of 3 tries, right or wrong, so nobody can probe the list; the last accepted answer is the one that counts. «اقفل إجابتك» freezes it and shows the others only a lock tick (RoomBar), never the name; when everybody locked the round closes early, else at 20 s. Reveal: answers are grouped by entity; a group of k players scores [0, 3, 2, 1][k-1] each (the last value repeats), so pairs pay most, alone pays 0, and everybody on one name pays little. No round winner: the places come from the sum over 7 rounds and equal points share a place (as IMPOSTER). A leaver's answers are dropped before grouping. Hidden: no answer is visible before the reveal.\n\nHow to play: on «توارد · اكتب واقفل» type a name (try «رونالدو», «ميسي» for a refusal, a typo like «رونلدو»), lock, and watch the other four lock. The four others are scripted so a round always has something to match: round 1 كريم and يوسف write رونالدو, مريم بيل, نور راموس; round 2 صلاح (كريم, يوسف), جيرارد (مريم), ماني (نور); round 3 ميسي (كريم, يوسف), مبابي (مريم), and نور never answers. The prototype has 3 rounds and 3 lists (real Champions League and World Cup final scorers; the two Real Madrid lists come from facts I am sure of, not from the app's data).\n\nPending defaults used (DEC-91): points [0, 3, 2, 1], no consensus bonus (everybody on one name gets the last value), 3 tries, early close when all locked, 3..8 players, no bot, answerCount shown. Not designed: teams for 4+ players, a crowd bot, a double-down bet. Leaderboard points are placeholders (DEC-01).",
+   "w": 360,
+   "x": 4710,
+   "y": 0
+  },
+  "syncTitle": {
+   "kind": "title1",
+   "maxW": 4600,
+   "page": "sync",
+   "text": "توارد",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "syncWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "sync",
+   "text": "عالم اللعبة · رادار التوارد",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "threadHow": {
+   "fill": "teal",
+   "page": "thread",
+   "text": "Rules as designed (08 §17, N7, built in the backend): one thread of 5 rooms. Room 1 names a final; every later question points at the previous answer without naming it («مين جاب أول جول ليهم؟»), so you can't skip a link you don't know. Both players race on the same thread at once and see only their own question; of the opponent only the room, lockouts and the jump. A wrong answer locks you 3, 6, 9 s (the last repeats) and wrong names are never shown (DEC-86). No first-letter hint (product owner, 2026-11-25: not implemented in this game). The jump (once per thread, not in the last room): one harder question that skips two rooms; wrong = lockout and the jump is gone. First to finish wins the thread; at 2:30 the higher room wins, same room = draw. Best of 3 threads.\n\nHow to play: on «جاوب واجري واقفز» type the answers (Arabic or English). Thread 1: برشلونة → راكيتيتش → إنييستا → هولندا → ستيكلنبورج. Thread 2: ريال مدريد → بيل → ليفربول → كاريوس → ألمانيا. Thread 3: ريال مدريد → رونالدو → أتلتيكو → جابي → إسبانيا. كريم (simulated) moves on a schedule (about 80 s a thread) with one wrong answer. Try the jump in room 3.\n\nNew hops (product owner, 2026-11-25, against memorized patterns; badge «جديد»): الحارس (GOALKEEPER: the team's goalkeeper in that match, from the lineup), جول الفوز (WINNING_GOAL: the goal that put them ahead for good; none when the final was level after extra time and went to penalties), جاب جولين (BRACE: the one player of that team with 2+ goals; skipped when nobody or two players did). Not built: they need 08 §17.4, the generator, and the one-answer checks. The other hops are v1 (winner, first/last scorer, assist, scored in a named final, captain, nationality).",
+   "w": 360,
+   "x": 3760,
+   "y": 0
+  },
+  "threadTitle": {
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "thread",
+   "text": "الخيط",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "threadWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "thread",
+   "text": "عالم اللعبة · خيط بين 5 أوض",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "vaultHow": {
+   "fill": "teal",
+   "page": "vault",
+   "text": "Rules as built (08 §12): 4 questions, each answer is one digit of the code. Both players race on the same vault. A try is all right or all wrong, with no hint which digit is off; a wrong try locks you out 3, 6, then 9 s. Nobody in? A digit leaks for both (45 s, then every 15 s). First to open 3 vaults wins.\n\nThe real vault from dev-0015. Play the first screen: type 7 2 2 2 to open it, or anything else to get locked out. A digit leaks after 12 s here (shortened for the preview).",
+   "w": 360,
+   "x": 1880,
+   "y": 0
+  },
+  "vaultTitle": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "vault",
+   "text": "الخزنة",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "vaultWorld": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "vault",
+   "text": "عالم اللعبة · باب الخزنة",
+   "w": 240,
+   "x": 0,
+   "y": 944
+  },
+  "flow6": {
+   "x": 0,
+   "y": 7052,
+   "text": "Flow 6 · الأوضة",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "w": 240
+  },
+  "flow7": {
+   "x": 0,
+   "y": 8712,
+   "text": "Flow 7 · الدوريات",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "w": 240
+  },
+  "flow8": {
+   "x": 0,
+   "y": 10232,
+   "text": "Flow 8 · الصحاب",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "w": 240
+  },
+  "flow9": {
+   "x": 0,
+   "y": 11496,
+   "text": "Flow 9 · الترتيب",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "w": 240
+  },
+  "flow10": {
+   "x": 0,
+   "y": 12916,
+   "text": "Flow 10 · حسابي",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "w": 240
+  },
+  "flow11": {
+   "x": 0,
+   "y": 14336,
+   "text": "Flow 11 · حالات عامة",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "w": 240
+  },
+  "note-6cgj0n": {
+   "bold": false,
+   "kind": "title1",
+   "page": "imposter",
+   "size": 24,
+   "text": "لأ",
+   "w": 240,
+   "x": 2231,
+   "y": 1055
+  },
+  "note-aysmkj": {
+   "bold": false,
+   "kind": "title1",
+   "page": "onetwo",
+   "size": 24,
+   "text": "ds'h",
+   "w": 240,
+   "x": -63,
+   "y": 215
+  },
+  "ovTitle1": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "overhaul",
+   "text": "التجديد ١ · الإطار: البار، الناف، القايمة، اكتشف",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "ovTitle2": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "overhaul",
+   "text": "عوالم التابات",
+   "w": 240,
+   "x": 0,
+   "y": 964
+  },
+  "ovTitle3": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "overhaul",
+   "text": "الماتشات: الكالندر والفلتر (اختار أ أو ب)",
+   "w": 240,
+   "x": 0,
+   "y": 2228
+  },
+  "ovTitle4": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "overhaul",
+   "text": "العب: الألعاب والتخصيص",
+   "w": 240,
+   "x": 0,
+   "y": 3492
+  },
+  "ovFrame": {
+   "fill": "teal",
+   "page": "overhaul",
+   "w": 360,
+   "x": 1410,
+   "y": 0,
+   "text": "البار العلوي ثابت وهو اللي شايل الكشافات: محدش يحط حاجة عليها. Top bar فيه اختيارين (layout): تحت الكشافات (افتراضي) أو الكشافات جوه نفس السطر. لما المحتوى يطلع تحته (scrolled) بيبقى إزاز غامق. صورة البروفايل بتفتح القايمة الجانبية زي X، وحسابي اتنقل جواها. الناف بار عايم وأوطى وليه خلفيته، لكن التابات نفسها من غير أي خلفية: التابة المختارة بيتغير لون الأيكون والاسم بتاعها بس (أصفر). واكتشف مكان حسابي."
+  },
+  "ovWorlds": {
+   "fill": "teal",
+   "page": "overhaul",
+   "w": 360,
+   "x": 2820,
+   "y": 1264,
+   "text": "كل تابة ليها عالم مرسوم SVG ثابت (مش بيتحرك مع الكيبورد). الشعاع بيطلع من الكشافات بتاعة البار. Presence: Full في التابة، Faint ورا الشيتات والقوايم. ده اللي Sonnet هيحوله لملفات SVG في الأبلكيشن."
+  },
+  "ovCalendar": {
+   "fill": "teal",
+   "page": "overhaul",
+   "w": 360,
+   "x": 1410,
+   "y": 2528,
+   "text": "تم اختيار ب (خط الوقت) للماتشات: أسبوع صغير للتنقل وفوقه اليوم على خط وقت رأسي، العنوان بتاع اليوم ثابت وإنت بتسكرول. أ (شريط الجولة) فضل هنا للمراجعة ويتمسح من الصفحة. الفلتر: زرار واحد \"كل الدوريات\" بيفتح شيت فيه الدوريات بشعاراتها وعدد ماتشاتها (اختيار أكتر من دوري)."
+  },
+  "ovPlay": {
+   "fill": "teal",
+   "page": "overhaul",
+   "w": 360,
+   "x": 940,
+   "y": 3792,
+   "text": "كل كارت فيه عالم اللعبة نفسه. أيكون (i) بتفتح شرح اللعبة خطوة خطوة. الضغط على الكارت بيفتح \"خصّص اللعبة\": عدد الجولات (من 1 لحد ضعف الأساسي)، التصنيف (للألعاب اللي ليها تصنيفات)، المستوى (مختلط / سهل / عادي / صعب) بعدد الأسئلة المتاحة، وبعدين اعمل الجولة. ده أوضة خاصة فيها اللعبة دي بس (ADR-0032): مفيش حاجة جديدة في الباك اند. زرار الخروج بقى نص \"رجوع\" تحت الكشافات بدل الأيكون."
+  }
+ },
+ "order": [
+  "MatchFound.dc.html",
+  "SegmentIntro.dc.html",
+  "BattleEnd.dc.html",
+  "BattleBar.dc.html",
+  "AnswerBar.dc.html",
+  "GridBoard.dc.html",
+  "GridRps.dc.html",
+  "GridRpsResult.dc.html",
+  "GridMyTurn.dc.html",
+  "GridRivalMissed.dc.html",
+  "GridResult.dc.html",
+  "BuzzerReveal.dc.html",
+  "BuzzerAnswering.dc.html",
+  "BuzzerRivalWrong.dc.html",
+  "BuzzerResult.dc.html",
+  "Studio.dc.html",
+  "TacticsBoard.dc.html",
+  "VaultPlay.dc.html",
+  "VaultLocked.dc.html",
+  "VaultLeak.dc.html",
+  "VaultOpened.dc.html",
+  "Vault.dc.html",
+  "MinesPlay.dc.html",
+  "MinesMyTurn.dc.html",
+  "MinesDetector.dc.html",
+  "MinesBoom.dc.html",
+  "MinesBotTurn.dc.html",
+  "MinesResult.dc.html",
+  "Minefield.dc.html",
+  "AuctionPlay.dc.html",
+  "AuctionBid.dc.html",
+  "AuctionProve.dc.html",
+  "AuctionAllIn.dc.html",
+  "AuctionSteal.dc.html",
+  "AuctionRivalProve.dc.html",
+  "AuctionResult.dc.html",
+  "AuctionHall.dc.html",
+  "PressIntro.dc.html",
+  "PressPlay.dc.html",
+  "PressMyTurn.dc.html",
+  "PressRivalTurn.dc.html",
+  "PressChallenged.dc.html",
+  "PressRivalProving.dc.html",
+  "PressMaxDepth.dc.html",
+  "PressResult.dc.html",
+  "HighPress.dc.html",
+  "LineupIntro.dc.html",
+  "LineupPlay.dc.html",
+  "LineupMidway.dc.html",
+  "LineupLockout.dc.html",
+  "LineupUnmasked.dc.html",
+  "LineupHints.dc.html",
+  "LineupReveal.dc.html",
+  "LineupResult.dc.html",
+  "DressingRoom.dc.html",
+  "ThreadIntro.dc.html",
+  "ThreadPlay.dc.html",
+  "ThreadNextRoom.dc.html",
+  "ThreadLocked.dc.html",
+  "ThreadRivalAhead.dc.html",
+  "ThreadJump.dc.html",
+  "ThreadReveal.dc.html",
+  "ThreadResult.dc.html",
+  "ThreadLine.dc.html",
+  "ImposterIntro.dc.html",
+  "ImposterPlay.dc.html",
+  "ImposterRole.dc.html",
+  "ImposterYouAre.dc.html",
+  "ImposterMyClue.dc.html",
+  "ImposterRefused.dc.html",
+  "ImposterVote.dc.html",
+  "ImposterCaught.dc.html",
+  "ImposterLastGuess.dc.html",
+  "ImposterResult.dc.html",
+  "Spotlight.dc.html",
+  "RoomBar.dc.html",
+  "OneTwoIntro.dc.html",
+  "OneTwoPlay.dc.html",
+  "OneTwoMyPass.dc.html",
+  "OneTwoRivalPass.dc.html",
+  "OneTwoReceive.dc.html",
+  "OneTwoRivalAnswering.dc.html",
+  "OneTwoBurned.dc.html",
+  "OneTwoResult.dc.html",
+  "RallyPitch.dc.html",
+  "ForgedIntro.dc.html",
+  "ForgedPlay.dc.html",
+  "ForgedForge.dc.html",
+  "ForgedRejected.dc.html",
+  "ForgedInvestigate.dc.html",
+  "ForgedLens.dc.html",
+  "ForgedCaught.dc.html",
+  "ForgedFooled.dc.html",
+  "ForgedResult.dc.html",
+  "ForgedDesk.dc.html",
+  "HexIntro.dc.html",
+  "HexPlay.dc.html",
+  "HexMyPick.dc.html",
+  "HexRace.dc.html",
+  "HexWrongLetter.dc.html",
+  "HexLocked.dc.html",
+  "HexClear.dc.html",
+  "HexClaimed.dc.html",
+  "HexResult.dc.html",
+  "HexField.dc.html",
+  "SyncIntro.dc.html",
+  "SyncPlay.dc.html",
+  "SyncAnswering.dc.html",
+  "SyncRejected.dc.html",
+  "SyncMatched.dc.html",
+  "SyncLocked.dc.html",
+  "SyncRevealGroup.dc.html",
+  "SyncRevealAlone.dc.html",
+  "SyncRevealAll.dc.html",
+  "SyncResult.dc.html",
+  "SyncRadar.dc.html",
+  "OnboardBattle.dc.html",
+  "OnboardPredict.dc.html",
+  "OnboardLeague.dc.html",
+  "SignIn.dc.html",
+  "Main.dc.html",
+  "Details.dc.html",
+  "NoMatches.dc.html",
+  "Invite.dc.html",
+  "ArenaHome.dc.html",
+  "ArenaSearching.dc.html",
+  "ArenaLeave.dc.html",
+  "Nav.dc.html",
+  "MatchCard.dc.html",
+  "Pitch.dc.html",
+  "PlayHome.dc.html",
+  "PlayGameSheet.dc.html",
+  "Squad.dc.html",
+  "SquadLeagues.dc.html",
+  "ScreenHeader.dc.html",
+  "RoomSetup.dc.html",
+  "RoomLobby.dc.html",
+  "RoomLobbyMember.dc.html",
+  "RoomInviteSheet.dc.html",
+  "JoinCode.dc.html",
+  "RoomLinkFailed.dc.html",
+  "LeagueCreate.dc.html",
+  "LeagueCreated.dc.html",
+  "LeagueDetail.dc.html",
+  "LeagueJoin.dc.html",
+  "FriendSearch.dc.html",
+  "FriendRequests.dc.html",
+  "FriendProfile.dc.html",
+  "Leaderboard.dc.html",
+  "Account.dc.html",
+  "Settings.dc.html",
+  "PlayerCardSetup.dc.html",
+  "Splash.dc.html",
+  "OfflineStates.dc.html",
+  "NotificationsAsk.dc.html",
+  "BuzzerRivalAnswering.dc.html",
+  "BuzzerLockedOut.dc.html",
+  "BuzzerRoundLost.dc.html",
+  "PasswordSignIn.dc.html",
+  "PasswordRegister.dc.html",
+  "TopBar.dc.html",
+  "NavNext.dc.html",
+  "StadiumWorld.dc.html",
+  "MainNextA.dc.html",
+  "SideMenu.dc.html",
+  "Network.dc.html",
+  "StandsWorld.dc.html",
+  "LockerWorld.dc.html",
+  "TrophyRoomWorld.dc.html",
+  "TunnelWorld.dc.html",
+  "DugoutWorld.dc.html",
+  "MainNextB.dc.html",
+  "CompetitionSheet.dc.html",
+  "PlayHomeNext.dc.html",
+  "GameSetup.dc.html",
+  "RankingWorldA.dc.html",
+  "RankingWorldB.dc.html",
+  "SquadWorldA.dc.html",
+  "SquadWorldB.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "onboarding",
+   "name": "أول مرة"
+  },
+  {
+   "id": "app",
+   "name": "التطبيق"
+  },
+  {
+   "id": "match",
+   "name": "الماتش (مشترك)"
+  },
+  {
+   "id": "grid",
+   "name": "إكس أو 3×3"
+  },
+  {
+   "id": "buzzer",
+   "name": "البازر"
+  },
+  {
+   "id": "vault",
+   "name": "الخزنة"
+  },
+  {
+   "id": "mines",
+   "name": "لغم"
+  },
+  {
+   "id": "auction",
+   "name": "المزاد"
+  },
+  {
+   "id": "press",
+   "name": "الضغط العالي"
+  },
+  {
+   "id": "lineup",
+   "name": "التشكيلة"
+  },
+  {
+   "id": "thread",
+   "name": "الخيط"
+  },
+  {
+   "id": "imposter",
+   "name": "المندس"
+  },
+  {
+   "id": "onetwo",
+   "name": "وان تو"
+  },
+  {
+   "id": "forged",
+   "name": "مضروبة"
+  },
+  {
+   "id": "hex",
+   "name": "الهجمة"
+  },
+  {
+   "id": "sync",
+   "name": "توارد"
+  },
+  {
+   "id": "overhaul",
+   "name": "التجديد ١"
+  }
+ ],
+ "title": "The Game — screen preview"
+}

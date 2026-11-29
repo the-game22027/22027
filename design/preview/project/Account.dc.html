@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حسابي</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 1000px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="box-sizing: border-box; padding: 60px 16px 0; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.15">حسابي</h1>
+      <a href="Settings.dc.html" aria-label="الإعدادات" style="width: 44px; height: 44px; border-radius: 22px; background: #15261C; color: #F3F6EF; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+      </a>
+    </div>
+
+    <section aria-label="كارت اللاعب" style="position: relative; overflow: hidden; padding: 18px; border-radius: 22px; background: #0E1B14; border: 1.5px solid #FFB21A; display: flex; align-items: center; gap: 14px">
+      <span aria-hidden="true" style="position: absolute; top: -80px; left: -60px; width: 260px; height: 200px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,178,26,0.18), rgba(0,0,0,0))"></span>
+      <span style="position: relative; width: 64px; height: 64px; flex: none; border-radius: 32px; background: #1D3326; color: #FFB21A; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">م ع</span>
+      <span style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 18px; font-weight: 600">محمد عادل</span>
+        <span style="font-size: 13px; color: #93A89A; direction: ltr; text-align: right">@m_adel</span>
+        <span style="font-size: 12px; color: #93A89A">بيشجع الزمالك</span>
+      </span>
+      <a href="PlayerCardSetup.dc.html" style="position: relative; min-height: 36px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 10px; background: #15261C; color: #FFB21A; font-size: 13px; font-weight: 600; text-decoration: none">عدّل</a>
+    </section>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+      <sc-for list="{{ stats }}" as="stat" hint-placeholder-count="4">
+        <div style="padding: 14px; border-radius: 16px; background: #0E1B14; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; color: #93A89A">{{ stat.label }}</span>
+          <strong style="font-family: Oswald, sans-serif; font-size: 26px; font-weight: 700">{{ stat.value }}</strong>
+          <span style="font-size: 12px; color: #93A89A">{{ stat.note }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <section aria-label="آخر ماتشاتك" style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600">آخر ماتشاتك</h2>
+        <a href="#" style="font-size: 13px; font-weight: 500; text-decoration: none">الكل</a>
+      </div>
+      <sc-for list="{{ recent }}" as="battle" hint-placeholder-count="3">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #0E1B14">
+          <span style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 13px; font-weight: 600">{{ battle.line }}</span>
+            <span style="font-size: 12px; color: #93A89A">{{ battle.when }}</span>
+          </span>
+          <span style="flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #15261C; font-size: 13px; font-weight: 500; color: {{ battle.color }}">
+            <span style="width: 6px; height: 6px; border-radius: 3px; background: {{ battle.color }}"></span>
+            {{ battle.result }}
+          </span>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0">
+    <dc-import name="Nav" active="profile" hint-size="390px,118px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      stats: [
+        { label: 'نقط التوقعات الشهر ده', value: '186', note: 'المركز 42' },
+        { label: 'توقعات صح', value: '61%', note: 'من 38 توقع' },
+        { label: 'ماتشات الأسئلة', value: '27 - 14', note: 'فوز - خسارة' },
+        { label: 'أحسن لعبة', value: 'الخزنة', note: 'كسبت 9 من 11' },
+      ],
+      recent: [
+        { line: 'قدام كريم سامي · بازر + خزنة + الهجمة', when: 'النهارده', result: 'فوز', color: '#2FD36B' },
+        { line: 'قدام لاعب عشوائي · التشكيلة + المزاد', when: 'امبارح', result: 'خسارة', color: '#F0443A' },
+        { line: 'أوضة شلة القهوة · المندس', when: 'امبارح', result: 'التاني', color: '#93A89A' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

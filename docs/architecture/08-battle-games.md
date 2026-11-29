@@ -9,18 +9,20 @@ Every number in this file is configuration (per game type), never a constant. Na
 | Game type (`gameType`) | Mechanic | What is revealed step by step | The answer | Players |
 |---|---|---|---|---|
 | `BUZZER` | Reveal and buzz | The words of a question | An entity from the answer catalog, or a number | 2..N |
-| `CAREER` | Reveal and buzz | A player's clubs, oldest first, with years if `showYears` | A player | 2..N |
+| `CAREER` | Reveal and buzz | A player's clubs, oldest first, with years if `showYears`. **Switched off (DEC-88):** not in the random pool or rooms; the code stays | A player | 2..N |
 | `WHO_IS_PLAYER` | Reveal and buzz | Clues about one player (nationality, position, birth year, a club, a trophy...), hardest first | A player | 2..N |
 | `GRID` | Turns on a board | Nothing: the whole 3×3 board of criteria is shown | A player who fits a cell's row and column | exactly 2 (DEC-61) |
-| `IMPOSTER` | Chat and vote (P8, DEC-58) | Not designed yet | — | rooms only |
+| `IMPOSTER` (المندس) | Clue turns and a vote (P8b, §18) | A footballer's name to all but the imposter; each player's clues | The imposter, by vote; a caught imposter guesses the name | 4..`maxPlayers`, rooms only |
 | `MINES` (لغم) | Turns with hearts, hidden mines (N1) | A category; each player first buries mines in secret | Players of the category, no repeats | 2 |
 | `AUCTION` (المزاد) | Bidding, then proof (N2) | A list title and its answer count | As many names of the list as you bid | 2 |
-| `VAULT` (الخزنة) | Simultaneous race (N3) | Four questions whose answers are digits 0–9; leaks on a timer | The whole 4-digit code, all or nothing | 2 |
+| `VAULT` (الخزنة) | Simultaneous race (N3) | Four questions with numeric answers (single or multi-digit); leaks on a timer | All 4 slot answers together, all or nothing | 2; 2..`maxPlayers` in rooms (§18.1) |
 | `HEX` (الهجمة) | Hex board race (N4) | A board of letters; a question per picked cell | A name starting with the cell's letter | 2 |
 | `LINEUP` (التشكيلة) | Simultaneous slot filling (N5) | A famous match's formation, 3 shown names (one fake) | The starting XI; accuse the fake | 2 |
 | `TIME_MACHINE` (آلة الزمن) | Turns with hearts, years going back (N6) | A tournament edition per turn | One fact about that edition | 2 |
-| `THREAD` (الخيط) | Simultaneous chained race (N7) | Five rooms, each question pointing at the previous answer | Each room's single answer | 2 |
+| `THREAD` (الخيط) | Simultaneous chained race (N7) | Five rooms, each question pointing at the previous answer | Each room's single answer | 2; 2..`maxPlayers` in rooms (§18.1) |
 | `ONE_TWO` (وان تو) | Turn-based rally on a link graph (N8) | A seed name, then each answer as the next ball | A name linked to the ball by the pass type the opponent picked | 2 |
+| `BRIDGE` (الكوبري) | Dots and boxes on a board of clubs (N9) | Nothing: the whole board is shown | A player who scored against both clubs of the picked line | 2 |
+| `HIGH_PRESS` (الضغط العالي) | Stacked constraints with a pot, challenge or claim (N10, §20; backend and mobile data layer built, screens next) | A base card, then each card a player adds | One player who fits every card on the stack | 2 |
 
 The new game types (DEC-68, plus `ONE_TWO` chosen on 2026-11-20) are designed one by one in track N; §9 holds what they share. A battle has **one** game type, chosen when it is created: by the queue the player joined (DEC-59), or by the host in a room. A battle is `roundCount` rounds of that game (DEC-31, per game type).
 
@@ -280,10 +282,29 @@ The in-game `score` (`points.*` above) decides placements inside one battle. **L
 ## 8. Question topics and difficulty in private rooms (ADR-0020, DEC-64)
 
 - **Topics:** every round carries `topics` (07 §5.9), separate from its `category`. "General" plays everything.
-- **Room setup:** in `LOBBY` the host sets `topics` (empty = General) and `difficultyLevel` (`MIXED`, `EASY`, `MEDIUM`, `HARD`; ranges in `room.difficultyLevels`). Members see them in `room:updated`. The battle snapshots them into `battles.config.selection`.
+- **Room setup:** in `LOBBY` the host sets `topics` (empty = General) and `difficultyLevel` (`MIXED`, `EASY`, `MEDIUM`, `HARD`; ranges in `room.difficultyLevels`). Members see them in `room:updated`. The battle snapshots them into `battles.config.roomFilters` (`{topics, difficulties}`).
 - **Selection:** `ContentSelector.pickContentIds` gets `topics` (any of them) and the level's `difficulties`. Seen questions are still skipped inside the filter, and the refill takes seen questions that match the filter (DEC-44).
 - **Availability:** `GET /v1/battle-topics?gameType=` lists topics with published content in the caller's locale and counts per level, so the app only offers choices that can fill a battle. A room start that cannot fill `roundCount` rounds fails with `409 NOT_ENOUGH_CONTENT` and changes nothing.
 - **Random matchmaking** stays unfiltered (DEC-65).
+
+### 8.0 Game setup (ADR-0032, design 2026-11-29)
+
+Tapping a game's card in العب opens the **game setup** screen: rounds, topics (category) and level for that one game, then a private room is created with them. It is the room machinery above with one segment: no new endpoint. Levels are the room levels (`MIXED`, `EASY`, `MEDIUM`, `HARD`), rounds go from 1 to `maxRoundsMultiplier` × the game's official count, and topics are offered only where `GET /v1/battle-topics` lists some.
+
+### 8.1 P8c build (design 2026-11-24)
+
+- **Storage (question-bank):** `questions.topics text[]` with a GIN index (02 §4), and a `question_topics` table (slug, en/ar names) filled from the manifest like `question_categories`. Re-importing a bundle updates its rounds' topics.
+- **Selection:** the content filter gets `topics` next to `difficulties`; SQL `q.topics && $topics` (any of them, DEC-64 b) on the GIN index. Empty topics = no filter.
+- **Several topics per room,** at most `rooms.maxTopics` (config, default 5). `PATCH /v1/battle-rooms/{id}` refuses an unknown slug or too many with `400 INVALID_TOPICS`; the slugs are checked against `question_topics`.
+- **Room level and topics together:** both filters apply. A game with `selection.followsRoomLevel: false` (IMPOSTER, §18.7) still follows the room's topics: an IMPOSTER room on `la-liga` plays La Liga players.
+- **Counts:** `GET /v1/battle-topics?gameType=` counts PUBLISHED, enabled rounds of that game type in the caller's locale per topic and per level (`MIXED` = all). Topics with no round are left out. Seen questions are not subtracted: the count says what exists, and a start still fails with `NOT_ENOUGH_CONTENT` when nothing can be picked. For a game that ignores the room level, every level shows the `MIXED` count.
+- **The battle snapshot** already stores the room's filters (`battles.config.selection`); `play-state` and the room view show `topics`.
+- **Not in P8c:** topics in random matchmaking (DEC-65), topic leaderboards, screens.
+- **As built (2026-11-24):**
+  - Import: a line's `topics` stay outside `content`, so a new tag changes no content hash and makes no new version; a re-import updates the tags of rounds it keeps as they are. A line with a topic the manifest does not list, or a topic twice, fails the import.
+  - Selection: `ContentFilter.topics`; `room.config.topics` reaches `pickContent` for every segment, next to the level. The snapshot is `battles.config.roomFilters` (room battles only; random battles have none), not `config.selection` as designed.
+  - `PATCH` refuses an unknown slug, a slug twice, or more than `rooms.maxTopics` with `400 INVALID_TOPICS`; `topics: []` goes back to General.
+  - `GET /v1/battle-topics` (`RoomTopicsQuery` in `battles`, `TopicQuery` in `question-bank`) counts in the caller's **account** locale, the one battles pick content in, and names topics in it. Counts follow the engine: `MIXED` keeps the game's own `selection.difficulties`, a level replaces them, a GRID counts only boards that pass `minAnswersPerCell`. A disabled game lists nothing.
 
 ## 9. New game types: shared pieces (N0, DEC-68, ADR-0023)
 
@@ -321,7 +342,7 @@ Implementation notes (N0, built 2026-11-19):
 
 | Game type | `firstMover` | Why |
 |---|---|---|
-| `GRID`, `MINES`, `HEX`, `TIME_MACHINE`, `AUCTION`, `ONE_TWO` | `RPS` | One player moves, picks, bids or passes first |
+| `GRID`, `MINES`, `HEX`, `TIME_MACHINE`, `AUCTION`, `ONE_TWO`, `BRIDGE` | `RPS` | One player moves, picks, bids or passes first |
 | `VAULT`, `THREAD`, `LINEUP` | `NONE` | Both players race on the same content at the same time |
 | Reveal and buzz | `NONE` | The first buzz decides, not a turn order |
 
@@ -332,8 +353,8 @@ Plain TypeScript in `battles/domain/games/shared/`, called by each game's own ru
 | Helper | State it keeps | Config | Used by |
 |---|---|---|---|
 | `LockoutLadder` | wrong tries per player, locked-until time | `lockoutMs: number[]` (last value repeats) | `VAULT`, `HEX`, `THREAD` |
-| `HintSchedule` | which hints are out | `hints: { firstAtMs, everyMs, max }` | `VAULT` (digit leaks), `THREAD` (first letter), `LINEUP` (first letters) |
-| `UsedAnswers` | entity ids named this round (or this battle, through `carryOver`) | `repeatCountsAsWrong: boolean` | `MINES`, `AUCTION`, `LINEUP`, `HEX`, `ONE_TWO` (battle-wide) |
+| `HintSchedule` | which hints are out | `hints: { firstAtMs, everyMs, max }` | `VAULT` (answer leaks), `THREAD` (first letter), `LINEUP` (first letters) |
+| `UsedAnswers` | entity ids named this round (or this battle, through `carryOver`) | `repeatCountsAsWrong: boolean` | `MINES`, `AUCTION`, `LINEUP`, `HEX`, `ONE_TWO` (battle-wide), `BRIDGE` |
 | `Hearts` | lives per player | `hearts: number` | `MINES`, `TIME_MACHINE` |
 | `SecretChoices` | choices per player before play | `secretChoices: { count, deadlineMs }` | `MINES` |
 
@@ -344,7 +365,7 @@ Plain TypeScript in `battles/domain/games/shared/`, called by each game's own ru
 
 ### 9.4 Order of work
 
-N0 (this section and the first-mover phase in the engine, built 2026-11-19) comes first; the helpers arrive with their first game. Then N1 `MINES` (data ready today), N2 `AUCTION`, N3 `VAULT`, N4 `HEX`, N5 `LINEUP`, then N8 `ONE_TWO` (its data exists today), N6 `TIME_MACHINE`, N7 `THREAD` (ROADMAP track N). Each N phase writes its own section (§10 onward) before any code.
+N0 (this section and the first-mover phase in the engine, built 2026-11-19) comes first; the helpers arrive with their first game. Then N1 `MINES` (data ready today), N2 `AUCTION`, N3 `VAULT`, N4 `HEX`, N5 `LINEUP`, then N8 `ONE_TWO` (its data exists today), N9 `BRIDGE` (on the same link graph), N6 `TIME_MACHINE`, N7 `THREAD` (ROADMAP track N). Each N phase writes its own section (§10 onward) before any code.
 
 
 ## 10. `MINES` (لغم, N1)
@@ -582,7 +603,7 @@ Generator (`kb bundle --auctions N`, 07 §5.8):
 
 ## 12. `VAULT` (الخزنة, N3)
 
-Chosen by the product owner on 2026-11-17 (DEC-68; demo page: https://claude.ai/artifact/UemfyXeudLmbqPPw6gZ9ZD). Each round is a vault with a 4-digit code; each digit is the answer to a football question whose answer is 0–9. Both players race on the same vault at the same time. A try is all right or all wrong, with no per-digit feedback, so guessing does not pay. First to open 3 vaults wins.
+Chosen by the product owner on 2026-11-17 (DEC-68; demo page: https://claude.ai/artifact/UemfyXeudLmbqPPw6gZ9ZD), and updated on 2026-11-25 to remove the single-digit cap. Each round is a vault with 4 numeric slots; each slot is the non-negative integer answer to a football question (single or multi-digit, such as shirt numbers 1–99, goals, shootouts, or titles). Both players race on the same vault at the same time. A try is all right or all wrong, with no per-slot feedback, so guessing does not pay. First to open 3 vaults wins.
 
 ### 12.1 A round
 
@@ -593,41 +614,41 @@ stateDiagram-v2
   OPEN --> [*]: a right try (OPENED), or roundDeadlineAt (NOBODY)
 ```
 
-1. **The vault:** a round's content is 4 questions (§12.4), shown to both players at once in `round:start`. Digit `i` of the code is the answer to question `i`.
+1. **The vault:** a round's content is 4 questions (§12.4), shown to both players at once in `round:start`. Slot `i` holds the numeric answer to question `i`. Answers are kept as separate slots (not a flat concatenated string), so `[11, 2, 3, 10]` is never confused with `[1, 12, 3, 10]` and slot widths never leak whether an answer is one or two digits.
 2. **No first mover:** both play at the same time (`firstMover: NONE`, §9.1).
-3. **A try:** `vault:try { code }` with one digit per question. The server compares the whole code.
+3. **A try:** `vault:try { answers }` with one non-negative integer per question. The server compares the whole sequence in order.
    - Right: the round ends at once, won by that player (`OPENED`). Two right tries are ordered by arrival; the second is refused with `ROUND_CLOSED`.
-   - Wrong: only the player who tried learns it (in the ack, §12.3), and nothing says which digit is wrong. That player is locked out for the next step of `lockoutMs` (`LockoutLadder`, §9.2: 3 s, 6 s, 9 s, then 9 s again); a try while locked is refused with `LOCKED_OUT` (the wrong try's ack and the snapshot carry `lockedUntil`).
-4. **Leaks:** if nobody has opened the vault, one digit is revealed to both players at `leaks.firstAtMs`, then another every `leaks.everyMs`, up to `leaks.max` (`HintSchedule`, §9.2). Which digit leaks is drawn from the unleaked ones with the seeded random source. A player who knows more digits opens after fewer leaks.
+   - Wrong: only the player who tried learns it (in the ack, §12.3), and nothing says which slot is wrong. That player is locked out for the next step of `lockoutMs` (`LockoutLadder`, §9.2: 3 s, 6 s, 9 s, then 9 s again); a try while locked is refused with `LOCKED_OUT` (the wrong try's ack and the snapshot carry `lockedUntil`).
+4. **Leaks:** if nobody has opened the vault, one slot's whole answer is revealed to both players at `leaks.firstAtMs`, then another every `leaks.everyMs`, up to `leaks.max` (`HintSchedule`, §9.2). Which slot leaks is drawn from the unleaked ones with the seeded random source. A player who knows more answers opens after fewer leaks.
 5. **Round end without an opener:** at `roundMs` the round ends with no winner (end reason `NO_WINNER`, reveal outcome `NOBODY`).
 6. **Round points:** `points.vaultOpened` to the opener.
 7. **End of the battle:** the first player whose score reaches `targetScore` (3) wins; `roundCount` is the most rounds (5, because a round can end with no winner). If the rounds run out first, scores decide as usual.
-8. **Reveal:** at the end of every round, the code and each question's answer, so the players learn the facts they missed.
+8. **Reveal:** at the end of every round, the full code (`number[]`) and each question's answer, so the players learn the facts they missed.
 9. **Players:** 2 now; the rules do not depend on the count, so rooms (P8) can use them as they are.
 
 ### 12.2 Hidden information
 
-- The opponent sees only how many tries you made (`vault:tried { participantId, tries }`), never the code you typed or when you are locked out (§9.3).
-- The answers stay on the server until a leak or the reveal; `round:start` carries the question texts only.
+- The opponent sees only how many tries you made (`vault:tried { participantId, tries }`), never the numbers you typed or when you are locked out (§9.3).
+- The answers (and their digit counts) stay on the server until a leak or the reveal; `round:start` carries the question texts and `slotCount` only (named apart from LINEUP's `slots` list, so a client never reads one as the other).
 
 ### 12.3 Protocol (details in `api/WEBSOCKET.md`)
 
 | Direction | Message | Purpose |
 |---|---|---|
-| C→S | `vault:try { roundNo, code }` | A try at the whole code (a string of `digits` digits) |
+| C→S | `vault:try { roundNo, answers }` | A try at all slots (`number[]`, one non-negative integer per question, up to 9999) |
 | S→C | ack of `vault:try` | Only to the player: `{ accepted: true, data: { opened: false, lockedUntil, tries } }` on a wrong try (§2.4, private results in acks) |
-| S→C | `round:start` | The questions in the viewer's language, `digits`, `roundDeadlineAt`, `firstLeakAt` |
-| S→C | `vault:tried` | A player's try count after a wrong try (the code is never sent) |
-| S→C | `vault:leak` | `position`, `digit`, `nextLeakAt` (null after the last) |
-| S→C | `round:result` | `reveal: { code, outcome: OPENED \| NOBODY, openedBy?, answers: [{ position, digit }] }` |
+| S→C | `round:start` | The questions in the viewer's language, `slotCount`, `roundDeadlineAt`, `firstLeakAt` |
+| S→C | `vault:tried` | A player's try count after a wrong try (the tried numbers are never sent) |
+| S→C | `vault:leak` | `position`, `answer`, `nextLeakAt` (null after the last) |
+| S→C | `round:result` | `reveal: { code: number[], outcome: OPENED \| NOBODY, openedBy?, answers: [{ position, answer }] }` |
 
-Refusals: `LOCKED_OUT`, `INVALID_CODE` (wrong length or not digits), `ROUND_CLOSED` (opened, or past the deadline).
+Refusals: `LOCKED_OUT`, `INVALID_CODE` (wrong slot count or out-of-range/non-integer number), `ROUND_CLOSED` (opened, or past the deadline).
 
 ### 12.4 Content and generator
 
 | `gameType` | Content | Accepted answers |
 |---|---|---|
-| `VAULT` | `{ questions: [{ template, text: { en, ar }, answerNumber: 0..9 } ×4] }` | None as entities: the code is the four `answerNumber`s, compared by the rules (like a `NUMBER` answer, §5.3) |
+| `VAULT` | `{ questions: [{ template, text: { en, ar }, answerNumber: 0..9999 } ×4] }` | None as entities: the code is the four `answerNumber`s, compared by the rules (like a `NUMBER` answer, §5.3) |
 
 The pipeline writes each question in both languages from a hand-written template (EN and AR, like the `BUZZER` templates of 07 §5.8). Team, player and competition names come from the knowledge base; the stage and season are written by the template. The engine strips `answerNumber` before anything reaches a client.
 
@@ -636,29 +657,29 @@ Generator (`kb bundle --vaults N`, 07 §5.8), built from the N3 data slice (07 �
 | Template | Question (EN) | Source | Kept when |
 |---|---|---|---|
 | `TEAM_GOALS` | How many goals did {team} score against {opponent} in the {stage} of the {competition} {season}? | `core.match` | tier-1 knockouts (round of 16 to final) and tier-2 finals; the leg is named in two-legged ties; goals after extra time, not the shootout |
-| `FINAL_TOTAL_GOALS` | How many goals were scored in the {competition} {season} final, not counting the shootout? | `core.match` | finals; total ≤ 9 |
+| `FINAL_TOTAL_GOALS` | How many goals were scored in the {competition} {season} final, not counting the shootout? | `core.match` | finals; any non-negative total |
 | `PLAYER_GOALS` | How many goals did {player} score against {opponent} in the {stage} of the {competition} {season}? | `core.goal` | 2 or more goals (a "1" is the obvious guess); the match's goal rows equal its score |
 | `SHOOTOUT_SCORED` | How many penalties did {team} score in the shootout of the {stage} of the {competition} {season}? | `core.match` | the shootout score is known |
-| `SHIRT_NUMBER` | Which shirt number did {player} wear for {team} in the {stage} of the {competition} {season}? | `core.lineup_slot` | a starter with number 1–9; finals and semi-finals first |
+| `SHIRT_NUMBER` | Which shirt number did {player} wear for {team} in the {stage} of the {competition} {season}? | `core.lineup_slot` | a starter with number 1–99; finals and semi-finals first |
 | `TITLES_SINCE_2000` | How many {competition} titles have {team} won since 2000? | `core.match` finals | only competitions with a usable final for every edition since 2000; teams that played at least one final (so 0 is a real answer) |
 
 - **Every name is a catalog entity** and every player is a known player (sitelinks ≥ 40, `--vault-min-player-sitelinks`), so a fan can know the fact.
 - **A vault:** 4 facts of the same difficulty, from 4 different matches (one fact never gives away another), with at most `--vault-max-per-template` (default 2) of the same template, so every vault mixes at least two kinds of question. Each fact is in one vault only. (A limit of 1 was measured first: it allowed only 152 vaults, because each difficulty needs 4 templates with facts left.)
 - **Difficulty:** from the stage (a final is better known than a round of 16), the teams' and player's popularity, and the template.
 - **Keys:** a fact `vault:<template>:<match id or team:competition>[:<player qid>]`; a vault, its four fact keys.
-- **Measured on 2026-11-19 (dev, before the known-player and vault filters):**
+- **Measured on 2026-11-19 (dev, before the known-player and vault filters, under the original 0–9 cap):**
   - 793 usable knockout and final matches (541 tier-1 knockouts before the final, 252 finals; 169 `VERIFIED`), so up to 1,586 `TEAM_GOALS` and 252 `FINAL_TOTAL_GOALS` facts;
   - 758 of them have goal rows equal to the score: 236 `PLAYER_GOALS` facts (braces or more);
   - 79 shootouts: up to 158 `SHOOTOUT_SCORED` facts;
-  - 570 of them have Transfermarkt lineups: 4,865 starters with a linked player and a number 1–9 (`SHIRT_NUMBER`);
+  - 570 of them have Transfermarkt lineups: 4,865 starters with a linked player and a number 1–9 (`SHIRT_NUMBER`); opening 1–99 adds two-digit shirt numbers (10, 11, 23, …) as well as 10+ goal and shootout totals;
   - `TITLES_SINCE_2000`: only the World Cup and the Euro have every final since 2000 today; AFCON (2025 final refused), Copa América and the Asian Cup miss one each until the curated finals arrive. Club title counts wait for the 2000–2011 curated finals.
   - That is about 2,000 facts outside `SHIRT_NUMBER`, enough for 400+ vaults with the one-per-template rule.
-  - **After every filter (built 2026-11-20):** 2,790 facts (`TEAM_GOALS` 1,582, `SHIRT_NUMBER` 579 after one fact per player, team and number, `FINAL_TOTAL_GOALS` 240, `PLAYER_GOALS` 218, `SHOOTOUT_SCORED` 156, `TITLES_SINCE_2000` 15), giving 545 vaults (difficulty 1: 25, 2: 137, 3: 122, 4: 224, 5: 37). Answers lean low (0–2 are 63% of facts), as football scores do. The 2026 World Cup final (Spain 1–0 Argentina) comes from martj42 only and counts in the title totals.
+  - **After every filter (built 2026-11-20, before lifting the 0–9 cap on 2026-11-25):** 2,790 facts (`TEAM_GOALS` 1,582, `SHIRT_NUMBER` 579 after one fact per player, team and number, `FINAL_TOTAL_GOALS` 240, `PLAYER_GOALS` 218, `SHOOTOUT_SCORED` 156, `TITLES_SINCE_2000` 15), giving 545 vaults (difficulty 1: 25, 2: 137, 3: 122, 4: 224, 5: 37). The 2026 World Cup final (Spain 1–0 Argentina) comes from martj42 only and counts in the title totals.
 
 ### 12.5 Bot
 
-- **Knowledge:** for each question it knows the digit with its chance at that difficulty (bot profile); leaked digits are known.
-- **Trying:** when at most 1 digit is unknown to it (a runner constant, like the auction bot's decoy pool), it tries a code after `typingDelayMs`, filling the unknown digit with values it has not tried in that position; it waits out its lockout like a player. It looks again after each leak.
+- **Knowledge:** for each question it knows the answer with its chance at that difficulty (bot profile); leaked answers are known.
+- **Trying:** when at most 1 slot is unknown to it (a runner constant, like the auction bot's decoy pool), it tries after `typingDelayMs`, guessing that slot without repeat from the plausible range of its question's template (`buildVaultBotGuesses`: 1–30 for `SHIRT_NUMBER`, 0–9 for the others), shuffled with the battle's seed. The range comes from the template a player reads too, never from the answer, so the bot learns nothing a human could not (ADR-0026); out of guesses it gives up, as a player would. It waits out its lockout like a player and looks again after each leak.
 - It never reads the opponent's tries (it sees only the count, as a player does).
 
 ### 12.6 Configuration
@@ -666,7 +687,7 @@ Generator (`kb bundle --vaults N`, 07 §5.8), built from the N3 data slice (07 �
 | Key | Default (dev) | Decision |
 |---|---|---|
 | `roundCount` (most rounds), `targetScore` | 5, 3 | DEC-78 (first to 3: owner, 2026-11-17) |
-| Code length | one digit per question: 4 from the generator | owner, 2026-11-17 (content, not config) |
+| Slot count | one numeric answer per question: 4 from the generator | owner, 2026-11-17; multi-digit opened 2026-11-25 (content, not config) |
 | `firstMover` | `NONE` | §9.1 |
 | `lockoutMs` | `[3000, 6000, 9000]` | owner, 2026-11-17 |
 | `leaks.firstAtMs`, `leaks.everyMs`, `leaks.max` | 45000, 15000, 3 | DEC-78 (45 s and 15 s: owner, 2026-11-17; the max is open) |
@@ -678,9 +699,9 @@ Generator (`kb bundle --vaults N`, 07 §5.8), built from the N3 data slice (07 �
 
 - **Rules:** pure `battles/domain/games/vault-rules.ts`; `VaultRoundRunner` wraps them (§2.4). The first users of `LockoutLadder` and `HintSchedule` (§9.2), written here.
 - **Timers:** one `round` timer (`roundMs`) and one `leak` timer, rescheduled after each leak. Lockouts need no timer: a try is checked against `lockedUntil` with the clock passed in.
-- **Judging:** exact comparison of the typed code with the four `answerNumber`s; no `AnswerChecker`, no catalog.
-- **Actions:** `VAULT_TRY` (`is_correct`, the typed code kept as the answer text, never shown). Leaks are events only. Question stats count each wrong try as a wrong answer of the round.
-- **Snapshot `currentRound`:** the questions, `digits`, the leaked digits, every player's try count, the viewer's own `lockedUntil`, `roundDeadlineAt`, `nextLeakAt`.
+- **Judging:** exact element-by-element comparison of the submitted `answers` array with the four `answerNumber`s; no `AnswerChecker`, no catalog.
+- **Actions:** `VAULT_TRY` (`is_correct`, the tried numbers joined with `-` as the answer text, never shown). Leaks are events only. Question stats count each wrong try as a wrong answer of the round.
+- **Snapshot `currentRound`:** the questions, `slotCount`, the leaked `{ position, answer }` pairs, every player's try count, the viewer's own `lockedUntil`, `roundDeadlineAt`, `nextLeakAt`.
 
 ## 13. `HEX` (الهجمة, N4)
 
@@ -823,12 +844,12 @@ stateDiagram-v2
 |---|---|---|
 | C→S | `lineup:answer { roundNo, text }` | A typed name: a slot, an accusation or a wrong name, decided by the server |
 | S→C | ack of `lineup:answer` | Only to the player: `data: { result: PLACED \| WRONG \| ACCUSED_RIGHT \| ACCUSED_WRONG, slot?, lockedUntil }` (§2.4, private results in acks) |
-| S→C | `round:start` | `title` (the match and the team, in the viewer's language), `slots: [{ slot, line, role, captain }]`, `shown: EntityRef[]`, `roundDeadlineAt`, `hintsAt` |
-| S→C | `lineup:placed` | `slot`, `player`, `participantId` (null for the real shown names placed after an unmasking) |
+| S→C | `round:start` | `title` (the match and the team, in the viewer's language), `slots: [{ slot, line, role, captain }]`, `shown: EntityRef[]`, `pointValues: { correct, captain, accuseRight, accuseWrong }` (from `points`, §14.6), `roundDeadlineAt`, `hintsAt` |
+| S→C | `lineup:placed` | `slot`, `player`, `participantId` (null for the real shown names placed after an unmasking), `points` (this round's points per participant after the move) |
 | S→C | `lineup:wrong` | `participantId`; `player` (whom the text matched) with `showWrongAnswers` |
-| S→C | `lineup:accused` | `participantId`, `right`; `player` (the fake) only when right |
+| S→C | `lineup:accused` | `participantId`, `right`; `player` (the fake) only when right; `points` (this round's points per participant after the move) |
 | S→C | `lineup:hint` | `letters: [{ slot, letter }]` in the viewer's language |
-| S→C | `round:result` | `reveal: { slots: [{ slot, player, shirtNumber, placedBy }], fake: { player, reason: "BENCH", unmaskedBy } }` |
+| S→C | `round:result` | `reveal: { title, pointValues, slots: [{ slot, line, role, captain, player, shirtNumber, placedBy }], fake: { player, reason: "BENCH", unmaskedBy } }` |
 
 Refusals: `LOCKED_OUT`, `ALREADY_TAKEN`, `ACCUSATION_USED` (a shown name after the player's accusation is spent), `ALREADY_TRIED`, `EMPTY_ANSWER`, `ROUND_CLOSED`.
 
@@ -1008,11 +1029,503 @@ Question-bank owns the graph, as it owns the catalog (§5):
 - **A catalog without a graph:** the import drops the links that touch an entity the new catalog hides and counts again, so a name that left the catalog is never a legal or counted answer.
 - The graph is a snapshot of the knowledge base, not a set of questions: importing a bundle that carries a graph replaces the whole graph in one transaction, under the content-change lock that question imports already take. A battle in progress keeps judging against the rows it read; a ball whose entity is gone from the new graph simply has no neighbours (`DEAD_END`).
 
-## 16. `TIME_MACHINE` (آلة الزمن, N6)
+## 16. `BRIDGE` (الكوبري, N9)
+
+Chosen by the product owner on 2026-11-20 (demo page: https://claude.ai/artifact/MbWyGPfnbyKbCRUax1cdnX). Dots and boxes on a board of clubs. To draw the line between two neighbouring clubs, a player types someone who scored against both. A line that closes a square wins it and gives another turn; a wrong answer still draws the line, in grey, and a square it closes goes to the opponent. Most squares wins.
+
+**Built 2026-11-21** (as below; changes from the design are folded in: `goalsSince` in `round:start`, `result` in `bridge:drawn`, the board size in the content, the end reason `BOARD_COMPLETE`).
+
+### 16.1 A round (one board)
+
+```mermaid
+stateDiagram-v2
+  [*] --> PICKING: round:start (board) + bridge:turn
+  PICKING --> ANSWERING: bridge:pick, or a random open line at pickDeadlineAt
+  ANSWERING --> PICKING: a right answer that closes a square (same player) or any other result (next player)
+  ANSWERING --> [*]: the last line is drawn
+```
+
+1. **The board:** `size × size` clubs (default 4 × 4: 24 lines, 9 squares, so no draw on squares). Every pair of neighbouring clubs has at least `minAnswersPerLine` (3) scorers in common (§16.4). Lines are numbered: horizontal ones row by row, then vertical ones.
+2. **Who starts:** the rock-paper-scissors winner (`firstMover: RPS`, §9.1).
+3. **The pick:** the player on turn picks an open line within `pickMs` (8 s): `bridge:pick { line }`. Both players see the two clubs (`bridge:question`). At the deadline the server picks a random open line, and the answer clock still runs.
+4. **The answer:** one typed try within `answerMs` (12 s): `bridge:answer { text }`, judged against the players who scored against both clubs (§16.7).
+   - **Right, and not used yet on this board:** the line is the player's, with the scorer's name on it. Every square it closes is theirs, and if it closed at least one, they play again.
+   - **Anything else** (wrong, a scorer already used on this board, or no answer): the line is drawn grey. Every square it closes goes to the opponent (DEC-85). The turn passes.
+5. **End:** when the last line is drawn. The most squares wins the round; equal squares (possible only on an even board) is a draw.
+6. **Battle:** `roundCount` boards (default 1, about 4–5 minutes). Points are squares, so the battle score is the squares won.
+7. **Players:** 2 now.
+
+### 16.2 Hidden information
+
+- The accepted scorers of every line stay on the server. After a right answer both players see the scorer and the two matches that make it true; after a grey line, nobody sees the answers until the reveal.
+- The board, the picks and the owners are public. Typed text is never shown; a wrong answer shows only the entity it matched (DEC-60).
+
+### 16.3 Protocol (`api/WEBSOCKET.md`)
+
+| Direction | Message | Purpose |
+|---|---|---|
+| C→S | `bridge:pick { roundNo, line }` | The player on turn picks an open line |
+| C→S | `bridge:answer { roundNo, answer: { text } }` | The one try for that line |
+| S→C | ack of `bridge:answer` | Only to the sender: `data: { result: RIGHT \| WRONG \| USED }` |
+| S→C | `round:start` | `size`, `clubs: EntityRef[size × size]` (row by row), `lines: [{ line, from, to }]`, `firstPickerId`, `goalsSince` (e.g. `2012-13`, from config) |
+| S→C | `bridge:turn` | `participantId`, `pickDeadlineAt` |
+| S→C | `bridge:question` | `line`, `clubs: [EntityRef, EntityRef]`, `auto`, `answerDeadlineAt` |
+| S→C | `bridge:drawn` | `line`, `participantId`, `right`, `result: RIGHT \| WRONG \| USED \| TIME_UP`, `scorer?: EntityRef` and `evidence?: string[2]` (right only), `entity?` (what a wrong or used text matched), `squares: [{ square, ownerId }]` closed by this line, `scores` |
+| S→C | `round:result` | `reveal: { lines: [{ line, drawnBy, right, scorer?, examples: EntityRef[] }], squares: (participantId \| null)[] }` |
+
+Refusals: `NOT_YOUR_TURN`, `LINE_TAKEN`, `INVALID_LINE`, `PICK_WINDOW_CLOSED`, `ANSWER_WINDOW_CLOSED`, `EMPTY_ANSWER`, `ROUND_CLOSED`.
+
+**"Not in our records" (DEC-85):** the server sends no extra field. A `WRONG` line whose `entity` is set means the text named a known catalog player who is not linked to both clubs; the app words it as "not in our records (goals since `goalsSince`)", because the player may well have scored before our data starts. A `WRONG` line without `entity` named nobody.
+
+### 16.4 Content and generator
+
+| `gameType` | Content | Accepted answers |
+|---|---|---|
+| `BRIDGE` | `{ size, clubs: [entityRef × size²] }` (row by row) | none stored: the link graph (§16.7, ADR-0024) |
+
+- **Answers come from the `ONE_TWO` link graph:** the scorers of a line are the `CONCEDED_TO` neighbours both clubs have in common. Nothing new is stored per board, and every right answer has its evidence matches.
+- **Generator** (`kb bundle --bridges N`, 07 §5.10 N9 slice): boards of `--bridge-size` (default 4) well-known clubs per side (the `--bridge-clubs` most popular in the written catalog, default 60) placed so that every neighbouring pair has at least `--bridge-min-answers` (3) common scorers. Deterministic: attempt `n` is a shuffle seeded with `n`, then a repair search (swap the club on a short line with a spare club or another cell, always the swap that leaves the fewest short lines; give up when no swap helps or after 40 swaps); an attempt that cannot be repaired is skipped, so the first board kept is not always attempt 0, and boards with the same clubs in the same places are dropped. The same graph and clubs give the same boards.
+- **Import checks:** a board is 3 to 5 clubs per side, `size²` different catalog clubs and no answer slots, and every line has at least one active player who scored against both clubs in the link graph as it stands after the import (a line nobody can answer would make every answer on it grey). The 3-scorer minimum is the generator's rule, not the importer's. A later graph import does not re-check boards it does not carry.
+- **Difficulty:** from the hardest line: 15+ answers → 1, 10+ → 2, 6+ → 3, 4+ → 4, fewer → 5; one step harder when the median line has fewer than 15.
+- **Built 2026-11-21:** 200 boards from the full graph (281,231 links) in 24 s, spread over difficulties 1–5 (40, 39, 55, 36, 30), using 53 of the 60 clubs.
+- **Measured on 2026-11-20 (dev graph):** random 4 × 4 boards from the 60 most popular clubs already pass the 3-answer rule 71% of the time, with a median of 31 right answers per line and 7 on the hardest line (top 40: 59%, median 38; top 100: 39%, median 24). With 16 of 60 clubs in any order, the number of possible boards runs into the billions.
+- **The data's era:** the graph holds goals of tier-1 and tier-2 club competitions since 2012-13 (Transfermarkt). A scorer from before that is true but not in our records, so the board says "goals since 2012-13" and the reveal says "not in our records" instead of "wrong" for a known player with no link (DEC-85).
+
+### 16.5 Bot
+
+- **Picking:** it takes the line that closes the most squares whenever one closes any; otherwise it avoids a third side of a square when it can; when every line gives one away, it picks the line that gives away the fewest squares.
+- **Answering:** it knows an answer with its chance at the board's difficulty, plus 0.15 on a line with 20 or more scorers; when it knows one, it names the best-known unused scorer after `typingDelayMs`, otherwise a wrong popular player with `guessChance`, or nothing (the line then times out grey).
+- **Picking** waits `typingDelayMs` too; among equally good lines it picks at random.
+
+### 16.6 Configuration
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `roundCount`, `targetScore` | 1, null | DEC-85 |
+| `size` | 4 | DEC-85: a generator flag (`--bridge-size`), not battle config: the board size comes with the content, as for `HEX` |
+| `firstMover` | `RPS` | owner, 2026-11-18 |
+| `firstMoverAfterRound1` | `LOSER_STARTS` | DEC-71: only with `roundCount` above 1 (one board by default). The loser of the last board picks first; after a drawn board (possible only on an even board) the shared first-mover rule passes it to the other seat |
+| `pickMs`, `answerMs` | 8000, 12000 | DEC-85 (the demo: 12 s answers) |
+| `wrongLine` | `GREY_GIVES_SQUARES` | owner, 2026-11-20 (the demo); `GREY_GIVES_NOTHING` is the other built option. DEC-85's "no line, turn lost" is not built (`TODO(DEC-85)`) |
+| `goalsSince` | `2012-13` | DEC-85: the first season of the goals behind the answers, shown on the board |
+| `showWrongAnswers` | true | DEC-60 |
+| `points.square` | 1 | DEC-85 |
+
+### 16.7 How it fits the engine
+
+- **Rules:** pure `battles/domain/games/bridge-rules.ts`: lines and their owners (a participant or grey), squares and owners, the turn and its phase, scorers used on this board; extra turn after a closing right answer. `BridgeRoundRunner` wraps them (§2.4), with `UsedAnswers` (§9.2) for the board's scorers.
+- **Judging:** `LinkGraphQuery.findCommonNeighbours(clubA, clubB, CONCEDED_TO)` loads a line's scorers once, when it is picked (one query on the primary key of `entity_links`, run for both clubs); then `AnswerChecker.judgeTypedTextAgainstLinks` judges against them, used scorers losing ties, exactly as `ONE_TWO` does.
+- **Evidence:** the `link_matches` of the two `SCORED_AGAINST` rows of the scorer.
+- **Timers:** one phase timer: `pick`, then `answer`.
+- **Actions:** `BRIDGE_PICK` (`cell` = the line; `is_correct` false when the server picked), `BRIDGE_ANSWER` (`cell` = the line, `is_correct`; a timeout is an answer with no entity). `BRIDGE_ANSWER` is an answering action, so question stats count a wrong, used or late answer as wrong for the board.
+- **End:** `BOARD_COMPLETE` when the last line is drawn, `FORFEIT` when a player leaves. A used scorer counting as wrong is the DEC-85 default; "refused, try again" is not built.
+- **Snapshot `currentRound`:** the board, every line's owner (with scorer and evidence for right ones), square owners, the turn, its phase, the picked line and the deadline.
+
+## 17. `THREAD` (الخيط, N7)
+
+Chosen by the product owner on 2026-11-18 (demo page: https://claude.ai/artifact/S7aGkxim3RBeG3QwkE4ccD). One thread through five rooms. Both players race along the same thread at the same time. Each room's question points at the previous room's answer without naming it ("who set up that goal?"), so you cannot skip a link you do not know. First to the end of the thread wins it.
+
+**Built 2026-11-21** (as below; changes from the design are folded in: rooms are 0-based on the wire, a `thread:jumped` event, the jump ack carries the answer slot, each room carries its own `answerKind`, the reveal shows each room's hop instead of a source match).
+
+### 17.1 A round (one thread)
+
+```mermaid
+stateDiagram-v2
+  [*] --> ROOM: round:start (room 1 for both)
+  ROOM --> ROOM: right answer (next room) · wrong answer (lockout, same room) · jump right (two rooms on)
+  ROOM --> [*]: someone answers the last room, or roundDeadlineAt
+```
+
+1. **The thread:** `roomCount` rooms (default 5). Room 1 names its subject in full ("the 2014 Champions League final"); every later room refers to the answer before it ("that player", "the club they beat"). Every room has exactly one right answer (§17.4).
+2. **Start:** both players get room 1 at `round:start`; nobody moves first (`firstMover: NONE`).
+3. **Answer:** typed text for your own current room, judged against that room's one answer (08 §5.3). **Right:** you move to the next room at once. **Wrong:** you are locked out of answering for the next step of `lockoutMs` (3, 6, 9 s; the last repeats), and you stay in the room. Tries are unlimited.
+4. **Hint:** after `hint.afterMs` (20 s) on the same question, you get the first letter of its answer in your language. The hint belongs to the question on screen: one for the room, and one for the jump question, whose 20 s start when you jump and whose letter is the next room's. After a wrong jump answer the room's own question comes back with the room's own hint (due at once if its 20 s passed during the jump).
+5. **The jump (القفزة):** once per thread (`jump.perThread`), instead of your current room you may ask for its jump question: one harder question that combines this room and the next ("who set up the first goal of the club they beat?"). Right: you skip both rooms. Wrong: the normal lockout, and the jump is spent. Not offered in the last room.
+6. **End of a thread:** the first player to answer the last room wins it (`THREAD_COMPLETE`). At `roundDeadlineAt` (`roundMs`, default 150 s), the player in the higher room wins; the same room is a draw (DEC-86).
+7. **Battle:** best of 3 threads (`roundCount` 3, `targetScore` 2), about 4 minutes. Points: `points.thread` per thread won.
+8. **Players:** 2 now.
+
+### 17.2 Hidden information
+
+- You see only your own room's question. Of the opponent you see only their room number, their lockouts and whether they used the jump.
+- Wrong answers are never shown to the opponent (`showWrongAnswers: false`): both players may be in the same room, and a wrong name would help the other rule it out (DEC-86).
+- The answers stay on the server until the reveal, which shows the whole thread: each room's question, answer and the match it comes from.
+
+### 17.3 Protocol (`api/WEBSOCKET.md`)
+
+| Direction | Message | Purpose |
+|---|---|---|
+| C→S | `thread:answer { roundNo, room, answer: { text } }` | An answer to your current room, 0-based (or to its jump question after `thread:jump`) |
+| C→S | `thread:jump { roundNo, room }` | Swap your current room's question for its jump question |
+| S→C | ack of `thread:answer` | Only to the sender: `data: { result: RIGHT \| WRONG, lockedUntil? }` |
+| S→C | ack of `thread:jump` | Only to the sender: `data: { question, slot }` (the jump question; `slot` is the next room, whose answer it asks for) |
+| S→C | `round:start` | `roomCount`, `room: { room: 0, question, jumping, hintAt }`, `roundDeadlineAt`, `jumpsLeft` (the same room 0 for both) |
+| S→C | `thread:progress` | `participantId`, `room` (`roomCount` when finished), `jumped`. To the mover it also carries `question`: their new room `{ room, question, jumping, hintAt }`; the opponent gets the room number only |
+| S→C | `thread:locked` | `participantId`, `lockedUntil`, and `entity` (what the text matched) only when `showWrongAnswers` is on; the typed text is never sent. The locked player also gets `question`: the question now on their screen (after a wrong jump answer, the room's own with its own hint) |
+| S→C | `thread:jumped` | `participantId`, `room`: the opponent sees that the jump was used. The jumper also gets `question`: the jump question with its own `hintAt` and no letter |
+| S→C | `thread:hint` | `participantId`, `room`; to that player also the `letter` |
+| S→C | `round:result` | `reveal: { rooms: [{ room, hop, question, answer: EntityRef }], reached: { [participantId]: room } }` |
+
+- One event goes to every player with data per viewer, so private parts (your question, your letter) ride on events everyone receives and the `seq` stays continuous.
+- Refusals: `NOT_YOUR_ROOM`, `LOCKED_OUT`, `NO_JUMP_LEFT`, `JUMP_NOT_ALLOWED` (last room), `EMPTY_ANSWER`, `ROUND_CLOSED`.
+
+### 17.4 Content and generator
+
+| `gameType` | Content | Accepted answers |
+|---|---|---|
+| `THREAD` | `{ rooms: [{ hop, answerKind, text: LocalizedText, jumpText: LocalizedText \| null }] }` | slot `r` = exactly one entity of the room's `answerKind`: room `r`'s answer |
+
+**Hops (v1, from the data we have today):** every hop goes from the previous answer to exactly one new answer.
+
+| Hop | From → answer | Example (English) | One answer because |
+|---|---|---|---|
+| `FINAL_WINNER` | a named final → its winner | "Who won the 2014 Champions League final?" | room 1 only |
+| `FINAL_OPPONENT` | a team in the current final → the other team | "Who did they beat in that final?" | two teams per match |
+| `FIRST_SCORER` / `LAST_SCORER` | a team in the current match → its first or last scorer by minute | "Who scored their first goal that night?" | ordered by minute; own goals left out |
+| `ASSIST` | the scorer of the current goal → who set it up | "Who set that goal up?" | one recorded assist |
+| `CAPTAIN` | a team in the current match → its captain | "Who wore their armband that night?" | one captain per lineup |
+| `SCORED_IN_FINAL_AGAINST` | a player → the team he scored against in a named final | "Which club did he score against in the 2018 Champions League final?" | one opponent per match |
+| `NATIONALITY` | a player → his country | "Which country is he from?" | one citizenship; last room only (a dead end) |
+
+- **Every hop names its match or stays in the current one.** No hop says "ever", "first" or "next" across seasons: our club goals and lineups start in 2012-13, and an all-time claim could be false outside our data (the DEC-85 lesson).
+- **No "played for" hops** (the owner's rule: no career or teammate links).
+- **A thread is valid when:** every room has exactly one answer given the room before it; the five answers are all different; every answer is a catalog entity with an English and an Arabic name; players are well known (`--thread-min-player-sitelinks`, default 30); no two rooms in a row use the same hop.
+- **Jump text:** each hop has a question form and a noun-phrase form ("the club they beat in that final"); the jump question is room `r + 1`'s question with room `r`'s noun phrase as its subject. Written by the generator in both languages.
+- **Difficulty:** from the least known answer of the thread.
+- **Import checks:** 3 to 7 rooms with text in the same locales; a jump question in every room but the last; exactly one answer per room, all different, each a catalog entity of its room's `answerKind`. Judging a room uses that kind for the "exactly another entity's name" rule (08 §5.3).
+- **Safety rules found while building:** a final with an own goal, a goal without a minute or a goal by an unlinked scorer has no scorer hops ("their first goal" would be unclear or wrong); two goals in the same minute have no first or last scorer; finals played over two legs are skipped; a final needs a winner (a shootout counts).
+- **Built 2026-11-21 (full catalog):** 313 threads from 154 finals at `--threads-per-final 3`, difficulty 1–5: 89, 104, 75, 34, 11. Hops used: `SCORED_IN_FINAL_AGAINST` 289, `CAPTAIN` 249, `FIRST_SCORER` 215, `FINAL_OPPONENT` 165, `NATIONALITY` 148, `LAST_SCORER` 102, `ASSIST` 84. Super cups count as finals.
+- **Coaches and venues:** the demo's "the coach of that team that night" needs coaches as catalog entities (Transfermarkt has 6,137 manager names as text, not linked yet) and stadiums as a new entity kind. They come as a later data slice with their own hops (DEC-86); v1 does without them.
+- **Measured on 2026-11-21 (dev knowledge base):** 2,266 tier-1 and tier-2 knockout matches (252 finals), 6,361 goals in them (3,945 with an assist), 3,571 team lineups with a captain, 46,709 players with one citizenship. A prototype walk over the v1 hops from the finals alone finds **7,740 five-room threads from 193 of 248 finals** (median 24 per final) with answers of 30+ sitelinks, and 5,867 from 166 finals at 50+.
+- **Variety:** threads of the same final share room 1, so the generator keeps at most `--threads-per-final` (default 3) per final, each different from room 2 on: about 580 threads from finals alone. Knockout rounds as room 1 ("the 2019 semi-final second leg") would multiply that, and are the first thing to add if the bank runs short.
+
+### 17.5 Bot
+
+- It knows each room's answer with its chance at the thread's difficulty and answers after `typingDelayMs`; when it does not, it sends a wrong popular name now and then (and serves the lockout) or waits for the hint, which raises its chance.
+- It never jumps in v1 (`TODO(DEC-86)`).
+- Built: one try per room after `typingDelayMs`, another when the hint comes out (+0.3 chance); a wrong popular name of the room's kind with `guessChance`.
+
+### 17.6 Configuration
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `roundCount`, `targetScore` | 3, 2 | DEC-86 |
+| `firstMover` | `NONE` | 08 §9.1: both race at once |
+| `roundMs` | 150000 | DEC-86 |
+| `lockoutMs` | [3000, 6000, 9000] | owner, 2026-11-18 (the demo) |
+| `hint` | `{ afterMs: 20000 }` | owner, 2026-11-18 (the demo) |
+| `jump.perThread` | 1 | owner, 2026-11-18 (the demo); a wrong jump spends it (DEC-86) |
+| `timeUp` | `HIGHER_ROOM_WINS` | DEC-86 |
+| `showWrongAnswers` | false | DEC-86 |
+| `points.thread` | 1 | DEC-86 |
+
+### 17.7 How it fits the engine
+
+- **Rules:** pure `battles/domain/games/thread-rules.ts`: each participant's room, lockout (`LockoutLadder`, §9.2), hint due time (`HintSchedule`), jump state; the round ends at the last room or the deadline. `ThreadRoundRunner` wraps them (§2.4).
+- **Judging:** the room's answer slot with `AnswerChecker.judgeTypedText` (08 §5.3), like any slot game; no link graph.
+- **Timers:** one round deadline, one hint timer per participant.
+- **Actions:** `THREAD_ANSWER` (`cell` = the answer slot, `is_correct`), `THREAD_JUMP` (`cell` = the room). `THREAD_ANSWER` is an answering action for question stats.
+- **End:** `THREAD_COMPLETE`, `TIME_UP` or `FORFEIT` (no points on a forfeit).
+- **Snapshot `currentRound`:** your room, its question (or its jump question), your lockout and hint, `jumpsLeft`, and the opponent's room.
+
+## 18. `IMPOSTER` (المندس, P8b) and players per game type in rooms
+
+Rules chosen by the product owner on 2026-11-21 (DEC-58): everyone but the imposter sees a footballer's name; players give one short clue each in turn, twice; then everyone votes for who they think the imposter is. If the imposter is caught, they get one last guess at the name. Rooms only (friends who joined with a code), no bots.
+
+### 18.1 Players per game type in a room
+
+`GAME_TYPE_PLAYER_COUNT` (03 §3.4 step 6) is config per game type: `players: { min, max }`, where `max` is capped by the room's `maxPlayers` (DEC-38: config, dev 8).
+
+| Game types | Players | Why |
+|---|---|---|
+| `BUZZER`, `CAREER`, `WHO_IS_PLAYER` | 2 to `maxPlayers` | Reveal and buzz already plays with any number |
+| `VAULT`, `THREAD` | 2 to `maxPlayers` (owner, 2026-11-21) | Races: everyone plays at once on the same content, so more players change nothing in the rules. First to open the vault, or to reach the end of the thread, wins; at time up the highest room wins, ties are a draw |
+| `IMPOSTER` | 4 to `maxPlayers` (owner, 2026-11-21) | With 3, two clues give the imposter away too easily |
+| `GRID`, `MINES`, `AUCTION`, `HEX`, `LINEUP`, `ONE_TWO`, `BRIDGE` | exactly 2 | Turn-based duels |
+
+- **Leaving a race with 3 or more players:** the leaver is out of the round and the race goes on; the round ends on a forfeit only when one player is left (today's two-player rule is that case).
+
+### 18.2 A round (one secret)
+
+```mermaid
+stateDiagram-v2
+  [*] --> CLUES: round:start (the secret to all but the imposter)
+  CLUES --> CLUES: each player gives one clue in turn, clueRounds times
+  CLUES --> VOTING: the last clue, or its deadline
+  VOTING --> GUESSING: the imposter has the most votes (caught)
+  VOTING --> [*]: someone else has the most votes, or a tie (not caught)
+  GUESSING --> [*]: the imposter's guess, or its deadline
+```
+
+1. **Roles:** one player is the imposter, chosen at random among those who have been imposter the fewest times in the battle, so nobody is imposter twice before everyone has been once, and never twice in a row (the last imposter is skipped when anyone else qualifies). The order and the past imposters are carried from round to round (`carryOver`). Everyone else sees the secret: a well-known footballer (`EntityRef`). The imposter sees only "you are the imposter".
+2. **Clues:** `clueRounds` (2) rounds; in each, every player in a random order (the same order both rounds) gives one clue within `clueMs` (20 s): `imposter:clue { text }`, 1 to `maxClueLength` (40) characters. Everyone sees every clue with who gave it. A missed turn shows as "no clue".
+3. **No player names in clues:** the server refuses a clue that names any catalog player (a full name or alternative name, or a distinctive name word such as "Messi"; the same matching as typed answers, 08 §5.3): `CLUE_NAMES_A_PLAYER`, and the player may try again within their time. It refuses every player name, not only the secret's, so a refusal tells the imposter nothing. Clubs, countries, positions and numbers are allowed ("Argentina", "number 10").
+4. **Vote:** within `voteMs` (30 s) every player votes for one other player: `imposter:vote { participantId }`, changeable until the deadline. Who voted is shown at once, whom they voted for only at the reveal. A missing vote counts for nobody.
+5. **Reveal:** the imposter is **caught** when they alone have the most votes; a tie at the top is not a catch (DEC-58).
+6. **Last guess:** a caught imposter has `guessMs` (15 s) to type the secret: `imposter:guess { text }`, judged like any typed answer (typo tolerance, 08 §5.3). A right guess wins the round back.
+7. **Points (owner's outline):** each player who voted for the imposter: `points.rightVote` (1), plus `points.onlyRightVote` (1) if they were the only one. The imposter: `points.perMissedVote` (1) for every other player who did not vote for them, plus `points.rightGuess` (2) for a right last guess. The round's winner is the imposter when not caught or after a right guess; otherwise nobody (the right voters still score).
+8. **Battle:** one round per player (everyone is imposter once), at most `roundCount` (6); the engine picks the round count when the room starts, from the number of players (`oneRoundPerPlayer`). Most points wins; equal points share the place.
+
+### 18.3 Hidden information
+
+- The secret never reaches the imposter, before or during the round; the imposter's identity reaches nobody before the reveal; whom each player voted for stays hidden until the reveal.
+- Clues are public: they are the game. Typed guesses are never shown, only whether the guess was right.
+- **Moderation:** rooms are friends who share a code, and clues are 40 characters with no player names. Report and mute tools are needed before IMPOSTER is ever offered to strangers (it is not, and DEC-65 keeps matchmaking unfiltered).
+
+### 18.4 Protocol (details in `api/WEBSOCKET.md` with the build)
+
+| Direction | Message | Purpose |
+|---|---|---|
+| C→S | `imposter:clue { roundNo, text }` | Your clue, on your turn |
+| C→S | `imposter:vote { roundNo, participantId }` | Your vote (changeable until the deadline) |
+| C→S | `imposter:guess { roundNo, answer: { text } }` | The caught imposter's last guess |
+| S→C | `round:start` | `{ roundNo, gameType, order: participantId[], clueRounds, maxClueLength, secret?: EntityRef, isImposter }`: `secret` to everyone but the imposter, `isImposter: true` only to the imposter |
+| S→C | `imposter:turn` | `{ participantId, clueRound, clueDeadlineAt }` |
+| S→C | `imposter:clue` | `{ participantId, clueRound, text \| null }` (null: missed turn) |
+| S→C | `imposter:vote-open` | `{ voteDeadlineAt }` |
+| S→C | `imposter:voted` | `{ participantId }` (that they voted, not whom) |
+| S→C | `imposter:revealed` | `{ imposterId, votes: { [voterId]: participantId \| null }, caught }`; when caught, `guessDeadlineAt` |
+| S→C | `round:result` | `reveal: { secret: EntityRef, imposterId, votes, caught, guess: { right, entity? } \| null, clues: [{ participantId, clueRound, text \| null }] }` |
+
+Refusals: `NOT_YOUR_TURN` (also a clue after its deadline), `CLUE_NAMES_A_PLAYER`, `CLUE_TOO_LONG`, `EMPTY_CLUE`, `VOTE_WINDOW_CLOSED`, `CANNOT_VOTE_FOR_YOURSELF`, `UNKNOWN_PARTICIPANT`, `NOT_THE_IMPOSTER`, `GUESS_WINDOW_CLOSED`, `EMPTY_ANSWER`, `ROUND_CLOSED`, `PARTICIPANT_FORFEITED`.
+
+### 18.5 Content and generator
+
+| `gameType` | Content | Accepted answers |
+|---|---|---|
+| `IMPOSTER` | `{ secret: entityRef }` (a `PLAYER`) | slot 0 = `[secret]`, for the last guess |
+
+- **Generator** (`kb bundle --imposters N`): the best-known catalog players (`--imposter-min-sitelinks`, default 60), spread over difficulties by sitelinks. A secret everyone at the table can describe is the point of the game.
+- No round text: the clues are written by the players.
+
+### 18.6 Configuration
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `players` | `{ min: 4, max: 8 }` | owner, 2026-11-21 (max capped by `room.maxPlayers`) |
+| `roundCount`, `oneRoundPerPlayer` | 6, true | DEC-58 (`roundCount` is the most rounds) |
+| `clueRounds`, `clueMs`, `maxClueLength` | 2, 20000, 40 | owner, 2026-11-21 (clue turns); values DEC-58 |
+| `voteMs`, `guessMs` | 30000, 15000 | DEC-58 |
+| `tieIsCatch` | false | DEC-58 |
+| `points` | `{ rightVote: 1, onlyRightVote: 1, perMissedVote: 1, rightGuess: 2 }` | owner's outline; values DEC-58 |
+
+### 18.7 How it fits the engine
+
+- **Rules:** pure `battles/domain/games/imposter-rules.ts`: the order, the clue turns, the votes, the catch, the last guess, points. `ImposterRoundRunner` wraps them (§2.4).
+- **First mover:** `NONE` (the order is part of the round). **Bots:** none (rooms only, 03 §3.5).
+- **Clue check:** a new `AnswerCatalogQuery.findPlayerNamedInText(text)` (question-bank): every one- to three-word run of the normalized clue against player search forms and distinctive name words. The words are read twice, with punctuation cut from their edges ("Messi.", «ميسي»، keep `alexander-arnold` whole) and split at every mark and between letters and digits ("Messi/Neymar", "Messi10"), so neither hides a name.
+- **Room level:** ignored (`selection.followsRoomLevel: false`, default). Every secret is a famous player (60+ sitelinks, difficulty 1-2), because an honest player who does not know the secret cannot give a clue and looks like the imposter; the game is hard through the clues, not the secret. A MEDIUM or HARD room plays the same secrets instead of failing with `NOT_ENOUGH_CONTENT`. Revisit at playtesting (DEC-58).
+- **Judging the guess:** slot 0 with `AnswerChecker.judgeTypedText`.
+- **Actions:** `IMPOSTER_CLUE`, `IMPOSTER_VOTE`, `IMPOSTER_GUESS` (answering). Question stats count a caught imposter's wrong or missing guess as wrong.
+
+### 18.8 As built (P8b, 2026-11-23)
+
+- **Pieces:** `kb/imposters.py` and `kb bundle --imposters` (418 secrets at 60 sitelinks on the full catalog); `ImposterRules` (`battles/domain/games/imposter-rules.ts`, pure, with `pickNextImposter` and `shuffleClueOrder` taking the battle's seeded random); `ImposterRoundRunner`; `AnswerCatalogQuery.findPlayerNamedInText` (one SQL query: `search_forms && runs` on the GIN index, or a distinctive name word of a player); mobile data layer only (no screens).
+- **Verdicts before rules:** the runner turns "does this clue name a player" and "is this guess the secret" into booleans, so the rules stay pure and time comes only from the injected clock. A refused clue costs no attempt: the turn stays until its deadline.
+- **Votes:** stored as `IMPOSTER_VOTE` actions when the vote closes (`cell` = the clue-order position of whom they were for, `isCorrect` = it was the imposter), so a changed vote leaves no trace. The vote stays open until its deadline even when everyone voted (changeable until then).
+- **Guess:** a missing or wrong guess is recorded as `IMPOSTER_GUESS` with `isCorrect: false` (question stats count it wrong); the reveal names the secret in `guess.entity` only after a right guess.
+- **Matchmaking:** a game type whose `players.min` is above 2 is refused with `GAME_TYPE_UNAVAILABLE` (`isPlayableInMatchmaking`), also in the matcher tick.
+- **Leaving (TODO(DEC-58)):** the imposter leaving ends the round with no winner and no points (`IMPOSTER_LEFT`); anyone else leaving is skipped in the clue order and loses their vote; one player left ends the round as a `FORFEIT` and the battle ends on the forfeit rule (03 §4.3).
+- **Known trade-off:** a clue word that is also a distinctive surname (for example "best") is refused, because the check is the same name matching as typed answers; the player rephrases within their turn. Tune with `answers.singleWordMaxSharedBy`.
+- **Not built:** report and mute tools for clues (needed before strangers; 08 §18.3), a bot, and screens.
+
+## 19. Segments (الفقرات): one battle, several games (ADR-0025, DEC-59, DEC-87)
+
+Owner, 2026-11-24: a random online match is made of segments that change from match to match; in a room the host picks the games and how many questions each gets. Leaderboard points come from random matches only (DEC-41).
+
+### 19.1 The model
+
+- A battle has `segments: [{ segmentNo, gameType, roundCount }]`, at least one. Rounds run in order; `roundNo` counts across the battle (1, 2, 3 … to the total), and every round knows its `segmentNo` and `gameType`.
+- **Each segment plays as its game does today.** Its game config is snapshotted per segment (`battles.config.segments[].game`). First mover: a segment whose game uses rock-paper-scissors starts with a duel; `ALTERNATE` restarts inside each segment. `targetScore` ends the segment early. `oneRoundPerPlayer` (IMPOSTER) caps the segment's rounds at the member count, also when the host chose a larger count (`findSegmentRoundCount`).
+- **Between segments:** `segment:end` (each player's raw points in the segment, places and place points), a pause of `engine.betweenSegmentsMs`, then `segment:start` for the next one.
+- **Leaving:** a player who leaves is out of the rest of the battle, in every segment. Each game's own leaver rule applies inside the segment it happens in; a duel segment with one player left ends, and so does the battle (the one left wins, as today).
+- **Seen questions and content** (DEC-44) are picked per segment, from that segment's game.
+
+### 19.2 The result: place points (DEC-87)
+
+- Raw points are not comparable across games, so each segment ranks its players by their raw points in it and gives **place points** from config (`segments.placePoints`, defaults below). Players tied in a segment share the higher place.
+- The battle ranks players by total place points. Ties are broken by segments won, then by the raw points of the last segment; still tied is a draw (1v1) or a shared place (room).
+- A one-segment battle gives exactly today's result.
+- The leaderboard (random matches only) is unchanged: it reads the battle's outcome (`WIN` / `DRAW` / `LOSS`).
+- **Recommended default (DEC-87 b):** 1v1: the segment winner gets 1, the loser 0, a tied segment 0 each, so a random match of 3 segments is "best of 3". Rooms of 3+: `placePoints` by place, first gets players − 1 down to 0 for last.
+
+### 19.3 Random matchmaking
+
+- **One queue** for everyone. `POST /v1/battles/matchmaking` takes no `gameType` any more.
+- At match time the server draws `matchmaking.segments.count` segments (default 3) from `matchmaking.segments.pool` with the battle's seeded random, without repeating a game in one match (`allowRepeats: false`, config).
+- The pool lists each game with its rounds in a random match: `[{ gameType, roundCount }]`. A pool entry's game must be enabled, played by 2 and have a bot; config validation refuses anything else at boot.
+- A drawn game with no content left for these players (all seen, or none in their languages) is replaced by another draw from the pool; with no game left the join fails with `NO_CONTENT` (as today).
+- The bot fallback (DEC-39) is unchanged; the bot plays every segment with that game's bot.
+- **Recommended default pool (DEC-87 a):** BUZZER 3, CAREER 2, WHO_IS_PLAYER 2, GRID 1, MINES 1, AUCTION 1, HEX 1, LINEUP 1, VAULT 1, ONE_TWO 1, BRIDGE 1, THREAD 1, so a match lasts about 6 to 9 minutes. Tuned at playtesting.
+
+### 19.4 Rooms
+
+- The host sets `segments: [{ gameType, roundCount? }]` in `LOBBY` (replaces the room's single `gameType`). A missing `roundCount` is that game's official `roundCount`.
+- Limits (config `rooms.segments`): 1 to `maxSegments` (default 5) segments; each `roundCount` from 1 to that game's `maxRoundsInRoom` (default 2 × its `roundCount`); the same game twice is allowed (`allowRepeats: true`).
+- At start every segment must fit the member count (`players.min`/`max`, §18.1), or the start fails with `GAME_TYPE_PLAYER_COUNT` naming the segment. A segment whose game and filters cannot fill its rounds fails the start with `NOT_ENOUGH_CONTENT` naming the segment; nothing is played.
+- The room's topics and level (§8) apply to every segment; a game with `followsRoomLevel: false` still ignores the level.
+- A rematch replays the same segment list.
+
+### 19.5 Storage, events and state
+
+- `battles.config.segments` holds each segment's game config; `battles.game_type` keeps the game of a one-segment battle and becomes `NULL` for a multi-game one (migration: nullable). Each round row stores its `segment_no`. Question stats and seen questions are per question and do not change.
+- **Events:** `segment:start { segmentNo, gameType, roundCount, firstRoundNo }`, `segment:end { segmentNo, results: [{ participantId, points, place, placePoints }] }`. `round:start` keeps `gameType` and adds `segmentNo`. `battle:found` and the snapshot carry the whole `segments` list (game types and round counts are public; content is not).
+- **Play-state and history:** `segments` with each one's status and results; `BattleSummary.gameType` becomes `gameTypes: GameType[]`.
+- **Mobile:** the round state already switches on each round's `gameType`; the session adds the segment list, the current segment and place points.
+
+### 19.6 Not in this phase
+
+Topic filters in random matchmaking (DEC-65), a player choosing games in random play, segment-specific leaderboards, screens.
+
+### 19.7 As built (P8d, 2026-11-24)
+
+- **Pieces:** `battles/domain/segments.ts` (pure: `shufflePoolForDraw`, `scoreSegment`, `placeParticipantsBySegments`); `LiveBattle` runs `config.segments` in order (`startSegment`, `endSegment`, a segment's own scores for `targetScore`); `BattleEngine.openBattle` picks content per segment, never the same question twice in one battle (`pickContentSkippingSeen(..., pickedAlready)`); `findSegmentListRefusal` in `domain/rooms/room-rules.ts`.
+- **Place points:** `segments.pointsPerPlayerBeaten` (default 1): a player gets it for every player with fewer raw points in the segment. 1v1: the winner 1, a tie 0 each; a room's first gets players − 1. A one-segment battle keeps raw points as its score (exactly as before); a battle of several games scores place points.
+- **Random queue:** `mm:queue:MIXED`; `matchmaking:join` and `POST /v1/battles/matchmaking` with no `gameType`. The draw never repeats a game (no `allowRepeats` option in matchmaking). A drawn game with no content left is skipped; none left at all fails with `NO_CONTENT`. Boot refuses a pool with a game twice, a disabled game, a game needing more than 2 players, or `count` above the pool size.
+- **Single-game queues stay, behind `matchmaking.singleGameQueues`** (dev config: true): naming a game joins that game's queue. The e2e suite tests each game against a bot this way, and it helps playtesting one game. Production sets it false: naming a game is `GAME_TYPE_UNAVAILABLE`.
+- **Rooms:** `segments` lives in `battle_rooms.config`; `battle_rooms.game_type` and the room view's `gameType` stay as the first segment's game (no migration, older clients keep working), and the view adds `segments` with real round counts. `PATCH {gameType}` makes a one-game list; `segments` wins when both come. Past the limits: `400 INVALID_SEGMENTS`. At start every segment's game must be on and fit the members (`GAME_TYPE_PLAYER_COUNT`, without naming the segment). Limits in `rooms.segments`: `maxSegments` 5, `maxRoundsMultiplier` 2, `allowRepeats` true.
+- **Events and state:** `battle:found` keeps `gameType` (the first segment's) and adds `segments`; `segment:start` carries that segment's public `config`; `round:start` gets `segmentNo` from the engine for every game; the snapshot has `gameType` (current), `segmentNo`, `config` and `segments` with results. `BattleCompleted` (outbox) has `gameType` null for several games and a new `gameTypes` list; the points ledger accepts a null `gameType`.
+- **Storage:** migration `20261124090000_battle_segments`: `battles.game_type` nullable, `battle_rounds.segment_no`.
+- **Mobile:** `BattleSegment`, `SegmentStarted`, `SegmentEnded`, `BattleState.segments`, `currentSegmentNo`, `placePointsOf`; `joinMatchmaking()` with no game; `RoomSegment`, `updateRoom(segments:)`.
+- **Not built:** `BattleSummary.gameTypes` (no battle history endpoint yet), a segment-specific leaderboard, screens.
+
+## 20. `HIGH_PRESS` (الضغط العالي, N10)
+
+Designed 2026-11-25 (demo page with a playable round: https://claude.ai/artifact/4DTQQBNizLVdeYa6owakZg). The first brief came from another agent; the product owner asked for a more competitive version, and this section is that version. **Backend built 2026-11-25 (§20.9 step 3), mobile data layer 2026-11-26 (step 4); screens next.**
+
+Football poker on stacked constraints. Players take turns adding a constraint card ("played in the Bundesliga", "won the Champions League", "African") to a shared stack, and every card raises the pot. On their turn a player may instead call **«أثبت!»**: whoever added the last card must type one real footballer who fits every card on the stack. Right, they win the pot; wrong or late, the challenger wins it. A player who knows a fitting name may also **claim** the pot by naming it themselves. Bluffing is part of the game: a card only guarantees that *someone* in our data fits, not that its player knows who.
+
+**What changed from the brief, and why:** card tiers are hidden, so knowledge reads the card instead of a label; the pot grows faster late (6, 10, 16, 24, 34), so a late bluff can turn a battle; a claim is allowed from depth 3 on any turn, so a player who knows more can attack instead of only defending; a name used in a proof or a claim is burned for the whole battle; teammate cards are dropped and honours added, with at most 2 club cards per stack (the owner asked for no more games on teammates and careers); and every ✓ in a proof shows its evidence from server facts. The brief's own example listed Huntelaar for Real Madrid + Premier League + Bundesliga, but he never played in England, which is why proof evidence comes from data only.
+
+### 20.1 A round
+
+```mermaid
+stateDiagram-v2
+  [*] --> TURN: round:start (base card, pot) + press:turn
+  TURN --> TURN: press:stack (pot rises, the other player's turn)
+  TURN --> PROVING: press:challenge (the last stacker proves) or press:claim (the caller proves)
+  TURN --> [*]: the turn times out (the other player wins the pot)
+  PROVING --> [*]: one typed name, judged against every card
+```
+
+1. **Start:** the round's content is one **base card** from a broad group (a club, a league, an honour) that at least `--press-min-base-pool` (40) eligible players fit, checked by the pipeline (§20.5). The pot opens at `pots[0]` (6) and the stack depth is 1 of `maxDepth` (5).
+2. **Who starts:** rock-paper-scissors in round 1 (`firstMover: RPS`, §9.1), then the seats alternate (`firstMoverAfterRound1: ALTERNATE`).
+3. **A turn** (`turnMs`, 12 s). The player on turn is dealt `cardsPerTurn` (3) cards (§20.2) and does one of:
+   - **Stack** (`press:stack { cardId }`): one of the dealt cards joins the stack, the pot becomes `pots[depth]`, and the turn passes.
+   - **Challenge** (`press:challenge`): only when the last card was added by the opponent (never against the base card). The last stacker becomes the prover.
+   - **Claim** (`press:claim`): `claimsPerRound` (1) per player, and only from depth `claimMinDepth` (3), so the broad first cards are never a free pot. The caller becomes the prover; a wrong name gives the pot to the last stacker.
+4. **Max pressure:** at `maxDepth`, or when no card can narrow the stack, nobody can stack. The player on turn must challenge or claim (a claim only if one is left).
+5. **Proving** (`proveMs`, 15 s): one typed try, `press:prove { answer: { text } }`, judged by the catalog (§5.3). The name is right when it is an eligible player, fits every card on the stack (§20.4) and was not named earlier in this battle. Right: the prover wins the pot. Wrong, burned or late: the other player wins it.
+6. **Burned names:** every player named in a proof or a claim, right or wrong, cannot be named again in this battle (`burnScope: BATTLE`), so round 3 needs deeper knowledge than round 1.
+7. **Turn timeout:** the player on turn loses nerve: the other player wins the pot (`turnTimeout: OPPONENT_WINS_POT`), so nobody can stall.
+8. **Battle:** `roundCount` rounds (default 3, about 1–2 minutes each). Points are pots, so the battle score is the sum of the pots won. In the random pool (§19) a segment plays 1 round.
+9. **Players:** 2 now. Rooms of 3 or more (the turn passes around the circle) are DEC-89 (e), not built.
+
+### 20.2 The card engine
+
+- **Groups** (each card is one tag of one group; a stack is a set of tags):
+
+| Group | Examples | On one stack | From (knowledge base) |
+|---|---|---|---|
+| `ORIGIN` | أفريقي, أمريكا الجنوبية, فرنسا, مصر | 1, or a continent then one of its countries | `core.player_country` |
+| `POSITION` | حارس, دفاع, وسط, هجوم | 1 | the player's most frequent line in `core.lineup_slot`; a player with no lineup has no position and never fits one |
+| `ERA` | مواليد قبل 1985, 1985–1990, بعد 1990 | 1 | birth year in `core.entity`; windows in the generator config (`data/config/press.toml`, DEC-89 (d)) |
+| `CLUB` | لعب في ريال مدريد | up to `maxClubCards` (2) | `core.career_spell`, senior spells our lineups do not contradict: an undated spell needs a league lineup for the club, and a club whose lineups never show the player while other clubs' do (a loan) does not count; clubs with at least `min_club_players` (15) eligible players |
+| `LEAGUE` | لعب في الدوري الإنجليزي | any | a spell at a club during a season the club was in that league, from league matches in `core.match` (2012-13 on). Before that, only a club in the league at both ends of our data counts (each of the first `stable_league_seasons` (3) seasons and the last one: Southampton, promoted in 2012, was in League One in 2010); after the last season, the last season counts; a league without matches (the Egyptian league today) has no card. Never the club's league today (`core.club_league`): Monza 2010–2013 was in Serie C |
+| `HONOUR` | كسب دوري الأبطال, الدوري الأوروبي, كأس العالم, كأس الاتحاد الإنجليزي | any | finals in `core.match` with their lineups: in the winning team's final squad (DEC-89 (a)); the list is `honours` in `data/config/press.toml`. Euro and AFCON finals have no lineups yet, so they make no card until those lineups are loaded; the Ballon d'Or needs a hand-curated table and comes later |
+
+- **No teammate group** ("played with Messi"): dropped at the owner's request.
+- **A card is dealt only if it narrows the stack and keeps it provable:** with the stack plus the card, at least 1 eligible, not-yet-burned player fits, and fewer than fit now. A card that changes nothing (the Spanish league after Real Madrid) or empties the pool is never dealt. The server never claims that nobody in history fits.
+- **Three hidden tiers:** the dealer picks one card where `wide` (`tiers.wideFrom`, 5+) players fit, one `tight` (`tiers.tightFrom` to `wideFrom − 1`, 2–4) and one `razor` (below `tightFrom`, exactly 1), then fills from the other tiers when one is empty. The tier is never sent or shown; the card order is shuffled. Bounds are config (`tiers`).
+- **Deterministic:** dealing uses the battle's seeded random source, so a replay deals the same cards.
+- **Eligible players:** active catalog players at or above `minPlayerSitelinks` (40). Only they make a card provable, and only they are named as examples. A less known player who fits still wins a proof, if our data has every fact.
+
+### 20.3 Hidden information
+
+- The dealt cards go only to the player on turn (`press:turn.cards`); the opponent sees only the card that was played.
+- Pool sizes, tiers and fitting players stay on the server.
+- After the round both players see the proof: the named player, a ✓ or ✗ per card with its evidence ("ريال مدريد 2007–2009", "مواليد 1984", "نهائي 2013"), and up to `revealExamples` (5) best-known eligible players who fitted and were not burned.
+- A wrong name shows only the entity it matched (DEC-60). "Not in our records": a known player who fits in real life but misses a fact in our data is shown as not in our records, not as wrong (as DEC-85 does for `BRIDGE`).
+
+### 20.4 Protocol (contract: `api/WEBSOCKET.md` §3, §4.3, §8c)
+
+| Direction | Message | Purpose |
+|---|---|---|
+| C→S | `press:stack { roundNo, cardId }` | The player on turn adds one of their dealt cards |
+| C→S | `press:challenge { roundNo }` | The player on turn calls «أثبت!» on the last stacker |
+| C→S | `press:claim { roundNo }` | The player on turn proves the stack themselves |
+| C→S | `press:prove { roundNo, answer: { text } }` | The prover's one try |
+| S→C | ack of `press:prove` | Only to the sender: `data: { result: RIGHT \| WRONG \| BURNED }` |
+| S→C | `round:start` | `base: PressCard`, `pot`, `maxDepth`, `firstTurnParticipantId`, `claimsLeft: { [participantId]: number }` |
+| S→C | `press:turn` | `participantId`, `depth`, `pot`, `canStack`, `canChallenge`, `canClaim`, `turnDeadlineAt`; `cards: PressCard[]` only in the copy of the player on turn |
+| S→C | `press:stacked` | `participantId`, `card: PressCard`, `depth`, `pot` |
+| S→C | `press:prove-started` | `proverId`, `kind: CHALLENGE \| CLAIM`, `callerId`, `pot`, `proveDeadlineAt` |
+| S→C | `round:result` | `winnerParticipantIds`, `points`, `reveal: { outcome: PROVEN \| FAILED_PROOF \| TURN_TIMEOUT, proverId?, entity?: EntityRef, checks: [{ card, fits, evidence? }], examples: EntityRef[] }` |
+
+`PressCard` is `{ cardId, group, label }`, the label in the viewer's language. The contract adds `pots`, `claimMinDepth` and `burned` to `round:start`, and to the reveal the `stack`, the `pot` and a `proof` with its `result` (`TIME_UP` for a late proof). Refusals: `NOT_YOUR_TURN`, `CARD_NOT_DEALT`, `STACK_FULL`, `NOTHING_TO_CHALLENGE`, `CLAIM_USED`, `CLAIM_TOO_EARLY`, `NOT_PROVER`, `PROVE_WINDOW_CLOSED`, `EMPTY_ANSWER`, `ROUND_CLOSED`.
+
+### 20.5 Content and generator
+
+| `gameType` | Content | Accepted answers |
+|---|---|---|
+| `HIGH_PRESS` | `{ baseCardId }` | none stored: the player facts table (§20.6, ADR-0027) |
+
+- **New bundle files** (07 §5.4): `press-cards.jsonl`, one card per line (`cardId`, `group`, `parentCardId` for a country's continent, labels in `ar` and `en`, optional `entityRef` of the club, league or competition); and `player-facts.jsonl`, one catalog player per line (`externalRef`, `eligible`, `cards: cardId[]`, `evidence: { cardId: { ar, en } }`). Only `eligible` players (sitelinks at or above `minPlayerSitelinks`) create cards, count for base cards and feed the dealer; the others carry the cards that exist, so naming a less known player who fits still wins a proof.
+- **Generator** (`kb bundle --press-rounds N`, new `kb/press.py`): writes the cards, the facts of every catalog player (eligible at or above `--press-min-player-sitelinks`, 40), and `N` round lines, base cards with at least `minBasePool` eligible players spread over difficulties. The card rules (eras, honours, club and country minimums, the stable-seasons rule) are `data/config/press.toml` (`--press-config`), because the cards are bundle data, not server config. Honours come from finals with lineups in `core.match`: Champions League, Europa League, World Cup, Copa América, FA Cup, Copa del Rey, Coppa Italia and DFB-Pokal today (Transfermarkt since 2012-13, Fjelstul World Cups, the curated 2000–2011 Champions League finals when they land); Euro and AFCON are listed and wait for their final lineups.
+- **Import checks:** every card of a fact is in `press-cards.jsonl`; at most one `ERA` and one `POSITION` card per player; a round's base card is a stored `CLUB`, `LEAGUE` or `HONOUR` card that at least one eligible player fits (how many is the pipeline's `--press-min-base-pool`, not an import check).
+- **Measure before the backend:** the data step must report eligible players, cards per group, base cards with 40+ players, and the share of random 4-card stacks that stay provable. If too few stacks stay provable, widen the groups before writing engine code.
+
+### 20.6 How it fits the engine
+
+- **Rules:** pure `battles/domain/games/high-press-rules.ts` (`HighPressRules`): the stack, depth, pot, turn and phase, claims left, the prover and the result. The dealer is a pure function over bitsets in `high-press-deck.ts`: `dealPressCards(deck, stack, burned, random, rules)`, with `isCardAllowedOnStack` for the group rules.
+- **Facts:** `question-bank` owns two tables, `press_cards` and `player_facts` (one row per player and card, with evidence and the `eligible` flag), replaced as a whole on import. `PlayerFactsQuery` (public entry) builds `PressFactsIndex` once per import: one `Uint32Array` mask per card over the eligible players, best known first (bit 0), and every player's cards with evidence. It checks the latest import id before each round (one small query) and rebuilds only when it changed, so the CLI's import reaches the API process without a restart.
+- **Judging:** `PlayerFactsQuery.judgeTypedProof` lists every player who fits the stack (eligible or not) and judges the text against them with the usual typo tolerance (§5.3); a burned name loses ties and answers `BURNED`. `checkCardsOfPlayer` gives the ✓ or ✗ and evidence per card for the reveal.
+- **Burned names:** carried from round to round (`carryOver`), or reset each round with `burnScope: ROUND`.
+- **Timers:** one phase timer, the turn's or the proof's.
+- **Actions:** `PRESS_STACK` (the card in `battle_round_actions.card_id`, migration `20261125130000_battle_action_card`), `PRESS_CHALLENGE`, `PRESS_CLAIM`, `PRESS_PROVE` (`is_correct`; a timeout is a prove with no entity), `TURN_TIMEOUT`.
+- **End reasons:** `PROVEN`, `FAILED_PROOF`, `TURN_TIMEOUT`, `FORFEIT`.
+- **Snapshot `currentRound`:** the stack with who added each card, depth, pots and pot, phase, turn and choices, claims left, burned names, the proof and its deadline, the round's points, and the dealt cards only in the copy of the player on turn.
+
+### 20.7 Bot
+
+- **Knowledge:** the eligible players are cut into five fame bands (best known first); the bot knows each player of band `b` with its profile's `knowsAnswerByDifficulty[b]`, drawn from the seed at the start of each round. Like every bot (ADR-0026, §12.5), it never reads the pool: it only intersects the stack with the players it knows.
+- **On its turn:** it challenges when it knows nobody who fits the stack (with `challengeChance`); it claims when it knows a fitting name and the pot is at least `claimFromPot` (16); otherwise it stacks the tightest dealt card it can still prove, and with `bluffChance` (0.2) a card it cannot.
+- **Proving:** it names the best-known fitting player it knows after `typingDelayMs`; otherwise the known player who fits most cards, which loses.
+
+### 20.8 Configuration
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `roundCount` | 3 (1 in the random pool) | DEC-89 |
+| `firstMover`, `firstMoverAfterRound1` | `RPS`, `ALTERNATE` | owner 2026-11-18 (RPS); DEC-71 |
+| `pots` | `[6, 10, 16, 24, 34]` | DEC-89 (b) |
+| `maxDepth`, `cardsPerTurn` | 5, 3 | DEC-89 |
+| `turnMs`, `proveMs` | 12000, 15000 | DEC-89 |
+| `claimsPerRound`, `claimMinDepth` | 1, 3 | DEC-89 (c) |
+| `tiers.wideFrom`, `tiers.tightFrom` | 5, 2 (wide 5+, tight 2–4, razor 1) | DEC-89 |
+| `maxClubCards` | 2 | DEC-89 (d); the era windows are generator config (`data/config/press.toml`), not battle config |
+| `burnScope` | `BATTLE` (or `ROUND`) | DEC-89 |
+| `turnTimeout` | `OPPONENT_WINS_POT` (or `NOBODY_WINS_POT`) | DEC-89 |
+| `revealExamples`, `showWrongAnswers` | 5, true | DEC-60 |
+| `bot.challengeChance`, `bot.claimFromPot`, `bot.bluffChance` | 0.8, 16, 0.2 | bot style; what it knows comes from the bot profile |
+
+Eligibility (`--press-min-player-sitelinks`, 40) and the base pool (`--press-min-base-pool`, 40) are pipeline flags: the bundle already says who is eligible and which bases exist. `HIGH_PRESS` is not in the dev random pool yet (`matchmaking.segments.pool`), so the random queue does not play it until DEC-87 adds it; `singleGameQueues` and rooms do.
+
+### 20.9 Build order (N10)
+
+1. **Data** (`data/`): `kb/press.py`, the two bundle files, a dev bundle, and the measurement in §20.5. Stop and report the numbers.
+2. **Contract:** `api/WEBSOCKET.md` (§20.4), 07 §5.4 (the two files), ADR-0027 accepted.
+3. **Backend (built 2026-11-25):** the `question-bank` import and `PlayerFactsQuery`; the rules, dealer, runner and bot in `battles`; config; unit tests (dealer tiers, stacking rules, burn, claim depth, timeouts, bot) and an e2e battle against the bot. `dev-0016` imports: 300 cards, 55,082 facts of 6,462 players, 80 rounds.
+4. **Mobile (built 2026-11-26):** the data layer as the `games/high_press/` module (events, a freezed round state, snapshot, actions; ADR-0028) and a `test_live` battle against the bot.
+5. **Screens:** a `high-press` page in `design/preview` (the design agent prompt), reviewed before any Flutter UI.
+
+Rough effort: data 1.5 days, backend 2.5 days, mobile 1 day.
+
+## 21. `TIME_MACHINE` (آلة الزمن, N6)
 
 Chosen by the product owner on 2026-11-17 (DEC-68; demo page: https://claude.ai/artifact/StfsEs492mtPr1Ljzk8h77). The game travels back in time, one year per turn, from the latest covered year. On each turn the opponent picks a tournament that had an edition that year (World Cup, Euro, AFCON or Champions League), and the server asks one fact about that edition. A wrong or late answer costs a heart. Each player has 3 hearts; the last player with a heart wins.
 
-### 16.1 A round
+### 21.1 A round
 
 ```mermaid
 stateDiagram-v2
@@ -1023,7 +1536,7 @@ stateDiagram-v2
   PICKING --> [*]: maxTurns reached (more hearts wins; a tie is a draw)
 ```
 
-1. **Content:** a round's content is a deck: one fact per tournament edition (§16.4). The deck never leaves the server; a turn reveals one fact.
+1. **Content:** a round's content is a deck: one fact per tournament edition (§21.4). The deck never leaves the server; a turn reveals one fact.
 2. **Who answers first:** the rock-paper-scissors winner answers first (`firstMover: RPS`, §9.1); the other player picks for them. Turns alternate.
 3. **The year:** the first turn is the newest year with an edition in the deck. Every turn moves one year back. Past the oldest covered year the clock wraps to the newest year again, and facts already asked are skipped (DEC-84).
 4. **The pick:** the picker sees the tournaments that have an edition in the deck for that year and picks one within `pickMs` (5 s): `timeMachine:pick { tournament }`. At the deadline the server picks one at random. Only tournaments with a fact left count; a year with none is skipped.
@@ -1033,12 +1546,12 @@ stateDiagram-v2
 8. **Battle:** `roundCount` rounds (default 1, about 3–5 minutes); the jump back is counted per battle, so it is carried in `carryOver`.
 9. **Players:** 2 now.
 
-### 16.2 Hidden information
+### 21.2 Hidden information
 
 - The deck stays on the server; only the asked fact's question, then its answers, are sent.
 - The pick is public (it is part of the duel); typed text never is, and a wrong answer shows only the entity it matched (DEC-60).
 
-### 16.3 Protocol (details in `api/WEBSOCKET.md` with the build)
+### 21.3 Protocol (details in `api/WEBSOCKET.md` with the build)
 
 | Direction | Message | Purpose |
 |---|---|---|
@@ -1053,7 +1566,7 @@ stateDiagram-v2
 
 Refusals: `NOT_YOUR_TURN`, `NOT_OFFERED` (a tournament with no edition left that year), `JUMP_BACK_USED`, `PICK_WINDOW_CLOSED`, `ANSWER_WINDOW_CLOSED`, `EMPTY_ANSWER`, `ROUND_CLOSED`.
 
-### 16.4 Content and generator
+### 21.4 Content and generator
 
 **Facts** (D.3e `edition_summary`, 07 §5.10 N6 slice), one template per kind, each with its accepted answers:
 
@@ -1077,12 +1590,12 @@ National teams answer as their **country** (the catalog's `COUNTRY` entities), s
 
 **Coverage measured on 2026-11-20 (dev):** editions with a usable final since 2000: Champions League 13 (2013–2025), AFCON 13, World Cup 7, Euro 7 (Copa América 8 kept for later, DEC-84). Goals of the final today: Champions League 13, World Cup 5, Euro 5, AFCON 0. Fjelstul's World Cup goals (1,561 since 2002, 60% of scorers linked) and martj42's international goals are in `raw` and not yet in `core.goal`; loading them is part of the N6 slice. The Champions League 2000–2012 needs the curated finals file of D.3e. Without both, the clock runs 2013–2026 for the Champions League only, with international editions sprinkled in.
 
-### 16.5 Bot
+### 21.5 Bot
 
 - **Picking:** it picks the tournament whose fact it guesses is hardest (the highest difficulty), and uses the jump back once when the answerer has more hearts than it does.
 - **Answering:** it knows a fact with its chance at the fact's difficulty; when it knows it, it types the best-known accepted answer after `typingDelayMs`; otherwise a wrong popular entity of the same kind now and then, or nothing.
 
-### 16.6 Configuration
+### 21.6 Configuration
 
 | Key | Default (dev) | Decision |
 |---|---|---|
@@ -1095,7 +1608,7 @@ National teams answer as their **country** (the catalog's `COUNTRY` entities), s
 | `tournaments` | `champions-league`, `world-cup`, `euro`, `africa-cup-of-nations` | owner, 2026-11-17 |
 | `showWrongAnswers` | true | DEC-60 |
 
-### 16.7 How it fits the engine
+### 21.7 How it fits the engine
 
 - **Rules:** pure `battles/domain/games/time-machine-rules.ts`: the year, the turn, the picker and answerer, hearts (`Hearts`, §9.2), the facts asked, the jump back. `TimeMachineRoundRunner` wraps them (§2.4).
 - **Judging:** `AnswerChecker.judgeTypedText(contentId, slot, …)` on the chosen edition's slot, as every slot game does; the answer kind comes from the template (player, club or country).

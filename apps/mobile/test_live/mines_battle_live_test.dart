@@ -7,13 +7,13 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:the_game/features/battles/application/battle_session_controller.dart';
-import 'package:the_game/features/battles/application/battle_state.dart';
-import 'package:the_game/features/battles/data/battle_events.dart';
-import 'package:the_game/features/battles/data/battle_socket_connection.dart';
+import 'package:the_game/core/models/game_type.dart';
 
 import 'live_backend.dart';
 import 'live_battle.dart';
+import 'support/battle_completion_checks.dart';
+import 'support/battle_session_waits.dart';
+import 'support/game_types.dart';
 
 void main() {
   setUpAll(stopUnlessLiveBackendIsReachable);
@@ -91,6 +91,6 @@ void _expectMinesBuriedAndScanned(
 ) {
   final burying =
       result.battle!.publicConfig['burying']! as Map<String, Object?>;
-  expect(run.minesAtFirstTurn, burying['minesPerPlayer']);
-  expect(run.scanResult, isNotNull, reason: 'the detector answer');
+  expect(run.moves.mines.minesAtFirstTurn, burying['minesPerPlayer']);
+  expect(run.moves.mines.scanResult, isNotNull, reason: 'the detector answer');
 }

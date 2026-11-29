@@ -6,6 +6,7 @@ import { summarizeRoundForQuestionStats } from '../domain/question-results';
 import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastructure/persistence';
 import type { FirstMoverOutcome } from '../domain/first-mover/next-first-mover';
 import type { RoundAction, RoundResult } from '../domain/games/game-rules';
+import type { BattleConfigSnapshot } from '../application/battle-settings';
 import type { BattleCompletion, BattleRepository, NewBattle } from '../application/ports/battle-repository';
 
 const UNFINISHED: ('WAITING_READY' | 'IN_PROGRESS')[] = ['WAITING_READY', 'IN_PROGRESS'];
@@ -25,6 +26,7 @@ export class PrismaBattleRepository implements BattleRepository {
           id: battle.id,
           status: 'WAITING_READY',
           mode: battle.mode,
+          roomId: battle.roomId,
           gameType: battle.gameType,
           hasBot: battle.hasBot,
           config: battle.config as unknown as Prisma.InputJsonValue,
@@ -40,8 +42,16 @@ export class PrismaBattleRepository implements BattleRepository {
           botDisplay: participant.botDisplay ?? undefined,
         })),
       });
+      const segmentNoOfRound = battle.config.segments.flatMap((segment) =>
+        Array.from({ length: segment.roundCount }, () => segment.segmentNo),
+      );
       await tx.battleRound.createMany({
-        data: battle.questionIds.map((questionId, index) => ({ battleId: battle.id, roundNo: index + 1, questionId })),
+        data: battle.questionIds.map((questionId, index) => ({
+          battleId: battle.id,
+          roundNo: index + 1,
+          segmentNo: segmentNoOfRound[index] ?? 1,
+          questionId,
+        })),
       });
     });
   }
@@ -90,6 +100,7 @@ export class PrismaBattleRepository implements BattleRepository {
         numberAnswer: answer && 'number' in answer ? answer.number : null,
         answerText: answer && 'text' in answer ? answer.text : null,
         answerMatch: answer && 'match' in answer ? answer.match : null,
+        cardId: action.cardId ?? null,
         isCorrect: action.isCorrect ?? null,
         points: action.points,
         clientMsgId,
@@ -139,7 +150,9 @@ export class PrismaBattleRepository implements BattleRepository {
         payload: {
           battleId,
           mode: battle.mode,
+          // Null for a battle of several games; `gameTypes` lists every segment's game in order (08 §19.5).
           gameType: battle.gameType,
+          gameTypes: (battle.config as unknown as BattleConfigSnapshot).segments.map((segment) => segment.gameType),
           hasBot: battle.hasBot,
           roomId: battle.roomId,
           endedAt: endedAt.toISOString(),

@@ -1,4 +1,10 @@
-import type { AnswerCatalogQuery, AnswerChecker, LinkGraphQuery, TypedAnswerRules } from '@modules/question-bank';
+import type {
+  AnswerCatalogQuery,
+  AnswerChecker,
+  LinkGraphQuery,
+  PlayerFactsQuery,
+  TypedAnswerRules,
+} from '@modules/question-bank';
 import type { ParticipantId, RoundAction, RoundResult } from '../../domain/games/game-rules';
 import type { RandomSource } from '../../domain/random-source';
 import type { LiveParticipant } from '../live-participant';
@@ -22,12 +28,23 @@ export type PlayerCommand =
   | { type: 'AUCTION_BID'; amount: number }
   | { type: 'AUCTION_CALL' }
   | { type: 'AUCTION_ANSWER'; answer: { text: string } | BotAnswer }
-  | { type: 'VAULT_TRY'; code: string }
+  | { type: 'VAULT_TRY'; answers: number[] }
   | { type: 'HEX_PICK'; cell: number; clear: boolean }
   | { type: 'HEX_ANSWER'; answer: { text: string } | BotAnswer }
   | { type: 'LINEUP_ANSWER'; answer: { text: string } | BotAnswer }
   | { type: 'ONE_TWO_PASS'; passType: string }
-  | { type: 'ONE_TWO_ANSWER'; answer: { text: string } | BotAnswer };
+  | { type: 'ONE_TWO_ANSWER'; answer: { text: string } | BotAnswer }
+  | { type: 'BRIDGE_PICK'; line: number }
+  | { type: 'BRIDGE_ANSWER'; answer: { text: string } | BotAnswer }
+  | { type: 'THREAD_ANSWER'; room: number; answer: { text: string } | BotAnswer }
+  | { type: 'THREAD_JUMP'; room: number }
+  | { type: 'IMPOSTER_CLUE'; text: string }
+  | { type: 'IMPOSTER_VOTE'; participantId: string }
+  | { type: 'IMPOSTER_GUESS'; answer: { text: string } }
+  | { type: 'PRESS_STACK'; cardId: string }
+  | { type: 'PRESS_CHALLENGE' }
+  | { type: 'PRESS_CLAIM' }
+  | { type: 'PRESS_PROVE'; answer: { text: string } | BotAnswer };
 
 /** null when accepted, a string for the ack's error code, or an accepted ack that carries data (08 §10.3). */
 export type RoundCommandOutcome = string | null | { accepted: true; data: Record<string, unknown> };
@@ -45,6 +62,7 @@ export interface RoundHost {
   readonly checker: AnswerChecker;
   readonly catalog: AnswerCatalogQuery;
   readonly linkGraph: LinkGraphQuery;
+  readonly playerFacts: PlayerFactsQuery;
   readonly answerRules: TypedAnswerRules;
   now(): Date;
   participants(): LiveParticipant[];

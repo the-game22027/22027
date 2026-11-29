@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تفاصيل الماتش</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0; overflow-y: auto; box-sizing: border-box; padding: 56px 24px 132px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <a href="Main.dc.html" aria-label="رجوع" style="width: 44px; height: 44px; border-radius: 22px; background: #15261C; display: flex; align-items: center; justify-content: center; color: #F3F6EF">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+      </a>
+      <span style="font-size: 13px; font-weight: 500; color: #93A89A">دوري أبطال أوروبا · الجولة 5</span>
+      <span aria-hidden="true" style="width: 44px; height: 44px"></span>
+    </div>
+
+    <section aria-label="النتيجة" style="background: #0E1B14; border: 1px solid rgba(238,243,234,0.16); border-radius: 22px; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
+        <div style="width: 96px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <div style="width: 56px; height: 56px; border-radius: 28px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #93A89A">ATM</div>
+          <div style="font-size: 13px; font-weight: 500; text-align: center">أتلتيكو مدريد</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; font-family: Oswald, sans-serif; font-weight: 700">
+          <span style="font-size: 56px; line-height: 1">2</span>
+          <span aria-hidden="true" style="font-size: 36px; color: #5E7366">-</span>
+          <span style="font-size: 56px; line-height: 1">1</span>
+        </div>
+        <div style="width: 96px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <div style="width: 56px; height: 56px; border-radius: 28px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #93A89A">INT</div>
+          <div style="font-size: 13px; font-weight: 500; text-align: center">إنتر</div>
+        </div>
+      </div>
+      <span style="font-size: 13px; font-weight: 500; color: #93A89A">انتهت</span>
+    </section>
+
+    <section aria-label="توقعك" style="background: #0E1B14; border: 1px solid rgba(238,243,234,0.16); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="font-size: 18px; font-weight: 600">توقعك: أتلتيكو يكسب 2-0</span>
+        <span style="flex: none; padding: 4px 10px; border-radius: 999px; background: #FFB21A; color: #1A1200; font-size: 13px; font-weight: 600">+1 نقطة</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #93A89A">ليه؟ جبت الفايز صح، بس النتيجة لأ.</p>
+    </section>
+
+    <h2 style="margin: 4px 0 0; font-size: 13px; font-weight: 500; color: #93A89A">صحابك توقعوا</h2>
+    <section aria-label="توقعات صحابك" style="background: #0E1B14; border: 1px solid rgba(238,243,234,0.16); border-radius: 22px; padding: 8px 16px; display: flex; flex-direction: column">
+      <sc-for list="{{ friends }}" as="friend" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 0">
+          <span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: #1D3326; display: flex; align-items: center; justify-content: center; font-size: 12px">{{ friend.initials }}</span>
+          <span style="flex: 1; display: flex; flex-direction: column">
+            <span style="font-size: 15px; font-weight: 600">{{ friend.name }}</span>
+            <span style="font-size: 12px; color: #93A89A">{{ friend.pick }}</span>
+          </span>
+          <span style="flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #15261C; font-size: 13px; font-weight: 500; color: {{ friend.color }}">{{ friend.points }}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-label="رجل الماتش" style="background: #0E1B14; border: 1.5px solid #FFB21A; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 600">صوّت لرجل الماتش</h2>
+        <span aria-label="باقي على قفل التصويت" style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 24px; color: #FFB21A">{{ countdown }}</span>
+      </div>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #93A89A">التصويت بيقفل بعد ساعة من صفارة النهاية، والنتيجة بتظهر بعد ما يقفل.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ candidates }}" as="candidate" hint-placeholder-count="5">
+          <button type="button" onClick="{{ candidate.pick }}" aria-pressed="{{ candidate.pressed }}" style="padding: 8px 14px; border-radius: 999px; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer; background: {{ candidate.background }}; color: {{ candidate.color }}; border: {{ candidate.border }}">{{ candidate.name }}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #2FD36B">{{ votedLine }}</p>
+    </section>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0">
+    <dc-import name="Nav" active="matches" hint-size="390px,118px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.tick = setInterval(() => this.setState({ left: this.secondsLeft() - 1 }), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick);
+  }
+  secondsLeft() {
+    const left = this.state && this.state.left;
+    return typeof left === 'number' ? Math.max(0, left) : 42 * 60 + 10;
+  }
+  renderVals() {
+    const picked = (this.state && this.state.picked) || 'جريزمان';
+    const left = this.secondsLeft();
+    const pad = (n) => String(n).padStart(2, '0');
+    const candidates = ['جريزمان', 'خوليان ألفاريز', 'لاوتارو', 'أوبلاك', 'باريلا'].map((name) => {
+      const selected = name === picked;
+      return {
+        name,
+        pressed: selected ? 'true' : 'false',
+        background: selected ? '#F3F6EF' : '#15261C',
+        color: selected ? '#07110C' : '#F3F6EF',
+        border: selected ? '0' : '1px solid rgba(238,243,234,0.16)',
+        pick: () => this.setState({ picked: name }),
+      };
+    });
+    return {
+      countdown: pad(Math.floor(left / 60)) + ':' + pad(left % 60),
+      candidates,
+      votedLine: 'صوّتّ لـ' + picked + ' · تقدر تغيّر صوتك لحد ما التصويت يقفل',
+      friends: [
+        { initials: 'م ع', name: 'محمد عادل', pick: 'أتلتيكو يكسب 2-1', points: '+3 · مظبوطة', color: '#2FD36B' },
+        { initials: 'ي ح', name: 'يوسف حسن', pick: 'إنتر يكسب 1-0', points: '0', color: '#93A89A' },
+        { initials: 'ك س', name: 'كريم سامي', pick: 'تعادل 1-1', points: '0', color: '#93A89A' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

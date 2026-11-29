@@ -11,7 +11,7 @@ import { UsersFacade } from '@modules/users';
 import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator } from '@shared/kernel';
 import { pairTicketsAvoidingBlockedPlayers } from '../domain/ticket-pairing';
 import { BattleEngine, NoPlayableContentError } from './battle-engine';
-import { BATTLE_SETTINGS, type BattleSettings, findGameSettings } from './battle-settings';
+import { BATTLE_SETTINGS, type BattleSettings, findGameSettings, isPlayableInMatchmaking } from './battle-settings';
 import { ACTIVITY_GUARD, type Activity, type ActivityGuard } from './ports/activity-guard';
 import { BATTLE_NOTIFIER, type BattleNotifier } from './ports/battle-notifier';
 import { MATCHMAKING_QUEUE, type MatchmakingQueue, type QueueTicket } from './ports/matchmaking-queue';
@@ -22,7 +22,8 @@ const queueActivity = (ticketId: string): Activity => `QUEUE:${ticketId}`;
 const PAIRING_WINDOW = 50;
 
 /**
- * Random 1v1 matchmaking (03 §3.3): one Redis queue per game type, a matcher that pairs the oldest tickets
+ * Random 1v1 matchmaking (03 §3.3): one Redis queue whose battles draw their segments from a pool (08 §19.3),
+ * plus a queue per game type when `singleGameQueues` is on (development and tests), a matcher that pairs the oldest tickets
  * every `tickMs` (never two players who blocked each other, 03 §7.1), and a bot for anyone who waited
  * `botFallbackAfterMs` (DEC-39).
  *
@@ -73,9 +74,14 @@ export class MatchmakingService implements OnApplicationBootstrap, BeforeApplica
     this.ghostTimers.clear();
   }
 
-  /** Returns an error code for the ack, or null when the player is queued. */
-  async join(userId: string, gameType: GameType): Promise<string | null> {
-    if (!findGameSettings(this.settings, gameType)?.enabled) return 'GAME_TYPE_UNAVAILABLE';
+  /** Returns an error code for the ack, or null when the player is queued. No `gameType`: the random queue. */
+  async join(userId: string, gameType: GameType | null): Promise<string | null> {
+    if (gameType !== null) {
+      const game = findGameSettings(this.settings, gameType);
+      if (!this.settings.matchmaking.singleGameQueues || !game || !isPlayableInMatchmaking(game)) {
+        return 'GAME_TYPE_UNAVAILABLE';
+      }
+    }
     const account = await this.users.getAccount(userId);
     if (!account) return 'NOT_PARTICIPANT';
     const ticket: QueueTicket = {
@@ -159,10 +165,11 @@ export class MatchmakingService implements OnApplicationBootstrap, BeforeApplica
 
   /** One matcher tick: pair humans first, then give a bot to everyone who waited long enough. */
   private async runMatcherOnce(): Promise<void> {
-    const gameTypes = (Object.keys(this.settings.gameTypes) as GameType[]).filter(
-      (gameType) => findGameSettings(this.settings, gameType)?.enabled,
-    );
-    for (const gameType of gameTypes) {
+    const singleGameQueues = (Object.keys(this.settings.gameTypes) as GameType[]).filter((gameType) => {
+      const game = findGameSettings(this.settings, gameType);
+      return this.settings.matchmaking.singleGameQueues && game !== undefined && isPlayableInMatchmaking(game);
+    });
+    for (const gameType of [null, ...singleGameQueues]) {
       // Unpaired tickets never leave the queue, so a player can always leave or wait for a bot meanwhile.
       for (;;) {
         const waiting = await this.queue.peekOldestTickets(gameType, PAIRING_WINDOW);
@@ -184,7 +191,7 @@ export class MatchmakingService implements OnApplicationBootstrap, BeforeApplica
     }
   }
 
-  private async startBattle(gameType: GameType, tickets: QueueTicket[], withBot: boolean): Promise<void> {
+  private async startBattle(gameType: GameType | null, tickets: QueueTicket[], withBot: boolean): Promise<void> {
     try {
       await this.engine.createMatchmakingBattle(
         gameType,

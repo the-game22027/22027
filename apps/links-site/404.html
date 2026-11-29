@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>أوضة صحاب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Oswald:wght@700&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+  /* Night match tokens (docs/design/README.md). */
+  :root { --pitch: #07110C; --card: #0E1B14; --raised: #15261C; --ink: #F3F6EF; --muted: #93A89A; --amber: #FFB21A; --on-amber: #1A1200; --line: rgba(238,243,234,0.16); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(120% 60% at 50% -10%, rgba(255,244,214,0.14), transparent 60%), var(--pitch); color: var(--ink); font-family: 'Readex Pro', sans-serif; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  main { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 18px; text-align: center; }
+  h1 { margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 40px; line-height: 1.2; }
+  p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
+  .code { padding: 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .code span { font-size: 13px; color: var(--muted); }
+  .code strong { font-family: Oswald, sans-serif; font-size: 44px; letter-spacing: 6px; direction: ltr; }
+  a.button, button { min-height: 56px; border-radius: 14px; border: 0; display: flex; align-items: center; justify-content: center; font: 600 16px 'Readex Pro', sans-serif; text-decoration: none; cursor: pointer; }
+  .primary { background: var(--amber); color: var(--on-amber); }
+  .secondary { background: var(--raised); color: var(--ink); border: 1px solid var(--line); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <!-- GitHub Pages has no routing: every /r/<code> lands on this page (03 §3.6, ADR-0029). -->
+  <section id="room" hidden>
+    <h1>صاحبك مستنيك في أوضة</h1>
+    <p>افتح الأبلكيشن وادخل بالكود ده.</p>
+  </section>
+  <div id="code-card" class="code" hidden>
+    <span>كود الأوضة</span>
+    <strong id="code"></strong>
+  </div>
+  <a id="open-app" class="button primary" hidden>افتح في الأبلكيشن</a>
+  <button id="copy" class="secondary" type="button" hidden>انسخ الكود</button>
+  <section id="missing" hidden>
+    <h1>اللينك ده مش شغال</h1>
+    <p>اطلب من صاحبك يبعتلك الكود تاني.</p>
+  </section>
+</main>
+<script>
+  // Room codes: 6 symbols without look-alikes, the same alphabet as the server (room-code.ts).
+  var match = /^\/r\/([23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6})\/?$/i.exec(location.pathname);
+  var show = function (id) { document.getElementById(id).hidden = false; };
+  if (match) {
+    var code = match[1].toUpperCase();
+    document.getElementById('code').textContent = code;
+    show('room'); show('code-card'); show('copy');
+    // In-app browsers (X, Instagram) do not follow App Links; an Android intent with the same https link asks the
+    // system to open the app. The package is the dev flavor until DEC-52 picks the real id.
+    if (/Android/i.test(navigator.userAgent)) {
+      document.getElementById('open-app').href =
+        'intent://' + location.host + '/r/' + code + '#Intent;scheme=https;package=com.example.thegame.dev;end';
+      show('open-app');
+    }
+    document.getElementById('copy').addEventListener('click', function () {
+      var button = this;
+      navigator.clipboard.writeText(code).then(function () { button.textContent = 'اتنسخ'; }, function () {});
+    });
+  } else {
+    show('missing');
+  }
+</script>
+</body>
+</html>

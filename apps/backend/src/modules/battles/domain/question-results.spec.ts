@@ -70,4 +70,21 @@ describe('summarizeRoundForQuestionStats', () => {
       },
     );
   });
+
+  it('counts a HIGH_PRESS round as solved only when a human proved it, and wrong proofs as wrong answers', () => {
+    const proven = summarizeRoundForQuestionStats(
+      round({ endReason: 'PROVEN', actions: [{ participantId: 'human', kind: 'PRESS_PROVE', isCorrect: true }] }),
+      humans,
+    );
+    expect(proven).toMatchObject({ solved: true, wrongAnswers: 0 });
+    const failed = summarizeRoundForQuestionStats(
+      round({
+        endReason: 'FAILED_PROOF',
+        actions: [{ participantId: 'human', kind: 'PRESS_PROVE', isCorrect: false }],
+      }),
+      humans,
+    );
+    expect(failed).toMatchObject({ solved: false, wrongAnswers: 1 });
+    expect(summarizeRoundForQuestionStats(round({ endReason: 'TURN_TIMEOUT' }), humans).solved).toBe(false);
+  });
 });

@@ -1,0 +1,137 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:the_game/core/models/game_type.dart';
+import 'package:the_game/features/battles/engine/data/parsers/battle_event_parser.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_flow_events.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_lifecycle_events.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_player.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_results.dart';
+import 'package:the_game/features/battles/lobby/domain/events/lobby_events.dart';
+
+import '../support/battle_fixtures.dart';
+
+void main() {
+  test('matchmaking:queued has no seq and reads the bot fallback time', () {
+    final event = parseBattleServerEvent('matchmaking:queued', {
+      'type': 'matchmaking:queued',
+      'serverTime': serverTime,
+      'data': {
+        'ticketId': 't-1',
+        'gameType': 'BUZZER',
+        'queuedAt': serverTime,
+        'botFallbackAt': '2026-11-12T10:00:05.000Z',
+      },
+    });
+
+    expect(event, isA<MatchmakingQueued>());
+    event as MatchmakingQueued;
+    expect(event.seq, isNull);
+    expect(event.gameType, GameType.buzzer);
+    expect(event.botFallbackAt, DateTime.utc(2026, 11, 12, 10, 0, 5));
+  });
+
+  test('battle:found reads players, you and the public config', () {
+    final event =
+        parseBattleServerEvent(
+              'battle:found',
+              battleEnvelope('battle:found', 1, {
+                'gameType': 'BUZZER',
+                'mode': 'MATCHMAKING',
+                'players': [humanPlayerJson, botPlayerJson],
+                'youParticipantId': 'p-human',
+                'config': {'roundCount': 5, 'betweenRoundsMs': 3000},
+                'readyDeadlineAt': serverTime,
+              }),
+            )
+            as BattleFound;
+
+    expect(event.seq, 1);
+    expect(event.battleId, battleId);
+    expect(event.isRoomBattle, isFalse);
+    expect(event.players.map((player) => player.displayName), [
+      'Alice',
+      'Bot Karim',
+    ]);
+    expect(event.players.last.kind, BattlePlayerKind.bot);
+    expect(event.publicConfig['roundCount'], 5);
+  });
+
+  test(
+    'round:result and battle:completed as the backend sends them: scores, placements, '
+    'the question id to report and the leaderboard points',
+    () {
+      final result =
+          parseBattleServerEvent('round:result', recordedRoundResultJson)
+              as RoundEnded;
+      final completed =
+          parseBattleServerEvent(
+                'battle:completed',
+                recordedBattleCompletedJson,
+              )
+              as BattleCompleted;
+
+      expect(result.questionId, '01a1cf94-8e06-778b-860a-9db35ec13d0a');
+      expect(result.winnerParticipantIds, isEmpty);
+      expect(result.reveal['steps'], hasLength(4));
+      expect(result.pointsByParticipant.values, [0, 0]);
+      expect(completed.endReason, 'COMPLETED');
+      expect(completed.yourOutcome, BattleOutcome.loss);
+      expect(completed.yourPlacement, 2);
+      expect(completed.yourPoints, 0);
+      expect(completed.placements.first.score, 20);
+      expect(completed.arePointsPending, isFalse);
+    },
+  );
+
+  test('an abandoned battle has no "you" and no placements', () {
+    final completed =
+        parseBattleServerEvent(
+              'battle:completed',
+              battleEnvelope('battle:completed', 9, {
+                'endReason': 'ABANDONED',
+                'placements': <Object>[],
+                'pointsPending': false,
+              }),
+            )
+            as BattleCompleted;
+
+    expect(completed.yourOutcome, isNull);
+    expect(completed.yourPoints, isNull);
+    expect(completed.placements, isEmpty);
+  });
+
+  test('error carries its code; unknown events are tolerated', () {
+    final error = parseBattleServerEvent('error', {
+      'type': 'error',
+      'serverTime': serverTime,
+      'data': {'code': 'NO_CONTENT', 'message': 'No battle could be started'},
+    });
+    final future = parseBattleServerEvent(
+      'battle:emote',
+      battleEnvelope('battle:emote', 12, {'emote': 'clap'}),
+    );
+
+    expect((error as BattleServerError).code, 'NO_CONTENT');
+    expect(future, isA<UnknownBattleEvent>());
+    expect(future.seq, 12);
+  });
+
+  test('a broken event names the event and the field', () {
+    expect(
+      () => parseBattleServerEvent(
+        'round:buzzed',
+        battleEnvelope('round:buzzed', 6, {
+          'roundNo': 1,
+          'participantId': 'p-bot',
+        }),
+      ),
+      throwsA(
+        isA<FormatException>().having(
+          (error) => error.message,
+          'message',
+          contains('round:buzzed.data: "answerDeadlineAt"'),
+        ),
+      ),
+    );
+  });
+}

@@ -1,8 +1,15 @@
 import 'package:api_client/src/model/auth_tokens_dto.dart';
+import 'package:api_client/src/model/battle_room_dto.dart';
+import 'package:api_client/src/model/battle_room_member_dto.dart';
+import 'package:api_client/src/model/battle_topic_counts_dto.dart';
+import 'package:api_client/src/model/battle_topic_dto.dart';
+import 'package:api_client/src/model/battle_topics_dto.dart';
+import 'package:api_client/src/model/change_password_dto.dart';
 import 'package:api_client/src/model/competition_dto.dart';
 import 'package:api_client/src/model/competition_list_dto.dart';
 import 'package:api_client/src/model/connected_user_dto.dart';
 import 'package:api_client/src/model/connected_user_page_dto.dart';
+import 'package:api_client/src/model/create_battle_room_dto.dart';
 import 'package:api_client/src/model/dev_sign_in_dto.dart';
 import 'package:api_client/src/model/device_dto.dart';
 import 'package:api_client/src/model/friend_prediction_dto.dart';
@@ -11,11 +18,16 @@ import 'package:api_client/src/model/friend_request_dto.dart';
 import 'package:api_client/src/model/friend_request_page_dto.dart';
 import 'package:api_client/src/model/google_sign_in_dto.dart';
 import 'package:api_client/src/model/identity_dto.dart';
+import 'package:api_client/src/model/invite_friends_to_room_dto.dart';
+import 'package:api_client/src/model/invite_result_dto.dart';
+import 'package:api_client/src/model/invite_results_dto.dart';
+import 'package:api_client/src/model/join_battle_room_dto.dart';
 import 'package:api_client/src/model/join_matchmaking_dto.dart';
 import 'package:api_client/src/model/leaderboard_page_dto.dart';
 import 'package:api_client/src/model/leaderboard_period_dto.dart';
 import 'package:api_client/src/model/leaderboard_period_list_dto.dart';
 import 'package:api_client/src/model/leaderboard_row_dto.dart';
+import 'package:api_client/src/model/login_dto.dart';
 import 'package:api_client/src/model/match_competition_dto.dart';
 import 'package:api_client/src/model/match_detail_dto.dart';
 import 'package:api_client/src/model/match_page_dto.dart';
@@ -32,7 +44,13 @@ import 'package:api_client/src/model/prediction_score_dto.dart';
 import 'package:api_client/src/model/privacy_dto.dart';
 import 'package:api_client/src/model/public_user_dto.dart';
 import 'package:api_client/src/model/refresh_dto.dart';
+import 'package:api_client/src/model/register_dto.dart';
 import 'package:api_client/src/model/report_question_dto.dart';
+import 'package:api_client/src/model/room_battle_started_dto.dart';
+import 'package:api_client/src/model/room_invite_dto.dart';
+import 'package:api_client/src/model/room_invites_dto.dart';
+import 'package:api_client/src/model/room_segment_choice_dto.dart';
+import 'package:api_client/src/model/room_segment_dto.dart';
 import 'package:api_client/src/model/score_dto.dart';
 import 'package:api_client/src/model/send_friend_request_dto.dart';
 import 'package:api_client/src/model/session_info_dto.dart';
@@ -41,6 +59,7 @@ import 'package:api_client/src/model/squad_player_dto.dart';
 import 'package:api_client/src/model/submit_prediction_dto.dart';
 import 'package:api_client/src/model/submitted_pick_dto.dart';
 import 'package:api_client/src/model/team_dto.dart';
+import 'package:api_client/src/model/update_battle_room_dto.dart';
 import 'package:api_client/src/model/update_me_dto.dart';
 import 'package:api_client/src/model/user_profile_dto.dart';
 import 'package:api_client/src/model/user_search_page_dto.dart';
@@ -72,6 +91,24 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'AuthTokensDto':
       return AuthTokensDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'BattleRoomDto':
+      return BattleRoomDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'BattleRoomMemberDto':
+      return BattleRoomMemberDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'BattleTopicCountsDto':
+      return BattleTopicCountsDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'BattleTopicDto':
+      return BattleTopicDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'BattleTopicsDto':
+      return BattleTopicsDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ChangePasswordDto':
+      return ChangePasswordDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CompetitionDto':
       return CompetitionDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -83,6 +120,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'ConnectedUserPageDto':
       return ConnectedUserPageDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CreateBattleRoomDto':
+      return CreateBattleRoomDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'DevSignInDto':
       return DevSignInDto.fromJson(value as Map<String, dynamic>) as ReturnType;
@@ -105,6 +145,18 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'IdentityDto':
       return IdentityDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'InviteFriendsToRoomDto':
+      return InviteFriendsToRoomDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'InviteResultDto':
+      return InviteResultDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'InviteResultsDto':
+      return InviteResultsDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'JoinBattleRoomDto':
+      return JoinBattleRoomDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'JoinMatchmakingDto':
       return JoinMatchmakingDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -120,6 +172,8 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'LeaderboardRowDto':
       return LeaderboardRowDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'LoginDto':
+      return LoginDto.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'MatchCompetitionDto':
       return MatchCompetitionDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -161,8 +215,25 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'RefreshDto':
       return RefreshDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'RegisterDto':
+      return RegisterDto.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReportQuestionDto':
       return ReportQuestionDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RoomBattleStartedDto':
+      return RoomBattleStartedDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RoomInviteDto':
+      return RoomInviteDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RoomInvitesDto':
+      return RoomInvitesDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RoomSegmentChoiceDto':
+      return RoomSegmentChoiceDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RoomSegmentDto':
+      return RoomSegmentDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'ScoreDto':
       return ScoreDto.fromJson(value as Map<String, dynamic>) as ReturnType;
@@ -185,6 +256,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'TeamDto':
       return TeamDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'UpdateBattleRoomDto':
+      return UpdateBattleRoomDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'UpdateMeDto':
       return UpdateMeDto.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'UserProfileDto':

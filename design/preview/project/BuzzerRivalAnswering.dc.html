@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خصمك داس بازر</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="Studio" mode="play" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="البازر" round="الجولة 2 من 3" segment-no="1" me-score="1" rival-score="0" turn="rival" hint-size="390px,120px"></dc-import>
+  </div>
+  <section aria-label="السؤال" style="position: absolute; top: 140px; left: 24px; right: 24px; box-sizing: border-box; padding: 20px; border-radius: 22px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.16); display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #15261C; font-size: 13px; color: #93A89A">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+        الكشف واقف
+      </span>
+      <span style="font-size: 13px; color: #93A89A">اتكشف 3 من 6</span>
+    </div>
+    <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center">
+      <span style="font-size: 24px; font-weight: 600; line-height: 1.4">مين اللاعب</span>
+      <span style="font-size: 24px; font-weight: 600; line-height: 1.4">اللي سجّل</span>
+      <span style="font-size: 24px; font-weight: 600; line-height: 1.4">هاتريك</span>
+      <span aria-hidden="true" style="width: 72px; height: 22px; border-radius: 6px; background: #15261C"></span>
+      <span aria-hidden="true" style="width: 88px; height: 22px; border-radius: 6px; background: #15261C"></span>
+      <span aria-hidden="true" style="width: 84px; height: 22px; border-radius: 6px; background: #15261C"></span>
+    </p>
+  </section>
+  <div role="status" style="position: absolute; top: 352px; left: 24px; right: 24px; box-sizing: border-box; padding: 14px 16px; border-radius: 14px; background: #0E1B14; border: 1px solid #5BB8FF; display: flex; align-items: center; gap: 14px">
+    <span style="flex: none; width: 40px; height: 40px; border-radius: 20px; background: #1D3326; color: #5BB8FF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">ك س</span>
+    <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 16px; font-weight: 600">كريم داس بازر.. بيكتب</span>
+      <span style="font-size: 13px; color: #93A89A">لو غلط، الكشف يكمّل والبازر يرجعلك</span>
+    </span>
+    <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 22px; color: #5BB8FF">0:06</span>
+  </div>
+  <div style="position: absolute; top: 480px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 16px">
+    <span role="img" aria-label="البازر مقفول لحد ما كريم يجاوب" style="width: 168px; height: 168px; border-radius: 84px; background: #15261C; border: 2px solid rgba(238,243,234,0.16); color: #3E5446; display: flex; align-items: center; justify-content: center; font-family: Lalezar, sans-serif; font-size: 40px">بازر!</span>
+    <p style="margin: 0; padding: 0 40px; font-size: 13px; line-height: 1.6; color: #93A89A; text-align: center">استنى. البازر مقفول لحد ما خصمك يجاوب أو وقته يخلص.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

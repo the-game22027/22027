@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/models/stored_session.dart';
 import 'package:the_game/core/storage/token_storage.dart';
 
 /// The player's session. Loading = still reading storage at startup,
@@ -21,6 +22,17 @@ class SessionController extends AsyncNotifier<StoredSession?> {
   Future<void> startSession(StoredSession session) async {
     await ref.read(tokenStorageProvider).writeSession(session);
     state = AsyncData(session);
+  }
+
+  /// Moves the player onto or off the "pick your name" screen (the router listens).
+  Future<void> rememberWhetherProfileSetupIsNeeded(
+    bool needsProfileSetup,
+  ) async {
+    final session = state.value;
+    if (session == null || session.needsProfileSetup == needsProfileSetup) {
+      return;
+    }
+    await startSession(session.copyWithNeedsProfileSetup(needsProfileSetup));
   }
 
   /// Forgets the tokens on this device only. Revoking the session on the server is the

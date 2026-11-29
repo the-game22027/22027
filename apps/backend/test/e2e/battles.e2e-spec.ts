@@ -23,6 +23,9 @@ import {
   hexFixture,
   lineupFixture,
   oneTwoFixture,
+  bridgeFixture,
+  highPressFixture,
+  threadFixture,
   vaultLine,
   whoLine,
 } from '../support/question-bundles';
@@ -36,17 +39,38 @@ interface ServerEvent {
   data: Record<string, unknown>;
 }
 
+interface RandomMatchConfig {
+  singleGameQueues: boolean;
+  segments: { count: number; pool: { gameType: string; roundCount: number }[] };
+}
+
 /** The dev config with fast timers and one bot profile, so a whole battle takes about a second. */
-function writeBattleConfig(bot: { knows: number; guess: number }, botFallbackAfterMs = 50): string {
+function writeBattleConfig(
+  bot: { knows: number; guess: number },
+  botFallbackAfterMs = 50,
+  randomMatch?: RandomMatchConfig,
+): string {
   return writeBattleConfigFile((json) => {
     const config = json as {
       engine: Record<string, number>;
-      matchmaking: Record<string, number>;
+      matchmaking: Record<string, unknown>;
       bots: { profiles: Record<string, Record<string, unknown>> };
       gameTypes: Record<string, Record<string, unknown>>;
     };
-    config.engine = { readyTimeoutMs: 1_500, latencyGraceMs: 50, betweenRoundsMs: 50, reconnectGraceMs: 500 };
-    config.matchmaking = { botFallbackAfterMs, tickMs: 20, queueDisconnectGraceMs: 100 };
+    config.engine = {
+      readyTimeoutMs: 1_500,
+      latencyGraceMs: 50,
+      betweenRoundsMs: 50,
+      betweenSegmentsMs: 50,
+      reconnectGraceMs: 500,
+    };
+    config.matchmaking = {
+      ...config.matchmaking,
+      ...randomMatch,
+      botFallbackAfterMs,
+      tickMs: 20,
+      queueDisconnectGraceMs: 100,
+    };
     config.bots.profiles = {
       only: {
         ...config.bots.profiles['rookie'],
@@ -57,6 +81,10 @@ function writeBattleConfig(bot: { knows: number; guess: number }, botFallbackAft
         typingDelayMs: { min: 20, max: 20 },
       },
     };
+    // CAREER is off in the dev config (DEC-88) but its code stays, so these tests switch it back on.
+    if (config.gameTypes['CAREER']) config.gameTypes['CAREER']['enabled'] = true;
+    // Rooms only (08 §18.1), tested in rooms.e2e-spec.ts; left out so the reveal overrides below skip it.
+    delete config.gameTypes['IMPOSTER'];
     const {
       GRID: grid,
       MINES: mines,
@@ -65,6 +93,9 @@ function writeBattleConfig(bot: { knows: number; guess: number }, botFallbackAft
       HEX: hex,
       LINEUP: lineup,
       ONE_TWO: oneTwo,
+      BRIDGE: bridge,
+      THREAD: thread,
+      HIGH_PRESS: highPress,
       ...revealGames
     } = config.gameTypes;
     if (grid) {
@@ -132,6 +163,33 @@ function writeBattleConfig(bot: { knows: number; guess: number }, botFallbackAft
         rps: { pickMs: 600, maxReplays: 2, revealMs: 50, botPickDelayMs: { min: 200, max: 200 } },
       });
     }
+    if (bridge) {
+      Object.assign(bridge, {
+        pickMs: 800,
+        answerMs: 800,
+        rps: { pickMs: 600, maxReplays: 2, revealMs: 50, botPickDelayMs: { min: 200, max: 200 } },
+      });
+    }
+    if (highPress) {
+      Object.assign(highPress, {
+        // Four rounds: the first turn alternates, so each player starts two of them.
+        roundCount: 4,
+        turnMs: 1_500,
+        proveMs: 1_500,
+        // A bot that knows nobody always calls «أثبت!» and never claims (08 §20.7).
+        bot: { challengeChance: 1, claimFromPot: 1_000, bluffChance: 0 },
+        rps: { pickMs: 600, maxReplays: 2, revealMs: 50, botPickDelayMs: { min: 200, max: 200 } },
+      });
+    }
+    if (thread) {
+      Object.assign(thread, {
+        roundCount: 3,
+        targetScore: 2,
+        roundMs: 8_000,
+        lockoutMs: [300, 600],
+        hint: { afterMs: 1_200 },
+      });
+    }
     for (const game of Object.values(revealGames)) {
       Object.assign(game, {
         roundCount: 2,
@@ -153,6 +211,9 @@ describe('battles over WebSocket (e2e)', () => {
   const hex = hexFixture();
   const lineup = lineupFixture();
   const oneTwo = oneTwoFixture();
+  const bridge = bridgeFixture();
+  const thread = threadFixture();
+  const press = highPressFixture();
   const gridPlayerIds: string[] = [];
   let spainId: string;
   let naniId: string;
@@ -192,6 +253,12 @@ describe('battles over WebSocket (e2e)', () => {
             oneTwo.line(`test:${randomUUID()}`),
             oneTwo.line(`test:${randomUUID()}`),
             oneTwo.line(`test:${randomUUID()}`),
+            bridge.line(`test:${randomUUID()}`),
+            bridge.line(`test:${randomUUID()}`, 'REVERSED'),
+            thread.line(`test:${randomUUID()}`, 1),
+            thread.line(`test:${randomUUID()}`, 2),
+            thread.line(`test:${randomUUID()}`, 3),
+            ...Array.from({ length: 4 }, () => press.line(`test:${randomUUID()}`)),
           ],
           [
             ...Object.values(e),
@@ -201,8 +268,12 @@ describe('battles over WebSocket (e2e)', () => {
             ...hex.entities,
             ...lineup.entities,
             ...oneTwo.entities,
+            ...bridge.entities,
+            ...thread.entities,
+            ...press.entities,
           ],
-          { links: oneTwo.links, matches: oneTwo.matches },
+          { links: [...oneTwo.links, ...bridge.links], matches: [...oneTwo.matches, ...bridge.matches] },
+          { cards: press.cards, facts: press.facts },
         ),
       );
     await moduleRef.get(QuestionBankFacade).publishQuestionsOfBundle(version);
@@ -218,13 +289,15 @@ describe('battles over WebSocket (e2e)', () => {
     await moduleRef.close();
   });
 
-  function startApp(bot: { knows: number; guess: number }, botFallbackAfterMs = 50) {
+  function startApp(bot: { knows: number; guess: number }, botFallbackAfterMs = 50, randomMatch?: RandomMatchConfig) {
     let app: NestExpressApplication;
     let url = '';
     const sockets: Socket[] = [];
 
     beforeAll(async () => {
-      app = await createApiTestApp(testConfig({ BATTLE_CONFIG_PATH: writeBattleConfig(bot, botFallbackAfterMs) }));
+      app = await createApiTestApp(
+        testConfig({ BATTLE_CONFIG_PATH: writeBattleConfig(bot, botFallbackAfterMs, randomMatch) }),
+      );
       await app.listen(0);
       url = `http://127.0.0.1:${String((app.getHttpServer().address() as AddressInfo).port)}`;
     });
@@ -686,16 +759,31 @@ describe('battles over WebSocket (e2e)', () => {
       for (const roundNo of [1, 2]) {
         const inRound = (event: { data: Record<string, unknown> }) => event.data['roundNo'] === roundNo;
         const start = await player.waitFor('round:start', inRound);
-        expect(start.data).toMatchObject({ digits: 4, questions: expect.arrayContaining(['سؤال الخزنة 1؟']) });
-        expect(JSON.stringify(start.data)).not.toContain('7653');
-        const attempt = (code: string) => player.send('vault:try', { battleId, roundNo, code });
+        expect(start.data).toMatchObject({ slotCount: 4, questions: expect.arrayContaining(['سؤال الخزنة 1؟']) });
+        // No answer before a leak (08 §12.2): no answer-like key anywhere, and none of the distinctive answers as a
+        // number. Timestamps are strings, so they can never match by accident.
+        const keysAndNumbersIn = (value: unknown): { keys: string[]; numbers: number[] } => {
+          if (typeof value === 'number') return { keys: [], numbers: [value] };
+          if (!value || typeof value !== 'object') return { keys: [], numbers: [] };
+          const found = { keys: Array.isArray(value) ? [] : Object.keys(value), numbers: [] as number[] };
+          for (const child of Object.values(value)) {
+            const inner = keysAndNumbersIn(child);
+            found.keys.push(...inner.keys);
+            found.numbers.push(...inner.numbers);
+          }
+          return found;
+        };
+        const { keys, numbers } = keysAndNumbersIn(start.data);
+        expect(keys.filter((key) => /answer|code/i.test(key))).toEqual([]);
+        expect(numbers.filter((value) => value === 11 || value === 23)).toEqual([]);
+        const attempt = (answers: number[]) => player.send('vault:try', { battleId, roundNo, answers });
         if (roundNo === 1) {
           const leak = await player.waitFor('vault:leak', inRound);
-          expect(leak.data['digit']).toBe(Number('7653'[leak.data['position'] as number]));
-          expect(await attempt('765')).toMatchObject({ accepted: false, code: 'INVALID_CODE' });
-          const wrong = await attempt('7652');
+          expect(leak.data['answer']).toBe([11, 6, 23, 3][leak.data['position'] as number]);
+          expect(await attempt([11, 6, 23])).toMatchObject({ accepted: false, code: 'INVALID_CODE' });
+          const wrong = await attempt([1, 16, 23, 3]);
           expect(wrong).toMatchObject({ accepted: true, data: { opened: false, tries: 1 } });
-          expect(await attempt('7653')).toMatchObject({ accepted: false, code: 'LOCKED_OUT' });
+          expect(await attempt([11, 6, 23, 3])).toMatchObject({ accepted: false, code: 'LOCKED_OUT' });
           const tried = await player.waitFor('vault:tried', inRound);
           expect(tried.data).toEqual({ roundNo, participantId: me, tries: 1 });
           const lockedUntil = new Date(
@@ -703,10 +791,20 @@ describe('battles over WebSocket (e2e)', () => {
           ).getTime();
           await new Promise((resolve) => setTimeout(resolve, Math.max(0, lockedUntil - Date.now()) + 20));
         }
-        expect(await attempt('7653')).toMatchObject({ accepted: true });
+        expect(await attempt([11, 6, 23, 3])).toMatchObject({ accepted: true });
         const result = await player.waitFor('round:result', inRound);
         expect(result.data['winnerParticipantIds']).toEqual([me]);
-        expect(result.data['reveal']).toMatchObject({ code: '7653', outcome: 'OPENED', openedBy: me });
+        expect(result.data['reveal']).toMatchObject({
+          code: [11, 6, 23, 3],
+          outcome: 'OPENED',
+          openedBy: me,
+          answers: [
+            { position: 0, answer: 11 },
+            { position: 1, answer: 6 },
+            { position: 2, answer: 23 },
+            { position: 3, answer: 3 },
+          ],
+        });
       }
       expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'WIN', score: 2 } });
     });
@@ -787,6 +885,8 @@ describe('battles over WebSocket (e2e)', () => {
       const nameOf = (index: number) => lineup.starters[index]?.names.ar ?? '';
       expect(start.data).toMatchObject({ gameType: 'LINEUP', title: expect.stringContaining('أمام المنافس') });
       expect(start.data['slots']).toHaveLength(11);
+      // What each move is worth comes with the round: the app keeps no copy of the scoring rules.
+      expect(start.data['pointValues']).toEqual({ correct: 1, captain: 2, accuseRight: 3, accuseWrong: -2 });
       expect((start.data['slots'] as { captain: boolean }[])[5]).toMatchObject({ slot: 5, line: 'MID', captain: true });
       expect((start.data['shown'] as { name: string }[]).map((shown) => shown.name)).toEqual([
         nameOf(1),
@@ -812,7 +912,12 @@ describe('battles over WebSocket (e2e)', () => {
         data: { result: 'ACCUSED_WRONG' },
       });
       const accused = await player.waitFor('lineup:accused');
-      expect(accused.data).toEqual({ roundNo: 1, participantId: me, right: false });
+      expect(accused.data).toEqual({
+        roundNo: 1,
+        participantId: me,
+        right: false,
+        points: expect.objectContaining({ [me]: -2 }),
+      });
       expect(await type(lineup.fake.names.ar)).toMatchObject({ accepted: false, code: 'ACCUSATION_USED' });
 
       expect(await type(nameOf(5))).toMatchObject({
@@ -821,7 +926,13 @@ describe('battles over WebSocket (e2e)', () => {
       });
       expect(await type(nameOf(5))).toMatchObject({ accepted: false, code: 'ALREADY_TAKEN' });
       const placed = await player.waitFor('lineup:placed');
-      expect(placed.data).toMatchObject({ slot: 5, participantId: me, player: { name: nameOf(5) } });
+      // The captain's 2 after a wrong accusation's -2: the event carries the round's points, not a delta.
+      expect(placed.data).toMatchObject({
+        slot: 5,
+        participantId: me,
+        player: { name: nameOf(5) },
+        points: { [me]: 0 },
+      });
 
       for (const index of [0, 3, 4, 6, 7, 8, 9, 10]) {
         expect(await type(nameOf(index))).toMatchObject({ data: { result: 'PLACED' } });
@@ -829,7 +940,11 @@ describe('battles over WebSocket (e2e)', () => {
       const result = await player.waitFor('round:result');
       expect(result.data['winnerParticipantIds']).toEqual([me]);
       expect(result.data['reveal']).toMatchObject({
-        slots: expect.arrayContaining([expect.objectContaining({ slot: 5, shirtNumber: 6, placedBy: me })]),
+        title: expect.stringContaining('أمام المنافس'),
+        pointValues: { correct: 1, captain: 2, accuseRight: 3, accuseWrong: -2 },
+        slots: expect.arrayContaining([
+          expect.objectContaining({ slot: 5, line: 'MID', captain: true, shirtNumber: 6, placedBy: me }),
+        ]),
         fake: { player: { name: lineup.fake.names.ar }, reason: 'BENCH', unmaskedBy: null },
       });
       // The captain 2, seven more names 7, a wrong accusation -2.
@@ -921,6 +1036,259 @@ describe('battles over WebSocket (e2e)', () => {
         expect(result.data['winnerParticipantIds']).not.toContain(me);
         expect(result.data['reveal']).toMatchObject({ missed: { reason: 'BURNED' } });
         expect((result.data['reveal'] as { examples: unknown[] }).examples.length).toBeGreaterThan(0);
+      }
+      expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'WIN', score: 2 } });
+    });
+
+    it('plays HIGH_PRESS: dealt cards only to the player on turn, a proof under «أثبت!», a burned name', async () => {
+      const player = await connectPlayer();
+      await player.send('matchmaking:join', { gameType: 'HIGH_PRESS' });
+      const found = await player.waitFor('battle:found');
+      const battleId = found.battleId as string;
+      const me = found.data['youParticipantId'] as string;
+      await player.send('battle:ready', { battleId });
+      const start = await player.waitFor('round:start');
+      expect(start.data).toMatchObject({
+        gameType: 'HIGH_PRESS',
+        base: { cardId: press.base.cardId, group: 'CLUB' },
+        pots: [6, 10, 16, 24, 34],
+        pot: 6,
+        maxDepth: 5,
+        burned: [],
+      });
+
+      let cursor = 0;
+      const next = async (types: string[]) => {
+        const deadline = Date.now() + 20_000;
+        for (;;) {
+          const index = player.events.findIndex((event, at) => at >= cursor && types.includes(event.type));
+          if (index >= 0) {
+            cursor = index + 1;
+            return player.events[index];
+          }
+          if (Date.now() > deadline) throw new Error(`no ${types.join(' or ')}`);
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+      };
+      const stack: string[] = [press.base.cardId];
+      const proved: string[] = [];
+      const results: ServerEvent[] = [];
+      while (results.length < 4) {
+        const event = await next(['press:turn', 'press:stacked', 'press:prove-started', 'round:result', 'round:start']);
+        const data = event.data;
+        const roundNo = data['roundNo'];
+        if (event.type === 'round:start') stack.splice(0, stack.length, press.base.cardId);
+        if (event.type === 'press:stacked') stack.push((data['card'] as { cardId: string }).cardId);
+        if (event.type === 'round:result') results.push(event);
+        if (event.type === 'press:turn') {
+          const cards = data['cards'] as { cardId: string; label: string }[] | undefined;
+          if (data['participantId'] !== me) {
+            expect(cards).toBeUndefined();
+            continue;
+          }
+          expect(cards?.length).toBeGreaterThan(0);
+          if (data['canChallenge'] === true) {
+            // The bot stacked a card it cannot prove (it knows nobody): call «أثبت!».
+            expect(await player.send('press:challenge', { battleId, roundNo })).toMatchObject({ accepted: true });
+            continue;
+          }
+          expect(await player.send('press:challenge', { battleId, roundNo })).toMatchObject({
+            accepted: false,
+            code: 'NOTHING_TO_CHALLENGE',
+          });
+          expect(await player.send('press:stack', { battleId, roundNo, cardId: 'club:nope' })).toMatchObject({
+            accepted: false,
+            code: 'CARD_NOT_DEALT',
+          });
+          const playable = cards?.find((card) => press.fittingPlayer([...stack, card.cardId]));
+          expect(await player.send('press:stack', { battleId, roundNo, cardId: playable?.cardId })).toMatchObject({
+            accepted: true,
+          });
+        }
+        if (event.type === 'press:prove-started' && data['proverId'] === me) {
+          const prove = (text: string) => player.send('press:prove', { battleId, roundNo, answer: { text } });
+          expect(await prove('   ')).toMatchObject({ accepted: false, code: 'EMPTY_ANSWER' });
+          const name = proved[0] ?? press.fittingPlayer(stack)?.names.en ?? '';
+          const expected = proved.length === 0 ? 'RIGHT' : 'BURNED';
+          expect(await prove(name)).toMatchObject({ accepted: true, data: { result: expected } });
+          proved.push(name);
+        }
+      }
+      for (const result of results) {
+        const reveal = result.data['reveal'] as Record<string, unknown>;
+        expect(['PROVEN', 'FAILED_PROOF']).toContain(reveal['outcome']);
+        const proof = reveal['proof'] as { proverId: string; result: string; entity?: { name: string } };
+        if (proof.proverId === me && proof.result === 'RIGHT') {
+          expect(result.data['winnerParticipantIds']).toEqual([me]);
+          expect(proof.entity?.name).toBe(proved[0]);
+          const checks = reveal['checks'] as { cardId: string; fits: boolean; evidence?: string }[];
+          // Evidence in the viewer's language: "proof <card>" or "دليل <card>" in the fixture.
+          expect(checks.every((check) => check.fits && /^(proof|دليل) /.test(check.evidence ?? ''))).toBe(true);
+        } else if (proof.proverId !== me) {
+          // The bot knows nobody, says nothing, and its proof runs out.
+          expect(proof.result).toBe('TIME_UP');
+          expect(result.data['winnerParticipantIds']).toEqual([me]);
+        }
+        expect(Array.isArray(reveal['examples'])).toBe(true);
+      }
+      // I started two rounds and proved twice: the second time with the name already burned.
+      expect(proved).toHaveLength(2);
+      await player.waitFor('battle:completed');
+    });
+
+    it('plays BRIDGE: refused picks, right lines with their two matches, a wrong and a used scorer drawn grey', async () => {
+      const player = await connectPlayer();
+      await player.send('matchmaking:join', { gameType: 'BRIDGE' });
+      const found = await player.waitFor('battle:found');
+      const battleId = found.battleId as string;
+      const me = found.data['youParticipantId'] as string;
+      await player.send('battle:ready', { battleId });
+      const start = await player.waitFor('round:start');
+      expect(start.data).toMatchObject({ size: 3, goalsSince: '2012-13' });
+      expect((start.data['clubs'] as unknown[]).length).toBe(9);
+      expect((start.data['lines'] as unknown[]).length).toBe(12);
+
+      // Reads events in order: the silent bot's turns are skipped, its answers time out and draw grey lines.
+      let cursor = 0;
+      const next = async (types: string[]) => {
+        const deadline = Date.now() + 20_000;
+        for (;;) {
+          const index = player.events.findIndex((event, at) => at >= cursor && types.includes(event.type));
+          if (index >= 0) {
+            cursor = index + 1;
+            return player.events[index];
+          }
+          if (Date.now() > deadline) throw new Error(`no ${types.join(' or ')}`);
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+      };
+      const drawnLines = () =>
+        new Set(player.events.filter((event) => event.type === 'bridge:drawn').map((event) => event.data['line']));
+      const scorers = [...bridge.scorers];
+      let firstRight: string | null = null;
+      let triedWrong = false;
+      let triedUsed = false;
+      for (;;) {
+        const turn = await next(['bridge:turn', 'round:result']);
+        if (turn.type === 'round:result') break;
+        if (turn.data['participantId'] !== me) continue;
+        const roundNo = turn.data['roundNo'];
+        const drawn = drawnLines();
+        expect(await player.send('bridge:pick', { battleId, roundNo, line: 12 })).toMatchObject({
+          accepted: false,
+          code: 'INVALID_LINE',
+        });
+        const [taken] = drawn;
+        if (taken !== undefined) {
+          expect(await player.send('bridge:pick', { battleId, roundNo, line: taken })).toMatchObject({
+            accepted: false,
+            code: 'LINE_TAKEN',
+          });
+        }
+        const line = Array.from({ length: 12 }, (_, index) => index).find((index) => !drawn.has(index));
+        expect(await player.send('bridge:pick', { battleId, roundNo, line })).toMatchObject({ accepted: true });
+        const question = await next(['bridge:question']);
+        expect(question.data).toMatchObject({ line, auto: false });
+        const answer = (text: string) => player.send('bridge:answer', { battleId, roundNo, answer: { text } });
+        if (!triedWrong) {
+          // A known player with no link: drawn grey, and the client says "not in our records" (DEC-85).
+          expect(await answer(bridge.outsider.names.en)).toMatchObject({ accepted: true, data: { result: 'WRONG' } });
+          const grey = await next(['bridge:drawn']);
+          expect(grey.data).toMatchObject({ line, right: false, entity: { name: bridge.outsider.names.en } });
+          triedWrong = true;
+        } else if (firstRight !== null && !triedUsed) {
+          expect(await answer(firstRight)).toMatchObject({ accepted: true, data: { result: 'USED' } });
+          expect((await next(['bridge:drawn'])).data).toMatchObject({ right: false, result: 'USED' });
+          triedUsed = true;
+        } else {
+          const scorer = scorers.shift();
+          if (!scorer) throw new Error('out of scorers');
+          expect(await answer(scorer.names.en)).toMatchObject({ accepted: true, data: { result: 'RIGHT' } });
+          const right = await next(['bridge:drawn']);
+          const evidence = Object.values(bridge.matches[0]?.evidence ?? {});
+          expect(right.data).toMatchObject({ line, right: true, participantId: me, scorer: { name: scorer.names.en } });
+          expect(evidence).toContain((right.data['evidence'] as string[])[0]);
+          expect(evidence).toContain((right.data['evidence'] as string[])[1]);
+          firstRight ??= scorer.names.en;
+        }
+      }
+      expect(triedWrong && triedUsed).toBe(true);
+
+      // A right line that closed a square kept my turn; every other line passed it.
+      const ordered = player.events.filter((event) => ['bridge:drawn', 'bridge:turn'].includes(event.type));
+      ordered.forEach((event, index) => {
+        const following = ordered[index + 1];
+        if (event.type !== 'bridge:drawn' || following?.type !== 'bridge:turn') return;
+        const keeps = event.data['right'] === true && (event.data['squares'] as unknown[]).length > 0;
+        expect(following.data['participantId'] === event.data['participantId']).toBe(keeps);
+      });
+      const result = await player.waitFor('round:result');
+      const reveal = result.data['reveal'] as { lines: unknown[]; squares: (string | null)[] };
+      expect(reveal.lines).toHaveLength(12);
+      const mySquares = reveal.squares.filter((owner) => owner === me).length;
+      expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { score: mySquares } });
+    });
+
+    it('plays THREAD: a wrong name locks me out, a jump skips two rooms, the hint gives a letter; first to 2 threads', async () => {
+      const player = await connectPlayer();
+      await player.send('matchmaking:join', { gameType: 'THREAD' });
+      const found = await player.waitFor('battle:found');
+      const battleId = found.battleId as string;
+      const me = found.data['youParticipantId'] as string;
+      await player.send('battle:ready', { battleId });
+      const nameOf = (room: number) => thread.answers[room]?.names.en ?? '';
+      const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      // Thread 1: a wrong name, a refused early retry, a room ahead refused, a jump, then the end.
+      const start = await player.waitFor('round:start', (event) => event.data['roundNo'] === 1);
+      expect(start.data).toMatchObject({ roomCount: 5, jumpsLeft: 1, room: { room: 0, jumping: false } });
+      expect((start.data['room'] as { question: string }).question).toMatch(/^(Thread \d room 0\?|خيط \d غرفة 0؟)$/);
+      const answer = (roundNo: number, room: number, text: string) =>
+        player.send('thread:answer', { battleId, roundNo, room, answer: { text } });
+      const wrong = await answer(1, 0, nameOf(1));
+      expect(wrong).toMatchObject({ accepted: true, data: { result: 'WRONG' } });
+      expect((wrong as unknown as { data: { lockedUntil: string | null } }).data.lockedUntil).not.toBeNull();
+      expect(await answer(1, 0, nameOf(0))).toMatchObject({ accepted: false, code: 'LOCKED_OUT' });
+      expect(await answer(1, 3, nameOf(3))).toMatchObject({ accepted: false, code: 'NOT_YOUR_ROOM' });
+      await sleep(350);
+      expect(await answer(1, 0, nameOf(0))).toMatchObject({ accepted: true, data: { result: 'RIGHT' } });
+      const moved = await player.waitFor('thread:progress', (event) => event.data['participantId'] === me);
+      expect(moved.data).toMatchObject({ room: 1, jumped: false, question: { room: 1 } });
+      const jump = await player.send('thread:jump', { battleId, roundNo: 1, room: 1 });
+      expect(jump).toMatchObject({ accepted: true, data: { slot: 2 } });
+      expect((jump as unknown as { data: { question: string } }).data.question).toMatch(/(jump 1\?|قفزة 1؟)$/);
+      // The jump question is a new question: no letter carried over, its own hint clock.
+      const jumped = await player.waitFor('thread:jumped', (event) => event.data['participantId'] === me);
+      expect(jumped.data['question']).toMatchObject({ room: 1, jumping: true });
+      expect(jumped.data['question']).not.toHaveProperty('letter');
+      expect((jumped.data['question'] as { hintAt: string }).hintAt).toBeTruthy();
+      expect(await answer(1, 1, nameOf(2))).toMatchObject({ accepted: true, data: { result: 'RIGHT' } });
+      await player.waitFor(
+        'thread:progress',
+        (event) => event.data['participantId'] === me && event.data['room'] === 3,
+      );
+      expect(await player.send('thread:jump', { battleId, roundNo: 1, room: 3 })).toMatchObject({
+        accepted: false,
+        code: 'NO_JUMP_LEFT',
+      });
+      await answer(1, 3, nameOf(3));
+      await answer(1, 4, nameOf(4));
+      const first = await player.waitFor('round:result', (event) => event.data['roundNo'] === 1);
+      expect(first.data['winnerParticipantIds']).toEqual([me]);
+      const reveal = first.data['reveal'] as { rooms: { answer: { name: string } }[]; reached: Record<string, number> };
+      expect(reveal.rooms.map((room) => room.answer.name)).toEqual([0, 1, 2, 3, 4].map(nameOf));
+      expect(reveal.reached[me]).toBe(5);
+
+      // Thread 2: wait for the hint's first letter, then answer every room.
+      await player.waitFor('round:start', (event) => event.data['roundNo'] === 2);
+      // Both players' hints fire at the same moment; mine is the one with my id (and the letter).
+      const hint = await player.waitFor(
+        'thread:hint',
+        (event) => event.data['roundNo'] === 2 && event.data['participantId'] === me,
+      );
+      expect(hint.data).toMatchObject({ participantId: me, room: 0, letter: nameOf(0)[0] });
+      for (const room of [0, 1, 2, 3, 4]) {
+        expect(await answer(2, room, nameOf(room))).toMatchObject({ accepted: true, data: { result: 'RIGHT' } });
       }
       expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'WIN', score: 2 } });
     });
@@ -1100,7 +1468,49 @@ describe('battles over WebSocket (e2e)', () => {
       );
     });
 
-    it('a bot that knows every digit opens each vault first', async () => {
+    it('a bot that knows every scorer draws only right lines, and a quiet player’s lines go grey', async () => {
+      const player = await connectPlayer();
+      await player.send('matchmaking:join', { gameType: 'BRIDGE' });
+      const found = await player.waitFor('battle:found');
+      const me = found.data['youParticipantId'];
+      await player.send('battle:ready', { battleId: found.battleId });
+
+      // Twelve lines of picks and deadlines: longer than one waitFor.
+      const deadline = Date.now() + 40_000;
+      while (!player.events.some((event) => event.type === 'battle:completed') && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'LOSS', score: 0 } });
+      const drawn = player.events.filter((event) => event.type === 'bridge:drawn');
+      expect(drawn).toHaveLength(12);
+      const botLines = drawn.filter((event) => event.data['participantId'] !== me);
+      expect(botLines.every((event) => event.data['right'] === true)).toBe(true);
+      const scorers = botLines.map((event) => (event.data['scorer'] as { entityId: string }).entityId);
+      expect(new Set(scorers).size).toBe(scorers.length);
+      const mine = drawn.filter((event) => event.data['participantId'] === me);
+      expect(mine.every((event) => event.data['result'] === 'TIME_UP')).toBe(true);
+    });
+
+    it('a bot that knows every room reaches the end of each thread first', async () => {
+      const player = await connectPlayer();
+      await player.send('matchmaking:join', { gameType: 'THREAD' });
+      const found = await player.waitFor('battle:found');
+      const me = found.data['youParticipantId'];
+      await player.send('battle:ready', { battleId: found.battleId });
+
+      const deadline = Date.now() + 20_000;
+      while (!player.events.some((event) => event.type === 'battle:completed') && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'LOSS', score: 0 } });
+      const progress = player.events.filter((event) => event.type === 'thread:progress');
+      expect(progress.every((event) => event.data['participantId'] !== me)).toBe(true);
+      expect(progress.some((event) => event.data['room'] === 5)).toBe(true);
+      // The bot's question is never sent to me.
+      expect(progress.every((event) => !('question' in event.data))).toBe(true);
+    });
+
+    it('a bot that knows every answer opens each vault first', async () => {
       const player = await connectPlayer();
       await player.send('matchmaking:join', { gameType: 'VAULT' });
       const found = await player.waitFor('battle:found');
@@ -1108,9 +1518,67 @@ describe('battles over WebSocket (e2e)', () => {
       await player.send('battle:ready', { battleId: found.battleId });
 
       const result = await player.waitFor('round:result', (event) => event.data['roundNo'] === 1);
-      expect(result.data['reveal']).toMatchObject({ code: '7653', outcome: 'OPENED' });
+      expect(result.data['reveal']).toMatchObject({ code: [11, 6, 23, 3], outcome: 'OPENED' });
       expect(result.data['winnerParticipantIds']).not.toContain(me);
       expect((await player.waitFor('battle:completed')).data).toMatchObject({ you: { outcome: 'LOSS', score: 0 } });
+    });
+  });
+
+  describe('a random match of segments (08 §19)', () => {
+    const { connectPlayer } = startApp({ knows: 1, guess: 0 }, 50, {
+      singleGameQueues: false,
+      segments: {
+        count: 2,
+        pool: [
+          { gameType: 'BUZZER', roundCount: 1 },
+          { gameType: 'CAREER', roundCount: 1 },
+        ],
+      },
+    });
+
+    it('draws its games from the pool, plays them in order, and places by segments won', async () => {
+      const player = await connectPlayer();
+      // One queue: naming a game is refused when single-game queues are off.
+      expect(await player.send('matchmaking:join', { gameType: 'BUZZER' })).toMatchObject({
+        accepted: false,
+        code: 'GAME_TYPE_UNAVAILABLE',
+      });
+      expect(await player.send('matchmaking:join', {})).toMatchObject({ accepted: true });
+      const found = await player.waitFor('battle:found');
+      const battleId = found.battleId as string;
+      const segments = found.data['segments'] as { segmentNo: number; gameType: string; roundCount: number }[];
+      expect(segments.map((segment) => segment.gameType).sort()).toEqual(['BUZZER', 'CAREER']);
+      expect(segments.map((segment) => [segment.segmentNo, segment.roundCount])).toEqual([
+        [1, 1],
+        [2, 1],
+      ]);
+      await player.send('battle:ready', { battleId });
+
+      const completed = await player.waitFor('battle:completed', (event) => event.battleId === battleId);
+      const ofBattle = (type: string) =>
+        player.events.filter((event) => event.type === type && event.battleId === battleId);
+      expect(ofBattle('segment:start').map((event) => [event.data['segmentNo'], event.data['gameType']])).toEqual(
+        segments.map((segment) => [segment.segmentNo, segment.gameType]),
+      );
+      expect(ofBattle('round:start').map((event) => [event.data['roundNo'], event.data['segmentNo']])).toEqual([
+        [1, 1],
+        [2, 2],
+      ]);
+      // The bot knows every answer: it wins both segments, one place point each.
+      const me = found.data['youParticipantId'] as string;
+      for (const segmentEnd of ofBattle('segment:end')) {
+        const results = segmentEnd.data['results'] as { participantId: string; place: number; placePoints: number }[];
+        expect(results.find((line) => line.participantId === me)).toMatchObject({ place: 2, placePoints: 0 });
+        expect(results.find((line) => line.participantId !== me)).toMatchObject({ place: 1, placePoints: 1 });
+      }
+      expect(completed.data['you']).toMatchObject({ placement: 2, outcome: 'LOSS', score: 0 });
+      expect(completed.data['placements']).toContainEqual(expect.objectContaining({ placement: 1, score: 2 }));
+      const stored = await player.prisma().battle.findUniqueOrThrow({
+        where: { id: battleId },
+        include: { rounds: { orderBy: { roundNo: 'asc' } } },
+      });
+      expect(stored.gameType).toBeNull();
+      expect(stored.rounds.map((round) => round.segmentNo)).toEqual([1, 2]);
     });
   });
 

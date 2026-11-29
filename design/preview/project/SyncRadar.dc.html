@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>توارد · الرادار</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@keyframes sync-ping{from{transform:scale(0.35);opacity:0.5}to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion: reduce){.sync-move{animation:none !important;opacity:0.12 !important}}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: -45px; top: 190px; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(closest-side, {{ glow }}, rgba(7,17,12,0) 100%)"></div>
+
+  <div class="sync-move" style="position: absolute; left: 55px; top: 260px; width: 280px; height: 280px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{ pingColor }}; animation: {{ pingAnimation }}"></div>
+  <div class="sync-move" style="position: absolute; left: 55px; top: 260px; width: 280px; height: 280px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{ pingColor }}; animation: {{ pingAnimationLate }}"></div>
+
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 0">
+    <g stroke="{{ lines }}" stroke-width="1.2">
+      <circle cx="195" cy="400" r="60"></circle>
+      <circle cx="195" cy="400" r="120"></circle>
+      <circle cx="195" cy="400" r="180"></circle>
+      <line x1="195" y1="190" x2="195" y2="610"></line>
+      <line x1="-15" y1="400" x2="405" y2="400"></line>
+    </g>
+    <polyline points="{{ linkOne }}" stroke="{{ linkOneColor }}" stroke-width="2.6"></polyline>
+    <polyline points="{{ linkTwo }}" stroke="{{ linkTwoColor }}" stroke-width="2.6"></polyline>
+    <polyline points="{{ linkThree }}" stroke="{{ linkThreeColor }}" stroke-width="2.6"></polyline>
+  </svg>
+
+  <sc-for list="{{ nodes }}" as="node" hint-placeholder-count="5">
+    <span style="position: absolute; left: {{ node.left }}; top: {{ node.top }}; width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; background: {{ node.fill }}; border: 2.5px solid {{ node.edge }}; box-shadow: {{ node.glow }}"></span>
+  </sc-for>
+
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(to top, rgba(7,17,12,0.97) 50%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["calm","answering","match","alone","all"],"default":"answering"},"groups":{"editor":null},"locked":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'answering';
+    // groups "0,2,3;1,4": seats that typed the same name. locked "0,1": seats that locked. Seat 0 is me.
+    const groups = String(this.props.groups ?? '').split(';').map((g) => g.split(',').filter((x) => x !== '').map(Number)).filter((g) => g.length > 0);
+    const locked = String(this.props.locked ?? '').split(',').filter((x) => x !== '').map(Number);
+    const looks = {
+      calm: { glow: 'rgba(238,243,234,0.05)', accent: '243,246,239', tint: 'rgba(0,0,0,0)', ping: false },
+      answering: { glow: 'rgba(91,184,255,0.09)', accent: '91,184,255', tint: 'rgba(0,0,0,0)', ping: true },
+      match: { glow: 'rgba(47,211,107,0.16)', accent: '47,211,107', tint: 'rgba(0,0,0,0)', ping: false },
+      alone: { glow: 'rgba(240,68,58,0.12)', accent: '240,68,58', tint: 'rgba(240,68,58,0.04)', ping: false },
+      all: { glow: 'rgba(255,178,26,0.18)', accent: '255,178,26', tint: 'rgba(0,0,0,0)', ping: false },
+    };
+    const look = looks[mode] || looks.answering;
+    const seatCount = 5;
+    const spots = [];
+    for (let i = 0; i < seatCount; i++) {
+      const angle = Math.PI / 2 + (Math.PI * 2 * i) / seatCount;
+      spots.push([Math.round(195 + 120 * Math.cos(angle)), Math.round(400 + 120 * Math.sin(angle))]);
+    }
+    const grouped = new Set();
+    groups.forEach((g) => { if (g.length > 1) g.forEach((i) => grouped.add(i)); });
+    const nodes = spots.map(([x, y], i) => {
+      const me = i === 0;
+      const edgeRgb = me ? '255,178,26' : '91,184,255';
+      const on = grouped.has(i) || locked.includes(i) || (mode === 'alone' && me);
+      const tone = mode === 'alone' && me ? '240,68,58' : grouped.has(i) ? (mode === 'all' ? '255,178,26' : '47,211,107') : edgeRgb;
+      return {
+        left: x - 11 + 'px',
+        top: y - 11 + 'px',
+        fill: on ? 'rgba(' + tone + ',0.30)' : '#0E1B14',
+        edge: 'rgba(' + (on ? tone : edgeRgb) + ',' + (on ? '0.95' : '0.40') + ')',
+        glow: on ? '0 0 0 7px rgba(' + tone + ',0.12)' : 'none',
+      };
+    });
+    // A seat group becomes a line (2 players) or a closed shape (3 or more); up to three groups are drawn.
+    const shape = (g) => {
+      if (!g || g.length < 2) return '0,0 0,0';
+      const pts = g.map((i) => spots[i][0] + ',' + spots[i][1]);
+      return (g.length > 2 ? pts.concat([pts[0]]) : pts).join(' ');
+    };
+    const multi = groups.filter((g) => g.length > 1);
+    const tint = (g) => {
+      if (!g) return 'rgba(0,0,0,0)';
+      const mine = g.includes(0);
+      return mode === 'all' ? 'rgba(255,178,26,0.7)' : mine ? 'rgba(255,178,26,0.85)' : 'rgba(47,211,107,0.7)';
+    };
+    return {
+      glow: look.glow,
+      tint: look.tint,
+      lines: 'rgba(238,243,234,0.06)',
+      pingColor: 'rgba(' + look.accent + ',0.30)',
+      pingAnimation: look.ping ? 'sync-ping 4.5s ease-out infinite' : 'none',
+      pingAnimationLate: look.ping ? 'sync-ping 4.5s ease-out 2.2s infinite' : 'none',
+      nodes,
+      linkOne: shape(multi[0]),
+      linkTwo: shape(multi[1]),
+      linkThree: shape(multi[2]),
+      linkOneColor: tint(multi[0]),
+      linkTwoColor: tint(multi[1]),
+      linkThreeColor: tint(multi[2]),
+    };
+  }
+}
+</script>
+</body>
+</html>

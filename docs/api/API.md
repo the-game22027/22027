@@ -71,6 +71,7 @@ Content-Type: application/problem+json
 | `PROVIDER_TOKEN_INVALID` | 401 | Google/Facebook/X credential rejected (forged, expired, other app) |
 | `ACCOUNT_DISABLED` | 403 | Suspended or deleted account tried to sign in |
 | `REFRESH_TOKEN_INVALID` | 401 | Refresh token unknown, expired or revoked: sign in again |
+| `PROFILE_SETUP_REQUIRED` | 403 | The player has no username yet (first social sign-in). Only `/v1/me*`, `/v1/auth/*` sessions and the football catalogue work until `PATCH /v1/me {username}`; the socket handshake is refused with the same code |
 | `FORBIDDEN` | 403 | Authenticated but not allowed (only when existence is not secret) |
 | `NOT_FOUND` | 404 | Missing or not visible |
 | `RATE_LIMITED` | 429 | Throttled; `Retry-After` header |
@@ -100,8 +101,12 @@ Content-Type: application/problem+json
 | `ROOM_NOT_IN_LOBBY` | 409 | Room is playing a battle |
 | `ROOM_NOT_HOST` | 403 | Host-only action |
 | `ROOM_NOT_ENOUGH_PLAYERS` | 409 | Start with fewer than 2 members |
-| `GAME_TYPE_UNAVAILABLE` | 409 | The game type is switched off in config (matchmaking join, room create or update) |
-| `GAME_TYPE_PLAYER_COUNT` | 409 | The room's member count does not fit the game type (`GRID` needs exactly 2, DEC-61) |
+| `NOT_ENOUGH_CONTENT` | 409 | Start with a game, topics and level that have no playable questions left in the members' languages |
+| `INVALID_SEGMENTS` | 400 | Room update with an empty list of games, more than `rooms.segments.maxSegments`, a question count below 1 or above `maxRoundsMultiplier` × the game's official count, or a game twice when repeats are off (08 §19.4) |
+| `INVALID_TOPICS` | 400 | Room update with a topic slug the bank does not know, or more than `rooms.maxTopics` topics (P8c, 08 §8.1) |
+| `TOO_MANY_INVITEES` | 400 | Room invite with more distinct ids than `rooms.invites.maxPerRequest` (P8e, DEC-90) |
+| `GAME_TYPE_UNAVAILABLE` | 409 | The game type is switched off in config (matchmaking join, room create or update), or is played in rooms only (`IMPOSTER`, 4+ players) on a matchmaking join |
+| `GAME_TYPE_PLAYER_COUNT` | 409 | The room's member count does not fit the game type (08 §18.1: the duels need exactly 2, `IMPOSTER` at least 4) |
 | `FRIEND_REQUEST_EXISTS` / `ALREADY_FRIENDS` | 409 | Social; `FRIEND_REQUEST_EXISTS` carries the existing `requestId` (03 §7.1) |
 | `FRIEND_REQUEST_NOT_FOUND` | 404 | Unknown request, or not yours to answer or cancel |
 | `FRIEND_REQUEST_NOT_PENDING` | 409 | Already accepted, declined or cancelled |
@@ -121,11 +126,12 @@ Content-Type: application/problem+json
 
 ```ts
 // ---- Auth ----
-interface AuthTokens { accessToken: string; accessTokenExpiresAt: string; refreshToken: string; user: Me; isNewUser: boolean }
+interface AuthTokens { accessToken: string; accessTokenExpiresAt: string; refreshToken: string; user: Me; isNewUser: boolean;
+  knownDeviceToken?: string /* password routes only, when the device had no valid one: keep it in secure storage, send it on the next login */ }
 interface SessionInfo { id: string; platform?: string; deviceName?: string; createdAt: string; lastUsedAt: string; current: boolean }
 
 // ---- Users ----
-interface Me { id: string; displayName: string; username?: string | null; avatarUrl?: string | null; locale: 'ar' | 'en';
+interface Me { id: string; displayName: string; username?: string | null; needsProfileSetup: boolean; /* true while username is null: show the "pick your name" screen (username required, favourite team optional) */ avatarUrl?: string | null; locale: 'ar' | 'en';
   favouriteTeamId?: string | null; identities: { id: string; provider: 'GOOGLE'|'FACEBOOK'|'X'; label: string }[];
   privacy: { predictionVisibility: string | null } }
 interface PublicUser { id: string; displayName: string; username?: string | null; avatarUrl?: string | null }
@@ -162,7 +168,7 @@ interface MotmPoll { matchId: string; status: 'PENDING'|'OPEN'|'CLOSED'|'FINALIZ
 interface CastVoteRequest { playerId: string }
 
 // ---- Quiz battles (only quiz mode; real-time play happens on WebSocket) ----
-type GameType = 'BUZZER' | 'CAREER' | 'WHO_IS_PLAYER' | 'GRID';         // ADR-0015; tolerate unknown values
+type GameType = 'BUZZER' | 'CAREER' | 'WHO_IS_PLAYER' | 'GRID' | 'MINES' | 'AUCTION' | 'VAULT' | 'HEX' | 'LINEUP' | 'ONE_TWO' | 'BRIDGE' | 'THREAD' | 'IMPOSTER' | 'HIGH_PRESS';         // ADR-0015; tolerate unknown values
 interface MatchmakingTicket { ticketId: string; gameType: GameType; status: 'QUEUED' | 'MATCHED' | 'TIMED_OUT' | 'CANCELLED';
   queuedAt: string; botFallbackAt?: string | null; battleId?: string }
 interface AnswerCatalog { version: string; entities: { id: string; kind: 'PLAYER'|'CLUB'|'NATIONAL_TEAM'|'COUNTRY'|'COMPETITION'|'COACH';
@@ -172,7 +178,11 @@ interface BattlePlayer { participantId: string; kind: 'HUMAN' | 'BOT'; user?: Pu
 interface BattleRoom { id: string; code: string; status: 'LOBBY' | 'IN_BATTLE' | 'CLOSED';
   host: PublicUser; members: { user: PublicUser; joinedAt: string }[];
   maxPlayers: number; gameType: GameType; expiresAt: string; currentBattleId?: string | null; createdAt: string;
-  topics: string[]; difficultyLevel: 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' }   // ADR-0020; topics [] = General
+  topics: string[]; difficultyLevel: 'MIXED' | 'EASY' | 'MEDIUM' | 'HARD' }   // ADR-0020; topics [] = General; IMPOSTER ignores the level (08 §18.7)
+// P8d (08 §19.7): segments: { gameType: GameType; roundCount: number }[] is the host's list of games; gameType stays as the first segment's game. PATCH takes segments: { gameType, roundCount? }[]
+// P8e (built 2026-11-27, 03 §3.6): BattleRoom.inviteUrl: string, the room link https://<links host>/r/<code> (ROOM_LINK_BASE_URL)
+interface RoomInvite { inviteId: string; roomId: string; code: string; inviteUrl: string; inviter: PublicUser;   // P8e (built)
+  segments: { gameType: GameType; roundCount: number }[]; memberCount: number; maxPlayers: number; expiresAt: string }
 interface BattleTopic { slug: string; name: string; counts: { MIXED: number; EASY: number; MEDIUM: number; HARD: number } }   // name in the caller's locale
 interface BattleSummary { id: string; gameType: GameType; mode: 'MATCHMAKING' | 'ROOM'; hasBot: boolean; status: string;
   players: BattlePlayer[]; myScore: number; myPlacement?: number | null;
@@ -214,6 +224,9 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | ✅ | POST | `/v1/auth/google` | P | `{idToken, device?: {platform?: 'ios'\|'android'\|'web', name?}}` → `AuthTokens` (`201` new user / `200` existing) |
 | ✅ | POST | `/v1/auth/facebook` | P | `{accessToken}` or `{authenticationToken, nonce}` |
 | ✅ | POST | `/v1/auth/x` | P | `{code, codeVerifier, redirectUri}` |
+| ✅ | POST | `/v1/auth/register` | P | `{username, password, device?}` → `AuthTokens` (`201`); `409 USERNAME_TAKEN`, `400 USERNAME_INVALID` / `400 PASSWORD_INVALID` (ADR-0031) |
+| ✅ | POST | `/v1/auth/login` | P | `{username, password, knownDeviceToken?, device?}` → `AuthTokens` (`200`); any failure is `401 INVALID_CREDENTIALS`; `429 TOO_MANY_ATTEMPTS` while this device may not try (`04-auth.md` §3.6); `429 TRY_AGAIN_LATER` when too many sign-ins are being checked at once |
+| ✅ | POST | `/v1/me/password` | U | `{currentPassword, newPassword, device?}` → `AuthTokens` (`200`): every session is revoked and a fresh one is returned for this device; wrong current password `403 CURRENT_PASSWORD_WRONG` (never 401: the app would read it as an ended session and sign out); a social-only account `409 PASSWORD_NOT_SET` |
 | ✅ | POST | `/v1/auth/refresh` | P (refresh token) | `{refreshToken}` → `AuthTokens` (rotation) |
 | ✅ | POST | `/v1/auth/logout` | U | Revoke current session → `204` |
 | ✅ | GET | `/v1/auth/sessions` | U | `SessionInfo[]` |
@@ -226,8 +239,8 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | | Method | Path | Auth | Purpose / notes |
 |---|---|---|---|---|
 | ✅ | GET | `/v1/me` | U | `Me` |
-| ✅ | PATCH | `/v1/me` | U | displayName, username (`null` clears), avatarUrl (`https`, `null` clears), locale, favouriteTeamId (`null` clears) → `Me` |
-| 🔜 | PATCH | `/v1/me/privacy` | U | Future privacy settings. Prediction visibility is fixed in v1.0 (DEC-21: friends after kickoff) |
+| ✅ | PATCH | `/v1/me` | U | displayName, username (required for every player: `null` or `""` → `400 USERNAME_INVALID`; a reserved name → `400 USERNAME_RESERVED`; after the first pick and one free fix, one change per 30 days, else `409 USERNAME_CHANGE_TOO_SOON {nextChangeAt}`, DEC-92), avatarUrl (`https`, `null` clears), locale, favouriteTeamId (`null` clears) → `Me` |
+| 🔜 | PATCH | `/v1/me/privacy` | U | **P8e (designed):** `{ showOnlineStatus: boolean }` → `200 { showOnlineStatus }` (default `true`, DEC-91). Prediction visibility stays fixed in v1.0 (DEC-21: friends after kickoff) |
 | ✅ | DELETE | `/v1/me` | U (recent sign-in) | Request deletion → `202`; signs out every device; signing in during the grace period cancels it. `403 RECENT_SIGN_IN_REQUIRED` when the sign-in is too old |
 | ✅ | GET | `/v1/users/{userId}` | U | `PublicUser` + `relationship` (`SELF`, `NONE`, `FRIENDS`, `REQUEST_SENT`, `REQUEST_RECEIVED`, + `requestId`); a block → `404` (03 §7.1) |
 | ✅ | GET | `/v1/users?query=&cursor=` | U | Search: username prefix or display name containing `query` (2..50 chars); 30/min per user; excludes you and blocks both ways |
@@ -276,11 +289,11 @@ Matchmaking can also be joined over WS (`matchmaking:join`). Room lifecycle is R
 | | Method | Path | Auth | Purpose / notes |
 |---|---|---|---|---|
 | ✅ | GET | `/v1/me/play-state` | U | `PlayState`: current queue ticket, room, or battle (app resume after restart) |
-| ✅ | POST | `/v1/battles/matchmaking` | U | `{gameType}` → join that game's 1v1 queue (DEC-59) → `MatchmakingTicket` (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`). Bot fallback after `botFallbackAt` (DEC-39) |
+| ✅ | POST | `/v1/battles/matchmaking` | U | `{gameType}` → join that game's 1v1 queue (DEC-59) → `MatchmakingTicket` (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`). Bot fallback after `botFallbackAt` (DEC-39). **Built (P8d, 08 §19.7):** no `gameType` joins the one random queue, the battle draws its segments; a `gameType` only where `matchmaking.singleGameQueues` is on (development), otherwise `GAME_TYPE_UNAVAILABLE`. `MatchmakingTicket.gameType` is null for the random queue |
 | ✅ | DELETE | `/v1/battles/matchmaking` | U | Leave the queue (`204`; no-op if not queued) |
 | ✅ | POST | `/v1/battle-rooms` | U | `{gameType}` → create a private room (`Idempotency-Key`) → `201 BattleRoom` with its `code`; caller is host (`409 PLAYER_BUSY` / `GAME_TYPE_UNAVAILABLE`) |
-| ✅ | GET | `/v1/battle-topics?gameType=` | U | `{ items: BattleTopic[] }`: topics with published content of that game type in the caller's locale, with counts per difficulty level, so the app only offers choices that can fill a battle (ADR-0020) |
-| ✅ | PATCH | `/v1/battle-rooms/{roomId}` | U (host) | `{gameType?, topics?, difficultyLevel?}` while in `LOBBY` → `BattleRoom` (`409 ROOM_NOT_IN_LOBBY` / `GAME_TYPE_UNAVAILABLE`); members get `room:updated` |
+| ✅ | GET | `/v1/battle-topics?gameType=` | U | `{ items: BattleTopic[] }`: topics with published content of that game type in the caller's account locale (the one battles pick content in), with counts per difficulty level, so the app only offers choices that can fill a battle (ADR-0020, 08 §8.1). Seen questions are not subtracted; topics with no round and disabled games list nothing |
+| ✅ | PATCH | `/v1/battle-rooms/{roomId}` | U (host) | `{gameType?, segments?, topics?, difficultyLevel?}` while in `LOBBY` → `BattleRoom` (`409 ROOM_NOT_IN_LOBBY` / `GAME_TYPE_UNAVAILABLE`; `400 INVALID_SEGMENTS`; `400 INVALID_TOPICS` for an unknown slug or more than `rooms.maxTopics`, P8c); members get `room:updated` |
 | ✅ | POST | `/v1/battle-rooms/join` | U | `{code}` → `200 BattleRoom` (`404 ROOM_NOT_FOUND`, `409 ROOM_FULL` / `ROOM_NOT_IN_LOBBY` / `PLAYER_BUSY`); strict rate limit |
 | ✅ | GET | `/v1/battle-rooms/{roomId}` | U (member) | `BattleRoom` |
 | ✅ | POST | `/v1/battle-rooms/{roomId}/start` | U (host) | Start a battle of the room's game type with all current members → `202 {battleId}` (`409 ROOM_NOT_ENOUGH_PLAYERS` / `GAME_TYPE_PLAYER_COUNT` / `NOT_ENOUGH_CONTENT` when the room's topics and level cannot fill `roundCount` rounds); repeat call returns the same battle |
@@ -288,7 +301,9 @@ Matchmaking can also be joined over WS (`matchmaking:join`). Room lifecycle is R
 | ✅ | DELETE | `/v1/battle-rooms/{roomId}` | U (host) | Close the room (`204`) |
 | ✅ | GET | `/v1/battles/{battleId}` | U (participant) | `BattleSummary` while running; `BattleDetail` after completion |
 | ✅ | GET | `/v1/me/battles?mode=&cursor=` | U | History (`BattleSummary[]`) |
-| 🔜 | POST | `/v1/battle-rooms/{roomId}/invites` | U (member) | Invite friends directly (push notification), in addition to sharing the code |
+| ✅ | POST | `/v1/battle-rooms/{roomId}/invites` | U (member) | **P8e (built 2026-11-27, 03 §3.6):** `{userIds}` while in `LOBBY` with a free seat → `200 { results: [{ userId, result: 'INVITED' \| 'ALREADY_INVITED' \| 'ALREADY_MEMBER' \| 'NOT_AVAILABLE' }] }`, one per distinct id in the order sent (`404 ROOM_NOT_FOUND` for a non-member, `409 ROOM_NOT_IN_LOBBY` / `ROOM_FULL`, `400 TOO_MANY_INVITEES` past `rooms.invites.maxPerRequest`; 30/hour per user). `NOT_AVAILABLE` = not a friend, blocked either way, or deleted. Invitees get WS `room:invite`; push notifications come in step two |
+| ✅ | GET | `/v1/me/room-invites` | U | **P8e (built):** `{ items: RoomInvite[] }`: my pending invites that have not expired, to rooms still open, newest first. Accept = `POST /v1/battle-rooms/join {code}` |
+| ✅ | DELETE | `/v1/me/room-invites/{inviteId}` | U | **P8e (built):** decline → `204`; repeated or someone else's invite also `204`; the inviter is not told (DEC-90) |
 
 ### 6.8 Leaderboards
 
@@ -327,6 +342,7 @@ Matchmaking can also be joined over WS (`matchmaking:join`). Room lifecycle is R
 | ✅ | POST | `/v1/friend-requests/{requestId}/decline` | U (addressee) | |
 | ✅ | DELETE | `/v1/friend-requests/{requestId}` | U (requester) | Cancel |
 | ✅ | GET | `/v1/me/friends?cursor=` | U | Friends |
+| 🔜 | GET | `/v1/me/friends/online` | U | **P8e (designed, 03 §3.6):** `{ items: PublicUser[], hidden: boolean }`: friends who are online and show it. `hidden: true` with no items when I hide my own status (DEC-91) |
 | ✅ | DELETE | `/v1/me/friends/{userId}` | U | Unfriend |
 | ✅ | PUT | `/v1/me/blocks/{userId}` | U | Block (removes friendship and pending requests) |
 | ✅ | DELETE | `/v1/me/blocks/{userId}` | U | Unblock |
@@ -354,8 +370,9 @@ Mock match control and question import are **CLI commands**, not HTTP endpoints,
 | User search | 30/min per user |
 | Friend requests / league joins | 30/hour per user |
 | Prediction PUT | 60/min per user |
-| `POST /battle-rooms/join` | 10/min and 60/hour per user; 30/min per IP (code guessing) |
+| `POST /battle-rooms/join` | 10/min and 60/hour per user; 30/min per IP (code guessing). **Built (P8a):** 10/min per user (`RATE_LIMIT_ROOM_JOINS_PER_MINUTE`); the hourly and per-IP limits are not built yet |
 | `POST /battle-rooms` | 20/hour per user |
+| `POST /battle-rooms/{roomId}/invites` | 30/hour per user (`RATE_LIMIT_ROOM_INVITES_PER_HOUR`, P8e) |
 | Matchmaking join (REST + WS) | 30/min per user |
 
 ## 8. Versioning and compatibility

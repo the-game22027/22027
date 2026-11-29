@@ -4,15 +4,19 @@ import { Prisma } from '@generated/prisma/client';
 import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastructure/persistence';
 import type { NameWord } from '../domain/answer-catalog';
 import type { PassType } from '../domain/link-graph';
+import type { PressCardView, StoredPlayerFact } from '../domain/press-facts-index';
+import type { AnswerCandidate } from '../domain/typed-text-judgement';
 import type { AnswerKind, EntityKind, GameBody, LocalizedText } from '../domain/question-content';
 import type {
   CatalogEntityView,
+  CommonNeighbour,
   ContentFilter,
   ContentSelectionCriteria,
   LinkedAnswer,
   QuestionReadRepository,
   SlotAnswers,
   StoredGameContent,
+  TopicRoundCount,
 } from '../application/ports/question-read-repository';
 
 const CATALOG_ENTITY_COLUMNS = { id: true, kind: true, names: true, popularity: true } as const;
@@ -52,6 +56,28 @@ export class PrismaQuestionReadRepository implements QuestionReadRepository {
       ORDER BY c.position
       LIMIT ${filter.count}`;
     return rows.map((row) => row.id);
+  }
+
+  async findUnknownTopicSlugs(slugs: readonly string[]): Promise<string[]> {
+    if (slugs.length === 0) return [];
+    const known = await this.txHost.tx.questionTopic.findMany({
+      where: { slug: { in: [...slugs] } },
+      select: { slug: true },
+    });
+    const knownSlugs = new Set(known.map((topic) => topic.slug));
+    return slugs.filter((slug) => !knownSlugs.has(slug));
+  }
+
+  async countPlayableContentPerTopicAndDifficulty(filter: ContentFilter): Promise<TopicRoundCount[]> {
+    const rows = await this.txHost.tx.$queryRaw<(Omit<TopicRoundCount, 'names'> & { names: unknown })[]>`
+      SELECT t.slug, t.names, q.difficulty, count(*)::int AS count
+      FROM questions q
+      CROSS JOIN LATERAL unnest(q.topics) AS tag(slug)
+      JOIN question_topics t ON t.slug = tag.slug
+      WHERE ${buildPlayableContentCondition(filter)}
+      GROUP BY t.slug, t.names, q.difficulty
+      ORDER BY t.slug, q.difficulty`;
+    return rows.map((row) => ({ ...row, names: row.names as TopicRoundCount['names'] }));
   }
 
   async findGameContent(contentId: string): Promise<StoredGameContent | null> {
@@ -94,13 +120,18 @@ export class PrismaQuestionReadRepository implements QuestionReadRepository {
         answerKind: true,
         answers: {
           where: { slot },
-          select: { entity: { select: { id: true, popularity: true, searchForms: true, nameWords: true } } },
+          select: {
+            entity: { select: { id: true, kind: true, popularity: true, searchForms: true, nameWords: true } },
+          },
         },
       },
     });
     if (!question?.answerKind) return null;
+    // A THREAD room has its own kind (a club, then a player…); its one accepted entity says which.
+    const slotKinds = new Set(question.answers.map(({ entity }) => entity.kind));
+    const [slotKind] = slotKinds;
     return {
-      roundAnswerKind: question.answerKind,
+      roundAnswerKind: slotKinds.size === 1 && slotKind !== undefined ? slotKind : question.answerKind,
       candidates: question.answers.map(({ entity }) => ({
         entityId: entity.id,
         popularity: entity.popularity,
@@ -122,6 +153,26 @@ export class PrismaQuestionReadRepository implements QuestionReadRepository {
         AND kind = ${kind}::answer_kind
         AND status = 'ACTIVE'
         AND NOT (id = ANY(${[...excludeIds]}::uuid[]))
+      ORDER BY popularity DESC, id
+      LIMIT 1`;
+    return rows[0]?.id ?? null;
+  }
+
+  async findPlayerNamedByAnyRun(runs: readonly string[], maxSharedBy: number): Promise<string | null> {
+    if (runs.length === 0) return null;
+    // `&&` (any in common) uses the GIN index on search_forms; name words are read only for players, the catalog's
+    // largest kind, which is fine at one clue per turn (08 §18.7).
+    const rows = await this.txHost.tx.$queryRaw<{ id: string }[]>`
+      SELECT id::text FROM answer_entities
+      WHERE kind = 'PLAYER'::answer_kind
+        AND status = 'ACTIVE'
+        AND (
+          search_forms && ${[...runs]}::text[]
+          OR EXISTS (
+            SELECT 1 FROM jsonb_array_elements(name_words) AS word
+            WHERE word->>'form' = ANY(${[...runs]}::text[]) AND (word->>'sharedBy')::int <= ${maxSharedBy}
+          )
+        )
       ORDER BY popularity DESC, id
       LIMIT 1`;
     return rows[0]?.id ?? null;
@@ -156,6 +207,41 @@ export class PrismaQuestionReadRepository implements QuestionReadRepository {
     }));
   }
 
+  async findCommonNeighbours(
+    firstEntityId: string,
+    secondEntityId: string,
+    passType: PassType,
+  ): Promise<CommonNeighbour[]> {
+    // Both sides are primary-key lookups (from_entity_id, pass_type, …), joined on the neighbour.
+    const rows = await this.txHost.tx.$queryRaw<
+      {
+        entityId: string;
+        popularity: number;
+        searchForms: string[];
+        nameWords: unknown;
+        firstEvidence: unknown;
+        secondEvidence: unknown;
+      }[]
+    >`
+      SELECT e.id::text AS "entityId", e.popularity, e.search_forms AS "searchForms", e.name_words AS "nameWords",
+             first_match.evidence AS "firstEvidence", second_match.evidence AS "secondEvidence"
+      FROM entity_links first_link
+      JOIN entity_links second_link ON second_link.from_entity_id = ${secondEntityId}::uuid
+        AND second_link.pass_type = first_link.pass_type AND second_link.to_entity_id = first_link.to_entity_id
+      JOIN answer_entities e ON e.id = first_link.to_entity_id AND e.status = 'ACTIVE'
+      JOIN link_matches first_match ON first_match.id = first_link.match_id
+      JOIN link_matches second_match ON second_match.id = second_link.match_id
+      WHERE first_link.from_entity_id = ${firstEntityId}::uuid AND first_link.pass_type = ${passType}::link_pass_type
+      ORDER BY e.popularity DESC, e.id`;
+    return rows.map((row) => ({
+      entityId: row.entityId,
+      popularity: row.popularity,
+      searchForms: row.searchForms,
+      nameWords: row.nameWords as NameWord[],
+      evidence: [row.firstEvidence as LocalizedText, row.secondEvidence as LocalizedText],
+    }));
+  }
+
   async countUnusedLinks(
     ballEntityId: string,
     burnedEntityIds: readonly string[],
@@ -181,6 +267,48 @@ export class PrismaQuestionReadRepository implements QuestionReadRepository {
     });
     return rows.map((row) => row.id);
   }
+
+  async findLatestImportBatchId(): Promise<string | null> {
+    const latest = await this.txHost.tx.questionImportBatch.findFirst({
+      orderBy: { importedAt: 'desc' },
+      select: { id: true },
+    });
+    return latest?.id ?? null;
+  }
+
+  async findAllPressCards(): Promise<PressCardView[]> {
+    const rows = await this.txHost.tx.pressCard.findMany({
+      select: { cardId: true, group: true, parentCardId: true, labels: true },
+      orderBy: { cardId: 'asc' },
+    });
+    return rows.map((row) => ({
+      cardId: row.cardId,
+      group: row.group,
+      parentCardId: row.parentCardId,
+      labels: row.labels as unknown as LocalizedText,
+    }));
+  }
+
+  async findAllFactsOfActivePlayers(): Promise<StoredPlayerFact[]> {
+    return this.txHost.tx.$queryRaw<StoredPlayerFact[]>`
+      SELECT f.entity_id::text AS "entityId", e.popularity, f.eligible, f.card_id AS "cardId", f.evidence
+      FROM player_facts f
+      JOIN answer_entities e ON e.id = f.entity_id AND e.status = 'ACTIVE' AND e.kind = 'PLAYER'`;
+  }
+
+  async findAnswerCandidatesByIds(entityIds: readonly string[]): Promise<AnswerCandidate[]> {
+    if (entityIds.length === 0) return [];
+    const rows = await this.txHost.tx.answerEntity.findMany({
+      where: { id: { in: [...new Set(entityIds)] } },
+      select: { id: true, popularity: true, searchForms: true, nameWords: true },
+    });
+    return rows.map((row) => ({
+      entityId: row.id,
+      popularity: row.popularity,
+      searchForms: row.searchForms,
+      nameWords: row.nameWords as unknown as NameWord[],
+    }));
+  }
 }
 
 /** Published, unexpired content of the filter's game type, playable in its locales (08 §5.4). Table alias `q`. */
@@ -188,6 +316,8 @@ function buildPlayableContentCondition(filter: ContentFilter): Prisma.Sql {
   const difficultyFilter = filter.difficulties
     ? Prisma.sql`AND q.difficulty = ANY(${[...filter.difficulties]}::int[])`
     : Prisma.empty;
+  // `&&` (shares any element) runs on the GIN index of `topics` (08 §8.1).
+  const topicFilter = filter.topics?.length ? Prisma.sql`AND q.topics && ${[...filter.topics]}::text[]` : Prisma.empty;
   const answersPerSlotFilter =
     filter.minAnswersPerSlot === undefined
       ? Prisma.empty
@@ -199,5 +329,6 @@ function buildPlayableContentCondition(filter: ContentFilter): Prisma.Sql {
     AND q.available_locales @> ${[...filter.locales]}::text[]
     AND (q.valid_until IS NULL OR q.valid_until > now())
     ${difficultyFilter}
+    ${topicFilter}
     ${answersPerSlotFilter}`;
 }
