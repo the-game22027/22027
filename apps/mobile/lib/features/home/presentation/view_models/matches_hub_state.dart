@@ -4,11 +4,20 @@ import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 
 part 'matches_hub_state.freezed.dart';
 
-/// Matches that kick off at the same time: one stop on the day's time rail (artboard `MainNextB`).
-class MatchesTimeSlot {
-  const MatchesTimeSlot({required this.kickoffAt, required this.matches});
+/// Matches of one competition on the selected day, ordered earliest kickoff first.
+class MatchesCompetitionGroup {
+  const MatchesCompetitionGroup({
+    required this.competitionId,
+    required this.competitionName,
+    required this.competitionCode,
+    required this.matches,
+    this.roundLabel,
+  });
 
-  final DateTime kickoffAt;
+  final String competitionId;
+  final String competitionName;
+  final String competitionCode;
+  final String? roundLabel;
   final List<HubMatch> matches;
 
   bool get hasLiveMatch =>
@@ -28,25 +37,88 @@ abstract class MatchesHubState with _$MatchesHubState {
     @Default(false) bool isShowingSavedToast,
   }) = _MatchesHubState;
 
-  /// The day's matches that [competitionIds] allow (none chosen = all), grouped by kickoff time,
-  /// earliest first.
-  List<MatchesTimeSlot> timeSlotsFor(Set<String> competitionIds) {
+  /// The day's matches that [competitionIds] allow (none chosen = all), grouped by competition.
+  /// Leagues with a live match appear first, then in the server's competition order.
+  List<MatchesCompetitionGroup> competitionGroupsFor(
+    Set<String> competitionIds,
+  ) {
     final allowed = [
       for (final match in dayMatches)
         if (competitionIds.isEmpty ||
             competitionIds.contains(match.competitionId))
           match,
-    ]..sort((a, b) => a.kickoffAt.compareTo(b.kickoffAt));
-    final slots = <MatchesTimeSlot>[];
+    ];
+    final grouped = <String, List<HubMatch>>{};
     for (final match in allowed) {
-      if (slots.isNotEmpty && slots.last.kickoffAt == match.kickoffAt) {
-        slots.last.matches.add(match);
-      } else {
-        slots.add(
-          MatchesTimeSlot(kickoffAt: match.kickoffAt, matches: [match]),
-        );
-      }
+      grouped.putIfAbsent(match.competitionId, () => []).add(match);
     }
-    return slots;
+    final competitionOrder = <String, int>{
+      for (var i = 0; i < competitions.length; i++) competitions[i].id: i,
+    };
+    final competitionCodes = <String, String>{
+      for (final competition in competitions) competition.id: competition.code,
+    };
+
+    final groups = <MatchesCompetitionGroup>[
+      for (final MapEntry(key: id, value: bucket) in grouped.entries)
+        _buildGroup(id, bucket, competitionCodes[id]),
+    ];
+
+    groups.sort((a, b) {
+      if (a.hasLiveMatch != b.hasLiveMatch) {
+        return a.hasLiveMatch ? -1 : 1;
+      }
+      final orderA = competitionOrder[a.competitionId];
+      final orderB = competitionOrder[b.competitionId];
+      if (orderA != null && orderB != null && orderA != orderB) {
+        return orderA.compareTo(orderB);
+      }
+      if (orderA != null && orderB == null) return -1;
+      if (orderA == null && orderB != null) return 1;
+      return a.matches.first.kickoffAt.compareTo(b.matches.first.kickoffAt);
+    });
+    return groups;
   }
+
+  MatchesCompetitionGroup _buildGroup(
+    String competitionId,
+    List<HubMatch> bucket,
+    String? knownCode,
+  ) {
+    final sorted = [...bucket]
+      ..sort((a, b) {
+        final byTime = a.kickoffAt.compareTo(b.kickoffAt);
+        if (byTime != 0) return byTime;
+        return _statusOrder(a.status).compareTo(_statusOrder(b.status));
+      });
+    final first = sorted.first;
+    final rounds = {
+      for (final match in sorted)
+        if (match.roundLabel?.trim().isNotEmpty ?? false)
+          match.roundLabel!.trim(),
+    };
+    final fallbackCode = first.competitionName.trim().toUpperCase();
+    final code = (knownCode != null && knownCode.trim().isNotEmpty)
+        ? knownCode.trim()
+        : (fallbackCode.length <= 3
+              ? fallbackCode
+              : fallbackCode.substring(0, 3));
+    return MatchesCompetitionGroup(
+      competitionId: competitionId,
+      competitionName: first.competitionName,
+      competitionCode: code.isEmpty ? '—' : code,
+      roundLabel: rounds.length == 1 ? rounds.first : null,
+      matches: sorted,
+    );
+  }
+
+  static int _statusOrder(HubMatchStatus status) => switch (status) {
+    HubMatchStatus.live => 0,
+    HubMatchStatus.scheduled => 1,
+    HubMatchStatus.finished => 2,
+    HubMatchStatus.postponed => 3,
+    HubMatchStatus.cancelled ||
+    HubMatchStatus.abandoned ||
+    HubMatchStatus.unknown => 4,
+  };
 }

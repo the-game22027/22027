@@ -106,7 +106,7 @@ void main() {
       tester,
       _buildAllMatchCardStates(ar),
       locale: ar,
-      height: 1380,
+      height: 980,
     );
     await expectLater(
       find.byType(MaterialApp),
@@ -118,7 +118,7 @@ void main() {
       tester,
       _buildAllMatchCardStates(en),
       locale: en,
-      height: 1380,
+      height: 980,
     );
     await expectLater(
       find.byType(MaterialApp),

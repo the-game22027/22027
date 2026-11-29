@@ -43,10 +43,10 @@ class OnboardPredictScreen extends ConsumerWidget {
             clipBehavior: Clip.none,
             children: [
               PositionedDirectional(
-                top: -16,
+                top: -14,
+                bottom: 14,
                 start: MatchSpacing.large,
                 end: MatchSpacing.large,
-                height: 200,
                 child: Opacity(
                   opacity: 0.45,
                   child: DecoratedBox(

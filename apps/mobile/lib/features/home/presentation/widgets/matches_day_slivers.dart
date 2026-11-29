@@ -7,16 +7,16 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/presentation/view_models/matches_hub_state.dart';
-import 'package:the_game/features/home/presentation/widgets/matches_time_slot.dart';
+import 'package:the_game/features/home/presentation/widgets/matches_competition_group.dart';
 import 'package:the_game/features/home/presentation/widgets/no_matches_view.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The part of the matches tab under the week bar and the sticky day title: the time rail of the
-/// day, or the day without matches, the filtered-out day, the error and the loading state.
+/// The part of the matches tab under the week bar and the sticky day title: matches grouped by
+/// competition, or the empty, filtered-out, error, and loading states.
 class MatchesDaySlivers extends StatelessWidget {
   const MatchesDaySlivers({
     required this.hub,
-    required this.slots,
+    required this.groups,
     required this.nowUtc,
     required this.onAdjustPrediction,
     required this.onOpenMatch,
@@ -26,7 +26,7 @@ class MatchesDaySlivers extends StatelessWidget {
   });
 
   final AsyncValue<MatchesHubState> hub;
-  final List<MatchesTimeSlot> slots;
+  final List<MatchesCompetitionGroup> groups;
   final DateTime nowUtc;
   final void Function(
     HubMatch match, {
@@ -49,7 +49,7 @@ class MatchesDaySlivers extends StatelessWidget {
             child: NoMatchesView(onPlayPressed: onPlay),
           ),
         ),
-      AsyncData() when slots.isEmpty => SliverToBoxAdapter(
+      AsyncData() when groups.isEmpty => SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.only(top: MatchSpacing.extraLarge),
           child: EmptyState(
@@ -58,7 +58,16 @@ class MatchesDaySlivers extends StatelessWidget {
           ),
         ),
       ),
-      AsyncData(:final value) => _timeline(value),
+      AsyncData(:final value) => SliverList.builder(
+        itemCount: groups.length,
+        itemBuilder: (context, index) => MatchesCompetitionGroupSection(
+          group: groups[index],
+          ownPredictions: value.ownPredictions,
+          nowUtc: nowUtc,
+          onAdjustPrediction: onAdjustPrediction,
+          onOpenMatch: onOpenMatch,
+        ),
+      ),
       AsyncError(:final error) => SliverToBoxAdapter(
         child: ErrorCard(
           title: l10n.matchesHeaderTitle,
@@ -69,20 +78,5 @@ class MatchesDaySlivers extends StatelessWidget {
       ),
       _ => const SliverToBoxAdapter(child: LoadingCards(count: 3)),
     };
-  }
-
-  Widget _timeline(MatchesHubState state) {
-    final lastLiveIndex = slots.lastIndexWhere((slot) => slot.hasLiveMatch);
-    return SliverList.builder(
-      itemCount: slots.length,
-      itemBuilder: (context, index) => MatchesTimeSlotTile(
-        slot: slots[index],
-        isRailLit: index <= lastLiveIndex,
-        ownPredictions: state.ownPredictions,
-        nowUtc: nowUtc,
-        onAdjustPrediction: onAdjustPrediction,
-        onOpenMatch: onOpenMatch,
-      ),
-    );
   }
 }

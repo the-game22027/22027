@@ -84,7 +84,7 @@ void main() {
         child: const HomeScreen(),
         repository: buildSampleMatchesHub(isArabic: isArabic),
         locale: locale,
-        height: 1420,
+        height: 1180,
       );
       await expectLater(
         find.byType(MaterialApp),
@@ -137,7 +137,11 @@ void main() {
       child: const HomeScreen(),
       repository: arRepo,
     );
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('زوّد أهداف برشلونة'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('زوّد أهداف برشلونة'));
     await tester.pump();

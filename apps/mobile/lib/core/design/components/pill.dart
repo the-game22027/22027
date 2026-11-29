@@ -12,6 +12,7 @@ class Pill extends StatelessWidget {
     this.color = NightMatchColors.muted,
     this.background = NightMatchColors.raised,
     this.dotColor,
+    this.compact = false,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class Pill extends StatelessWidget {
   final Color color;
   final Color background;
   final Color? dotColor;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -27,9 +29,9 @@ class Pill extends StatelessWidget {
       borderRadius: BorderRadius.circular(MatchRadius.pill),
     ),
     child: Padding(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: 10,
-        vertical: MatchSpacing.tiny,
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: compact ? MatchSpacing.small : 10,
+        vertical: compact ? 2 : MatchSpacing.tiny,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -40,13 +42,14 @@ class Pill extends StatelessWidget {
                 color: dotColor,
                 shape: BoxShape.circle,
               ),
-              child: const SizedBox.square(dimension: 6),
+              child: SizedBox.square(dimension: compact ? 5 : 6),
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: compact ? 5 : 6),
           ],
           Text(
             label,
             style: context.matchText.caption.copyWith(
+              fontSize: compact ? 11 : null,
               color: color,
               fontWeight: FontWeight.w500,
             ),
