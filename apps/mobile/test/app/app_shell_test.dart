@@ -81,6 +81,12 @@ void main() {
   testWidgets(
     'the center button opens the arena over the tabs, without the bar',
     (tester) async {
+      // The arena's world loops for ever; with motion off it stands still and the test can settle.
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       await _pumpSignedInApp(tester);
       await tester.tap(find.bySemanticsLabel('Play'));
       await tester.pumpAndSettle();
