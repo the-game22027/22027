@@ -154,10 +154,12 @@ class _Circle extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: isFilled ? color : color.withValues(alpha: 0.14),
     shape: CircleBorder(side: BorderSide(color: color.withValues(alpha: 0.5))),
+    clipBehavior: Clip.antiAlias,
     child: InkResponse(
       key: tapKey,
       onTap: onTap,
       containedInkWell: true,
+      customBorder: const CircleBorder(),
       highlightShape: BoxShape.circle,
       radius: RoomChoiceCard._markSize / 2,
       child: SizedBox.square(
