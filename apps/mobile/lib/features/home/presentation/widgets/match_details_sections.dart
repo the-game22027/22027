@@ -30,7 +30,7 @@ class MatchScoreboardCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _DetailTeamBadge(team: match.homeTeam),
+              Flexible(child: _DetailTeamBadge(team: match.homeTeam)),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -62,7 +62,7 @@ class MatchScoreboardCard extends StatelessWidget {
                   ),
                 ],
               ),
-              _DetailTeamBadge(team: match.awayTeam),
+              Flexible(child: _DetailTeamBadge(team: match.awayTeam)),
             ],
           ),
           const SizedBox(height: 10),
@@ -87,34 +87,41 @@ class _DetailTeamBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: 96,
-    child: Column(
-      children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: const BoxDecoration(
-            color: NightMatchColors.raisedHigh,
-            shape: BoxShape.circle,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 2),
+      child: Column(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: const BoxDecoration(
+              color: NightMatchColors.raisedHigh,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              team.badgeCode,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.matchText.caption.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
-          alignment: Alignment.center,
-          child: Text(
-            team.badgeCode,
-            style: context.matchText.caption.copyWith(
+          const SizedBox(height: 6),
+          Text(
+            team.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: context.matchText.label.copyWith(
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          team.name,
-          textAlign: TextAlign.center,
-          style: context.matchText.label.copyWith(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }
