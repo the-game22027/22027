@@ -9,6 +9,7 @@ BUNDLE = Path(__file__).resolve().parent.parent / "bundles" / "dev-0017"
 CONTINENTS = {"africa", "asia", "europe", "north-america", "oceania", "south-america"}
 LINES = {"GK", "DEF", "MID", "FWD"}
 WORLD_CUP = {"CHAMPION", "PLAYED", "NEVER"}
+RADAR_MIN_POOL = 60  # `--radar-min-pool` of the command that built dev-0017
 
 pytestmark = pytest.mark.skipif(not BUNDLE.exists(), reason="dev-0017 is not built")
 
@@ -31,6 +32,7 @@ def test_every_profile_field_is_null_or_valid():
         assert profile["bornYear"] is None or 1900 <= profile["bornYear"] <= year
         assert profile["nation"] is None or profile["nation"] in catalog
         assert (profile["nation"] is None) == (profile["continent"] is None)
+        assert isinstance(profile["topics"], list)
 
 
 def test_every_radar_pool_has_a_radar_eligible_player():
@@ -40,6 +42,26 @@ def test_every_radar_pool_has_a_radar_eligible_player():
     assert len(eligible) >= 800
     assert radar_lines and all(line["answers"] == [] for line in radar_lines)
     assert any(line["content"]["pool"]["topic"] is None for line in radar_lines)
+
+
+def test_every_radar_pool_line_with_a_topic_has_enough_eligible_players_with_that_topic_in_their_profile():
+    topic_slugs = {
+        topic["slug"]
+        for topic in json.loads((BUNDLE / "manifest.json").read_text(encoding="utf-8"))["topics"]
+    }
+    rows = read_lines("player-facts.jsonl")
+    eligible = [row for row in rows if row["eligible"] and None not in row["profile"].values()]
+    assert all(set(row["profile"]["topics"]) <= topic_slugs for row in rows)
+    topic_lines = [
+        line
+        for line in read_lines("questions.jsonl")
+        if line["gameType"] == "RADAR" and line["content"]["pool"]["topic"]
+    ]
+    assert topic_lines
+    for line in topic_lines:
+        slug = line["content"]["pool"]["topic"]
+        assert slug in topic_slugs and line["topics"] == [slug]
+        assert sum(1 for row in eligible if slug in row["profile"]["topics"]) >= RADAR_MIN_POOL
 
 
 def test_exclusive_lots_have_three_lists_of_eight_to_thirty_catalog_players():

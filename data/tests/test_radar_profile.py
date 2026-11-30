@@ -164,3 +164,15 @@ def test_the_soviet_union_with_two_successors_needs_the_national_team():
 
 def test_without_the_table_a_historical_country_stays_a_nation_of_its_own():
     assert nation_of_player("p", [WEST_GERMANY], {})[0] == (WEST_GERMANY, "europe")
+
+
+def test_the_profile_uses_the_historical_nation_table_from_its_inputs():
+    profile, notes = build_radar_profile(
+        player(countries=(WEST_GERMANY,)), inputs(historical_nations=HISTORICAL)
+    )
+    assert profile.nation == GERMANY and profile.continent == "europe"
+    assert notes.nation_rule == "HISTORICAL_MAPPED"
+    soviet, soviet_notes = build_radar_profile(
+        player(countries=(SOVIET_UNION,)), inputs(historical_nations=HISTORICAL)
+    )
+    assert soviet.nation is None and soviet_notes.nation_rule == "HISTORICAL_UNKNOWN"

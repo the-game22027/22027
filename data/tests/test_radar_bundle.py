@@ -1,7 +1,7 @@
 from collections import Counter
 
 from kb.generate import PlayerFacts
-from kb.radar_bundle import attach_radar_profiles, profile_as_json, radar_pool_lines
+from kb.radar_bundle import attach_radar_profiles, profile_as_json, radar_pool_lines, topics_of_player
 from kb.radar_profile import RadarProfile
 from kb.topics import Topic, TopicFacts
 
@@ -42,6 +42,18 @@ FACTS = TopicFacts(
 )
 
 
+def _topics_of(ref: str) -> tuple[str, ...]:
+    """Even players play in the Premier League; every player of the pool has been capped (the national-teams topic)."""
+    return tuple(topics_of_player(ref, EGYPT, TOPICS, FACTS))
+
+
+def test_a_player_is_tagged_with_the_leagues_of_his_clubs_and_national_teams_only_when_capped():
+    assert topics_of_player("wikidata:Q0", EGYPT, TOPICS, FACTS) == ["premier-league", "national-teams"]
+    assert topics_of_player("wikidata:Q0", None, TOPICS, FACTS) == ["premier-league"]
+    assert topics_of_player("wikidata:Q1", None, TOPICS, FACTS) == []
+    assert topics_of_player("wikidata:Q1", EGYPT, TOPICS, FACTS) == ["national-teams"]
+
+
 def test_profile_json_keeps_null_fields_null():
     as_json = profile_as_json(profile(ucl_titles=None))
     assert as_json["uclTitles"] is None
@@ -54,13 +66,15 @@ def test_profile_json_keeps_null_fields_null():
         "uclTitles",
         "worldCupStatus",
         "ballonDor",
+        "topics",
     }
+    assert as_json["topics"] == []
 
 
 def test_pool_lines_exist_for_the_whole_pool_and_each_topic_that_is_big_enough():
     by_ref = players(80)
-    profiles = {ref: profile() for ref in by_ref}
-    lines, sizes = radar_pool_lines(profiles, by_ref, list(by_ref), TOPICS, FACTS, "kb-1", min_pool=60)
+    profiles = {ref: profile(topics=_topics_of(ref)) for ref in by_ref}
+    lines, sizes = radar_pool_lines(profiles, by_ref, list(by_ref), "kb-1", min_pool=60)
     keys = {line["externalKey"]: line for line in lines}
     assert set(keys) == {
         "radar:pool:all",
@@ -77,10 +91,10 @@ def test_pool_lines_exist_for_the_whole_pool_and_each_topic_that_is_big_enough()
 
 def test_a_player_with_a_missing_fact_is_not_in_any_pool():
     by_ref = players(80)
-    profiles = {ref: profile() for ref in by_ref}
+    profiles = {ref: profile(topics=_topics_of(ref)) for ref in by_ref}
     broken = next(iter(by_ref))
     profiles[broken] = profile(ucl_titles=None)
-    _, sizes = radar_pool_lines(profiles, by_ref, list(by_ref), TOPICS, FACTS, "kb-1", min_pool=60)
+    _, sizes = radar_pool_lines(profiles, by_ref, list(by_ref), "kb-1", min_pool=60)
     assert sizes["all"] == 79
 
 
@@ -101,7 +115,7 @@ def test_a_nation_outside_the_written_catalog_is_dropped_from_the_profile():
         ballon_dor={},
     )
     rows = [{"externalRef": "wikidata:Q0", "eligible": True, "cards": [], "evidence": {}}]
-    written, profiles, _ = attach_radar_profiles(rows, by_ref, inputs, catalog_refs={"wikidata:Q0"})
+    written, profiles, _ = attach_radar_profiles(rows, by_ref, inputs, {"wikidata:Q0"}, TOPICS, FACTS)
     assert written[0]["profile"]["nation"] is None and written[0]["profile"]["continent"] is None
     assert profiles["wikidata:Q0"].nation is None
     assert isinstance(Counter(), Counter)

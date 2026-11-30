@@ -53,6 +53,8 @@ class RadarProfile:
     ucl_titles: int | None
     world_cup_status: str | None
     ballon_dor: int | None
+    # Topic slugs (07 §5.9): the leagues of his senior clubs, and `national-teams` when he played for a national team.
+    topics: tuple[str, ...] = ()
 
     @property
     def is_complete(self) -> bool:
@@ -131,7 +133,7 @@ def line_of_player(player_ref: str, inputs: RadarInputs) -> tuple[str | None, st
 
 def build_radar_profile(player: PlayerFacts, inputs: RadarInputs) -> tuple[RadarProfile, ProfileNotes]:
     nation, nation_rule = nation_of_player(
-        player.external_ref, player.country_refs, inputs.countries_played_for
+        player.external_ref, player.country_refs, inputs.countries_played_for, inputs.historical_nations
     )
     line, line_source = line_of_player(player.external_ref, inputs)
     seasons = classify_ucl_seasons(
