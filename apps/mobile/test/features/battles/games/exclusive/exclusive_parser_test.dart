@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/engine/data/parsers/battle_event_parser.dart';
-import 'package:the_game/features/battles/games/exclusive/data/parsers/exclusive_readers.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/events/exclusive_events.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_parts.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_reveal.dart';
+import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_reveal_reader.dart';
 
 import '../../support/battle_fixtures.dart';
 import 'exclusive_fixtures.dart';

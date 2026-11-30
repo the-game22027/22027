@@ -904,5 +904,361 @@
   "gameSetupHowToPlayButton": "إزاي تتلعب",
   "roomAddGameLabel": "ضيف {game}",
   "roomPickTopicLabel": "اختار {topic}",
-  "roomSetupLengthTotal": "{rounds} جولة · حوالي {minutes} دقيقة"
+  "roomSetupLengthTotal": "{rounds} جولة · حوالي {minutes} دقيقة",
+  "exclusiveAnswerCountLabel": "إجابة",
+  "@exclusiveAnswerCountLabel": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveCaptainOther": "{name} هو الكابتن",
+  "@exclusiveCaptainOther": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveCaptainYou": "إنت الكابتن",
+  "@exclusiveCaptainYou": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveChipName": "اسم",
+  "@exclusiveChipName": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveChipRead": "قريتك {name}",
+  "@exclusiveChipRead": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveClearSlot": "امسح",
+  "@exclusiveClearSlot": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndBackToRoom": "رجوع للأوضة",
+  "@exclusiveEndBackToRoom": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndBurned": "اتحرقت له {count}",
+  "@exclusiveEndBurned": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveEndExclusives": "{count, plural, =1{انفرادة} =2{انفرادتين} few{{count} انفرادات} other{{count} انفرادة}}",
+  "@exclusiveEndExclusives": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveEndPlayAnother": "لعبة تانية",
+  "@exclusiveEndPlayAnother": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndRoundLabel": "انتهت",
+  "@exclusiveEndRoundLabel": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndSubtitle": "بعد {rounds} جولات · كل واحد كان كابتن مرة",
+  "@exclusiveEndSubtitle": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveEndWon": "إنت كسبت الأوضة",
+  "@exclusiveEndWon": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndWonBy": "{name} كسب الأوضة",
+  "@exclusiveEndWonBy": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveHiddenName": "اسم غلط",
+  "@exclusiveHiddenName": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveLockButton": "خلصت، سلّم",
+  "@exclusiveLockButton": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveLocked": "سلّمت · مستني الباقي",
+  "@exclusiveLocked": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveMomentClash": "أكتر تصادم: «{name}» ({count} مرات)",
+  "@exclusiveMomentClash": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveMomentReader": "أكتر قريتك صح: {name} ({count})",
+  "@exclusiveMomentReader": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveMomentsTitle": "أكتر لحظات الأوضة",
+  "@exclusiveMomentsTitle": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNamePlaceholder": "اكتب الاسم",
+  "@exclusiveNamePlaceholder": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNamePrompt": "اكتب لاعب من القايمة",
+  "@exclusiveNamePrompt": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNameSend": "ضيف",
+  "@exclusiveNameSend": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNameSeparator": " و ",
+  "@exclusiveNameSeparator": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNextCaptain": "الدور الجاي: {name}",
+  "@exclusiveNextCaptain": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveOutBurned": "اتحرقت",
+  "@exclusiveOutBurned": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveOutClash": "تصادم",
+  "@exclusiveOutClash": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveOutExclusive": "انفرادة {points}",
+  "@exclusiveOutExclusive": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveOutReadHit": "قريتك! {points}",
+  "@exclusiveOutReadHit": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveOutReadMiss": "قريتك غلط {points}",
+  "@exclusiveOutReadMiss": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveOutWrong": "مش في القايمة {points}",
+  "@exclusiveOutWrong": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusivePickConfirm": "اختار القايمة دي",
+  "@exclusivePickConfirm": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickHint": "اختار قايمة الجولة. جنب كل قايمة عدد إجاباتها: القايمة الصغيرة معناها تصادمات أكتر.",
+  "@exclusivePickHint": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickPrompt": "دوس على قايمة · لو الوقت خلص السيرفر بيختار",
+  "@exclusivePickPrompt": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickWaitHint": "{name} بيختار قايمة الجولة.",
+  "@exclusivePickWaitHint": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusivePickWaitPrompt": "الكابتن بيختار · لو الوقت خلص السيرفر بيختار",
+  "@exclusivePickWaitPrompt": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickedBy": "اختارها {name}",
+  "@exclusivePickedBy": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusivePickedByServer": "السيرفر اختارها",
+  "@exclusivePickedByServer": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickedByYou": "اختارها إنت",
+  "@exclusivePickedByYou": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveReadPlaceholder": "إيه اللي {name} كتبه؟",
+  "@exclusiveReadPlaceholder": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveReadPrompt": "قريتك على {name} · اكتب اسم متوقع إنه كتبه",
+  "@exclusiveReadPrompt": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveReadRowOther": "{reader} قرا {target}: «{name}»",
+  "@exclusiveReadRowOther": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "reader": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveReadRowYou": "أنت قريت {target}: «{name}»",
+  "@exclusiveReadRowYou": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveReadSend": "قريته",
+  "@exclusiveReadSend": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRevealContinue": "كمّل",
+  "@exclusiveRevealContinue": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRevealFooterHint": "اسم ورا اسم",
+  "@exclusiveRevealFooterHint": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRevealFooterTitle": "الكشف",
+  "@exclusiveRevealFooterTitle": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRevealProgress": "الكشف {shown} من {total}",
+  "@exclusiveRevealProgress": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveRoomWord": "أوضة",
+  "@exclusiveRoomWord": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRoundOf": "جولة {number} من {total}",
+  "@exclusiveRoundOf": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveSecretHint": "محدش شايف اللي بتكتبه لحد الكشف",
+  "@exclusiveSecretHint": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveSlotEmpty": "فاضية",
+  "@exclusiveSlotEmpty": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveSlotReadTag": "قريتك على {name}",
+  "@exclusiveSlotReadTag": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveUnsaid": "محدش قالها لسه:",
+  "@exclusiveUnsaid": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveWhoLocked": "{names} خلّصوا",
+  "@exclusiveWhoLocked": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  }
 }

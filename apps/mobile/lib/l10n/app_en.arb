@@ -3294,5 +3294,361 @@
   "roomPickTopicLabel": "Pick {topic}",
   "@roomPickTopicLabel": {"description": "Arena game setup and room setup redesign (2026-11-29).", "placeholders": {"topic": {"type": "String"}}},
   "roomSetupLengthTotal": "{rounds} rounds · about {minutes} min",
-  "@roomSetupLengthTotal": {"description": "Arena game setup and room setup redesign (2026-11-29).", "placeholders": {"rounds": {"type": "int"}, "minutes": {"type": "int"}}}
+  "@roomSetupLengthTotal": {"description": "Arena game setup and room setup redesign (2026-11-29).", "placeholders": {"rounds": {"type": "int"}, "minutes": {"type": "int"}}},
+  "exclusiveAnswerCountLabel": "answers",
+  "@exclusiveAnswerCountLabel": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveCaptainOther": "{name} is the captain",
+  "@exclusiveCaptainOther": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveCaptainYou": "You're the captain",
+  "@exclusiveCaptainYou": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveChipName": "Name",
+  "@exclusiveChipName": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveChipRead": "Got you {name}",
+  "@exclusiveChipRead": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveClearSlot": "Clear",
+  "@exclusiveClearSlot": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndBackToRoom": "Back to the room",
+  "@exclusiveEndBackToRoom": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndBurned": "{count} burned",
+  "@exclusiveEndBurned": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveEndExclusives": "{count, plural, =1{1 exclusive} other{{count} exclusives}}",
+  "@exclusiveEndExclusives": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveEndPlayAnother": "Another game",
+  "@exclusiveEndPlayAnother": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndRoundLabel": "Over",
+  "@exclusiveEndRoundLabel": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndSubtitle": "After {rounds} rounds · everyone was captain once",
+  "@exclusiveEndSubtitle": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveEndWon": "You won the room",
+  "@exclusiveEndWon": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveEndWonBy": "{name} won the room",
+  "@exclusiveEndWonBy": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveHiddenName": "A wrong name",
+  "@exclusiveHiddenName": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveLockButton": "Done, hand in",
+  "@exclusiveLockButton": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveLocked": "Handed in · waiting for the others",
+  "@exclusiveLocked": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveMomentClash": "Most clashed: «{name}» ({count} times)",
+  "@exclusiveMomentClash": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveMomentReader": "Best reader: {name} ({count})",
+  "@exclusiveMomentReader": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveMomentsTitle": "The room's best moments",
+  "@exclusiveMomentsTitle": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNamePlaceholder": "Type the name",
+  "@exclusiveNamePlaceholder": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNamePrompt": "Type a player from the list",
+  "@exclusiveNamePrompt": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNameSend": "Add",
+  "@exclusiveNameSend": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNameSeparator": " and ",
+  "@exclusiveNameSeparator": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveNextCaptain": "Next captain: {name}",
+  "@exclusiveNextCaptain": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveOutBurned": "Burned",
+  "@exclusiveOutBurned": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveOutClash": "Clash",
+  "@exclusiveOutClash": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveOutExclusive": "Exclusive {points}",
+  "@exclusiveOutExclusive": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveOutReadHit": "Got you! {points}",
+  "@exclusiveOutReadHit": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveOutReadMiss": "Missed read {points}",
+  "@exclusiveOutReadMiss": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveOutWrong": "Not in the list {points}",
+  "@exclusiveOutWrong": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusivePickConfirm": "Pick this list",
+  "@exclusivePickConfirm": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickHint": "Pick the round's list. Next to each list is its answer count: a short list means more clashes.",
+  "@exclusivePickHint": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickPrompt": "Tap a list · if time runs out the server picks",
+  "@exclusivePickPrompt": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickWaitHint": "{name} is picking the round's list.",
+  "@exclusivePickWaitHint": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusivePickWaitPrompt": "The captain is picking · if time runs out the server picks",
+  "@exclusivePickWaitPrompt": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickedBy": "{name} picked it",
+  "@exclusivePickedBy": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusivePickedByServer": "The server picked it",
+  "@exclusivePickedByServer": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusivePickedByYou": "You picked it",
+  "@exclusivePickedByYou": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveReadPlaceholder": "What did {name} write?",
+  "@exclusiveReadPlaceholder": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveReadPrompt": "Got you on {name} · type a name you think they wrote",
+  "@exclusiveReadPrompt": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveReadRowOther": "{reader} read {target}: «{name}»",
+  "@exclusiveReadRowOther": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "reader": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveReadRowYou": "You read {target}: «{name}»",
+  "@exclusiveReadRowYou": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveReadSend": "Read",
+  "@exclusiveReadSend": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRevealContinue": "Skip",
+  "@exclusiveRevealContinue": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRevealFooterHint": "name after name",
+  "@exclusiveRevealFooterHint": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRevealFooterTitle": "The reveal",
+  "@exclusiveRevealFooterTitle": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRevealProgress": "Reveal {shown} of {total}",
+  "@exclusiveRevealProgress": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveRoomWord": "Room",
+  "@exclusiveRoomWord": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveRoundOf": "Round {number} of {total}",
+  "@exclusiveRoundOf": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exclusiveSecretHint": "Nobody sees what you write until the reveal",
+  "@exclusiveSecretHint": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveSlotEmpty": "Empty",
+  "@exclusiveSlotEmpty": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveSlotReadTag": "Got you on {name}",
+  "@exclusiveSlotReadTag": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exclusiveUnsaid": "Nobody said:",
+  "@exclusiveUnsaid": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
+  },
+  "exclusiveWhoLocked": "{names} done",
+  "@exclusiveWhoLocked": {
+    "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  }
 }
