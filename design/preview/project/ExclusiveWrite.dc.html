@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>انفرادة · اكتب في السر</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="StageWorld" mode="write" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="RoomBar" game="انفرادة" round="جولة 2 من 5" code="K7M2QX" names="أنت,أحمد,كريم,يوسف" scores="0,0,0,0" focus="0" ticks="1,2" hint-size="390px,120px"></dc-import>
+  </div>
+  <section aria-label="القايمة" style="position: absolute; top: 128px; left: 16px; right: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center">
+    <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #93A89A">اختارها إنت</span><span style="font-family: Lalezar, sans-serif; font-size: 20px; line-height: 1.4">قايمة إسبانيا اللي كسبت كأس العالم 2010</span></span>
+    <span style="display: flex; flex-direction: column; align-items: center; line-height: 1.1"><b style="font-family: Oswald, sans-serif; font-size: 28px; color: #FFB21A">23</b><span style="font-size: 10px; color: #93A89A">إجابة</span></span>
+  </section>
+  <section aria-label="خاناتك" style="position: absolute; top: 236px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; font-size: 12px"><span style="font-weight: 600; color: #FFB21A">محدش شايف اللي بتكتبه لحد الكشف</span><span style="color: #93A89A">أحمد وكريم خلّصوا</span></div>
+    <sc-for list="{{ slots }}" as="slot" hint-placeholder-count="3">
+      <div style="min-height: 56px; box-sizing: border-box; padding: 6px 8px 6px 14px; border-radius: 14px; background: {{ slot.bg }}; border: {{ slot.border }}; display: flex; align-items: center; gap: 10px">
+        <span style="flex: none; width: 18px; text-align: center; font-family: Oswald, sans-serif; font-weight: 600; color: #93A89A">{{ slot.no }}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 11px; font-weight: 600; color: #5BB8FF">{{ slot.tag }}</span>
+          <span style="font-size: 16px; font-weight: 500; color: {{ slot.color }}">{{ slot.text }}</span>
+        </span>
+        <span aria-label="امسح" style="flex: none; width: 34px; height: 34px; border-radius: 10px; background: #1D3326; color: #93A89A; display: flex; align-items: center; justify-content: center; font-size: 18px; opacity: {{ slot.xOpacity }}">×</span>
+      </div>
+    </sc-for>
+  </section>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 14px 24px 34px; background: #0E1B14; border-top: 1px solid rgba(238,243,234,0.16); display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 14px; font-weight: 500">قريتك على كريم <span style="color: #93A89A">· اكتب اسم متوقع إنه كتبه</span></span>
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: #FFB21A">00:11</span>
+    </div>
+    <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: rgba(238,243,234,0.10); overflow: hidden"><div style="height: 4px; width: 44%; background: #FFB21A"></div></div>
+    <div role="group" aria-label="نوع الخانة التالتة" style="display: flex; gap: 6px; flex-wrap: wrap">
+      <span style="height: 34px; padding: 0 14px; border-radius: 999px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center">اسم</span>
+      <sc-for list="{{ readChips }}" as="chip" hint-placeholder-count="3">
+        <span style="height: 34px; padding: 0 14px; border-radius: 999px; background: {{ chip.bg }}; border: 1px solid {{ chip.border }}; color: {{ chip.color }}; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center">{{ chip.label }}</span>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <span style="flex: 1; height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; background: #15261C; border: 1.5px solid #5BB8FF; color: #93A89A; font-size: 16px; display: flex; align-items: center">إيه اللي كريم كتبه؟</span>
+      <span style="flex: none; width: 76px; height: 52px; border-radius: 14px; background: #5BB8FF; color: #04121F; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">قريته</span>
+    </div>
+    <a href="ExclusiveReveal.dc.html" style="height: 44px; border-radius: 14px; background: #1D3326; color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; text-decoration: none">خلصت، سلّم</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const filled = { bg: '#15261C', border: '1px solid rgba(238,243,234,0.16)', color: '#F3F6EF', xOpacity: 1 };
+    const slots = [
+      { ...filled, no: '1', tag: '', text: 'إنييستا' },
+      { ...filled, no: '2', tag: '', text: 'فالديس' },
+      { bg: 'rgba(91,184,255,0.07)', border: '1.5px solid rgba(91,184,255,0.6)', color: '#F3F6EF', xOpacity: 1, no: '3', tag: 'قريتك على كريم', text: 'كاسياس' },
+    ];
+    const readChips = [
+      { label: 'قريتك أحمد', bg: '#15261C', border: 'rgba(238,243,234,0.16)', color: '#F3F6EF' },
+      { label: 'قريتك كريم', bg: '#5BB8FF', border: '#5BB8FF', color: '#04121F' },
+      { label: 'قريتك يوسف', bg: '#15261C', border: 'rgba(238,243,234,0.16)', color: '#F3F6EF' },
+    ];
+    return { slots, readChips };
+  }
+}
+</script>
+</body>
+</html>
