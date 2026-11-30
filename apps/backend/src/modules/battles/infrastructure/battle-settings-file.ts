@@ -273,6 +273,40 @@ const highPressGame = z
   })
   .refine((game) => game.pots.length >= game.maxDepth, { message: 'one pot per depth', path: ['pots'] });
 
+const radarAxis = z.enum(['NATION', 'POSITION', 'BORN', 'UCL', 'WORLD_CUP', 'BALLON_DOR']);
+
+const radarGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roundCount: z.number().int().positive(),
+  targetScore: z.number().int().positive().nullable().optional(),
+  cardsPerDeal: z.number().int().positive(),
+  deal: z.strictObject({ bands: z.array(share) }),
+  hideMs: positiveMs,
+  huntMs: positiveMs,
+  maxGuesses: z.number().int().positive(),
+  axes: z
+    .array(radarAxis)
+    .min(1)
+    .refine((axes) => new Set(axes).size === axes.length, 'an axis is listed twice'),
+  near: z.strictObject({ bornYears: z.number().int().nonnegative(), titles: z.number().int().nonnegative() }),
+  scoutsPerBattle: z.number().int().nonnegative(),
+  rivalReading: z.enum(['COLOURS', 'COUNT']),
+  noFindRule: z.enum(['MOST_HITS', 'DRAW']),
+  points: z.strictObject({ roundWin: z.number().int() }),
+  bot: z.strictObject({
+    hideHardestChance: share,
+    consistentChance: share,
+    guessEveryMs: z
+      .strictObject({ min: positiveMs, max: positiveMs })
+      .refine((range) => range.min <= range.max, 'min > max'),
+    fastGuessMs: positiveMs,
+  }),
+  selection: z.strictObject({
+    difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+  }),
+});
+
 const answers = z.strictObject({
   maxLength: z.number().int().positive(),
   typoTolerance: z
@@ -343,6 +377,7 @@ const settingsSchema = z
       THREAD: threadGame.optional(),
       IMPOSTER: imposterGame.optional(),
       HIGH_PRESS: highPressGame.optional(),
+      RADAR: radarGame.optional(),
     }),
   })
   .superRefine((settings, context) => {
