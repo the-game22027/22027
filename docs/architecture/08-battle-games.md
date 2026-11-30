@@ -23,6 +23,8 @@ Every number in this file is configuration (per game type), never a constant. Na
 | `ONE_TWO` (وان تو) | Turn-based rally on a link graph (N8) | A seed name, then each answer as the next ball | A name linked to the ball by the pass type the opponent picked | 2 |
 | `BRIDGE` (الكوبري) | Dots and boxes on a board of clubs (N9) | Nothing: the whole board is shown | A player who scored against both clubs of the picked line | 2 |
 | `HIGH_PRESS` (الضغط العالي) | Stacked constraints with a pot, challenge or claim (N10, §20; backend and mobile data layer built, screens next) | A base card, then each card a player adds | One player who fits every card on the stack | 2 |
+| `RADAR` (الرادار) | Hide and hunt at the same time, readings computed from player facts (N12, §22; designed) | Each player's dealt cards; a six-tile reading per guess | The player the opponent hid | 2 |
+| `EXCLUSIVE` (انفرادة) | Secret entries, scored only when nobody else in the room wrote them (N13, §23; designed) | A list title and its answer count | Names of the list nobody else wrote; «قريتك» reads a friend | 3..`maxPlayers`, rooms only |
 
 The new game types (DEC-68, plus `ONE_TWO` chosen on 2026-11-20) are designed one by one in track N; §9 holds what they share. A battle has **one** game type, chosen when it is created: by the queue the player joined (DEC-59), or by the host in a room. A battle is `roundCount` rounds of that game (DEC-31, per game type).
 
@@ -343,7 +345,8 @@ Implementation notes (N0, built 2026-11-19):
 | Game type | `firstMover` | Why |
 |---|---|---|
 | `GRID`, `MINES`, `HEX`, `TIME_MACHINE`, `AUCTION`, `ONE_TWO`, `BRIDGE` | `RPS` | One player moves, picks, bids or passes first |
-| `VAULT`, `THREAD`, `LINEUP` | `NONE` | Both players race on the same content at the same time |
+| `VAULT`, `THREAD`, `LINEUP`, `RADAR` | `NONE` | Both players race on the same content at the same time (`RADAR`: each on the other's hidden player) |
+| `EXCLUSIVE` | `NONE` | Everyone writes at the same time; the captain order is part of the battle |
 | Reveal and buzz | `NONE` | The first buzz decides, not a turn order |
 
 ### 9.2 Shared rule helpers
@@ -361,7 +364,7 @@ Plain TypeScript in `battles/domain/games/shared/`, called by each game's own ru
 ### 9.3 Hidden information
 
 - A snapshot or event never carries another player's secret choices, typed answers that the game keeps private, or anything not yet revealed. This is already the rule for clues (§2.3); each new game adds a test that renders every event for the opponent and finds no hidden value.
-- Per game: `MINES` hides the opponent's mines until one explodes. `THREAD` shows the opponent's room number only. `VAULT` shows the opponent's attempt count only. `AUCTION` bids are public. In `LINEUP`, which shown name is the fake is hidden until someone accuses it or the round ends.
+- Per game: `MINES` hides the opponent's mines until one explodes. `THREAD` shows the opponent's room number only. `VAULT` shows the opponent's attempt count only. `AUCTION` bids are public. In `LINEUP`, which shown name is the fake is hidden until someone accuses it or the round ends. `RADAR` shows the opponent's readings as colours only, never the guessed names or values (§22.2). `EXCLUSIVE` shows only how many slots each player filled and whether they locked, until the reveal (§23.2).
 
 ### 9.4 Order of work
 
@@ -1242,6 +1245,8 @@ Rules chosen by the product owner on 2026-11-21 (DEC-58): everyone but the impos
 | `VAULT`, `THREAD` | 2 to `maxPlayers` (owner, 2026-11-21) | Races: everyone plays at once on the same content, so more players change nothing in the rules. First to open the vault, or to reach the end of the thread, wins; at time up the highest room wins, ties are a draw |
 | `IMPOSTER` | 4 to `maxPlayers` (owner, 2026-11-21) | With 3, two clues give the imposter away too easily |
 | `GRID`, `MINES`, `AUCTION`, `HEX`, `LINEUP`, `ONE_TWO`, `BRIDGE` | exactly 2 | Turn-based duels |
+| `RADAR` | exactly 2 (rooms of 3+ are DEC-93 e) | Each player hides for the other |
+| `EXCLUSIVE` | 3 to `maxPlayers`, rooms only (DEC-94 d) | With two players clashes are too rare |
 
 - **Leaving a race with 3 or more players:** the leaver is out of the round and the race goes on; the round ends on a forfeit only when one player is left (today's two-player rule is that case).
 
@@ -1614,3 +1619,234 @@ National teams answer as their **country** (the catalog's `COUNTRY` entities), s
 - **Judging:** `AnswerChecker.judgeTypedText(contentId, slot, …)` on the chosen edition's slot, as every slot game does; the answer kind comes from the template (player, club or country).
 - **Timers:** one phase timer: `pick`, then `answer`.
 - **Actions:** `TIME_MACHINE_PICK` (`jumpBack`), `TIME_MACHINE_ANSWER` (`is_correct`; a timeout is an answer with no entity). Question stats count a wrong or late answer as wrong.
+
+## 22. `RADAR` (الرادار, N12)
+
+Chosen by the product owner on 2026-11-30 (demo page with a playable match against a bot: https://claude.ai/artifact/XUof9PMLVXBZNT6Mrtej6Z). Each player hides one footballer for the other, then both hunt at the same time. Every guess is a typed player name, and the server answers with a **reading**: six tiles that say how close the guess is to the hidden player on nationality, position, birth year and three honours. The first player to name their hidden player wins the round.
+
+**Why it does not run out:** nothing is pre-written. The puzzle is the hidden player, picked by the opponent from a deal, and every reading is computed from player facts when the guess arrives (as `GRID` judges a cell). The eligible pool is 2,102 players today (`dev-0016`, §20); how many of them have a full profile is measured first (§22.4). Every round is a new puzzle and every hunt takes a different path.
+
+**Not a career game:** there is no club tile, at the owner's request (no more games built on clubs and teammates). The tiles are origin, age and honours.
+
+### 22.1 A round
+
+```mermaid
+stateDiagram-v2
+  [*] --> HIDING: round:start (each player's own 3 cards)
+  HIDING --> HUNTING: both hid, or hideDeadlineAt (the server hides a random card)
+  HUNTING --> HUNTING: radar:guess → radar:read (full to the guesser, colours to the others)
+  HUNTING --> [*]: a guess names the hidden player (FOUND)
+  HUNTING --> [*]: both used every guess, or huntDeadlineAt (NOBODY_FOUND)
+```
+
+1. **Hiding** (`hideMs`, 10 s): each player gets `cardsPerDeal` (3) cards, each an eligible player (§22.4) with their six facts shown, and hides one with `radar:hide`. The two deals never share a player, and no player is dealt twice in a battle. A player who does not hide in time gets a random card of their deal hidden for them. Nobody moves first (`firstMover: NONE`).
+2. **Hunting** (`huntMs`, 75 s): both players hunt at the same time for the player the *other* one hid. A guess is `radar:guess { answer: { text } }`, at most `maxGuesses` (8) per player and round.
+3. **A guess** is judged against the catalog players that have all six facts (§22.4), with the usual typo tolerance (§5.3):
+   - the hidden player → `FOUND`, the round ends;
+   - another player with all six facts → a reading (§22.2), one guess spent;
+   - a player we lack facts for → `NOT_IN_RECORDS`, no guess spent (as DEC-85 does for `BRIDGE`);
+   - no player, or a player already guessed by this player this round → refused (`UNKNOWN_PLAYER`, `ALREADY_GUESSED`), no guess spent.
+4. **The scout** («الكشّاف», `scoutsPerBattle` 1): during the hunt, `radar:scout` reveals one tile of your hidden player with its exact value, chosen at random among the tiles you have not yet hit. Only you see it.
+5. **End:** the first `FOUND` wins the round. When every player has used `maxGuesses`, or at `huntDeadlineAt`, the round closes as `NOBODY_FOUND` and `noFindRule` decides (DEC-93 c): `MOST_HITS` (default) gives it to the player with more green tiles in their best reading, equal is a draw; `DRAW` always draws.
+6. **Battle:** `roundCount` rounds (default 3). Points per round won: `points.roundWin` (1); the battle score is their sum. In the random pool (§19) a segment plays 1 round.
+7. **Players:** exactly 2. Rooms of 3 or more (each player hides for the next one in a circle) are DEC-93 (e), not built.
+
+### 22.2 The reading
+
+Six tiles, in this order, each computed from the guessed player `g` and the hidden player `t`. The tile shows the **guessed** player's value, coloured by how close it is:
+
+| Axis (`axis`) | `HIT` (green) | `NEAR` (amber) | `arrow` | Fact |
+|---|---|---|---|---|
+| `NATION` | same nation | same continent | — | nationality for sport (`P1532`, else `P27`) and its continent |
+| `POSITION` | same line | the line next to it (GK ↔ DEF ↔ MID ↔ FWD) | — | the player's most frequent line in our lineups, as `HIGH_PRESS` (§20.2) |
+| `BORN` | same year | within `near.bornYears` (2) | `UP` when `t` was born later, `DOWN` earlier | birth year |
+| `UCL` | same number of Champions League titles | within `near.titles` (1) | `UP` / `DOWN` | in the winning team's squad of a final (§22.4) |
+| `WORLD_CUP` | same status: `CHAMPION`, `PLAYED`, `NEVER` | — | — | World Cup squads and appearances (§22.4) |
+| `BALLON_DOR` | same count | within `near.titles` (1) | `UP` / `DOWN` | a hand-curated table (§22.4) |
+
+- The near ranges and the axes are config (`axes`, `near`), so a later version can swap `BALLON_DOR` for league titles (DEC-93 b) without changing the protocol.
+- **What each side sees:** the guesser gets the guessed player, every tile's `state`, `arrow` and the guessed player's `value`. The other player gets only the guess number and each tile's `state` (`rivalReading: COLOURS`, DEC-93 a), never the name, the values or the arrows. With `rivalReading: COUNT` the other player sees only the guess count.
+
+### 22.3 Protocol (contract: `api/WEBSOCKET.md` §3, §4.3, §8d)
+
+| Direction | Message | Purpose |
+|---|---|---|
+| C→S | `radar:hide { roundNo, card }` | During `HIDING`: hide card 0..2 of your own deal |
+| C→S | `radar:guess { roundNo, answer: { text } }` | During `HUNTING`: one guess. The ack carries `data: { result: FOUND \| READ \| NOT_IN_RECORDS, guessesLeft }` only to the sender |
+| C→S | `radar:scout { roundNo }` | During `HUNTING`, once per battle. The ack carries `data: { axis, value }` only to the sender |
+| S→C | `round:start` | `cards: RadarCard[3]` (each viewer's own deal), `axes`, `maxGuesses`, `hideDeadlineAt`, `scoutsLeft` |
+| S→C | `radar:hidden` | `participantId`: that player has hidden (never which card) |
+| S→C | `radar:hunt` | Both hid: `huntDeadlineAt`, `hidden: RadarCard` (in each viewer's copy, the card they hid, so a resync can show it) |
+| S→C | `radar:read` | `participantId`, `guessNo`, `tiles`; in the guesser's copy also `entity` and each tile's `arrow` and `value` |
+| S→C | `round:result` | `reveal: { outcome: FOUND \| NOBODY_FOUND \| FORFEIT, finderId?, hidden: [{ hiderId, entity }], readings: [{ participantId, guesses: [{ entity, tiles }] }], bestHits }` |
+
+`RadarCard` is `{ entity: EntityRef, facts: [{ axis, value }] }`; `value` is `{ label }` (nation, line, World Cup status, in the viewer's language) or `{ number }`. Refusals: `NOT_HIDING`, `INVALID_CARD`, `ALREADY_HID`, `NOT_HUNTING`, `NO_GUESSES_LEFT`, `UNKNOWN_PLAYER`, `ALREADY_GUESSED`, `EMPTY_ANSWER`, `NO_SCOUT_LEFT`, `ROUND_CLOSED`, `NOT_ACTIVE_SOCKET`.
+
+### 22.4 Content and data
+
+| `gameType` | Content | Accepted answers |
+|---|---|---|
+| `RADAR` | `{ pool: { topic: string \| null } }` | none stored: the radar profiles (below) |
+
+- **Round lines** carry only the pool: `topic: null` deals from every eligible player; a topic (07 §5.9, for example `egypt` or `la-liga`) deals only players with that tag, so room topic filters (P8c) work. The bundle writes one line per topic that has at least `minPoolPlayers` (60) eligible players. A report on a round goes to that line, and its reason names the reading.
+- **Radar profiles** (new, `dev-0017`): each line of `player-facts.jsonl` gains `profile: { nation, continent, line, bornYear, uclTitles, worldCupStatus, ballonDor }`, any field null when unknown. A player is **radar-eligible** when `eligible` (as `HIGH_PRESS`, sitelinks at or above `minPlayerSitelinks`) and every field is known; only they are dealt. Any player with every field known may be **guessed**.
+- **Nation:** `P1532` (country for sport) first, else `P27`. A player with two countries on different continents or two placed countries (85 in `dev-0016`, France and Algeria for example) takes the national team he appears for in our World Cup squads or national-team lineups; still two, his profile's nation is null.
+- **Line:** the most frequent line in our lineups (2012-13 on), as `HIGH_PRESS`; a player with no lineups takes Wikidata's position played (`P413`) mapped to a line.
+- **Champions League titles** (measured 2026-11-30: counting only finals with lineups trusts **3** players, because those finals start in 2014). Three layers, in order:
+  1. finals with lineups: in the winning team's squad (2013-14 on, the curated 2000–2012 finals when they land);
+  2. older seasons: a curated winners table (`data/kb_overrides/ucl_winners.csv`, one row per final 1956–2013: year, winning club) crossed with the player's dated senior spells. A season counts when a spell at the winning club covers the whole season (it started before the final's year and ended after it). A spell that starts or ends in the final's year makes that season **uncertain**;
+  3. API-Football `/trophies` (ADR-0034) resolves uncertain seasons, best-known players first, cached.
+
+  A player with an uncertain season left, or with no dated spells, gets **null**, never 0, so he is not radar-eligible. A count from layer 2 is checked against layer 3 when both exist; a disagreement goes to a review file and the player stays null until it is resolved.
+- **World Cup status:** `CHAMPION` in a winning squad, `PLAYED` in any finals squad, `NEVER` otherwise, from the Fjelstul squads 1930–2022 linked to Wikidata (the pre-2000 squads are linked in their own xref scope, so `tiers.toml` and the questions keep their 2000 start) and every World Cup lineup we hold. A player whose name and birth year match an unlinked squad member is null until the link is reviewed. Whether a squad member who never played counts as `PLAYED` is DEC-93 (d), default yes (squad).
+- **Ballon d'Or:** a hand-curated table in `data/kb_overrides/ballon_dor.csv` (1956–2025 winners), reviewed by the product owner.
+- **Measure before the backend:** the data step reports how many eligible players have a full profile, the share with a trusted UCL count, and the spread over continents, lines and decades. If fewer than 800 are radar-eligible, stop and decide with the owner.
+
+### 22.5 How it fits the engine
+
+- **Rules:** pure `battles/domain/games/radar-rules.ts` (`RadarRules`): the deals, hiding, guesses per player, the scout, the end and the winner. `readRadar(guessed, hidden, config)` is a pure function over two profiles; the bot and the tests use the same one.
+- **Profiles:** `question-bank` stores them in a new table `player_profiles` (one row per player, replaced with `player_facts` on import, ADR-0027). `PlayerFactsQuery` gains `RadarProfilesIndex`: the radar-eligible players by topic, best known first, and every complete profile by entity id; rebuilt only when the import id changes, as `PressFactsIndex`.
+- **Judging:** `PlayerFactsQuery.judgeRadarGuess(text)` matches the text against every player with a complete profile (§5.3 typo tolerance) and returns the entity or `NOT_IN_RECORDS` / `UNKNOWN_PLAYER`.
+- **Dealing:** seeded from the battle's random source; one card per fame band (`deal.bands`, default top, middle, deep third of the pool) so each deal has an easy, a medium and a hard player; players dealt earlier in the battle are skipped (`carryOver`).
+- **Timers:** one phase timer: hide, then hunt.
+- **Actions:** `RADAR_HIDE`, `RADAR_GUESS` (`is_correct` for `FOUND`; a reading is not wrong), `RADAR_SCOUT`, `TURN_TIMEOUT` for a server-made hide.
+- **End reasons:** `FOUND`, `NOBODY_FOUND`, `FORFEIT`.
+- **Snapshot `currentRound`:** phase, deadlines, the viewer's own deal and hidden card, who has hidden, the viewer's own readings in full and the other player's readings as colours, guesses left, scouts left and the viewer's scout result.
+
+### 22.6 Bot
+
+- **Hiding:** picks one of its 3 cards at random, or the least known with `bot.hideHardestChance` (0.4).
+- **Knowledge:** like `HIGH_PRESS` (§20.7): it knows each eligible player of fame band `b` with its profile's `knowsAnswerByDifficulty[b]`, drawn from the seed at the start of the round. It never reads the hidden player.
+- **Hunting:** every `bot.guessEveryMs` (8–12 s) it guesses a known player whose readings would match every reading it has so far, with `bot.consistentChance` (0.72), otherwise any known player it has not guessed. When the human has used every guess, it speeds up to `bot.fastGuessMs` (1.2 s) so nobody waits.
+
+### 22.7 Configuration
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `roundCount` | 3 (1 in the random pool) | DEC-93 |
+| `firstMover` | `NONE` | both hide and hunt at the same time |
+| `cardsPerDeal`, `deal.bands` | 3, `[0.33, 0.66]` | DEC-93 |
+| `hideMs`, `huntMs` | 10000, 75000 | DEC-93 |
+| `maxGuesses` | 8 | DEC-93 |
+| `axes` | `[NATION, POSITION, BORN, UCL, WORLD_CUP, BALLON_DOR]` | DEC-93 (b) |
+| `near.bornYears`, `near.titles` | 2, 1 | DEC-93 |
+| `scoutsPerBattle` | 1 | DEC-93 |
+| `rivalReading` | `COLOURS` (or `COUNT`) | DEC-93 (a) |
+| `noFindRule` | `MOST_HITS` (or `DRAW`) | DEC-93 (c) |
+| `points.roundWin` | 1 | DEC-93 |
+| `minPoolPlayers` | 60 (pipeline flag `--radar-min-pool`) | pipeline |
+| `bot.hideHardestChance`, `bot.consistentChance`, `bot.guessEveryMs`, `bot.fastGuessMs` | 0.4, 0.72, `[8000, 12000]`, 1200 | bot style |
+
+`RADAR` is not in the dev random pool (`matchmaking.segments.pool`) until DEC-87 adds it; `singleGameQueues` and rooms of 2 play it.
+
+### 22.8 Build order (N12)
+
+1. **Design and contract** (this section, `api/WEBSOCKET.md` §8d, 07 §5.4, DEC-93, ADR-0034).
+2. **Data** (Carbon session): the profile facts, the Ballon d'Or table, API-Football trophies for the uncovered careers (cached, at most 90 requests a day on the free plan), the measurement in §22.4, then `dev-0017`. Stop and report the numbers.
+3. **Backend** (orchestrator): `player_profiles` import and `RadarProfilesIndex`; rules, dealer, runner, bot; config; unit tests (every tile rule, near ranges, arrows, `NOT_IN_RECORDS`, repeats, the scout, both end rules, a hide timeout) and an e2e battle against the bot.
+4. **Canvas** (orchestrator): artboards `RadarDeal`, `RadarHunt`, `RadarResult` and the radar world, on the `radar` page.
+5. **Mobile** (Carbon session): the `games/radar/` module, its screens and a `test_live` battle against the bot.
+
+## 23. `EXCLUSIVE` (انفرادة, N13)
+
+Chosen by the product owner on 2026-11-30 (demo page with a playable room against three bots: https://claude.ai/artifact/WvK3jTjFDRjdiVvbZYFh9w). A game for a group of friends. Each round everyone gets the same list ("Ballon d'Or winners since 2000") and types three names in secret. A right name scores only if **nobody else in the room** wrote it. Then the names are revealed one by one in front of everyone.
+
+**Why it does not run out:** the round is a list from our data (any list with `minAnswers` or more names, §23.4), and the score depends on who is in the room tonight. The same list plays differently with a different group.
+
+**Not a rarity rule:** nothing here measures how famous a player is. "Exclusive" means only that nobody else in this room wrote the name (the owner rejected popularity rules in scoring).
+
+### 23.1 A round
+
+```mermaid
+stateDiagram-v2
+  [*] --> PICKING: round:start (the captain sees 3 lists with their answer counts)
+  PICKING --> WRITING: exclusive:pick, or pickDeadlineAt (a random list)
+  WRITING --> WRITING: exclusive:write / clear / read / lock (private to the writer)
+  WRITING --> [*]: everyone locked, or writeDeadlineAt → round:result with the whole reveal
+```
+
+1. **Captain:** the room plays in a random order fixed at the start (seeded); round `r`'s captain is player `(r − 1) mod n`. The captain picks one of 3 lists, each shown with its title and answer count (`showAnswerCount`, DEC-94 c), in `pickMs` (10 s); at the deadline the server picks one at random. Everyone sees the list and its count.
+2. **Writing** (`writeMs`, 25 s): everyone, the captain too, fills up to `slots` (3) slots in secret:
+   - `exclusive:write { slot, answer: { text } }` sets or replaces a slot; `exclusive:clear { slot }` empties it;
+   - `exclusive:read { targetId, answer: { text } }` («قريتك») puts a **read** in the last slot (`readSlot`): a guess at a name that `targetId` wrote. At most `readsPerRound` (1) per player, and only on another player still in the round;
+   - `exclusive:lock` hands in early. Nobody sees anyone's entries, or whether they are right, before the reveal; the others see only how many slots each player filled and whether they locked.
+3. **The reveal:** when everyone still in the round has locked, or at `writeDeadlineAt`, the server judges every entry against the list (§5.3 typo tolerance), then scores:
+
+| Entry | Points (`points.*`) |
+|---|---|
+| A name in the list that nobody else wrote: **exclusive** | `exclusive` (+2) |
+| A name in the list that someone else also wrote: **clash** (everyone who wrote it) | `clash` (0) |
+| A name not in the list | `wrong` (−1) |
+| A read: `targetId` wrote that name (in the list or not) | `readHit` (+3) to the reader; if it was the target's exclusive, the target loses it (`burned`: the exclusive's points come off) |
+| A read that misses | `readMiss` (−1) |
+
+   - Two spellings of the same player are the same name. A player's own repeated name counts once.
+   - A read never makes a clash: it is a guess about a friend, not an entry in the list.
+   - Empty slots score nothing.
+4. **Order of the reveal:** the server sends the whole reveal at once in `round:result`, in the order the app plays it: the list's names that were written (clashes and exclusives shuffled), then wrong names, then reads, then up to `revealUnsaid` (8) names nobody wrote. The next round starts at `nextRoundAt`, which leaves `revealStepMs` (650 ms) per row plus `revealHoldMs` (4 s), so everyone watches the same reveal.
+5. **Battle:** `roundCount` rounds (5), and at least one round per player so everyone is captain once (`oneRoundPerPlayer`, as `IMPOSTER`). Most points wins; equal points share the place. Scores may go below zero inside a battle; room battles earn no leaderboard points (DEC-41).
+6. **Players:** 3 to `maxPlayers` (8), rooms only (DEC-94 d): with two players clashes are too rare for the game to work. No bots, as for every room game (03 §3.5).
+7. **Leaving:** a player who leaves is out of the next rounds; their entries this round still count if they were in when the reveal ran; reads aimed at them miss without a penalty. Two players left ends the battle on the forfeit rule (03 §4.3).
+
+### 23.2 Hidden information
+
+- Entries and reads are private until the reveal: no event, ack or snapshot gives another player's text, matched entity, or whether it is right. A player's own entries come back to them only as the text they typed.
+- `exclusive:progress` carries counts only: `filled` and `locked`.
+- The reveal shows the matched entity for list names. A wrong entry shows the entity it matched only when `showWrongAnswers` is on (DEC-60), never the typed text.
+
+### 23.3 Protocol (contract: `api/WEBSOCKET.md` §3, §4.3, §9b)
+
+| Direction | Message | Purpose |
+|---|---|---|
+| C→S | `exclusive:pick { roundNo, list }` | The captain, during `PICKING`: list 0..2 |
+| C→S | `exclusive:write { roundNo, slot, answer: { text } }` | During `WRITING`, not locked: set slot `slot` (0..`slots`−1). The ack echoes `data: { entries }`, the sender's own slots as typed |
+| C→S | `exclusive:clear { roundNo, slot }` | During `WRITING`, not locked: empty a slot (a read too) |
+| C→S | `exclusive:read { roundNo, targetId, answer: { text } }` | During `WRITING`, not locked: the read goes in `readSlot` |
+| C→S | `exclusive:lock { roundNo }` | Hand in early; cannot be undone |
+| S→C | `round:start` | `captainId`, `order`, `lists: [{ title, answerCount }×3]`, `pickDeadlineAt` |
+| S→C | `exclusive:picked` | `list`, `title`, `answerCount`, `auto`, `slots`, `readSlot`, `writeDeadlineAt` |
+| S→C | `exclusive:progress` | `participantId`, `filled`, `locked` |
+| S→C | `round:result` | `reveal: { list, rows: [ExclusiveRow], unsaid: EntityRef[], nextRoundAt }`, `points` per participant |
+
+`ExclusiveRow` is `{ kind: EXCLUSIVE \| CLASH \| BURNED \| WRONG \| READ_HIT \| READ_MISS, entity?: EntityRef, participantIds: string[], targetId?: string, points: { [participantId]: number } }`. `BURNED` is an exclusive that a read took away. Refusals: `NOT_CAPTAIN`, `INVALID_LIST`, `PICK_WINDOW_CLOSED`, `NOT_WRITING`, `INVALID_SLOT`, `SLOT_IS_READ`, `NO_READ_LEFT`, `INVALID_TARGET`, `LOCKED`, `EMPTY_ANSWER`, `ROUND_CLOSED`, `NOT_ACTIVE_SOCKET`.
+
+### 23.4 Content and generator
+
+| `gameType` | Content | Accepted answers |
+|---|---|---|
+| `EXCLUSIVE` | `{ lists: [{ kind, title } ×3] }`, the same shape as `AUCTION` (§11.4) | Slots 0..2: every name of each list |
+
+- **Lists** with at least `--exclusive-min-answers` (8) and at most `--exclusive-max-answers` (30) names: the `AUCTION` list kinds (scorers and assisters per club and competition season, scorers against a club), plus three kinds from the new data: a national team's squad at a tournament (Fjelstul and API-Football squads), the winners of an honour in a period (Ballon d'Or table, finals squads), and the coaches who won a competition. The three lists of a line differ in kind and size, so the captain has a real choice.
+- **Generator:** `kb bundle --exclusives N`, reusing the `AUCTION` list builders and the 60% known-players rule (§11.4). Written by the Carbon session with the `dev-0017` bundle.
+- **Topics:** every list carries its topic tags (07 §5.9), so a room on `egypt` plays Egyptian lists.
+
+### 23.5 How it fits the engine
+
+- **Rules:** pure `battles/domain/games/exclusive-rules.ts` (`ExclusiveRules`): the captain order, the pick, each player's slots and read, locks, and `scoreExclusiveReveal(entries, reads, config)`, a pure function that returns the rows and points (the heart of the game, unit-tested with every case in §23.1 step 3).
+- **Judging:** at the reveal only, `AnswerChecker.judgeTypedText(contentId, slot, text, rules)` on the picked list's slot for every entry and read; one call per distinct text.
+- **Timers:** one phase timer: pick, write, then the reveal hold until `nextRoundAt`.
+- **Actions:** `EXCLUSIVE_PICK`, `EXCLUSIVE_WRITE` (the final entries only, written at the reveal with `is_correct` and the entity), `EXCLUSIVE_READ` (`is_correct` = hit), `EXCLUSIVE_LOCK`. Question stats count each entry: a name in the list is right, a wrong name is wrong.
+- **End reasons:** `REVEALED`, `FORFEIT`.
+- **Snapshot `currentRound`:** phase, captain, the 3 lists (during `PICKING`) or the picked list, deadlines, each player's `filled` and `locked`, and the viewer's own entries as typed. During the reveal hold, the whole `round:result` reveal.
+
+### 23.6 Configuration
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `roundCount`, `oneRoundPerPlayer` | 5, true | DEC-94 |
+| `players` | `{ min: 3, max: maxPlayers }`, rooms only | DEC-94 (d) |
+| `firstMover` | `NONE` (the captain order is part of the battle) | — |
+| `pickMs`, `writeMs` | 10000, 25000 | DEC-94 |
+| `slots`, `readSlot`, `readsPerRound` | 3, 2, 1 | DEC-94 (b) |
+| `points` | `{ exclusive: 2, clash: 0, wrong: -1, readHit: 3, readMiss: -1 }` | DEC-94 (a) |
+| `showAnswerCount` | true | DEC-94 (c) |
+| `revealUnsaid`, `revealStepMs`, `revealHoldMs` | 8, 650, 4000 | DEC-94 |
+| `showWrongAnswers` | true | DEC-60 |
+
+### 23.7 Build order (N13)
+
+1. **Design and contract** (this section, `api/WEBSOCKET.md` §9b, DEC-94).
+2. **Data** (Carbon session, with `dev-0017`): `--exclusives N` and the three new list kinds.
+3. **Backend** (orchestrator): rules, `scoreExclusiveReveal`, the runner, config; unit tests (every scoring case, reads on a clash, a read on a wrong name, leaving players, empty slots, the reveal order) and an e2e room of 3 sockets.
+4. **Canvas** (orchestrator): artboards `ExclusivePick`, `ExclusiveWrite`, `ExclusiveReveal`, `ExclusiveEnd` and the stage world, on the `exclusive` page.
+5. **Mobile** (Neon session): the `games/exclusive/` module, its screens and a `test_live` room of 3 test accounts.
