@@ -11,6 +11,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/simple_worlds.dart';
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/models/public_user.dart';
+import 'package:the_game/core/session/player_profile_reload_request.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
 import 'package:the_game/features/social/presentation/view_models/social_queries.dart';
 import 'package:the_game/features/social/presentation/widgets/squad_friends_tab.dart';
@@ -82,6 +83,9 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
                 child: PullToRefresh(
                   onRefresh: () async {
                     ref
+                      ..read(
+                        playerProfileReloadRequestProvider.notifier,
+                      ).requestReload()
                       ..invalidate(friendsProvider)
                       ..invalidate(
                         friendRequestsProvider(FriendRequestDirection.incoming),

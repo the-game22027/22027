@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/session/player_profile_reload_request.dart';
 import 'package:the_game/core/session/session_controller.dart';
 import 'package:the_game/features/account/account_providers.dart';
 import 'package:the_game/features/account/domain/models/player_account_profile.dart';
@@ -7,8 +8,11 @@ import 'package:the_game/features/account/domain/models/player_account_profile.d
 /// The profile screen: loads the player's profile and saves the edited fields.
 class ProfileViewModel extends AsyncNotifier<PlayerAccountProfile> {
   @override
-  Future<PlayerAccountProfile> build() =>
-      ref.read(profileRepositoryProvider).fetchPlayerAccountProfile();
+  Future<PlayerAccountProfile> build() {
+    // Any page's pull to refresh asks again, so a profile that failed offline loads once online.
+    ref.watch(playerProfileReloadRequestProvider);
+    return ref.read(profileRepositoryProvider).fetchPlayerAccountProfile();
+  }
 
   /// Sends only the fields that differ from the loaded profile. The username is required
   /// (ADR-0031), so the form refuses an empty one before this runs. Returns false when nothing

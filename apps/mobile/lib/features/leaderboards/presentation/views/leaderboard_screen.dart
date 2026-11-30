@@ -11,6 +11,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/worlds/simple_worlds.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
+import 'package:the_game/core/session/player_profile_reload_request.dart';
 import 'package:the_game/features/leaderboards/presentation/view_models/leaderboard_view_model.dart';
 import 'package:the_game/features/leaderboards/presentation/widgets/leaderboard_controls.dart';
 import 'package:the_game/features/leaderboards/presentation/widgets/leaderboard_rows.dart';
@@ -54,7 +55,11 @@ class LeaderboardScreen extends ConsumerWidget {
             child: PullToRefresh(
               edgeOffset: MediaQuery.paddingOf(context).top,
               onRefresh: () async {
-                ref.invalidate(leaderboardBoardProvider(selection));
+                ref
+                  ..read(
+                    playerProfileReloadRequestProvider.notifier,
+                  ).requestReload()
+                  ..invalidate(leaderboardBoardProvider(selection));
                 await ref.read(leaderboardBoardProvider(selection).future);
               },
               child: ListView(
