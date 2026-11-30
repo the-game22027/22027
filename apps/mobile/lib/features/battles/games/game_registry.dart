@@ -6,6 +6,7 @@ import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/engine/data/parsers/game_module.dart';
 import 'package:the_game/features/battles/games/auction/data/parsers/auction_module.dart';
 import 'package:the_game/features/battles/games/bridge/data/parsers/bridge_module.dart';
+import 'package:the_game/features/battles/games/exclusive/data/parsers/exclusive_module.dart';
 import 'package:the_game/features/battles/games/grid/data/parsers/grid_module.dart';
 import 'package:the_game/features/battles/games/hex/data/parsers/hex_module.dart';
 import 'package:the_game/features/battles/games/high_press/data/parsers/high_press_module.dart';
@@ -32,6 +33,7 @@ const gameModules = <GameModule>[
   threadModule,
   imposterModule,
   highPressModule,
+  exclusiveModule,
 ];
 
 GameModule? findGameModuleForType(GameType gameType) =>

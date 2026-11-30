@@ -1695,9 +1695,9 @@ Six tiles, in this order, each computed from the guessed player `g` and the hidd
 - **Champions League titles** (measured 2026-11-30: counting only finals with lineups trusts **3** players, because those finals start in 2014). Three layers, in order:
   1. finals with lineups: in the winning team's squad (2013-14 on, the curated 2000–2012 finals when they land);
   2. older seasons: a curated winners table (`data/kb_overrides/ucl_winners.csv`, one row per final 1956–2013: year, winning club) crossed with the player's dated senior spells. A season counts when a spell at the winning club covers the whole season (it started before the final's year and ended after it). A spell that starts or ends in the final's year makes that season **uncertain**;
-  3. API-Football `/trophies` (ADR-0034) resolves uncertain seasons, best-known players first, cached.
+  3. **No external API** (product owner, 2026-11-30): API-Football is not a source of facts for the radar. An uncertain season stays uncertain until the curated table or a reviewed override (`data/kb_overrides/ucl_titles.csv`, one row per player and the count, `reviewed_by`) settles it.
 
-  A player with an uncertain season left, or with no dated spells, gets **null**, never 0, so he is not radar-eligible. A count from layer 2 is checked against layer 3 when both exist; a disagreement goes to a review file and the player stays null until it is resolved.
+  A player with an uncertain season left, or with no dated spells, gets **null**, never 0, so he is not radar-eligible. If too few players survive (the §22.4 measurement), the owner decides between a smaller pool, a hand-reviewed override for the best-known players, or swapping the `UCL` axis (DEC-93 b).
 - **World Cup status:** `CHAMPION` in a winning squad, `PLAYED` in any finals squad, `NEVER` otherwise, from the Fjelstul squads 1930–2022 linked to Wikidata (the pre-2000 squads are linked in their own xref scope, so `tiers.toml` and the questions keep their 2000 start) and every World Cup lineup we hold. A player whose name and birth year match an unlinked squad member is null until the link is reviewed. Whether a squad member who never played counts as `PLAYED` is DEC-93 (d), default yes (squad).
 - **Ballon d'Or:** a hand-curated table in `data/kb_overrides/ballon_dor.csv` (1956–2025 winners), reviewed by the product owner.
 - **Measure before the backend:** the data step reports how many eligible players have a full profile, the share with a trusted UCL count, and the spread over continents, lines and decades. If fewer than 800 are radar-eligible, stop and decide with the owner.
@@ -1742,7 +1742,7 @@ Six tiles, in this order, each computed from the guessed player `g` and the hidd
 ### 22.8 Build order (N12)
 
 1. **Design and contract** (this section, `api/WEBSOCKET.md` §8d, 07 §5.4, DEC-93, ADR-0034).
-2. **Data** (Carbon session): the profile facts, the Ballon d'Or table, API-Football trophies for the uncovered careers (cached, at most 90 requests a day on the free plan), the measurement in §22.4, then `dev-0017`. Stop and report the numbers.
+2. **Data** (Carbon session): the profile facts, the Ballon d'Or table, the curated Champions League winners table crossed with dated spells (no API-Football), the measurement in §22.4, then `dev-0017`. Stop and report the numbers.
 3. **Backend** (orchestrator): `player_profiles` import and `RadarProfilesIndex`; rules, dealer, runner, bot; config; unit tests (every tile rule, near ranges, arrows, `NOT_IN_RECORDS`, repeats, the scout, both end rules, a hide timeout) and an e2e battle against the bot.
 4. **Canvas** (orchestrator): artboards `RadarDeal`, `RadarHunt`, `RadarResult` and the radar world, on the `radar` page.
 5. **Mobile** (Carbon session): the `games/radar/` module, its screens and a `test_live` battle against the bot.
@@ -1816,7 +1816,7 @@ stateDiagram-v2
 |---|---|---|
 | `EXCLUSIVE` | `{ lists: [{ kind, title } ×3] }`, the same shape as `AUCTION` (§11.4) | Slots 0..2: every name of each list |
 
-- **Lists** with at least `--exclusive-min-answers` (8) and at most `--exclusive-max-answers` (30) names: the `AUCTION` list kinds (scorers and assisters per club and competition season, scorers against a club), plus three kinds from the new data: a national team's squad at a tournament (Fjelstul and API-Football squads), the winners of an honour in a period (Ballon d'Or table, finals squads), and the coaches who won a competition. The three lists of a line differ in kind and size, so the captain has a real choice.
+- **Lists** with at least `--exclusive-min-answers` (8) and at most `--exclusive-max-answers` (30) names: the `AUCTION` list kinds (scorers and assisters per club and competition season, scorers against a club), plus three kinds from the new data: a national team's squad at a tournament (Fjelstul World Cup squads and the squads of our lineups), the winners of an honour in a period (Ballon d'Or table, finals squads), and, once coaches are in the knowledge base, the coaches who won a competition. No API-Football data (2026-11-30). The three lists of a line differ in kind and size, so the captain has a real choice.
 - **Generator:** `kb bundle --exclusives N`, reusing the `AUCTION` list builders and the 60% known-players rule (§11.4). Written by the Carbon session with the `dev-0017` bundle.
 - **Topics:** every list carries its topic tags (07 §5.9), so a room on `egypt` plays Egyptian lists.
 
