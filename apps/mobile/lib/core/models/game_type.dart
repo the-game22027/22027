@@ -15,6 +15,8 @@ enum GameType {
   thread,
   imposter,
   highPress,
+  radar,
+  exclusive,
   unknown,
 }
 
@@ -33,6 +35,8 @@ GameType findGameTypeByCode(String code) => switch (code) {
   'THREAD' => GameType.thread,
   'IMPOSTER' => GameType.imposter,
   'HIGH_PRESS' => GameType.highPress,
+  'RADAR' => GameType.radar,
+  'EXCLUSIVE' => GameType.exclusive,
   _ => GameType.unknown,
 };
 
@@ -51,5 +55,7 @@ String convertGameTypeToCode(GameType gameType) => switch (gameType) {
   GameType.thread => 'THREAD',
   GameType.imposter => 'IMPOSTER',
   GameType.highPress => 'HIGH_PRESS',
+  GameType.radar => 'RADAR',
+  GameType.exclusive => 'EXCLUSIVE',
   GameType.unknown => throw ArgumentError('unknown game type has no code'),
 };

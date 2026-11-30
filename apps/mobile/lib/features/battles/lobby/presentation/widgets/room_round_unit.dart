@@ -16,6 +16,8 @@ String describeRoundUnit(GameType gameType, AppLocalizations l10n) =>
       GameType.bridge => l10n.roomUnitBridge,
       GameType.thread => l10n.roomUnitThread,
       GameType.highPress => l10n.roomUnitHighPress,
+      GameType.radar => l10n.roomUnitRadar,
+      GameType.exclusive => l10n.roomUnitExclusive,
       GameType.imposter => l10n.roomUnitImposter,
       GameType.unknown => '',
     };

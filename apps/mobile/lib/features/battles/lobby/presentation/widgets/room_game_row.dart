@@ -28,7 +28,11 @@ class RoomGameRow extends StatelessWidget {
             actionLabel: l10n.roomAddGameLabel(
               describeGameGuide(gameType, l10n).name,
             ),
-            tag: findGameSeats(gameType) == GameSeats.fourOrMore ? '4+' : null,
+            tag: switch (findGameSeats(gameType)) {
+              GameSeats.threeOrMore => '3+',
+              GameSeats.fourOrMore => '4+',
+              _ => null,
+            },
             accent: findGameAccentColor(gameType),
             onPressed: isFull ? null : () => onAdd(gameType),
           ),
