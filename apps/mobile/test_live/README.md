@@ -31,6 +31,7 @@ fvm flutter test test_live
 | `reveal_battles_live_test.dart` | a full `BUZZER` and `WHO_IS_PLAYER` battle (`CAREER` is off, DEC-88); after `BUZZER`, reporting one of its questions (twice: a no-op) and a question never served (`QUESTION_NOT_FOUND`) |
 | `grid_battle_live_test.dart` | a full `GRID` battle with rock-paper-scissors; a socket dropped during rock-paper-scissors |
 | `reconnect_and_resume_live_test.dart` | a socket dropped mid-round (`battle:resync`); a second device resuming through `GET /v1/me/play-state` |
+| `room_lobby_live_test.dart` | two phones whose socket the app's foreground provider opens: an invite arrives as an event, the host hears the guest join, leave and join again without a refresh, the start reaches both; a host who closes the room sends the guest out (`HOST_CLOSED`) |
 | `mines_battle_live_test.dart` | a full `MINES` battle (burying, the detector's private answer, turns); a socket dropped during burying. Reported as skipped when the server answers `NO_CONTENT` |
 | `auction_battle_live_test.dart` | a full `AUCTION` battle (pick a list, an all-in, raise, call, proofs and steals, first to `targetScore`); a socket dropped during bidding. Reported as skipped when the server answers `NO_CONTENT` |
 | `vault_battle_live_test.dart` | a full `VAULT` battle (no first mover, wrong tries, a try refused `LOCKED_OUT`, leaks, the code revealed); a socket dropped after a wrong try. Reported as skipped when the server answers `NO_CONTENT` |

@@ -125,6 +125,9 @@ class BattleSessionViewModel extends Notifier<BattleSessionState>
       case BattleSocketStatus.connected:
         _hasRetriedRefusedHandshake = false;
         await synchronizeServerClock();
+        // Lobby changes made while this socket was down (a friend joined, the host left) are
+        // not sent again: read the room as it is now.
+        if (state.room != null) await resynchronizeRoom();
         final battle = state.battle;
         if (battle != null && !battle.isFinished) {
           await resynchronizeBattle();
