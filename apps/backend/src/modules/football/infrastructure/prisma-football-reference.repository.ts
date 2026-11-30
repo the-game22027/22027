@@ -64,6 +64,7 @@ export class PrismaFootballReferenceRepository implements FootballReferenceRepos
           shortName: team.shortName,
           type: team.type,
           countryCode: team.countryCode,
+          crestUrl: team.crestUrl ?? null,
           externalRefs: { [provider]: team.ref },
         };
       }),

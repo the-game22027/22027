@@ -12,6 +12,25 @@ const list = z.string().transform((value) =>
     .filter(Boolean),
 );
 
+const optionalNonEmptyEnvString = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.string().min(1).optional(),
+);
+
+const positiveIntegerList = z
+  .string()
+  .transform((value) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean),
+  )
+  .refine(
+    (items) => items.every((item) => /^\d+$/.test(item) && Number(item) > 0),
+    'must be a comma-separated list of positive integers',
+  )
+  .transform((items) => items.map((item) => Number(item)));
+
 const regex = z.string().refine((value) => {
   try {
     new RegExp(value);
@@ -77,10 +96,22 @@ const configSchema = z
     GOOGLE_JWKS_URL: z.url().default('https://www.googleapis.com/oauth2/v3/certs'),
     GOOGLE_ISSUERS: list.default(['https://accounts.google.com', 'accounts.google.com']),
 
+    FOOTBALL_PROVIDER: z.enum(['mock', 'api-football']).default('mock'),
     FOOTBALL_SYNC_INTERVAL_SECONDS: z.coerce.number().int().min(1).default(3600),
     FOOTBALL_SYNC_PAST_DAYS: z.coerce.number().int().min(0).default(30),
     FOOTBALL_SYNC_FUTURE_DAYS: z.coerce.number().int().min(0).default(60),
     MOCK_FOOTBALL_SEED_DIR: z.string().min(1).default('prisma/seed/football'),
+    API_FOOTBALL_KEY: optionalNonEmptyEnvString,
+    API_FOOTBALL_BASE_URL: z
+      .url({ protocol: /^https?$/ })
+      .refine((value) => !value.endsWith('/'), 'no trailing slash')
+      .default('https://v3.football.api-sports.io'),
+    API_FOOTBALL_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(30_000),
+    API_FOOTBALL_ALLOWED_PAST_DAYS: z.coerce.number().int().min(0).default(1),
+    API_FOOTBALL_ALLOWED_FUTURE_DAYS: z.coerce.number().int().min(0).default(1),
+    API_FOOTBALL_MAX_DAYS_PER_SYNC: z.coerce.number().int().min(1).max(90).default(7),
+    API_FOOTBALL_MAX_SQUAD_REQUESTS_PER_SYNC: z.coerce.number().int().min(0).max(100).default(10),
+    API_FOOTBALL_LEAGUE_IDS: positiveIntegerList.default([]),
     BATTLE_CONFIG_PATH: z.string().min(1).default('config/battles.dev.json'),
     LEADERBOARD_CONFIG_PATH: z.string().min(1).default('config/leaderboards.dev.json'),
 
@@ -137,6 +168,10 @@ const configSchema = z
   .refine((env) => env.REFRESH_TOKEN_ABSOLUTE_DAYS >= env.REFRESH_TOKEN_SLIDING_DAYS, {
     message: 'must be at least REFRESH_TOKEN_SLIDING_DAYS',
     path: ['REFRESH_TOKEN_ABSOLUTE_DAYS'],
+  })
+  .refine((env) => env.FOOTBALL_PROVIDER !== 'api-football' || env.API_FOOTBALL_KEY !== undefined, {
+    message: 'required when FOOTBALL_PROVIDER is api-football',
+    path: ['API_FOOTBALL_KEY'],
   });
 
 type ConfigEnv = z.infer<typeof configSchema>;
@@ -174,10 +209,21 @@ export class AppConfig {
   };
 
   readonly footballSync: {
+    readonly provider: ConfigEnv['FOOTBALL_PROVIDER'];
     readonly intervalSeconds: number;
     readonly pastDays: number;
     readonly futureDays: number;
     readonly mockSeedDir: string;
+    readonly apiFootball: {
+      readonly apiKey: string | undefined;
+      readonly baseUrl: string;
+      readonly requestTimeoutMs: number;
+      readonly allowedPastDays: number;
+      readonly allowedFutureDays: number;
+      readonly maxDaysPerSync: number;
+      readonly maxSquadRequestsPerSync: number;
+      readonly leagueIds: readonly number[];
+    };
   };
   readonly rateLimit: {
     readonly authPerMinute: number;
@@ -244,10 +290,21 @@ export class AppConfig {
     };
     this.google = { clientIds: env.GOOGLE_CLIENT_IDS, jwksUrl: env.GOOGLE_JWKS_URL, issuers: env.GOOGLE_ISSUERS };
     this.footballSync = {
+      provider: env.FOOTBALL_PROVIDER,
       intervalSeconds: env.FOOTBALL_SYNC_INTERVAL_SECONDS,
       pastDays: env.FOOTBALL_SYNC_PAST_DAYS,
       futureDays: env.FOOTBALL_SYNC_FUTURE_DAYS,
       mockSeedDir: env.MOCK_FOOTBALL_SEED_DIR,
+      apiFootball: {
+        apiKey: env.API_FOOTBALL_KEY,
+        baseUrl: env.API_FOOTBALL_BASE_URL,
+        requestTimeoutMs: env.API_FOOTBALL_REQUEST_TIMEOUT_MS,
+        allowedPastDays: env.API_FOOTBALL_ALLOWED_PAST_DAYS,
+        allowedFutureDays: env.API_FOOTBALL_ALLOWED_FUTURE_DAYS,
+        maxDaysPerSync: env.API_FOOTBALL_MAX_DAYS_PER_SYNC,
+        maxSquadRequestsPerSync: env.API_FOOTBALL_MAX_SQUAD_REQUESTS_PER_SYNC,
+        leagueIds: env.API_FOOTBALL_LEAGUE_IDS,
+      },
     };
     this.rateLimit = {
       authPerMinute: env.RATE_LIMIT_AUTH_PER_MINUTE,

@@ -105,8 +105,10 @@ export class FootballSyncService {
     );
     const squads = new Map<string, ProviderSquadPlayer[]>();
     for (const match of missing) {
-      squads.set(match.matchId, await this.provider.getSquads(match.providerMatchId));
+      const squad = await this.provider.getSquads(match.providerMatchId);
+      if (squad.length > 0) squads.set(match.matchId, squad);
     }
+    if (squads.size === 0) return 0;
     const players = await this.reference.ensurePlayers(
       this.provider.name,
       [...squads.values()].flat().map((entry) => entry.player),

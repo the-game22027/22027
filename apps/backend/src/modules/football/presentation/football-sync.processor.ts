@@ -1,5 +1,7 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { UnrecoverableError } from 'bullmq';
 import { FootballSyncService, type SyncStats } from '../application/football-sync.service';
+import { NonRetryableFootballProviderError } from '../application/ports/football-data-provider';
 
 export const FOOTBALL_SYNC_QUEUE = 'football-sync';
 
@@ -9,7 +11,14 @@ export class FootballSyncProcessor extends WorkerHost {
     super();
   }
 
-  process(): Promise<SyncStats> {
-    return this.sync.run();
+  async process(): Promise<SyncStats> {
+    try {
+      return await this.sync.run();
+    } catch (error) {
+      if (error instanceof NonRetryableFootballProviderError) {
+        throw new UnrecoverableError(error.message);
+      }
+      throw error;
+    }
   }
 }
