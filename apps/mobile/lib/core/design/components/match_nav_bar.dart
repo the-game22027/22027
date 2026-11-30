@@ -29,24 +29,20 @@ class MatchNavBar extends StatefulWidget {
   final ValueChanged<AppTab> onTabSelected;
   final VoidCallback onPlayPressed;
 
-  /// Scrolled down a page: only the icons stay, in a shorter bar (like a sports app's dock). The
-  /// space the bar covers does not change, so the page never jumps.
+  /// Scrolled down a page: only the icons stay, in a narrower bar of the same height (like a
+  /// sports app's dock). The space the bar covers does not change, so the page never jumps.
   final bool isCompact;
 
   static const _barHeight = 64.0;
-  static const _compactBarHeight = 46.0;
+
+  /// Shrunk, the bar keeps its height and narrows (PO, 2026-12-01).
+  static const _compactSideMargin = 56.0;
+  static const _sideMargin = 10.0;
   static const _shrinkDuration = Duration(milliseconds: 240);
   static const _bottomGap = 22.0;
 
-  /// How far the button rises above the bar: highlighted, not oversized (PO, 2026-11-29).
-  static const _playButtonRise = 12.0;
-
-  /// How much lower the top of the bar is when it is shrunk. A page above the bar reads the bar's
-  /// top as its bottom padding (the shell sets that to the full bar) minus this when shrunk.
-  static const shrinkOffset = _barHeight - _compactBarHeight;
-
-  /// How far the play button rises above the top of the bar.
-  static const playButtonRise = _playButtonRise;
+  /// How far the play button rises above the bar: highlighted, not oversized (PO, 2026-11-29).
+  static const playButtonRise = 12.0;
 
   /// How much of the screen bottom the bar covers on this phone; tabs keep their content above it.
   static double coveredHeightOf(BuildContext context) =>
@@ -109,8 +105,9 @@ class _MatchNavBarState extends State<MatchNavBar> {
 
   void _tapPlay() => widget.onPlayPressed();
 
-  double get _barHeight =>
-      widget.isCompact ? MatchNavBar._compactBarHeight : MatchNavBar._barHeight;
+  double get _sideMargin => widget.isCompact
+      ? MatchNavBar._compactSideMargin
+      : MatchNavBar._sideMargin;
 
   @override
   Widget build(BuildContext context) {
@@ -131,15 +128,16 @@ class _MatchNavBarState extends State<MatchNavBar> {
       ),
     );
     return SizedBox(
-      height:
-          MatchNavBar.coveredHeightOf(context) + MatchNavBar._playButtonRise,
+      height: MatchNavBar.coveredHeightOf(context) + MatchNavBar.playButtonRise,
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
-          Padding(
+          AnimatedPadding(
+            duration: MatchNavBar._shrinkDuration,
+            curve: Curves.easeOutCubic,
             padding: EdgeInsetsDirectional.only(
-              start: 10,
-              end: 10,
+              start: _sideMargin,
+              end: _sideMargin,
               bottom: MatchNavBar._bottomGap + bottomInset,
             ),
             child: Listener(
@@ -152,7 +150,7 @@ class _MatchNavBarState extends State<MatchNavBar> {
                   return AnimatedContainer(
                     duration: MatchNavBar._shrinkDuration,
                     curve: Curves.easeOutCubic,
-                    height: _barHeight,
+                    height: MatchNavBar._barHeight,
                     padding: const EdgeInsetsDirectional.symmetric(
                       horizontal: 4,
                     ),
@@ -185,8 +183,8 @@ class _MatchNavBarState extends State<MatchNavBar> {
             bottom:
                 MatchNavBar._bottomGap +
                 bottomInset +
-                _barHeight +
-                MatchNavBar._playButtonRise -
+                MatchNavBar._barHeight +
+                MatchNavBar.playButtonRise -
                 NavPlayButton.size,
             child: NavPlayButton(
               label: l10n.commonTabPlay,

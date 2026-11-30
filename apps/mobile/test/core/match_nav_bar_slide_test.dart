@@ -115,13 +115,15 @@ void main() {
   });
 
   testWidgets(
-    'shrunk, the bar keeps its icons and drops the labels, and still works',
+    'shrunk, the bar keeps its height, drops the labels, narrows, and still works',
     (tester) async {
       final (_, events) = await pumpBar(tester, isCompact: true);
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('الماتشات'), findsNothing);
+      // Same height, narrower: it pulls in from both sides.
       final bar = tester.getSize(find.byType(AnimatedContainer).first);
-      expect(bar.height, 46);
+      expect(bar.height, 64);
+      expect(bar.width, lessThan(390 - 2 * 10));
       await tester.tapAt(
         tester.getCenter(find.byType(AnimatedContainer).first) +
             const Offset(80, 0),

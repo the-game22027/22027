@@ -112,7 +112,7 @@ Future<void> _pumpScreen(
 
 void main() {
   testWidgets(
-    'switches the board with the sliding switch and the period from its sheet',
+    'switches the board with the sliding switch and the period from its dropdown',
     (tester) async {
       final repository = _ScriptedLeaderboardsRepository();
       await _pumpScreen(tester, repository);
@@ -133,9 +133,10 @@ void main() {
         isTrue,
       );
 
+      // The period drops a menu under its control.
       await tester.tap(find.text('الشهر'));
       await tester.pumpAndSettle();
-      expect(find.text('الفترة'), findsOneWidget);
+      expect(find.byType(MenuItemButton), findsNWidgets(4));
       await tester.tap(find.text('الأسبوع'));
       await tester.pumpAndSettle();
       expect(

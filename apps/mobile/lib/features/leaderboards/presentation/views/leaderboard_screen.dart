@@ -11,7 +11,6 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/worlds/simple_worlds.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
-import 'package:the_game/core/navigation/nav_dock_compact.dart';
 import 'package:the_game/core/session/player_profile_reload_request.dart';
 import 'package:the_game/features/leaderboards/presentation/view_models/leaderboard_view_model.dart';
 import 'package:the_game/features/leaderboards/presentation/widgets/leaderboard_header.dart';
@@ -37,19 +36,13 @@ class LeaderboardScreen extends ConsumerWidget {
     final selection = ref.watch(leaderboardFilterProvider);
     final filterNotifier = ref.read(leaderboardFilterProvider.notifier);
     final boardAsync = ref.watch(leaderboardBoardProvider(selection));
-    final isNavBarCompact = ref.watch(navDockCompactProvider);
     final topInset = math.max(
       MediaQuery.paddingOf(context).top + MatchSpacing.medium,
       60.0,
     );
-    // The shell's bottom padding is what the full nav bar covers; the rank card sits on the bar as
-    // it is now and follows it down when it shrinks.
+    // The shell's bottom padding is what the nav bar covers; the rank card sits right on the bar.
     final covered = MediaQuery.paddingOf(context).bottom;
-    final rankBarBottom =
-        covered -
-        (isNavBarCompact ? MatchNavBar.shrinkOffset : 0) +
-        MatchNavBar.playButtonRise +
-        _gapOverNavBar;
+    final rankBarBottom = covered + MatchNavBar.playButtonRise + _gapOverNavBar;
     return WorldScaffold(
       reservesFloodlightBand: false,
       world: const SimpleWorldView(SimpleWorld.podiumGlow),
@@ -122,9 +115,7 @@ class LeaderboardScreen extends ConsumerWidget {
             ),
           ),
           if (boardAsync case AsyncData(:final value))
-            AnimatedPositionedDirectional(
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
+            PositionedDirectional(
               start: 10,
               end: 10,
               bottom: rankBarBottom,
