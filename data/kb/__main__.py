@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+from datetime import date
 from pathlib import Path
 
 from kb.bundle import build_bundle
@@ -15,6 +16,7 @@ from kb.lineups import ingest_lineups
 from kb.linking import link_transfermarkt
 from kb.matches import ingest_matches
 from kb.press import PRESS_CONFIG_FILE
+from kb.radar_measure import report_radar_pool_from_database
 from kb.sources import download_source_file, load_file_into_raw, load_source_registry
 from kb.store import replace_knowledge_base_contents
 from kb.wikidata import WikidataClient
@@ -176,6 +178,16 @@ def main(argv: list[str] | None = None) -> int:
         "ingest:matches",
         help="rebuild match claims, competitions, editions and matches from raw.* and links, offline (07 §5.10)",
     )
+    measure = commands.add_parser(
+        "radar:measure", help="count the catalog players that have all six RADAR facts (08 §22.4), read-only"
+    )
+    measure.add_argument("--min-player-sitelinks", type=int, default=40, help="the HIGH_PRESS threshold")
+    measure.add_argument("--current-year", type=int, default=date.today().year)
+    measure.add_argument(
+        "--played-needs-match-record",
+        action="store_true",
+        help="DEC-93 (d): a World Cup squad member counts as PLAYED only with a match record",
+    )
     args = parser.parse_args(argv)
 
     if args.command == "sources:fetch":
@@ -288,6 +300,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"== {source}")
                 report = LINKERS[source](connection, client)
                 print("\n".join(report.lines()))
+        elif args.command == "radar:measure":
+            print(
+                report_radar_pool_from_database(
+                    connection,
+                    min_player_sitelinks=args.min_player_sitelinks,
+                    current_year=args.current_year,
+                    played_needs_match_record=args.played_needs_match_record,
+                )
+            )
         elif args.command == "ingest:matches":
             report = ingest_matches(connection)
             print("\n".join(report.lines()))
