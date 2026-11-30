@@ -3,7 +3,7 @@
   "kbVersion": "wikidata-2026-11-24",
   "generatorVersion": "kb-generate-5",
   "questionCount": 839,
-  "checksum": "sha256:c49bfa8d63b13fc7b92e5d5a2f8a668e2532bd56c1a03436b5f0c56d8c6bbd2c",
+  "checksum": "sha256:c91e1b7b79bc27b76b38963804d07ab1b857a53f9743cfeb8b546b5f75aa6ea2",
   "catalogChecksum": "sha256:509448386ebd17284becbe98f3ec57667e82509706f7940e51020342bee9c056",
   "categories": [
     {
@@ -225,5 +225,5 @@
   "pressCardCount": 300,
   "pressCardsChecksum": "sha256:8126f2dcce8885f2607e9d29b93265494b4b3950f934594596907ea46c9e8ba9",
   "playerFactCount": 6506,
-  "playerFactsChecksum": "sha256:ab990dec7eca536e23854c250132d17d6afd2bb0c373e9eca523d5647fa7332f"
+  "playerFactsChecksum": "sha256:d42b780fdb515a115d635f80ebabd4165136009baae9b5b47d161b54131039e4"
 }
