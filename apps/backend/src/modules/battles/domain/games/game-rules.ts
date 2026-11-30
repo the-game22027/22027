@@ -67,7 +67,10 @@ export interface RoundAction {
     | 'PRESS_STACK'
     | 'PRESS_CHALLENGE'
     | 'PRESS_CLAIM'
-    | 'PRESS_PROVE';
+    | 'PRESS_PROVE'
+    | 'RADAR_HIDE'
+    | 'RADAR_GUESS'
+    | 'RADAR_SCOUT';
   answer?: JudgedAnswer;
   /** Grid: row * 3 + col; bridge: the line; thread: the answer slot (room); imposter: the clue round of a clue, the
    * clue-order position of whom a vote is for. */
@@ -119,6 +122,8 @@ export interface RoundResult {
     | 'PROVEN'
     | 'FAILED_PROOF'
     | 'TURN_TIMEOUT'
+    | 'FOUND'
+    | 'NOBODY_FOUND'
     | 'FORFEIT';
   /** Points earned in this round, by participant; missing means 0. */
   points: Record<ParticipantId, number>;
