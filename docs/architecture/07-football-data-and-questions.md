@@ -276,6 +276,15 @@ A bundle is a directory `data/bundles/<bundleVersion>/` with two files:
 ```
 
   `group` is one of `ORIGIN`, `POSITION`, `ERA`, `CLUB`, `LEAGUE`, `HONOUR`. `parentCardId` is set only on a country card (its continent card). `entityRef` (the club, league, country or competition) is optional; a league or competition ref need not be in the catalog. `cardId` is stable across bundles (`club:<qid>`, `league:<topic slug>`, `honour:<competition key>`, `origin:continent:<slug>`, `origin:country:<qid>`, `pos:<GK|DEF|MID|FWD>`, `era:<window>`), because battle history stores it. `eligible` players (well-known, `--press-min-player-sitelinks`) decide which cards exist and feed the dealer; the others only let a less known name win a proof. A `HIGH_PRESS` round line has `content: { "baseCardId": "club:Q8682" }` and `answers: []`: its answers are the facts.
+- **Radar profiles (N12 `RADAR`, `dev-0017`, `08` §22.4):** each `player-facts.jsonl` line may carry `profile`, the six facts the radar compares; any field is null when we cannot trust it, and a player is radar-eligible only when `eligible` and every field is set:
+
+```json
+{ "externalRef": "wikidata:Q615", "eligible": true, "cards": ["…"], "evidence": { "…": "…" },
+  "profile": { "nation": "wikidata:Q414", "continent": "south-america", "line": "FWD", "bornYear": 1987, "uclTitles": 4, "worldCupStatus": "CHAMPION", "ballonDor": 8 } }
+```
+
+  `nation` is a `COUNTRY` entity of the catalog; `continent` is a slug (`africa`, `asia`, `europe`, `north-america`, `oceania`, `south-america`); `line` is `GK`, `DEF`, `MID` or `FWD`; `worldCupStatus` is `CHAMPION`, `PLAYED` or `NEVER`. A `RADAR` round line has `content: { "pool": { "topic": null } }` (or a topic slug) and `answers: []`. Import checks: a known `continent`, `line` and `worldCupStatus`; `uclTitles` and `ballonDor` whole numbers ≥ 0; `bornYear` between 1900 and the bundle year; the `nation` in the catalog; a round's topic has at least one radar-eligible player.
+- **`EXCLUSIVE` lists (N13, `08` §23.4):** a round line has the `AUCTION` shape, `content: { "lists": [{ "kind", "title": { "en", "ar" } } ×3] }` with `answers` slots 0..2, each list 8 to 30 names. New `kind`s: `TOURNAMENT_SQUAD`, `HONOUR_WINNERS`, `COMPETITION_COACHES`, next to the `AUCTION` kinds.
   `GRID` content holds `rows` and `cols` criteria (`{ "kind": "CLUB", "entity": "wikidata:Q8682" }`) and `answers` has one slot per cell (0..8) with every valid player. `WHO_IS_PLAYER` content holds ordered `clues` with `kind` and `text {en, ar}`.
 
 ### 5.5 Import and publish (app side, `question-bank`)
@@ -337,6 +346,8 @@ Test vectors (both implementations must pass them):
 | `MINES`, `AUCTION` | the category (a club, a nation, a competition) | the category club's league, the competition, or `national-teams` |
 | `BRIDGE` | the 16 clubs of the board | a league when at least `--topic-board-share` of the clubs are in it |
 | `HIGH_PRESS` | the base card | the club's league for a club card, the league for a league card, the competition for an honour card |
+| `RADAR` | the pool | the pool's own topic (a `RADAR` line exists per topic, `08` §22.4) |
+| `EXCLUSIVE` | the three lists | as `AUCTION`, for each list; the line gets the tags its lists share |
 
 - **Counted, not guessed:** `kb bundle` prints rounds per topic × game type × difficulty. A topic with fewer rounds than a battle needs is still written; the app hides it (08 §8, `GET /v1/battle-topics` counts).
 - **Not in v1:** league-only boards generated on purpose (a Premier League grid), historic leagues (a club's league in a given season), cups as topics (`fa-cup`, `copa-del-rey`). Each needs only a `topics.toml` entry or a generator option later.
@@ -491,6 +502,11 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 - **`kb bundle --press-rounds N`** (`kb/press.py`; `--press-min-player-sitelinks` 40, `--press-min-base-pool` 40, `--press-config config/press.toml`) writes the two files and `N` base-card rounds spread over difficulties, and prints the §20.5 measurement. The card rules (era windows, honours, club and country minimums, the stable-seasons rule) are `config/press.toml`, because they are open (DEC-89).
 - **Facts have a time:** a league card needs a spell in a season the club played that league (league matches in `core.match`, 2012-13 on; before that only a club in the league at both ends of our data), never the club's league today (`core.club_league`); a club card needs a spell our league lineups do not contradict.
 - **Measured on dev-0016 (2026-11-25):** 2,102 eligible players, 300 cards (`CLUB` 206, `ORIGIN` 71, `LEAGUE` 8, `HONOUR` 8, `POSITION` 4, `ERA` 3), 86 base cards with 40+ players; dealer rounds in 3-round battles with burned names reach depth 4 in 73%, depth 5 in 34%; a full hand at depth 4 in 42%. Euro and AFCON finals have no lineups yet, so they give no honour card.
+
+**N12 / N13 slice: radar profiles, honours and exclusive lists (designed 2026-11-30).** For `RADAR` (`08` §22.4) and `EXCLUSIVE` (`08` §23.4), bundle `dev-0017`:
+- **Honours:** Champions League titles from finals with lineups, World Cup status from the Fjelstul squads and appearances, and the Ballon d'Or from a hand-curated table (`data/kb_overrides/ballon_dor.csv`, reviewed by the product owner).
+- **New source `api_football`** (ADR-0034): `/trophies?player=` for players whose careers start before our covered seasons, cached per player under `data/raw_downloads/api_football/`, at most `--max-requests` per run (90 on the free plan's 100 a day), linked to Wikidata through `kb link`. Licence pending (DEC-27, DEC-66).
+- **`kb bundle --radar-min-pool 60 --exclusives N --exclusive-min-answers 8`** writes the profiles, the `RADAR` pool lines and the `EXCLUSIVE` lines, and prints the `08` §22.4 measurement.
 
 **D.3d: typed match tables (resolved).**
 - `core.competition` (ref, kind `LEAGUE` | `CUP` | `INTERNATIONAL`, tier, country) and `core.edition` (competition, season label, final year, winner, runner-up, host).
