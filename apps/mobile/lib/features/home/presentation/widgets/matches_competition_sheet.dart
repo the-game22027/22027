@@ -43,9 +43,11 @@ class _CompetitionSheet extends StatefulWidget {
 
 class _CompetitionSheetState extends State<_CompetitionSheet> {
   static const _applyButtonHeight = 48.0;
+  static const _tileGap = 8.0;
 
-  /// The share of the screen the sheet takes; the leagues get what the title and button leave.
-  static const _sheetHeightShare = 0.7;
+  /// The most of the screen the sheet may take; it is shorter when the leagues fit, and then the
+  /// leagues scroll inside it while the title and the apply button stay.
+  static const _maxSheetHeightShare = 0.55;
 
   late final Set<String> _chosen = {...widget.chosen};
 
@@ -71,13 +73,15 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
         border: Border(top: BorderSide(color: NightMatchColors.line)),
       ),
       child: SafeArea(
-        // A fixed height, most of the screen: the leagues scroll inside it while the title and
-        // the apply button stay (PO, 2026-11-30).
-        child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * _sheetHeightShare,
+        // As tall as its content, never more than a share of the screen (PO, 2026-11-30).
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * _maxSheetHeightShare,
+          ),
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(
@@ -104,22 +108,33 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
                 ),
                 Text(l10n.matchesSheetHint, style: text.caption),
                 const SizedBox(height: MatchSpacing.medium),
-                // Only the leagues scroll; the apply button stays under them, in a small box.
-                Expanded(
-                  child: ListView.separated(
-                    padding: EdgeInsets.zero,
-                    itemCount: widget.competitions.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 6),
-                    itemBuilder: (context, index) {
-                      final competition = widget.competitions[index];
-                      return CompetitionSheetRow(
-                        competition: competition,
-                        matchCount:
-                            widget.matchesPerCompetition[competition.id] ?? 0,
-                        isChosen: _chosen.contains(competition.id),
-                        onTap: () => _toggle(competition.id),
-                      );
-                    },
+                // Two leagues per row; only this part scrolls, the apply button stays under it.
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final tileWidth = (constraints.maxWidth - _tileGap) / 2;
+                        return Wrap(
+                          spacing: _tileGap,
+                          runSpacing: _tileGap,
+                          children: [
+                            for (final competition in widget.competitions)
+                              SizedBox(
+                                width: tileWidth,
+                                child: CompetitionSheetRow(
+                                  competition: competition,
+                                  matchCount:
+                                      widget.matchesPerCompetition[competition
+                                          .id] ??
+                                      0,
+                                  isChosen: _chosen.contains(competition.id),
+                                  onTap: () => _toggle(competition.id),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
                 const SizedBox(height: MatchSpacing.medium),
