@@ -67,7 +67,7 @@ export function findRadarProfileProblems(
 export interface RadarProfilesIndex {
   version: string;
   byEntityId: ReadonlyMap<string, CompleteRadarProfile>;
-  /** Eligible players, best known first. */
+  /** Players that can be dealt, best known first: eligible, and with facts no other player shares. */
   eligible: readonly CompleteRadarProfile[];
   /** Eligible players per topic, best known first. */
   eligibleByTopic: ReadonlyMap<string, readonly CompleteRadarProfile[]>;
@@ -80,7 +80,23 @@ export function buildRadarProfilesIndex(
   profiles: readonly CompleteRadarProfile[],
   candidates: readonly AnswerCandidate[],
 ): RadarProfilesIndex {
-  const eligible = profiles.filter((profile) => profile.eligible).sort((a, b) => b.popularity - a.popularity);
+  // A hidden player must be the only one a reading can point at: a player with the same six facts as another is
+  // never dealt, or a guess could show six green tiles and still not be the hidden player (measured on dev-0017:
+  // 27% of the eligible players have such a twin, 08 §22.4).
+  const sameFacts = (profile: CompleteRadarProfile) =>
+    [
+      profile.nationEntityId,
+      profile.line,
+      profile.bornYear,
+      profile.uclTitles,
+      profile.worldCupStatus,
+      profile.ballonDor,
+    ].join('|');
+  const countOfFacts = new Map<string, number>();
+  for (const profile of profiles) countOfFacts.set(sameFacts(profile), (countOfFacts.get(sameFacts(profile)) ?? 0) + 1);
+  const eligible = profiles
+    .filter((profile) => profile.eligible && countOfFacts.get(sameFacts(profile)) === 1)
+    .sort((a, b) => b.popularity - a.popularity);
   const eligibleByTopic = new Map<string, CompleteRadarProfile[]>();
   for (const profile of eligible) {
     for (const topic of profile.topics) {

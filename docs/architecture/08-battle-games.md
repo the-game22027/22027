@@ -1689,7 +1689,7 @@ Six tiles, in this order, each computed from the guessed player `g` and the hidd
 | `RADAR` | `{ pool: { topic: string \| null } }` | none stored: the radar profiles (below) |
 
 - **Round lines** carry only the pool: `topic: null` deals from every eligible player; a topic (07 §5.9, for example `egypt` or `la-liga`) deals only players whose profile lists that topic, so room topic filters (P8c) work. The bundle writes one line per topic that has at least `minPoolPlayers` (60) eligible players. A report on a round goes to that line, and its reason names the reading.
-- **Radar profiles** (new, `dev-0017`): each line of `player-facts.jsonl` gains `profile: { nation, continent, line, bornYear, uclTitles, worldCupStatus, ballonDor }`, any field null when unknown. A player is **radar-eligible** when `eligible` (as `HIGH_PRESS`, sitelinks at or above `minPlayerSitelinks`) and every field is known; only they are dealt. Any player with every field known may be **guessed**.
+- **Radar profiles** (new, `dev-0017`): each line of `player-facts.jsonl` gains `profile: { nation, continent, line, bornYear, uclTitles, worldCupStatus, ballonDor }`, any field null when unknown. A player is **radar-eligible** when `eligible` (as `HIGH_PRESS`, sitelinks at or above `minPlayerSitelinks`) and every field is known; only they are dealt. Any player with every field known may be **guessed**. A player whose six facts are identical to another player's is **never dealt** (on `dev-0017`, 475 of 1,743 eligible players, 27%): otherwise a guess could show six green tiles and still not be the hidden player. He can still be guessed.
 - **Nation:** `P1532` (country for sport) first, else `P27`. A player with two countries on different continents or two placed countries (85 in `dev-0016`, France and Algeria for example) takes the national team he appears for in our World Cup squads or national-team lineups; still two, his profile's nation is null.
 - **Line:** the most frequent line in our lineups (2012-13 on), as `HIGH_PRESS`; a player with no lineups takes Wikidata's position played (`P413`) mapped to a line.
 - **Champions League titles** (measured 2026-11-30: counting only finals with lineups trusts **3** players, because those finals start in 2014). Three layers, in order:
@@ -1725,7 +1725,7 @@ Six tiles, in this order, each computed from the guessed player `g` and the hidd
 |---|---|---|
 | `roundCount` | 3 (1 in the random pool) | DEC-93 |
 | `firstMover` | `NONE` | both hide and hunt at the same time |
-| `cardsPerDeal`, `deal.bands` | 3, `[0.33, 0.66]` | DEC-93 |
+| `cardsPerDeal`, `deal.bands` | 3, `[0.1, 0.4]` (a star, a known player, any) | DEC-93 |
 | `hideMs`, `huntMs` | 10000, 75000 | DEC-93 |
 | `maxGuesses` | 8 | DEC-93 |
 | `axes` | `[NATION, POSITION, BORN, UCL, WORLD_CUP, BALLON_DOR]` | DEC-93 (b) |
