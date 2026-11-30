@@ -128,6 +128,7 @@ fvm flutter pub get                          # also generates lib/l10n/generated
 # run (backend running on :3000; Android: forward the port first)
 adb reverse tcp:3000 tcp:3000
 fvm flutter run --flavor dev --dart-define-from-file=config/dev.json
+# config/dev.json: "useSampleLeaderboard": true shows made-up players in the ranking (dev flavor only); false uses the API
 
 # quality
 dart format lib test                         # generated code excluded

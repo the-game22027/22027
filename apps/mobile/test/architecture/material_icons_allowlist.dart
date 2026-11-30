@@ -27,9 +27,6 @@ const materialIconAllowlist = <String, Set<String>>{
   },
   'lib/features/battles/games/shared/presentation/widgets': {'game_guide.dart'},
   'lib/features/home/presentation/widgets': {'no_matches_view.dart'},
-  'lib/features/leaderboards/presentation/widgets': {
-    'leaderboard_controls.dart',
-  },
   'lib/features/onboarding/presentation/views': {'onboard_predict_screen.dart'},
   'lib/features/onboarding/presentation/widgets': {
     'onboard_battle_stage.dart',

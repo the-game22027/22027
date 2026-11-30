@@ -2254,14 +2254,11 @@
   "@rankingEmptyTitle": {
     "description": "Ranking (Carbon's ranking block, screens-plan §4)."
   },
-  "rankingMonthlyPrizeBanner": "Monthly #1 wins a prize.",
-  "@rankingMonthlyPrizeBanner": {
-    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
-  },
   "rankingNoPointsYet": "No points in this period yet",
   "@rankingNoPointsYet": {
     "description": "Ranking (Carbon's ranking block, screens-plan §4)."
   },
+  "rankingPeriodSheetTitle": "Period",
   "rankingPeriodAllTime": "All-time",
   "@rankingPeriodAllTime": {
     "description": "Ranking (Carbon's ranking block, screens-plan §4)."
