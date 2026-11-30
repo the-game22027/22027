@@ -1,12 +1,11 @@
-"""Champions League titles per player from three layers (08 §22.4, ADR-0034). Pure apart from the CSV loader.
+"""Champions League titles per player from two layers (08 §22.4). Pure apart from the CSV loader.
 
 1. Finals with lineups: the player was in the winning team's squad.
 2. A curated winners table crossed with the player's dated senior spells. A season counts when a spell at the winning
    club covers the whole season (started before the final's year, ended after it). A spell that starts or ends in the
    final's year makes that season uncertain.
-3. API-Football `/trophies` resolves the uncertain seasons (`kb/api_football.py`).
 
-An uncertain season left means no count (None), never 0. Layer 2 and layer 3 are checked against each other.
+An uncertain season left means no count (None), never 0. A third source for uncertain seasons (ADR-0034) is on hold.
 """
 
 import csv
@@ -33,10 +32,10 @@ class UclSeasons:
 
 @dataclass(frozen=True)
 class UclResolution:
-    """The count (None when unknown), where it came from, and why a disagreement or gap kept it unknown."""
+    """The count (None when unknown), where it came from, and why a gap kept it unknown."""
 
     titles: int | None
-    source: str  # SPELLS | API_FOOTBALL | NEEDS_API_FOOTBALL | DISAGREEMENT | NO_DATED_SPELLS
+    source: str  # SPELLS | UNCERTAIN_SEASON | NO_DATED_SPELLS
     reason: str = ""
 
 
@@ -69,7 +68,7 @@ def classify_ucl_seasons(
 
     `lineup_final_years` are the finals we hold lineups for: there the lineup decides a win, and a player whose spell
     covers the season without being in the winning matchday squad is uncertain (squad member who did not make the
-    bench, or the spell data is wrong), so API-Football can settle it.
+    bench, or the spell data is wrong), so it stays unknown.
     """
     certain: set[int] = set()
     uncertain: set[int] = set()
@@ -137,22 +136,10 @@ def _is_on_loan_elsewhere(spells: Collection[Spell], year: int, club_ref: str) -
     )
 
 
-def resolve_ucl_titles(
-    seasons: UclSeasons, *, has_dated_spells: bool, api_winning_years: Collection[int] | None
-) -> UclResolution:
-    """The title count after layer 3 (`api_winning_years`: finals API-Football lists as won, None if not fetched)."""
+def resolve_ucl_titles(seasons: UclSeasons, *, has_dated_spells: bool) -> UclResolution:
+    """The title count: certain wins when no season is uncertain, else None (a later source may settle it)."""
     if not has_dated_spells:
         return UclResolution(None, "NO_DATED_SPELLS", "no spell has a start year")
-    if api_winning_years is None:
-        if seasons.uncertain_years:
-            return UclResolution(
-                None, "NEEDS_API_FOOTBALL", f"uncertain finals {sorted(seasons.uncertain_years)}"
-            )
-        return UclResolution(len(seasons.certain_years), "SPELLS")
-    api_years = set(api_winning_years)
-    api_not_in_spells = api_years - seasons.certain_years - seasons.uncertain_years
-    spells_not_in_api = seasons.certain_years - api_years
-    if api_not_in_spells or spells_not_in_api:
-        reason = f"spells only {sorted(spells_not_in_api)}, API-Football only {sorted(api_not_in_spells)}"
-        return UclResolution(None, "DISAGREEMENT", reason)
-    return UclResolution(len(seasons.certain_years | (seasons.uncertain_years & api_years)), "API_FOOTBALL")
+    if seasons.uncertain_years:
+        return UclResolution(None, "UNCERTAIN_SEASON", f"uncertain finals {sorted(seasons.uncertain_years)}")
+    return UclResolution(len(seasons.certain_years), "SPELLS")

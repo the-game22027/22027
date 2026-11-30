@@ -1,7 +1,6 @@
 """RADAR (الرادار) profiles: the six facts per player, from our data first (08 §22.4).
 
-`build_radar_profile` is pure over `RadarInputs`; `kb/radar_data.py` loads the inputs and `kb/api_football.py` fills
-the API-Football replies. Every fact is None when we cannot trust it, and a player is radar-eligible only when all six
+`build_radar_profile` is pure over `RadarInputs`; `kb/radar_data.py` loads the inputs. Every fact is None when we cannot trust it, and a player is radar-eligible only when all six
 are set.
 """
 
@@ -33,7 +32,6 @@ class RadarInputs:
     ucl_winners: Mapping[int, str]
     ucl_lineup_final_years: Collection[int]
     ucl_lineup_title_years: Mapping[str, Collection[int]]
-    api_winning_years: Mapping[str, Collection[int]]
     world_cup: WorldCupFacts
     unlinked_world_cup_keys: frozenset[tuple[str, int]]
     countries_played_for: Mapping[str, Collection[str]]
@@ -115,7 +113,6 @@ def build_radar_profile(player: PlayerFacts, inputs: RadarInputs) -> tuple[Radar
     ucl = resolve_ucl_titles(
         seasons,
         has_dated_spells=has_dated_spell(player.spells),
-        api_winning_years=inputs.api_winning_years.get(player.external_ref),
     )
     status = world_cup_status_of_player(
         player.external_ref, inputs.world_cup, played_needs_match_record=inputs.played_needs_match_record

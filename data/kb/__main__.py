@@ -4,7 +4,6 @@ import argparse
 import sys
 from pathlib import Path
 
-from kb.api_football import ApiFootballStop
 from kb.bundle import build_bundle
 from kb.catalog import load_catalog_entries, write_catalog_file, write_entities_missing_a_name
 from kb.config import load_scope
@@ -16,14 +15,12 @@ from kb.lineups import ingest_lineups
 from kb.linking import link_transfermarkt
 from kb.matches import ingest_matches
 from kb.press import PRESS_CONFIG_FILE
-from kb.radar_fetch import fetch_api_football_trophies
 from kb.radar_measure import report_radar_pool_from_database
 from kb.sources import download_source_file, load_file_into_raw, load_source_registry
 from kb.store import replace_knowledge_base_contents
 from kb.wikidata import WikidataClient
 
 # Source id → its linker, in the order a plain `kb link` runs them.
-API_FOOTBALL_SOURCE = "api_football"
 LINKERS = {
     "transfermarkt": link_transfermarkt,
     "fjelstul": link_fjelstul,
@@ -185,15 +182,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     fetch.add_argument("--source", action="append", help="only this source id (repeatable)")
     fetch.add_argument("--refresh", action="store_true", help="download again even if a local copy exists")
-    fetch.add_argument(
-        "--max-requests",
-        type=int,
-        default=90,
-        help="api_football only: most requests this run may spend (the free plan has 100 a day)",
-    )
-    fetch.add_argument(
-        "--min-player-sitelinks", type=int, default=40, help="api_football only: the RADAR threshold"
-    )
     link = commands.add_parser(
         "link", help="map source ids to Wikidata entities in core.entity_xref (07 §5.10, D.3b)"
     )
@@ -221,13 +209,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "sources:fetch":
         source_files = load_source_registry()
-        wants_api_football = API_FOOTBALL_SOURCE in (args.source or [])
-        unknown = set(args.source or []) - {f.source_id for f in source_files} - {API_FOOTBALL_SOURCE}
+        unknown = set(args.source or []) - {f.source_id for f in source_files}
         if unknown:
             parser.error(f"unknown source id: {', '.join(sorted(unknown))}")
         selected = [f for f in source_files if not args.source or f.source_id in args.source]
-        if wants_api_football:
-            selected = [f for f in selected if f.source_id in args.source]
 
     with connect_to_knowledge_base() as connection:
         if args.command == "migrate":
@@ -357,25 +342,6 @@ def main(argv: list[str] | None = None) -> int:
             print("\n".join(ingest_goals(connection).lines()))
             print("\n".join(ingest_lineups(connection).lines()))
         elif args.command == "sources:fetch":
-            if wants_api_football:
-                try:
-                    api_report, still_waiting = fetch_api_football_trophies(
-                        connection,
-                        min_player_sitelinks=args.min_player_sitelinks,
-                        max_requests=args.max_requests,
-                    )
-                except ApiFootballStop as stop:
-                    print(f"api_football: {stop}")
-                    return 0
-                print(
-                    f"api_football: {api_report.requests_made} requests, {api_report.trophies_stored} trophy lists stored, "
-                    f"{api_report.ids_found} ids found, {api_report.cached_hits} cached, "
-                    f"{len(api_report.review_rows)} for review, {still_waiting} players still waiting"
-                )
-                if api_report.requests_remaining_today is not None:
-                    print(f"api_football: {api_report.requests_remaining_today} requests left today")
-                if api_report.stopped_because:
-                    print(f"api_football: stopped: {api_report.stopped_because}")
             for source_file in selected:
                 downloaded = download_source_file(source_file, refresh=args.refresh)
                 result = load_file_into_raw(connection, downloaded)

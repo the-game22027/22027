@@ -117,7 +117,7 @@ def radar_pool_lines(
                 "topics": [] if slug == WHOLE_POOL_KEY else [slug],
                 "provenance": {
                     "facts": [],
-                    "sources": sorted({*SOURCES, "fjelstul", "transfermarkt", "api_football"}),
+                    "sources": sorted({*SOURCES, "fjelstul", "transfermarkt"}),
                     "licenses": sorted({*LICENSES, "CC-BY-SA-4.0"}),
                     "kbVersion": kb_version,
                 },

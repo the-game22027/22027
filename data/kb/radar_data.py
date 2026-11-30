@@ -6,7 +6,6 @@ from dataclasses import dataclass
 
 import psycopg
 
-from kb.api_football import ApiFootballCache, champions_league_winning_years
 from kb.bundle import load_final_honour_wins, load_player_position_counts
 from kb.ingest import split_into_batches
 from kb.match_resolution import winner_ref_of_result
@@ -238,22 +237,11 @@ def load_wikidata_lines(client: WikidataClient, player_refs: list[str]) -> dict[
     return lines
 
 
-def load_api_winning_years(cache: ApiFootballCache) -> dict[str, frozenset[int]]:
-    """Champions League winning years per player from the cached `/trophies` replies (players never fetched are absent)."""
-    years: dict[str, frozenset[int]] = {}
-    for player_ref, api_id in cache.read_id_map().items():
-        reply = cache.read(cache.path_of_trophies(int(api_id))) if api_id.isdigit() else None
-        if reply is not None:
-            years[player_ref] = frozenset(champions_league_winning_years(reply))
-    return years
-
-
 def load_radar_inputs(
     connection: psycopg.Connection,
     client: WikidataClient,
     line_candidates: list[str],
     *,
-    cache: ApiFootballCache | None = None,
     played_needs_match_record: bool = False,
 ) -> RadarInputs:
     """Load everything `build_radar_profile` reads. `line_candidates` are the players to look up in Wikidata (P413)."""
@@ -265,7 +253,6 @@ def load_radar_inputs(
         ucl_winners={**load_ucl_winners(), **lineup_finals.winners_by_year},
         ucl_lineup_final_years=lineup_finals.final_years,
         ucl_lineup_title_years=lineup_finals.title_years_by_player,
-        api_winning_years=load_api_winning_years(cache or ApiFootballCache()),
         world_cup=load_world_cup_facts(connection),
         unlinked_world_cup_keys=frozenset(
             (matching_form_of_name(name), year) for name, year in unlinked if year is not None

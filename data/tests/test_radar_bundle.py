@@ -95,7 +95,6 @@ def test_a_nation_outside_the_written_catalog_is_dropped_from_the_profile():
         ucl_winners={},
         ucl_lineup_final_years=(),
         ucl_lineup_title_years={},
-        api_winning_years={},
         world_cup=WorldCupFacts(frozenset(), frozenset(), frozenset(), frozenset()),
         unlinked_world_cup_keys=frozenset(),
         countries_played_for={},

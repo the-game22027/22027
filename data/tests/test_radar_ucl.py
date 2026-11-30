@@ -73,51 +73,21 @@ def test_a_lineup_final_decides_and_a_missing_squad_place_at_the_winner_is_uncer
     assert not_in_squad.uncertain_years == {2002}
 
 
-def test_an_uncertain_season_stays_unknown_never_zero_without_api_football():
+def test_an_uncertain_season_stays_unknown_never_zero():
     seasons = UclSeasons(frozenset(), frozenset({2003}))
-    resolution = resolve_ucl_titles(seasons, has_dated_spells=True, api_winning_years=None)
+    resolution = resolve_ucl_titles(seasons, has_dated_spells=True)
     assert resolution.titles is None
-    assert resolution.source == "NEEDS_API_FOOTBALL"
+    assert resolution.source == "UNCERTAIN_SEASON"
 
 
 def test_no_dated_spells_means_unknown():
-    resolution = resolve_ucl_titles(
-        UclSeasons(frozenset(), frozenset()), has_dated_spells=False, api_winning_years=None
-    )
+    resolution = resolve_ucl_titles(UclSeasons(frozenset(), frozenset()), has_dated_spells=False)
     assert resolution.titles is None
 
 
 def test_certain_seasons_alone_give_a_count_including_zero():
-    assert (
-        resolve_ucl_titles(
-            UclSeasons(frozenset({2002}), frozenset()), has_dated_spells=True, api_winning_years=None
-        ).titles
-        == 1
-    )
-    assert (
-        resolve_ucl_titles(
-            UclSeasons(frozenset(), frozenset()), has_dated_spells=True, api_winning_years=None
-        ).titles
-        == 0
-    )
-
-
-def test_api_football_settles_an_uncertain_season():
-    seasons = UclSeasons(frozenset({2002}), frozenset({2003}))
-    won = resolve_ucl_titles(seasons, has_dated_spells=True, api_winning_years=[2002, 2003])
-    lost = resolve_ucl_titles(seasons, has_dated_spells=True, api_winning_years=[2002])
-    assert (won.titles, won.source) == (2, "API_FOOTBALL")
-    assert lost.titles == 1
-
-
-def test_a_disagreement_between_spells_and_api_football_keeps_the_count_unknown():
-    seasons = UclSeasons(frozenset({2002}), frozenset())
-    api_misses_a_title = resolve_ucl_titles(seasons, has_dated_spells=True, api_winning_years=[])
-    api_has_an_unexplained_title = resolve_ucl_titles(
-        seasons, has_dated_spells=True, api_winning_years=[2002, 1999]
-    )
-    assert (api_misses_a_title.titles, api_misses_a_title.source) == (None, "DISAGREEMENT")
-    assert api_has_an_unexplained_title.titles is None
+    assert resolve_ucl_titles(UclSeasons(frozenset({2002}), frozenset()), has_dated_spells=True).titles == 1
+    assert resolve_ucl_titles(UclSeasons(frozenset(), frozenset()), has_dated_spells=True).titles == 0
 
 
 def test_the_winners_table_has_a_final_for_every_year_1956_to_2013_and_2026():
