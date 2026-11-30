@@ -311,6 +311,11 @@ function findGameShapeProblems(content: GameContent): string[] {
       if (answers.length > 0) problems.push('a high press round has no answer slots: its answers are the player facts');
       break;
     }
+    case 'RADAR': {
+      if (answers.length > 0)
+        problems.push('a radar round has no answer slots: its readings come from the radar profiles');
+      break;
+    }
     case 'IMPOSTER':
       problems.push(...findAnswerIsThePlayerProblems(answers, body.secret));
       break;

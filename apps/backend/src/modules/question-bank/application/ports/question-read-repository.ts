@@ -1,6 +1,7 @@
 import type { Locale } from '@shared/kernel';
 import type { PassType } from '../../domain/link-graph';
 import type { PressCardView, StoredPlayerFact } from '../../domain/press-facts-index';
+import type { CompleteRadarProfile } from '../../domain/radar-profiles';
 import type { AnswerKind, EntityKind, GameBody, GameType, LocalizedText } from '../../domain/question-content';
 import type { AnswerCandidate } from '../../domain/typed-text-judgement';
 
@@ -102,6 +103,8 @@ export interface QuestionReadRepository {
   findAllPressCards(): Promise<PressCardView[]>;
   /** Every fact of an active catalog player, with the player's popularity (08 §20.6). */
   findAllFactsOfActivePlayers(): Promise<StoredPlayerFact[]>;
+  /** RADAR (08 §22.4): the profiles of active players with every field known; incomplete ones are left out. */
+  findCompleteRadarProfiles(): Promise<CompleteRadarProfile[]>;
   /** What judging a typed name needs, for these entities (any status: a burned name may since be hidden). */
   findAnswerCandidatesByIds(entityIds: readonly string[]): Promise<AnswerCandidate[]>;
 }

@@ -6,6 +6,7 @@ import { listEntityReferencesOfBody } from '../domain/engine-content';
 import { decideImportAction, type ImportDecision } from '../domain/import-decision';
 import { findLinkGraphProblems, readLinkFromBothEnds } from '../domain/link-graph';
 import { type BundlePressFacts, findPressFactsProblems, PRESS_BASE_CARD_GROUPS } from '../domain/press-facts';
+import { findRadarProfileProblems } from '../domain/radar-profiles';
 import { BundleVersionReusedError, InvalidBundleError } from '../domain/question-bank-errors';
 import {
   type BundleQuestion,
@@ -246,8 +247,15 @@ export class ImportQuestionBundle {
 
   /** Checks the HIGH_PRESS files against each other and the catalog (now updated), then replaces the stored ones. */
   private async replacePressFacts(pressFacts: BundlePressFacts): Promise<void> {
-    const entities = await this.repository.findActiveEntities(pressFacts.facts.map((fact) => fact.externalRef));
-    const problems = findPressFactsProblems(pressFacts, (ref) => entities.get(ref));
+    const nations = pressFacts.facts.flatMap((fact) => (fact.profile?.nation ? [fact.profile.nation] : []));
+    const entities = await this.repository.findActiveEntities([
+      ...pressFacts.facts.map((fact) => fact.externalRef),
+      ...new Set(nations),
+    ]);
+    const problems = [
+      ...findPressFactsProblems(pressFacts, (ref) => entities.get(ref)),
+      ...findRadarProfileProblems(pressFacts.facts, (ref) => entities.get(ref), this.clock.now().getUTCFullYear()),
+    ];
     if (problems.length > 0) throw new InvalidBundleError(problems);
     await this.repository.replacePressFacts(pressFacts);
   }

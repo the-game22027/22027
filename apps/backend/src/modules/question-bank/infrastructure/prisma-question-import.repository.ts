@@ -328,6 +328,7 @@ export class PrismaQuestionImportRepository implements QuestionImportRepository 
     const { tx } = this.txHost;
     // DELETE, not TRUNCATE: battles keep reading the old facts until this transaction commits.
     await tx.$executeRaw`DELETE FROM player_facts`;
+    await tx.$executeRaw`DELETE FROM player_profiles`;
     await tx.$executeRaw`DELETE FROM press_cards`;
     for (const chunk of chunksOf(cards, CATALOG_CHUNK_SIZE)) {
       await tx.$executeRaw`
@@ -354,6 +355,29 @@ export class PrismaQuestionImportRepository implements QuestionImportRepository 
                     ${chunk.map((r) => r.eligible)}::boolean[], ${chunk.map((r) => r.evidence)}::text[])
              AS row(external_ref, card_id, eligible, evidence)
         JOIN answer_entities e ON e.external_ref = row.external_ref AND e.status = 'ACTIVE'`;
+    }
+    await this.insertRadarProfiles(facts);
+  }
+
+  /** RADAR profiles (08 §22.4) ride on the facts lines; a nation outside the active catalog is stored as null. */
+  private async insertRadarProfiles(facts: BundlePressFacts['facts']): Promise<void> {
+    const { tx } = this.txHost;
+    const withProfile = facts.flatMap((fact) => (fact.profile ? [{ fact, profile: fact.profile }] : []));
+    for (const chunk of chunksOf(withProfile, LINK_CHUNK_SIZE)) {
+      await tx.$executeRaw`
+        INSERT INTO player_profiles (entity_id, eligible, nation_entity_id, continent, line, born_year, ucl_titles,
+                                     world_cup_status, ballon_dor, topics)
+        SELECT e.id, row.eligible, n.id, row.continent, row.line, row.born_year, row.ucl_titles,
+               row.world_cup_status, row.ballon_dor, string_to_array(row.topics, ',')
+        FROM unnest(${chunk.map((r) => r.fact.externalRef)}::text[], ${chunk.map((r) => r.fact.eligible)}::boolean[],
+                    ${chunk.map((r) => r.profile.nation)}::text[], ${chunk.map((r) => r.profile.continent)}::text[],
+                    ${chunk.map((r) => r.profile.line)}::text[], ${chunk.map((r) => r.profile.bornYear)}::int[],
+                    ${chunk.map((r) => r.profile.uclTitles)}::int[], ${chunk.map((r) => r.profile.worldCupStatus)}::text[],
+                    ${chunk.map((r) => r.profile.ballonDor)}::int[], ${chunk.map((r) => r.profile.topics.join(','))}::text[])
+             AS row(external_ref, eligible, nation_ref, continent, line, born_year, ucl_titles, world_cup_status,
+                    ballon_dor, topics)
+        JOIN answer_entities e ON e.external_ref = row.external_ref AND e.status = 'ACTIVE'
+        LEFT JOIN answer_entities n ON n.external_ref = row.nation_ref AND n.status = 'ACTIVE'`;
     }
   }
 

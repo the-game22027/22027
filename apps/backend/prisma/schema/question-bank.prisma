@@ -25,6 +25,7 @@ enum BattleGameType {
   THREAD
   IMPOSTER
   HIGH_PRESS
+  RADAR
 
   @@map("battle_game_type")
 }
@@ -211,6 +212,8 @@ model AnswerEntity {
   linksTo       EntityLink[]        @relation("EntityLinkTo")
   linkCounts    EntityLinkCount[]
   playerFacts   PlayerFact[]
+  radarProfile  PlayerProfile?      @relation("PlayerProfileEntity")
+  radarNationOf PlayerProfile[]     @relation("PlayerProfileNation")
 
   @@index([kind])
   /// Finds the entity a typed text names exactly (08 §5.3 step 3).
@@ -367,4 +370,29 @@ model PlayerFact {
 
   @@id([entityId, cardId])
   @@map("player_facts")
+}
+
+/// RADAR profiles (08 §22.4, 07 §5.4): the six facts a reading compares, one row per player, replaced with
+/// player_facts on import. A null field means we cannot trust it: that player is never dealt or judged.
+model PlayerProfile {
+  entityId       String   @id @map("entity_id") @db.Uuid
+  /// Well-known (as player_facts): only eligible players with every field set are dealt.
+  eligible       Boolean
+  /// A COUNTRY entity of the catalog.
+  nationEntityId String?  @map("nation_entity_id") @db.Uuid
+  continent      String?
+  /// GK, DEF, MID or FWD.
+  line           String?
+  bornYear       Int?     @map("born_year")
+  uclTitles      Int?     @map("ucl_titles")
+  /// CHAMPION, PLAYED or NEVER.
+  worldCupStatus String?  @map("world_cup_status")
+  ballonDor      Int?     @map("ballon_dor")
+  /// Topic slugs (07 §5.9) a RADAR pool line can deal from: the player's leagues and national-teams.
+  topics         String[] @default([])
+
+  entity AnswerEntity  @relation("PlayerProfileEntity", fields: [entityId], references: [id])
+  nation AnswerEntity? @relation("PlayerProfileNation", fields: [nationEntityId], references: [id])
+
+  @@map("player_profiles")
 }

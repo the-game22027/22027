@@ -554,3 +554,42 @@ export const highPressFixture = () => {
     line,
   };
 };
+
+/**
+ * RADAR profiles (08 §22.4) on the HIGH_PRESS facts: four players get a profile, three of them complete (the third
+ * has a null Champions League count), and a country entity is the nation. The other players have no profile.
+ */
+export const radarFixture = () => {
+  const press = highPressFixture();
+  const id = randomUUID().slice(0, 8);
+  const country = {
+    externalRef: `test:radar-country-${id}`,
+    kind: 'COUNTRY',
+    names: { en: `Land${id}`, ar: `بلد${id}` },
+    aliases: { en: [], ar: [] },
+    popularity: 50,
+    search: [`land${id}`],
+  };
+  const profile = (bornYear: number, uclTitles: number | null) => ({
+    nation: country.externalRef,
+    continent: 'africa',
+    line: 'FWD',
+    bornYear,
+    uclTitles,
+    worldCupStatus: 'PLAYED',
+    ballonDor: 0,
+    topics: ['test-topic'],
+  });
+  const profiles = [profile(1987, 4), profile(1990, 1), profile(1985, null), profile(1992, 0)];
+  const facts = press.facts.map((fact, index) => {
+    const playerProfile = index < profiles.length ? profiles[index] : undefined;
+    return playerProfile ? { ...fact, profile: playerProfile } : fact;
+  });
+  const line = (key: string, topic: string | null = null) => ({
+    ...common(key),
+    gameType: 'RADAR',
+    content: { pool: { topic } },
+    answers: [],
+  });
+  return { ...press, entities: [...press.entities, country], country, facts, line };
+};

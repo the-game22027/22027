@@ -4,6 +4,7 @@ import { type Locale, LOCALES } from '@shared/kernel';
 import type { CatalogEntity } from '../domain/answer-catalog';
 import { type BundleLink, type BundleLinkMatch, LINK_TYPES } from '../domain/link-graph';
 import { type BundlePressFacts, PRESS_CARD_GROUPS } from '../domain/press-facts';
+import { CONTINENTS, RADAR_LINES, WORLD_CUP_STATUSES } from '../domain/radar-profiles';
 import { InvalidBundleError } from '../domain/question-bank-errors';
 import {
   ANSWER_KINDS,
@@ -156,6 +157,7 @@ const gameBodySchemas = {
   BRIDGE: z.strictObject({ size: z.number().int(), clubs: z.array(externalRef) }),
   IMPOSTER: z.strictObject({ secret: externalRef }),
   HIGH_PRESS: z.strictObject({ baseCardId: nonEmpty }),
+  RADAR: z.strictObject({ pool: z.strictObject({ topic: nonEmpty.nullable() }) }),
   THREAD: z.strictObject({
     rooms: z.array(
       z.strictObject({
@@ -204,11 +206,25 @@ const pressCardLineSchema = z.strictObject({
   entityRef: externalRef.nullable(),
 });
 
+const wholeNumber = z.number().int().nonnegative();
+
+const radarProfileSchema = z.strictObject({
+  nation: externalRef.nullable(),
+  continent: z.enum(CONTINENTS).nullable(),
+  line: z.enum(RADAR_LINES).nullable(),
+  bornYear: z.number().int().nullable(),
+  uclTitles: wholeNumber.nullable(),
+  worldCupStatus: z.enum(WORLD_CUP_STATUSES).nullable(),
+  ballonDor: wholeNumber.nullable(),
+  topics: z.array(nonEmpty).default([]),
+});
+
 const playerFactLineSchema = z.strictObject({
   externalRef,
   eligible: z.boolean(),
   cards: z.array(nonEmpty),
   evidence: z.record(z.string(), bothLocales),
+  profile: radarProfileSchema.optional(),
 });
 
 export type BundleManifest = z.infer<typeof manifestSchema>;
@@ -346,6 +362,10 @@ const toGameBody = (gameType: GameBody['gameType'], content: unknown): { body: G
     }
     case 'HIGH_PRESS': {
       const result = gameBodySchemas.HIGH_PRESS.safeParse(content);
+      return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
+    }
+    case 'RADAR': {
+      const result = gameBodySchemas.RADAR.safeParse(content);
       return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
     }
   }

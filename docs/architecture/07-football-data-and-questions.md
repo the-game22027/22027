@@ -294,10 +294,10 @@ A bundle is a directory `data/bundles/<bundleVersion>/` with two files:
 
 ```json
 { "externalRef": "wikidata:Q615", "eligible": true, "cards": ["…"], "evidence": { "…": "…" },
-  "profile": { "nation": "wikidata:Q414", "continent": "south-america", "line": "FWD", "bornYear": 1987, "uclTitles": 4, "worldCupStatus": "CHAMPION", "ballonDor": 8 } }
+  "profile": { "nation": "wikidata:Q414", "continent": "south-america", "line": "FWD", "bornYear": 1987, "uclTitles": 4, "worldCupStatus": "CHAMPION", "ballonDor": 8, "topics": ["la-liga", "national-teams"] } }
 ```
 
-  `nation` is a `COUNTRY` entity of the catalog; `continent` is a slug (`africa`, `asia`, `europe`, `north-america`, `oceania`, `south-america`); `line` is `GK`, `DEF`, `MID` or `FWD`; `worldCupStatus` is `CHAMPION`, `PLAYED` or `NEVER`. A `RADAR` round line has `content: { "pool": { "topic": null } }` (or a topic slug) and `answers: []`. Import checks: a known `continent`, `line` and `worldCupStatus`; `uclTitles` and `ballonDor` whole numbers ≥ 0; `bornYear` between 1900 and the bundle year; the `nation` in the catalog; a round's topic has at least one radar-eligible player.
+  `nation` is a `COUNTRY` entity of the catalog; `continent` is a slug (`africa`, `asia`, `europe`, `north-america`, `oceania`, `south-america`); `line` is `GK`, `DEF`, `MID` or `FWD`; `worldCupStatus` is `CHAMPION`, `PLAYED` or `NEVER`. `topics` are the topic slugs (§5.9) a `RADAR` pool line of that topic deals from: the leagues of the player's senior clubs and `national-teams` when he played for one (the `CAREER` rule). A `RADAR` round line has `content: { "pool": { "topic": null } }` (or a topic slug) and `answers: []`. Import checks: a known `continent`, `line` and `worldCupStatus`; `uclTitles` and `ballonDor` whole numbers ≥ 0; `bornYear` between 1900 and the bundle year; the `nation` in the catalog; a round's topic has at least one radar-eligible player.
 - **`EXCLUSIVE` lists (N13, `08` §23.4):** a round line has the `AUCTION` shape, `content: { "lists": [{ "kind", "title": { "en", "ar" } } ×3] }` with `answers` slots 0..2, each list 8 to 30 names. New `kind`s: `TOURNAMENT_SQUAD`, `HONOUR_WINNERS`, `COMPETITION_COACHES`, next to the `AUCTION` kinds.
   `GRID` content holds `rows` and `cols` criteria (`{ "kind": "CLUB", "entity": "wikidata:Q8682" }`) and `answers` has one slot per cell (0..8) with every valid player. `WHO_IS_PLAYER` content holds ordered `clues` with `kind` and `text {en, ar}`.
 

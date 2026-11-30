@@ -5,6 +5,7 @@ import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastr
 import type { NameWord } from '../domain/answer-catalog';
 import type { PassType } from '../domain/link-graph';
 import type { PressCardView, StoredPlayerFact } from '../domain/press-facts-index';
+import type { CompleteRadarProfile } from '../domain/radar-profiles';
 import type { AnswerCandidate } from '../domain/typed-text-judgement';
 import type { AnswerKind, EntityKind, GameBody, LocalizedText } from '../domain/question-content';
 import type {
@@ -294,6 +295,18 @@ export class PrismaQuestionReadRepository implements QuestionReadRepository {
       SELECT f.entity_id::text AS "entityId", e.popularity, f.eligible, f.card_id AS "cardId", f.evidence
       FROM player_facts f
       JOIN answer_entities e ON e.id = f.entity_id AND e.status = 'ACTIVE' AND e.kind = 'PLAYER'`;
+  }
+
+  async findCompleteRadarProfiles(): Promise<CompleteRadarProfile[]> {
+    return this.txHost.tx.$queryRaw<CompleteRadarProfile[]>`
+      SELECT p.entity_id::text AS "entityId", e.popularity, p.eligible, p.nation_entity_id::text AS "nationEntityId",
+             p.continent, p.line, p.born_year AS "bornYear", p.ucl_titles AS "uclTitles",
+             p.world_cup_status AS "worldCupStatus", p.ballon_dor AS "ballonDor", p.topics
+      FROM player_profiles p
+      JOIN answer_entities e ON e.id = p.entity_id AND e.status = 'ACTIVE' AND e.kind = 'PLAYER'
+      WHERE p.nation_entity_id IS NOT NULL AND p.continent IS NOT NULL AND p.line IS NOT NULL
+        AND p.born_year IS NOT NULL AND p.ucl_titles IS NOT NULL AND p.world_cup_status IS NOT NULL
+        AND p.ballon_dor IS NOT NULL`;
   }
 
   async findAnswerCandidatesByIds(entityIds: readonly string[]): Promise<AnswerCandidate[]> {

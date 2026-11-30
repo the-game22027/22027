@@ -12,9 +12,10 @@ export { AnswerCatalogQuery } from './application/answer-catalog.query';
 export { type CommonNeighbours, LinkGraphQuery, type LinkedAnswers } from './application/link-graph.query';
 export type { LinkedAnswer } from './application/ports/question-read-repository';
 export { PASS_TYPES, type PassType } from './domain/link-graph';
-export { PlayerFactsQuery, type PressProofJudgement } from './application/player-facts.query';
+export { PlayerFactsQuery, type PressProofJudgement, type RadarGuessJudgement } from './application/player-facts.query';
 export { PRESS_BASE_CARD_GROUPS, PRESS_CARD_GROUPS, type PressCardGroup } from './domain/press-facts';
 export type { PressCardCheck, PressCardView, PressFactsIndex } from './domain/press-facts-index';
+export { type CompleteRadarProfile, listEligiblePlayersOfPool, type RadarProfilesIndex } from './domain/radar-profiles';
 export type {
   CatalogEntityView,
   ContentFilter,
