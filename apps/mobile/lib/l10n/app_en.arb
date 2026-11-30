@@ -3650,5 +3650,329 @@
         "type": "String"
       }
     }
+  },
+  "radarDealTitle": "Hide a player for {rival}",
+  "@radarDealTitle": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "radarDealRivalHid": "{rival} hid a player for you",
+  "@radarDealRivalHid": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "radarDealRivalChoosing": "{rival} is choosing",
+  "@radarDealRivalChoosing": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "radarDealHint": "Pick the hardest one for them. They hunt it with the same radar, and you hunt the one they hid.",
+  "@radarDealHint": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarDealChosen": "You will hide “{name}”",
+  "@radarDealChosen": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "radarDealChosenCard": "{name}, chosen",
+  "@radarDealChosenCard": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "radarDealHide": "Hide",
+  "@radarDealHide": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarDealWaiting": "Waiting for {rival}…",
+  "@radarDealWaiting": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "radarCardUcl": "UCL",
+  "@radarCardUcl": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarCardWorldCup": "World Cup",
+  "@radarCardWorldCup": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarCardBallonDor": "Ballon d'Or",
+  "@radarCardBallonDor": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarHuntTitle": "Find your player",
+  "@radarHuntTitle": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarHuntRivalHunting": "{rival} is hunting",
+  "@radarHuntRivalHunting": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "radarRivalRadar": "{rival}'s radar · colours only",
+  "@radarRivalRadar": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "radarGuessesOf": "of {max}",
+  "@radarGuessesOf": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "radarGuessColumn": "Guess",
+  "@radarGuessColumn": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarAxisNation": "Nation",
+  "@radarAxisNation": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarAxisPosition": "Position",
+  "@radarAxisPosition": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarAxisBorn": "Born",
+  "@radarAxisBorn": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarAxisUcl": "UCL",
+  "@radarAxisUcl": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarAxisWorldCup": "World Cup",
+  "@radarAxisWorldCup": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarAxisBallonDor": "Ballon d'Or",
+  "@radarAxisBallonDor": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarNextNameLead": "Type the next name ·",
+  "@radarNextNameLead": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarGuessesLeftTail": "{count, plural, =1{guess left} other{guesses left}}",
+  "@radarGuessesLeftTail": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radarAnswerPrompt": "Guess a player · {count, plural, =1{1 guess} other{{count} guesses}} left",
+  "@radarAnswerPrompt": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radarAnswerPlaceholder": "Player name",
+  "@radarAnswerPlaceholder": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarAnswerSend": "Guess",
+  "@radarAnswerSend": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarScoutReady": "Scout",
+  "@radarScoutReady": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarScoutUsed": "Scout used",
+  "@radarScoutUsed": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarScoutChip": "{axis}: {value}",
+  "@radarScoutChip": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "axis": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "radarNotInRecords": "That player is not in our records",
+  "@radarNotInRecords": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarUnknownPlayer": "No player with that name",
+  "@radarUnknownPlayer": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarAlreadyGuessed": "You already tried that name",
+  "@radarAlreadyGuessed": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarResultFound": "Found him!",
+  "@radarResultFound": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarResultLost": "{rival} got there first",
+  "@radarResultLost": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "radarResultNobody": "Nobody found him",
+  "@radarResultNobody": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarResultPointsMe": "\u200e+{points}",
+  "@radarResultPointsMe": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "radarResultPointsRival": "{rival} +{points}",
+  "@radarResultPointsRival": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "radarResultDraw": "Draw",
+  "@radarResultDraw": {
+    "description": "N12 RADAR (Carbon, screens-plan §4)."
+  },
+  "radarResultFoundSub": "{name} in {count, plural, =1{1 guess} other{{count} guesses}}",
+  "@radarResultFoundSub": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radarResultLostSub": "Your player was “{mine}”, and {rival} found “{theirs}” first",
+  "@radarResultLostSub": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      },
+      "rival": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "String"
+      }
+    }
+  },
+  "radarResultNobodySub": "Most green tiles in one guess: you {me}, {rival} {them} (closest wins)",
+  "@radarResultNobodySub": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "me": {
+        "type": "int"
+      },
+      "rival": {
+        "type": "String"
+      },
+      "them": {
+        "type": "int"
+      }
+    }
+  },
+  "radarResultMine": "Your player ({rival} hid him)",
+  "@radarResultMine": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "radarResultTheirs": "{rival}'s player (you hid him)",
+  "@radarResultTheirs": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      }
+    }
+  },
+  "radarResultRivalGuesses": "{rival} tried {count, plural, =1{1 name} other{{count} names}}",
+  "@radarResultRivalGuesses": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "rival": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radarResultMeta": "{nation} · {line} · {born}",
+  "@radarResultMeta": {
+    "description": "N12 RADAR (Carbon, screens-plan §4).",
+    "placeholders": {
+      "nation": {
+        "type": "String"
+      },
+      "line": {
+        "type": "String"
+      },
+      "born": {
+        "type": "String"
+      }
+    }
   }
 }
