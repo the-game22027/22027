@@ -7,7 +7,7 @@ import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/game_setup_view_model.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The four levels as tiles with bars and their counts; a level that cannot fill the rounds is
+/// The four levels as tiles with bars, no counts; a level that cannot fill the rounds is
 /// greyed (artboard `GameSetup`).
 class GameSetupLevelTiles extends StatelessWidget {
   const GameSetupLevelTiles({
@@ -37,7 +37,6 @@ class GameSetupLevelTiles extends StatelessWidget {
             child: _LevelTile(
               name: names[level]!,
               bars: level.index,
-              count: setup.countRoundsAtLevel(level),
               isPicked: setup.level == level,
               isEnabled: setup.canFillRoundsAtLevel(level),
               onTap: () => onPick(level),
@@ -53,7 +52,6 @@ class _LevelTile extends StatelessWidget {
   const _LevelTile({
     required this.name,
     required this.bars,
-    required this.count,
     required this.isPicked,
     required this.isEnabled,
     required this.onTap,
@@ -61,7 +59,6 @@ class _LevelTile extends StatelessWidget {
 
   final String name;
   final int bars;
-  final int? count;
   final bool isPicked;
   final bool isEnabled;
   final VoidCallback onTap;
@@ -117,14 +114,6 @@ class _LevelTile extends StatelessWidget {
                     color: color,
                   ),
                 ),
-                if (count != null)
-                  Text(
-                    '$count',
-                    style: context.matchText.digits.copyWith(
-                      fontSize: 11,
-                      color: NightMatchColors.muted,
-                    ),
-                  ),
               ],
             ),
           ),
