@@ -36,6 +36,7 @@ fvm flutter test test_live
 | `vault_battle_live_test.dart` | a full `VAULT` battle (no first mover, wrong tries, a try refused `LOCKED_OUT`, leaks, the code revealed); a socket dropped after a wrong try. Reported as skipped when the server answers `NO_CONTENT` |
 | `hex_battle_live_test.dart` | a full `HEX` board (rock-paper-scissors for the first pick, picks, races with a lockout, one clear when the bot owns a cell, `CONNECTED` or `MAX_PICKS`); a socket dropped during a race. Reported as skipped when the server answers `NO_CONTENT` |
 | `high_press_battle_live_test.dart` | a full `HIGH_PRESS` battle (rock-paper-scissors for the first turn, dealt cards stacked, a claim once per battle and «أثبت!» challenges, the prover's one name). Needs bundle `dev-0016`; reported as skipped when the server answers `NO_CONTENT` |
+| `radar_battle_live_test.dart` | a full `RADAR` battle (hide one of three dealt players, hunt with typed names, your readings in full, the bot's as colours only, the scout once, the reveal of every round); a socket dropped mid-hunt (`battle:resync` keeps the readings, the hunt clock and the card you hid). Needs bundle `dev-0017`; reported as skipped when the server answers `NO_CONTENT` |
 
 The account checks use a revoked session's refresh token: access tokens stay valid until they
 expire (15 minutes, `docs/architecture/04-auth.md`), so the next request would still pass.
