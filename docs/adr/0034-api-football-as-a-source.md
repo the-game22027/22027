@@ -1,6 +1,6 @@
 # ADR-0034: API-Football as an optional provider and a knowledge-base source
 
-- **Status:** Proposed (2026-11-30; Accepted when the N12 data step lands and the licence is recorded)
+- **Status:** Partly superseded (2026-11-30). The operational provider (first bullet of the Decision) is built and stays optional and off. The knowledge-base source (second bullet) is **on hold**: the product owner decided on 2026-11-30 that no API-Football data is used for now, so nothing in `data/` fetches from it and `RADAR` facts come from our own sources and curated tables (08 §22.4). Reopen only on the product owner's word
 - **Date:** 2026-11-30
 - **Related:** DEC-27, DEC-45, DEC-66, DEC-93; `07-football-data-and-questions.md` §2.3, §5.10 (N12/N13 slice); `08-battle-games.md` §22.4; ADR-0005 (separate knowledge database), ADR-0022 (claims with sources)
 
@@ -14,7 +14,7 @@ The product owner has a free API-Football key and plans a paid plan later. Measu
 
 ## Decision
 - **Operational provider, optional:** `ApiFootballProvider` implements `FootballDataProvider` (07 §2.1) behind `FOOTBALL_PROVIDER=api-football`. `mock` stays the default, so development never needs a key (CLAUDE.md §2.3). The adapter asks only for the dates its plan allows (config), and treats a plan refusal as a clear error, never a retry loop.
-- **Knowledge-base source, offline:** the pipeline gains a source `api_football` (`data/config/sources.toml`). It fetches `/trophies` per player only where our own data leaves a gap, caches every reply on disk, never repeats a request, and stops at a request budget per run. Its facts enter as claims with source and licence (ADR-0022) and are linked to Wikidata entities through `kb link`, like every other source.
+- **Knowledge-base source, offline (ON HOLD, see Status):** the pipeline would gain a source `api_football` (`data/config/sources.toml`). It fetches `/trophies` per player only where our own data leaves a gap, caches every reply on disk, never repeats a request, and stops at a request budget per run. Its facts enter as claims with source and licence (ADR-0022) and are linked to Wikidata entities through `kb link`, like every other source.
 - **Our data first:** a fact we hold from finals with lineups wins over API-Football; API-Football fills only what we cannot derive. A count we cannot trust stays null.
 - **Never on the gameplay path:** battles read the bundle (`player_facts`, `player_profiles`), never the API (CLAUDE.md §2.5).
 
