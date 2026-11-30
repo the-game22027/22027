@@ -2307,6 +2307,10 @@
     "description": "Splash (Carbon's splash block, screens-plan §4)."
   },
   "roomCloseButton": "Close the room",
+  "roomCloseAskTitle": "Close the room?",
+  "roomCloseAskBody": "If you leave, the room closes and everyone in it is sent out.",
+  "roomCloseAndLeaveButton": "Close it and leave",
+  "roomStayButton": "Stay in the room",
   "@roomCloseButton": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },

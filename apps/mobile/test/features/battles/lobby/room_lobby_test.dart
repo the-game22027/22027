@@ -3,51 +3,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
-import '../arena/arena_harness.dart';
 import '../support/battle_session_harness.dart';
 import 'lobby_fixtures.dart';
+import 'room_lobby_harness.dart';
 
 void main() {
   late BattleSessionHarness harness;
 
-  Future<void> settle(WidgetTester tester) async {
-    await tester.pump();
-    for (var frame = 0; frame < 20; frame++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester) => settleLobby(tester);
 
-  /// The lobby of room `r-1` (hosted by `u-1`, members `u-1`..`u-3`) seen by [myUserId].
   Future<GoRouter> openLobby(
     WidgetTester tester, {
     required String myUserId,
     Locale locale = const Locale('ar'),
     ResponseBody Function(String path)? answerOthers,
-  }) async {
-    harness.adapter = FakeHttpAdapter(
-      (request) => request.path.endsWith('/v1/me')
-          ? jsonResponse({...meJson, 'id': myUserId})
-          : answerOthers?.call(request.path) ?? jsonResponse(roomJson()),
-    );
-    final router = await pumpArena(
-      tester,
-      harness,
-      location: PlayPaths.lobby,
-      locale: locale,
-    );
-    harness.socket.receive(
-      'room:updated',
-      roomEnvelope('room:updated', 1, {
-        'room': roomJson(memberIds: ['u-1', 'u-2', 'u-3']),
-      }),
-    );
-    await settle(tester);
-    return router;
-  }
+  }) => openLobbyScreen(
+    tester,
+    harness,
+    myUserId: myUserId,
+    locale: locale,
+    answerOthers: answerOthers,
+  );
 
   setUp(() => harness = BattleSessionHarness());
 

@@ -87,9 +87,17 @@ mixin LobbyCommands on Notifier<BattleSessionState>, SessionCommandSending {
   Future<void> removeRoomMember(String userId) =>
       ref.read(roomsRepositoryProvider).leaveRoom(requireRoom().id, userId);
 
-  /// The host closes the room for everyone (`room:closed` with `HOST_CLOSED`).
-  Future<void> closeRoom() =>
-      ref.read(roomsRepositoryProvider).closeRoom(requireRoom().id);
+  /// The host closes the room for everyone (`room:closed` with `HOST_CLOSED`). The host is out
+  /// at once; the event that follows is for a room this session no longer shows.
+  Future<void> closeRoom() async {
+    await ref.read(roomsRepositoryProvider).closeRoom(requireRoom().id);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      room: () => null,
+      roomVersion: -1,
+      roomEndReason: () => 'CLOSED_BY_YOU',
+    );
+  }
 
   /// `room:resync`: the room as it is now, after a reconnect.
   Future<BattleCommandResult> resynchronizeRoom() async {

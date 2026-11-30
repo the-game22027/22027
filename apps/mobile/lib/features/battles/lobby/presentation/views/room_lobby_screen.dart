@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,11 +11,13 @@ import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/lobby_view_model.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/close_room_sheet.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/lobby_body.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The room before the match (artboards `RoomLobby` for the host, `RoomLobbyMember` for the
-/// others): the code, the games, who is in, and the start button for the host.
+/// others): the code, the games, who is in, and the start button for the host. Going back leaves
+/// the room: a member just leaves, the host is asked and then closes it for everyone.
 class RoomLobbyScreen extends ConsumerWidget {
   const RoomLobbyScreen({super.key});
 
@@ -40,29 +44,46 @@ class RoomLobbyScreen extends ConsumerWidget {
         },
       );
     final room = lobby.room;
-    return Scaffold(
-      body: PitchWorld(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ScreenHeader(
-              title: l10n.roomLobbyTitle,
-              onBack: () => context.go(AppRoutes.play),
-              action: lobby.isHost
-                  ? TextButton(
-                      onPressed: viewModel.closeRoom,
-                      child: Text(l10n.roomCloseButton),
-                    )
-                  : null,
-            ),
-            if (room != null)
-              Expanded(
-                child: LobbyBody(room: room, lobby: lobby, l10n: l10n),
+    // The system back does what the header's back does: nobody stays in a room they left.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_goBack(context, ref));
+      },
+      child: Scaffold(
+        body: PitchWorld(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ScreenHeader(
+                title: l10n.roomLobbyTitle,
+                onBack: () => _goBack(context, ref),
+                action: lobby.isHost
+                    ? TextButton(
+                        onPressed: viewModel.closeRoom,
+                        child: Text(l10n.roomCloseButton),
+                      )
+                    : null,
               ),
-          ],
+              if (room != null)
+                Expanded(
+                  child: LobbyBody(room: room, lobby: lobby, l10n: l10n),
+                ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  /// A member leaves the room; the host is asked, then closes it for everyone. Either way the
+  /// room listener above takes the player back to the arena once the room is gone.
+  Future<void> _goBack(BuildContext context, WidgetRef ref) async {
+    final lobby = ref.read(lobbyViewModelProvider);
+    final viewModel = ref.read(lobbyViewModelProvider.notifier);
+    if (lobby.room == null) return context.go(AppRoutes.play);
+    if (!lobby.isHost) return viewModel.leaveRoom();
+    if (await askHostToCloseRoom(context)) await viewModel.closeRoom();
   }
 
   void _leaveLobby(BuildContext context, WidgetRef ref) {
