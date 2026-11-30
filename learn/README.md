@@ -208,3 +208,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/rebuild-a-cache-when-the-data-changes](backend/rebuild-a-cache-when-the-data-changes.md) | N10 | Keep the facts index in memory, check the latest import id before each round, rebuild only when it changed |
 | [backend/password-hashing-and-lockout](backend/password-hashing-and-lockout.md) | ADR-0031 | argon2id behind a limiter, one error for every failure, known devices so strangers cannot lock the owner out |
 | [backend/expire-on-read](backend/expire-on-read.md) | P8e | Save `expires_at` and filter on every read instead of a timer per row; tidy the status when the row is touched anyway |
+| [backend/optional-external-adapter-quota-guard](backend/optional-external-adapter-quota-guard.md) | P2+ | Plug a rate-limited API behind the provider port and cap days/lineups inside the adapter |

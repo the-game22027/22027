@@ -50,6 +50,17 @@ interface FootballDataProvider {
 
 Decision DEC-27 covers the production source. The architecture only needs a new `FootballDataProvider` adapter.
 
+**Optional adapter: `ApiFootballProvider` (`FOOTBALL_PROVIDER=api-football`).** Plugs API-Football v3 (`https://v3.football.api-sports.io`, `x-apisports-key`) behind `FootballDataProvider` while keeping `mock` as the zero-budget default. It requests `/fixtures?date=YYYY-MM-DD` (one call per day across all configured leagues) and fetches `/fixtures/lineups` only for `LIVE`/`FINISHED` matches.
+
+Free plan, measured 2026-11-29: 100 requests per day; `fixtures?date=` works only for yesterday, today and tomorrow; `league` + `season` works only for seasons 2022–2024; `next=` is refused; events, lineups, squads and logos work. A refused call still answers HTTP 200 with an `errors.plan` message, so the adapter reads that envelope.
+
+How the adapter keeps inside those limits:
+
+- **Allowed window.** It asks only for dates inside `[today − API_FOOTBALL_ALLOWED_PAST_DAYS, today + API_FOOTBALL_ALLOWED_FUTURE_DAYS]` (default 1 and 1, so at most 3 fixtures calls per sync) and inside `API_FOOTBALL_MAX_DAYS_PER_SYNC`. A paid plan raises the two window settings. When the sync asks for a wider range (`FOOTBALL_SYNC_PAST_DAYS`/`FOOTBALL_SYNC_FUTURE_DAYS`), it logs one warning per sync and fetches only the allowed days.
+- **Plan error.** An `errors.plan` reply raises `NonRetryableFootballProviderError`: the fixture sync stops at once with one warning, and the sync processor turns it into BullMQ's `UnrecoverableError`, so the job is not retried. For lineups, one plan error stops the lineup calls for the rest of that sync and the sync continues without squads.
+- **Lineup cap.** At most `API_FOOTBALL_MAX_SQUAD_REQUESTS_PER_SYNC` lineup calls per sync.
+- **Quota header.** The client logs a warning when `x-ratelimit-requests-remaining` drops to 10 or less.
+
 ## 3. Knowledge database placement (Recommended: separate logical database)
 
 | Option | Pros | Cons |
