@@ -1,4 +1,5 @@
 import type { KnownEntity } from './answer-catalog';
+import type { BundleRadarProfile } from './radar-profiles';
 
 /** The groups of HIGH_PRESS constraint cards (08 §20.2). */
 export const PRESS_CARD_GROUPS = ['ORIGIN', 'POSITION', 'ERA', 'CLUB', 'LEAGUE', 'HONOUR'] as const;
@@ -28,6 +29,8 @@ export interface BundlePlayerFact {
   eligible: boolean;
   cards: string[];
   evidence: Record<string, { en: string; ar: string }>;
+  /** RADAR (08 §22.4): the six facts a reading compares; absent in bundles before dev-0017. */
+  profile?: BundleRadarProfile;
 }
 
 /** The HIGH_PRESS files of a bundle: they replace the imported cards and facts as a whole (07 §5.5). */

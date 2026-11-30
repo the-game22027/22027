@@ -25,6 +25,7 @@ import {
   oneTwoFixture,
   bridgeFixture,
   highPressFixture,
+  radarBattleFixture,
   threadFixture,
   vaultLine,
   whoLine,
@@ -96,6 +97,7 @@ function writeBattleConfig(
       BRIDGE: bridge,
       THREAD: thread,
       HIGH_PRESS: highPress,
+      RADAR: radar,
       ...revealGames
     } = config.gameTypes;
     if (grid) {
@@ -181,6 +183,17 @@ function writeBattleConfig(
         rps: { pickMs: 600, maxReplays: 2, revealMs: 50, botPickDelayMs: { min: 200, max: 200 } },
       });
     }
+    if (radar) {
+      Object.assign(radar, {
+        enabled: true,
+        roundCount: 2,
+        hideMs: 2_000,
+        huntMs: 2_500,
+        maxGuesses: 8,
+        // The bot hides its hardest card and guesses quickly, so a round ends well inside the hunt.
+        bot: { hideHardestChance: 1, consistentChance: 1, guessEveryMs: { min: 150, max: 250 }, fastGuessMs: 100 },
+      });
+    }
     if (thread) {
       Object.assign(thread, {
         roundCount: 3,
@@ -214,6 +227,7 @@ describe('battles over WebSocket (e2e)', () => {
   const bridge = bridgeFixture();
   const thread = threadFixture();
   const press = highPressFixture();
+  const radar = radarBattleFixture();
   const gridPlayerIds: string[] = [];
   let spainId: string;
   let naniId: string;
@@ -259,6 +273,8 @@ describe('battles over WebSocket (e2e)', () => {
             thread.line(`test:${randomUUID()}`, 2),
             thread.line(`test:${randomUUID()}`, 3),
             ...Array.from({ length: 4 }, () => press.line(`test:${randomUUID()}`)),
+            radar.line(`test:${randomUUID()}`),
+            radar.line(`test:${randomUUID()}`),
           ],
           [
             ...Object.values(e),
@@ -271,9 +287,10 @@ describe('battles over WebSocket (e2e)', () => {
             ...bridge.entities,
             ...thread.entities,
             ...press.entities,
+            ...radar.entities,
           ],
           { links: [...oneTwo.links, ...bridge.links], matches: [...oneTwo.matches, ...bridge.matches] },
-          { cards: press.cards, facts: press.facts },
+          { cards: [...press.cards, ...radar.cards], facts: [...press.facts, ...radar.facts] },
         ),
       );
     await moduleRef.get(QuestionBankFacade).publishQuestionsOfBundle(version);
@@ -1133,6 +1150,111 @@ describe('battles over WebSocket (e2e)', () => {
       }
       // I started two rounds and proved twice: the second time with the name already burned.
       expect(proved).toHaveLength(2);
+      await player.waitFor('battle:completed');
+    });
+
+    it('plays RADAR: my own cards only, hide, readings with values for me and colours for the bot, refusals, scout, NOT_IN_RECORDS', async () => {
+      const player = await connectPlayer();
+      await player.send('matchmaking:join', { gameType: 'RADAR' });
+      const found = await player.waitFor('battle:found');
+      const battleId = found.battleId as string;
+      const me = found.data['youParticipantId'] as string;
+      await player.send('battle:ready', { battleId });
+      const start = await player.waitFor('round:start');
+      const cards = start.data['cards'] as { entity: { name: string }; facts: { axis: string }[] }[];
+      expect(start.data).toMatchObject({ gameType: 'RADAR', maxGuesses: 8, scoutsLeft: 1 });
+      expect(cards).toHaveLength(3);
+      expect(cards[0]?.facts.map((fact) => fact.axis)).toEqual([
+        'NATION',
+        'POSITION',
+        'BORN',
+        'UCL',
+        'WORLD_CUP',
+        'BALLON_DOR',
+      ]);
+      const roundNo = start.data['roundNo'] as number;
+      const hide = (card: number) => player.send('radar:hide', { battleId, roundNo, card });
+      expect(await player.send('radar:guess', { battleId, roundNo, answer: { text: 'x' } })).toMatchObject({
+        accepted: false,
+        code: 'NOT_HUNTING',
+      });
+      expect(await hide(7)).toMatchObject({ accepted: false, code: 'INVALID_CARD' });
+      expect(await hide(1)).toMatchObject({ accepted: true });
+      // Hiding twice is refused: `ALREADY_HID`, or `NOT_HIDING` once the quick bot has hidden and the hunt began.
+      const again = await hide(0);
+      expect(again.accepted).toBe(false);
+      expect(['ALREADY_HID', 'NOT_HIDING']).toContain(again.code);
+      const hunt = await player.waitFor('radar:hunt');
+      expect((hunt.data['hidden'] as { entity: { name: string } }).entity.name).toBe(cards[1]?.entity.name);
+
+      const guess = (text: string) => player.send('radar:guess', { battleId, roundNo, answer: { text } });
+      expect(await guess('   ')).toMatchObject({ accepted: false, code: 'EMPTY_ANSWER' });
+      expect(await guess('nobody we know at all')).toMatchObject({ accepted: false, code: 'UNKNOWN_PLAYER' });
+      expect(await guess(radar.incomplete.names.en)).toMatchObject({
+        accepted: true,
+        data: { result: 'NOT_IN_RECORDS', guessesLeft: 8 },
+      });
+      const scout = await player.send('radar:scout', { battleId, roundNo });
+      expect(scout).toMatchObject({ accepted: true });
+      expect(await player.send('radar:scout', { battleId, roundNo })).toMatchObject({
+        accepted: false,
+        code: 'NO_SCOUT_LEFT',
+      });
+
+      const guessed: string[] = [];
+      let finished = false;
+      for (const candidate of radar.players) {
+        const name = candidate.names.en;
+        const ack = await guess(name);
+        if (!ack.accepted) {
+          // The round already ended: a bot found my card, or every guess was used.
+          expect(['ROUND_CLOSED', 'NO_GUESSES_LEFT']).toContain(ack.code);
+          finished = true;
+          break;
+        }
+        guessed.push(name);
+        expect(await guess(name)).toMatchObject({ accepted: false });
+        if ((ack as { data?: { result?: string } }).data?.result === 'FOUND') {
+          finished = true;
+          break;
+        }
+      }
+      expect(guessed.length).toBeGreaterThan(0);
+      expect(finished || guessed.length === 8).toBe(true);
+
+      const result = await player.waitFor('round:result');
+      const reveal = result.data['reveal'] as {
+        outcome: string;
+        hidden: { hiderId: string }[];
+        readings: { participantId: string; guesses: { tiles: { value?: unknown }[] }[] }[];
+      };
+      expect(['FOUND', 'NOBODY_FOUND']).toContain(reveal.outcome);
+      expect(reveal.hidden).toHaveLength(2);
+      expect(reveal.readings.flatMap((reading) => reading.guesses).every((g) => g.tiles.length === 6)).toBe(true);
+
+      // What I saw live: my own readings in full, the bot's as colours only (DEC-93 a).
+      const reads = player.events.filter((event) => event.type === 'radar:read');
+      const mine = reads.filter((event) => event.data['participantId'] === me);
+      const theirs = reads.filter((event) => event.data['participantId'] !== me);
+      expect(mine.length).toBeGreaterThan(0);
+      for (const event of mine) {
+        expect(event.data['entity']).toBeDefined();
+        const tiles = event.data['tiles'] as { axis: string; state: string; value: unknown }[];
+        expect(tiles).toHaveLength(6);
+        expect(tiles.every((tile) => tile.value !== undefined)).toBe(true);
+      }
+      for (const event of theirs) {
+        expect(event.data['entity']).toBeUndefined();
+        const tiles = event.data['tiles'] as Record<string, unknown>[];
+        expect(tiles.every((tile) => tile['value'] === undefined && tile['arrow'] === undefined)).toBe(true);
+      }
+      // Nobody ever received the bot's deal.
+      const everyCardName = (data: Record<string, unknown>) =>
+        ((data['cards'] ?? []) as { entity: { name: string } }[]).map((card) => card.entity.name);
+      const dealsSeen = player.events
+        .filter((event) => event.type === 'round:start')
+        .flatMap((e) => everyCardName(e.data));
+      expect(new Set(dealsSeen).size).toBe(dealsSeen.length);
       await player.waitFor('battle:completed');
     });
 

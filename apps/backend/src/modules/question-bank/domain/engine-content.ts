@@ -59,6 +59,7 @@ export type EngineGameBody =
   | { gameType: 'BRIDGE'; size: number; clubEntityIds: string[] }
   | { gameType: 'IMPOSTER'; secretEntityId: string }
   | { gameType: 'HIGH_PRESS'; baseCardId: string }
+  | { gameType: 'RADAR'; poolTopic: string | null }
   | {
       gameType: 'THREAD';
       rooms: { hop: string; answerKind: EntityKind; text: LocalizedText; jumpText: LocalizedText | null }[];
@@ -99,6 +100,7 @@ export function listEntityReferencesOfBody(body: GameBody): string[] {
       return body.clubs;
     case 'THREAD':
     case 'HIGH_PRESS':
+    case 'RADAR':
       return [];
     case 'IMPOSTER':
       return [body.secret];
@@ -193,6 +195,8 @@ export function toEngineBody(
       return { gameType: 'IMPOSTER', secretEntityId: idOf(body.secret) };
     case 'HIGH_PRESS':
       return { gameType: 'HIGH_PRESS', baseCardId: body.baseCardId };
+    case 'RADAR':
+      return { gameType: 'RADAR', poolTopic: body.pool.topic };
     case 'THREAD':
       return {
         gameType: 'THREAD',

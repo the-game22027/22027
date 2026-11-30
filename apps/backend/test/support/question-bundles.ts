@@ -554,3 +554,96 @@ export const highPressFixture = () => {
     line,
   };
 };
+
+/**
+ * RADAR profiles (08 §22.4) on the HIGH_PRESS facts: four players get a profile, three of them complete (the third
+ * has a null Champions League count), and a country entity is the nation. The other players have no profile.
+ */
+export const radarFixture = () => {
+  const press = highPressFixture();
+  const id = randomUUID().slice(0, 8);
+  const country = {
+    externalRef: `test:radar-country-${id}`,
+    kind: 'COUNTRY',
+    names: { en: `Land${id}`, ar: `بلد${id}` },
+    aliases: { en: [], ar: [] },
+    popularity: 50,
+    search: [`land${id}`],
+  };
+  const profile = (bornYear: number, uclTitles: number | null) => ({
+    nation: country.externalRef,
+    continent: 'africa',
+    line: 'FWD',
+    bornYear,
+    uclTitles,
+    worldCupStatus: 'PLAYED',
+    ballonDor: 0,
+    topics: ['test-topic'],
+  });
+  const profiles = [profile(1987, 4), profile(1990, 1), profile(1985, null), profile(1992, 0)];
+  const facts = press.facts.map((fact, index) => {
+    const playerProfile = index < profiles.length ? profiles[index] : undefined;
+    return playerProfile ? { ...fact, profile: playerProfile } : fact;
+  });
+  const line = (key: string, topic: string | null = null) => ({
+    ...common(key),
+    gameType: 'RADAR',
+    content: { pool: { topic } },
+    answers: [],
+  });
+  return { ...press, entities: [...press.entities, country], country, facts, line };
+};
+
+/**
+ * RADAR for the battle e2e (08 §22): twelve eligible players with complete profiles, two countries, and one known
+ * player whose Champions League count is null, so a guess at him is `NOT_IN_RECORDS`.
+ */
+export const radarBattleFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const entity = (name: string, kind: string, popularity: number) => ({
+    externalRef: `test:radar-${name}-${id}`,
+    kind,
+    names: { en: `${name}${id}`, ar: `${name}${id}` },
+    aliases: { en: [], ar: [] },
+    popularity,
+    search: [`${name}${id}`],
+  });
+  const countries = [entity('landa', 'COUNTRY', 50), entity('landb', 'COUNTRY', 49)];
+  const players = Array.from({ length: 12 }, (_, index) => entity(`radarer${String(index)}`, 'PLAYER', 100 - index));
+  const incomplete = entity('radarincomplete', 'PLAYER', 60);
+  const card = {
+    cardId: `pos:radar-${id}`,
+    group: 'POSITION',
+    parentCardId: null,
+    labels: { en: 'Radar', ar: 'رادار' },
+    entityRef: null,
+  };
+  const profileOf = (index: number, uclTitles: number | null) => ({
+    nation: (countries[index % 2] as { externalRef: string }).externalRef,
+    continent: index % 2 === 0 ? 'europe' : 'africa',
+    line: (['GK', 'DEF', 'MID', 'FWD'] as const)[index % 4],
+    bornYear: 1980 + index,
+    uclTitles,
+    worldCupStatus: (['NEVER', 'PLAYED', 'CHAMPION'] as const)[index % 3],
+    ballonDor: index === 0 ? 1 : 0,
+    topics: [],
+  });
+  const fact = (player: { externalRef: string }, eligible: boolean, profile: object) => ({
+    externalRef: player.externalRef,
+    eligible,
+    cards: [card.cardId],
+    evidence: { [card.cardId]: { en: 'Radar', ar: 'رادار' } },
+    profile,
+  });
+  const facts = [
+    ...players.map((player, index) => fact(player, true, profileOf(index, index % 4))),
+    fact(incomplete, false, profileOf(5, null)),
+  ];
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'RADAR',
+    content: { pool: { topic: null } },
+    answers: [],
+  });
+  return { entities: [...countries, ...players, incomplete], players, incomplete, cards: [card], facts, line };
+};

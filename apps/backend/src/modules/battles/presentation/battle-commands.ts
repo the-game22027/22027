@@ -83,6 +83,16 @@ export const pressProveCommand = z.object({
   roundNo,
   answer: z.strictObject({ text: answerText }),
 });
+/** RADAR (08 §22.3): `card` is 0-based in the sender's own deal; the text of a guess is judged by the server. */
+export const radarHideCommand = z.object({ clientMsgId, battleId, roundNo, card: z.number().int().min(0).max(9) });
+export const radarGuessCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  answer: z.strictObject({ text: answerText }),
+});
+/** `radar:scout` carries nothing but the round. */
+export const radarScoutCommand = pressCallCommand;
 export const bridgePickCommand = z.object({ clientMsgId, battleId, roundNo, line: z.number().int().min(0) });
 export const minesTextCommand = z.object({
   clientMsgId,

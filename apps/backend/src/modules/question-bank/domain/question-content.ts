@@ -16,6 +16,7 @@ export const GAME_TYPES = [
   'THREAD',
   'IMPOSTER',
   'HIGH_PRESS',
+  'RADAR',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -131,7 +132,9 @@ export type GameBody =
   /** One secret footballer (08 §18.5): the players write the clues, slot 0 holds the secret for the last guess. */
   | { gameType: 'IMPOSTER'; secret: string }
   /** Stacked constraint cards (08 §20.5): the round is its base card; answers are the player facts (ADR-0027). */
-  | { gameType: 'HIGH_PRESS'; baseCardId: string };
+  | { gameType: 'HIGH_PRESS'; baseCardId: string }
+  /** Hide and hunt (08 §22.4): the round is its pool of players; the readings come from the radar profiles. */
+  | { gameType: 'RADAR'; pool: { topic: string | null } };
 
 /** Accepted answers of one slot: slot 0 for reveal games, 0..8 for grid cells (row * 3 + col). */
 export interface AnswerSlot {
@@ -210,6 +213,7 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
     case 'BRIDGE':
     case 'IMPOSTER':
     case 'HIGH_PRESS':
+    case 'RADAR':
       return [...LOCALES].sort();
   }
 }
@@ -243,6 +247,7 @@ export function summaryTextOfQuestion(content: QuestionContent, locale: Locale):
     case 'BRIDGE':
     case 'IMPOSTER':
     case 'HIGH_PRESS':
+    case 'RADAR':
       return '';
   }
 }

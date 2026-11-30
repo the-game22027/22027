@@ -6,6 +6,7 @@ import type { FirstMoverAfterRound1, FirstMoverMethod } from '../domain/first-mo
 import type { BridgeWrongLine } from '../domain/games/bridge-rules';
 import type { GridConfig } from '../domain/games/grid-rules';
 import type { OneTwoPassType } from '../domain/games/one-two-rules';
+import type { RadarConfig } from '../domain/games/radar-rules';
 import type { RevealAndBuzzConfig } from '../domain/games/reveal-and-buzz-rules';
 import type { ThreadTimeUp } from '../domain/games/thread-rules';
 
@@ -179,6 +180,26 @@ export interface HighPressGameSettings extends CommonGameSettings {
   bot: { challengeChance: number; claimFromPot: number; bluffChance: number };
 }
 
+/**
+ * The `RADAR` section of the battle config (08 §22.7, DEC-93). The players and their facts come from the radar
+ * profiles of the bundle; who is dealt is the bundle's, not this config's.
+ */
+export interface RadarGameSettings extends CommonGameSettings, Omit<RadarConfig, 'latencyGraceMs'> {
+  cardsPerDeal: number;
+  /** Cuts of the pool, best known first, so each deal has an easy, a medium and a hard card (08 §22.5). */
+  deal: { bands: number[] };
+  scoutsPerBattle: number;
+  /** DEC-93 (a): the opponent's readings as colours, or only the guess count. */
+  rivalReading: 'COLOURS' | 'COUNT';
+  /** How the bot plays (08 §22.6); how much it knows comes from its profile. */
+  bot: {
+    hideHardestChance: number;
+    consistentChance: number;
+    guessEveryMs: { min: number; max: number };
+    fastGuessMs: number;
+  };
+}
+
 /** The `THREAD` section of the battle config (08 §17.6). The rooms come with the content. */
 export interface ThreadGameSettings extends CommonGameSettings {
   /** DEC-86. */
@@ -253,6 +274,7 @@ export interface BattleSettings {
     THREAD?: ThreadGameSettings;
     IMPOSTER?: ImposterGameSettings;
     HIGH_PRESS?: HighPressGameSettings;
+    RADAR?: RadarGameSettings;
   };
 }
 
@@ -268,7 +290,8 @@ export type GameSettings =
   | BridgeGameSettings
   | ThreadGameSettings
   | ImposterGameSettings
-  | HighPressGameSettings;
+  | HighPressGameSettings
+  | RadarGameSettings;
 
 /** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */
 export function findPlayerCount(game: GameSettings): PlayerCount {

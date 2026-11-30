@@ -520,6 +520,23 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `radar:hide`, `radar:guess` and `radar:scout` (08 §22.3, WEBSOCKET.md §3). */
+  sendRadarCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command:
+      | { type: 'RADAR_HIDE'; card: number }
+      | { type: 'RADAR_GUESS'; answer: { text: string } }
+      | { type: 'RADAR_SCOUT' },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
   /** `thread:answer` and `thread:jump` (08 §17.3). */
   sendThreadCommand(
     battleId: string,

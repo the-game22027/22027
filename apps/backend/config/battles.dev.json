@@ -525,6 +525,29 @@
       "selection": {
         "difficulties": null
       }
+    },
+    "RADAR": {
+      "enabled": false,
+      "roundCount": 3,
+      "firstMover": "NONE",
+      "cardsPerDeal": 3,
+      "deal": { "bands": [0.33, 0.66] },
+      "hideMs": 10000,
+      "huntMs": 75000,
+      "maxGuesses": 8,
+      "axes": ["NATION", "POSITION", "BORN", "UCL", "WORLD_CUP", "BALLON_DOR"],
+      "near": { "bornYears": 2, "titles": 1 },
+      "scoutsPerBattle": 1,
+      "rivalReading": "COLOURS",
+      "noFindRule": "MOST_HITS",
+      "points": { "roundWin": 1 },
+      "bot": {
+        "hideHardestChance": 0.4,
+        "consistentChance": 0.72,
+        "guessEveryMs": { "min": 8000, "max": 12000 },
+        "fastGuessMs": 1200
+      },
+      "selection": { "difficulties": null }
     }
   }
 }

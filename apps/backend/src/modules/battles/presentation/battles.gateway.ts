@@ -37,6 +37,9 @@ import {
   pressCallCommand,
   pressProveCommand,
   pressStackCommand,
+  radarGuessCommand,
+  radarHideCommand,
+  radarScoutCommand,
   readyCommand,
   resyncCommand,
   roomResyncCommand,
@@ -398,6 +401,48 @@ export class BattlesGateway
         socket.id,
         command.roundNo,
         { type: 'PRESS_PROVE', answer: { text: command.answer.text } },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('radar:hide')
+  hideRadarCard(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(radarHideCommand, body, (command) =>
+      this.engine.sendRadarCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'RADAR_HIDE', card: command.card },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('radar:guess')
+  guessRadarPlayer(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(radarGuessCommand, body, (command) =>
+      this.engine.sendRadarCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'RADAR_GUESS', answer: { text: command.answer.text } },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('radar:scout')
+  scoutRadarPlayer(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(radarScoutCommand, body, (command) =>
+      this.engine.sendRadarCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'RADAR_SCOUT' },
         command.clientMsgId,
       ),
     );

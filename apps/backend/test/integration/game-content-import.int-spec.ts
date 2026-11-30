@@ -17,6 +17,7 @@ import {
   careerLine,
   entitySet,
   highPressFixture,
+  radarFixture,
   oneTwoFixture,
 } from '../support/question-bundles';
 import { testConfig } from '../support/test-app';
@@ -281,6 +282,52 @@ describe('importing a bundle with an answer catalog and game content', () => {
       where: { entityId_passType: { entityId: seed.id, passType: 'FACED_IN_FINAL' } },
     });
     expect(finals.neighbourCount).toBe(2);
+  });
+
+  it('imports RADAR profiles with the facts, keeps only complete ones, and judges a guess against them', async () => {
+    const radar = radarFixture();
+    await importer.importBundle(
+      bundle(newVersion(), [radar.line(newKey()), radar.line(newKey(), 'test-topic')], radar.entities, undefined, {
+        cards: radar.cards,
+        facts: radar.facts,
+      }),
+    );
+    expect(await prisma.playerProfile.count()).toBe(4);
+
+    const facts = moduleRef.get(PlayerFactsQuery);
+    const index = await facts.loadRadarProfilesIndex();
+    expect(index.byEntityId.size).toBe(3);
+    expect(index.eligible.map((profile) => profile.bornYear)).toEqual([1987, 1990, 1992]);
+    expect(index.eligibleByTopic.get('test-topic')).toHaveLength(3);
+    const best = index.eligible[0];
+    expect(best).toMatchObject({ uclTitles: 4, worldCupStatus: 'PLAYED', line: 'FWD', continent: 'africa' });
+    expect(best?.nationEntityId).toBe((await entityByRef(radar.country.externalRef)).id);
+
+    const rules = { maxLength: 60, typoTolerance: [{ fromLetters: 4, edits: 1 }], singleWordMaxSharedBy: 1 };
+    await expect(facts.judgeRadarGuess(index, radar.players[0].names.en, rules)).resolves.toMatchObject({
+      verdict: 'PLAYER',
+      match: 'EXACT',
+    });
+    await expect(facts.judgeRadarGuess(index, radar.players[2].names.en, rules)).resolves.toMatchObject({
+      verdict: 'NOT_IN_RECORDS',
+    });
+    await expect(facts.judgeRadarGuess(index, 'nobody we know at all', rules)).resolves.toEqual({
+      verdict: 'UNKNOWN_PLAYER',
+    });
+
+    const badNation = radar.facts.map((fact, index) =>
+      index === 0 && 'profile' in fact
+        ? { ...fact, profile: { ...fact.profile, nation: radar.players[1].externalRef } }
+        : fact,
+    );
+    await expect(
+      importer.importBundle(
+        bundle(newVersion(), [radar.line(newKey())], radar.entities, undefined, {
+          cards: radar.cards,
+          facts: badNation,
+        }),
+      ),
+    ).rejects.toThrow(/is a PLAYER/);
   });
 
   it('imports HIGH_PRESS cards and facts, judges a proof against them, and refuses a round without a real base card', async () => {

@@ -33,6 +33,7 @@ import type {
   ThreadGameSettings,
   ImposterGameSettings,
   HighPressGameSettings,
+  RadarGameSettings,
   BattleConfigSnapshot,
   BattleSegmentSnapshot,
   GameSettings,
@@ -54,6 +55,7 @@ import { BridgeRoundRunner } from './rounds/bridge-round-runner';
 import { ThreadRoundRunner } from './rounds/thread-round-runner';
 import { ImposterRoundRunner } from './rounds/imposter-round-runner';
 import { HighPressRoundRunner } from './rounds/high-press-round-runner';
+import { RadarRoundRunner } from './rounds/radar-round-runner';
 import { MinesRoundRunner } from './rounds/mines-round-runner';
 import { RevealRoundRunner } from './rounds/reveal-round-runner';
 import type {
@@ -649,6 +651,9 @@ export class LiveBattle {
           latencyGraceMs,
           host,
         );
+        break;
+      case 'RADAR':
+        this.runner = new RadarRoundRunner(roundNo, content, this.game as RadarGameSettings, latencyGraceMs, host);
         break;
       default:
         this.runner = new RevealRoundRunner(roundNo, content, this.game as RevealGameSettings, latencyGraceMs, host);
