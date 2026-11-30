@@ -1,0 +1,106 @@
+from collections import Counter
+
+from kb.careers import Spell
+from kb.generate import PlayerFacts
+from kb.radar_facts import WorldCupFacts
+from kb.radar_profile import RadarInputs, build_radar_profile, line_of_player, nation_of_player
+
+EGYPT = "wikidata:Q79"
+FRANCE = "wikidata:Q142"
+ALGERIA = "wikidata:Q262"
+REAL = "wikidata:Q8682"
+NO_WORLD_CUP = WorldCupFacts(frozenset(), frozenset(), frozenset(), frozenset())
+
+
+def spell(club: str, start: int | None, end: int | None) -> Spell:
+    return Spell(f"s-{club}-{start}", "p", club, start, end, False)
+
+
+def inputs(**changes) -> RadarInputs:
+    values = dict(
+        position_counts={},
+        wikidata_lines={},
+        ucl_winners={2002: REAL},
+        ucl_lineup_final_years=(),
+        ucl_lineup_title_years={},
+        api_winning_years={},
+        world_cup=NO_WORLD_CUP,
+        unlinked_world_cup_keys=frozenset(),
+        countries_played_for={},
+        ballon_dor={},
+    )
+    values.update(changes)
+    return RadarInputs(**values)
+
+
+def player(ref="p", countries=(EGYPT,), spells=(), birth_year=1980, name="Some Player") -> PlayerFacts:
+    return PlayerFacts(ref, 60, {"en": name}, tuple(spells), tuple(countries), birth_year)
+
+
+def test_one_placed_country_is_the_nation():
+    assert nation_of_player("p", [EGYPT], {}) == ((EGYPT, "africa"), "ONE_COUNTRY")
+
+
+def test_two_countries_take_the_national_team_the_player_appears_for():
+    assert nation_of_player("p", [FRANCE, ALGERIA], {"p": [ALGERIA]}) == ((ALGERIA, "africa"), "PLAYED_FOR")
+
+
+def test_two_countries_with_no_or_both_national_teams_stay_undecided():
+    assert nation_of_player("p", [FRANCE, ALGERIA], {}) == (None, "UNDECIDED")
+    assert nation_of_player("p", [FRANCE, ALGERIA], {"p": [FRANCE, ALGERIA]}) == (None, "UNDECIDED")
+    assert nation_of_player("p", [], {}) == (None, "NONE")
+
+
+def test_line_comes_from_lineups_first_then_from_wikidata():
+    both = inputs(position_counts={"p": Counter({"Goalkeeper": 4})}, wikidata_lines={"p": "FWD"})
+    only_wikidata = inputs(wikidata_lines={"p": "DEF"})
+    assert line_of_player("p", both) == ("GK", "LINEUPS")
+    assert line_of_player("p", only_wikidata) == ("DEF", "WIKIDATA")
+    assert line_of_player("p", inputs()) == (None, "NONE")
+
+
+def test_a_complete_profile_has_every_fact_and_a_zero_ballon_dor():
+    spells = [spell(REAL, 1999, 2004)]
+    profile, notes = build_radar_profile(
+        player(spells=spells),
+        inputs(position_counts={"p": Counter({"Centre-Forward": 3})}),
+    )
+    assert profile.ucl_titles == 1  # the 2002 final is inside the spell
+    assert profile.world_cup_status == "NEVER"
+    assert profile.ballon_dor == 0
+    assert profile.is_complete
+    assert notes.ucl.source == "SPELLS"
+
+
+def test_an_uncertain_season_leaves_the_profile_incomplete_until_api_football_answers():
+    spells = [spell(REAL, 2002, 2006)]
+    base = inputs(position_counts={"p": Counter({"Goalkeeper": 3})})
+    waiting, notes = build_radar_profile(player(spells=spells), base)
+    assert waiting.ucl_titles is None and not waiting.is_complete
+    assert notes.ucl.source == "NEEDS_API_FOOTBALL"
+    answered, _ = build_radar_profile(
+        player(spells=spells), inputs(position_counts=base.position_counts, api_winning_years={"p": [2002]})
+    )
+    assert answered.ucl_titles == 1 and answered.is_complete
+
+
+def test_a_title_before_the_covered_finals_is_not_a_wrong_zero():
+    # No dated spell: the career cannot be placed, so the count stays unknown.
+    profile, notes = build_radar_profile(player(spells=[spell(REAL, None, None)]), inputs())
+    assert profile.ucl_titles is None
+    assert notes.ucl.source == "NO_DATED_SPELLS"
+
+
+def test_a_world_cup_name_match_with_an_unlinked_squad_member_is_null_not_never():
+    keys = frozenset({("some player", 1980)})
+    profile, notes = build_radar_profile(player(), inputs(unlinked_world_cup_keys=keys))
+    assert profile.world_cup_status is None
+    assert notes.world_cup_suspect
+
+
+def test_a_squad_member_who_never_played_follows_the_dec_93_rule():
+    facts = WorldCupFacts(frozenset({"p"}), frozenset(), frozenset(), frozenset())
+    squad_rule, _ = build_radar_profile(player(), inputs(world_cup=facts))
+    record_rule, _ = build_radar_profile(player(), inputs(world_cup=facts, played_needs_match_record=True))
+    assert squad_rule.world_cup_status == "PLAYED"
+    assert record_rule.world_cup_status == "NEVER"
