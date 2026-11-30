@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
-import 'package:the_game/core/design/components/segmented_tabs.dart';
+import 'package:the_game/core/design/components/sliding_segments.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/components/world_icon_button.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -22,7 +24,8 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 enum SquadTab { friends, leagues }
 
 /// Squad tab root (`Squad.dc.html`, `SquadLeagues.dc.html`): room invite banner,
-/// segmented tabs ("صحابي" / "الدوريات"), friend requests shortcut, and friends list.
+/// requests and search as icon buttons by the title, the sliding "صحابي (n)" / "الدوريات" switch,
+/// and the friends list.
 class SquadScreen extends ConsumerStatefulWidget {
   const SquadScreen({
     this.initialTab = SquadTab.friends,
@@ -112,22 +115,20 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
                               style: context.matchText.pageTitle,
                             ),
                           ),
-                          Material(
-                            color: NightMatchColors.raised,
-                            shape: const CircleBorder(),
-                            child: IconButton(
-                              key: const Key('squad-open-search'),
-                              tooltip: l10n.squadSearchTooltip,
-                              constraints: const BoxConstraints.tightFor(
-                                width: MatchSizes.touchTarget,
-                                height: MatchSizes.touchTarget,
-                              ),
-                              icon: const Icon(
-                                Icons.person_add_alt_1_outlined,
-                                color: NightMatchColors.ink,
-                              ),
-                              onPressed: () => context.push(squadSearchRoute),
-                            ),
+                          // Requests and search side by side, both icons (PO, 2026-12-01).
+                          WorldIconButton(
+                            key: const Key('squad-open-requests'),
+                            icon: AppIcons.people,
+                            tooltip: l10n.squadRequestsRow,
+                            badgeCount: incomingCount,
+                            onPressed: () => context.push(squadRequestsRoute),
+                          ),
+                          const SizedBox(width: MatchSpacing.small),
+                          WorldIconButton(
+                            key: const Key('squad-open-search'),
+                            icon: AppIcons.userPlus,
+                            tooltip: l10n.squadSearchTooltip,
+                            onPressed: () => context.push(squadSearchRoute),
                           ),
                         ],
                       ),
@@ -140,9 +141,16 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
                         ),
                       ],
                       const SizedBox(height: MatchSpacing.medium + 2),
-                      SegmentedTabs<SquadTab>(
+                      SlidingSegments<SquadTab>(
                         options: [
-                          (SquadTab.friends, l10n.squadTabFriends),
+                          (
+                            SquadTab.friends,
+                            switch (friendsState.asData?.value.items.length) {
+                              final count? when count > 0 =>
+                                l10n.squadTabFriendsWithCount(count),
+                              _ => l10n.squadTabFriends,
+                            },
+                          ),
                           (SquadTab.leagues, l10n.squadTabLeagues),
                         ],
                         selected: _tab,
@@ -156,10 +164,7 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
                         )
                       else
                         SquadFriendsTab(
-                          incomingCount: incomingCount,
                           friendsState: friendsState,
-                          onOpenRequests: () =>
-                              context.push(squadRequestsRoute),
                           onOpenSearch: () => context.push(squadSearchRoute),
                           onOpenProfile: (id) =>
                               context.push(squadPlayerRoute(id)),
