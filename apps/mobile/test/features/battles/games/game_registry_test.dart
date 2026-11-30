@@ -8,7 +8,7 @@ import 'package:the_game/features/battles/games/game_registry.dart';
 /// was forgotten; these checks do.
 /// Games designed but whose module is not built yet (N12, N13). Each game's session removes its
 /// own line in the PR that adds `<game>_module.dart` and its line in `game_registry.dart`.
-const gameTypesWaitingForTheirModule = {GameType.radar, GameType.exclusive};
+const gameTypesWaitingForTheirModule = {GameType.radar};
 
 void main() {
   test('every known game type has exactly one module', () {
