@@ -20,6 +20,9 @@ from kb.radar_facts import (
 )
 from kb.radar_ucl import UclResolution, classify_ucl_seasons, has_dated_spell, resolve_ucl_titles
 
+# The bundle import refuses a bornYear before 1900 (07 §5.4): such a player has no usable birth year.
+FIRST_VALID_BORN_YEAR = 1900
+
 
 @dataclass(frozen=True)
 class RadarInputs:
@@ -127,7 +130,9 @@ def build_radar_profile(player: PlayerFacts, inputs: RadarInputs) -> tuple[Radar
         nation=nation[0] if nation else None,
         continent=nation[1] if nation else None,
         line=line,
-        born_year=player.birth_year,
+        born_year=player.birth_year
+        if player.birth_year and player.birth_year >= FIRST_VALID_BORN_YEAR
+        else None,
         ucl_titles=ucl.titles,
         world_cup_status=None if is_suspect else status,
         ballon_dor=ballon_dor_count_of_player(player.external_ref, inputs.ballon_dor),

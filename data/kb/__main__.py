@@ -139,6 +139,21 @@ def main(argv: list[str] | None = None) -> int:
         help="fewest eligible players a HIGH_PRESS base card must fit (08 §20.1)",
     )
     bundle.add_argument(
+        "--radar-min-pool",
+        type=int,
+        default=0,
+        help="RADAR (الرادار): profiles on player-facts.jsonl and a pool line per topic with this many eligible players",
+    )
+    bundle.add_argument(
+        "--exclusives", type=int, default=0, help="EXCLUSIVE (انفرادة) lots of 3 lists (08 §23.4)"
+    )
+    bundle.add_argument(
+        "--exclusive-min-answers", type=int, default=8, help="fewest names in an EXCLUSIVE list"
+    )
+    bundle.add_argument(
+        "--exclusive-max-answers", type=int, default=30, help="most names in an EXCLUSIVE list"
+    )
+    bundle.add_argument(
         "--press-config",
         type=Path,
         default=PRESS_CONFIG_FILE,
@@ -277,6 +292,10 @@ def main(argv: list[str] | None = None) -> int:
                 press_min_player_sitelinks=args.press_min_player_sitelinks,
                 press_min_base_pool=args.press_min_base_pool,
                 press_config_path=args.press_config,
+                radar_min_pool=args.radar_min_pool,
+                exclusive_count=args.exclusives,
+                exclusive_min_answers=args.exclusive_min_answers,
+                exclusive_max_answers=args.exclusive_max_answers,
                 topic_board_share=args.topic_board_share,
             )
             print(
@@ -309,6 +328,13 @@ def main(argv: list[str] | None = None) -> int:
                     f"(eligible players): {summary.press_countries_without_continent}"
                 )
             print(f"rounds per topic: {dict(sorted(summary.rounds_by_topic.items()))}")
+            if summary.radar is not None:
+                radar = summary.radar
+                print(
+                    f"radar: {radar.profiles_written} profiles, {radar.eligible_players} radar-eligible players, "
+                    f"pools {dict(sorted(radar.pool_by_topic.items()))}, UCL source of eligible players "
+                    f"{dict(sorted(radar.ucl_sources.items()))}"
+                )
         elif args.command == "link":
             client = WikidataClient(connection, refresh=args.refresh)
             # Registry order whatever the command line says: Transfermarkt first, so a person it knows as a

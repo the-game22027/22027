@@ -40,13 +40,12 @@ from kb.press import (
     load_press_config,
     measure_press_dataset,
 )
+from kb.radar_bundle import RadarBundle
 from kb.threads import FinalGoal, collect_thread_facts, thread_rounds
 from kb.topics import TOPIC_PIECES_KEY, TopicFacts, load_topics, tag_line_topics
 from kb.vaults import KNOCKOUT_STAGES, VaultMatch, vault_facts, vault_rounds
 
-GENERATOR_VERSION = (
-    "kb-generate-4"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027)
-)
+GENERATOR_VERSION = "kb-generate-5"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027); 5: RADAR, EXCLUSIVE
 CATEGORIES = [
     {"slug": "careers", "names": {"en": "Careers", "ar": "المسيرة"}},
     {"slug": "transfers", "names": {"en": "Transfers", "ar": "الانتقالات"}},
@@ -62,6 +61,8 @@ CATEGORIES = [
     {"slug": "bridges", "names": {"en": "Bridges", "ar": "الكوبري"}},
     {"slug": "threads", "names": {"en": "Threads", "ar": "الخيط"}},
     {"slug": "high-press", "names": {"en": "High press", "ar": "الضغط العالي"}},
+    {"slug": "radar", "names": {"en": "Radar", "ar": "الرادار"}},
+    {"slug": "exclusives", "names": {"en": "Exclusives", "ar": "انفرادة"}},
 ]
 
 
@@ -80,6 +81,8 @@ class BundleSummary:
     press_countries_without_continent: dict[str, int] = field(default_factory=dict)
     # Rounds per topic slug (07 §5.9), to see before import which topics can fill a battle.
     rounds_by_topic: dict[str, int] = field(default_factory=dict)
+    # RADAR (08 §22.4): profiles written, radar-eligible players, pool size per topic, UCL source of eligible players.
+    radar: "RadarBundle | None" = None
 
 
 def build_bundle(
@@ -125,6 +128,10 @@ def build_bundle(
     press_min_base_pool: int = 40,
     press_config_path: Path = PRESS_CONFIG_FILE,
     topic_board_share: float = 0.5,
+    radar_min_pool: int = 0,
+    exclusive_count: int = 0,
+    exclusive_min_answers: int = 8,
+    exclusive_max_answers: int = 30,
 ) -> BundleSummary:
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
     kb_version = _kb_version(connection)
@@ -294,6 +301,21 @@ def build_bundle(
         press_measurement = measure_press_dataset(press_dataset, min_base_pool=press_min_base_pool)
         lines = sorted(lines + press_dataset.rounds, key=lambda line: line["externalKey"])
 
+    if exclusive_count:
+        lines = sorted(
+            lines
+            + _exclusive_lines(
+                connection,
+                catalog,
+                kb_version,
+                count=exclusive_count,
+                min_answers=exclusive_min_answers,
+                max_answers=exclusive_max_answers,
+                known_share=auction_known_share,
+            ),
+            key=lambda line: line["externalKey"],
+        )
+
     entries = list(catalog.values())
     if catalog_min_player_sitelinks is not None:
         entries = _catalog_for_development(
@@ -306,6 +328,32 @@ def build_bundle(
             press_dataset,
             player_facts=[row for row in press_dataset.player_facts if row["externalRef"] in written],
         )
+    radar: RadarBundle | None = None
+    if radar_min_pool:
+        if press_dataset is None:
+            raise ValueError("--radar-min-pool needs --press-rounds: the profiles go on player-facts.jsonl")
+        # Imported here: kb.radar_data reads loaders from this module.
+        from kb.radar_bundle import build_radar_bundle
+        from kb.radar_data import load_radar_inputs
+        from kb.wikidata import WikidataClient
+
+        by_ref = {player.external_ref: player for player in players}
+        fact_rows = press_dataset.player_facts
+        inputs = load_radar_inputs(
+            connection, WikidataClient(connection), [row["externalRef"] for row in fact_rows]
+        )
+        rows, radar = build_radar_bundle(
+            fact_rows,
+            by_ref,
+            inputs,
+            {entry["externalRef"] for entry in entries},
+            topics,
+            topic_facts,
+            kb_version,
+            min_pool=radar_min_pool,
+        )
+        press_dataset = replace(press_dataset, player_facts=rows)
+        lines = sorted(lines + radar.rounds, key=lambda line: line["externalKey"])
     graph = None
     if links or one_two_count or bridge_count:
         # The graph only joins entities the written catalog keeps, so every link can be imported (08 §15.4).
@@ -341,13 +389,64 @@ def build_bundle(
         )
         lines = sorted(lines + seeds + boards, key=lambda line: line["externalKey"])
     for line in lines:
-        line["topics"] = tag_line_topics(line, topics, topic_facts, topic_board_share)
+        if "topics" not in line:  # RADAR pool lines name their topic themselves
+            line["topics"] = tag_line_topics(line, topics, topic_facts, topic_board_share)
         line.pop(TOPIC_PIECES_KEY, None)
     used = {slug for line in lines for slug in line["topics"]}
     listed = [{"slug": topic.slug, "names": topic.names} for topic in topics if topic.slug in used]
-    return _write_bundle(
+    summary = _write_bundle(
         out_dir, bundle_version, kb_version, lines, entries, graph, listed, press_dataset, press_measurement
     )
+    return replace(summary, radar=radar)
+
+
+def _exclusive_lines(
+    connection: psycopg.Connection,
+    catalog: dict[str, dict],
+    kb_version: str,
+    *,
+    count: int,
+    min_answers: int,
+    max_answers: int,
+    known_share: float,
+) -> list[dict]:
+    """EXCLUSIVE lots (08 §23.4): scorers, assisters, World Cup squads, winning squads, Ballon d'Or windows."""
+    from kb.auctions import shorten_team_names
+    from kb.exclusive_data import (
+        ballon_dor_window_lists,
+        load_final_winner_lists,
+        load_tournament_squad_lists,
+    )
+    from kb.exclusives import (
+        eligible_exclusive_lists,
+        exclusive_lots,
+        exclusive_round_lines,
+        lists_from_goal_lists,
+    )
+
+    def popularity_of(ref: str) -> int | None:
+        return catalog[ref]["popularity"] if catalog.get(ref, {}).get("kind") == "PLAYER" else None
+
+    def names_of(ref: str, kind: str) -> dict[str, str] | None:
+        entry = catalog.get(ref)
+        return shorten_team_names(entry["names"]) if entry and entry["kind"] == kind else None
+
+    label_of = load_label_lookup(connection)
+    goal_lists = [
+        (goal_list, names)
+        for goal_list in build_goal_lists(load_goal_rows(connection))
+        if goal_list.complete and (names := label_of(goal_list.team_ref)) is not None
+    ]
+    candidates = (
+        lists_from_goal_lists(goal_lists)
+        + load_tournament_squad_lists(connection, lambda ref: names_of(ref, "COUNTRY"))
+        + load_final_winner_lists(connection, lambda ref: names_of(ref, "CLUB") or names_of(ref, "COUNTRY"))
+        + ballon_dor_window_lists()
+    )
+    eligible = eligible_exclusive_lists(
+        candidates, popularity_of, min_answers=min_answers, max_answers=max_answers, known_share=known_share
+    )
+    return exclusive_round_lines(exclusive_lots(eligible, count), kb_version)
 
 
 def load_player_position_counts(connection: psycopg.Connection) -> dict[str, Counter[str]]:

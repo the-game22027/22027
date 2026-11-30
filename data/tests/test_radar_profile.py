@@ -104,3 +104,8 @@ def test_a_squad_member_who_never_played_follows_the_dec_93_rule():
     record_rule, _ = build_radar_profile(player(), inputs(world_cup=facts, played_needs_match_record=True))
     assert squad_rule.world_cup_status == "PLAYED"
     assert record_rule.world_cup_status == "NEVER"
+
+
+def test_a_birth_year_before_1900_is_unknown_so_the_import_never_sees_it():
+    profile, _ = build_radar_profile(player(birth_year=1872), inputs())
+    assert profile.born_year is None and not profile.is_complete
