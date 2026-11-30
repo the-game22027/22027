@@ -4,12 +4,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
-import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/home/presentation/view_models/match_details_view_model.dart';
@@ -62,31 +62,10 @@ class MatchDetailsScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Semantics(
-                  button: true,
-                  label: l10n.matchesDetailsBackTooltip,
-                  child: Material(
-                    color: NightMatchColors.raised,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () {
-                        if (context.canPop()) {
-                          context.pop();
-                        } else {
-                          context.go(AppRoutes.home);
-                        }
-                      },
-                      child: const SizedBox.square(
-                        dimension: MatchSizes.touchTarget,
-                        child: Icon(
-                          Icons.chevron_left_rounded,
-                          size: 24,
-                          color: NightMatchColors.ink,
-                        ),
-                      ),
-                    ),
-                  ),
+                BackIconButton(
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRoutes.home),
                 ),
                 Expanded(
                   child: Text(

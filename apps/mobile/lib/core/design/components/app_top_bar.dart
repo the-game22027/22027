@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/app_top_bar_buttons.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -16,6 +17,7 @@ class AppTopBar extends StatelessWidget {
   const AppTopBar({
     required this.initials,
     required this.onAvatarPressed,
+    required this.onNotificationsPressed,
     this.hasNews = false,
     super.key,
   });
@@ -29,6 +31,9 @@ class AppTopBar extends StatelessWidget {
 
   final String initials;
   final VoidCallback onAvatarPressed;
+
+  /// The bell: the notifications page is not built yet, so the shell only says so for now.
+  final VoidCallback onNotificationsPressed;
 
   /// A red dot on the avatar: requests or invites are waiting.
   final bool hasNews;
@@ -53,7 +58,12 @@ class AppTopBar extends StatelessWidget {
             children: [
               const _LogoAndName(),
               const Spacer(),
-              _AvatarButton(
+              TopBarBellButton(
+                tooltip: l10n.notificationsTooltip,
+                onPressed: onNotificationsPressed,
+              ),
+              const SizedBox(width: 2),
+              TopBarAvatarButton(
                 initials: initials,
                 hasNews: hasNews,
                 tooltip: l10n.sideMenuOpenButton,
@@ -103,72 +113,5 @@ class _LogoAndName extends StatelessWidget {
         ),
       ),
     ],
-  );
-}
-
-class _AvatarButton extends StatelessWidget {
-  const _AvatarButton({
-    required this.initials,
-    required this.hasNews,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final String initials;
-  final bool hasNews;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: tooltip,
-    excludeSemantics: true,
-    child: InkResponse(
-      onTap: onPressed,
-      radius: 26,
-      child: SizedBox.square(
-        dimension: MatchSizes.touchTarget,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: NightMatchColors.raisedHigh,
-                shape: BoxShape.circle,
-                border: Border.all(color: NightMatchColors.amber, width: 2),
-              ),
-              child: SizedBox.square(
-                dimension: 38,
-                child: Center(
-                  child: Text(
-                    initials,
-                    style: context.matchText.label.copyWith(
-                      color: NightMatchColors.amber,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (hasNews)
-              PositionedDirectional(
-                top: 3,
-                end: 3,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: NightMatchColors.wrong,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: NightMatchColors.pitchNight,
-                      width: 2,
-                    ),
-                  ),
-                  child: const SizedBox.square(dimension: 10),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
   );
 }

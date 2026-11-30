@@ -6,10 +6,12 @@ import 'package:the_game/app/shell/side_menu/side_menu_content.dart';
 import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_invite_banner_host.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_link_outcome_listener.dart';
+import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The four tabs under one fixed top bar and one floating bottom bar. Each tab keeps its own
 /// stack (go_router's stateful shell), so switching tabs never loses a player's place; the
@@ -55,6 +57,11 @@ class AppShell extends ConsumerWidget {
               child: AppTopBar(
                 initials: _initialsOf(profile?.displayName),
                 onAvatarPressed: () => Scaffold.of(context).openEndDrawer(),
+                // Placeholder until the notifications work (PO, 2026-11-30).
+                onNotificationsPressed: () => TopNotice.show(
+                  context,
+                  AppLocalizations.of(context).notificationsSoon,
+                ),
               ),
             ),
           ],

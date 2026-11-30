@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/components/world_icon_button.dart';
@@ -64,11 +65,7 @@ class GameSetupScreen extends ConsumerWidget {
                 // Back, the game's name in the middle, how to play (artboard `GameSetup`).
                 Row(
                   children: [
-                    WorldIconButton(
-                      icon: AppIcons.chevronStart,
-                      tooltip: l10n.playBackButton,
-                      onPressed: () => context.pop(),
-                    ),
+                    BackIconButton(onPressed: () => context.pop()),
                     Expanded(
                       child: Text(
                         guide.name,

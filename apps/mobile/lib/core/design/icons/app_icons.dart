@@ -10,6 +10,7 @@ enum AppIcons {
   ball('ball'),
   ballHeavy('ball-heavy'),
   ballThin('ball-thin'),
+  bell('bell'),
   calendar('calendar'),
   check('check'),
   checkHeavy('check-heavy'),

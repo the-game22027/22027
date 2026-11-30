@@ -2,7 +2,7 @@
 /// `AppIcon` in phase C of the UI overhaul and deletes its lines here; `material_icons_test.dart`
 /// fails on a file that uses `Icons.` and is not listed, and on a listed file that no longer does.
 const materialIconAllowlist = <String, Set<String>>{
-  'lib/core/design/components': {'screen_header.dart', 'status_views.dart'},
+  'lib/core/design/components': {'status_views.dart'},
   'lib/core/widgets': {'app_bar_shortcuts.dart'},
   'lib/features/account/presentation/views': {
     'account_screen.dart',
@@ -26,7 +26,6 @@ const materialIconAllowlist = <String, Set<String>>{
     'mines_turn_controls.dart',
   },
   'lib/features/battles/games/shared/presentation/widgets': {'game_guide.dart'},
-  'lib/features/home/presentation/views': {'match_details_screen.dart'},
   'lib/features/home/presentation/widgets': {'no_matches_view.dart'},
   'lib/features/leaderboards/presentation/widgets': {
     'leaderboard_controls.dart',

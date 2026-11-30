@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
-import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 
 /// The top of a pushed screen (artboard `ScreenHeader`): a round back button, the title, and an
@@ -23,7 +23,6 @@ class ScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRightToLeft = Directionality.of(context) == TextDirection.rtl;
     // Starts under the floodlight band, so the title and its action never cover a lamp.
     return Padding(
       padding: EdgeInsets.only(top: FloodlightSafeArea.topPaddingOf(context)),
@@ -36,22 +35,7 @@ class ScreenHeader extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Material(
-              color: NightMatchColors.raised,
-              shape: const CircleBorder(),
-              child: IconButton(
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                constraints: const BoxConstraints.tightFor(
-                  width: MatchSizes.touchTarget,
-                  height: MatchSizes.touchTarget,
-                ),
-                icon: Icon(
-                  isRightToLeft ? Icons.chevron_right : Icons.chevron_left,
-                  color: NightMatchColors.ink,
-                ),
-                onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-              ),
-            ),
+            BackIconButton(onPressed: onBack),
             const SizedBox(width: MatchSpacing.medium),
             Expanded(
               child: Text(

@@ -2307,6 +2307,14 @@
     "description": "Splash (Carbon's splash block, screens-plan §4)."
   },
   "roomCloseButton": "Close the room",
+  "notificationsTooltip": "Notifications",
+  "notificationsSoon": "Notifications are coming soon",
+  "battleExitTooltip": "Leave the match",
+  "battleExitTitle": "Leave the match?",
+  "battleExitBody": "You take last place, and your opponent plays on.",
+  "battleExitRoomBody": "You take last place and leave the room; the others play on without you.",
+  "battleExitStayButton": "Keep playing",
+  "battleExitGoButton": "Leave",
   "rpsTitle": "Who starts?",
   "rpsSubtitle": "Rock, paper, scissors.. the winner plays first.",
   "rpsRock": "Rock",
@@ -2344,7 +2352,8 @@
   "@roomEditButton": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
-  "roomEndedClosed": "The host closed the room.",
+  "roomEndedClosed": "The host left the room",
+  "roomEndedClosedDetail": "The room is closed.",
   "@roomEndedClosed": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
