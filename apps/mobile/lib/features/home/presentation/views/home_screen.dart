@@ -95,6 +95,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   sliver: SliverList.list(
                     children: [
+                      const SizedBox(height: MatchSpacing.medium),
                       MatchesTitleRow(
                         chosenCount: chosen.length,
                         onOpenFilter: hubState == null

@@ -20,7 +20,7 @@ class GlassEdge extends StatelessWidget {
   final BorderRadius borderRadius;
   final Widget child;
 
-  static const _edgeWidth = 1.0;
+  static const _edgeWidth = 0.5;
 
   @override
   Widget build(BuildContext context) => Stack(
