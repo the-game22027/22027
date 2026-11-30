@@ -36,6 +36,10 @@ from kb.linking import (
 from kb.wikidata import Row, WikidataClient, external_ref_from_qid, qid_from_uri
 
 SOURCE = "fjelstul"
+# The squads of the men's World Cups 1930-1998 are linked for RADAR only (08 §22.4), as a source of their own, so
+# `kb link --source fjelstul` and the questions keep their 2000 start (DEC-67).
+OLD_SQUADS_SOURCE = "fjelstul_squads"
+OLD_SQUADS_TIER = 3
 # DEC-67: matches before 2000 never become questions; the women's World Cup is out of scope. Enforced here
 # as well as by the tier list, so a mistake in tiers.toml cannot pull those tournaments in.
 FIRST_YEAR_IN_SCOPE = 2000
@@ -154,6 +158,28 @@ def collect_fjelstul_candidates(connection: psycopg.Connection, tiers: dict[str,
     return candidates
 
 
+def collect_old_world_cup_squad_candidates(connection: psycopg.Connection) -> list[LinkCandidate]:
+    """Players in the squads of the men's World Cups before 2000 that the 2000-on `fjelstul` link does not hold."""
+    candidates = []
+    for source_id, given_name, family_name, link, birth_date in connection.execute(
+        """SELECT DISTINCT s.player_id, p.given_name, p.family_name, p.player_wikipedia_link, p.birth_date
+           FROM raw.fjelstul__squads s
+           JOIN raw.fjelstul__tournaments t USING (tournament_id)
+           LEFT JOIN raw.fjelstul__players p USING (player_id)
+           WHERE position(%s in t.tournament_name) > 0 AND t.year::int < %s
+             AND NOT EXISTS (SELECT 1 FROM core.entity_xref x WHERE x.source = %s
+                             AND x.source_kind = 'PLAYER' AND x.source_id = s.player_id)""",
+        (MENS_TOURNAMENT_MARKER, FIRST_YEAR_IN_SCOPE, SOURCE),
+    ):
+        names = [n for n in (given_name, family_name) if n and n != "not applicable"]
+        candidates.append(
+            LinkCandidate(
+                "PLAYER", source_id, OLD_SQUADS_TIER, " ".join(names), link, year_from_date_text(birth_date)
+            )
+        )
+    return candidates
+
+
 def find_wikidata_items_by_wikipedia_article(
     client: WikidataClient, articles: Iterable[str]
 ) -> ArticleMatches:
@@ -244,15 +270,18 @@ def link_fjelstul(
     log: Callable[[str], None] = print,
     review_dir: Path = REVIEW_DIR,
     tiers: dict[str, int] | None = None,
+    source: str = SOURCE,
+    candidates: list[LinkCandidate] | None = None,
 ) -> LinkReport:
-    """Replace every Fjelstul link, adding the linked entities the knowledge base does not have yet."""
-    candidates = collect_fjelstul_candidates(
-        connection, load_competition_tiers(SOURCE) if tiers is None else tiers
-    )
+    """Replace every link of `source`, adding the linked entities the knowledge base does not have yet."""
+    if candidates is None:
+        candidates = collect_fjelstul_candidates(
+            connection, load_competition_tiers(SOURCE) if tiers is None else tiers
+        )
     per_kind: dict[str, int] = defaultdict(int)
     for candidate in candidates:
         per_kind[candidate.kind] += 1
-    log(f"fjelstul ids: {dict(per_kind)}")
+    log(f"{source} ids: {dict(per_kind)}")
     articles = {a for c in candidates if (a := normalize_wikipedia_article_url(c.wikipedia_link))}
     matches = find_wikidata_items_by_wikipedia_article(client, articles)
     existing_kinds, existing_birth_years = load_existing_entities(connection)
@@ -280,7 +309,24 @@ def link_fjelstul(
     for entity in new_entities.entities.values():
         new_per_kind[entity["kind"]] += 1
     log(f"new entities per kind: {dict(new_per_kind)}")
-    path = write_link_review_file(SOURCE, plan.report.review_rows, review_dir)
+    path = write_link_review_file(source, plan.report.review_rows, review_dir)
     log(f"{len(plan.report.review_rows):,} unlinked ids → {path}")
-    store_links(connection, SOURCE, links, new_entities, method="WIKIPEDIA_LINK")
+    store_links(connection, source, links, new_entities, method="WIKIPEDIA_LINK")
     return plan.report
+
+
+def link_old_world_cup_squads(
+    connection: psycopg.Connection,
+    client: WikidataClient,
+    log: Callable[[str], None] = print,
+    review_dir: Path = REVIEW_DIR,
+) -> LinkReport:
+    """Link the squad players of the men's World Cups 1930-1998 to Wikidata, in the `fjelstul_squads` source."""
+    return link_fjelstul(
+        connection,
+        client,
+        log,
+        review_dir,
+        source=OLD_SQUADS_SOURCE,
+        candidates=collect_old_world_cup_squad_candidates(connection),
+    )
