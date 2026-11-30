@@ -96,6 +96,20 @@ GameGuide describeGameGuide(
       l10n.playHighPressStep3,
     ],
   ),
+  GameType.radar => GameGuide(
+    name: l10n.playRadarName,
+    tagline: l10n.playRadarTagline,
+    steps: [l10n.playRadarStep1, l10n.playRadarStep2, l10n.playRadarStep3],
+  ),
+  GameType.exclusive => GameGuide(
+    name: l10n.playExclusiveName,
+    tagline: l10n.playExclusiveTagline,
+    steps: [
+      l10n.playExclusiveStep1,
+      l10n.playExclusiveStep2,
+      l10n.playExclusiveStep3,
+    ],
+  ),
   GameType.imposter || GameType.unknown => GameGuide(
     name: l10n.playImposterName,
     tagline: l10n.playImposterTagline,
@@ -116,6 +130,8 @@ String describeGameSeats(
   GameSeats.duel => isLong ? l10n.playSeatsDuelLong : l10n.playSeatsDuel,
   GameSeats.twoOrMore =>
     isLong ? l10n.playSeatsTwoOrMoreLong : l10n.playSeatsTwoOrMore,
+  GameSeats.threeOrMore =>
+    isLong ? l10n.playSeatsThreeOrMoreLong : l10n.playSeatsThreeOrMore,
   GameSeats.fourOrMore =>
     isLong ? l10n.playSeatsFourOrMoreLong : l10n.playSeatsFourOrMore,
 };
@@ -134,5 +150,7 @@ IconData findGameIcon(GameType gameType) => switch (gameType) {
   GameType.bridge => Icons.linear_scale_rounded,
   GameType.thread => Icons.timeline_rounded,
   GameType.highPress => Icons.layers_outlined,
+  GameType.radar => Icons.radar_rounded,
+  GameType.exclusive => Icons.groups_outlined,
   GameType.imposter || GameType.unknown => Icons.theater_comedy_outlined,
 };

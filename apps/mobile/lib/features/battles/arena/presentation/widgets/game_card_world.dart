@@ -20,6 +20,8 @@ WorldArts findWorldOfGame(GameType gameType) => switch (gameType) {
   GameType.thread => WorldArts.threadLine,
   GameType.highPress => WorldArts.highPress,
   GameType.imposter ||
+  GameType.radar ||
+  GameType.exclusive ||
   GameType.career ||
   GameType.unknown => WorldArts.spotlight,
 };
