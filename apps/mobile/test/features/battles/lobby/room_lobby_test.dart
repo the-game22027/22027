@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/waiting_note.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../support/battle_session_harness.dart';
@@ -50,6 +51,13 @@ void main() {
     expect(find.text('ابدأ الماتش'), findsNothing);
     expect(find.text('عدّل'), findsNothing);
     expect(find.text('اخرج من الأوضة'), findsOneWidget);
+    // The wait is a status line, not something that looks like a button.
+    final waiting = find.byType(WaitingNote);
+    expect(waiting, findsOneWidget);
+    expect(
+      find.descendant(of: waiting, matching: find.byType(InkWell)),
+      findsNothing,
+    );
     expect(find.byTooltip('اطرد Player u-3'), findsNothing);
     await expectLater(
       find.byType(MaterialApp),

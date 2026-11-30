@@ -89,14 +89,15 @@ class RoomLobbyScreen extends ConsumerWidget {
   void _leaveLobby(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final reason = ref.read(lobbyViewModelProvider).endReason;
-    final message = switch (reason) {
-      'REMOVED' => l10n.roomEndedRemoved,
-      'HOST_CLOSED' => l10n.roomEndedClosed,
-      _ => null,
+    final (message, detail) = switch (reason) {
+      'REMOVED' => (l10n.roomEndedRemoved, null),
+      // The host left, and with them the room: not a removal, so its own title.
+      'HOST_CLOSED' => (l10n.roomEndedClosed, l10n.roomEndedClosedDetail),
+      _ => (null, null),
     };
     context.go(AppRoutes.play);
     if (message != null) {
-      TopNotice.show(context, message);
+      TopNotice.show(context, message, detail: detail);
     }
   }
 

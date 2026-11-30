@@ -1,6 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:the_game/core/design/components/confirm_sheet.dart';
+import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_player.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
+import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
 import 'package:the_game/features/battles/games/shared/presentation/widgets/game_guide.dart';
@@ -8,7 +15,7 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The [BattleBar] of the battle as the server last described it: the two players and their
 /// points, the current game and round, and the segment dots.
-class BattleBarOfState extends StatelessWidget {
+class BattleBarOfState extends ConsumerWidget {
   const BattleBarOfState({required this.battle, this.roundLabel, super.key});
 
   final BattleState battle;
@@ -17,7 +24,7 @@ class BattleBarOfState extends StatelessWidget {
   final String? roundLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     BattleBarSide sideOf(BattlePlayer? player) => BattleBarSide(
       initials: findInitialsOfName(player?.displayName ?? ''),
@@ -37,8 +44,29 @@ class BattleBarOfState extends StatelessWidget {
               : l10n.battleRoundNumber(roundNo)),
       segmentCount: battle.segments.isEmpty ? 1 : battle.segments.length,
       segmentNo: battle.currentSegmentNo,
+      onExit: battle.isFinished
+          ? null
+          : () => unawaited(_askAndLeave(context, ref)),
     );
   }
+}
+
+/// Asks, then leaves the battle for good and goes back to the arena.
+Future<void> _askAndLeave(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  // The bar goes away with the battle, so ask the router before.
+  final router = GoRouter.of(context);
+  final isRoom = ref.read(battleSessionProvider).battle?.isRoomBattle ?? false;
+  final leaves = await askToConfirm(
+    context,
+    title: l10n.battleExitTitle,
+    body: isRoom ? l10n.battleExitRoomBody : l10n.battleExitBody,
+    stayLabel: l10n.battleExitStayButton,
+    goLabel: l10n.battleExitGoButton,
+  );
+  if (!leaves || !context.mounted) return;
+  await ref.read(battleSessionProvider.notifier).leaveRunningBattle();
+  router.go(AppRoutes.play);
 }
 
 extension on BattleBarSide {

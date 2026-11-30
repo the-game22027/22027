@@ -74,7 +74,7 @@ void main() {
       expect(sentRoomCalls(), hasLength(1));
       expect(find.byType(RoomLobbyScreen), findsNothing);
       // The host closed it: no "the host closed the room" notice for the host.
-      expect(find.text('الهوست قفل الأوضة.'), findsNothing);
+      expect(find.text('الهوست خرج من الأوضة'), findsNothing);
     });
   });
 
@@ -91,7 +91,25 @@ void main() {
       );
       await settle(tester);
       expect(find.byType(RoomLobbyScreen), findsNothing);
-      expect(find.text('الهوست قفل الأوضة.'), findsOneWidget);
+      expect(find.text('الهوست خرج من الأوضة'), findsOneWidget);
+      expect(find.text('الأوضة اتقفلت.'), findsOneWidget);
+      expect(find.textContaining('طردك'), findsNothing);
     },
   );
+
+  testWidgets('the host hears no notice about the close of their own room', (
+    tester,
+  ) async {
+    await openLobby(tester, myUserId: 'u-1');
+    harness.socket.receive(
+      'room:closed',
+      roomEnvelope('room:closed', 2, {
+        'roomId': 'r-1',
+        'reason': 'HOST_CLOSED',
+      }),
+    );
+    await settle(tester);
+    expect(find.byType(RoomLobbyScreen), findsNothing);
+    expect(find.text('الهوست خرج من الأوضة'), findsNothing);
+  });
 }
