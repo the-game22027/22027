@@ -16,6 +16,7 @@ export interface ProviderTeam {
   readonly shortName: string | null;
   readonly type: string;
   readonly countryCode: string | null;
+  readonly crestUrl?: string | null;
 }
 
 export interface ProviderMatch extends IncomingMatch {
@@ -45,6 +46,18 @@ export interface FootballDataProvider {
   listCompetitions(): Promise<ProviderCompetition[]>;
   listFixtures(range: { readonly from: Date; readonly to: Date }): Promise<ProviderMatch[]>;
   getSquads(providerMatchId: string): Promise<ProviderSquadPlayer[]>;
+}
+
+/**
+ * Thrown by a football provider adapter when the upstream API rejects a call for a reason that
+ * retrying cannot resolve (such as a subscription plan restriction). Workers convert this into a
+ * non-retried failure instead of exhausting retries and burning quota.
+ */
+export class NonRetryableFootballProviderError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NonRetryableFootballProviderError';
+  }
 }
 
 export const FOOTBALL_DATA_PROVIDER = Symbol('FOOTBALL_DATA_PROVIDER');
