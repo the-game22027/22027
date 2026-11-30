@@ -19,16 +19,10 @@
       "count": 3,
       "pool": [
         { "gameType": "BUZZER", "roundCount": 3 },
-        { "gameType": "WHO_IS_PLAYER", "roundCount": 2 },
         { "gameType": "GRID", "roundCount": 1 },
         { "gameType": "MINES", "roundCount": 1 },
-        { "gameType": "AUCTION", "roundCount": 1 },
-        { "gameType": "HEX", "roundCount": 1 },
         { "gameType": "LINEUP", "roundCount": 1 },
-        { "gameType": "VAULT", "roundCount": 1 },
-        { "gameType": "ONE_TWO", "roundCount": 1 },
-        { "gameType": "BRIDGE", "roundCount": 1 },
-        { "gameType": "THREAD", "roundCount": 1 }
+        { "gameType": "VAULT", "roundCount": 1 }
       ]
     }
   },

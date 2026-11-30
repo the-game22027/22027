@@ -83,7 +83,7 @@ void main() {
     await openSetup(tester);
     expect(find.text('الألعاب بالترتيب'), findsOneWidget);
     expect(find.text('3 من 5 ألعاب'), findsOneWidget);
-    expect(find.text('11 جولة · حوالي 12 دقيقة'), findsOneWidget);
+    expect(find.text('13 جولة · حوالي 14 دقيقة'), findsOneWidget);
     expect(find.text('الإسباني'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
@@ -95,7 +95,7 @@ void main() {
     await openSetup(tester);
     await tester.tap(find.text('طويل'));
     await tester.pump();
-    expect(find.text('22 جولة · حوالي 25 دقيقة'), findsOneWidget);
+    expect(find.text('26 جولة · حوالي 29 دقيقة'), findsOneWidget);
   });
 
   testWidgets('adding a game past five is refused by the screen', (
@@ -129,7 +129,7 @@ void main() {
         'segments': [
           {'gameType': 'BUZZER', 'roundCount': 5},
           {'gameType': 'VAULT', 'roundCount': 5},
-          {'gameType': 'HEX', 'roundCount': 1},
+          {'gameType': 'GRID', 'roundCount': 3},
         ],
         'topics': ['la-liga'],
         'difficultyLevel': 'HARD',

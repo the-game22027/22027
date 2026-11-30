@@ -15,10 +15,10 @@ class RoomDraft {
     this.level = RoomDifficultyLevel.mixed,
   });
 
-  /// The first draft: the buzzer, the vault and the attack at their official counts.
+  /// The first draft: the buzzer, the vault and the tic-tac-toe at their official counts.
   factory RoomDraft.starter() => RoomDraft(
     segments: [
-      for (final gameType in [GameType.buzzer, GameType.vault, GameType.hex])
+      for (final gameType in [GameType.buzzer, GameType.vault, GameType.grid])
         RoomSegment(
           gameType: gameType,
           roundCount: findRoundLimits(gameType).officialRounds,
