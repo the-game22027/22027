@@ -116,4 +116,34 @@ describe('loadConfig', () => {
   it('rejects a USERNAME_PATTERN that is not a regular expression', () => {
     expect(issuesOf({ ...valid, USERNAME_PATTERN: '[' })).toContain('USERNAME_PATTERN');
   });
+
+  it('defaults football provider to mock and ignores an empty API_FOOTBALL_KEY', () => {
+    const config = loadConfig({ ...valid, API_FOOTBALL_KEY: '   ' });
+    expect(config.footballSync.provider).toBe('mock');
+    expect(config.footballSync.apiFootball.apiKey).toBeUndefined();
+    expect(config.footballSync.apiFootball.maxDaysPerSync).toBe(7);
+    expect(config.footballSync.apiFootball.maxSquadRequestsPerSync).toBe(10);
+  });
+
+  it('requires API_FOOTBALL_KEY when FOOTBALL_PROVIDER is api-football', () => {
+    expect(issuesOf({ ...valid, FOOTBALL_PROVIDER: 'api-football' })).toContain('API_FOOTBALL_KEY');
+    expect(issuesOf({ ...valid, FOOTBALL_PROVIDER: 'api-football', API_FOOTBALL_KEY: '' })).toContain(
+      'API_FOOTBALL_KEY',
+    );
+    const config = loadConfig({
+      ...valid,
+      FOOTBALL_PROVIDER: 'api-football',
+      API_FOOTBALL_KEY: 'secret-key',
+      API_FOOTBALL_LEAGUE_IDS: '39, 140',
+    });
+    expect(config.footballSync.provider).toBe('api-football');
+    expect(config.footballSync.apiFootball.leagueIds).toEqual([39, 140]);
+  });
+
+  it('rejects malformed API_FOOTBALL_LEAGUE_IDS or trailing slash in API_FOOTBALL_BASE_URL', () => {
+    expect(issuesOf({ ...valid, API_FOOTBALL_LEAGUE_IDS: '39,abc' })).toContain('API_FOOTBALL_LEAGUE_IDS');
+    expect(issuesOf({ ...valid, API_FOOTBALL_BASE_URL: 'https://v3.football.api-sports.io/' })).toContain(
+      'API_FOOTBALL_BASE_URL',
+    );
+  });
 });
