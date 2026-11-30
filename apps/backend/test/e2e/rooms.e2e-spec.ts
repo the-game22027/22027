@@ -10,7 +10,7 @@ import { QuestionBankCliModule } from '../../src/modules/question-bank/question-
 import { CoreModule } from '../../src/shared/infrastructure/core.module';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
 import { writeBattleConfigFile } from '../support/battle-config';
-import { bundle, imposterFixture, vaultLine, withTopics } from '../support/question-bundles';
+import { bundle, exclusiveFixture, imposterFixture, vaultLine, withTopics } from '../support/question-bundles';
 import { devSignIn } from '../support/sign-in';
 import { createApiTestApp, testConfig } from '../support/test-app';
 
@@ -60,6 +60,13 @@ function writeRoomBattleConfig(idleMs: number, maxPlayers = 3): string {
       voteMs: 2_500,
       guessMs: 5_000,
     });
+    Object.assign(config.gameTypes['EXCLUSIVE'] ?? {}, {
+      roundCount: 3,
+      pickMs: 3_000,
+      writeMs: 8_000,
+      revealStepMs: 20,
+      revealHoldMs: 50,
+    });
   });
 }
 
@@ -69,6 +76,7 @@ describe('private rooms (e2e)', () => {
   const sockets: Socket[] = [];
 
   const imposter = imposterFixture();
+  const exclusive = exclusiveFixture();
   // Two more vaults (same code) tagged with a topic of this run; five more topics listed with no rounds (08 §8.1).
   const topic = `topic-${randomUUID().slice(0, 8)}`;
   const emptyTopics = [1, 2, 3, 4, 5].map((n) => `${topic}-empty-${String(n)}`);
@@ -93,8 +101,9 @@ describe('private rooms (e2e)', () => {
               ...taggedVaultKeys.map((key) => ({ ...vaultLine(key), topics: [topic] })),
               imposter.line(`test:${randomUUID()}`),
               imposter.line(`test:${randomUUID()}`),
+              ...[1, 2, 3].map(() => exclusive.line(`test:${randomUUID()}`)),
             ],
-            imposter.entities,
+            [...imposter.entities, ...exclusive.entities],
           ),
           [topic, ...emptyTopics],
         ),
@@ -523,6 +532,157 @@ describe('private rooms (e2e)', () => {
       // Three right votes (1 each, none alone) against the imposter's right guess (2): the imposter wins.
       const completed = await liar.waitFor('battle:completed', ofBattle);
       expect(completed.data).toMatchObject({ endReason: 'COMPLETED', you: { placement: 1, score: 2 } });
+    });
+  });
+
+  describe('EXCLUSIVE in a room of three', () => {
+    beforeAll(() => startApp(60_000, 3));
+    afterAll(() => app.close());
+
+    it('refuses matchmaking and two players, then plays: a captain picks, secret entries, a read, the reveal, every player captain once', async () => {
+      const host = await connectPlayer();
+      await host
+        .queue('EXCLUSIVE')
+        .expect(409)
+        .expect((res) => expect(res.body.code).toBe('GAME_TYPE_UNAVAILABLE'));
+      const [second, third] = [await connectPlayer(), await connectPlayer()];
+      const room = (await host.create('EXCLUSIVE').expect(201)).body as RoomBody;
+      await second.join(room.code).expect(200);
+      await host
+        .start(room.id)
+        .expect(409)
+        .expect((res) => expect(res.body.code).toBe('GAME_TYPE_PLAYER_COUNT'));
+      await third.join(room.code).expect(200);
+
+      const battleId = ((await host.start(room.id).expect(202)).body as { battleId: string }).battleId;
+      const players = [host, second, third];
+      const byParticipant = new Map<string, Player>();
+      for (const player of players) {
+        const found = await player.waitFor('battle:found', (event) => event.battleId === battleId);
+        byParticipant.set(found.data['youParticipantId'] as string, player);
+        await player.send('battle:ready', { battleId });
+      }
+      const ofBattle = (event: ServerEvent) => event.battleId === battleId;
+      const idOf = (player: Player) => [...byParticipant].find(([, other]) => other === player)?.[0] ?? '';
+      const names = (list: number, ...indexes: number[]) => indexes.map((i) => exclusive.lists[list][i].names.en);
+
+      // ---- round 1 ----
+      const starts = await Promise.all(players.map((player) => player.waitFor('round:start', ofBattle)));
+      const order = starts[0].data['order'] as string[];
+      expect(order).toHaveLength(3);
+      const captain = byParticipant.get(starts[0].data['captainId'] as string) as Player;
+      expect(starts[0].data['captainId']).toBe(order[0]);
+      const lists = starts[0].data['lists'] as { title: string; answerCount: number }[];
+      expect(lists.map((list) => list.answerCount)).toEqual([10, 9, 8]);
+      const [a, b, c] = [captain, ...players.filter((player) => player !== captain)];
+
+      expect(await b.send('exclusive:pick', { battleId, roundNo: 1, list: 0 })).toMatchObject({
+        accepted: false,
+        code: 'NOT_CAPTAIN',
+      });
+      expect(await b.send('exclusive:write', { battleId, roundNo: 1, slot: 0, answer: { text: 'x' } })).toMatchObject({
+        accepted: false,
+        code: 'NOT_WRITING',
+      });
+      expect(await captain.send('exclusive:pick', { battleId, roundNo: 1, list: 0 })).toMatchObject({ accepted: true });
+      const picked = await host.waitFor('exclusive:picked', ofBattle);
+      expect(picked.data).toMatchObject({
+        list: 0,
+        answerCount: 10,
+        auto: false,
+        slots: 3,
+        readSlot: 2,
+        readsPerRound: 1,
+      });
+
+      const write = (player: Player, slot: number, text: string) =>
+        player.send('exclusive:write', { battleId, roundNo: 1, slot, answer: { text } });
+      expect(await write(a, 5, 'x')).toMatchObject({ accepted: false, code: 'INVALID_SLOT' });
+      // a: one exclusive and one clash; b: the same clash, a name from another list (wrong), and a read on a;
+      // c: the clash too, and an exclusive of its own.
+      expect(await write(a, 0, names(0, 0)[0])).toMatchObject({
+        accepted: true,
+        data: { entries: [{ slot: 0, kind: 'NAME' }] },
+      });
+      await write(a, 1, names(0, 1)[0]);
+      await write(b, 0, names(0, 1)[0]);
+      await write(b, 1, names(1, 0)[0]);
+      expect(
+        await b.send('exclusive:read', { battleId, roundNo: 1, targetId: idOf(a), answer: { text: names(0, 0)[0] } }),
+      ).toMatchObject({ accepted: true });
+      expect(await write(b, 2, 'x')).toMatchObject({ accepted: false, code: 'SLOT_IS_READ' });
+      await write(c, 0, names(0, 1)[0]);
+      await write(c, 1, names(0, 2)[0]);
+      expect(
+        await a.send('exclusive:read', { battleId, roundNo: 1, targetId: idOf(a), answer: { text: 'x' } }),
+      ).toMatchObject({
+        accepted: false,
+        code: 'INVALID_TARGET',
+      });
+
+      // What the others saw: counts only, and a reconnecting player's snapshot holds only their own slots (08 §23.2).
+      for (const event of host.events.filter((event) => event.type === 'exclusive:progress')) {
+        expect(Object.keys(event.data).sort()).toEqual(['filled', 'locked', 'participantId', 'roundNo']);
+      }
+      const resync = (await c.send('battle:resync', { battleId, lastSeq: 0 })) as unknown as {
+        accepted: boolean;
+        snapshot: object;
+      };
+      expect(resync.accepted).toBe(true);
+      const snapshot = JSON.stringify(resync.snapshot);
+      expect(snapshot).toContain(names(0, 2)[0]);
+      for (const text of [names(0, 0)[0], names(1, 0)[0]]) expect(snapshot).not.toContain(text);
+      // Before the reveal, no player's events carry a name only another player wrote.
+      const seenBy = (player: Player) => JSON.stringify(player.events.map((event) => event.data));
+      expect(seenBy(a)).not.toContain(names(0, 2)[0]);
+      expect(seenBy(a)).not.toContain(names(1, 0)[0]);
+      expect(seenBy(b)).not.toContain(names(0, 2)[0]);
+      expect(seenBy(c)).not.toContain(names(1, 0)[0]);
+
+      for (const player of players)
+        expect(await player.send('exclusive:lock', { battleId, roundNo: 1 })).toMatchObject({ accepted: true });
+      expect(await write(a, 0, 'late')).toMatchObject({ accepted: false });
+      const result = await host.waitFor('round:result', (event) => ofBattle(event) && event.data['roundNo'] === 1);
+      const reveal = result.data['reveal'] as {
+        rows: {
+          kind: string;
+          entity?: { name: string };
+          participantIds: string[];
+          targetId?: string;
+          points: Record<string, number>;
+        }[];
+        unsaid: unknown[];
+        title: string;
+      };
+      const kindsInOrder = reveal.rows.map((row) => row.kind);
+      expect(kindsInOrder.filter((kind) => kind === 'BURNED')).toHaveLength(1);
+      expect(kindsInOrder.filter((kind) => kind === 'CLASH')).toHaveLength(1);
+      expect(kindsInOrder.filter((kind) => kind === 'EXCLUSIVE')).toHaveLength(1);
+      expect(kindsInOrder.slice(-2)).toEqual(['WRONG', 'READ_HIT']);
+      expect(reveal.unsaid.length).toBeGreaterThan(0);
+      const points = Object.fromEntries(
+        (result.data['points'] as { participantId: string; points: number }[]).map((p) => [p.participantId, p.points]),
+      );
+      // a: its exclusive was burned, its clash scores 0; b: clash 0, wrong -1, read +3; c: clash 0, exclusive +2.
+      expect(points).toEqual({ [idOf(a)]: 0, [idOf(b)]: 2, [idOf(c)]: 2 });
+      expect(reveal.rows.find((row) => row.kind === 'WRONG')?.entity?.name).toBe(names(1, 0)[0]);
+
+      // ---- rounds 2 and 3: the captain rotates through the order, everyone locks at once ----
+      for (const roundNo of [2, 3]) {
+        const start = await host.waitFor(
+          'round:start',
+          (event) => ofBattle(event) && event.data['roundNo'] === roundNo,
+        );
+        expect(start.data['captainId']).toBe(order[roundNo - 1]);
+        const roundCaptain = byParticipant.get(order[roundNo - 1]) as Player;
+        expect(await roundCaptain.send('exclusive:pick', { battleId, roundNo, list: 1 })).toMatchObject({
+          accepted: true,
+        });
+        for (const player of players) await player.send('exclusive:lock', { battleId, roundNo });
+        await host.waitFor('round:result', (event) => ofBattle(event) && event.data['roundNo'] === roundNo);
+      }
+      const completed = await b.waitFor('battle:completed', ofBattle);
+      expect(completed.data).toMatchObject({ endReason: 'COMPLETED' });
     });
   });
 

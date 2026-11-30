@@ -157,6 +157,7 @@ const gameBodySchemas = {
   BRIDGE: z.strictObject({ size: z.number().int(), clubs: z.array(externalRef) }),
   IMPOSTER: z.strictObject({ secret: externalRef }),
   HIGH_PRESS: z.strictObject({ baseCardId: nonEmpty }),
+  EXCLUSIVE: z.strictObject({ lists: z.array(z.strictObject({ kind: nonEmpty, title: localizedText })) }),
   RADAR: z.strictObject({ pool: z.strictObject({ topic: nonEmpty.nullable() }) }),
   THREAD: z.strictObject({
     rooms: z.array(
@@ -362,6 +363,10 @@ const toGameBody = (gameType: GameBody['gameType'], content: unknown): { body: G
     }
     case 'HIGH_PRESS': {
       const result = gameBodySchemas.HIGH_PRESS.safeParse(content);
+      return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
+    }
+    case 'EXCLUSIVE': {
+      const result = gameBodySchemas.EXCLUSIVE.safeParse(content);
       return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
     }
     case 'RADAR': {

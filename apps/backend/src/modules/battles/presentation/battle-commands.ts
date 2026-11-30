@@ -93,6 +93,25 @@ export const radarGuessCommand = z.object({
 });
 /** `radar:scout` carries nothing but the round. */
 export const radarScoutCommand = pressCallCommand;
+/** EXCLUSIVE (08 §23.3): the slot is checked by the rules (`INVALID_SLOT`); texts are judged only at the reveal. */
+export const exclusivePickCommand = z.object({ clientMsgId, battleId, roundNo, list: z.number().int().min(0).max(2) });
+export const exclusiveWriteCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  slot: z.number().int().min(0).max(9),
+  answer: z.strictObject({ text: answerText }),
+});
+export const exclusiveClearCommand = z.object({ clientMsgId, battleId, roundNo, slot: z.number().int().min(0).max(9) });
+export const exclusiveReadCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  targetId: z.uuid(),
+  answer: z.strictObject({ text: answerText }),
+});
+/** `exclusive:lock` carries nothing but the round. */
+export const exclusiveLockCommand = pressCallCommand;
 export const bridgePickCommand = z.object({ clientMsgId, battleId, roundNo, line: z.number().int().min(0) });
 export const minesTextCommand = z.object({
   clientMsgId,

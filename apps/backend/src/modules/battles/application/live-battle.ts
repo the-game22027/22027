@@ -34,6 +34,7 @@ import type {
   ImposterGameSettings,
   HighPressGameSettings,
   RadarGameSettings,
+  ExclusiveGameSettings,
   BattleConfigSnapshot,
   BattleSegmentSnapshot,
   GameSettings,
@@ -56,6 +57,7 @@ import { ThreadRoundRunner } from './rounds/thread-round-runner';
 import { ImposterRoundRunner } from './rounds/imposter-round-runner';
 import { HighPressRoundRunner } from './rounds/high-press-round-runner';
 import { RadarRoundRunner } from './rounds/radar-round-runner';
+import { ExclusiveRoundRunner } from './rounds/exclusive-round-runner';
 import { MinesRoundRunner } from './rounds/mines-round-runner';
 import { RevealRoundRunner } from './rounds/reveal-round-runner';
 import type {
@@ -652,6 +654,15 @@ export class LiveBattle {
           host,
         );
         break;
+      case 'EXCLUSIVE':
+        this.runner = new ExclusiveRoundRunner(
+          roundNo,
+          content,
+          this.game as ExclusiveGameSettings,
+          latencyGraceMs,
+          host,
+        );
+        break;
       case 'RADAR':
         this.runner = new RadarRoundRunner(roundNo, content, this.game as RadarGameSettings, latencyGraceMs, host);
         break;
@@ -688,7 +699,13 @@ export class LiveBattle {
   private async recordRoundAction(action: RoundAction): Promise<void> {
     if (!this.runner) return;
     this.roundActionCount += 1;
-    const isTimeout = action.kind === 'ANSWER_TIMEOUT' || action.kind === 'TURN_TIMEOUT';
+    // A timeout, and the entries of an EXCLUSIVE reveal, belong to no command: the reveal records every entry of every
+    // player at once, so none can carry the clientMsgId of the lock that closed the round.
+    const isTimeout =
+      action.kind === 'ANSWER_TIMEOUT' ||
+      action.kind === 'TURN_TIMEOUT' ||
+      action.kind === 'EXCLUSIVE_WRITE' ||
+      action.kind === 'EXCLUSIVE_READ';
     await this.deps.repository.recordRoundAction(
       this.id,
       this.runner.roundNo,
@@ -731,8 +748,10 @@ export class LiveBattle {
     }));
     if (this.status !== 'IN_PROGRESS') return;
     if (this.roundsPlayedInSegment < this.segment.roundCount && !this.hasAnyoneReachedTargetScore()) {
-      this.schedule('next-round', new Date(now.getTime() + this.config.engine.betweenRoundsMs), () =>
-        this.decideFirstMoverThenStartRound(),
+      this.schedule(
+        'next-round',
+        new Date(now.getTime() + this.config.engine.betweenRoundsMs + (result.holdMs ?? 0)),
+        () => this.decideFirstMoverThenStartRound(),
       );
     } else {
       await this.endSegment(now);

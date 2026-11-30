@@ -537,6 +537,25 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `exclusive:pick`, `write`, `clear`, `read` and `lock` (08 §23.3, WEBSOCKET.md §3). */
+  sendExclusiveCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command:
+      | { type: 'EXCLUSIVE_PICK'; list: number }
+      | { type: 'EXCLUSIVE_WRITE'; slot: number; text: string }
+      | { type: 'EXCLUSIVE_CLEAR'; slot: number }
+      | { type: 'EXCLUSIVE_READ'; targetId: string; text: string }
+      | { type: 'EXCLUSIVE_LOCK' },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
   /** `thread:answer` and `thread:jump` (08 §17.3). */
   sendThreadCommand(
     battleId: string,

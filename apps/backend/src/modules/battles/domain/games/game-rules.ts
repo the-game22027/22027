@@ -70,7 +70,11 @@ export interface RoundAction {
     | 'PRESS_PROVE'
     | 'RADAR_HIDE'
     | 'RADAR_GUESS'
-    | 'RADAR_SCOUT';
+    | 'RADAR_SCOUT'
+    | 'EXCLUSIVE_PICK'
+    | 'EXCLUSIVE_WRITE'
+    | 'EXCLUSIVE_READ'
+    | 'EXCLUSIVE_LOCK';
   answer?: JudgedAnswer;
   /** Grid: row * 3 + col; bridge: the line; thread: the answer slot (room); imposter: the clue round of a clue, the
    * clue-order position of whom a vote is for. */
@@ -124,10 +128,13 @@ export interface RoundResult {
     | 'TURN_TIMEOUT'
     | 'FOUND'
     | 'NOBODY_FOUND'
+    | 'REVEALED'
     | 'FORFEIT';
   /** Points earned in this round, by participant; missing means 0. */
   points: Record<ParticipantId, number>;
   stepsRevealed: number;
+  /** Extra pause before the next round starts, for a reveal the app plays row by row (EXCLUSIVE, 08 §23.1 step 4). */
+  holdMs?: number;
   /** Opaque state handed to the next round's runner (08 §10.7); the engine stores it without reading it. */
   carryOver?: unknown;
 }

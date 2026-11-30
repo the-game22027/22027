@@ -526,6 +526,26 @@
         "difficulties": null
       }
     },
+    "EXCLUSIVE": {
+      "enabled": true,
+      "roundCount": 5,
+      "oneRoundPerPlayer": true,
+      "targetScore": null,
+      "firstMover": "NONE",
+      "pickMs": 10000,
+      "writeMs": 25000,
+      "slots": 3,
+      "readSlot": 2,
+      "readsPerRound": 1,
+      "points": { "exclusive": 2, "clash": 0, "wrong": -1, "readHit": 3, "readMiss": -1 },
+      "showAnswerCount": true,
+      "revealUnsaid": 8,
+      "revealStepMs": 650,
+      "revealHoldMs": 4000,
+      "showWrongAnswers": true,
+      "selection": { "difficulties": null, "followsRoomLevel": false },
+      "players": { "min": 3, "max": null }
+    },
     "RADAR": {
       "enabled": false,
       "roundCount": 3,
