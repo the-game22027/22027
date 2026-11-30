@@ -56,11 +56,23 @@ describe('buildRadarProfilesIndex', () => {
     nationEntityId: 'n',
     continent: 'europe',
     line: 'MID',
-    bornYear: 1990,
+    // Different birth years, so no two test players are twins.
+    bornYear: 1900 + entityId.charCodeAt(0),
     uclTitles: 0,
     worldCupStatus: 'NEVER',
     ballonDor: 0,
     topics,
+  });
+
+  it('never deals a player whose six facts another player shares, but still judges guesses on him', () => {
+    const twin = profile('t1', 80, true, []);
+    const index = buildRadarProfilesIndex(
+      'v1',
+      [twin, { ...twin, entityId: 't2', bornYear: twin.bornYear }, profile('solo', 10, true, [])],
+      [],
+    );
+    expect(index.eligible.map((p) => p.entityId)).toEqual(['solo']);
+    expect(index.byEntityId.has('t1')).toBe(true);
   });
 
   it('deals eligible players best known first, by topic, and judges guesses on every complete profile', () => {

@@ -547,11 +547,11 @@
       "players": { "min": 3, "max": null }
     },
     "RADAR": {
-      "enabled": false,
+      "enabled": true,
       "roundCount": 3,
       "firstMover": "NONE",
       "cardsPerDeal": 3,
-      "deal": { "bands": [0.33, 0.66] },
+      "deal": { "bands": [0.1, 0.4] },
       "hideMs": 10000,
       "huntMs": 75000,
       "maxGuesses": 8,
