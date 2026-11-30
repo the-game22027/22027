@@ -19,7 +19,11 @@
 | **Ended at** | Authoritative match end time from the provider; basis for the MOTM window |
 | **Quiz battle / Battle** | One real-time trivia game between 2..N participants, run by one server-side engine. The only quiz mode (ADR-0010). There is no Daily Quiz and no solo mode |
 | **Battle mode** | How participants were brought together: `MATCHMAKING` (random 1v1, maybe with a bot) or `ROOM` |
-| **Game type** | Which game a battle plays: `BUZZER`, `CAREER`, `WHO_IS_PLAYER`, `GRID`, `IMPOSTER` (ADR-0015). Independent of the battle mode |
+| **Game type** | Which game a battle plays: `BUZZER`, `CAREER`, `WHO_IS_PLAYER`, `GRID`, `IMPOSTER` and the track N games (`MINES` … `HIGH_PRESS`, `RADAR`, `EXCLUSIVE`; 08 §1) (ADR-0015). Independent of the battle mode |
+| **Reading (الرادار)** | `RADAR`'s answer to a guess: six tiles comparing the guessed player with the hidden one, each `HIT`, `NEAR` or `MISS`, with an arrow on the number tiles (08 §22.2). The opponent sees only the colours |
+| **Radar profile** | The six facts `RADAR` compares for one player (nation and continent, line, birth year, Champions League titles, World Cup status, Ballon d'Or), carried on the player facts; a player with a null field is never dealt (07 §5.4) |
+| **Exclusive / clash (انفرادة / تصادم)** | In `EXCLUSIVE`, a right name that nobody else in the room wrote (it scores) / a right name that two or more players wrote (it scores nothing) (08 §23.1) |
+| **Read («قريتك»)** | In `EXCLUSIVE`, a guess at a name a friend wrote, in place of the third name; a hit scores and burns the friend's exclusive (08 §23.1) |
 | **Clue / reveal** | One piece of a round shown at a time by the server: a word of a question, a club of a career, a fact about a player. The client never holds clues that are not revealed yet |
 | **Buzz** | A player's request to answer. The server accepts the first valid one, pauses the reveal and opens that player's answer window (DEC-54) |
 | **Lockout** | After a wrong or late answer, the player cannot buzz again in that round |
