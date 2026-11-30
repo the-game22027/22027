@@ -3,7 +3,13 @@ from collections import Counter
 from kb.careers import Spell
 from kb.generate import PlayerFacts
 from kb.radar_facts import WorldCupFacts
-from kb.radar_profile import RadarInputs, build_radar_profile, line_of_player, nation_of_player
+from kb.radar_profile import (
+    RadarInputs,
+    build_radar_profile,
+    line_of_player,
+    load_historical_nations,
+    nation_of_player,
+)
 
 EGYPT = "wikidata:Q79"
 FRANCE = "wikidata:Q142"
@@ -105,3 +111,56 @@ def test_a_squad_member_who_never_played_follows_the_dec_93_rule():
 def test_a_birth_year_before_1900_is_unknown_so_the_import_never_sees_it():
     profile, _ = build_radar_profile(player(birth_year=1872), inputs())
     assert profile.born_year is None and not profile.is_complete
+
+
+WEST_GERMANY = "wikidata:Q713750"
+EAST_GERMANY = "wikidata:Q16957"
+GERMANY = "wikidata:Q183"
+CZECHOSLOVAKIA = "wikidata:Q33946"
+CZECH_REPUBLIC = "wikidata:Q213"
+SERBIA_AND_MONTENEGRO = "wikidata:Q37024"
+SERBIA = "wikidata:Q403"
+SOVIET_UNION = "wikidata:Q15180"
+YUGOSLAVIA = "wikidata:Q36704"
+UKRAINE = "wikidata:Q212"
+RUSSIA = "wikidata:Q159"
+CROATIA = "wikidata:Q224"
+HISTORICAL = load_historical_nations()
+
+
+def test_the_historical_table_maps_the_agreed_countries_and_leaves_the_ambiguous_ones_open():
+    assert HISTORICAL[WEST_GERMANY] == GERMANY and HISTORICAL[EAST_GERMANY] == GERMANY
+    assert HISTORICAL[CZECHOSLOVAKIA] == CZECH_REPUBLIC
+    assert HISTORICAL[SERBIA_AND_MONTENEGRO] == SERBIA
+    assert HISTORICAL[SOVIET_UNION] is None and HISTORICAL[YUGOSLAVIA] is None
+
+
+def test_west_and_east_germany_become_germany():
+    assert nation_of_player("p", [WEST_GERMANY], {}, HISTORICAL) == ((GERMANY, "europe"), "HISTORICAL_MAPPED")
+    assert nation_of_player("p", [EAST_GERMANY], {}, HISTORICAL)[0] == (GERMANY, "europe")
+    assert nation_of_player("p", [WEST_GERMANY, GERMANY], {}, HISTORICAL)[0] == (GERMANY, "europe")
+
+
+def test_czechoslovakia_becomes_the_czech_republic_and_serbia_and_montenegro_becomes_serbia():
+    assert nation_of_player("p", [CZECHOSLOVAKIA], {}, HISTORICAL)[0] == (CZECH_REPUBLIC, "europe")
+    assert nation_of_player("p", [SERBIA_AND_MONTENEGRO], {}, HISTORICAL)[0] == (SERBIA, "europe")
+
+
+def test_the_soviet_union_and_yugoslavia_alone_give_no_nation():
+    assert nation_of_player("p", [SOVIET_UNION], {}, HISTORICAL) == (None, "HISTORICAL_UNKNOWN")
+    assert nation_of_player("p", [YUGOSLAVIA], {}, HISTORICAL) == (None, "HISTORICAL_UNKNOWN")
+
+
+def test_the_soviet_union_with_a_known_successor_gives_that_successor():
+    assert nation_of_player("p", [SOVIET_UNION, UKRAINE], {}, HISTORICAL)[0] == (UKRAINE, "europe")
+    assert nation_of_player("p", [YUGOSLAVIA, CROATIA], {}, HISTORICAL)[0] == (CROATIA, "europe")
+
+
+def test_the_soviet_union_with_two_successors_needs_the_national_team():
+    countries = [SOVIET_UNION, UKRAINE, RUSSIA]
+    assert nation_of_player("p", countries, {}, HISTORICAL) == (None, "UNDECIDED")
+    assert nation_of_player("p", countries, {"p": [RUSSIA]}, HISTORICAL)[0] == (RUSSIA, "europe")
+
+
+def test_without_the_table_a_historical_country_stays_a_nation_of_its_own():
+    assert nation_of_player("p", [WEST_GERMANY], {})[0] == (WEST_GERMANY, "europe")

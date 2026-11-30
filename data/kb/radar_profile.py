@@ -4,9 +4,11 @@
 are set.
 """
 
+import csv
 from collections import Counter
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from kb.generate import PlayerFacts
 from kb.normalize import matching_form_of_name
@@ -19,6 +21,7 @@ from kb.radar_facts import (
 )
 from kb.radar_ucl import UclResolution, classify_ucl_seasons, has_dated_spell, resolve_ucl_titles
 
+HISTORICAL_NATIONS_FILE = Path(__file__).resolve().parent.parent / "kb_overrides" / "historical_nations.csv"
 # The bundle import refuses a bornYear before 1900 (07 §5.4): such a player has no usable birth year.
 FIRST_VALID_BORN_YEAR = 1900
 
@@ -37,6 +40,8 @@ class RadarInputs:
     countries_played_for: Mapping[str, Collection[str]]
     ballon_dor: Mapping[str, int]
     played_needs_match_record: bool = False
+    # Historical country -> its modern country, or None when the successor is ambiguous (Soviet Union, Yugoslavia).
+    historical_nations: Mapping[str, str | None] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -74,15 +79,41 @@ class ProfileNotes:
     extra: dict[str, str] = field(default_factory=dict)
 
 
+def load_historical_nations(path: Path = HISTORICAL_NATIONS_FILE) -> dict[str, str | None]:
+    """Historical country ref -> modern country ref, or None when there is no single successor."""
+    with path.open(encoding="utf-8", newline="") as file:
+        return {row["historical_ref"]: row["modern_ref"] or None for row in csv.DictReader(file)}
+
+
 def nation_of_player(
-    player_ref: str, country_refs: Collection[str], countries_played_for: Mapping[str, Collection[str]]
+    player_ref: str,
+    country_refs: Collection[str],
+    countries_played_for: Mapping[str, Collection[str]],
+    historical_nations: Mapping[str, str | None] | None = None,
 ) -> tuple[tuple[str, str] | None, str]:
-    """`((country, continent), rule)`. One placed country is the nation; with two, the one he played for."""
-    placed = sorted({ref for ref in country_refs if ref in COUNTRY_CONTINENT})
+    """`((country, continent), rule)`.
+
+    A historical country is first replaced by its modern one (West Germany -> Germany); an ambiguous one (Soviet
+    Union) is dropped, so the player gets a successor country only when another source already names it. One placed
+    country is the nation; with two, the one he played for; still two, none.
+    """
+    historical = historical_nations or {}
+    resolved: set[str] = set()
+    was_mapped = False
+    was_dropped = False
+    for ref in country_refs:
+        if ref not in historical:
+            resolved.add(ref)
+        elif historical[ref] is None:
+            was_dropped = True
+        else:
+            resolved.add(historical[ref])
+            was_mapped = True
+    placed = sorted(ref for ref in resolved if ref in COUNTRY_CONTINENT)
     if not placed:
-        return None, "NONE"
+        return None, "HISTORICAL_UNKNOWN" if was_dropped else "NONE"
     if len(placed) == 1:
-        return (placed[0], COUNTRY_CONTINENT[placed[0]]), "ONE_COUNTRY"
+        return (placed[0], COUNTRY_CONTINENT[placed[0]]), "HISTORICAL_MAPPED" if was_mapped else "ONE_COUNTRY"
     played = [ref for ref in placed if ref in set(countries_played_for.get(player_ref, ()))]
     if len(played) == 1:
         return (played[0], COUNTRY_CONTINENT[played[0]]), "PLAYED_FOR"

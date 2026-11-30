@@ -11,7 +11,7 @@ from kb.ingest import split_into_batches
 from kb.match_resolution import winner_ref_of_result
 from kb.normalize import matching_form_of_name
 from kb.radar_facts import WorldCupFacts, load_ballon_dor_counts
-from kb.radar_profile import RadarInputs
+from kb.radar_profile import RadarInputs, load_historical_nations
 from kb.radar_ucl import load_ucl_winners
 from kb.wikidata import WikidataClient, external_ref_from_qid, qid_from_uri, values_block
 
@@ -260,4 +260,5 @@ def load_radar_inputs(
         countries_played_for=load_countries_played_for(connection),
         ballon_dor=load_ballon_dor_counts(),
         played_needs_match_record=played_needs_match_record,
+        historical_nations=load_historical_nations(),
     )
