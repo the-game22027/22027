@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/battle_end_view.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/match_found_view.dart';
@@ -38,6 +39,9 @@ class BattleHostScreen extends ConsumerWidget {
         BattlePhase.inProgress when battle.roundsStartedInSegment == 0 =>
           SegmentIntroView(battle: battle),
         BattlePhase.inProgress => buildGameScreen(battle),
+        // انفرادة ends on its own screen (artboard `ExclusiveEnd`), which keeps the same two exits.
+        BattlePhase.completed when battle.gameType == GameType.exclusive =>
+          buildGameScreen(battle),
         BattlePhase.completed ||
         BattlePhase.cancelled ||
         BattlePhase.endedWhileAway => BattleEndView(battle: battle),

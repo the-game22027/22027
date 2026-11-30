@@ -15,7 +15,7 @@ GameSeats findGameSeats(GameType gameType) => switch (gameType) {
 };
 
 /// The games on the play home, in the canvas order. `CAREER` is switched off (DEC-88).
-// TODO(N12, N13): add `RADAR` and `EXCLUSIVE` here when their backend and screens are merged.
+// TODO(N12): add `RADAR` here when its screens are merged (انفرادة is in: its backend and screens are).
 const playableGameTypes = [
   GameType.buzzer,
   GameType.whoIsPlayer,
@@ -30,4 +30,5 @@ const playableGameTypes = [
   GameType.thread,
   GameType.highPress,
   GameType.imposter,
+  GameType.exclusive,
 ];
