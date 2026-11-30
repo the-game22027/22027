@@ -8,19 +8,24 @@ from kb.bundle import build_bundle
 from kb.catalog import load_catalog_entries, write_catalog_file, write_entities_missing_a_name
 from kb.config import load_scope
 from kb.db import apply_pending_migrations, connect_to_knowledge_base
-from kb.fjelstul_links import link_fjelstul
+from kb.fjelstul_links import OLD_SQUADS_SOURCE, link_fjelstul, link_old_world_cup_squads
 from kb.goals import ingest_goals
 from kb.ingest import collect_snapshot
 from kb.lineups import ingest_lineups
 from kb.linking import link_transfermarkt
 from kb.matches import ingest_matches
 from kb.press import PRESS_CONFIG_FILE
+from kb.radar_measure import report_radar_pool_from_database
 from kb.sources import download_source_file, load_file_into_raw, load_source_registry
 from kb.store import replace_knowledge_base_contents
 from kb.wikidata import WikidataClient
 
 # Source id → its linker, in the order a plain `kb link` runs them.
-LINKERS = {"transfermarkt": link_transfermarkt, "fjelstul": link_fjelstul}
+LINKERS = {
+    "transfermarkt": link_transfermarkt,
+    "fjelstul": link_fjelstul,
+    OLD_SQUADS_SOURCE: link_old_world_cup_squads,
+}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -131,6 +136,21 @@ def main(argv: list[str] | None = None) -> int:
         help="fewest eligible players a HIGH_PRESS base card must fit (08 §20.1)",
     )
     bundle.add_argument(
+        "--radar-min-pool",
+        type=int,
+        default=0,
+        help="RADAR (الرادار): profiles on player-facts.jsonl and a pool line per topic with this many eligible players",
+    )
+    bundle.add_argument(
+        "--exclusives", type=int, default=0, help="EXCLUSIVE (انفرادة) lots of 3 lists (08 §23.4)"
+    )
+    bundle.add_argument(
+        "--exclusive-min-answers", type=int, default=8, help="fewest names in an EXCLUSIVE list"
+    )
+    bundle.add_argument(
+        "--exclusive-max-answers", type=int, default=30, help="most names in an EXCLUSIVE list"
+    )
+    bundle.add_argument(
         "--press-config",
         type=Path,
         default=PRESS_CONFIG_FILE,
@@ -175,6 +195,15 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser(
         "ingest:matches",
         help="rebuild match claims, competitions, editions and matches from raw.* and links, offline (07 §5.10)",
+    )
+    measure = commands.add_parser(
+        "radar:measure", help="count the catalog players that have all six RADAR facts (08 §22.4), read-only"
+    )
+    measure.add_argument("--min-player-sitelinks", type=int, default=40, help="the HIGH_PRESS threshold")
+    measure.add_argument(
+        "--played-needs-match-record",
+        action="store_true",
+        help="DEC-93 (d): a World Cup squad member counts as PLAYED only with a match record",
     )
     args = parser.parse_args(argv)
 
@@ -248,6 +277,10 @@ def main(argv: list[str] | None = None) -> int:
                 press_min_player_sitelinks=args.press_min_player_sitelinks,
                 press_min_base_pool=args.press_min_base_pool,
                 press_config_path=args.press_config,
+                radar_min_pool=args.radar_min_pool,
+                exclusive_count=args.exclusives,
+                exclusive_min_answers=args.exclusive_min_answers,
+                exclusive_max_answers=args.exclusive_max_answers,
                 topic_board_share=args.topic_board_share,
             )
             print(
@@ -280,6 +313,13 @@ def main(argv: list[str] | None = None) -> int:
                     f"(eligible players): {summary.press_countries_without_continent}"
                 )
             print(f"rounds per topic: {dict(sorted(summary.rounds_by_topic.items()))}")
+            if summary.radar is not None:
+                radar = summary.radar
+                print(
+                    f"radar: {radar.profiles_written} profiles, {radar.eligible_players} radar-eligible players, "
+                    f"pools {dict(sorted(radar.pool_by_topic.items()))}, UCL source of eligible players "
+                    f"{dict(sorted(radar.ucl_sources.items()))}"
+                )
         elif args.command == "link":
             client = WikidataClient(connection, refresh=args.refresh)
             # Registry order whatever the command line says: Transfermarkt first, so a person it knows as a
@@ -288,6 +328,14 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"== {source}")
                 report = LINKERS[source](connection, client)
                 print("\n".join(report.lines()))
+        elif args.command == "radar:measure":
+            print(
+                report_radar_pool_from_database(
+                    connection,
+                    min_player_sitelinks=args.min_player_sitelinks,
+                    played_needs_match_record=args.played_needs_match_record,
+                )
+            )
         elif args.command == "ingest:matches":
             report = ingest_matches(connection)
             print("\n".join(report.lines()))

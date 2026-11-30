@@ -11,6 +11,14 @@ npm run cli -- questions:publish dev-0015 --include-drafts   # development only:
 
 Importing the same bundle twice changes nothing. A bundle version is never reused: a changed bundle gets a new folder and a new `bundleVersion`.
 
+## dev-0017 (N12 `RADAR` and N13 `EXCLUSIVE` data slice)
+
+dev-0016 plus **`profile` on every `player-facts.jsonl` line** (6,506 players; the six RADAR facts plus the player's `topics`, any fact null when we cannot trust it; **1,743** eligible players have all six), **10 `RADAR` pool lines** (the whole pool, and each topic with 60+ eligible players whose profile lists it) and **60 `EXCLUSIVE` lots** of 3 lists (8 to 30 catalog players each, different kinds and sizes; scorers, assisters, World Cup squads, winning final squads, Ballon d'Or windows). Every dev-0016 round is unchanged. Champions League titles come from lineups (2014-2025) and the winners table `kb_overrides/ucl_winners.csv` crossed with dated spells; a season the spells cannot settle stays null (274 eligible players, no outside source for now). Historical nations are mapped by `kb_overrides/historical_nations.csv`. `COMPETITION_COACHES` lists are not built: coaches are not catalog entries (08 §23.4). **The backend must learn `RADAR`, `EXCLUSIVE` and `profile` before this bundle imports** (08 §22.5, §23.5).
+
+```bash
+.venv/bin/python -m kb bundle --version dev-0017 --out bundles/dev-0017 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --radar-min-pool 60 --exclusives 60 --exclusive-min-answers 8 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40
+```
+
 ## dev-0016 (N10 `HIGH_PRESS` data slice)
 
 dev-0015 plus **80 `HIGH_PRESS` base-card rounds**, **`press-cards.jsonl`** (300 constraint cards: `ORIGIN` 71, `POSITION` 4, `ERA` 3, `CLUB` 206, `LEAGUE` 8, `HONOUR` 8) and **`player-facts.jsonl`** (6,462 catalog players: the 2,102 at sitelinks ≥ 40 are `eligible` and decide the cards and the dealer, the rest only let a less known name win a proof; 08 §20.5, ADR-0027). League cards come from the seasons a club was in the league, and the card rules (eras, honours, minimums) from `config/press.toml`. Import it with `npm run cli -- questions:import ../../data/bundles/dev-0016` (backend N10, 2026-11-25); then `questions:publish dev-0016 --include-drafts` in development.
