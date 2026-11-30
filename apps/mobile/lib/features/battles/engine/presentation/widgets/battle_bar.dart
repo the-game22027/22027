@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// One side of the top bar: a player, their score, and whether they are a bot.
@@ -21,7 +22,8 @@ class BattleBarSide {
 }
 
 /// The top of every battle screen (artboard `BattleBar`): me on the start side in amber, the
-/// opponent on the end side in blue, the game, the round and the segment dots in the middle.
+/// opponent on the end side in blue, the game, the round and the segment dots in the middle. It
+/// starts under the floodlight band.
 class BattleBar extends StatelessWidget {
   const BattleBar({
     required this.me,
@@ -43,59 +45,53 @@ class BattleBar extends StatelessWidget {
   final int segmentNo;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    bottom: false,
-    child: Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        20,
-        MatchSpacing.small,
-        20,
-        0,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: _Side(side: me, color: NightMatchColors.amber, isMe: true),
-          ),
-          Column(
-            children: [
-              Text(
-                gameName,
-                style: context.matchText.label.copyWith(fontSize: 13),
-              ),
-              const SizedBox(height: 6),
-              Text(roundLabel, style: context.matchText.caption),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  for (var number = 1; number <= segmentCount; number++)
-                    Container(
-                      width: 16,
-                      height: 4,
-                      margin: const EdgeInsetsDirectional.symmetric(
-                        horizontal: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: number <= segmentNo
-                            ? NightMatchColors.amber
-                            : NightMatchColors.track,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-          Expanded(
-            child: _Side(
-              side: rival,
-              color: NightMatchColors.rival,
-              isMe: false,
+  Widget build(BuildContext context) => Padding(
+    // Under the floodlight band, like every pushed screen: no player or score sits on a lamp.
+    padding: EdgeInsetsDirectional.fromSTEB(
+      MatchSpacing.screenGutter,
+      FloodlightSafeArea.topPaddingOf(context),
+      MatchSpacing.screenGutter,
+      MatchSpacing.medium,
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: _Side(side: me, color: NightMatchColors.amber, isMe: true),
+        ),
+        Column(
+          children: [
+            Text(
+              gameName,
+              style: context.matchText.label.copyWith(fontSize: 13),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(height: 6),
+            Text(roundLabel, style: context.matchText.caption),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                for (var number = 1; number <= segmentCount; number++)
+                  Container(
+                    width: 16,
+                    height: 4,
+                    margin: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: number <= segmentNo
+                          ? NightMatchColors.amber
+                          : NightMatchColors.track,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        Expanded(
+          child: _Side(side: rival, color: NightMatchColors.rival, isMe: false),
+        ),
+      ],
     ),
   );
 }
