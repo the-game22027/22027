@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>انفرادة · النتيجة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="StageWorld" mode="win" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="RoomBar" game="انفرادة" round="انتهت" code="K7M2QX" names="أنت,أحمد,كريم,يوسف" scores="11,5,2,8" focus="0" ticks="" hint-size="390px,120px"></dc-import>
+  </div>
+  <section aria-label="النتيجة" style="position: absolute; top: 128px; left: 16px; right: 16px; text-align: center; display: flex; flex-direction: column; gap: 2px">
+    <span style="font-family: Lalezar, sans-serif; font-size: 34px; color: #2FD36B">إنت كسبت الأوضة</span>
+    <span style="font-size: 13px; color: #93A89A">بعد 5 جولات · كل واحد كان كابتن مرة</span>
+  </section>
+  <section aria-label="الترتيب" style="position: absolute; top: 236px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{ standings }}" as="seat" hint-placeholder-count="4">
+      <div style="height: 58px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: {{ seat.bg }}; border: {{ seat.border }}; display: flex; align-items: center; gap: 12px">
+        <span style="flex: none; width: 24px; font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ seat.color }}">{{ seat.place }}</span>
+        <span style="flex: 1; font-size: 16px; font-weight: 600">{{ seat.name }}</span>
+        <span style="font-size: 12px; color: #93A89A">{{ seat.detail }}</span>
+        <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 24px; color: {{ seat.color }}">{{ seat.points }}</span>
+      </div>
+    </sc-for>
+  </section>
+  <section aria-label="لحظات الأوضة" style="position: absolute; top: 520px; left: 16px; right: 16px; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 12px; font-weight: 600; color: #FFB21A">أكتر لحظات الأوضة</span>
+    <span style="font-size: 13px; color: #F3F6EF; line-height: 1.6">أكتر تصادم: «إنييستا» (3 مرات)<br>أكتر قريتك صح: إنت (2)</span>
+  </section>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 14px 24px 34px; background: #0E1B14; border-top: 1px solid rgba(238,243,234,0.16); display: flex; gap: 10px">
+    <a href="ExclusivePick.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">لعبة تانية</a>
+    <a href="ExclusivePick.dc.html" style="flex: 1; height: 52px; border-radius: 14px; background: #1D3326; color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">رجوع للأوضة</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ME = '#FFB21A';
+    const standings = [
+      { place: '1', name: 'أنت', points: '11', detail: '3 انفرادات', color: ME, bg: 'rgba(255,178,26,0.08)', border: '1.5px solid #FFB21A' },
+      { place: '2', name: 'يوسف', points: '8', detail: '2 انفرادات', color: '#5BB8FF', bg: '#0E1B14', border: '1px solid rgba(238,243,234,0.12)' },
+      { place: '3', name: 'أحمد', points: '5', detail: '1 انفرادة', color: '#5BB8FF', bg: '#0E1B14', border: '1px solid rgba(238,243,234,0.12)' },
+      { place: '4', name: 'كريم', points: '2', detail: 'اتحرقت له 2', color: '#5BB8FF', bg: '#0E1B14', border: '1px solid rgba(238,243,234,0.12)' },
+    ];
+    return { standings };
+  }
+}
+</script>
+</body>
+</html>

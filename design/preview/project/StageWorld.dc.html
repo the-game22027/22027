@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>انفرادة · عالم اللعبة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" style="position: absolute; inset: 0">
+    <defs>
+      <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{ beam }}" stop-opacity="{{ beamTop }}"></stop><stop offset="1" stop-color="{{ beam }}" stop-opacity="0"></stop></linearGradient>
+      <radialGradient id="floor" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{{ beam }}" stop-opacity="{{ floorOpacity }}"></stop><stop offset="1" stop-color="{{ beam }}" stop-opacity="0"></stop></radialGradient>
+    </defs>
+    <polygon points="30,0 90,0 290,640 100,640" fill="url(#beam)"></polygon>
+    <polygon points="300,0 360,0 290,640 100,640" fill="url(#beam)"></polygon>
+    <ellipse cx="195" cy="640" rx="190" ry="46" fill="url(#floor)"></ellipse>
+    <ellipse cx="195" cy="640" rx="120" ry="26" stroke="{{ ring }}" stroke-width="1.4"></ellipse>
+    <g stroke="rgba(238,243,234,0.05)" stroke-width="2"><line x1="0" y1="700" x2="390" y2="700"></line><line x1="0" y1="744" x2="390" y2="744"></line></g>
+    <g fill="#15261C" stroke="rgba(238,243,234,0.10)" stroke-width="1.5">
+      <rect x="20" y="22" width="26" height="14" rx="4"></rect>
+      <rect x="344" y="22" width="26" height="14" rx="4"></rect>
+    </g>
+  </svg>
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(to top, rgba(7,17,12,0.97) 50%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["calm","pick","write","solo","clash","win"],"default":"write"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'write';
+    // Faint while everyone writes; the reveal lights the stage: amber for an exclusive, red for a clash.
+    const looks = {
+      calm: { beam: '#F3F6EF', top: 0.07, floor: 0.05, ring: 'rgba(243,246,239,0.08)', tint: 'rgba(0,0,0,0)' },
+      pick: { beam: '#FFB21A', top: 0.14, floor: 0.10, ring: 'rgba(255,178,26,0.20)', tint: 'rgba(0,0,0,0)' },
+      write: { beam: '#FFF4D6', top: 0.10, floor: 0.07, ring: 'rgba(255,244,214,0.12)', tint: 'rgba(0,0,0,0)' },
+      solo: { beam: '#FFB21A', top: 0.30, floor: 0.22, ring: 'rgba(255,178,26,0.45)', tint: 'rgba(0,0,0,0)' },
+      clash: { beam: '#F0443A', top: 0.26, floor: 0.18, ring: 'rgba(240,68,58,0.40)', tint: 'rgba(240,68,58,0.04)' },
+      win: { beam: '#2FD36B', top: 0.28, floor: 0.20, ring: 'rgba(47,211,107,0.40)', tint: 'rgba(0,0,0,0)' },
+    };
+    const look = looks[mode] || looks.write;
+    return { beam: look.beam, beamTop: look.top, floorOpacity: look.floor, ring: look.ring, tint: look.tint };
+  }
+}
+</script>
+</body>
+</html>
