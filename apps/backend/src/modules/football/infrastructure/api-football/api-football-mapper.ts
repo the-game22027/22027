@@ -9,6 +9,7 @@ const MINUTE_MS = 60 * 1000;
 
 // Deterministic finish offsets keep repeated syncs idempotent (avoids spurious MatchEndTimeCorrected events
 // because API-Football /fixtures does not return an exact match-ended timestamp).
+// TODO(DEC-27): the free plan gives no exact match end; replace these estimates when the production source is decided.
 const ESTIMATED_MINUTES_REGULAR_TIME = 110;
 const ESTIMATED_MINUTES_EXTRA_TIME = 140;
 const ESTIMATED_MINUTES_PENALTIES = 150;
