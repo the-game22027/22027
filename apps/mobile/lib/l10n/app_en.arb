@@ -368,6 +368,10 @@
   "@playCardHookBuzzer": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
+  "playCardHookExclusive": "Write the name nobody else in the room will",
+  "@playCardHookExclusive": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
   "playCardHookGrid": "Each cell is two clubs.. a player for both",
   "@playCardHookGrid": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
@@ -395,6 +399,10 @@
   "playCardHookOneTwo": "Every name links to the one before",
   "@playCardHookOneTwo": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
+  },
+  "playCardHookRadar": "Hide a player for your rival, hunt yours",
+  "@playCardHookRadar": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
   "playCardHookThread": "5 rooms, each answer opens the next",
   "@playCardHookThread": {
@@ -425,6 +433,26 @@
         "type": "String"
       }
     }
+  },
+  "playExclusiveName": "Exclusive",
+  "@playExclusiveName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playExclusiveStep1": "The captain picks a list, and everyone writes 3 names in secret.",
+  "@playExclusiveStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playExclusiveStep2": "A right name scores only if nobody else wrote it. Two of you wrote it? That's a clash.",
+  "@playExclusiveStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playExclusiveStep3": "«Got you»: guess a name a friend wrote and burn their exclusive.",
+  "@playExclusiveStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playExclusiveTagline": "Write the name nobody else thinks of",
+  "@playExclusiveTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
   "playExit": "Exit",
   "@playExit": {
@@ -594,6 +622,26 @@
   "@playOneTwoTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "playRadarName": "Radar",
+  "@playRadarName": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playRadarStep1": "Pick one of 3 player cards and hide it for your rival.",
+  "@playRadarStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playRadarStep2": "Hunt the player they hid: every name you type returns 6 tiles.",
+  "@playRadarStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playRadarStep3": "Green is right, amber is close. First to find their player takes the round.",
+  "@playRadarStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playRadarTagline": "Hide a player, hunt yours",
+  "@playRadarTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
   "playRandomMatchBody": "3 segments from the games below, against a real player.. or a bot if nobody is around.",
   "@playRandomMatchBody": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
@@ -616,6 +664,14 @@
   },
   "playSeatsFourOrMoreLong": "4 players or more",
   "@playSeatsFourOrMoreLong": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playSeatsThreeOrMore": "3+",
+  "@playSeatsThreeOrMore": {
+    "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playSeatsThreeOrMoreLong": "3 players or more",
+  "@playSeatsThreeOrMoreLong": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
   "playSeatsTwoOrMore": "2+",
@@ -2645,6 +2701,10 @@
   "@roomUnitBuzzer": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
+  "roomUnitExclusive": "A round = a list",
+  "@roomUnitExclusive": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
   "roomUnitGrid": "A round = a 3×3 board",
   "@roomUnitGrid": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
@@ -2671,6 +2731,10 @@
   },
   "roomUnitOneTwo": "A round = a chain",
   "@roomUnitOneTwo": {
+    "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitRadar": "A round = a hidden player",
+  "@roomUnitRadar": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
   "roomUnitThread": "A round = a thread (5 rooms)",
