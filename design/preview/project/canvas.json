@@ -1508,6 +1508,101 @@
    "x": 1410,
    "y": 4756,
    "is_interactive": false
+  },
+  "RadarDeal.dc.html": {
+   "h": 844,
+   "page": "radar",
+   "title": "خبّي لاعب لكريم · 3 كروت",
+   "w": 390,
+   "x": 0,
+   "y": 0,
+   "is_interactive": true
+  },
+  "RadarHunt.dc.html": {
+   "h": 844,
+   "page": "radar",
+   "title": "الدوّارة · 6 خانات لكل اسم",
+   "w": 390,
+   "x": 470,
+   "y": 0,
+   "is_interactive": true
+  },
+  "RadarResult.dc.html": {
+   "h": 844,
+   "page": "radar",
+   "title": "لقيته! · نتيجة الجولة",
+   "w": 390,
+   "x": 940,
+   "y": 0,
+   "is_interactive": true
+  },
+  "RadarResultLost.dc.html": {
+   "h": 844,
+   "page": "radar",
+   "title": "كريم سبقك · نتيجة الجولة",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "RadarResultNobody.dc.html": {
+   "h": 844,
+   "page": "radar",
+   "title": "محدش لقى · الأقرب بالخانات الخضرا",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "RadarWorld.dc.html": {
+   "h": 844,
+   "page": "radar",
+   "title": "عالم اللعبة · شاشة الرادار",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "ExclusivePick.dc.html": {
+   "h": 844,
+   "page": "exclusive",
+   "title": "الكابتن بيختار القايمة",
+   "w": 390,
+   "x": 0,
+   "y": 0,
+   "is_interactive": true
+  },
+  "ExclusiveWrite.dc.html": {
+   "h": 844,
+   "page": "exclusive",
+   "title": "اكتب 3 أسماء في السر · قريتك",
+   "w": 390,
+   "x": 470,
+   "y": 0,
+   "is_interactive": true
+  },
+  "ExclusiveReveal.dc.html": {
+   "h": 844,
+   "page": "exclusive",
+   "title": "الكشف · انفرادة وتصادم وقريتك",
+   "w": 390,
+   "x": 940,
+   "y": 0,
+   "is_interactive": true
+  },
+  "ExclusiveEnd.dc.html": {
+   "h": 844,
+   "page": "exclusive",
+   "title": "نتيجة الأوضة · الترتيب",
+   "w": 390,
+   "x": 1410,
+   "y": 0,
+   "is_interactive": true
+  },
+  "StageWorld.dc.html": {
+   "h": 844,
+   "page": "exclusive",
+   "title": "عالم اللعبة · المسرح تحت الكشافين",
+   "w": 390,
+   "x": 0,
+   "y": 1244
   }
  },
  "createdOnFiles": {
@@ -1590,7 +1685,9 @@
   "ovFrame",
   "ovWorlds",
   "ovCalendar",
-  "ovPlay"
+  "ovPlay",
+  "radarHow",
+  "exclusiveHow"
  ],
  "notes": {
   "auctionHow": {
@@ -2224,6 +2321,22 @@
    "x": 940,
    "y": 3792,
    "text": "كل كارت فيه عالم اللعبة نفسه. أيكون (i) بتفتح شرح اللعبة خطوة خطوة. الضغط على الكارت بيفتح \"خصّص اللعبة\": عدد الجولات (من 1 لحد ضعف الأساسي)، التصنيف (للألعاب اللي ليها تصنيفات)، المستوى (مختلط / سهل / عادي / صعب) بعدد الأسئلة المتاحة، وبعدين اعمل الجولة. ده أوضة خاصة فيها اللعبة دي بس (ADR-0032): مفيش حاجة جديدة في الباك اند. زرار الخروج بقى نص \"رجوع\" تحت الكشافات بدل الأيكون."
+  },
+  "radarHow": {
+   "fill": "teal",
+   "page": "radar",
+   "text": "Rules as designed (08 §22, DEC-93): each player hides one of 3 dealt players for the rival (10 s, the server hides a random card on timeout); both hunt at once for 75 s with 8 typed guesses. Every guess returns 6 tiles computed on the server from player facts: nation (same = green, same continent = amber), position (same line / next line), birth year (±2, arrow), Champions League titles (±1, arrow), World Cup status (champion / played / never), Ballon d'Or (±1, arrow). The rival's tiles show as colours only, never names or values. The scout reveals one exact value once per battle. First to name the hidden player wins the round; if nobody does, the player with more green tiles in a best reading wins, equal is a draw. 3 rounds, 1 point per round.\n\nSample data on these boards is hand-written. Numbers, names and counts are placeholders: the app shows what the server sends. The player's nation shows as the country name in the viewer's language; Western digits.",
+   "w": 360,
+   "x": 2350,
+   "y": 0
+  },
+  "exclusiveHow": {
+   "fill": "teal",
+   "page": "exclusive",
+   "text": "Rules as designed (08 §23, DEC-94): rooms of 3 to 8, no bots. The captain rotates each round and picks 1 of 3 lists (answer count shown, 10 s). Everyone types up to 3 names in secret (25 s); the third slot may instead be a read («قريتك») on a friend: a guess at a name he wrote. Nobody sees anyone's text before the reveal, only how many slots each player filled and who locked in (the ticks on the room bar). Reveal order is sent by the server and played row by row: exclusive +2, clash 0 for all who wrote it, wrong -1, read hit +3 (and it burns the friend's exclusive), read miss -1. 5 rounds, at least one per player as captain.\n\nSample data on these boards is hand-written; the app shows what the server sends.",
+   "w": 360,
+   "x": 1880,
+   "y": 0
   }
  },
  "order": [
@@ -2405,7 +2518,18 @@
   "RankingWorldA.dc.html",
   "RankingWorldB.dc.html",
   "SquadWorldA.dc.html",
-  "SquadWorldB.dc.html"
+  "SquadWorldB.dc.html",
+  "RadarDeal.dc.html",
+  "RadarHunt.dc.html",
+  "RadarResult.dc.html",
+  "RadarResultLost.dc.html",
+  "RadarResultNobody.dc.html",
+  "RadarWorld.dc.html",
+  "ExclusivePick.dc.html",
+  "ExclusiveWrite.dc.html",
+  "ExclusiveReveal.dc.html",
+  "ExclusiveEnd.dc.html",
+  "StageWorld.dc.html"
  ],
  "pages": [
   {
@@ -2471,6 +2595,14 @@
   {
    "id": "sync",
    "name": "توارد"
+  },
+  {
+   "id": "radar",
+   "name": "الرادار"
+  },
+  {
+   "id": "exclusive",
+   "name": "انفرادة"
   },
   {
    "id": "overhaul",
