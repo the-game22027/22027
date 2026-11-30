@@ -9,6 +9,7 @@ import 'package:the_game/features/battles/engine/domain/models/battle_state.dart
 import 'package:the_game/features/battles/engine/presentation/widgets/game_screen_coming_soon.dart';
 import 'package:the_game/features/battles/games/auction/presentation/views/auction_screen.dart';
 import 'package:the_game/features/battles/games/bridge/presentation/views/bridge_screen.dart';
+import 'package:the_game/features/battles/games/exclusive/presentation/views/exclusive_screen.dart';
 import 'package:the_game/features/battles/games/grid/presentation/views/grid_screen.dart';
 import 'package:the_game/features/battles/games/hex/presentation/views/hex_screen.dart';
 import 'package:the_game/features/battles/games/high_press/presentation/views/high_press_screen.dart';
@@ -16,6 +17,7 @@ import 'package:the_game/features/battles/games/imposter/presentation/views/impo
 import 'package:the_game/features/battles/games/lineup/presentation/views/lineup_screen.dart';
 import 'package:the_game/features/battles/games/mines/presentation/views/mines_screen.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/views/one_two_screen.dart';
+import 'package:the_game/features/battles/games/radar/presentation/views/radar_screen.dart';
 import 'package:the_game/features/battles/games/reveal/presentation/views/reveal_screen.dart';
 import 'package:the_game/features/battles/games/thread/presentation/views/thread_screen.dart';
 import 'package:the_game/features/battles/games/vault/presentation/views/vault_screen.dart';
@@ -35,5 +37,7 @@ Widget buildGameScreen(BattleState battle) => switch (battle.gameType) {
   GameType.thread => ThreadScreen(battle: battle),
   GameType.imposter => ImposterScreen(battle: battle),
   GameType.highPress => HighPressScreen(battle: battle),
+  GameType.radar => RadarScreen(battle: battle),
+  GameType.exclusive => ExclusiveScreen(battle: battle),
   GameType.unknown => GameScreenComingSoon(battle: battle),
 };
