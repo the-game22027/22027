@@ -198,6 +198,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/tight-constraints-and-stack-fit](mobile/tight-constraints-and-stack-fit.md) | M2 | A tight parent ignores its child's size: `Center` loosens it, `StackFit.passthrough` stretches a stack's fill |
 | [mobile/socket-open-while-signed-in](mobile/socket-open-while-signed-in.md) | P8e | Open the battle socket from the session, not from one screen; resync what was missed on every connect |
 | [mobile/goldens-wait-for-implicit-animations](mobile/goldens-wait-for-implicit-animations.md) | M2 | Pump the time a tap's animations need before a golden; never `pumpAndSettle` with a ticking clock |
+| [mobile/follow-scroll-direction-in-one-place](mobile/follow-scroll-direction-in-one-place.md) | M2 | One `NotificationListener` in the shell hears every tab's scroll; a plain-Dart tracker decides when the nav bar shrinks |
 | [database/raw-landing-zone](database/raw-landing-zone.md) | D.3a | Keep outside files exactly as they arrived, with a checksum; clean in a later step |
 | [database/copy-for-bulk-loads](database/copy-for-bulk-loads.md) | D.3a | `COPY … FROM STDIN` streams millions of rows; build names with `sql.Identifier` |
 | [database/id-crosswalk](database/id-crosswalk.md) | D.3b | Map every outside id to our one id; exact ids first, names only with review |

@@ -25,6 +25,7 @@ void main() {
   Future<(List<AppTab>, List<String>)> pumpBar(
     WidgetTester tester, {
     Locale locale = const Locale('ar'),
+    bool isCompact = false,
   }) async {
     final selected = <AppTab>[];
     final events = <String>[];
@@ -41,6 +42,7 @@ void main() {
         home: Scaffold(
           bottomNavigationBar: MatchNavBar(
             currentTab: AppTab.matches,
+            isCompact: isCompact,
             onTabSelected: (tab) {
               selected.add(tab);
               events.add(tab.name);
@@ -111,4 +113,21 @@ void main() {
     await tester.pump();
     expect(events, ['squad']);
   });
+
+  testWidgets(
+    'shrunk, the bar keeps its icons and drops the labels, and still works',
+    (tester) async {
+      final (_, events) = await pumpBar(tester, isCompact: true);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('الماتشات'), findsNothing);
+      final bar = tester.getSize(find.byType(AnimatedContainer).first);
+      expect(bar.height, 46);
+      await tester.tapAt(
+        tester.getCenter(find.byType(AnimatedContainer).first) +
+            const Offset(80, 0),
+      );
+      await tester.pump();
+      expect(events, isNotEmpty);
+    },
+  );
 }

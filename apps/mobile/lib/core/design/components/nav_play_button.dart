@@ -49,10 +49,18 @@ class NavPlayButton extends StatelessWidget {
 
 /// The title under the play button, like the other tabs' titles, in the unselected colour.
 class NavPlayLabel extends StatelessWidget {
-  const NavPlayLabel({super.key, required this.label, required this.onTap});
+  const NavPlayLabel({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.showLabel = true,
+  });
 
   final String label;
   final VoidCallback onTap;
+
+  /// False when the bar is shrunk to its icons.
+  final bool showLabel;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -65,12 +73,16 @@ class NavPlayLabel extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(bottom: 10),
-            child: Text(
-              label,
-              style: context.matchText.caption.copyWith(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w500,
-                color: NightMatchColors.muted,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 160),
+              opacity: showLabel ? 1 : 0,
+              child: Text(
+                label,
+                style: context.matchText.caption.copyWith(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                  color: NightMatchColors.muted,
+                ),
               ),
             ),
           ),

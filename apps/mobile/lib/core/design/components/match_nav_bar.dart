@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:the_game/core/design/components/nav_play_button.dart';
+import 'package:the_game/core/design/components/nav_slots.dart';
 import 'package:the_game/core/design/components/nav_tab_button.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -20,6 +21,7 @@ class MatchNavBar extends StatefulWidget {
     required this.currentTab,
     required this.onTabSelected,
     required this.onPlayPressed,
+    this.isCompact = false,
     super.key,
   });
 
@@ -27,11 +29,24 @@ class MatchNavBar extends StatefulWidget {
   final ValueChanged<AppTab> onTabSelected;
   final VoidCallback onPlayPressed;
 
+  /// Scrolled down a page: only the icons stay, in a shorter bar (like a sports app's dock). The
+  /// space the bar covers does not change, so the page never jumps.
+  final bool isCompact;
+
   static const _barHeight = 64.0;
+  static const _compactBarHeight = 46.0;
+  static const _shrinkDuration = Duration(milliseconds: 240);
   static const _bottomGap = 22.0;
 
   /// How far the button rises above the bar: highlighted, not oversized (PO, 2026-11-29).
   static const _playButtonRise = 12.0;
+
+  /// How much lower the top of the bar is when it is shrunk. A page above the bar reads the bar's
+  /// top as its bottom padding (the shell sets that to the full bar) minus this when shrunk.
+  static const shrinkOffset = _barHeight - _compactBarHeight;
+
+  /// How far the play button rises above the top of the bar.
+  static const playButtonRise = _playButtonRise;
 
   /// How much of the screen bottom the bar covers on this phone; tabs keep their content above it.
   static double coveredHeightOf(BuildContext context) =>
@@ -41,37 +56,27 @@ class MatchNavBar extends StatefulWidget {
   State<MatchNavBar> createState() => _MatchNavBarState();
 }
 
-/// The bar's slots from its start edge, with the play slot in the middle.
-enum _Slot { matches, ranking, play, squad, network }
-
 class _MatchNavBarState extends State<MatchNavBar> {
-  /// The play slot's width; the four tabs share the rest.
-  static const _playSlotWidth = 76.0;
-  static const _innerPadding = 4.0;
-
   double _barWidth = 0;
-  _Slot? _slotUnderFinger;
+  NavSlot? _slotUnderFinger;
   bool _hasSlid = false;
 
-  AppTab? _tabOf(_Slot slot) => switch (slot) {
-    _Slot.matches => AppTab.matches,
-    _Slot.ranking => AppTab.ranking,
-    _Slot.squad => AppTab.squad,
-    _Slot.network => AppTab.network,
-    _Slot.play => null,
+  AppTab? _tabOf(NavSlot slot) => switch (slot) {
+    NavSlot.matches => AppTab.matches,
+    NavSlot.ranking => AppTab.ranking,
+    NavSlot.squad => AppTab.squad,
+    NavSlot.network => AppTab.network,
+    NavSlot.play => null,
   };
 
   /// Which slot a finger at [localDx] (from the bar's left edge) is over; the bar is mirrored in
   /// Arabic, so the slots count from the right there.
-  _Slot _slotAt(double localDx) {
+  NavSlot _slotAt(double localDx) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final fromStart = (isRtl ? _barWidth - localDx : localDx) - _innerPadding;
-    final tabWidth = (_barWidth - 2 * _innerPadding - _playSlotWidth) / 4;
-    if (fromStart < tabWidth) return _Slot.matches;
-    if (fromStart < 2 * tabWidth) return _Slot.ranking;
-    if (fromStart < 2 * tabWidth + _playSlotWidth) return _Slot.play;
-    if (fromStart < 3 * tabWidth + _playSlotWidth) return _Slot.squad;
-    return _Slot.network;
+    return findNavSlotAt(
+      distanceFromStart: isRtl ? _barWidth - localDx : localDx,
+      barWidth: _barWidth,
+    );
   }
 
   void _handlePointerDown(PointerDownEvent event) {
@@ -94,7 +99,7 @@ class _MatchNavBarState extends State<MatchNavBar> {
   }
 
   void _handlePointerUp(PointerUpEvent event) {
-    if (_hasSlid && _slotUnderFinger == _Slot.play) {
+    if (_hasSlid && _slotUnderFinger == NavSlot.play) {
       unawaited(HapticFeedback.lightImpact());
       widget.onPlayPressed();
     }
@@ -104,24 +109,30 @@ class _MatchNavBarState extends State<MatchNavBar> {
 
   void _tapPlay() => widget.onPlayPressed();
 
+  double get _barHeight =>
+      widget.isCompact ? MatchNavBar._compactBarHeight : MatchNavBar._barHeight;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    Widget tab(AppTab value, AppIcons icon, String label) => Expanded(
+    Widget tab(AppTab value, AppIcons icon) => Expanded(
       child: NavTabButton(
         icon: icon,
-        label: label,
+        label: switch (value) {
+          AppTab.matches => l10n.commonTabMatches,
+          AppTab.ranking => l10n.commonTabRanking,
+          AppTab.squad => l10n.commonTabSquad,
+          AppTab.network => l10n.commonTabNetwork,
+        },
         isSelected: value == widget.currentTab,
         onTap: () => widget.onTabSelected(value),
+        showLabel: !widget.isCompact,
       ),
     );
     return SizedBox(
       height:
-          MatchNavBar._barHeight +
-          MatchNavBar._bottomGap +
-          MatchNavBar._playButtonRise +
-          bottomInset,
+          MatchNavBar.coveredHeightOf(context) + MatchNavBar._playButtonRise,
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
@@ -138,8 +149,10 @@ class _MatchNavBarState extends State<MatchNavBar> {
               child: LayoutBuilder(
                 builder: (context, box) {
                   _barWidth = box.maxWidth;
-                  return Container(
-                    height: MatchNavBar._barHeight,
+                  return AnimatedContainer(
+                    duration: MatchNavBar._shrinkDuration,
+                    curve: Curves.easeOutCubic,
+                    height: _barHeight,
                     padding: const EdgeInsetsDirectional.symmetric(
                       horizontal: 4,
                     ),
@@ -150,30 +163,15 @@ class _MatchNavBarState extends State<MatchNavBar> {
                     ),
                     child: Row(
                       children: [
-                        tab(
-                          AppTab.matches,
-                          AppIcons.navMatches,
-                          l10n.commonTabMatches,
-                        ),
-                        tab(
-                          AppTab.ranking,
-                          AppIcons.navRanking,
-                          l10n.commonTabRanking,
-                        ),
+                        tab(AppTab.matches, AppIcons.navMatches),
+                        tab(AppTab.ranking, AppIcons.navRanking),
                         NavPlayLabel(
                           label: l10n.commonTabPlay,
                           onTap: _tapPlay,
+                          showLabel: !widget.isCompact,
                         ),
-                        tab(
-                          AppTab.squad,
-                          AppIcons.navSquad,
-                          l10n.commonTabSquad,
-                        ),
-                        tab(
-                          AppTab.network,
-                          AppIcons.navNetwork,
-                          l10n.commonTabNetwork,
-                        ),
+                        tab(AppTab.squad, AppIcons.navSquad),
+                        tab(AppTab.network, AppIcons.navNetwork),
                       ],
                     ),
                   );
@@ -181,11 +179,13 @@ class _MatchNavBarState extends State<MatchNavBar> {
               ),
             ),
           ),
-          PositionedDirectional(
+          AnimatedPositionedDirectional(
+            duration: MatchNavBar._shrinkDuration,
+            curve: Curves.easeOutCubic,
             bottom:
                 MatchNavBar._bottomGap +
                 bottomInset +
-                MatchNavBar._barHeight +
+                _barHeight +
                 MatchNavBar._playButtonRise -
                 NavPlayButton.size,
             child: NavPlayButton(
