@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/glass_edge.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -74,47 +75,46 @@ class _LevelTile extends StatelessWidget {
         onTap: isEnabled ? onTap : null,
         child: Opacity(
           opacity: isEnabled ? 1 : 0.4,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 62),
-            decoration: BoxDecoration(
-              color: isPicked
-                  ? NightMatchColors.amber.withValues(alpha: 0.14)
-                  : NightMatchColors.raised,
-              borderRadius: BorderRadius.circular(MatchRadius.medium),
-              border: Border.all(
-                color: isPicked
-                    ? NightMatchColors.amber
-                    : NightMatchColors.faintLine,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (var bar = 1; bar <= 3; bar++)
-                      Container(
-                        width: 4,
-                        height: bar <= bars ? 6.0 + bar * 3 : 4,
-                        margin: const EdgeInsets.symmetric(horizontal: 1),
-                        decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: BorderRadius.circular(2),
+          child: GlassEdge(
+            borderRadius: BorderRadius.circular(MatchRadius.medium),
+            color: isPicked
+                ? Color.alphaBlend(
+                    NightMatchColors.amber.withValues(alpha: 0.14),
+                    NightMatchColors.raised,
+                  )
+                : NightMatchColors.raised,
+            edgeColor: isPicked ? NightMatchColors.amber : NightMatchColors.ink,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 62),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (var bar = 1; bar <= 3; bar++)
+                        Container(
+                          width: 4,
+                          height: bar <= bars ? 6.0 + bar * 3 : 4,
+                          margin: const EdgeInsets.symmetric(horizontal: 1),
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  name,
-                  style: context.matchText.label.copyWith(
-                    fontSize: 12,
-                    color: color,
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    name,
+                    style: context.matchText.label.copyWith(
+                      fontSize: 12,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

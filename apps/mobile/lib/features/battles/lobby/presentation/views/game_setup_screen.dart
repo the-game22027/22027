@@ -70,24 +70,33 @@ class GameSetupScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Back, the game's name in the middle, how to play (artboard `GameSetup`).
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     WorldIconButton(
                       icon: AppIcons.chevronStart,
                       tooltip: l10n.playBackButton,
                       onPressed: () => context.pop(),
                     ),
+                    Expanded(
+                      child: Text(
+                        guide.name,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.matchText.headline.copyWith(
+                          fontSize: 22,
+                        ),
+                      ),
+                    ),
                     WorldIconButton(
-                      icon: AppIcons.infoCircle,
+                      icon: AppIcons.info,
                       tooltip: l10n.gameSetupHowToPlayButton,
                       onPressed: () => showGameGuideDialog(context, gameType),
                     ),
                   ],
                 ),
-                const SizedBox(height: 84),
-                Text(guide.name, style: context.matchText.pageTitle),
-                const SizedBox(height: MatchSpacing.tiny),
+                const SizedBox(height: 150),
                 Text(
                   '${guide.tagline} · ${describeGameSeats(findGameSeats(gameType), l10n, isLong: true)}',
                   style: context.matchText.body.copyWith(

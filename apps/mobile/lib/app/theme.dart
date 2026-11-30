@@ -25,6 +25,26 @@ ThemeData buildNightMatchTheme() {
       error: NightMatchColors.wrong,
       outline: NightMatchColors.line,
     ),
+    // A small, quiet label: a dark chip with a faint line, short text, a gentle fade (PO,
+    // 2026-11-30). It shows on a long press and leaves on its own.
+    tooltipTheme: TooltipThemeData(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      margin: const EdgeInsets.symmetric(horizontal: MatchSpacing.screenGutter),
+      verticalOffset: 30,
+      decoration: BoxDecoration(
+        color: NightMatchColors.raisedHigh.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(MatchRadius.small),
+        border: Border.all(color: NightMatchColors.faintLine),
+      ),
+      textStyle: const TextStyle(
+        fontFamily: 'ReadexPro',
+        fontSize: 12,
+        height: 1.3,
+        color: NightMatchColors.ink,
+      ),
+      showDuration: const Duration(milliseconds: 1400),
+      exitDuration: const Duration(milliseconds: 180),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: NightMatchColors.raised,
