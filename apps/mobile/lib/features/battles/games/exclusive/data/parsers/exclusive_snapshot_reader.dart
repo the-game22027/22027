@@ -3,13 +3,14 @@ import 'package:the_game/features/battles/engine/domain/models/current_round.dar
 import 'package:the_game/features/battles/engine/domain/models/round_context.dart';
 import 'package:the_game/features/battles/games/exclusive/data/parsers/exclusive_readers.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_parts.dart';
+import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_reveal_reader.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_round.dart';
 
 /// `currentRound` of a `battle:snapshot` (`08` §23.5): the phase, the captain, the three lists
 /// or the picked list (the `exclusive:picked` fields), everyone's `progress`, only your own
 /// `entries` as typed, and during the reveal hold the whole `reveal`.
-// TODO(neon): the exact snapshot field names are not in WEBSOCKET.md yet; these follow the
-// events. Check them against the backend when the EXCLUSIVE runner is merged.
+///
+/// The fields are those of `WEBSOCKET.md` §4.3 (`battle:snapshot`, "For `EXCLUSIVE`").
 ExclusiveRound readExclusiveSnapshotRound(
   JsonObjectReader round,
   CurrentRound? previous,
@@ -21,10 +22,7 @@ ExclusiveRound readExclusiveSnapshotRound(
     roundNo: round.readInt('roundNo'),
     captainId: round.readString('captainId'),
     order: round.readStringList('order'),
-    lists: [
-      if (round.json.containsKey('lists'))
-        ...readExclusiveListOptions(round.readObjectList('lists')),
-    ],
+    lists: readExclusiveListOptions(round),
     pickDeadlineAt: round.readOptionalTimestamp('pickDeadlineAt'),
     phase: switch (round.readString('phase')) {
       'WRITING' => ExclusivePhase.writing,

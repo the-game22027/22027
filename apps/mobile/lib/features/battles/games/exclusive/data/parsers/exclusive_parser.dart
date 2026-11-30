@@ -14,7 +14,7 @@ GameRoundStarted parseExclusiveRoundStart(
   roundNo: data.readInt('roundNo'),
   captainId: data.readString('captainId'),
   order: data.readStringList('order'),
-  lists: readExclusiveListOptions(data.readObjectList('lists')),
+  lists: readExclusiveListOptions(data),
   pickDeadlineAt: data.readTimestamp('pickDeadlineAt'),
 );
 
