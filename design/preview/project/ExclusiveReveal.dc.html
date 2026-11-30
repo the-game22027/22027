@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>انفرادة · الكشف</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="StageWorld" mode="clash" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="RoomBar" game="انفرادة" round="جولة 2 من 5" code="K7M2QX" names="أنت,أحمد,كريم,يوسف" scores="1,0,0,0" focus="0" ticks="" hint-size="390px,120px"></dc-import>
+  </div>
+  <section aria-label="القايمة" style="position: absolute; top: 128px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #93A89A">
+    <span style="font-family: Lalezar, sans-serif; font-size: 17px; color: #F3F6EF">قايمة إسبانيا · كأس العالم 2010</span>
+    <span>الكشف <b style="font-family: Oswald, sans-serif; color: #F3F6EF">4</b> من 6</span>
+  </section>
+  <section aria-label="الكشف" style="position: absolute; top: 168px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px">
+    <sc-for list="{{ rows }}" as="row" hint-placeholder-count="6">
+      <div style="min-height: 46px; box-sizing: border-box; padding: 6px 12px; border-radius: 12px; background: {{ row.bg }}; border: {{ row.border }}; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; opacity: {{ row.opacity }}">
+        <span style="font-size: 15px; font-weight: 600; color: {{ row.nameColor }}; text-decoration: {{ row.decoration }}; text-decoration-color: #F0443A; text-decoration-thickness: 2px">{{ row.name }}</span>
+        <span style="display: flex; gap: 4px">
+          <sc-for list="{{ row.who }}" as="who" hint-placeholder-count="2"><span style="padding: 0 8px; border-radius: 999px; background: #07110C; color: {{ who.color }}; font-size: 11px; line-height: 20px">{{ who.name }}</span></sc-for>
+        </span>
+        <span style="margin-inline-start: auto; font-size: 12.5px; font-weight: 700; color: {{ row.outColor }}">{{ row.out }}</span>
+      </div>
+    </sc-for>
+    <div style="font-size: 12px; color: #93A89A; padding-top: 4px">محدش قالها لسه: <b style="color: #F3F6EF; font-weight: 500">…</b></div>
+  </section>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 14px 24px 34px; background: #0E1B14; border-top: 1px solid rgba(238,243,234,0.16); display: flex; justify-content: space-between; align-items: center">
+    <span style="font-size: 14px; font-weight: 500">الكشف <span style="color: #93A89A">· اسم ورا اسم</span></span>
+    <a href="ExclusiveEnd.dc.html" style="font-size: 13px; color: #93A89A; text-decoration: none">كمّل ←</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ME = '#FFB21A', OTHER = '#93A89A';
+    const who = (names) => names.map((name) => ({ name, color: name === 'أنت' ? ME : OTHER }));
+    const base = { opacity: 1, decoration: 'none', nameColor: '#F3F6EF' };
+    const rows = [
+      { ...base, name: 'إنييستا', who: who(['أنت', 'أحمد']), out: 'تصادم', outColor: '#F0443A', bg: 'rgba(240,68,58,0.08)', border: '1px solid rgba(240,68,58,0.45)', decoration: 'line-through' },
+      { ...base, name: 'فالديس', who: who(['أنت']), out: 'انفرادة +2', outColor: '#FFB21A', bg: '#0E1B14', border: '1px solid rgba(255,178,26,0.55)' },
+      { ...base, name: 'كاسياس', who: who(['كريم']), out: 'اتحرقت', outColor: '#5BB8FF', bg: 'rgba(91,184,255,0.07)', border: '1px solid rgba(91,184,255,0.5)' },
+      { ...base, name: 'أنت قريت كريم: «كاسياس»', who: [], out: 'قريتك! +3', outColor: '#5BB8FF', bg: 'transparent', border: '1px dashed rgba(91,184,255,0.6)' },
+      { ...base, name: 'ميسي', who: who(['يوسف']), out: 'مش في القايمة -1', outColor: '#F0443A', bg: '#0E1B14', border: '1px solid rgba(238,243,234,0.12)', nameColor: '#93A89A', opacity: 0.35 },
+      { ...base, name: 'بيدرو', who: who(['أحمد']), out: 'انفرادة +2', outColor: '#FFB21A', bg: '#0E1B14', border: '1px solid rgba(238,243,234,0.12)', opacity: 0.35 },
+    ];
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

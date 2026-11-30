@@ -519,8 +519,8 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 
 **N12 / N13 slice: radar profiles, honours and exclusive lists (designed 2026-11-30).** For `RADAR` (`08` §22.4) and `EXCLUSIVE` (`08` §23.4), bundle `dev-0017`:
 - **Honours:** Champions League titles from finals with lineups, World Cup status from the Fjelstul squads and appearances, and the Ballon d'Or from a hand-curated table (`data/kb_overrides/ballon_dor.csv`, reviewed by the product owner).
-- **New source `api_football`** (ADR-0034): `/trophies?player=` for players whose careers start before our covered seasons, cached per player under `data/raw_downloads/api_football/`, at most `--max-requests` per run (90 on the free plan's 100 a day), linked to Wikidata through `kb link`. Licence pending (DEC-27, DEC-66).
-- **`kb bundle --radar-min-pool 60 --exclusives N --exclusive-min-answers 8`** writes the profiles, the `RADAR` pool lines and the `EXCLUSIVE` lines, and prints the `08` §22.4 measurement.
+- **No API-Football data** (product owner, 2026-11-30; ADR-0034 on hold): Champions League titles come from finals with lineups and the curated winners table crossed with dated spells (`data/kb_overrides/ucl_winners.csv`), with a reviewed per-player override file for what stays uncertain.
+- **`kb bundle --radar-min-pool 60 --exclusives N --exclusive-min-answers 8`** writes the profiles, the `RADAR` pool lines and the `EXCLUSIVE` lines, and prints the `08` §22.4 measurement. The `EXCLUSIVE` list kind `COMPETITION_COACHES` waits until coaches are in the knowledge base (§5.10 N7 note); the other kinds use our own sources.
 
 **D.3d: typed match tables (resolved).**
 - `core.competition` (ref, kind `LEAGUE` | `CUP` | `INTERNATIONAL`, tier, country) and `core.edition` (competition, season label, final year, winner, runner-up, host).

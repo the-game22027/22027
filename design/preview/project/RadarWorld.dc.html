@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الرادار · عالم اللعبة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: -165px; top: 40px; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(closest-side, {{ glow }}, rgba(7,17,12,0) 100%)"></div>
+  <div style="position: absolute; left: -165px; top: 40px; width: 720px; height: 720px; border-radius: 50%; background: conic-gradient(from {{ sweepFrom }}, {{ sweep }}, rgba(0,0,0,0) 62deg, rgba(0,0,0,0) 360deg)"></div>
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" stroke-linecap="round" style="position: absolute; inset: 0">
+    <g stroke="{{ lines }}" stroke-width="1.4">
+      <circle cx="195" cy="400" r="70"></circle>
+      <circle cx="195" cy="400" r="140"></circle>
+      <circle cx="195" cy="400" r="210"></circle>
+      <circle cx="195" cy="400" r="280"></circle>
+      <circle cx="195" cy="400" r="350"></circle>
+      <line x1="-20" y1="400" x2="410" y2="400"></line>
+      <line x1="195" y1="20" x2="195" y2="780"></line>
+    </g>
+    <g stroke="{{ lines }}" stroke-width="1" stroke-dasharray="3 9">
+      <line x1="40" y1="245" x2="350" y2="555"></line>
+      <line x1="350" y1="245" x2="40" y2="555"></line>
+    </g>
+  </svg>
+  <sc-for list="{{ blips }}" as="blip" hint-placeholder-count="5">
+    <span style="position: absolute; left: {{ blip.left }}; top: {{ blip.top }}; width: {{ blip.size }}; height: {{ blip.size }}; border-radius: 50%; background: {{ blip.color }}; box-shadow: 0 0 0 4px {{ blip.halo }}"></span>
+  </sc-for>
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(to top, rgba(7,17,12,0.97) 50%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["calm","deal","hunt","win","lose"],"default":"hunt"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'hunt';
+    // The sweep is faint while players read and type; it glows green on a find and red when the rival finds first.
+    const looks = {
+      calm: { rgb: '238,243,234', lines: 0.06, glow: 0.04, sweep: 0.05, tint: 'rgba(0,0,0,0)' },
+      deal: { rgb: '255,178,26', lines: 0.07, glow: 0.10, sweep: 0.08, tint: 'rgba(0,0,0,0)' },
+      hunt: { rgb: '47,211,107', lines: 0.07, glow: 0.08, sweep: 0.11, tint: 'rgba(0,0,0,0)' },
+      win: { rgb: '47,211,107', lines: 0.13, glow: 0.22, sweep: 0.30, tint: 'rgba(0,0,0,0)' },
+      lose: { rgb: '240,68,58', lines: 0.11, glow: 0.16, sweep: 0.22, tint: 'rgba(240,68,58,0.04)' },
+    };
+    const look = looks[mode] || looks.hunt;
+    const spots = [[96, 262, 6], [292, 318, 5], [250, 520, 7], [120, 590, 5], [330, 470, 4]];
+    const blips = spots.map(([left, top, size]) => ({
+      left: left + 'px', top: top + 'px', size: size + 'px',
+      color: 'rgba(' + look.rgb + ',' + (mode === 'calm' ? 0.18 : 0.42) + ')',
+      halo: 'rgba(' + look.rgb + ',0.08)',
+    }));
+    return {
+      glow: 'rgba(' + look.rgb + ',' + look.glow + ')',
+      lines: 'rgba(' + look.rgb + ',' + look.lines + ')',
+      sweep: 'rgba(' + look.rgb + ',' + look.sweep + ')',
+      sweepFrom: '300deg',
+      tint: look.tint,
+      blips,
+    };
+  }
+}
+</script>
+</body>
+</html>

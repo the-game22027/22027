@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الرادار · الدوّارة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="RadarWorld" mode="hunt" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="BattleBar" game="الرادار" round="الجولة 1 من 3" segment-no="1" me-score="0" rival-score="0" turn="none" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <div style="position: absolute; top: 124px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center">
+    <span style="font-family: Lalezar, sans-serif; font-size: 22px">دوّر على لاعبك</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #93A89A"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5BB8FF"></span>كريم بيدوّر</span>
+  </div>
+
+  <section aria-label="رادار كريم" style="position: absolute; top: 164px; left: 16px; right: 16px; box-sizing: border-box; padding: 8px 12px; border-radius: 14px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.12); display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; justify-content: space-between; font-size: 12px"><span style="font-weight: 500; color: #5BB8FF">رادار كريم · ألوان بس</span><span style="color: #93A89A"><b style="font-family: Oswald, sans-serif; color: #F3F6EF">3</b> من 8</span></div>
+    <div style="display: flex; gap: 8px">
+      <sc-for list="{{ rivalRows }}" as="mini" hint-placeholder-count="3">
+        <span style="display: grid; grid-template-columns: repeat(6, 9px); gap: 2px">
+          <sc-for list="{{ mini }}" as="cell" hint-placeholder-count="6"><i style="height: 14px; border-radius: 2px; background: {{ cell }}"></i></sc-for>
+        </span>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-label="تخميناتك" style="position: absolute; top: 246px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: grid; grid-template-columns: 62px repeat(6, 1fr); gap: 4px; font-size: 10px; color: #93A89A; text-align: center">
+          <span style="text-align: start">التخمين</span>
+          <sc-for list="{{ axes }}" as="axis" hint-placeholder-count="6"><span>{{ axis }}</span></sc-for>
+        </div>
+    <sc-for list="{{ rows }}" as="row" hint-placeholder-count="3">
+        <div style="display: grid; grid-template-columns: 62px repeat(6, 1fr); gap: 4px; align-items: stretch">
+          <span style="align-self: center; font-size: 12px; font-weight: 600; line-height: 1.25; color: {{ row.nameColor }}">{{ row.name }}</span>
+          <sc-for list="{{ row.tiles }}" as="tile" hint-placeholder-count="6">
+            <span style="height: 46px; box-sizing: border-box; border-radius: 8px; background: {{ tile.bg }}; color: {{ tile.color }}; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.15; overflow: hidden">
+              <span style="font-size: {{ tile.size }}; font-weight: 600; font-family: {{ tile.family }}">{{ tile.text }}</span>
+              <span style="font-size: 9px; height: 10px; line-height: 10px">{{ tile.arrow }}</span>
+            </span>
+          </sc-for>
+        </div>
+    </sc-for>
+    <div style="height: 40px; box-sizing: border-box; border-radius: 10px; border: 1.5px dashed rgba(238,243,234,0.16); display: flex; align-items: center; justify-content: center; font-size: 12px; color: #93A89A">اكتب الاسم التالي · فاضلك <b style="font-family: Oswald, sans-serif; margin: 0 4px; color: #F3F6EF">5</b> تخمينات</div>
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
+      <span style="height: 34px; padding: 0 12px; box-sizing: border-box; border-radius: 999px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #93A89A; display: inline-flex; align-items: center">الكشّاف اتصرف</span>
+      <span style="padding: 3px 12px; border-radius: 999px; background: #1D3326; color: #FFF4D6; font-weight: 500">الجنسية: السنغال</span>
+    </div>
+  </section>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0">
+    <dc-import name="AnswerBar" prompt="خمّن لاعب · فاضل 5 تخمينات" placeholder="اسم لاعب" timer-text="00:52" timer-share="70" send-href="RadarResult.dc.html" button-label="خمّن" hint-size="390px,190px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const HIT = { bg: '#2FD36B', color: '#04210F' }, NEAR = { bg: '#FFB21A', color: '#1A1200' }, MISS = { bg: '#1D3326', color: '#F3F6EF' };
+    const kinds = { H: HIT, N: NEAR, M: MISS };
+    // [name, [state, text, arrow, isNumber] x 6] against the hidden player (Mane): nation, position, born, UCL, World Cup, Ballon d'Or.
+    const tile = ([state, text, arrow, num]) => ({ ...kinds[state], text, arrow, size: num ? '14px' : '10px', family: num ? 'Oswald, sans-serif' : "'Readex Pro', sans-serif" });
+    const toRow = ([name, tiles], color) => ({ name, nameColor: color || '#F3F6EF', tiles: tiles.map(tile) });
+    const GUESSES = [
+      ['دروجبا', [['N', 'كوت ديفوار', '', 0], ['H', 'مهاجم', '', 0], ['M', '1978', '▲', 1], ['H', '1', '', 1], ['H', 'شارك', '', 0], ['H', '0', '', 1]]],
+      ['نوير', [['M', 'ألمانيا', '', 0], ['M', 'حارس', '', 0], ['M', '1986', '▲', 1], ['N', '2', '▼', 1], ['M', 'بطل', '', 0], ['H', '0', '', 1]]],
+      ['ميسي', [['M', 'الأرجنتين', '', 0], ['H', 'مهاجم', '', 0], ['M', '1987', '▲', 1], ['M', '4', '▼', 1], ['M', 'بطل', '', 0], ['M', '8', '▼', 1]]],
+    ];
+    const AXES = ['الجنسية', 'المركز', 'المواليد', 'الأبطال', 'المونديال', 'الذهبية'];
+    const rivalRows = [
+      ['#FFB21A', '#2FD36B', '#1D3326', '#2FD36B', '#2FD36B', '#2FD36B'],
+      ['#1D3326', '#1D3326', '#1D3326', '#FFB21A', '#1D3326', '#2FD36B'],
+      ['#FFB21A', '#2FD36B', '#FFB21A', '#1D3326', '#2FD36B', '#2FD36B'],
+    ];
+    return { axes: AXES, rows: GUESSES.map((row) => toRow(row)), rivalRows };
+  }
+}
+</script>
+</body>
+</html>
