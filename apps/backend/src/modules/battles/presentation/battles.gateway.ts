@@ -40,6 +40,11 @@ import {
   radarGuessCommand,
   radarHideCommand,
   radarScoutCommand,
+  exclusiveClearCommand,
+  exclusiveLockCommand,
+  exclusivePickCommand,
+  exclusiveReadCommand,
+  exclusiveWriteCommand,
   readyCommand,
   resyncCommand,
   roomResyncCommand,
@@ -443,6 +448,76 @@ export class BattlesGateway
         socket.id,
         command.roundNo,
         { type: 'RADAR_SCOUT' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('exclusive:pick')
+  pickExclusiveList(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(exclusivePickCommand, body, (command) =>
+      this.engine.sendExclusiveCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'EXCLUSIVE_PICK', list: command.list },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('exclusive:write')
+  writeExclusiveName(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(exclusiveWriteCommand, body, (command) =>
+      this.engine.sendExclusiveCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'EXCLUSIVE_WRITE', slot: command.slot, text: command.answer.text },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('exclusive:clear')
+  clearExclusiveSlot(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(exclusiveClearCommand, body, (command) =>
+      this.engine.sendExclusiveCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'EXCLUSIVE_CLEAR', slot: command.slot },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('exclusive:read')
+  readExclusiveFriend(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(exclusiveReadCommand, body, (command) =>
+      this.engine.sendExclusiveCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'EXCLUSIVE_READ', targetId: command.targetId, text: command.answer.text },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('exclusive:lock')
+  lockExclusiveEntries(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(exclusiveLockCommand, body, (command) =>
+      this.engine.sendExclusiveCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'EXCLUSIVE_LOCK' },
         command.clientMsgId,
       ),
     );

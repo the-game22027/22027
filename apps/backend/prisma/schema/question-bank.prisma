@@ -26,6 +26,7 @@ enum BattleGameType {
   IMPOSTER
   HIGH_PRESS
   RADAR
+  EXCLUSIVE
 
   @@map("battle_game_type")
 }

@@ -86,6 +86,8 @@ function writeBattleConfig(
     if (config.gameTypes['CAREER']) config.gameTypes['CAREER']['enabled'] = true;
     // Rooms only (08 §18.1), tested in rooms.e2e-spec.ts; left out so the reveal overrides below skip it.
     delete config.gameTypes['IMPOSTER'];
+    // Rooms only too (08 §23), tested in rooms.e2e-spec.ts.
+    delete config.gameTypes['EXCLUSIVE'];
     const {
       GRID: grid,
       MINES: mines,

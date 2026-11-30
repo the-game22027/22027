@@ -47,7 +47,12 @@ export type PlayerCommand =
   | { type: 'PRESS_PROVE'; answer: { text: string } | BotAnswer }
   | { type: 'RADAR_HIDE'; card: number }
   | { type: 'RADAR_GUESS'; answer: { text: string } | BotAnswer }
-  | { type: 'RADAR_SCOUT' };
+  | { type: 'RADAR_SCOUT' }
+  | { type: 'EXCLUSIVE_PICK'; list: number }
+  | { type: 'EXCLUSIVE_WRITE'; slot: number; text: string }
+  | { type: 'EXCLUSIVE_CLEAR'; slot: number }
+  | { type: 'EXCLUSIVE_READ'; targetId: string; text: string }
+  | { type: 'EXCLUSIVE_LOCK' };
 
 /** null when accepted, a string for the ack's error code, or an accepted ack that carries data (08 §10.3). */
 export type RoundCommandOutcome = string | null | { accepted: true; data: Record<string, unknown> };

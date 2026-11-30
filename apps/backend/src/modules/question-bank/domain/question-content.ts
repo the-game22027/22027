@@ -17,6 +17,7 @@ export const GAME_TYPES = [
   'IMPOSTER',
   'HIGH_PRESS',
   'RADAR',
+  'EXCLUSIVE',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -134,7 +135,9 @@ export type GameBody =
   /** Stacked constraint cards (08 §20.5): the round is its base card; answers are the player facts (ADR-0027). */
   | { gameType: 'HIGH_PRESS'; baseCardId: string }
   /** Hide and hunt (08 §22.4): the round is its pool of players; the readings come from the radar profiles. */
-  | { gameType: 'RADAR'; pool: { topic: string | null } };
+  | { gameType: 'RADAR'; pool: { topic: string | null } }
+  /** Secret entries scored when nobody else wrote them (08 §23.4): the same three lists as AUCTION. */
+  | { gameType: 'EXCLUSIVE'; lists: AuctionList[] };
 
 /** Accepted answers of one slot: slot 0 for reveal games, 0..8 for grid cells (row * 3 + col). */
 export interface AnswerSlot {
@@ -187,6 +190,7 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
     case 'WHO_IS_PLAYER':
       return (Object.keys(body.clues[0]?.text ?? {}) as Locale[]).sort();
     case 'AUCTION':
+    case 'EXCLUSIVE':
       return LOCALES.filter((locale) => body.lists.every((list) => list.title[locale] !== undefined)).sort();
     case 'VAULT':
       return LOCALES.filter((locale) => body.questions.every((question) => question.text[locale] !== undefined)).sort();
@@ -231,6 +235,7 @@ export function summaryTextOfQuestion(content: QuestionContent, locale: Locale):
     case 'WHO_IS_PLAYER':
       return body.clues.map((clue) => clue.text[locale] ?? '').join(' · ');
     case 'AUCTION':
+    case 'EXCLUSIVE':
       return body.lists.map((list) => list.title[locale] ?? '').join(' · ');
     case 'VAULT':
       return body.questions.map((question) => question.text[locale] ?? '').join(' · ');

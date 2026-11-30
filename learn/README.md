@@ -211,3 +211,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/optional-external-adapter-quota-guard](backend/optional-external-adapter-quota-guard.md) | P2+ | Plug a rate-limited API behind the provider port and cap days/lineups inside the adapter |
 | [mobile/keep-private-data-private-until-the-reveal](mobile/keep-private-data-private-until-the-reveal.md) | N13 | In a hidden-information game the app keeps your own entries and the others' counts, never their text |
 | [backend/one-event-one-copy-per-viewer](backend/one-event-one-copy-per-viewer.md) | N12 | Build each viewer's copy of an event on the server; never send the full one and hide parts in the app |
+| [backend/idempotency-key-per-command](backend/idempotency-key-per-command.md) | N13 | One clientMsgId covers one command: rows that belong to no command are saved with a null id |

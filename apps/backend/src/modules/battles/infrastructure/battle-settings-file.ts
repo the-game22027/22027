@@ -273,6 +273,36 @@ const highPressGame = z
   })
   .refine((game) => game.pots.length >= game.maxDepth, { message: 'one pot per depth', path: ['pots'] });
 
+const exclusiveGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roundCount: z.number().int().positive(),
+  oneRoundPerPlayer: z.boolean(),
+  targetScore: z.number().int().positive().nullable().optional(),
+  pickMs: positiveMs,
+  writeMs: positiveMs,
+  slots: z.number().int().min(1).max(5),
+  readSlot: z.number().int().nonnegative(),
+  readsPerRound: z.number().int().nonnegative(),
+  points: z.strictObject({
+    exclusive: z.number().int(),
+    clash: z.number().int(),
+    wrong: z.number().int(),
+    readHit: z.number().int(),
+    readMiss: z.number().int(),
+  }),
+  showAnswerCount: z.boolean(),
+  revealUnsaid: z.number().int().nonnegative(),
+  revealStepMs: z.number().int().nonnegative(),
+  revealHoldMs: z.number().int().nonnegative(),
+  showWrongAnswers: z.boolean(),
+  selection: z.strictObject({
+    difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+    followsRoomLevel: z.boolean().optional(),
+  }),
+  players: z.strictObject({ min: z.number().int().min(3), max: z.number().int().min(3).nullable() }),
+});
+
 const radarAxis = z.enum(['NATION', 'POSITION', 'BORN', 'UCL', 'WORLD_CUP', 'BALLON_DOR']);
 
 const radarGame = z.strictObject({
@@ -378,6 +408,7 @@ const settingsSchema = z
       IMPOSTER: imposterGame.optional(),
       HIGH_PRESS: highPressGame.optional(),
       RADAR: radarGame.optional(),
+      EXCLUSIVE: exclusiveGame.optional(),
     }),
   })
   .superRefine((settings, context) => {

@@ -647,3 +647,37 @@ export const radarBattleFixture = () => {
   });
   return { entities: [...countries, ...players, incomplete], players, incomplete, cards: [card], facts, line };
 };
+
+/**
+ * EXCLUSIVE lists (08 §23.4): three lists of 10, 9 and 8 players, the same content shape as AUCTION. `line` can be
+ * called once per round, so a battle never plays a question twice.
+ */
+export const exclusiveFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const sizes = [10, 9, 8];
+  const lists = sizes.map((size, list) =>
+    Array.from({ length: size }, (_, index) => {
+      const name = `striker${String(list)}x${String(index)}${id}`;
+      return {
+        externalRef: `test:exclusive-${String(list)}-${String(index)}-${id}`,
+        kind: 'PLAYER',
+        names: { en: name, ar: name },
+        aliases: { en: [], ar: [] },
+        popularity: 100 - index,
+        search: [name],
+      };
+    }),
+  );
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'EXCLUSIVE',
+    content: {
+      lists: sizes.map((_, list) => ({
+        kind: 'SCORERS',
+        title: { en: `Exclusive list ${String(list)} ${id}`, ar: `قايمة ${String(list)} ${id}` },
+      })),
+    },
+    answers: lists.map((players, slot) => ({ slot, entities: players.map((player) => player.externalRef) })),
+  });
+  return { entities: lists.flat(), lists, line };
+};

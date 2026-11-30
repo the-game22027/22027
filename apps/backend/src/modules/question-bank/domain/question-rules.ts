@@ -216,7 +216,8 @@ function findGameShapeProblems(content: GameContent): string[] {
       }
       break;
     }
-    case 'AUCTION': {
+    case 'AUCTION':
+    case 'EXCLUSIVE': {
       if (body.lists.length !== AUCTION_LISTS_PER_ROUND) {
         problems.push(`an auction round offers ${AUCTION_LISTS_PER_ROUND} lists`);
       }

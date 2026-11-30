@@ -36,6 +36,7 @@ export type EngineGameBody =
   | { gameType: 'GRID'; rows: EngineGridCriterion[]; cols: EngineGridCriterion[] }
   | { gameType: 'MINES'; criteria: EngineMinesCriterion[] }
   | { gameType: 'AUCTION'; lists: { kind: string; title: LocalizedText }[] }
+  | { gameType: 'EXCLUSIVE'; lists: { kind: string; title: LocalizedText }[] }
   | { gameType: 'VAULT'; questions: { template: string; text: LocalizedText; answerNumber: number }[] }
   | {
       gameType: 'HEX';
@@ -81,6 +82,7 @@ export function listEntityReferencesOfBody(body: GameBody): string[] {
   switch (body.gameType) {
     case 'BUZZER':
     case 'AUCTION':
+    case 'EXCLUSIVE':
     case 'VAULT':
     case 'HEX':
       return [];
@@ -163,8 +165,9 @@ export function toEngineBody(
       return { gameType: 'GRID', rows: body.rows.map(criterionOf), cols: body.cols.map(criterionOf) };
     }
     case 'AUCTION':
+    case 'EXCLUSIVE':
       return {
-        gameType: 'AUCTION',
+        gameType: body.gameType,
         lists: body.lists.map((list) => ({ kind: list.kind, title: keepLocales(list.title, locales) })),
       };
     case 'HEX':
