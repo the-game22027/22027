@@ -4,13 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/components/world_icon_button.dart';
-import 'package:the_game/core/design/game_accents.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
-import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/core/design/worlds/living_game_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/game_card_world.dart';
@@ -47,14 +44,8 @@ class GameSetupScreen extends ConsumerWidget {
         if (code != null) TopNotice.show(context, _errorText(l10n, code));
       });
     final guide = describeGameGuide(gameType, l10n);
-    final accent = findGameAccentColor(gameType);
-    final world = findWorldOfGame(gameType);
     return WorldScaffold(
-      world: LivingGameWorld(
-        art: world,
-        accent: accent,
-        artLift: world == WorldArts.tacticsBoard ? 4 : 1.8,
-      ),
+      world: buildLivingWorldOfGame(gameType),
       reservesFloodlightBand: false,
       body: Stack(
         children: [
