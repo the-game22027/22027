@@ -38,7 +38,8 @@ const ANSWERING_ACTIONS = new Set([
 ]);
 
 // HIGH_PRESS: a pot won because the other side's proof failed, or its turn ran out, proves nothing (08 §20.6).
-const END_REASONS_WITHOUT_A_SOLUTION = new Set(['FAILED_PROOF', 'TURN_TIMEOUT']);
+// RADAR: a round nobody solved is closed on the most green tiles, which proves nothing either (08 §22.1).
+const END_REASONS_WITHOUT_A_SOLUTION = new Set(['FAILED_PROOF', 'TURN_TIMEOUT', 'NOBODY_FOUND']);
 
 /**
  * What a round says about its question, counting humans only: a bot's answers come from its profile,

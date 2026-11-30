@@ -210,3 +210,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/expire-on-read](backend/expire-on-read.md) | P8e | Save `expires_at` and filter on every read instead of a timer per row; tidy the status when the row is touched anyway |
 | [backend/optional-external-adapter-quota-guard](backend/optional-external-adapter-quota-guard.md) | P2+ | Plug a rate-limited API behind the provider port and cap days/lineups inside the adapter |
 | [mobile/keep-private-data-private-until-the-reveal](mobile/keep-private-data-private-until-the-reveal.md) | N13 | In a hidden-information game the app keeps your own entries and the others' counts, never their text |
+| [backend/one-event-one-copy-per-viewer](backend/one-event-one-copy-per-viewer.md) | N12 | Build each viewer's copy of an event on the server; never send the full one and hide parts in the app |
