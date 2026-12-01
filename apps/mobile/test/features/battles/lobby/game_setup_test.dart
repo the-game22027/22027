@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/room_lobby_screen.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_choice_card.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../arena/arena_harness.dart';
@@ -65,7 +66,7 @@ void main() {
   testWidgets('the game setup matches its artboard', (tester) async {
     await openSetup(tester);
     expect(find.text('كام جولة؟'), findsOneWidget);
-    expect(find.text('كل حاجة'), findsOneWidget);
+    expect(find.text('عام'), findsOneWidget);
     expect(find.text('أبطال أوروبا'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
@@ -91,6 +92,24 @@ void main() {
     );
   });
 
+  testWidgets('no count of questions is shown anywhere', (tester) async {
+    await openSetup(tester);
+    // The topics hold 6 and 12 rounds, the levels 3, 2, 1: none of them is on the screen.
+    for (final count in ['6', '12', '7', '3']) {
+      expect(find.text(count), findsNothing);
+    }
+  });
+
+  testWidgets('back and how to play are icons, their names are tooltips', (
+    tester,
+  ) async {
+    await openSetup(tester);
+    expect(find.text('رجوع'), findsNothing);
+    expect(find.text('إزاي تتلعب'), findsNothing);
+    expect(find.byTooltip('رجوع'), findsOneWidget);
+    expect(find.byTooltip('إزاي تتلعب'), findsOneWidget);
+  });
+
   testWidgets('more rounds grey a level that cannot fill them', (tester) async {
     await openSetup(tester, gameType: GameType.buzzer);
     // 5 official rounds; the hard level holds 2 and is greyed, the mixed one holds 10.
@@ -103,9 +122,9 @@ void main() {
     expect(hard.opacity, 0.4);
   });
 
-  testWidgets('the info pill opens how the game plays', (tester) async {
+  testWidgets('the info button opens how the game plays', (tester) async {
     await openSetup(tester);
-    await tester.tap(find.text('إزاي تتلعب'));
+    await tester.tap(find.byTooltip('إزاي تتلعب'));
     await tester.pumpAndSettle();
     expect(find.textContaining('4 أسئلة، وإجابة كل واحد رقم'), findsOneWidget);
   });
@@ -114,7 +133,16 @@ void main() {
     'creating sends one game, the topic and the level, then the lobby',
     (tester) async {
       await openSetup(tester);
-      await tester.tap(find.text('كاس العالم'));
+      // The topics scroll sideways, so the second one is built only once it comes into view.
+      final worldCup = find.byKey(const Key('topic-world-cup'));
+      await tester.dragUntilVisible(
+        worldCup,
+        find.byType(RoomChoiceRow),
+        const Offset(100, 0),
+      );
+      await tester.ensureVisible(worldCup);
+      await tester.pump();
+      await tester.tap(worldCup);
       await tester.tap(find.text('سهل'));
       await tester.pump();
       await tester.ensureVisible(find.text('اعمل الجولة واعزم صحابك'));

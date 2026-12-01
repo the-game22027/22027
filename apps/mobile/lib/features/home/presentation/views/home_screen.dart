@@ -11,6 +11,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/worlds/art_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/core/session/player_profile_reload_request.dart';
 import 'package:the_game/features/home/home_providers.dart';
 import 'package:the_game/features/home/home_routes.dart';
 import 'package:the_game/features/home/presentation/view_models/matches_competition_filter.dart';
@@ -75,6 +76,9 @@ class HomeScreen extends ConsumerWidget {
             edgeOffset: MediaQuery.paddingOf(context).top,
             onRefresh: () async {
               ref
+                ..read(
+                  playerProfileReloadRequestProvider.notifier,
+                ).requestReload()
                 ..invalidate(matchesHubViewModelProvider)
                 ..invalidate(matchesWeekOverviewProvider);
               await ref.read(matchesHubViewModelProvider.future);
@@ -91,6 +95,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   sliver: SliverList.list(
                     children: [
+                      const SizedBox(height: MatchSpacing.medium),
                       MatchesTitleRow(
                         chosenCount: chosen.length,
                         onOpenFilter: hubState == null

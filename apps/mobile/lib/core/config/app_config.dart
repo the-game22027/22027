@@ -18,6 +18,7 @@ class AppConfig {
     required this.flavor,
     required this.apiBaseUrl,
     this.googleServerClientId = '',
+    this.useSampleLeaderboard = false,
   });
 
   /// Validates raw values and fails fast, so a bad build never reaches a screen.
@@ -25,6 +26,7 @@ class AppConfig {
     required String flavor,
     required String apiBaseUrl,
     String googleServerClientId = '',
+    bool useSampleLeaderboard = false,
   }) {
     final parsedFlavor = AppFlavor.values.asNameMap()[flavor];
     if (parsedFlavor == null) {
@@ -53,6 +55,7 @@ class AppConfig {
       flavor: parsedFlavor,
       apiBaseUrl: apiBaseUrl,
       googleServerClientId: googleServerClientId,
+      useSampleLeaderboard: useSampleLeaderboard,
     );
   }
 
@@ -61,6 +64,7 @@ class AppConfig {
     flavor: const String.fromEnvironment('flavor'),
     apiBaseUrl: const String.fromEnvironment('apiBaseUrl'),
     googleServerClientId: const String.fromEnvironment('googleServerClientId'),
+    useSampleLeaderboard: const bool.fromEnvironment('useSampleLeaderboard'),
   );
 
   final AppFlavor flavor;
@@ -70,7 +74,13 @@ class AppConfig {
   /// checks against `GOOGLE_CLIENT_IDS` (ADR-0017). Empty until the owner creates the clients.
   final String googleServerClientId;
 
+  /// Development only: the ranking shows made-up players, so its design can be judged before
+  /// the dev database holds enough real ones (PO, 2026-12-01). Ignored in the prod flavor.
+  final bool useSampleLeaderboard;
+
   bool get isDevFlavor => flavor == AppFlavor.dev;
+
+  bool get showsSampleLeaderboard => isDevFlavor && useSampleLeaderboard;
 
   bool get isGoogleSignInConfigured => googleServerClientId.isNotEmpty;
 }

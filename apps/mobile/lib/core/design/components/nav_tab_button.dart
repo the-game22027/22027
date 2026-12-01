@@ -13,6 +13,7 @@ class NavTabButton extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.showLabel = true,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class NavTabButton extends StatelessWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+
+  /// False when the bar is shrunk to its icons.
+  final bool showLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -48,15 +52,25 @@ class NavTabButton extends StatelessWidget {
                     AppIcon(icon, size: 24, color: animated),
               ),
             ),
-            const SizedBox(height: 4),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
-              style: context.matchText.caption.copyWith(
-                fontSize: 11.5,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: color,
-              ),
-              child: Text(label),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              child: showLabel
+                  ? Padding(
+                      padding: const EdgeInsetsDirectional.only(top: 4),
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 200),
+                        style: context.matchText.caption.copyWith(
+                          fontSize: 11.5,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: color,
+                        ),
+                        child: Text(label),
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
             ),
           ],
         ),

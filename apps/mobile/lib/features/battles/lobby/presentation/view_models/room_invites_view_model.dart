@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_socket_status.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/lobby/domain/events/lobby_events.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
@@ -15,9 +16,17 @@ import 'package:the_game/features/battles/lobby/domain/models/room_invite.dart';
 class RoomInvitesViewModel extends AsyncNotifier<List<RoomInvite>> {
   @override
   Future<List<RoomInvite>> build() {
-    final events = ref.watch(battleSocketConnectionProvider).events;
-    final subscription = events.listen(_handleServerEvent);
-    ref.onDispose(() => unawaited(subscription.cancel()));
+    final connection = ref.watch(battleSocketConnectionProvider);
+    final subscription = connection.events.listen(_handleServerEvent);
+    // An invite sent while the socket was down never arrives as an event: load them again.
+    final reconnects = connection.statuses
+        .where((status) => status == BattleSocketStatus.connected)
+        .skip(connection.status == BattleSocketStatus.connected ? 0 : 1)
+        .listen((_) => ref.invalidateSelf());
+    ref.onDispose(() {
+      unawaited(subscription.cancel());
+      unawaited(reconnects.cancel());
+    });
     return ref.read(roomInvitesRepositoryProvider).fetchWaitingInvites();
   }
 

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
+import 'package:the_game/core/design/game_accents.dart';
 import 'package:the_game/core/design/icons/world_art.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
+import 'package:the_game/core/design/worlds/living_game_world.dart';
 import 'package:the_game/core/models/game_type.dart';
 
 /// The world each game plays on (artboard `PlayHomeNext`): the card shows the same art as the game.
@@ -25,6 +27,18 @@ WorldArts findWorldOfGame(GameType gameType) => switch (gameType) {
   GameType.career ||
   GameType.unknown => WorldArts.spotlight,
 };
+
+/// The game's own world, alive, behind a screen that is about the game but not its round (the
+/// setup, rock-paper-scissors). The chalk boards are drawn very faint, so the tactics board is lifted
+/// more than the others.
+Widget buildLivingWorldOfGame(GameType gameType) {
+  final world = findWorldOfGame(gameType);
+  return LivingGameWorld(
+    art: world,
+    accent: findGameAccentColor(gameType),
+    artLift: world == WorldArts.tacticsBoard ? 4 : 1.8,
+  );
+}
 
 /// A window on a game's world: the world is drawn at the card's width and shifted up so the card
 /// shows its middle, where the props are (the artboard scales the world and moves it up 120).

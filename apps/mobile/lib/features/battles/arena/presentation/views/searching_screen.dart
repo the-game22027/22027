@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
@@ -9,7 +10,6 @@ import 'package:the_game/core/design/worlds/pitch_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/arena/presentation/view_models/search_view_model.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/arena_exit_pill.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/leave_search_sheet.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/search_status_card.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
@@ -74,10 +74,7 @@ class _SearchingScreenState extends ConsumerState<SearchingScreen> {
               children: [
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: ArenaExitPill.solid(
-                    label: l10n.playExit,
-                    onPressed: _leave,
-                  ),
+                  child: BackIconButton(onPressed: _leave),
                 ),
                 const SizedBox(height: 40),
                 Text(

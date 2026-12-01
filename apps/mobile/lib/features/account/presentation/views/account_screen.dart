@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:the_game/core/config/app_config.dart';
+import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
@@ -74,7 +74,6 @@ class AccountScreen extends ConsumerWidget {
     final showOfflineBanner =
         profileError != null && isOfflineError(profileError);
     final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Scaffold(
       backgroundColor: NightMatchColors.pitchNight,
@@ -96,24 +95,7 @@ class AccountScreen extends ConsumerWidget {
                   Row(
                     children: [
                       if (canPop) ...[
-                        Material(
-                          color: NightMatchColors.raised,
-                          shape: const CircleBorder(),
-                          child: IconButton(
-                            tooltip: MaterialLocalizations.of(
-                              context,
-                            ).backButtonTooltip,
-                            constraints: const BoxConstraints.tightFor(
-                              width: MatchSizes.touchTarget,
-                              height: MatchSizes.touchTarget,
-                            ),
-                            icon: Icon(
-                              isRtl ? Icons.chevron_right : Icons.chevron_left,
-                              color: NightMatchColors.ink,
-                            ),
-                            onPressed: () => Navigator.of(context).maybePop(),
-                          ),
-                        ),
+                        const BackIconButton(),
                         const SizedBox(width: MatchSpacing.medium),
                       ],
                       Expanded(

@@ -285,6 +285,8 @@
   "squadLeaguesEmptyTitle": "Leagues coming soon",
   "squadRequestsRow": "Friend requests",
   "squadSearchTooltip": "Find a friend",
+  "@squadTabFriendsWithCount": {"placeholders": {"count": {"type": "int"}}},
+  "squadTabFriendsWithCount": "Friends ({count})",
   "squadTabFriends": "Friends",
   "squadTabLeagues": "Leagues",
   "squadTitle": "Squad",
@@ -642,6 +644,8 @@
   "@playRadarTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "playRandomRankedChip": "Counts for the ranking",
+  "playRandomHiddenGamesLabel": "3 games, drawn when the match starts",
   "playRandomMatchBody": "3 segments from the games below, against a real player.. or a bot if nobody is around.",
   "@playRandomMatchBody": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
@@ -2254,14 +2258,11 @@
   "@rankingEmptyTitle": {
     "description": "Ranking (Carbon's ranking block, screens-plan §4)."
   },
-  "rankingMonthlyPrizeBanner": "Monthly #1 wins a prize.",
-  "@rankingMonthlyPrizeBanner": {
-    "description": "Ranking (Carbon's ranking block, screens-plan §4)."
-  },
   "rankingNoPointsYet": "No points in this period yet",
   "@rankingNoPointsYet": {
     "description": "Ranking (Carbon's ranking block, screens-plan §4)."
   },
+  "rankingPeriodSheetTitle": "Period",
   "rankingPeriodAllTime": "All-time",
   "@rankingPeriodAllTime": {
     "description": "Ranking (Carbon's ranking block, screens-plan §4)."
@@ -2307,6 +2308,36 @@
     "description": "Splash (Carbon's splash block, screens-plan §4)."
   },
   "roomCloseButton": "Close the room",
+  "notificationsTooltip": "Notifications",
+  "notificationsSoon": "Notifications are coming soon",
+  "battleExitTooltip": "Leave the match",
+  "battleExitTitle": "Leave the match?",
+  "battleExitBody": "You take last place, and your opponent plays on.",
+  "battleExitRoomBody": "You take last place and leave the room; the others play on without you.",
+  "battleExitStayButton": "Keep playing",
+  "battleExitGoButton": "Leave",
+  "rpsTitle": "Who starts?",
+  "rpsSubtitle": "Rock, paper, scissors.. the winner plays first.",
+  "rpsRock": "Rock",
+  "rpsPaper": "Paper",
+  "rpsScissors": "Scissors",
+  "@rpsRivalPicking": {"placeholders": {"name": {"type": "String"}}},
+  "rpsRivalPicking": "{name} is picking…",
+  "rpsHiddenNote": "Your pick stays hidden until both have picked. If time runs out, we pick for you.",
+  "rpsYou": "You",
+  "rpsYouStart": "You start!",
+  "@rpsRivalStarts": {"placeholders": {"name": {"type": "String"}}},
+  "rpsRivalStarts": "{name} starts",
+  "rpsTie": "A tie!",
+  "rpsPaperBeatsRock": "Paper covers rock.",
+  "rpsRockBeatsScissors": "Rock breaks scissors.",
+  "rpsScissorsBeatsPaper": "Scissors cut paper.",
+  "rpsGameStartingSoon": "The game is starting…",
+  "rpsTryAgainSoon": "Once more…",
+  "roomCloseAskTitle": "Close the room?",
+  "roomCloseAskBody": "If you leave, the room closes and everyone in it is sent out.",
+  "roomCloseAndLeaveButton": "Close it and leave",
+  "roomStayButton": "Stay in the room",
   "@roomCloseButton": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
@@ -2322,7 +2353,8 @@
   "@roomEditButton": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
-  "roomEndedClosed": "The host closed the room.",
+  "roomEndedClosed": "The host left the room",
+  "roomEndedClosedDetail": "The room is closed.",
   "@roomEndedClosed": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },

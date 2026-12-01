@@ -12,6 +12,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/worlds/art_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
+import 'package:the_game/core/session/player_profile_reload_request.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
 import 'package:the_game/features/social/presentation/view_models/network_view_model.dart';
 import 'package:the_game/features/social/presentation/view_models/social_queries.dart';
@@ -99,6 +100,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
         edgeOffset: MediaQuery.paddingOf(context).top,
         onRefresh: () async {
           ref
+            ..read(playerProfileReloadRequestProvider.notifier).requestReload()
             ..invalidate(
               friendRequestsProvider(FriendRequestDirection.incoming),
             )
