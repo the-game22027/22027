@@ -19,6 +19,7 @@ from kb.generate import (
     PlayerFacts,
     career_round,
     pick_spread_over_difficulties,
+    senior_career_in_order,
     who_is_player_round,
 )
 from kb.grids import grid_rounds
@@ -26,6 +27,7 @@ from kb.hexes import hex_rounds, letter_lists
 from kb.imposters import imposter_rounds
 from kb.lineup_rounds import LineupPlayer, SourcedLineup, lineup_rounds, without_sort_fields
 from kb.links import LinkGraph, LinkMatch, build_link_graph, one_two_rounds
+from kb.lists_more import extra_player_lists, goal_lists_from
 from kb.match_resolution import winner_ref_of_result
 from kb.mines import mines_rounds
 from kb.press import (
@@ -124,7 +126,7 @@ def build_bundle(
     bridge_min_answers: int = 3,
     bridge_size: int = 4,
     thread_count: int = 0,
-    thread_min_player_sitelinks: int = 30,
+    thread_min_player_sitelinks: int = 60,
     threads_per_final: int = 3,
     imposter_count: int = 0,
     imposter_min_sitelinks: int = 60,
@@ -190,6 +192,16 @@ def build_bundle(
         )
         is not None
     ]
+    more_lists = (
+        more_player_lists(connection, catalog, context, players)
+        if auction_count or hex_count or exclusive_count
+        else []
+    )
+    goal_lists = (
+        [*build_goal_lists(load_goal_rows(connection)), *goal_lists_from(more_lists)]
+        if (auction_count or hex_count)
+        else []
+    )
     lines = sorted(
         pick_spread_over_difficulties(careers, career_count)
         + buzzers
@@ -218,7 +230,7 @@ def build_bundle(
             allowed_clubs=frozenset(_most_popular_refs(catalog, "CLUB", mines_clubs)),
         )
         + auction_rounds(
-            build_goal_lists(load_goal_rows(connection)) if auction_count else [],
+            goal_lists if auction_count else [],
             player_popularity_of,
             load_label_lookup(connection),
             kb_version,
@@ -262,7 +274,7 @@ def build_bundle(
         + (
             hex_rounds(
                 letter_lists(
-                    build_goal_lists(load_goal_rows(connection)),
+                    goal_lists,
                     player_popularity_of,
                     load_label_lookup(connection),
                     lambda ref, locale: [catalog[ref]["names"][locale], *catalog[ref]["aliases"][locale]],
@@ -306,6 +318,8 @@ def build_bundle(
             load_final_goals(connection),
             load_final_captains(connection),
             ((player.external_ref, country) for player in players for country in player.country_refs),
+            first_clubs=_famous_first_clubs(players, context),
+            biggest_fee_buyers=_famous_biggest_fee_buyers(context),
         )
         threads = thread_rounds(
             facts,
@@ -354,6 +368,7 @@ def build_bundle(
                 connection,
                 catalog,
                 kb_version,
+                more_lists,
                 count=exclusive_count,
                 min_answers=exclusive_min_answers,
                 max_answers=exclusive_max_answers,
@@ -446,23 +461,69 @@ def build_bundle(
     return replace(summary, radar=radar)
 
 
-def _exclusive_lines(
-    connection: psycopg.Connection,
-    catalog: dict[str, dict],
-    kb_version: str,
-    *,
-    count: int,
-    min_answers: int,
-    max_answers: int,
-    known_share: float,
-) -> list[dict]:
-    """EXCLUSIVE lots (08 §23.4): scorers, assisters, World Cup squads, winning squads, Ballon d'Or windows."""
+def _famous_first_clubs(players: list[PlayerFacts], context) -> dict[str, str]:
+    """A player's first senior club when it is certain (not a loan, no second spell the same year) and famous."""
+    first_clubs = {}
+    for player in players:
+        career = senior_career_in_order(player)
+        if not career or career[0].loan or (len(career) > 1 and career[1].from_year == career[0].from_year):
+            continue
+        if context.famous_club_names_of(career[0].team_ref) is not None:
+            first_clubs[player.external_ref] = career[0].team_ref
+    return first_clubs
+
+
+def _famous_biggest_fee_buyers(context) -> dict[str, str]:
+    """The buyer of a player's highest reported fee, when no other transfer of his has the same fee."""
+    fees: dict[str, list] = defaultdict(list)
+    for transfer in context.transfers:
+        fees[transfer.player_ref].append(transfer)
+    buyers = {}
+    for player_ref, transfers in fees.items():
+        top = max(transfers, key=lambda transfer: transfer.fee_millions)
+        if sum(t.fee_millions == top.fee_millions for t in transfers) == 1 and context.famous_club_names_of(
+            top.buyer_ref
+        ):
+            buyers[player_ref] = top.buyer_ref
+    return buyers
+
+
+def more_player_lists(
+    connection: psycopg.Connection, catalog: dict[str, dict], context, players: list[PlayerFacts]
+) -> list:
+    """Every list of players beyond a team's scorers: squads, winning squads, Ballon d'Or windows (08 §23.4) and the
+    exact lists of kb.lists_more."""
     from kb.auctions import shorten_team_names
     from kb.exclusive_data import (
         ballon_dor_window_lists,
         load_final_winner_lists,
         load_tournament_squad_lists,
     )
+
+    def names_of(ref: str, kind: str) -> dict[str, str] | None:
+        entry = catalog.get(ref)
+        return shorten_team_names(entry["names"]) if entry and entry["kind"] == kind else None
+
+    return [
+        *load_tournament_squad_lists(connection, lambda ref: names_of(ref, "COUNTRY")),
+        *load_final_winner_lists(connection, lambda ref: names_of(ref, "CLUB") or names_of(ref, "COUNTRY")),
+        *ballon_dor_window_lists(),
+        *extra_player_lists(context, players, catalog),
+    ]
+
+
+def _exclusive_lines(
+    connection: psycopg.Connection,
+    catalog: dict[str, dict],
+    kb_version: str,
+    more_lists: list,
+    *,
+    count: int,
+    min_answers: int,
+    max_answers: int,
+    known_share: float,
+) -> list[dict]:
+    """EXCLUSIVE lots (08 §23.4): scorers, assisters, squads, winning squads, Ballon d'Or windows, exact lists."""
     from kb.exclusives import (
         eligible_exclusive_lists,
         exclusive_lots,
@@ -473,22 +534,13 @@ def _exclusive_lines(
     def popularity_of(ref: str) -> int | None:
         return catalog[ref]["popularity"] if catalog.get(ref, {}).get("kind") == "PLAYER" else None
 
-    def names_of(ref: str, kind: str) -> dict[str, str] | None:
-        entry = catalog.get(ref)
-        return shorten_team_names(entry["names"]) if entry and entry["kind"] == kind else None
-
     label_of = load_label_lookup(connection)
     goal_lists = [
         (goal_list, names)
         for goal_list in build_goal_lists(load_goal_rows(connection))
         if goal_list.complete and (names := label_of(goal_list.team_ref)) is not None
     ]
-    candidates = (
-        lists_from_goal_lists(goal_lists)
-        + load_tournament_squad_lists(connection, lambda ref: names_of(ref, "COUNTRY"))
-        + load_final_winner_lists(connection, lambda ref: names_of(ref, "CLUB") or names_of(ref, "COUNTRY"))
-        + ballon_dor_window_lists()
-    )
+    candidates = lists_from_goal_lists(goal_lists) + more_lists
     eligible = eligible_exclusive_lists(
         candidates, popularity_of, min_answers=min_answers, max_answers=max_answers, known_share=known_share
     )

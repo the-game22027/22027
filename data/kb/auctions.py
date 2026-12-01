@@ -39,9 +39,16 @@ class GoalList:
     season_label: str
     answers: tuple[str, ...]
     complete: bool
+    # Lists that are not "a team's scorers in a season" (shared clubs, Ballon d'Or winners, finals scorers) bring
+    # their own title, key and topic piece; `team_ref` is then only the group that keeps two alike lists apart.
+    title: Names | None = None
+    list_key: str | None = None
+    topic_piece: dict | None = None
 
     @property
     def key(self) -> str:
+        if self.list_key is not None:
+            return self.list_key
         return f"{self.kind.lower()}:{_qid(self.team_ref)}:{self.competition_key}:{self.season_label}"
 
 
@@ -136,7 +143,7 @@ def eligible_goal_lists(
     eligible = []
     seen_answer_sets: set[frozenset[str]] = set()
     for goal_list in sorted(goal_lists, key=lambda item: item.key):
-        team_names = team_names_of(goal_list.team_ref)
+        team_names = goal_list.title or team_names_of(goal_list.team_ref)
         if (
             not goal_list.complete
             or team_names is None
@@ -153,7 +160,19 @@ def eligible_goal_lists(
             continue
         seen_answer_sets.add(answer_set)
         eligible.append((goal_list, team_names, share))
-    return eligible
+    return interleave_by_kind(eligible)
+
+
+def interleave_by_kind(
+    eligible: list[tuple[GoalList, Names, float]],
+) -> list[tuple[GoalList, Names, float]]:
+    """The same lists, one kind after another in turns, so a bundle does not take only the biggest kind (the
+    order inside a kind is kept, so the result is deterministic)."""
+    by_kind: dict[str, list[tuple[GoalList, Names, float]]] = {}
+    for item in eligible:
+        by_kind.setdefault(item[0].kind, []).append(item)
+    turns = max((len(items) for items in by_kind.values()), default=0)
+    return [items[turn] for turn in range(turns) for _, items in sorted(by_kind.items()) if turn < len(items)]
 
 
 def difficulty_of_list(known_share: float, size: int) -> int:
@@ -199,6 +218,8 @@ def shorten_team_names(names: Names) -> Names:
 
 
 def title_of(goal_list: GoalList, team_names: Names) -> Names:
+    if goal_list.title is not None:
+        return goal_list.title
     team_names = shorten_team_names(team_names)
     return {
         locale: TITLE_TEMPLATES[goal_list.kind][locale].format(
@@ -223,7 +244,8 @@ def _auction_line(
         "category": "auctions",
         # Topics (07 §5.9): each list's team and competition.
         TOPIC_PIECES_KEY: [
-            topic_pieces(clubs=[goal_list.team_ref], competitions=[goal_list.competition_key])
+            goal_list.topic_piece
+            or topic_pieces(clubs=[goal_list.team_ref], competitions=[goal_list.competition_key])
             for goal_list, _ in lot
         ],
         "difficulty": difficulty,

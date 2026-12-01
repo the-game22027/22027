@@ -187,15 +187,16 @@ def vault_rounds(
 
 
 def _build_vaults(facts: list[VaultFact], max_per_template: int) -> list[list[VaultFact]]:
-    """Take facts template by template, the template with the most facts left first, so small templates are
-    spread over many vaults instead of used up together."""
+    """Take facts template by template, the template used in the fewest vaults so far first (then the one with the
+    most facts left), so every template shows up in the bundle instead of the biggest two filling it."""
     queues: dict[str, list[VaultFact]] = defaultdict(list)
     for fact in sorted(facts, key=lambda fact: fact.key):
         queues[fact.template].append(fact)
     vaults = []
+    used: dict[str, int] = defaultdict(int)
     while True:
         vault: list[VaultFact] = []
-        for template in sorted(queues, key=lambda name: (-len(queues[name]), name)):
+        for template in sorted(queues, key=lambda name: (used[name], -len(queues[name]), name)):
             while len(vault) < SLOTS and sum(fact.template == template for fact in vault) < max_per_template:
                 fact = next((f for f in queues[template] if all(f.group != v.group for v in vault)), None)
                 if fact is None:
@@ -206,6 +207,8 @@ def _build_vaults(facts: list[VaultFact], max_per_template: int) -> list[list[Va
                 break
         if len(vault) < SLOTS:
             return vaults
+        for fact in vault:
+            used[fact.template] += 1
         vaults.append(vault)
 
 

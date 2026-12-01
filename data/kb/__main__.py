@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     bundle.add_argument("--threads", type=int, default=0, help="THREAD (الخيط) chains of five rooms")
     bundle.add_argument(
-        "--thread-min-player-sitelinks", type=int, default=30, help="how known every THREAD answer must be"
+        "--thread-min-player-sitelinks", type=int, default=60, help="how known every THREAD answer must be"
     )
     bundle.add_argument(
         "--threads-per-final", type=int, default=3, help="most THREAD chains that start from one final"

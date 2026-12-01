@@ -9,7 +9,7 @@ one answer given the room before it.
 import hashlib
 from collections import defaultdict
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from kb.generate import LICENSES, SOURCES, Names
 from kb.links import LinkMatch
@@ -24,11 +24,25 @@ ASSIST = "ASSIST"
 CAPTAIN = "CAPTAIN"
 SCORED_IN_FINAL_AGAINST = "SCORED_IN_FINAL_AGAINST"
 NATIONALITY = "NATIONALITY"
+FIRST_CLUB = "FIRST_CLUB"
+BIGGEST_FEE_BUYER = "BIGGEST_FEE_BUYER"
+# Hops that lead nowhere: a country, a first club, the club of a record fee. They can only close a thread.
+CLOSING_HOPS = frozenset({"NATIONALITY", "FIRST_CLUB", "BIGGEST_FEE_BUYER"})
 # The order hops are tried in, so the walk and its output are deterministic.
-HOP_ORDER = (FINAL_OPPONENT, FIRST_SCORER, LAST_SCORER, ASSIST, CAPTAIN, SCORED_IN_FINAL_AGAINST, NATIONALITY)
+HOP_ORDER = (
+    FINAL_OPPONENT,
+    FIRST_SCORER,
+    LAST_SCORER,
+    ASSIST,
+    CAPTAIN,
+    SCORED_IN_FINAL_AGAINST,
+    NATIONALITY,
+    FIRST_CLUB,
+    BIGGEST_FEE_BUYER,
+)
 
 DEFAULT_ROOMS = 5
-DEFAULT_MIN_PLAYER_SITELINKS = 30
+DEFAULT_MIN_PLAYER_SITELINKS = 60
 DEFAULT_THREADS_PER_FINAL = 3
 # The least known player of a thread → difficulty: one unknown name is enough to stop you.
 DIFFICULTY_BY_LEAST_KNOWN = ((80, 1), (60, 2), (45, 3), (35, 4), (0, 5))
@@ -52,6 +66,14 @@ QUESTIONS = {
         "ar": "ضد أي فريق سجّل في نهائي {final}؟",
     },
     NATIONALITY: {"en": "Which country is he from?", "ar": "ما جنسيته؟"},
+    FIRST_CLUB: {
+        "en": "Which club did he start his senior career at?",
+        "ar": "في أي نادٍ بدأ مسيرته مع الفريق الأول؟",
+    },
+    BIGGEST_FEE_BUYER: {
+        "en": "Which club paid the highest reported fee for him?",
+        "ar": "أي نادٍ دفع أعلى مبلغ مسجّل مقابل ضمه؟",
+    },
 }
 # Noun forms: the answer of a room described from the room before it, the subject of a jump question.
 NOUNS = {
@@ -83,6 +105,14 @@ JUMPS = {
         "ar": "ضد أي فريق سجّل {subject} في نهائي {final}؟",
     },
     NATIONALITY: {"en": "Which country is {subject} from?", "ar": "ما جنسية {subject}؟"},
+    FIRST_CLUB: {
+        "en": "Which club did {subject} start his senior career at?",
+        "ar": "في أي نادٍ بدأ {subject} مسيرته مع الفريق الأول؟",
+    },
+    BIGGEST_FEE_BUYER: {
+        "en": "Which club paid the highest reported fee for {subject}?",
+        "ar": "أي نادٍ دفع أعلى مبلغ مسجّل مقابل ضم {subject}؟",
+    },
 }
 # A scorer and his assist read better as one goal than as "the player who set up the goal of the scorer of …".
 GOAL_JUMPS = {
@@ -130,6 +160,9 @@ class ThreadFacts:
     captains: dict[tuple[int, str], str]
     finals_scored_in: dict[str, list[tuple[int, str]]]
     citizenship: dict[str, str]
+    # A player's first senior club, and the buyer of his highest reported fee: one answer each or none.
+    first_clubs: dict[str, str] = field(default_factory=dict)
+    biggest_fee_buyers: dict[str, str] = field(default_factory=dict)
 
 
 def collect_thread_facts(
@@ -137,6 +170,8 @@ def collect_thread_facts(
     goals: Iterable[FinalGoal],
     captains: Iterable[tuple[int, str, str]],
     citizenships: Iterable[tuple[str, str]],
+    first_clubs: dict[str, str] | None = None,
+    biggest_fee_buyers: dict[str, str] | None = None,
 ) -> ThreadFacts:
     """Single-match finals with a known winner (a shootout counts), their goals, captains (match, team, player) and
     citizenships (player, country); a player with two countries has no NATIONALITY hop."""
@@ -173,6 +208,8 @@ def collect_thread_facts(
         captains={(match, team): player for match, team, player in captains if match in finals},
         finals_scored_in={player: sorted(found) for player, found in scored_in.items()},
         citizenship={player: next(iter(found)) for player, found in countries.items() if len(found) == 1},
+        first_clubs=first_clubs or {},
+        biggest_fee_buyers=biggest_fee_buyers or {},
     )
 
 
@@ -238,6 +275,10 @@ def next_rooms(facts: ThreadFacts, kind_of: Callable[[str], str | None], room: R
         country = facts.citizenship.get(room.answer)
         if country is not None:
             out.append(Room(NATIONALITY, country, None))
+        if (club := facts.first_clubs.get(room.answer)) is not None:
+            out.append(Room(FIRST_CLUB, club, None))
+        if (club := facts.biggest_fee_buyers.get(room.answer)) is not None:
+            out.append(Room(BIGGEST_FEE_BUYER, club, None))
     return sorted(
         out, key=lambda next_room: (HOP_ORDER.index(next_room.hop), next_room.answer, next_room.match_id or 0)
     )
@@ -265,8 +306,8 @@ def _walk(
             or any(room.answer == r.answer for r in path)
         ):
             continue
-        # A country leads nowhere: it can only close the thread.
-        if room.hop == NATIONALITY and len(path) != rooms - 1:
+        # A country or a club of a player leads nowhere: it can only close the thread.
+        if room.hop in CLOSING_HOPS and len(path) != rooms - 1:
             continue
         path.append(room)
         _walk(facts, kind_of, is_known, rooms, path, found)
