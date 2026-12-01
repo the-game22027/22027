@@ -2,8 +2,8 @@
   "bundleVersion": "dev-0018",
   "kbVersion": "wikidata-2026-11-24",
   "generatorVersion": "kb-generate-5",
-  "questionCount": 2000,
-  "checksum": "sha256:8484d253d86af802c08f901203db4887b05102ede1cd8fedd081191bfc8d6e07",
+  "questionCount": 1940,
+  "checksum": "sha256:82091437808cd9052d1d8020105074de4f6dda2c379d2add600b7990ee536b66",
   "catalogChecksum": "sha256:256c76fab50d60cfb431c1e98756e1eb09d5b76cda2d2ce3f5a6c6341daf5cba",
   "categories": [
     {
