@@ -4,6 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/thread/domain/models/thread_round.dart';
+import 'package:the_game/features/battles/games/thread/presentation/widgets/thread_reveal_texts.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Your room in `ThreadPlay`: which room (or the jump), its question as the server sent it, and
@@ -31,6 +32,7 @@ class ThreadRoomCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isLocked = lockSecondsLeft > 0;
     final letter = room.letter;
+    final hop = describeThreadHop(room.hop ?? '', l10n);
     final footnote = isLocked
         ? ''
         : letter != null
@@ -69,16 +71,23 @@ class ThreadRoomCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              room.isJumping
-                  ? l10n.threadJumpTitle(room.room + 1, room.room + 3)
-                  : l10n.threadRoomTitle(room.room + 1, roomCount),
-              style: context.matchText.label.copyWith(
-                fontSize: 13,
-                color: room.isJumping
-                    ? NightMatchColors.amber
-                    : NightMatchColors.ink,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    room.isJumping
+                        ? l10n.threadJumpTitle(room.room + 1, room.room + 3)
+                        : l10n.threadRoomTitle(room.room + 1, roomCount),
+                    style: context.matchText.label.copyWith(
+                      fontSize: 13,
+                      color: room.isJumping
+                          ? NightMatchColors.amber
+                          : NightMatchColors.ink,
+                    ),
+                  ),
+                ),
+                if (hop.isNotEmpty) _HopBadge(label: hop),
+              ],
             ),
             const SizedBox(height: 10),
             Semantics(
@@ -143,5 +152,23 @@ class _LockedPill extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// What kind of link the question asks for ("أول جول", "الكابتن"), from the room's hop.
+class _HopBadge extends StatelessWidget {
+  const _HopBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsetsDirectional.only(start: MatchSpacing.small),
+    padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 2),
+    decoration: BoxDecoration(
+      color: NightMatchColors.raisedHigh,
+      borderRadius: BorderRadius.circular(MatchRadius.pill),
+    ),
+    child: Text(label, style: context.matchText.caption.copyWith(fontSize: 11)),
   );
 }

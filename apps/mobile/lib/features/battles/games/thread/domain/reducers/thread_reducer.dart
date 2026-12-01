@@ -73,6 +73,7 @@ CurrentRound? applyThreadEvent(
           room: yourRoom.room,
           question: yourRoom.question,
           isJumping: yourRoom.isJumping,
+          hop: yourRoom.hop,
           letter: event.letter,
         ),
       );

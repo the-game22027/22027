@@ -71,6 +71,7 @@ void main() {
               'room': 1,
               'question': 'من سجّل أول هدف لصالح الفريق الذي واجههم؟',
               'jumping': true,
+              'hop': 'FIRST_SCORER',
               'hintAt': '2026-11-12T10:00:50.000Z',
             },
           }),
@@ -80,6 +81,7 @@ void main() {
         expect(jumping.yourRoom?.isJumping, isTrue);
         expect(jumping.yourRoom?.letter, isNull);
         expect(jumping.yourRoom?.hintAt, DateTime.utc(2026, 11, 12, 10, 0, 50));
+        expect(jumping.yourRoom?.hop, 'FIRST_SCORER');
 
         final missed =
             applyAll(jumped, [
@@ -91,6 +93,7 @@ void main() {
                       'room': 1,
                       'question': 'من واجههم في ذلك النهائي؟',
                       'jumping': false,
+                      'hop': 'FINAL_OPPONENT',
                       'hintAt': '2026-11-12T10:00:35.000Z',
                     },
                   }),
@@ -106,6 +109,11 @@ void main() {
         expect(missed.yourRoom?.question, 'من واجههم في ذلك النهائي؟');
         expect(missed.yourLockedUntil, DateTime.utc(2026, 11, 12, 10, 0, 40));
         expect(missed.yourRoom?.letter, 'أ');
+        expect(
+          missed.yourRoom?.hop,
+          'FINAL_OPPONENT',
+          reason: 'the hint keeps the hop',
+        );
       },
     );
 

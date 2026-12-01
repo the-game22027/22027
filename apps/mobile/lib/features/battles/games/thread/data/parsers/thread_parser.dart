@@ -80,6 +80,7 @@ ThreadRoomView? readThreadRoomView(JsonObjectReader? room) => room == null
         room: room.readInt('room'),
         question: room.readString('question'),
         isJumping: room.readOptionalBool('jumping') ?? false,
+        hop: room.readOptionalString('hop'),
         hintAt: room.readOptionalTimestamp('hintAt'),
         letter: room.readOptionalString('letter'),
       );

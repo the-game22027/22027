@@ -1,12 +1,14 @@
 import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
 
 /// The room a `THREAD` player is in (`08` §17.1): 0-based, with its question (the jump question
-/// while jumping) in the viewer's language. [letter] is the hint once it is out.
+/// while jumping) in the viewer's language and the [hop] of the answer it asks for. [letter] is
+/// the hint once it is out.
 class ThreadRoomView {
   const ThreadRoomView({
     required this.room,
     required this.question,
     required this.isJumping,
+    this.hop,
     this.hintAt,
     this.letter,
   });
@@ -14,6 +16,10 @@ class ThreadRoomView {
   final int room;
   final String question;
   final bool isJumping;
+
+  /// `FIRST_SCORER`, `CAPTAIN`, … (`08` §17.4); the next room's while jumping. Null from a server
+  /// older than 2026-12-01.
+  final String? hop;
   final DateTime? hintAt;
   final String? letter;
 }

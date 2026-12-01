@@ -74,6 +74,8 @@ ThreadRound buildThreadRound(
         ? threadSampleJump(isAr)
         : threadSampleRooms(isAr)[myRoom].$2,
     isJumping: isJumping,
+    // The jump question asks for the next room's answer, so it shows that room's hop.
+    hop: threadSampleRooms(isAr)[isJumping ? myRoom + 1 : myRoom].$1,
     letter: letter,
   ),
   roomsByParticipant: {'p-human': myRoom, 'p-bot': rivalRoom},
