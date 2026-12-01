@@ -21,6 +21,7 @@ void main() {
                     'room': 0,
                     'question': 'Who won the 2014 final?',
                     'jumping': false,
+                    'hop': 'FINAL_WINNER',
                     'hintAt': '2026-11-12T10:00:20.000Z',
                   },
                   'roundDeadlineAt': '2026-11-12T10:02:30.000Z',
@@ -31,6 +32,7 @@ void main() {
       expect(started.roomCount, 5);
       expect(started.room.question, 'Who won the 2014 final?');
       expect(started.room.hintAt, DateTime.utc(2026, 11, 12, 10, 0, 20));
+      expect(started.room.hop, 'FINAL_WINNER');
       expect(findGameTypeByCode('THREAD'), GameType.thread);
       expect(convertGameTypeToCode(GameType.thread), 'THREAD');
 

@@ -71,6 +71,7 @@ void main() {
               'room': 1,
               'question': 'من سجّل أول هدف لصالح الفريق الذي واجههم؟',
               'jumping': true,
+              'hop': 'FIRST_SCORER',
               'hintAt': '2026-11-12T10:00:50.000Z',
             },
           }),
@@ -80,6 +81,7 @@ void main() {
         expect(jumping.yourRoom?.isJumping, isTrue);
         expect(jumping.yourRoom?.letter, isNull);
         expect(jumping.yourRoom?.hintAt, DateTime.utc(2026, 11, 12, 10, 0, 50));
+        expect(jumping.yourRoom?.hop, 'FIRST_SCORER');
 
         final missed =
             applyAll(jumped, [
@@ -91,6 +93,7 @@ void main() {
                       'room': 1,
                       'question': 'من واجههم في ذلك النهائي؟',
                       'jumping': false,
+                      'hop': 'FINAL_OPPONENT',
                       'hintAt': '2026-11-12T10:00:35.000Z',
                     },
                   }),
@@ -106,6 +109,52 @@ void main() {
         expect(missed.yourRoom?.question, 'من واجههم في ذلك النهائي؟');
         expect(missed.yourLockedUntil, DateTime.utc(2026, 11, 12, 10, 0, 40));
         expect(missed.yourRoom?.letter, 'أ');
+        expect(
+          missed.yourRoom?.hop,
+          'FINAL_OPPONENT',
+          reason: 'the hint keeps the hop',
+        );
+      },
+    );
+
+    test(
+      'the rival\'s lockouts and jump are counted; my right jump marks the room it skipped',
+      () {
+        final round =
+            applyAll(playThreadRooms(), [
+                  event('thread:locked', 6, {
+                    'roundNo': 1,
+                    'participantId': 'p-bot',
+                    'lockedUntil': '2026-11-12T10:00:30.000Z',
+                  }),
+                  event('thread:jumped', 7, {
+                    'roundNo': 1,
+                    'participantId': 'p-bot',
+                    'room': 1,
+                  }),
+                  event('thread:progress', 8, {
+                    'roundNo': 1,
+                    'participantId': 'p-human',
+                    'room': 3,
+                    'jumped': true,
+                    'question': {
+                      'room': 3,
+                      'question': 'ما جنسيته؟',
+                      'jumping': false,
+                      'hintAt': '2026-11-12T10:01:00.000Z',
+                    },
+                  }),
+                ]).currentRound!
+                as ThreadRound;
+        expect(
+          round.lockedUntilByParticipant['p-bot'],
+          DateTime.utc(2026, 11, 12, 10, 0, 30),
+        );
+        expect(round.wrongAnswersByParticipant, {'p-human': 1, 'p-bot': 1});
+        expect(round.jumpUsedBy, {'p-bot'});
+        expect(round.jumpsLeft, 1);
+        expect(round.yourJumpedFromRoom, 1);
+        expect(round.roomsByParticipant['p-human'], 3);
       },
     );
 

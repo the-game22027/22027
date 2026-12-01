@@ -217,5 +217,6 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/one-event-one-copy-per-viewer](backend/one-event-one-copy-per-viewer.md) | N12 | Build each viewer's copy of an event on the server; never send the full one and hide parts in the app |
 | [backend/idempotency-key-per-command](backend/idempotency-key-per-command.md) | N13 | One clientMsgId covers one command: rows that belong to no command are saved with a null id |
 | [mobile/play-a-server-sent-reveal-row-by-row](mobile/play-a-server-sent-reveal-row-by-row.md) | N13 | The server sends the whole reveal; the app only paces it |
+| [mobile/remember-what-the-server-sends-once](mobile/remember-what-the-server-sends-once.md) | N7 | A fact that comes only in an ack is kept by the screen, with an honest fallback after a reconnect |
 | [data/unknown-is-not-zero](data/unknown-is-not-zero.md) | N12 | A count we cannot prove is null, never 0 |
 | [data/a-question-needs-a-reason-to-be-true](data/a-question-needs-a-reason-to-be-true.md) | data | Fame floor, complete data, no giveaway, rotate the templates: the filters in front of a generated question |

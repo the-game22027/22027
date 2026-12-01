@@ -250,7 +250,10 @@ export class ThreadRoundRunner implements RoundRunner {
     }
   }
 
-  /** The viewer's current room: its number, its question (the jump question while jumping) and the hint. */
+  /**
+   * The viewer's current room: its number, its question (the jump question while jumping), the hop of the
+   * answer it asks for (the next room's while jumping) and the hint.
+   */
   private roomFor(viewer: LiveParticipant, state: ThreadRoundState): Record<string, unknown> | null {
     const progress = state.progress[viewer.id];
     if (!progress || progress.room >= this.rooms.length) return null;
@@ -263,6 +266,7 @@ export class ThreadRoundRunner implements RoundRunner {
         ? (this.jumpTextOf(progress.room, viewer.locale) ?? '')
         : (this.rooms[progress.room]?.text[viewer.locale] ?? ''),
       jumping: progress.jumping,
+      hop: this.rooms[slot]?.hop ?? null,
       hintAt: hint?.hintAt?.toISOString() ?? null,
       ...(hint?.hinted ? { letter: this.letterOf(slot, viewer.locale) } : {}),
     };

@@ -4005,5 +4005,406 @@
         "type": "String"
       }
     }
+  },
+  "threadEndFlag": "End of the thread",
+  "@threadEndFlag": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadRaceSummary": "You are in {mine}, {rival} is in {theirs}",
+  "@threadRaceSummary": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "mine": {
+        "type": "String"
+      },
+      "rival": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "String"
+      }
+    }
+  },
+  "threadRoomName": "room {number}",
+  "@threadRoomName": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threadPathLabel": "Your thread:",
+  "@threadPathLabel": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadPathEmpty": "Empty for now.. your first answer pulls the thread",
+  "@threadPathEmpty": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadPathJump": "Jump",
+  "@threadPathJump": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadRoomTitle": "Room {number} of {count}",
+  "@threadRoomTitle": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadJumpTitle": "The jump · from room {from} to room {to}",
+  "@threadJumpTitle": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "threadNextLock": "A wrong answer = locked {seconds} s",
+  "@threadNextLock": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "threadLockedPill": "Locked {seconds} s",
+  "@threadLockedPill": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "threadHintLetter": "First letter: {letter}",
+  "@threadHintLetter": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "threadJumpButton": "The jump",
+  "@threadJumpButton": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadJumpButtonDetail": "A harder question that skips two rooms · once per thread",
+  "@threadJumpButtonDetail": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadJumpUsed": "The jump is used in this thread",
+  "@threadJumpUsed": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadJumpActive": "Jump on: one wrong answer and it is gone",
+  "@threadJumpActive": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadJumpLastRoom": "No jump in the last room",
+  "@threadJumpLastRoom": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadRivalIn": "{name} is in",
+  "@threadRivalIn": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "threadRivalNoMistakes": "No mistakes yet",
+  "@threadRivalNoMistakes": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadRivalMistakes": "{count, plural, =1{1 wrong answer} other{{count} wrong answers}}",
+  "@threadRivalMistakes": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadFeedStart": "Answer right to move to the next room",
+  "@threadFeedStart": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadFeedRight": "Right! {answer} · room {number}",
+  "@threadFeedRight": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threadFeedFinished": "You reached the end of the thread!",
+  "@threadFeedFinished": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadFeedWrong": "Wrong · locked {seconds} s, next time {next}",
+  "@threadFeedWrong": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      },
+      "next": {
+        "type": "int"
+      }
+    }
+  },
+  "threadFeedWrongJump": "Wrong jump answer, the jump is gone · locked {seconds} s",
+  "@threadFeedWrongJump": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "threadFeedLockedOut": "Still locked.. wait",
+  "@threadFeedLockedOut": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadFeedRivalAhead": "{name} got ahead to room {number}",
+  "@threadFeedRivalAhead": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threadFeedJump": "The jump: answer right to skip two rooms",
+  "@threadFeedJump": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadBarPrompt": "Answer for room {number}",
+  "@threadBarPrompt": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threadBarPromptJump": "Jump answer: room {number}",
+  "@threadBarPromptJump": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threadBarPromptLocked": "Locked.. wait",
+  "@threadBarPromptLocked": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadBarPlaceholder": "Type the answer",
+  "@threadBarPlaceholder": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadBarSend": "Send",
+  "@threadBarSend": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadBarLocked": "Locked",
+  "@threadBarLocked": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadRoundLabel": "Thread {number} · first to {target}",
+  "@threadRoundLabel": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "threadWonByYou": "The thread is yours",
+  "@threadWonByYou": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadWonByRival": "The thread goes to {name}",
+  "@threadWonByRival": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "threadDraw": "Draw",
+  "@threadDraw": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadResultYouFirst": "You got there first · {name} was in {room}",
+  "@threadResultYouFirst": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "threadResultRivalFirst": "{name} got there first · you were in {room}",
+  "@threadResultRivalFirst": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "threadResultTimeUpDraw": "Time ran out with both of you in {room}",
+  "@threadResultTimeUpDraw": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "threadResultTimeUpYou": "Time is up · you are in a higher room",
+  "@threadResultTimeUpYou": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadResultTimeUpRival": "Time is up · {name} is in a higher room",
+  "@threadResultTimeUpRival": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "threadJumpedTag": "Jumped",
+  "@threadJumpedTag": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadNextThreadSoon": "Next thread coming up…",
+  "@threadNextThreadSoon": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadSegmentWon": "You won the segment",
+  "@threadSegmentWon": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadSegmentLost": "You lost the segment",
+  "@threadSegmentLost": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadSegmentDrawn": "The segment is a draw",
+  "@threadSegmentDrawn": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadTabTitle": "Thread {number}",
+  "@threadTabTitle": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "threadTabYours": "Yours",
+  "@threadTabYours": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadTabRivals": "{name}'s",
+  "@threadTabRivals": {
+    "description": "N7 THREAD screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "threadTagReached": "You",
+  "@threadTagReached": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadTagYouMissed": "Not reached",
+  "@threadTagYouMissed": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadTagRivalMissed": "Not reached",
+  "@threadTagRivalMissed": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadReportLink": "A wrong question or answer? Report it",
+  "@threadReportLink": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopFinalWinner": "Won the final",
+  "@threadHopFinalWinner": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopFinalOpponent": "Opponent in the final",
+  "@threadHopFinalOpponent": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopFirstScorer": "First goal",
+  "@threadHopFirstScorer": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopLastScorer": "Last goal",
+  "@threadHopLastScorer": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopAssist": "The assist",
+  "@threadHopAssist": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopCaptain": "Captain",
+  "@threadHopCaptain": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopScoredInFinalAgainst": "Goal in a final",
+  "@threadHopScoredInFinalAgainst": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopNationality": "Nationality",
+  "@threadHopNationality": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopFirstClub": "First club",
+  "@threadHopFirstClub": {
+    "description": "N7 THREAD screens (orchestrator)."
+  },
+  "threadHopBiggestFeeBuyer": "Record fee",
+  "@threadHopBiggestFeeBuyer": {
+    "description": "N7 THREAD screens (orchestrator)."
   }
 }

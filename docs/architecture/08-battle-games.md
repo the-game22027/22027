@@ -1171,13 +1171,14 @@ stateDiagram-v2
 | C→S | `thread:jump { roundNo, room }` | Swap your current room's question for its jump question |
 | S→C | ack of `thread:answer` | Only to the sender: `data: { result: RIGHT \| WRONG, lockedUntil? }` |
 | S→C | ack of `thread:jump` | Only to the sender: `data: { question, slot }` (the jump question; `slot` is the next room, whose answer it asks for) |
-| S→C | `round:start` | `roomCount`, `room: { room: 0, question, jumping, hintAt }`, `roundDeadlineAt`, `jumpsLeft` (the same room 0 for both) |
-| S→C | `thread:progress` | `participantId`, `room` (`roomCount` when finished), `jumped`. To the mover it also carries `question`: their new room `{ room, question, jumping, hintAt }`; the opponent gets the room number only |
+| S→C | `round:start` | `roomCount`, `room: { room: 0, question, jumping, hop, hintAt }`, `roundDeadlineAt`, `jumpsLeft` (the same room 0 for both) |
+| S→C | `thread:progress` | `participantId`, `room` (`roomCount` when finished), `jumped`. To the mover it also carries `question`: their new room `{ room, question, jumping, hop, hintAt }`; the opponent gets the room number only |
 | S→C | `thread:locked` | `participantId`, `lockedUntil`, and `entity` (what the text matched) only when `showWrongAnswers` is on; the typed text is never sent. The locked player also gets `question`: the question now on their screen (after a wrong jump answer, the room's own with its own hint) |
 | S→C | `thread:jumped` | `participantId`, `room`: the opponent sees that the jump was used. The jumper also gets `question`: the jump question with its own `hintAt` and no letter |
 | S→C | `thread:hint` | `participantId`, `room`; to that player also the `letter` |
 | S→C | `round:result` | `reveal: { rooms: [{ room, hop, question, answer: EntityRef }], reached: { [participantId]: room } }` |
 
+- Every room object carries `hop` (added 2026-12-01): the hop of the answer its question asks for, so while jumping it is the next room's. The app shows it as a badge ("أول جول"); it says what kind of link to look for, never the answer.
 - One event goes to every player with data per viewer, so private parts (your question, your letter) ride on events everyone receives and the `seq` stays continuous.
 - Refusals: `NOT_YOUR_ROOM`, `LOCKED_OUT`, `NO_JUMP_LEFT`, `JUMP_NOT_ALLOWED` (last room), `EMPTY_ANSWER`, `ROUND_CLOSED`.
 
