@@ -110,6 +110,47 @@ void main() {
     );
 
     test(
+      'the rival\'s lockouts and jump are counted; my right jump marks the room it skipped',
+      () {
+        final round =
+            applyAll(playThreadRooms(), [
+                  event('thread:locked', 6, {
+                    'roundNo': 1,
+                    'participantId': 'p-bot',
+                    'lockedUntil': '2026-11-12T10:00:30.000Z',
+                  }),
+                  event('thread:jumped', 7, {
+                    'roundNo': 1,
+                    'participantId': 'p-bot',
+                    'room': 1,
+                  }),
+                  event('thread:progress', 8, {
+                    'roundNo': 1,
+                    'participantId': 'p-human',
+                    'room': 3,
+                    'jumped': true,
+                    'question': {
+                      'room': 3,
+                      'question': 'ما جنسيته؟',
+                      'jumping': false,
+                      'hintAt': '2026-11-12T10:01:00.000Z',
+                    },
+                  }),
+                ]).currentRound!
+                as ThreadRound;
+        expect(
+          round.lockedUntilByParticipant['p-bot'],
+          DateTime.utc(2026, 11, 12, 10, 0, 30),
+        );
+        expect(round.wrongAnswersByParticipant, {'p-human': 1, 'p-bot': 1});
+        expect(round.jumpUsedBy, {'p-bot'});
+        expect(round.jumpsLeft, 1);
+        expect(round.yourJumpedFromRoom, 1);
+        expect(round.roomsByParticipant['p-human'], 3);
+      },
+    );
+
+    test(
       'a snapshot restores my room, the rooms of everyone and my lockout',
       () {
         final restored = applyBattleSnapshot(playThreadRooms(), {
