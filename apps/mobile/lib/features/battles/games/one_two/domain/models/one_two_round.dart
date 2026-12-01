@@ -33,6 +33,9 @@ class OneTwoRound extends CurrentRound {
     this.chain = const [],
     this.burned = const [],
     this.missReason,
+    this.missedParticipantId,
+    this.missedEntity,
+    this.isPassRandom = false,
   }) : super(roundNo);
 
   final EntityRef seed;
@@ -60,6 +63,20 @@ class OneTwoRound extends CurrentRound {
   /// `WRONG`, `BURNED` or `TIME_UP` once the receiver missed.
   final String? missReason;
 
+  /// The receiver who missed, once the rally is lost.
+  final String? missedParticipantId;
+
+  /// What the missed text matched (`BURNED`, or `WRONG` with `showWrongAnswers`); never the text.
+  final EntityRef? missedEntity;
+
+  /// The server picked the pass at the deadline (`oneTwo:passed.random`).
+  final bool isPassRandom;
+
+  /// Whether the ball is a club: only a `SCORED_AGAINST` return names one (`08` §15.4); seeds
+  /// are always players.
+  bool get isBallClub =>
+      chain.isNotEmpty && chain.last.passType == 'SCORED_AGAINST';
+
   OneTwoRound copyWith({
     EntityRef? ball,
     String? passerId,
@@ -70,6 +87,9 @@ class OneTwoRound extends CurrentRound {
     List<OneTwoReturn>? chain,
     List<EntityRef>? burned,
     String? Function()? missReason,
+    String? missedParticipantId,
+    EntityRef? missedEntity,
+    bool? isPassRandom,
   }) => OneTwoRound(
     roundNo: roundNo,
     seed: seed,
@@ -82,5 +102,8 @@ class OneTwoRound extends CurrentRound {
     chain: chain ?? this.chain,
     burned: burned ?? this.burned,
     missReason: missReason != null ? missReason() : this.missReason,
+    missedParticipantId: missedParticipantId ?? this.missedParticipantId,
+    missedEntity: missedEntity ?? this.missedEntity,
+    isPassRandom: isPassRandom ?? this.isPassRandom,
   );
 }

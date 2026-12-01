@@ -30,6 +30,7 @@ CurrentRound? applyOneTwoEvent(
         offer: event.passTypes,
         passType: () => null,
         deadline: () => event.pickDeadlineAt,
+        isPassRandom: false,
       );
     case OneTwoPassed() when round is OneTwoRound:
       return round.copyWith(
@@ -37,6 +38,7 @@ CurrentRound? applyOneTwoEvent(
         offer: const [],
         passType: () => event.passType,
         deadline: () => event.answerDeadlineAt,
+        isPassRandom: event.isRandom,
       );
     case OneTwoReturned() when round is OneTwoRound:
       return round.copyWith(
@@ -58,6 +60,8 @@ CurrentRound? applyOneTwoEvent(
         phase: OneTwoPhase.closed,
         deadline: () => null,
         missReason: () => event.reason,
+        missedParticipantId: event.participantId,
+        missedEntity: event.entity,
       );
     default:
       return round;
