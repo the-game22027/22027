@@ -36,12 +36,6 @@ LEAGUE_RUNNER_UP = _template(
     ("أي نادٍ", "حلّ ثانيًا في {competition}", "{when}", "خلف {champion}؟"),
     hardness=1,
 )
-LEAGUE_POINTS = _template(
-    "league-points",
-    ("How many points", "did {champion} collect", "to win the {competition}", "{when}?"),
-    ("كم نقطة", "جمعها {champion}", "للفوز بلقب {competition}", "{when}؟"),
-    hardness=2,
-)
 TOP_SCORER = _template(
     "top-scorer",
     ("Who was", "the top scorer", "of the {competition}", "{when}?"),
@@ -107,17 +101,6 @@ def _league_table_rounds(matches: list[MatchRow], resolve_team) -> list[BuzzerRo
             answer_kind="CLUB",
             answers=[champion.answer_ref],
             answer_names=champion.answer_names,
-            difficulty=base,
-            pieces=pieces,
-            touches=[subject],
-        ),
-        make_round(
-            LEAGUE_POINTS,
-            key=f"buzzer:league-points:{first.competition_key}:{first.season_label}",
-            subject=subject,
-            names={**names, "champion": champion.names},
-            answer_kind=NUMBER,
-            answer_number=table[0].points,
             difficulty=base,
             pieces=pieces,
             touches=[subject],

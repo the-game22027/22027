@@ -67,13 +67,6 @@ CAREER_ENDED_AT = QuestionTemplate(
     ("في أي نادٍ", "أنهى {player}", "مسيرته", "كلاعب؟"),
     hardness=1,
 )
-BIRTH_YEAR = QuestionTemplate(
-    "birth-year",
-    "players",
-    ("In which year", "was {player}", "born?"),
-    ("في أي عام", "وُلد", "{player}؟"),
-    hardness=1,
-)
 JOINED_CLUB_YEAR = QuestionTemplate(
     "joined-club-year",
     "transfers",
@@ -94,8 +87,6 @@ def career_rounds(
     career = senior_career_in_order(player)
     if not career:
         return []
-    ref = player.external_ref
-    names = {"player": player.names}
     fame = difficulty_of_fame(player.sitelinks)
     rounds: list[BuzzerRound | None] = [
         *_legacy_rounds(player, club_names_of, country_names_of, kb_version),
@@ -106,20 +97,6 @@ def career_rounds(
         _career_ended_round(player, career, club_names_of, fame, current_year, kb_version),
         _joined_club_year_round(player, career, club_names_of, fame, kb_version),
     ]
-    if player.birth_year is not None:
-        rounds.append(
-            make_round(
-                BIRTH_YEAR,
-                key=f"buzzer:birth-year:{_qid(ref)}",
-                subject=f"player:{ref}",
-                names=names,
-                answer_kind=NUMBER,
-                answer_number=player.birth_year,
-                difficulty=fame,
-                pieces=[player_piece(ref)],
-                touches=[ref],
-            )
-        )
     return [candidate for candidate in rounds if candidate is not None]
 
 

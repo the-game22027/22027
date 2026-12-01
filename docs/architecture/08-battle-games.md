@@ -670,14 +670,10 @@ More templates (2026-12-01, `kb/vault_more.py`; the vault rule is unchanged: 4 f
 
 | Template | Question | Source |
 |---|---|---|
-| `LEAGUE_POINTS` | How many points did {team} win the {competition} with in {season}? | league table, champion 4+ points clear |
-| `TEAM_SEASON_GOALS` / `TEAM_SEASON_WINS` | How many goals / matches did {team} score / win in the {season} {competition}? | league table |
 | `PLAYER_SEASON_GOALS` | How many goals did {player} score in the {season} {competition}? | `core.goal`, 10+ goals, famous player |
 | `TOURNAMENT_TOTAL_GOALS` / `TEAM_TOURNAMENT_GOALS` | How many goals were scored in the whole {season} {competition} / did {team} score at it? | World Cup and Euro with the full schedule |
 | `BALLON_DOR_COUNT` / `EUROPEAN_CUP_TITLES` | How many Ballon d'Or awards did {player} win up to {year}? / titles had {team} won? | curated tables in `kb_overrides/` |
-| `TRANSFER_FEE` | How many million euros did {buyer} reportedly pay for {player} in {year}? | Transfermarkt, whole millions of 20 or more |
 | `BIRTH_YEAR` | In which year was {player} born? | `core.entity` |
-| `FIRST_GOAL_MINUTE` | In which minute did {player} score the first goal of the {season} {competition} final? | finals with complete goals, no tie in minutes |
 
 - **Every name is a catalog entity** and every player is a known player (sitelinks ≥ 40, `--vault-min-player-sitelinks`), so a fan can know the fact.
 - **A vault:** 4 facts of the same difficulty, from 4 different matches (one fact never gives away another), with at most `--vault-max-per-template` (default 2) of the same template, so every vault mixes at least two kinds of question. Each fact is in one vault only. (A limit of 1 was measured first: it allowed only 152 vaults, because each difficulty needs 4 templates with facts left.)

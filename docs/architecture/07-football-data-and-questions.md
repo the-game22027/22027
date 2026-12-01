@@ -582,11 +582,11 @@ The first generated bundle. Its purpose: P6.1 needs published game content to pl
 | Group | Templates (`name`) | Answer |
 |---|---|---|
 | Career (`kb/buzzer_career.py`) | `first-club`, `joined-in-year`, `previous-club`, `loan-club`, `between-clubs`, `longest-spell-club`, `career-ended-at`, `nationality` | club or country |
-| Career numbers | `birth-year`, `joined-club-year` | `NUMBER` |
+| Career numbers | `joined-club-year` | `NUMBER` |
 | Finals (`kb/buzzer_finals.py`) | `final-winner`, `final-loser`, `final-on-penalties`, `knocked-out` (single-leg knockouts of tournaments), `final-first-scorer`, `final-winning-goal`, `final-last-goal`, `final-assist`, `final-captain`, `final-brace`, `final-hat-trick`, `final-penalty-scorer` | team (a national team is answered with its country) or player |
-| Finals numbers | `final-first-goal-minute`, `final-shirt-number`, `final-goals-scored` | `NUMBER` |
+| Finals numbers | `final-shirt-number`, `final-goals-scored` | `NUMBER` |
 | Seasons (`kb/buzzer_seasons.py`) | `league-champion`, `league-runner-up`, `top-scorer`, `top-scorer-club` | club or player |
-| Seasons numbers | `league-points`, `top-scorer-goals` | `NUMBER` |
+| Seasons numbers | `top-scorer-goals` | `NUMBER` |
 | Honours (`kb/buzzer_honours.py`) | `ballon-dor-winner`, `european-cup-winner`, `world-cup-golden-ball`, `world-cup-golden-boot`, `world-cup-golden-glove`, `world-cup-best-young-player`, `transfer-buyer`, `transfer-seller` | player or club |
 | Honours numbers | `ballon-dor-count`, `european-cup-titles`, `transfer-fee` (million euros) | `NUMBER` |
 

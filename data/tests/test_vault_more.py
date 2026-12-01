@@ -1,10 +1,7 @@
 from kb.buzzer_matches_data import GoalRow, MatchBook, MatchRow, TeamAnswer, league_table, player_goal_totals
 from kb.vault_more import (
     BALLON_DOR_COUNT,
-    LEAGUE_POINTS,
     PLAYER_SEASON_GOALS,
-    TEAM_SEASON_GOALS,
-    TEAM_SEASON_WINS,
     TOURNAMENT_TOTAL_GOALS,
     more_vault_facts,
 )
@@ -63,7 +60,6 @@ def facts_of(book, **overrides):
         popularity_of=lambda ref: 100,
         ballon_dor={2020: "wikidata:P1", 2021: "wikidata:P1"},
         european_cup={},
-        transfers=[],
         club_names_of=lambda ref: None,
         birth_years={},
     )
@@ -79,9 +75,6 @@ def test_a_complete_league_season_gives_exact_numbers():
         for fact in facts_of(season())
         if fact.key.endswith(":A") or fact.template == BALLON_DOR_COUNT
     }
-    assert by_template[LEAGUE_POINTS].answer == 12
-    assert by_template[TEAM_SEASON_WINS].answer == 4
-    assert by_template[TEAM_SEASON_GOALS].answer == 4
     assert by_template[BALLON_DOR_COUNT].answer == 2
 
 
@@ -89,7 +82,7 @@ def test_an_incomplete_season_gives_no_table_numbers():
     book = season()
     partial = MatchBook({0: book.matches[0]}, book.goals, {})
     assert league_table(list(partial.matches.values())) is None
-    assert not [fact for fact in facts_of(partial) if fact.template in (LEAGUE_POINTS, TEAM_SEASON_WINS)]
+    assert not [fact for fact in facts_of(partial) if fact.template == PLAYER_SEASON_GOALS]
 
 
 def test_player_season_goals_need_every_scorer_linked_and_ten_goals():

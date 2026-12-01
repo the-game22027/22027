@@ -259,7 +259,6 @@ def build_bundle(
                         context.popularity_of,
                         context.ballon_dor,
                         context.european_cup,
-                        context.transfers,
                         context.famous_club_names_of,
                         {player.external_ref: player.birth_year for player in players if player.birth_year},
                     ),

@@ -9,43 +9,24 @@ from collections import Counter
 from collections.abc import Callable
 
 from kb.auctions import shorten_team_names
-from kb.buzzer_honours import TransferRow
 from kb.buzzer_matches_data import (
     MatchBook,
     MatchRow,
     TeamAnswer,
     editions_of,
-    league_table,
     player_goal_totals,
 )
 from kb.generate import Names
 from kb.vaults import MAX_ANSWER, VaultFact
 
-LEAGUE_POINTS = "LEAGUE_POINTS"
-TEAM_SEASON_GOALS = "TEAM_SEASON_GOALS"
-TEAM_SEASON_WINS = "TEAM_SEASON_WINS"
 PLAYER_SEASON_GOALS = "PLAYER_SEASON_GOALS"
 TOURNAMENT_TOTAL_GOALS = "TOURNAMENT_TOTAL_GOALS"
 TEAM_TOURNAMENT_GOALS = "TEAM_TOURNAMENT_GOALS"
 BALLON_DOR_COUNT = "BALLON_DOR_COUNT"
 EUROPEAN_CUP_TITLES = "EUROPEAN_CUP_TITLES"
-TRANSFER_FEE = "TRANSFER_FEE"
 BIRTH_YEAR = "BIRTH_YEAR"
-FIRST_GOAL_MINUTE = "FIRST_GOAL_MINUTE"
 
 TEMPLATES = {
-    LEAGUE_POINTS: {
-        "en": "How many points did {team} win the {competition} with in {season}?",
-        "ar": "كم نقطة جمع {team} للفوز بلقب {competition} موسم {season}؟",
-    },
-    TEAM_SEASON_GOALS: {
-        "en": "How many goals did {team} score in the {season} {competition}?",
-        "ar": "كم هدفًا سجل {team} في {competition} موسم {season}؟",
-    },
-    TEAM_SEASON_WINS: {
-        "en": "How many matches did {team} win in the {season} {competition}?",
-        "ar": "كم مباراة فاز بها {team} في {competition} موسم {season}؟",
-    },
     PLAYER_SEASON_GOALS: {
         "en": "How many goals did {player} score in the {season} {competition}?",
         "ar": "كم هدفًا سجل {player} في {competition} موسم {season}؟",
@@ -66,17 +47,9 @@ TEMPLATES = {
         "en": "How many European Cup and Champions League titles had {team} won up to {year}?",
         "ar": "كم لقبًا في كأس أوروبا ودوري الأبطال فاز به {team} حتى عام {year}؟",
     },
-    TRANSFER_FEE: {
-        "en": "How many million euros did {buyer} reportedly pay for {player} in {year}?",
-        "ar": "كم مليون يورو دفع {buyer} حسب التقارير مقابل {player} عام {year}؟",
-    },
     BIRTH_YEAR: {
         "en": "In which year was {player} born?",
         "ar": "في أي عام وُلد {player}؟",
-    },
-    FIRST_GOAL_MINUTE: {
-        "en": "In which minute did {player} score the first goal of the {season} {competition} final?",
-        "ar": "في أي دقيقة سجل {player} الهدف الأول في نهائي {competition} {season}؟",
     },
 }
 # The matches a complete edition of a tournament has, so a total or a team's goals is never a partial count.
@@ -120,7 +93,6 @@ def more_vault_facts(
     popularity_of: Callable[[str], int],
     ballon_dor: dict[int, str],
     european_cup: dict[int, str],
-    transfers: list[TransferRow],
     club_names_of: Callable[[str], Names | None],
     birth_years: dict[str, int],
 ) -> list[VaultFact]:
@@ -128,12 +100,10 @@ def more_vault_facts(
     for _edition, matches in sorted(editions_of(book).items()):
         first = matches[0]
         if first.competition_kind == "LEAGUE" and first.tier == 1:
-            facts += _league_facts(book, matches, resolve_team, famous_player_names_of)
+            facts += _league_facts(book, matches, famous_player_names_of)
         elif first.competition_kind == "INTERNATIONAL":
             facts += _tournament_facts(matches, resolve_team)
-        facts += _final_minute_facts(book, matches, famous_player_names_of)
     facts += _honour_facts(ballon_dor, european_cup, famous_player_names_of, club_names_of)
-    facts += _transfer_facts(transfers, famous_player_names_of, club_names_of, popularity_of)
     facts += [
         _fact(
             BIRTH_YEAR,
@@ -150,32 +120,11 @@ def more_vault_facts(
     return sorted((fact for fact in facts if fact is not None), key=lambda fact: fact.key)
 
 
-def _league_facts(book, matches, resolve_team, famous_player_names_of) -> list[VaultFact | None]:
-    table = league_table(matches)
-    if table is None:
-        return []
+def _league_facts(book, matches, famous_player_names_of) -> list[VaultFact | None]:
     first = matches[0]
     base = 2 if first.competition_key == "premier-league" else 3
     common = {"competition": first.competition_names, "season": _season(first)}
     facts: list[VaultFact | None] = []
-    for position, row in enumerate(table):
-        team = resolve_team(row.team_ref)
-        if team is None:
-            continue
-        names = {**common, "team": team.names}
-        key = f"{first.competition_key}:{first.season_label}:{row.team_ref.removeprefix('wikidata:')}"
-        # Each fact of a club is its own group: two numbers about one club in a vault would hint at each other.
-        club_group = f"club-season:{key}"
-        if position == 0 and len(table) > 2 and row.points - table[1].points >= 4:
-            facts.append(
-                _fact(LEAGUE_POINTS, key, club_group, names, row.points, base, first.competition_key)
-            )
-        facts.append(
-            _fact(TEAM_SEASON_GOALS, key, club_group, names, row.goals_for, base + 1, first.competition_key)
-        )
-        facts.append(
-            _fact(TEAM_SEASON_WINS, key, club_group, names, row.wins, base + 1, first.competition_key)
-        )
     tally = player_goal_totals(book, matches)
     if tally is not None and tally[1] == 0:
         for ref, goals in sorted(tally[0].items()):
@@ -235,34 +184,6 @@ def _tournament_facts(matches: list[MatchRow], resolve_team) -> list[VaultFact |
     return facts
 
 
-def _final_minute_facts(book, matches, famous_player_names_of) -> list[VaultFact | None]:
-    facts = []
-    for match in matches:
-        if match.stage != "FINAL" or match.leg is not None or not book.goals_are_complete(match):
-            continue
-        goals = sorted(book.goals.get(match.match_id, []), key=lambda goal: goal.minute)
-        if (
-            not goals
-            or any(goal.own_goal for goal in goals)
-            or (len(goals) > 1 and goals[0].minute == goals[1].minute)
-        ):
-            continue
-        player = famous_player_names_of(goals[0].scorer_ref)
-        if player is not None and 1 <= goals[0].minute <= 130:
-            facts.append(
-                _fact(
-                    FIRST_GOAL_MINUTE,
-                    str(match.match_id),
-                    f"match:{match.match_id}",
-                    {"player": player, "competition": match.competition_names, "season": _season(match)},
-                    goals[0].minute,
-                    4,
-                    match.competition_key,
-                )
-            )
-    return facts
-
-
 def _honour_facts(ballon_dor, european_cup, famous_player_names_of, club_names_of) -> list[VaultFact | None]:
     facts = []
     year = {"en": str(max(ballon_dor, default=0)), "ar": str(max(ballon_dor, default=0))}
@@ -295,27 +216,4 @@ def _honour_facts(ballon_dor, european_cup, famous_player_names_of, club_names_o
                     "champions-league",
                 )
             )
-    return facts
-
-
-def _transfer_facts(
-    transfers, famous_player_names_of, club_names_of, popularity_of
-) -> list[VaultFact | None]:
-    facts = []
-    for transfer in transfers:
-        player, buyer = famous_player_names_of(transfer.player_ref), club_names_of(transfer.buyer_ref)
-        if player is None or buyer is None or club_names_of(transfer.seller_ref) is None:
-            continue
-        year = {"en": str(transfer.year), "ar": str(transfer.year)}
-        facts.append(
-            _fact(
-                TRANSFER_FEE,
-                f"{transfer.player_ref.removeprefix('wikidata:')}:{transfer.year}",
-                f"transfer:{transfer.player_ref}:{transfer.year}",
-                {"player": player, "buyer": shorten_team_names(buyer), "year": year},
-                transfer.fee_millions,
-                4 + (popularity_of(transfer.player_ref) < 100),
-                "",
-            )
-        )
     return facts

@@ -105,12 +105,6 @@ FINAL_PENALTY_SCORER = _template(
     ("من سجّل", "ركلة جزاء لصالح {team}", "في نهائي", "{competition} {season}؟"),
     hardness=1,
 )
-FINAL_FIRST_GOAL_MINUTE = _template(
-    "final-first-goal-minute",
-    ("In which minute", "did {player} score", "the opening goal", "of the {season} {competition} final?"),
-    ("في أي دقيقة", "سجّل {player}", "الهدف الأول", "في نهائي {competition} {season}؟"),
-    hardness=2,
-)
 FINAL_SHIRT_NUMBER = _template(
     "final-shirt-number",
     ("Which shirt number", "did {player} wear", "for {team} in the", "{season} {competition} final?"),
@@ -228,7 +222,6 @@ class _FinalBuilder:
                 self._multiple_goals(2, FINAL_BRACE),
                 self._multiple_goals(3, FINAL_HAT_TRICK),
                 self._penalty_scorer(),
-                self._first_goal_minute(),
             ]
         out += [self._captain(team) for team in (self.home, self.away)]
         out += [self._shirt_number(team) for team in (self.home, self.away)]
@@ -405,23 +398,6 @@ class _FinalBuilder:
             return None
         team = self.home if penalties[0].team_ref == self.home.ref else self.away
         return self._goal_answer(FINAL_PENALTY_SCORER, penalties[0], "", {"team": team.names})
-
-    def _first_goal_minute(self):
-        goals = self._timed_goals()
-        if not goals or (len(goals) > 1 and goals[0].minute == goals[1].minute):
-            return None
-        first = goals[0]
-        names = self.famous_names_of(first.scorer_ref)
-        if names is None or not 1 <= first.minute <= 130:
-            return None
-        return self._make(
-            FINAL_FIRST_GOAL_MINUTE,
-            "",
-            names={"player": names},
-            answer_kind=NUMBER,
-            answer_number=first.minute,
-            players=(first.scorer_ref,),
-        )
 
     def _captain(self, team: TeamAnswer):
         captains = [

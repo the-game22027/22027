@@ -109,7 +109,6 @@ def test_a_retired_career_makes_the_career_questions():
     assert rounds["between-clubs"].answers == ("wikidata:B",)
     assert rounds["longest-spell-club"].answers == ("wikidata:B",)
     assert rounds["career-ended-at"].answers == ("wikidata:C",)
-    assert rounds["birth-year"].answer_number == 1980
     assert rounds["joined-club-year"].answer_number == 2002
     assert all(len(r.steps["en"]) == len(r.steps["ar"]) for r in rounds.values())
 
@@ -190,7 +189,6 @@ def test_a_final_makes_the_winner_loser_and_goal_questions():
     assert rounds["final-first-scorer"].answers == ("wikidata:P1",)
     assert rounds["final-winning-goal"].answers == ("wikidata:P2",)
     assert rounds["final-last-goal"].answers == ("wikidata:P2",)
-    assert rounds["final-first-goal-minute"].answer_number == 10
     assert rounds["final-goals-scored"].answer_number == 2
 
 
@@ -272,7 +270,6 @@ def test_a_league_champion_needs_a_complete_season_and_a_safe_margin():
     book = MatchBook(matches, {}, {})
     rounds = by_template(season_rounds(book, teams.get, player_names_of, SITELINKS.get))
     assert rounds["league-champion"].answers == ("wikidata:A",)
-    assert rounds["league-points"].answer_number == 12
     incomplete = MatchBook({0: matches[0]}, {}, {})
     assert "league-champion" not in by_template(
         season_rounds(incomplete, teams.get, player_names_of, SITELINKS.get)
