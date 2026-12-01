@@ -11,14 +11,13 @@ import psycopg
 
 from kb.auctions import auction_rounds, build_goal_lists
 from kb.bridges import bridge_rounds
+from kb.buzzer import pick_buzzer_rounds
 from kb.careers import Spell
 from kb.catalog import load_catalog_entries, write_catalog_file
+from kb.fame import FAME_FILE, load_fame_rules
 from kb.generate import (
     PlayerFacts,
     career_round,
-    first_club_round,
-    joined_in_year_rounds,
-    nationality_round,
     pick_spread_over_difficulties,
     who_is_player_round,
 )
@@ -63,6 +62,9 @@ CATEGORIES = [
     {"slug": "high-press", "names": {"en": "High press", "ar": "الضغط العالي"}},
     {"slug": "radar", "names": {"en": "Radar", "ar": "الرادار"}},
     {"slug": "exclusives", "names": {"en": "Exclusives", "ar": "انفرادة"}},
+    {"slug": "finals", "names": {"en": "Finals", "ar": "النهائيات"}},
+    {"slug": "seasons", "names": {"en": "Seasons", "ar": "المواسم"}},
+    {"slug": "honours", "names": {"en": "Honours", "ar": "الجوائز"}},
 ]
 
 
@@ -132,6 +134,7 @@ def build_bundle(
     exclusive_count: int = 0,
     exclusive_min_answers: int = 8,
     exclusive_max_answers: int = 30,
+    fame_path: Path = FAME_FILE,
 ) -> BundleSummary:
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
     kb_version = _kb_version(connection)
@@ -150,7 +153,16 @@ def build_bundle(
         for player in players
         if (line := career_round(player, lambda ref: club_names_of(ref) is not None, kb_version)) is not None
     ]
-    buzzers = pick_buzzer_rounds(players, catalog, kb_version, buzzer_count)
+    buzzers = pick_buzzer_rounds(
+        connection,
+        players,
+        catalog,
+        load_fame_rules(fame_path),
+        load_label_lookup(connection),
+        kb_version,
+        _year_of_kb_version(kb_version),
+        buzzer_count,
+    )
     country_names_of = _names_lookup(catalog, "COUNTRY")
     whos = [
         line
@@ -566,24 +578,6 @@ def load_topic_facts(connection: psycopg.Connection) -> TopicFacts:
         clubs_of_player={player: frozenset(refs) for player, refs in clubs.items()},
         kind_of=kinds.get,
     )
-
-
-def pick_buzzer_rounds(
-    players: list[PlayerFacts], catalog: dict[str, dict], kb_version: str, count: int
-) -> list[dict]:
-    """About a third of `count` per template, each spread over difficulties; one round per player and template."""
-    clubs, countries = _names_lookup(catalog, "CLUB"), _names_lookup(catalog, "COUNTRY")
-    first_clubs = [line for p in players if (line := first_club_round(p, clubs, kb_version)) is not None]
-    # The most recent move of each player: the one fans remember best.
-    transfers = [rounds[-1] for p in players if (rounds := joined_in_year_rounds(p, clubs, kb_version))]
-    nationalities = [
-        line for p in players if (line := nationality_round(p, countries, kb_version)) is not None
-    ]
-    share, extra = divmod(count, 3)
-    picked = []
-    for index, candidates in enumerate((first_clubs, transfers, nationalities)):
-        picked += pick_spread_over_difficulties(candidates, share + (1 if index < extra else 0))
-    return picked
 
 
 def load_link_matches(connection: psycopg.Connection) -> list[LinkMatch]:
