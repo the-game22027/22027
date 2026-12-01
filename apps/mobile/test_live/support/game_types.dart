@@ -74,6 +74,15 @@ export 'package:the_game/features/battles/games/one_two/domain/events/one_two_ev
 export 'package:the_game/features/battles/games/one_two/domain/models/one_two_round.dart';
 export 'package:the_game/features/battles/games/one_two/domain/reducers/one_two_reducer.dart';
 export 'package:the_game/features/battles/games/one_two/presentation/actions/one_two_actions.dart';
+export 'package:the_game/features/battles/games/radar/data/parsers/radar_parser.dart';
+export 'package:the_game/features/battles/games/radar/domain/events/radar_events.dart';
+export 'package:the_game/features/battles/games/radar/domain/models/radar_card.dart';
+export 'package:the_game/features/battles/games/radar/domain/models/radar_reveal.dart';
+export 'package:the_game/features/battles/games/radar/domain/models/radar_reveal_reader.dart';
+export 'package:the_game/features/battles/games/radar/domain/models/radar_round.dart';
+export 'package:the_game/features/battles/games/radar/domain/models/radar_tile.dart';
+export 'package:the_game/features/battles/games/radar/domain/reducers/radar_reducer.dart';
+export 'package:the_game/features/battles/games/radar/presentation/actions/radar_actions.dart';
 export 'package:the_game/features/battles/games/reveal/data/parsers/reveal_parser.dart';
 export 'package:the_game/features/battles/games/reveal/domain/events/reveal_events.dart';
 export 'package:the_game/features/battles/games/reveal/domain/models/reveal_round.dart';

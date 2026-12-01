@@ -75,6 +75,10 @@ enum CreateBattleRoomDtoGameTypeEnum {
   IMPOSTER(r'IMPOSTER'),
   @JsonValue(r'HIGH_PRESS')
   HIGH_PRESS(r'HIGH_PRESS'),
+  @JsonValue(r'RADAR')
+  RADAR(r'RADAR'),
+  @JsonValue(r'EXCLUSIVE')
+  EXCLUSIVE(r'EXCLUSIVE'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 

@@ -91,6 +91,8 @@ const _$JoinMatchmakingDtoGameTypeEnumEnumMap = {
   JoinMatchmakingDtoGameTypeEnum.THREAD: 'THREAD',
   JoinMatchmakingDtoGameTypeEnum.IMPOSTER: 'IMPOSTER',
   JoinMatchmakingDtoGameTypeEnum.HIGH_PRESS: 'HIGH_PRESS',
+  JoinMatchmakingDtoGameTypeEnum.RADAR: 'RADAR',
+  JoinMatchmakingDtoGameTypeEnum.EXCLUSIVE: 'EXCLUSIVE',
   JoinMatchmakingDtoGameTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };
