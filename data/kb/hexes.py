@@ -208,7 +208,8 @@ def _hex_line(
         "category": "hexes",
         # Topics (07 §5.9): one piece per question; a board takes a topic only when most of it is in it.
         TOPIC_PIECES_KEY: [
-            topic_pieces(clubs=[item.goal_list.team_ref], competitions=[item.goal_list.competition_key])
+            item.goal_list.topic_piece
+            or topic_pieces(clubs=[item.goal_list.team_ref], competitions=[item.goal_list.competition_key])
             for _, picked in board
             for item in picked
         ],

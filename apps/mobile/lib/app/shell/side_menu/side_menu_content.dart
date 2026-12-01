@@ -6,6 +6,7 @@ import 'package:the_game/app/shell/side_menu/side_menu_invite_button.dart';
 import 'package:the_game/app/shell/side_menu/side_menu_rows.dart';
 import 'package:the_game/app/shell/side_menu/side_menu_sign_out.dart';
 import 'package:the_game/app/shell/side_menu/side_menu_stats.dart';
+import 'package:the_game/core/design/components/sliding_segments.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/l10n/app_language_controller.dart';
@@ -72,19 +73,23 @@ class SideMenuContent extends ConsumerWidget {
                     onTap: () => goTo(AppRoutes.accountSessions),
                   ),
                   SideMenuRowData(
-                    icon: AppIcons.menuLanguage,
-                    label: l10n.sideMenuLanguage,
-                    value: language == AppLanguage.arabic
-                        ? l10n.languageNameArabic
-                        : l10n.languageNameEnglish,
-                    onTap: () => goTo(AppRoutes.settings),
-                  ),
-                  SideMenuRowData(
                     icon: AppIcons.menuSettings,
                     label: l10n.sideMenuSettings,
                     onTap: () => goTo(AppRoutes.settings),
                   ),
                 ],
+              ),
+              const SizedBox(height: MatchSpacing.medium + 2),
+              // The language switches here at once, no settings page in between (PO, 2026-12-01).
+              SlidingSegments<AppLanguage>(
+                options: [
+                  (AppLanguage.arabic, l10n.languageNameArabic),
+                  (AppLanguage.english, l10n.languageNameEnglish),
+                ],
+                selected: language,
+                onSelected: (next) => ref
+                    .read(appLanguageControllerProvider.notifier)
+                    .changeLanguage(next),
               ),
               const SizedBox(height: MatchSpacing.large),
               const Spacer(),

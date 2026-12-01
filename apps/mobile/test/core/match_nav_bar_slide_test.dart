@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/app/theme.dart';
+import 'package:the_game/core/design/components/glass_edge.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -121,12 +122,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('الماتشات'), findsNothing);
       // Same height, narrower: it pulls in from both sides.
-      final bar = tester.getSize(find.byType(AnimatedContainer).first);
+      final bar = tester.getSize(find.byType(GlassEdge).first);
       expect(bar.height, 64);
       expect(bar.width, lessThan(390 - 2 * 10));
       await tester.tapAt(
-        tester.getCenter(find.byType(AnimatedContainer).first) +
-            const Offset(80, 0),
+        tester.getCenter(find.byType(GlassEdge).first) + const Offset(80, 0),
       );
       await tester.pump();
       expect(events, isNotEmpty);

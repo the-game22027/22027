@@ -10,8 +10,8 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The heart of the app (PO, 2026-12-01): the random match against a real player, the one that
-/// counts for the ranking. A lit hero card with an amber glow, that it counts, a big title, the
-/// three games still hidden (drawn when it starts, `08` §19.3), and the play button.
+/// counts for the ranking. A lit hero card with an amber glow, that it counts, a big title, and the
+/// play button.
 class RandomMatchCard extends StatelessWidget {
   const RandomMatchCard({required this.onPlay, super.key});
 
@@ -40,12 +40,9 @@ class RandomMatchCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  _RankedChip(label: l10n.playRandomRankedChip),
-                  const Spacer(),
-                  _HiddenGames(label: l10n.playRandomHiddenGamesLabel),
-                ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _RankedChip(label: l10n.playRandomRankedChip),
               ),
               const SizedBox(height: MatchSpacing.large),
               Text(
@@ -113,44 +110,6 @@ class _RankedChip extends StatelessWidget {
           ),
         ],
       ),
-    ),
-  );
-}
-
-/// Three face-down tiles: the match's three games are drawn only when it starts.
-class _HiddenGames extends StatelessWidget {
-  const _HiddenGames({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    excludeSemantics: true,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var index = 0; index < 3; index++) ...[
-          if (index > 0) const SizedBox(width: 6),
-          Container(
-            width: 30,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: NightMatchColors.raisedHigh,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: NightMatchColors.line),
-            ),
-            child: Text(
-              '?',
-              style: context.matchText.digits.copyWith(
-                fontSize: 18,
-                color: NightMatchColors.muted,
-              ),
-            ),
-          ),
-        ],
-      ],
     ),
   );
 }

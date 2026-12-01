@@ -8,6 +8,7 @@ from kb.bundle import build_bundle
 from kb.catalog import load_catalog_entries, write_catalog_file, write_entities_missing_a_name
 from kb.config import load_scope
 from kb.db import apply_pending_migrations, connect_to_knowledge_base
+from kb.fame import FAME_FILE
 from kb.fjelstul_links import OLD_SQUADS_SOURCE, link_fjelstul, link_old_world_cup_squads
 from kb.goals import ingest_goals
 from kb.ingest import collect_snapshot
@@ -46,7 +47,10 @@ def main(argv: list[str] | None = None) -> int:
     bundle.add_argument("--version", required=True, help="bundleVersion, never reused (e.g. dev-0002)")
     bundle.add_argument("--out", type=Path, required=True)
     bundle.add_argument("--careers", type=int, default=60)
-    bundle.add_argument("--buzzers", type=int, default=60)
+    bundle.add_argument(
+        "--buzzers", type=int, default=20, help="BUZZER questions per template (about 50 templates, 07 §5.8)"
+    )
+    bundle.add_argument("--fame", type=Path, default=FAME_FILE, help="who is famous enough to be a question")
     bundle.add_argument("--who", type=int, default=60, help="who-is-the-player rounds")
     bundle.add_argument("--grids", type=int, default=30, help="grid (tic-tac-toe) boards")
     bundle.add_argument("--grid-min-answers", type=int, default=3, help="fewest valid players per grid cell")
@@ -68,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     bundle.add_argument(
         "--vault-min-player-sitelinks",
         type=int,
-        default=40,
+        default=60,
         help="how known a player a VAULT question names must be",
     )
     bundle.add_argument(
@@ -111,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     bundle.add_argument("--threads", type=int, default=0, help="THREAD (الخيط) chains of five rooms")
     bundle.add_argument(
-        "--thread-min-player-sitelinks", type=int, default=30, help="how known every THREAD answer must be"
+        "--thread-min-player-sitelinks", type=int, default=60, help="how known every THREAD answer must be"
     )
     bundle.add_argument(
         "--threads-per-final", type=int, default=3, help="most THREAD chains that start from one final"
@@ -282,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
                 exclusive_min_answers=args.exclusive_min_answers,
                 exclusive_max_answers=args.exclusive_max_answers,
                 topic_board_share=args.topic_board_share,
+                fame_path=args.fame,
             )
             print(
                 f"{args.version}: {summary.question_count} rounds {summary.by_game_type}, "

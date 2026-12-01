@@ -666,6 +666,15 @@ Generator (`kb bundle --vaults N`, 07 §5.8), built from the N3 data slice (07 �
 | `SHIRT_NUMBER` | Which shirt number did {player} wear for {team} in the {stage} of the {competition} {season}? | `core.lineup_slot` | a starter with number 1–99; finals and semi-finals first |
 | `TITLES_SINCE_2000` | How many {competition} titles have {team} won since 2000? | `core.match` finals | only competitions with a usable final for every edition since 2000; teams that played at least one final (so 0 is a real answer) |
 
+More templates (2026-12-01, `kb/vault_more.py`; the vault rule is unchanged: 4 facts of one difficulty from different groups, a template at most twice). Seasons come only from complete data (a league table needs every pair of clubs to have played; a player's season goals need every scorer of the edition linked; a tournament total needs the full schedule, 64 matches for a World Cup):
+
+| Template | Question | Source |
+|---|---|---|
+| `PLAYER_SEASON_GOALS` | How many goals did {player} score in the {season} {competition}? | `core.goal`, 10+ goals, famous player |
+| `TOURNAMENT_TOTAL_GOALS` / `TEAM_TOURNAMENT_GOALS` | How many goals were scored in the whole {season} {competition} / did {team} score at it? | World Cup and Euro with the full schedule |
+| `BALLON_DOR_COUNT` / `EUROPEAN_CUP_TITLES` | How many Ballon d'Or awards did {player} win up to {year}? / titles had {team} won? | curated tables in `kb_overrides/` |
+| `BIRTH_YEAR` | In which year was {player} born? | `core.entity` |
+
 - **Every name is a catalog entity** and every player is a known player (sitelinks ≥ 40, `--vault-min-player-sitelinks`), so a fan can know the fact.
 - **A vault:** 4 facts of the same difficulty, from 4 different matches (one fact never gives away another), with at most `--vault-max-per-template` (default 2) of the same template, so every vault mixes at least two kinds of question. Each fact is in one vault only. (A limit of 1 was measured first: it allowed only 152 vaults, because each difficulty needs 4 templates with facts left.)
 - **Difficulty:** from the stage (a final is better known than a round of 16), the teams' and player's popularity, and the template.

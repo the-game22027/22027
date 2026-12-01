@@ -218,3 +218,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/idempotency-key-per-command](backend/idempotency-key-per-command.md) | N13 | One clientMsgId covers one command: rows that belong to no command are saved with a null id |
 | [mobile/play-a-server-sent-reveal-row-by-row](mobile/play-a-server-sent-reveal-row-by-row.md) | N13 | The server sends the whole reveal; the app only paces it |
 | [data/unknown-is-not-zero](data/unknown-is-not-zero.md) | N12 | A count we cannot prove is null, never 0 |
+| [data/a-question-needs-a-reason-to-be-true](data/a-question-needs-a-reason-to-be-true.md) | data | Fame floor, complete data, no giveaway, rotate the templates: the filters in front of a generated question |

@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:the_game/core/design/components/glass_edge.dart';
 import 'package:the_game/core/design/components/nav_play_button.dart';
 import 'package:the_game/core/design/components/nav_slots.dart';
 import 'package:the_game/core/design/components/nav_tab_button.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
-import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The four tabs of the app, in reading order around the center button. حسابي is no longer a tab:
@@ -147,30 +147,29 @@ class _MatchNavBarState extends State<MatchNavBar> {
               child: LayoutBuilder(
                 builder: (context, box) {
                   _barWidth = box.maxWidth;
-                  return AnimatedContainer(
-                    duration: MatchNavBar._shrinkDuration,
-                    curve: Curves.easeOutCubic,
+                  // A calm lit edge sets the bar apart from the page (PO, 2026-12-01).
+                  return SizedBox(
                     height: MatchNavBar._barHeight,
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: NightMatchColors.card,
+                    child: GlassEdge(
                       borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: NightMatchColors.faintLine),
-                    ),
-                    child: Row(
-                      children: [
-                        tab(AppTab.matches, AppIcons.navMatches),
-                        tab(AppTab.ranking, AppIcons.navRanking),
-                        NavPlayLabel(
-                          label: l10n.commonTabPlay,
-                          onTap: _tapPlay,
-                          showLabel: !widget.isCompact,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 4,
                         ),
-                        tab(AppTab.squad, AppIcons.navSquad),
-                        tab(AppTab.network, AppIcons.navNetwork),
-                      ],
+                        child: Row(
+                          children: [
+                            tab(AppTab.matches, AppIcons.navMatches),
+                            tab(AppTab.ranking, AppIcons.navRanking),
+                            NavPlayLabel(
+                              label: l10n.commonTabPlay,
+                              onTap: _tapPlay,
+                              showLabel: !widget.isCompact,
+                            ),
+                            tab(AppTab.squad, AppIcons.navSquad),
+                            tab(AppTab.network, AppIcons.navNetwork),
+                          ],
+                        ),
+                      ),
                     ),
                   );
                 },

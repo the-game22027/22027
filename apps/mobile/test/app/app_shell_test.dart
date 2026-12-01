@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:the_game/app/app.dart';
 import 'package:the_game/core/design/components/app_top_bar.dart';
+import 'package:the_game/core/design/components/glass_edge.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
+import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/features/battles/arena/presentation/views/play_home_screen.dart';
 import 'package:the_game/features/home/presentation/views/home_screen.dart';
 import 'package:the_game/features/leaderboards/presentation/views/leaderboard_screen.dart';
@@ -79,6 +80,26 @@ void main() {
   });
 
   testWidgets(
+    'a tab ends exactly where the nav bar starts, the bar counted once',
+    (tester) async {
+      await _pumpSignedInApp(tester);
+      final tabBottomPadding = MediaQuery.paddingOf(
+        tester.element(find.byType(HomeScreen)),
+      ).bottom;
+      final navBar = tester.getRect(
+        find.descendant(
+          of: find.byType(MatchNavBar),
+          matching: find.byType(GlassEdge),
+        ),
+      );
+      final screenHeight =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      // The tab's bottom padding is the distance from the bar's top to the screen's bottom.
+      expect(tabBottomPadding, closeTo(screenHeight - navBar.top, 0.5));
+    },
+  );
+
+  testWidgets(
     'the center button opens the arena over the tabs, without the bar',
     (tester) async {
       // The arena's world loops for ever; with motion off it stands still and the test can settle.
@@ -117,6 +138,8 @@ void main() {
         hasNews: true,
         onAvatarPressed: () {},
         onNotificationsPressed: () {},
+        language: AppLanguage.arabic,
+        onLanguagePressed: () {},
       ),
     ]);
     await expectLater(

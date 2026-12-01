@@ -76,6 +76,7 @@ def facts(matches=(LISBON, MILAN), goals=GOALS, captains=CAPTAINS, citizenships=
 
 
 def rounds(thread_facts=None, **options):
+    options.setdefault("min_player_sitelinks", 30)  # the fixtures' popularity scale, not the production floor
     return thread_rounds(
         thread_facts or facts(), KINDS.get, lambda ref: POPULARITY.get(ref, 0), "kb-test", **options
     )
@@ -197,3 +198,20 @@ def test_difficulty_comes_from_the_least_known_answer():
     assert difficulty_from_least_known(90) == 1
     assert difficulty_from_least_known(50) == 3
     assert difficulty_from_least_known(30) == 5
+
+
+def test_a_players_first_club_and_record_fee_buyer_close_a_thread_and_never_lead_on():
+    found = collect_thread_facts(
+        [LISBON, MILAN],
+        GOALS,
+        CAPTAINS,
+        CITIZENSHIPS,
+        first_clubs={RONALDO: REAL},
+        biggest_fee_buyers={RONALDO: ATLETICO},
+    )
+    hops = {room.hop: room for room in next_rooms(found, KINDS.get, Room("FIRST_SCORER", RONALDO, 1))}
+    assert hops["FIRST_CLUB"].answer == REAL and hops["BIGGEST_FEE_BUYER"].answer == ATLETICO
+    for line in rounds(found, threads_per_final=50):
+        hops_of_thread = [room["hop"] for room in line["content"]["rooms"]]
+        for closing in ("FIRST_CLUB", "BIGGEST_FEE_BUYER", "NATIONALITY"):
+            assert closing not in hops_of_thread[:-1]

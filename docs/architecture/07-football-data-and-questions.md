@@ -537,6 +537,8 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 - A match's score equals its goals per team; a lineup has 11 starters and at most one captain per team.
 - An assist comes from the scoring team's lineup (found on 2026-11-17: a Liverpool assist credited to a Leicester player).
 - Numeric answers for `VAULT` are non-negative integers (`SHIRT_NUMBER` 1–99); every answer entity has an en and an ar name (§4.2).
+
+**More lists for `AUCTION`, `HEX` and `EXCLUSIVE` (2026-12-01, `kb/lists_more.py`).** Beside a team's scorers and assisters of a season, the same three games now take the lists of `ExclusiveList` (squads, winning squads, Ballon d'Or windows) and three exact lists: `SCORERS_OVER` (players with N or more goals in a league season, N chosen so the list has 8-25 names), `FINAL_SCORERS` (players who scored in a final of a competition across the covered finals), `SHARED_CLUBS` (players who played for both of two clubs with 60+ sitelinks). A list is a round only when it is exact (no scorer unlinked, every finalist match complete) and every name is a catalog player.
 - Every run prints facts per type per tier, link rate per source, and conflicts per source pair.
 
 #### Measured so far (2026-11-17, downloaded files)
@@ -573,17 +575,26 @@ The first generated bundle. Its purpose: P6.1 needs published game content to pl
 - **Content:** the spells in date order, loans kept and flagged.
 - **Accepted answer:** the player.
 
-**`BUZZER` templates.** Each template's text is written once by a person in EN and AR, with the same number of steps in both, and the facts go from vague to specific:
+**Fame floor (product owner, 2026-12-01).** A question is only about people everyone knows: "Marlon King of West Ham" is not a question, Frank Lampard is. `config/fame.toml` sets the floor by Wikipedia article count (`core.entity.sitelinks`): **60** for a player a question is about or answers (about 450 players), **40** for a player who is only context (the assist giver), **40** for every club named. Wikipedia undercounts Egyptian and Arab stars, so `kb_overrides/famous_players.csv` lists the ones the floor would wrongly drop (Mido, Aboutrika, Hossam Hassan, El-Hadary...). It applies to every generator that goes through `QuestionContext` (`kb/question_context.py`): `BUZZER`, `WHO_IS_PLAYER`, `CAREER`, the numbers of `VAULT`. `--fame <file>` points a bundle at another floor.
 
-| Template | Question (EN) | Answer (`answerKind`) | Skipped when |
-|---|---|---|---|
-| `first-club` | At which club / did {player} / start / his senior career? | First senior club (`CLUB`) | Two spells share the first start year |
-| `joined-in-year` | Which club / did {player} join / from {previous club} / in {year}? | That club (`CLUB`) | The spell is a loan, or another spell starts the same year |
-| `nationality` | Which country / does {player} / represent / by citizenship? | Every citizenship of the player (`COUNTRY`) | No citizenship in the catalog |
+**`BUZZER` templates (`kb/buzzer*.py`, 40 of them).** Each template's text is written once by a person in EN and AR, with the same number of steps in both, and the facts go from vague to specific. `--buzzers N` is **per template**, and a bundle picks at most `N` of each, spread over difficulties, one per subject, and no player in more than 6 or match in more than 5 questions. The answer is an entity (`CLUB`, `COUNTRY`, `PLAYER`) or a `NUMBER` (`answerNumber`).
+
+| Group | Templates (`name`) | Answer |
+|---|---|---|
+| Career (`kb/buzzer_career.py`) | `first-club`, `joined-in-year`, `previous-club`, `loan-club`, `between-clubs`, `longest-spell-club`, `career-ended-at`, `nationality` | club or country |
+| Career numbers | `joined-club-year` | `NUMBER` |
+| Finals (`kb/buzzer_finals.py`) | `final-winner`, `final-loser`, `final-on-penalties`, `knocked-out` (single-leg knockouts of tournaments), `final-first-scorer`, `final-winning-goal`, `final-last-goal`, `final-assist`, `final-captain`, `final-brace`, `final-hat-trick`, `final-penalty-scorer` | team (a national team is answered with its country) or player |
+| Finals numbers | `final-shirt-number`, `final-goals-scored` | `NUMBER` |
+| Seasons (`kb/buzzer_seasons.py`) | `league-champion`, `league-runner-up`, `top-scorer`, `top-scorer-club` | club or player |
+| Seasons numbers | `top-scorer-goals` | `NUMBER` |
+| Honours (`kb/buzzer_honours.py`) | `ballon-dor-winner`, `european-cup-winner`, `world-cup-golden-ball`, `world-cup-golden-boot`, `world-cup-golden-glove`, `world-cup-best-young-player`, `transfer-buyer`, `transfer-seller` | player or club |
+| Honours numbers | `ballon-dor-count`, `european-cup-titles`, `transfer-fee` (million euros) | `NUMBER` |
+
+Rules that make a template make sense: a **final** question needs both teams famous and, for "who scored", goal rows that add up to the score with every scorer linked, no own goal and no two goals in the same minute; a **league table** needs every pair of clubs to have played, and a champion or runner-up leads the next club by 4 points (a deduction we do not know of cannot flip it); a **top scorer** needs complete goal rows and a lead bigger than the goals whose scorer is not linked; a **career is over** (`career-ended-at`, `longest-spell-club`) only when its last spell closed 3 years before the knowledge base, and the longest spell leads by 2 years; a **transfer fee** is a whole number of at least 20 million euros. A national team has no catalog entity, so it is answered with its country, matched by the English label without "national football team".
 
 The giveaway check of §5.5 runs here too: a round whose steps contain the answer's name is dropped.
 
-**`WHO_IS_PLAYER` rounds (P6.2):** built only from facts the knowledge base has (no positions or trophies yet). The clues go from hardest to easiest; a player needs at least 4 of them:
+**`WHO_IS_PLAYER` rounds (P6.2):** built only from facts the knowledge base has, for famous players. The clues go from hardest to easiest; a player needs at least 4 of the career clues below, and gets up to 3 more from the table after it (`kb/who_clues.py`, a fixed pseudo-random pick per player so the bundle shows many kinds):
 
 | Clue `kind` | EN | AR | Skipped when |
 |---|---|---|---|
@@ -594,6 +605,19 @@ The giveaway check of §5.5 runs here too: a round whose steps contain the answe
 | `NATIONALITY` | Nationality: Portugal | الجنسية: البرتغال | No citizenship in the catalog |
 | `LONGEST_SPELL` | At Real Madrid from 2009 to 2018 | في ريال مدريد من 2009 إلى 2018 | — |
 | `LAST_CLUB` | Current club: Al-Nassr / Last club: … | ناديه الحالي: النصر / آخر أنديته: … | — |
+
+Extra clues (`kb/who_clues.py`; rank order between and after the career clues; a clue is skipped when its fact is unknown):
+
+| Clue `kind` | EN | AR |
+|---|---|---|
+| `HEIGHT` | Height: 185 cm | الطول: 185 سم |
+| `FOOT` | Left-footed | يلعب بالقدم اليسرى |
+| `POSITION` | Plays as a defender | يلعب في مركز دفاع |
+| `TRANSFER_FEE` | Joined Man United for a reported €105 million in 2016 | انضم إلى مانشستر يونايتد مقابل 105 مليون يورو حسب التقارير عام 2016 |
+| `TOP_SCORER` | Top scorer of the Premier League in 2018-19 | هدّاف الدوري الإنجليزي الممتاز موسم 2018-19 |
+| `SCORED_IN_FINAL` / `CAPTAIN_IN_FINAL` | Scored in / Captained his team in the 2013-14 Champions League final | سجّل في / قاد فريقه كقائد في نهائي … |
+| `WON_EURO` / `WON_CHAMPIONS_LEAGUE` / `WON_WORLD_CUP` | European champion in 2016 / Won the Champions League 2 times, last in 2015-16 / World Cup winner in 2014 | بطل أمم أوروبا / فاز بدوري أبطال أوروبا / بطل كأس العالم |
+| `BALLON_DOR` | Won the Ballon d'Or in 2008 / 3 times | فاز بالكرة الذهبية عام 2008 / 3 مرات |
 
 The same career rules as `CAREER` apply (dated spells, at most one open spell). Clue counts per round are content; how many a game reveals is the round itself. The giveaway check drops a round whose clues contain the player's name.
 

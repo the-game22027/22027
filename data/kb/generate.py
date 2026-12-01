@@ -202,8 +202,11 @@ def who_is_player_round(
     club_names_of: Callable[[str], Names | None],
     country_names_of: Callable[[str], Names | None],
     kb_version: str,
+    add_clues: Callable[[list[dict]], list[dict]] | None = None,
 ) -> dict | None:
-    """Clues about one player from the facts we have, hardest first (07 §5.8); None when too few."""
+    """Clues about one player from the facts we have, hardest first (07 §5.8); None when too few.
+
+    `add_clues` receives the career clues and returns them with more clues in rank order (kb.who_clues)."""
     career = senior_career_in_order(player)
     if not career:
         return None
@@ -258,6 +261,8 @@ def who_is_player_round(
 
     if len(clues) < MIN_WHO_IS_PLAYER_CLUES:
         return None
+    if add_clues is not None:
+        clues = add_clues(clues)
     steps = {locale: [clue["text"][locale] for clue in clues] for locale in ("en", "ar")}
     if gives_away_an_answer(steps, [player.names]):
         return None
