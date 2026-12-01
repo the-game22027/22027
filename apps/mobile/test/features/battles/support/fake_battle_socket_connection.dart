@@ -12,6 +12,7 @@ class FakeBattleSocketConnection implements BattleSocketConnection {
   final _statuses = StreamController<BattleSocketStatus>.broadcast();
   final List<(String, Map<String, Object?>)> sentCommands = [];
   int connectCount = 0;
+  int disconnectCount = 0;
 
   /// Accepts every command; tests replace it to answer differently.
   BattleCommandResult Function(String event, Map<String, Object?> payload)
@@ -31,7 +32,10 @@ class FakeBattleSocketConnection implements BattleSocketConnection {
   void connect() => connectCount++;
 
   @override
-  void disconnect() => changeStatus(BattleSocketStatus.disconnected);
+  void disconnect() {
+    disconnectCount++;
+    changeStatus(BattleSocketStatus.disconnected);
+  }
 
   @override
   Future<BattleCommandResult> sendCommand(

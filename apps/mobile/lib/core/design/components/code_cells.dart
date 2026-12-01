@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,8 +9,9 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
 /// A short code typed into separate cells (artboard `JoinCode`): rooms and leagues. One hidden
-/// field takes the typing; the cells show it left to right, whatever the reading direction.
-class CodeCells extends StatelessWidget {
+/// field takes the typing; the cells show it left to right, whatever the reading direction. When
+/// the code is refused ([hasError] turns on) the cells shake and the phone buzzes once.
+class CodeCells extends StatefulWidget {
   const CodeCells({
     required this.controller,
     required this.allowedCharacters,
@@ -34,62 +38,101 @@ class CodeCells extends StatelessWidget {
   final bool autofocus;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Positioned.fill(
-        child: Opacity(
-          opacity: 0,
-          child: TextField(
-            controller: controller,
-            autofocus: autofocus,
-            maxLength: length,
-            autocorrect: false,
-            enableSuggestions: false,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(
-              counterText: '',
-              labelText: semanticLabel,
-            ),
-            inputFormatters: [
-              _UpperCaseFormatter(),
-              FilteringTextInputFormatter.allow(allowedCharacters),
-            ],
-            onChanged: (code) {
-              if (code.length == length) onCompleted?.call(code);
-            },
-          ),
-        ),
-      ),
-      IgnorePointer(
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => Directionality(
-            textDirection: TextDirection.ltr,
-            child: Row(
-              children: [
-                for (var index = 0; index < length; index++) ...[
-                  if (index > 0) const SizedBox(width: MatchSpacing.small),
-                  Expanded(
-                    child: _Cell(
-                      letter: _letterAt(index),
-                      edge: _edgeAt(index),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    ],
+  State<CodeCells> createState() => _CodeCellsState();
+}
+
+class _CodeCellsState extends State<CodeCells>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
   );
 
-  String _letterAt(int index) =>
-      index < controller.text.length ? controller.text[index] : '';
+  @override
+  void didUpdateWidget(CodeCells oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.hasError && !oldWidget.hasError) {
+      unawaited(HapticFeedback.mediumImpact());
+      unawaited(_shake.forward(from: 0));
+    }
+  }
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
+  /// A decaying sideways wobble: four swings that fade out.
+  double _offsetAt(double t) => math.sin(t * math.pi * 8) * (1 - t) * 10;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _shake,
+    builder: (context, child) => Transform.translate(
+      offset: Offset(_offsetAt(_shake.value), 0),
+      child: child,
+    ),
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: Opacity(
+            opacity: 0,
+            child: TextField(
+              controller: widget.controller,
+              autofocus: widget.autofocus,
+              maxLength: widget.length,
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                counterText: '',
+                labelText: widget.semanticLabel,
+              ),
+              inputFormatters: [
+                _UpperCaseFormatter(),
+                FilteringTextInputFormatter.allow(widget.allowedCharacters),
+              ],
+              onChanged: (code) {
+                if (code.length == widget.length) {
+                  widget.onCompleted?.call(code);
+                }
+              },
+            ),
+          ),
+        ),
+        IgnorePointer(
+          child: ListenableBuilder(
+            listenable: widget.controller,
+            builder: (context, _) => Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                children: [
+                  for (var index = 0; index < widget.length; index++) ...[
+                    if (index > 0) const SizedBox(width: MatchSpacing.small),
+                    Expanded(
+                      child: _Cell(
+                        letter: _letterAt(index),
+                        edge: _edgeAt(index),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  String _letterAt(int index) => index < widget.controller.text.length
+      ? widget.controller.text[index]
+      : '';
 
   Color _edgeAt(int index) {
-    if (hasError) return NightMatchColors.wrong;
-    return index == controller.text.length
+    if (widget.hasError) return NightMatchColors.wrong;
+    return index == widget.controller.text.length
         ? NightMatchColors.amber
         : NightMatchColors.line;
   }

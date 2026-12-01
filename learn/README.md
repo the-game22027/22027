@@ -195,6 +195,10 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/api-error-codes-as-typed-failures](mobile/api-error-codes-as-typed-failures.md) | M1.5 | Map problem+json codes to a feature enum so screens switch on typed reasons |
 | [mobile/live-check-against-real-server](mobile/live-check-against-real-server.md) | M1.5 | Run the data layer against the real backend to test what the fakes assume |
 | [mobile/widget-tests-run-frames-only-when-you-pump](mobile/widget-tests-run-frames-only-when-you-pump.md) | ADR-0031 | `setState` only schedules a rebuild; `pump` before tapping a button that just turned on |
+| [mobile/tight-constraints-and-stack-fit](mobile/tight-constraints-and-stack-fit.md) | M2 | A tight parent ignores its child's size: `Center` loosens it, `StackFit.passthrough` stretches a stack's fill |
+| [mobile/socket-open-while-signed-in](mobile/socket-open-while-signed-in.md) | P8e | Open the battle socket from the session, not from one screen; resync what was missed on every connect |
+| [mobile/goldens-wait-for-implicit-animations](mobile/goldens-wait-for-implicit-animations.md) | M2 | Pump the time a tap's animations need before a golden; never `pumpAndSettle` with a ticking clock |
+| [mobile/follow-scroll-direction-in-one-place](mobile/follow-scroll-direction-in-one-place.md) | M2 | One `NotificationListener` in the shell hears every tab's scroll; a plain-Dart tracker decides when the nav bar shrinks |
 | [database/raw-landing-zone](database/raw-landing-zone.md) | D.3a | Keep outside files exactly as they arrived, with a checksum; clean in a later step |
 | [database/copy-for-bulk-loads](database/copy-for-bulk-loads.md) | D.3a | `COPY … FROM STDIN` streams millions of rows; build names with `sql.Identifier` |
 | [database/id-crosswalk](database/id-crosswalk.md) | D.3b | Map every outside id to our one id; exact ids first, names only with review |
@@ -212,3 +216,5 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/keep-private-data-private-until-the-reveal](mobile/keep-private-data-private-until-the-reveal.md) | N13 | In a hidden-information game the app keeps your own entries and the others' counts, never their text |
 | [backend/one-event-one-copy-per-viewer](backend/one-event-one-copy-per-viewer.md) | N12 | Build each viewer's copy of an event on the server; never send the full one and hide parts in the app |
 | [backend/idempotency-key-per-command](backend/idempotency-key-per-command.md) | N13 | One clientMsgId covers one command: rows that belong to no command are saved with a null id |
+| [mobile/play-a-server-sent-reveal-row-by-row](mobile/play-a-server-sent-reveal-row-by-row.md) | N13 | The server sends the whole reveal; the app only paces it |
+| [data/unknown-is-not-zero](data/unknown-is-not-zero.md) | N12 | A count we cannot prove is null, never 0 |

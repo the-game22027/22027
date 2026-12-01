@@ -128,6 +128,7 @@ fvm flutter pub get                          # also generates lib/l10n/generated
 # run (backend running on :3000; Android: forward the port first)
 adb reverse tcp:3000 tcp:3000
 fvm flutter run --flavor dev --dart-define-from-file=config/dev.json
+# config/dev.json: "useSampleLeaderboard": true shows made-up players in the ranking (dev flavor only); false uses the API
 
 # quality
 dart format lib test                         # generated code excluded
@@ -189,6 +190,9 @@ python3 -m venv .venv && .venv/bin/pip install 'psycopg[binary]>=3.2' pytest ruf
 .venv/bin/python -m kb catalog --out .out/catalog                 # write catalog.jsonl
 .venv/bin/python -m kb bundle --version dev-0015 --out bundles/dev-0015 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40   # generated bundle (07 §5.8); --one-twos and --bridges write the link graph too (--bridge-size, --bridge-clubs, --bridge-min-answers); --threads (--thread-min-player-sitelinks, --threads-per-final); --imposters (--imposter-min-sitelinks); every line gets topic tags (`config/topics.toml`, --topic-board-share)
 .venv/bin/python -m kb bundle --version dev-0016 --out bundles/dev-0016 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40   # dev-0015 plus HIGH_PRESS (08 §20.5): press-cards.jsonl + player-facts.jsonl, card rules in config/press.toml (--press-config), --press-min-player-sitelinks, --press-min-base-pool; prints the §20.5 measurement
+.venv/bin/python -m kb link --source fjelstul_squads         # N12: men's World Cup squads 1930-1998 in their own xref scope (tiers.toml and the pre-2000 question rule untouched); unlinked ids → .out/link-review-fjelstul_squads.csv
+.venv/bin/python -m kb radar:measure                             # N12: read-only report of the RADAR pool (players with all six facts); writes .out/radar-review.csv
+.venv/bin/python -m kb bundle --version dev-0017 --out bundles/dev-0017 --radar-min-pool 60 --exclusives 60 --exclusive-min-answers 8   # dev-0016 plus RADAR profiles (profile on player-facts.jsonl, with topics), RADAR pool lines and EXCLUSIVE lots; curated tables in kb_overrides/ (ballon_dor.csv, ucl_winners.csv, historical_nations.csv); no API-Football data (ADR-0034 on hold)
 FOOTBALL_KB_TEST_URL=postgresql://game:game@localhost:5440/football_kb_test .venv/bin/python -m pytest   # needs CREATE DATABASE football_kb_test once
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```

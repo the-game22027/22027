@@ -4,8 +4,10 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
 import 'package:the_game/features/leaderboards/data/repositories/api_leaderboards_repository.dart';
+import 'package:the_game/features/leaderboards/data/repositories/sample_leaderboards_repository.dart';
 import 'package:the_game/features/leaderboards/data/services/leaderboards_service.dart';
 import 'package:the_game/features/leaderboards/domain/repositories/leaderboards_repository.dart';
 
@@ -15,5 +17,7 @@ final leaderboardsServiceProvider = Provider<LeaderboardsService>(
 );
 
 final leaderboardsRepositoryProvider = Provider<LeaderboardsRepository>(
-  (ref) => ApiLeaderboardsRepository(ref.watch(leaderboardsServiceProvider)),
+  (ref) => ref.watch(appConfigProvider).showsSampleLeaderboard
+      ? const SampleLeaderboardsRepository()
+      : ApiLeaderboardsRepository(ref.watch(leaderboardsServiceProvider)),
 );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/session/current_user_id.dart';
 import 'package:the_game/core/session/fresh_access_token.dart';
 import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_lifecycle_events.dart';
@@ -47,6 +48,22 @@ class BattleSessionViewModel extends Notifier<BattleSessionState>
   }
 
   void disconnect() => socketConnection.disconnect();
+
+  /// The player gives up a running battle for good (last place, DEC-33) and is out of it at
+  /// once. In a room the player also leaves the room, which forfeits the battle on the server and
+  /// hands the host to the next member; against a random opponent it is the battle's own forfeit.
+  Future<void> leaveRunningBattle() async {
+    final battle = state.battle;
+    if (battle == null || battle.isFinished) return;
+    final myUserId = ref.read(currentUserIdProvider).value;
+    if (battle.isRoomBattle && state.room != null && myUserId != null) {
+      await leaveRoom(myUserId);
+    } else {
+      await forfeitBattle();
+    }
+    if (!ref.mounted) return;
+    state = state.copyWith(battle: () => null);
+  }
 
   @override
   String get youParticipantId => state.battle?.youParticipantId ?? '';
@@ -95,10 +112,13 @@ class BattleSessionViewModel extends Notifier<BattleSessionState>
           roomEndReason: () => 'REMOVED',
         );
       case RoomClosed() when state.room?.id == event.roomId:
+        // The host who closed it is told nothing: it is their own doing.
+        final isMyRoom =
+            state.room?.host.id == ref.read(currentUserIdProvider).value;
         state = state.copyWith(
           room: () => null,
           roomVersion: -1,
-          roomEndReason: () => event.reason,
+          roomEndReason: () => isMyRoom ? 'CLOSED_BY_YOU' : event.reason,
         );
       case RoomRemoved() || RoomClosed():
         return;
@@ -125,6 +145,9 @@ class BattleSessionViewModel extends Notifier<BattleSessionState>
       case BattleSocketStatus.connected:
         _hasRetriedRefusedHandshake = false;
         await synchronizeServerClock();
+        // Lobby changes made while this socket was down (a friend joined, the host left) are
+        // not sent again: read the room as it is now.
+        if (state.room != null) await resynchronizeRoom();
         final battle = state.battle;
         if (battle != null && !battle.isFinished) {
           await resynchronizeBattle();

@@ -6,8 +6,8 @@ import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_choice_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// "General" and every topic in one row that scrolls sideways, with the rounds each holds and a
-/// button that picks it.
+/// "General" and every topic in one row that scrolls sideways, each with a button that picks it.
+/// No counts: the player never sees how many questions a topic holds (PO, 2026-11-30).
 class RoomTopicRow extends StatelessWidget {
   const RoomTopicRow({
     required this.topics,
@@ -43,7 +43,6 @@ class RoomTopicRow extends StatelessWidget {
                 AppIcon(AppIcons.ball, color: color, size: 19),
             label: topic.name,
             actionLabel: l10n.roomPickTopicLabel(topic.name),
-            tag: '${topic.countRoundsAtLevel(RoomDifficultyLevel.mixed)}',
             isPicked: pickedSlugs.contains(topic.slug),
             onPressed: () => onToggle(topic.slug),
           ),

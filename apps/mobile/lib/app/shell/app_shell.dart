@@ -6,10 +6,14 @@ import 'package:the_game/app/shell/side_menu/side_menu_content.dart';
 import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
+import 'package:the_game/core/navigation/nav_dock_compact.dart';
+import 'package:the_game/core/navigation/nav_dock_scroll_tracker.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_invite_banner_host.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_link_outcome_listener.dart';
+import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The four tabs under one fixed top bar and one floating bottom bar. Each tab keeps its own
 /// stack (go_router's stateful shell), so switching tabs never loses a player's place; the
@@ -17,7 +21,7 @@ import 'package:the_game/features/battles/lobby/presentation/widgets/room_link_o
 ///
 /// The tabs' worlds fill the whole screen; their content starts under the top bar and ends above
 /// the nav bar because the shell sets the paddings they read from `MediaQuery`.
-class AppShell extends ConsumerWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
@@ -26,8 +30,51 @@ class AppShell extends ConsumerWidget {
   static const tabs = AppTab.values;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppShell> createState() => _AppShellState();
+
+  /// The first letters of the first two words of the name, or an ellipsis while it loads.
+  static String _initialsOf(String? displayName) {
+    final words = (displayName ?? '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .take(2);
+    if (words.isEmpty) return '…';
+    return words.map((word) => String.fromCharCode(word.runes.first)).join(' ');
+  }
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  final _scrollTracker = NavDockScrollTracker();
+
+  StatefulNavigationShell get navigationShell => widget.navigationShell;
+  static const tabs = AppShell.tabs;
+
+  /// The page on screen scrolls: its direction shrinks or restores the nav bar. A scroller inside
+  /// a page (a row that scrolls sideways) does not count.
+  bool _followScroll(ScrollNotification notification) {
+    if (notification is! ScrollUpdateNotification ||
+        notification.metrics.axis != Axis.vertical ||
+        notification.depth > 1) {
+      return false;
+    }
+    final isCompact = _scrollTracker.follow(
+      pixels: notification.metrics.pixels,
+      delta: notification.scrollDelta ?? 0,
+    );
+    ref.read(navDockCompactProvider.notifier).change(isCompact: isCompact);
+    return false;
+  }
+
+  void _showFullNavBar() {
+    _scrollTracker.reset();
+    ref.read(navDockCompactProvider.notifier).change(isCompact: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final profile = ref.watch(profileViewModelProvider).value;
+    final isNavBarCompact = ref.watch(navDockCompactProvider);
     final media = MediaQuery.of(context);
     return Scaffold(
       extendBody: true,
@@ -44,8 +91,11 @@ class AppShell extends ConsumerWidget {
                   bottom: MatchNavBar.coveredHeightOf(context),
                 ),
               ),
-              child: RoomLinkOutcomeListener(
-                child: RoomInviteBannerHost(child: navigationShell),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _followScroll,
+                child: RoomLinkOutcomeListener(
+                  child: RoomInviteBannerHost(child: navigationShell),
+                ),
               ),
             ),
             PositionedDirectional(
@@ -53,8 +103,13 @@ class AppShell extends ConsumerWidget {
               start: 0,
               end: 0,
               child: AppTopBar(
-                initials: _initialsOf(profile?.displayName),
+                initials: AppShell._initialsOf(profile?.displayName),
                 onAvatarPressed: () => Scaffold.of(context).openEndDrawer(),
+                // Placeholder until the notifications work (PO, 2026-11-30).
+                onNotificationsPressed: () => TopNotice.show(
+                  context,
+                  AppLocalizations.of(context).notificationsSoon,
+                ),
               ),
             ),
           ],
@@ -62,8 +117,10 @@ class AppShell extends ConsumerWidget {
       ),
       bottomNavigationBar: MatchNavBar(
         currentTab: tabs[navigationShell.currentIndex],
+        isCompact: isNavBarCompact,
         onTabSelected: (tab) {
           final index = tabs.indexOf(tab);
+          if (index != navigationShell.currentIndex) _showFullNavBar();
           // A second tap on the current tab goes back to its root.
           navigationShell.goBranch(
             index,
@@ -73,16 +130,5 @@ class AppShell extends ConsumerWidget {
         onPlayPressed: () => context.push(AppRoutes.play),
       ),
     );
-  }
-
-  /// The first letters of the first two words of the name, or an ellipsis while it loads.
-  static String _initialsOf(String? displayName) {
-    final words = (displayName ?? '')
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((word) => word.isNotEmpty)
-        .take(2);
-    if (words.isEmpty) return '…';
-    return words.map((word) => String.fromCharCode(word.runes.first)).join(' ');
   }
 }

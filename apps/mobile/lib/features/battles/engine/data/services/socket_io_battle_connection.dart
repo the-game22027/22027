@@ -63,6 +63,8 @@ class SocketIoBattleConnection implements BattleSocketConnection {
 
   @override
   void connect() {
+    // A second connect on an open socket would show "connecting" for good: no new onConnect.
+    if (_socket.connected) return;
     _changeStatus(BattleSocketStatus.connecting);
     _socket.connect();
   }

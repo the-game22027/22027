@@ -14,20 +14,17 @@ GameSeats findGameSeats(GameType gameType) => switch (gameType) {
   _ => GameSeats.duel,
 };
 
-/// The games on the play home, in the canvas order. `CAREER` is switched off (DEC-88).
-// TODO(N12, N13): add `RADAR` and `EXCLUSIVE` here when their backend and screens are merged.
+/// The games on the play home and in the room setup, in the canvas order: only games whose
+/// screens are built, so no player lands in a match they cannot see (PO, 2026-11-30). `CAREER` is
+/// switched off (DEC-88).
+// TODO(screens-plan phase 2): add each game back with its screens: WHO_IS_PLAYER, AUCTION, HEX,
+// ONE_TWO, BRIDGE, THREAD, IMPOSTER, RADAR.
 const playableGameTypes = [
   GameType.buzzer,
-  GameType.whoIsPlayer,
   GameType.grid,
   GameType.vault,
   GameType.mines,
-  GameType.auction,
-  GameType.hex,
   GameType.lineup,
-  GameType.oneTwo,
-  GameType.bridge,
-  GameType.thread,
   GameType.highPress,
-  GameType.imposter,
+  GameType.exclusive,
 ];

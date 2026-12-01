@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'package:the_game/core/design/icons/app_icon.dart';
-import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 
-/// One league of the league sheet (`CompetitionSheet`): crest, name, how many matches, a checkbox.
+/// One league of the league sheet (`CompetitionSheet`) as a compact tile: crest, name and how many
+/// matches. A chosen league is outlined and filled in amber; there is no checkbox, so two tiles fit
+/// side by side and the sheet stays short (PO, 2026-11-30).
 class CompetitionSheetRow extends StatelessWidget {
   const CompetitionSheetRow({
     required this.competition,
@@ -30,44 +30,56 @@ class CompetitionSheetRow extends StatelessWidget {
       inMutuallyExclusiveGroup: false,
       child: Material(
         color: isChosen
-            ? NightMatchColors.amber.withValues(alpha: 0.10)
+            ? NightMatchColors.amber.withValues(alpha: 0.12)
             : NightMatchColors.raised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(MatchRadius.medium),
           side: BorderSide(
             color: isChosen
-                ? NightMatchColors.amber.withValues(alpha: 0.6)
+                ? NightMatchColors.amber
                 : NightMatchColors.faintLine,
+            width: isChosen ? 1.5 : 1,
           ),
         ),
         child: InkWell(
           onTap: onTap,
+          customBorder: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(MatchRadius.medium),
+          ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 10,
+                vertical: 6,
+              ),
               child: Row(
                 children: [
-                  CompetitionCrest(code: competition.code),
-                  const SizedBox(width: MatchSpacing.medium),
+                  CompetitionCrest(code: competition.code, size: 28),
+                  const SizedBox(width: MatchSpacing.small),
                   Expanded(
                     child: Text(
                       competition.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: text.body.copyWith(
-                        fontSize: 15,
+                        fontSize: 13,
+                        height: 1.2,
                         fontWeight: FontWeight.w500,
+                        color: isChosen
+                            ? NightMatchColors.amber
+                            : NightMatchColors.ink,
                       ),
                     ),
                   ),
+                  const SizedBox(width: MatchSpacing.small - 2),
                   Text(
                     '$matchCount',
                     style: text.digits.copyWith(
-                      fontSize: 14,
+                      fontSize: 12,
                       color: NightMatchColors.muted,
                     ),
                   ),
-                  const SizedBox(width: MatchSpacing.medium),
-                  CompetitionCheckbox(isChosen: isChosen),
                 ],
               ),
             ),
@@ -103,34 +115,6 @@ class CompetitionCrest extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
-}
-
-class CompetitionCheckbox extends StatelessWidget {
-  const CompetitionCheckbox({required this.isChosen, super.key});
-
-  final bool isChosen;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: isChosen ? NightMatchColors.amber : Colors.transparent,
-      borderRadius: BorderRadius.circular(7),
-      border: Border.all(
-        color: isChosen ? NightMatchColors.amber : NightMatchColors.line,
-        width: 2,
-      ),
-    ),
-    child: SizedBox.square(
-      dimension: 22,
-      child: isChosen
-          ? const AppIcon(
-              AppIcons.check,
-              size: 14,
-              color: NightMatchColors.onAmber,
-            )
-          : null,
     ),
   );
 }

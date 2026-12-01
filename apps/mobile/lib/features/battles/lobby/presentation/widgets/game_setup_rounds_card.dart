@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/glass_edge.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -25,54 +26,52 @@ class GameSetupRoundsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(MatchSpacing.medium + 2),
-      decoration: BoxDecoration(
-        color: NightMatchColors.card.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(MatchRadius.large),
-        border: Border.all(color: NightMatchColors.faintLine),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.gameSetupRoundsTitle,
-                  style: context.matchText.label.copyWith(fontSize: 15),
-                ),
-                Text(
-                  l10n.gameSetupRoundsNote(1, maxRounds, officialRounds),
-                  style: context.matchText.caption.copyWith(
-                    color: NightMatchColors.muted,
+    return GlassEdge(
+      borderRadius: BorderRadius.circular(MatchRadius.large),
+      child: Padding(
+        padding: const EdgeInsets.all(MatchSpacing.medium + 2),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.gameSetupRoundsTitle,
+                    style: context.matchText.label.copyWith(fontSize: 15),
                   ),
-                ),
-              ],
-            ),
-          ),
-          _RoundButton(
-            icon: AppIcons.minus,
-            tooltip: l10n.roomRoundsLess,
-            onPressed: rounds > 1 ? () => onChange(-1) : null,
-          ),
-          SizedBox(
-            width: 44,
-            child: Text(
-              '$rounds',
-              textAlign: TextAlign.center,
-              style: context.matchText.digits.copyWith(
-                fontSize: 28,
-                color: NightMatchColors.amber,
+                  Text(
+                    l10n.gameSetupRoundsNote(1, maxRounds, officialRounds),
+                    style: context.matchText.caption.copyWith(
+                      color: NightMatchColors.muted,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          _RoundButton(
-            icon: AppIcons.plus,
-            tooltip: l10n.roomRoundsMore,
-            onPressed: rounds < maxRounds ? () => onChange(1) : null,
-          ),
-        ],
+            _RoundButton(
+              icon: AppIcons.minus,
+              tooltip: l10n.roomRoundsLess,
+              onPressed: rounds > 1 ? () => onChange(-1) : null,
+            ),
+            SizedBox(
+              width: 44,
+              child: Text(
+                '$rounds',
+                textAlign: TextAlign.center,
+                style: context.matchText.digits.copyWith(
+                  fontSize: 28,
+                  color: NightMatchColors.amber,
+                ),
+              ),
+            ),
+            _RoundButton(
+              icon: AppIcons.plus,
+              tooltip: l10n.roomRoundsMore,
+              onPressed: rounds < maxRounds ? () => onChange(1) : null,
+            ),
+          ],
+        ),
       ),
     );
   }

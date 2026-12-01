@@ -38,7 +38,7 @@ void main() {
     await _pumpArena(tester, height: 1700);
     expect(find.byType(GameCard), findsNWidgets(playableGameTypes.length));
     expect(find.text('البازر'), findsOneWidget);
-    expect(find.text('المندس'), findsOneWidget);
+    expect(find.text('المندس'), findsNothing);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/play_home_ar.png'),
@@ -54,7 +54,7 @@ void main() {
     'the (i) of a card opens its steps in the middle, and dismisses',
     (tester) async {
       final router = await _pumpArena(tester);
-      final vaultCard = find.byType(GameCard).at(3);
+      final vaultCard = find.byType(GameCard).at(2);
       await tester.scrollUntilVisible(vaultCard, 200);
       await tester.tap(
         find.descendant(
@@ -82,7 +82,7 @@ void main() {
 
   testWidgets('a card opens the setup of that game', (tester) async {
     final router = await _pumpArena(tester);
-    final vaultCard = find.byType(GameCard).at(3);
+    final vaultCard = find.byType(GameCard).at(2);
     await tester.scrollUntilVisible(vaultCard, 200);
     await tester.tap(vaultCard);
     await tester.pumpAndSettle();

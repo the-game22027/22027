@@ -38,7 +38,8 @@ mixin BattleLifecycleCommands
         currentDuel?.attempt == duel.attempt) {
       state = state.copyWith(
         battle: () => current.copyWith(
-          firstMoverDuel: () => currentDuel!.copyWith(hasPicked: true),
+          firstMoverDuel: () =>
+              currentDuel!.copyWith(hasPicked: true, myChoice: choice),
         ),
       );
     }

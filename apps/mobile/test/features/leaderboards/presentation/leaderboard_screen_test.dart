@@ -111,38 +111,44 @@ Future<void> _pumpScreen(
 }
 
 void main() {
-  testWidgets('switches category and period tabs and toggles prize notice', (
-    tester,
-  ) async {
-    final repository = _ScriptedLeaderboardsRepository();
-    await _pumpScreen(tester, repository);
+  testWidgets(
+    'switches the board with the sliding switch and the period from its dropdown',
+    (tester) async {
+      final repository = _ScriptedLeaderboardsRepository();
+      await _pumpScreen(tester, repository);
 
-    expect(find.text('الأول آخر الشهر ليه جايزة.'), findsOneWidget);
-    expect(find.text('#42'), findsOneWidget);
+      // No prize notice any more (PO, 2026-12-01); the period is a control, the board a switch.
+      expect(find.textContaining('جايزة'), findsNothing);
+      expect(find.text('#42'), findsOneWidget);
+      expect(find.text('الشهر'), findsOneWidget);
 
-    await tester.tap(find.text('ماتشات الأسئلة'));
-    await tester.pumpAndSettle();
-    expect(
-      repository.calls.any(
-        (call) =>
-            call.category == LeaderboardCategory.battles &&
-            call.kind == LeaderboardKind.monthly,
-      ),
-      isTrue,
-    );
+      await tester.tap(find.text('ماتشات الأسئلة'));
+      await tester.pumpAndSettle();
+      expect(
+        repository.calls.any(
+          (call) =>
+              call.category == LeaderboardCategory.battles &&
+              call.kind == LeaderboardKind.monthly,
+        ),
+        isTrue,
+      );
 
-    await tester.tap(find.text('الأسبوع'));
-    await tester.pumpAndSettle();
-    expect(find.text('الأول آخر الشهر ليه جايزة.'), findsNothing);
-    expect(
-      repository.calls.any(
-        (call) =>
-            call.category == LeaderboardCategory.battles &&
-            call.kind == LeaderboardKind.weekly,
-      ),
-      isTrue,
-    );
-  });
+      // The period drops a menu under its control.
+      await tester.tap(find.text('الشهر'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MenuItemButton), findsNWidgets(4));
+      await tester.tap(find.text('الأسبوع'));
+      await tester.pumpAndSettle();
+      expect(
+        repository.calls.any(
+          (call) =>
+              call.category == LeaderboardCategory.battles &&
+              call.kind == LeaderboardKind.weekly,
+        ),
+        isTrue,
+      );
+    },
+  );
 
   testWidgets('appends next page on scroll and retries after an error', (
     tester,

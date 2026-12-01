@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
-import 'package:the_game/core/design/game_accents.dart';
-import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/components/world_icon_button.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
-import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/core/design/worlds/living_game_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/models/game_type.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/arena_exit_pill.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/game_card_world.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/game_guide_dialog.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/lamp_bank.dart';
@@ -24,6 +21,7 @@ import 'package:the_game/features/battles/lobby/presentation/view_models/game_se
 import 'package:the_game/features/battles/lobby/presentation/widgets/game_setup_choices.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/game_setup_levels.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/game_setup_rounds_card.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/room_topic_row.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// What a game card opens (artboard `GameSetup`): the game's own world, its name, and the rounds,
@@ -47,14 +45,8 @@ class GameSetupScreen extends ConsumerWidget {
         if (code != null) TopNotice.show(context, _errorText(l10n, code));
       });
     final guide = describeGameGuide(gameType, l10n);
-    final accent = findGameAccentColor(gameType);
-    final world = findWorldOfGame(gameType);
     return WorldScaffold(
-      world: LivingGameWorld(
-        art: world,
-        accent: accent,
-        artLift: world == WorldArts.tacticsBoard ? 4 : 1.8,
-      ),
+      world: buildLivingWorldOfGame(gameType),
       reservesFloodlightBand: false,
       body: Stack(
         children: [
@@ -70,22 +62,29 @@ class GameSetupScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Back, the game's name in the middle, how to play (artboard `GameSetup`).
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    ArenaExitPill.overWorldBack(
-                      label: l10n.playBackButton,
-                      onPressed: () => context.pop(),
+                    BackIconButton(onPressed: () => context.pop()),
+                    Expanded(
+                      child: Text(
+                        guide.name,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.matchText.headline.copyWith(
+                          fontSize: 22,
+                        ),
+                      ),
                     ),
-                    _HowToPlayPill(
-                      label: l10n.gameSetupHowToPlayButton,
+                    WorldIconButton(
+                      icon: AppIcons.info,
+                      tooltip: l10n.gameSetupHowToPlayButton,
                       onPressed: () => showGameGuideDialog(context, gameType),
                     ),
                   ],
                 ),
-                const SizedBox(height: 84),
-                Text(guide.name, style: context.matchText.pageTitle),
-                const SizedBox(height: MatchSpacing.tiny),
+                const SizedBox(height: 150),
                 Text(
                   '${guide.tagline} · ${describeGameSeats(findGameSeats(gameType), l10n, isLong: true)}',
                   style: context.matchText.body.copyWith(
@@ -103,9 +102,10 @@ class GameSetupScreen extends ConsumerWidget {
                   const SizedBox(height: MatchSpacing.large),
                   GameSetupTitle(l10n.gameSetupTopicsTitle),
                   const SizedBox(height: MatchSpacing.small),
-                  GameSetupTopicChips(
-                    setup: setup,
-                    onPickEvery: viewModel.pickEveryTopic,
+                  RoomTopicRow(
+                    topics: setup.topics,
+                    pickedSlugs: setup.pickedTopicSlugs,
+                    onPickGeneral: viewModel.pickEveryTopic,
                     onToggle: viewModel.toggleTopic,
                   ),
                 ],
@@ -147,38 +147,4 @@ class GameSetupScreen extends ConsumerWidget {
     'NOT_ENOUGH_CONTENT' || 'INVALID_SEGMENTS' => l10n.roomErrorInvalidSegments,
     _ => l10n.errorUnexpected,
   };
-}
-
-class _HowToPlayPill extends StatelessWidget {
-  const _HowToPlayPill({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: NightMatchColors.pitchNight.withValues(alpha: 0.72),
-    shape: const StadiumBorder(side: BorderSide(color: NightMatchColors.line)),
-    child: InkWell(
-      customBorder: const StadiumBorder(),
-      onTap: onPressed,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: MatchSizes.touchTarget),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const AppIcon(AppIcons.infoCircle, size: 18),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: context.matchText.label.copyWith(fontSize: 13),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }

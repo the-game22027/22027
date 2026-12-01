@@ -57,6 +57,7 @@ class FirstMoverDuel {
     required this.attempt,
     this.pickDeadlineAt,
     this.hasPicked = false,
+    this.myChoice,
     this.results = const [],
   });
 
@@ -68,12 +69,16 @@ class FirstMoverDuel {
   /// The server took this player's pick for [attempt].
   final bool hasPicked;
 
+  /// What this player threw in [attempt], once the server took it.
+  final RockPaperScissorsChoice? myChoice;
+
   /// Finished attempts, ties included, oldest first.
   final List<RockPaperScissorsAttemptResult> results;
 
   FirstMoverDuel copyWith({
     DateTime? Function()? pickDeadlineAt,
     bool? hasPicked,
+    RockPaperScissorsChoice? myChoice,
     List<RockPaperScissorsAttemptResult>? results,
   }) => FirstMoverDuel(
     attempt: attempt,
@@ -81,6 +86,7 @@ class FirstMoverDuel {
         ? this.pickDeadlineAt
         : pickDeadlineAt(),
     hasPicked: hasPicked ?? this.hasPicked,
+    myChoice: myChoice ?? this.myChoice,
     results: results ?? this.results,
   );
 }

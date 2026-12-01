@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/glass_edge.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -62,21 +63,16 @@ class RoomChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(MatchRadius.large),
-      side: BorderSide(
-        color: isPicked ? accent : NightMatchColors.faintLine,
-        width: isPicked ? 1.5 : 1,
-      ),
-    );
-    return Material(
+    final radius = BorderRadius.circular(MatchRadius.large);
+    return GlassEdge(
+      borderRadius: radius,
       color: isPicked
           ? Color.alphaBlend(
               accent.withValues(alpha: 0.12),
               NightMatchColors.card,
             )
-          : NightMatchColors.card.withValues(alpha: 0.94),
-      shape: shape,
+          : NightMatchColors.card,
+      edgeColor: isPicked ? accent : NightMatchColors.ink,
       child: IntrinsicWidth(
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: _minWidth),

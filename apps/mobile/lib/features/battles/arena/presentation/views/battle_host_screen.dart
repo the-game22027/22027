@@ -3,13 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/battle_end_view.dart';
+import 'package:the_game/features/battles/arena/presentation/widgets/first_mover_view.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/match_found_view.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/segment_intro_view.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
-import 'package:the_game/features/battles/engine/presentation/widgets/game_screen_coming_soon.dart';
 import 'package:the_game/features/battles/games/game_screens.dart';
 
 /// One screen for the whole battle, switching on what the server says (CLAUDE.md §2.6): the
@@ -33,11 +34,13 @@ class BattleHostScreen extends ConsumerWidget {
       canPop: battle.isFinished,
       child: switch (battle.phase) {
         BattlePhase.waitingReady => MatchFoundView(battle: battle),
-        // Rock-paper-scissors gets its screen with the first game that needs it (phase 2).
-        BattlePhase.pickingFirst => GameScreenComingSoon(battle: battle),
+        BattlePhase.pickingFirst => FirstMoverView(battle: battle),
         BattlePhase.inProgress when battle.roundsStartedInSegment == 0 =>
           SegmentIntroView(battle: battle),
         BattlePhase.inProgress => buildGameScreen(battle),
+        // انفرادة ends on its own screen (artboard `ExclusiveEnd`), which keeps the same two exits.
+        BattlePhase.completed when battle.gameType == GameType.exclusive =>
+          buildGameScreen(battle),
         BattlePhase.completed ||
         BattlePhase.cancelled ||
         BattlePhase.endedWhileAway => BattleEndView(battle: battle),

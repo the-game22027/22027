@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/arena_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/routing/app_routes.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/arena_exit_pill.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/lamp_bank.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/play_games_grid.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/random_match_card.dart';
@@ -49,8 +49,7 @@ class PlayHomeScreen extends StatelessWidget {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: ArenaExitPill.overWorld(
-                      label: l10n.playBackButton,
+                    child: BackIconButton(
                       onPressed: () => _leaveArena(context),
                     ),
                   ),

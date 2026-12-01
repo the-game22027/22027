@@ -112,7 +112,12 @@ void main() {
 
   testWidgets('the top bar matches the TopBar artboard', (tester) async {
     await pumpComponentsOnPhone(tester, [
-      AppTopBar(initials: 'م ع', hasNews: true, onAvatarPressed: () {}),
+      AppTopBar(
+        initials: 'م ع',
+        hasNews: true,
+        onAvatarPressed: () {},
+        onNotificationsPressed: () {},
+      ),
     ]);
     await expectLater(
       find.byType(AppTopBar),

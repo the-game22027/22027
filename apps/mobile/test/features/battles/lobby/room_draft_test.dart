@@ -18,25 +18,29 @@ void main() {
     expect(draft.segments.map((segment) => segment.gameType), [
       GameType.buzzer,
       GameType.vault,
-      GameType.hex,
+      GameType.grid,
     ]);
-    expect(_rounds(draft), [5, 5, 1]);
-    expect(draft.totalRounds, 11);
+    expect(_rounds(draft), [5, 5, 3]);
+    expect(draft.totalRounds, 13);
     expect(draft.length, RoomLength.normal);
   });
 
   test('short is half the rounds and long is double, never below one', () {
     final draft = RoomDraft.starter();
-    expect(_rounds(draft.withLength(RoomLength.short)), [3, 3, 1]);
-    expect(_rounds(draft.withLength(RoomLength.long)), [10, 10, 2]);
+    expect(_rounds(draft.withLength(RoomLength.short)), [3, 3, 2]);
+    expect(_rounds(draft.withLength(RoomLength.long)), [10, 10, 6]);
   });
 
   test('a stepper stays between one round and double the official count', () {
     var draft = RoomDraft.starter();
-    draft = draft.withRoundsChanged(2, -1);
+    for (var step = 0; step < 3; step++) {
+      draft = draft.withRoundsChanged(2, -1);
+    }
     expect(_rounds(draft)[2], 1);
-    draft = draft.withRoundsChanged(2, 1).withRoundsChanged(2, 1);
-    expect(_rounds(draft)[2], 2);
+    for (var step = 0; step < 6; step++) {
+      draft = draft.withRoundsChanged(2, 1);
+    }
+    expect(_rounds(draft)[2], 6);
     expect(draft.length, RoomLength.custom);
   });
 
@@ -61,8 +65,8 @@ void main() {
   test(
     'the estimate follows the rounds and the rough seconds of each game',
     () {
-      // 5 buzzer rounds of 40 s, 5 vaults of 60 s, one attack of 240 s: 740 s.
-      expect(RoomDraft.starter().estimatedMinutes, 12);
+      // 5 buzzer rounds of 40 s, 5 vaults of 60 s, 3 grids of 120 s: 860 s.
+      expect(RoomDraft.starter().estimatedMinutes, 14);
     },
   );
 

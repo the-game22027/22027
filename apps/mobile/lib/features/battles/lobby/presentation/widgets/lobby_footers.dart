@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/core/design/components/match_buttons.dart';
-import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/lobby_view_model.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/waiting_note.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The bottom of the lobby for the host: start the match.
@@ -54,23 +54,8 @@ class MemberFooter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Semantics(
-        liveRegion: true,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsetsDirectional.all(14),
-          decoration: BoxDecoration(
-            color: NightMatchColors.card,
-            borderRadius: BorderRadius.circular(MatchRadius.medium),
-          ),
-          child: Text(
-            l10n.roomWaitingForHost(room.host.displayName),
-            textAlign: TextAlign.center,
-            style: context.matchText.label,
-          ),
-        ),
-      ),
-      const SizedBox(height: 10),
+      WaitingNote(text: l10n.roomWaitingForHost(room.host.displayName)),
+      const SizedBox(height: 16),
       DangerButton(
         label: l10n.roomLeaveButton,
         isBusy: lobby.isBusy,

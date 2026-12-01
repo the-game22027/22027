@@ -7,7 +7,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The title of the tab and the one control that opens the league sheet (`MainNextB`). The pill
+/// The title of the tab and the one control that opens the league sheet (`MainNextB`). The control
 /// says what is chosen, and turns amber when something is.
 class MatchesTitleRow extends StatelessWidget {
   const MatchesTitleRow({
@@ -29,11 +29,6 @@ class MatchesTitleRow extends StatelessWidget {
         ? l10n.matchesFilterPillMany(chosenCount)
         : l10n.matchesFilterPillAll;
     final color = isActive ? NightMatchColors.amber : NightMatchColors.ink;
-    final shape = StadiumBorder(
-      side: BorderSide(
-        color: isActive ? NightMatchColors.amber : NightMatchColors.line,
-      ),
-    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -50,34 +45,31 @@ class MatchesTitleRow extends StatelessWidget {
           button: true,
           label: l10n.matchesFilterPillLabel,
           excludeSemantics: true,
-          child: Material(
-            color: NightMatchColors.raised,
-            shape: shape,
-            child: InkWell(
-              customBorder: shape,
-              onTap: onOpenFilter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: MatchSizes.touchTarget,
-                ),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: MatchSpacing.medium,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppIcon(AppIcons.filter, size: 16, color: color),
-                      const SizedBox(width: 6),
-                      Text(
-                        label,
-                        style: context.matchText.label.copyWith(
-                          fontSize: 13,
-                          color: color,
-                        ),
+          // A light text control, no card: the filter icon, what is shown, a down chevron.
+          child: InkWell(
+            borderRadius: BorderRadius.circular(MatchRadius.small),
+            onTap: onOpenFilter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: MatchSizes.touchTarget,
+              ),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppIcon(AppIcons.filter, size: 16, color: color),
+                    const SizedBox(width: 6),
+                    Text(
+                      label,
+                      style: context.matchText.label.copyWith(
+                        fontSize: 13,
+                        color: color,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 4),
+                    AppIcon(AppIcons.chevronDown, size: 14, color: color),
+                  ],
                 ),
               ),
             ),

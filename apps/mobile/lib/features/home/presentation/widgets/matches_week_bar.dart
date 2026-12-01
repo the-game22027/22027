@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/glass_edge.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/home/presentation/view_models/matches_week_overview.dart';
@@ -7,7 +8,8 @@ import 'package:the_game/features/home/presentation/widgets/matches_formatters.d
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The week as seven small tiles around today (`MainNextB`): a dot under a day with matches,
-/// red when one is live. A tile is 44 points wide, the touch target.
+/// red when one is live. The chosen day has no fill: its name and number turn amber over a short
+/// amber line (PO, 2026-11-30). A tile is 44 points wide, the touch target.
 class MatchesWeekBar extends StatelessWidget {
   const MatchesWeekBar({
     required this.todayUtc,
@@ -28,12 +30,8 @@ class MatchesWeekBar extends StatelessWidget {
     return Semantics(
       container: true,
       label: l10n.matchesWeekBarLabel,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: NightMatchColors.card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: NightMatchColors.faintLine),
-        ),
+      child: GlassEdge(
+        borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: 6,
@@ -80,7 +78,6 @@ class _DayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onAmber = isSelected;
     final dotColor = switch (dot) {
       MatchesDayDot(hasLiveMatch: true) => NightMatchColors.wrong,
       MatchesDayDot(matchCount: > 0) => NightMatchColors.muted,
@@ -89,50 +86,50 @@ class _DayTile extends StatelessWidget {
     return Semantics(
       selected: isSelected,
       button: true,
-      child: Material(
-        color: isSelected ? NightMatchColors.amber : Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: onTap,
-          child: SizedBox(
-            width: 44,
-            height: 58,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.matchText.caption.copyWith(
-                    fontSize: 10.5,
-                    color: onAmber
-                        ? NightMatchColors.onAmber
-                        : NightMatchColors.muted,
-                  ),
+      child: InkResponse(
+        onTap: onTap,
+        radius: 26,
+        child: SizedBox(
+          width: 44,
+          height: 58,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.matchText.caption.copyWith(
+                  fontSize: 10.5,
+                  color: isSelected
+                      ? NightMatchColors.amber
+                      : NightMatchColors.muted,
                 ),
-                Text(
-                  '$dayOfMonth',
-                  textDirection: TextDirection.ltr,
-                  style: context.matchText.digits.copyWith(
-                    fontSize: 18,
-                    height: 1.1,
-                    color: onAmber
-                        ? NightMatchColors.onAmber
-                        : NightMatchColors.ink,
-                  ),
+              ),
+              Text(
+                '$dayOfMonth',
+                textDirection: TextDirection.ltr,
+                style: context.matchText.digits.copyWith(
+                  fontSize: 18,
+                  height: 1.1,
+                  color: isSelected
+                      ? NightMatchColors.amber
+                      : NightMatchColors.ink,
                 ),
-                const SizedBox(height: 2),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: dotColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const SizedBox.square(dimension: 5),
+              ),
+              const SizedBox(height: 3),
+              // The chosen day's line takes the place of its dot.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: isSelected ? NightMatchColors.amber : dotColor,
+                  borderRadius: BorderRadius.circular(2),
                 ),
-              ],
-            ),
+                child: SizedBox(
+                  width: isSelected ? 16 : 5,
+                  height: isSelected ? 3 : 5,
+                ),
+              ),
+            ],
           ),
         ),
       ),
