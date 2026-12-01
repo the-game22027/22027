@@ -6,18 +6,17 @@ A top scorer is named only when the goal rows are complete and the lead is bigge
 could not link.
 """
 
-from collections import Counter, defaultdict
+from collections import Counter
 from collections.abc import Callable
 
 from kb.buzzer_core import NUMBER, BuzzerRound, QuestionTemplate, difficulty_of_fame, make_round, player_piece
 from kb.buzzer_finals import MAJOR_COMPETITIONS, PlayerNames, ResolveTeam
-from kb.buzzer_matches_data import MatchBook, MatchRow
+from kb.buzzer_matches_data import MatchBook, MatchRow, editions_of, league_table, player_goal_totals
 from kb.generate import Names
 from kb.topics import topic_pieces
 
 # A champion (and a runner-up) must lead the next club by more than a typical points deduction (Juventus 2023: 10).
 SAFE_POINTS_MARGIN = 4
-SEASON_COMPETITION_KINDS = ("LEAGUE", "CUP")
 
 
 def _template(
@@ -74,12 +73,8 @@ def season_rounds(
     famous_player_names_of: PlayerNames,
     popularity_of: Callable[[str], int],
 ) -> list[BuzzerRound]:
-    editions: dict[tuple[str, str], list[MatchRow]] = defaultdict(list)
-    for match in book.matches.values():
-        if match.competition_kind in SEASON_COMPETITION_KINDS or match.competition_kind == "INTERNATIONAL":
-            editions[(match.competition_key, match.season_label)].append(match)
     rounds: list[BuzzerRound | None] = []
-    for matches in editions.values():
+    for matches in editions_of(book).values():
         rounds += _top_scorer_rounds(book, matches, resolve_team, famous_player_names_of, popularity_of)
         if matches[0].competition_kind == "LEAGUE" and matches[0].tier == 1:
             rounds += _league_table_rounds(matches, resolve_team)
@@ -92,21 +87,11 @@ def _base_difficulty(match: MatchRow) -> int:
 
 
 def _league_table_rounds(matches: list[MatchRow], resolve_team) -> list[BuzzerRound | None]:
-    clubs = {ref for match in matches for ref in (match.home_ref, match.away_ref)}
-    if len(matches) != len(clubs) * (len(clubs) - 1):
-        return []
-    points: Counter[str] = Counter()
-    for match in matches:
-        if match.home_goals == match.away_goals:
-            points[match.home_ref] += 1
-            points[match.away_ref] += 1
-        else:
-            points[match.home_ref if match.home_goals > match.away_goals else match.away_ref] += 3
-    ranking = points.most_common()
-    if len(ranking) < 3 or ranking[0][1] - ranking[1][1] < SAFE_POINTS_MARGIN:
+    table = league_table(matches)
+    if table is None or len(table) < 3 or table[0].points - table[1].points < SAFE_POINTS_MARGIN:
         return []
     first = matches[0]
-    champion = resolve_team(ranking[0][0])
+    champion = resolve_team(table[0].team_ref)
     if champion is None:
         return []
     names = {"competition": first.competition_names, "when": _when(first)}
@@ -132,14 +117,14 @@ def _league_table_rounds(matches: list[MatchRow], resolve_team) -> list[BuzzerRo
             subject=subject,
             names={**names, "champion": champion.names},
             answer_kind=NUMBER,
-            answer_number=ranking[0][1],
+            answer_number=table[0].points,
             difficulty=base,
             pieces=pieces,
             touches=[subject],
         ),
     ]
-    runner_up = resolve_team(ranking[1][0])
-    if runner_up is not None and ranking[1][1] - ranking[2][1] >= SAFE_POINTS_MARGIN:
+    runner_up = resolve_team(table[1].team_ref)
+    if runner_up is not None and table[1].points - table[2].points >= SAFE_POINTS_MARGIN:
         rounds.append(
             make_round(
                 LEAGUE_RUNNER_UP,
@@ -160,26 +145,12 @@ def _league_table_rounds(matches: list[MatchRow], resolve_team) -> list[BuzzerRo
 def _top_scorer_rounds(
     book, matches, resolve_team, famous_player_names_of, popularity_of
 ) -> list[BuzzerRound | None]:
-    goals_by_player: Counter[str] = Counter()
-    team_of: dict[str, Counter[str]] = defaultdict(Counter)
-    unlinked = 0
-    for match in matches:
-        goals = book.goals.get(match.match_id, [])
-        if any(
-            len([g for g in goals if g.team_ref == team]) != match.goals_of(team)
-            for team in (match.home_ref, match.away_ref)
-        ):
-            return []  # a match of the edition is missing goals: no one can be named the top scorer
-        for goal in goals:
-            if goal.own_goal:
-                continue
-            if goal.scorer_ref is None:
-                unlinked += 1
-                continue
-            goals_by_player[goal.scorer_ref] += 1
-            team_of[goal.scorer_ref][goal.team_ref] += 1
-    ranking = goals_by_player.most_common(2)
-    if len(ranking) < 2 or ranking[0][1] - ranking[1][1] <= unlinked or len(matches) < 6:
+    tally = player_goal_totals(book, matches)
+    if tally is None or len(matches) < 6:
+        return []
+    totals, unlinked = tally
+    ranking = totals.most_common(2)
+    if len(ranking) < 2 or ranking[0][1] - ranking[1][1] <= unlinked:
         return []
     scorer_ref, goals = ranking[0]
     names = famous_player_names_of(scorer_ref)
@@ -189,7 +160,14 @@ def _top_scorer_rounds(
     base = max(_base_difficulty(first), difficulty_of_fame(popularity_of(scorer_ref)))
     subject = f"season:{first.competition_key}:{first.season_label}"
     competition_names = {"competition": first.competition_names, "when": _when(first)}
-    club = resolve_team(team_of[scorer_ref].most_common(1)[0][0])
+    club_counts: Counter[str] = Counter()
+    for match in matches:
+        club_counts.update(
+            goal.team_ref
+            for goal in book.goals.get(match.match_id, [])
+            if goal.scorer_ref == scorer_ref and not goal.own_goal
+        )
+    club = resolve_team(club_counts.most_common(1)[0][0])
     pieces = [topic_pieces(competitions=[first.competition_key]), player_piece(scorer_ref)]
     key = f"{first.competition_key}:{first.season_label}"
     rounds = [

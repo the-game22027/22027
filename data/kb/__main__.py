@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     bundle.add_argument(
         "--vault-min-player-sitelinks",
         type=int,
-        default=40,
+        default=60,
         help="how known a player a VAULT question names must be",
     )
     bundle.add_argument(

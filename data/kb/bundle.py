@@ -39,9 +39,11 @@ from kb.press import (
     load_press_config,
     measure_press_dataset,
 )
+from kb.question_context import build_question_context
 from kb.radar_bundle import RadarBundle
 from kb.threads import FinalGoal, collect_thread_facts, thread_rounds
 from kb.topics import TOPIC_PIECES_KEY, TopicFacts, load_topics, tag_line_topics
+from kb.vault_more import more_vault_facts
 from kb.vaults import KNOCKOUT_STAGES, VaultMatch, vault_facts, vault_rounds
 
 GENERATOR_VERSION = "kb-generate-5"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027); 5: RADAR, EXCLUSIVE
@@ -106,7 +108,7 @@ def build_bundle(
     auction_max_answers: int = 30,
     auction_known_share: float = 0.6,
     vault_count: int = 0,
-    vault_min_player_sitelinks: int = 40,
+    vault_min_player_sitelinks: int = 60,
     vault_max_per_template: int = 2,
     hex_count: int = 0,
     hex_questions_per_cell: int = 3,
@@ -153,16 +155,10 @@ def build_bundle(
         for player in players
         if (line := career_round(player, lambda ref: club_names_of(ref) is not None, kb_version)) is not None
     ]
-    buzzers = pick_buzzer_rounds(
-        connection,
-        players,
-        catalog,
-        load_fame_rules(fame_path),
-        load_label_lookup(connection),
-        kb_version,
-        _year_of_kb_version(kb_version),
-        buzzer_count,
+    context = build_question_context(
+        connection, catalog, load_fame_rules(fame_path), load_label_lookup(connection)
     )
+    buzzers = pick_buzzer_rounds(context, players, kb_version, _year_of_kb_version(kb_version), buzzer_count)
     country_names_of = _names_lookup(catalog, "COUNTRY")
     whos = [
         line
@@ -208,16 +204,29 @@ def build_bundle(
         )
         + (
             vault_rounds(
-                vault_facts(
-                    load_vault_matches(connection),
-                    load_player_goal_counts(connection),
-                    load_starter_shirts(connection),
-                    load_covered_international_editions(connection),
-                    load_label_lookup(connection),
-                    _names_lookup(catalog, "PLAYER"),
-                    player_popularity_of,
-                    min_player_sitelinks=vault_min_player_sitelinks,
-                ),
+                [
+                    *vault_facts(
+                        load_vault_matches(connection),
+                        load_player_goal_counts(connection),
+                        load_starter_shirts(connection),
+                        load_covered_international_editions(connection),
+                        load_label_lookup(connection),
+                        _names_lookup(catalog, "PLAYER"),
+                        player_popularity_of,
+                        min_player_sitelinks=vault_min_player_sitelinks,
+                    ),
+                    *more_vault_facts(
+                        context.book,
+                        context.resolve_team,
+                        context.famous_player_names_of,
+                        context.popularity_of,
+                        context.ballon_dor,
+                        context.european_cup,
+                        context.transfers,
+                        context.famous_club_names_of,
+                        {player.external_ref: player.birth_year for player in players if player.birth_year},
+                    ),
+                ],
                 kb_version,
                 count=vault_count,
                 max_per_template=vault_max_per_template,

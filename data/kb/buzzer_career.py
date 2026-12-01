@@ -3,6 +3,7 @@ name lookups that already return None for a club that is not famous (config/fame
 
 from collections.abc import Callable
 
+from kb.auctions import shorten_team_names
 from kb.buzzer_core import (
     NUMBER,
     BuzzerRound,
@@ -186,7 +187,7 @@ def _previous_club_rounds(player, career, club_names_of, fame, kb_version) -> li
                 subject=f"player:{player.external_ref}",
                 names={
                     "player": player.names,
-                    "next": next_names,
+                    "next": shorten_team_names(next_names),
                     "year": {"en": str(joined.from_year), "ar": str(joined.from_year)},
                 },
                 answer_kind="CLUB",
@@ -249,7 +250,11 @@ def _between_club_rounds(player, career, club_names_of, fame, kb_version) -> lis
                 BETWEEN_CLUBS,
                 key=f"buzzer:between-clubs:{_qid(player.external_ref)}:{middle.from_year}",
                 subject=f"player:{player.external_ref}",
-                names={"player": player.names, "before": before_names, "after": after_names},
+                names={
+                    "player": player.names,
+                    "before": shorten_team_names(before_names),
+                    "after": shorten_team_names(after_names),
+                },
                 answer_kind="CLUB",
                 answers=[middle.team_ref],
                 answer_names=[middle_names],
@@ -332,7 +337,7 @@ def _joined_club_year_round(player, career, club_names_of, fame, kb_version) -> 
         JOINED_CLUB_YEAR,
         key=f"buzzer:joined-club-year:{_qid(player.external_ref)}:{_qid(spell.team_ref)}",
         subject=f"player:{player.external_ref}",
-        names={"player": player.names, "club": club_names_of(spell.team_ref)},
+        names={"player": player.names, "club": shorten_team_names(club_names_of(spell.team_ref))},
         answer_kind=NUMBER,
         answer_number=spell.from_year,
         difficulty=fame,

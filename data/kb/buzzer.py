@@ -3,24 +3,14 @@ is varied (07 §5.8). Loading is SQL; choosing is pure."""
 
 import hashlib
 from collections import Counter, defaultdict
-from collections.abc import Callable
-
-import psycopg
 
 from kb.buzzer_career import career_rounds
 from kb.buzzer_core import BuzzerRound, buzzer_line
 from kb.buzzer_finals import finals_rounds
-from kb.buzzer_honours import (
-    OVERRIDES,
-    honours_rounds,
-    load_transfers,
-    load_winners_by_year,
-    load_world_cup_awards,
-)
-from kb.buzzer_matches_data import build_team_resolver, load_match_book, load_national_team_labels
+from kb.buzzer_honours import honours_rounds
 from kb.buzzer_seasons import season_rounds
-from kb.fame import FameRules, famous_names_lookup
 from kb.generate import PlayerFacts
+from kb.question_context import QuestionContext
 
 # One player or one match appears in at most this many BUZZER questions of a bundle, so 800 questions are not
 # 100 questions about the same few finals and stars.
@@ -30,58 +20,44 @@ MAX_QUESTIONS_PER_SEASON = 6
 
 
 def pick_buzzer_rounds(
-    connection: psycopg.Connection,
+    context: QuestionContext,
     players: list[PlayerFacts],
-    catalog: dict[str, dict],
-    fame: FameRules,
-    label_of: Callable[[str], dict[str, str] | None],
     kb_version: str,
     current_year: int,
     per_template: int,
 ) -> list[dict]:
     """Up to `per_template` bundle lines for each template that has enough facts."""
-    rounds = all_buzzer_rounds(connection, players, catalog, fame, label_of, kb_version, current_year)
+    rounds = all_buzzer_rounds(context, players, kb_version, current_year)
     return [buzzer_line(chosen, kb_version) for chosen in choose_rounds(rounds, per_template)]
 
 
 def all_buzzer_rounds(
-    connection: psycopg.Connection,
-    players: list[PlayerFacts],
-    catalog: dict[str, dict],
-    fame: FameRules,
-    label_of: Callable[[str], dict[str, str] | None],
-    kb_version: str,
-    current_year: int,
+    context: QuestionContext, players: list[PlayerFacts], kb_version: str, current_year: int
 ) -> list[BuzzerRound]:
-    club_names_of = famous_names_lookup(
-        catalog, "CLUB", lambda _ref, sitelinks: fame.is_famous_club(sitelinks)
-    )
-    country_names_of = famous_names_lookup(catalog, "COUNTRY", lambda _ref, _sitelinks: True)
-    famous_player_names_of = famous_names_lookup(catalog, "PLAYER", fame.is_famous_player)
-    known_player_names_of = famous_names_lookup(catalog, "PLAYER", fame.is_known_player)
-
-    def popularity_of(ref: str) -> int:
-        return catalog[ref]["popularity"] if ref in catalog else 0
-
     rounds: list[BuzzerRound] = []
     for player in players:
-        if fame.is_famous_player(player.external_ref, player.sitelinks):
-            rounds += career_rounds(player, club_names_of, country_names_of, current_year, kb_version)
-
-    book = load_match_book(connection)
-    resolve_team = build_team_resolver(
-        catalog, label_of, load_national_team_labels(connection), fame.is_famous_club
+        if context.fame.is_famous_player(player.external_ref, player.sitelinks):
+            rounds += career_rounds(
+                player, context.famous_club_names_of, context.country_names_of, current_year, kb_version
+            )
+    rounds += finals_rounds(
+        context.book,
+        context.resolve_team,
+        context.famous_player_names_of,
+        context.known_player_names_of,
+        context.popularity_of,
     )
-    rounds += finals_rounds(book, resolve_team, famous_player_names_of, known_player_names_of, popularity_of)
-    rounds += season_rounds(book, resolve_team, famous_player_names_of, popularity_of)
+    rounds += season_rounds(
+        context.book, context.resolve_team, context.famous_player_names_of, context.popularity_of
+    )
     rounds += honours_rounds(
-        load_winners_by_year(OVERRIDES / "ballon_dor.csv"),
-        load_winners_by_year(OVERRIDES / "ucl_winners.csv"),
-        load_world_cup_awards(connection),
-        load_transfers(connection),
-        famous_player_names_of,
-        club_names_of,
-        popularity_of,
+        context.ballon_dor,
+        context.european_cup,
+        context.awards,
+        context.transfers,
+        context.famous_player_names_of,
+        context.famous_club_names_of,
+        context.popularity_of,
     )
     return rounds
 

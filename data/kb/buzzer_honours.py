@@ -10,6 +10,7 @@ from pathlib import Path
 
 import psycopg
 
+from kb.auctions import shorten_team_names
 from kb.buzzer_core import NUMBER, BuzzerRound, QuestionTemplate, difficulty_of_fame, make_round, player_piece
 from kb.generate import Names
 from kb.topics import topic_pieces
@@ -175,7 +176,7 @@ def honours_rounds(
 
 
 def _ballon_dor_rounds(winners, famous_player_names_of, popularity_of):
-    last_year = max(winners)
+    last_year = max(winners, default=0)
     wins = Counter(winners.values())
     rounds = []
     for year, ref in sorted(winners.items()):
@@ -219,7 +220,7 @@ def _ballon_dor_rounds(winners, famous_player_names_of, popularity_of):
 
 
 def _european_cup_rounds(winners, club_names_of):
-    last_year = max(winners)
+    last_year = max(winners, default=0)
     titles = Counter(winners.values())
     rounds = []
     for year, ref in sorted(winners.items()):
@@ -255,7 +256,10 @@ def _european_cup_rounds(winners, club_names_of):
                 EUROPEAN_CUP_TITLES,
                 key=f"buzzer:european-cup-titles:{ref.removeprefix('wikidata:')}",
                 subject=f"european-cup-titles:{ref}",
-                names={"club": names, "year": {"en": str(last_year), "ar": str(last_year)}},
+                names={
+                    "club": shorten_team_names(names),
+                    "year": {"en": str(last_year), "ar": str(last_year)},
+                },
                 answer_kind=NUMBER,
                 answer_number=count,
                 difficulty=2,
@@ -302,7 +306,13 @@ def _transfer_rounds(transfers, famous_player_names_of, club_names_of, popularit
             continue
         fee = {"en": str(transfer.fee_millions), "ar": str(transfer.fee_millions)}
         year = {"en": str(transfer.year), "ar": str(transfer.year)}
-        names = {"player": player, "seller": seller, "buyer": buyer, "fee": fee, "year": year}
+        names = {
+            "player": player,
+            "seller": shorten_team_names(seller),
+            "buyer": shorten_team_names(buyer),
+            "fee": fee,
+            "year": year,
+        }
         tag = f"{transfer.player_ref.removeprefix('wikidata:')}:{transfer.year}"
         fame = difficulty_of_fame(popularity_of(transfer.player_ref))
         subject = f"transfer:{tag}"

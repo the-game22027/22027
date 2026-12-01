@@ -2,7 +2,7 @@
 an answer. Loading is SQL; the dataclasses and the resolver are pure."""
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -87,6 +87,64 @@ class MatchBook:
             if len(scored_for) != match.goals_of(team_ref):
                 return False
         return all(goal.scorer_ref and goal.minute is not None for goal in goals)
+
+
+@dataclass(frozen=True)
+class TeamSeason:
+    team_ref: str
+    points: int
+    wins: int
+    goals_for: int
+    goals_against: int
+
+
+def editions_of(book: MatchBook) -> dict[tuple[str, str], list[MatchRow]]:
+    """The usable matches of every competition season, keyed by (competition key, season label)."""
+    editions: dict[tuple[str, str], list[MatchRow]] = defaultdict(list)
+    for match in book.matches.values():
+        editions[(match.competition_key, match.season_label)].append(match)
+    return editions
+
+
+def league_table(matches: list[MatchRow]) -> list[TeamSeason] | None:
+    """The table of a league season, best first; None unless every club played every other twice."""
+    clubs = {ref for match in matches for ref in (match.home_ref, match.away_ref)}
+    if len(matches) != len(clubs) * (len(clubs) - 1):
+        return None
+    rows = {ref: [0, 0, 0, 0] for ref in clubs}  # points, wins, goals for, goals against
+    for match in matches:
+        for team, own, other in (
+            (match.home_ref, match.home_goals, match.away_goals),
+            (match.away_ref, match.away_goals, match.home_goals),
+        ):
+            rows[team][0] += 3 if own > other else 1 if own == other else 0
+            rows[team][1] += own > other
+            rows[team][2] += own
+            rows[team][3] += other
+    return sorted(
+        (TeamSeason(ref, *values) for ref, values in rows.items()),
+        key=lambda row: (-row.points, -row.goals_for + row.goals_against, row.team_ref),
+    )
+
+
+def player_goal_totals(book: MatchBook, matches: list[MatchRow]) -> tuple[Counter[str], int] | None:
+    """(goals per scorer, goals whose scorer is not linked) over an edition; None when any match is missing goals.
+    Own goals count for nobody."""
+    totals: Counter[str] = Counter()
+    unlinked = 0
+    for match in matches:
+        goals = book.goals.get(match.match_id, [])
+        for team in (match.home_ref, match.away_ref):
+            if len([goal for goal in goals if goal.team_ref == team]) != match.goals_of(team):
+                return None
+        for goal in goals:
+            if goal.own_goal:
+                continue
+            if goal.scorer_ref is None:
+                unlinked += 1
+            else:
+                totals[goal.scorer_ref] += 1
+    return totals, unlinked
 
 
 def load_match_book(connection: psycopg.Connection) -> MatchBook:
