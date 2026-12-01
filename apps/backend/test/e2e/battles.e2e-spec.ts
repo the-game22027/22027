@@ -1365,7 +1365,11 @@ describe('battles over WebSocket (e2e)', () => {
 
       // Thread 1: a wrong name, a refused early retry, a room ahead refused, a jump, then the end.
       const start = await player.waitFor('round:start', (event) => event.data['roundNo'] === 1);
-      expect(start.data).toMatchObject({ roomCount: 5, jumpsLeft: 1, room: { room: 0, jumping: false } });
+      expect(start.data).toMatchObject({
+        roomCount: 5,
+        jumpsLeft: 1,
+        room: { room: 0, jumping: false, hop: 'FINAL_WINNER' },
+      });
       expect((start.data['room'] as { question: string }).question).toMatch(/^(Thread \d room 0\?|خيط \d غرفة 0؟)$/);
       const answer = (roundNo: number, room: number, text: string) =>
         player.send('thread:answer', { battleId, roundNo, room, answer: { text } });
@@ -1377,13 +1381,14 @@ describe('battles over WebSocket (e2e)', () => {
       await sleep(350);
       expect(await answer(1, 0, nameOf(0))).toMatchObject({ accepted: true, data: { result: 'RIGHT' } });
       const moved = await player.waitFor('thread:progress', (event) => event.data['participantId'] === me);
-      expect(moved.data).toMatchObject({ room: 1, jumped: false, question: { room: 1 } });
+      expect(moved.data).toMatchObject({ room: 1, jumped: false, question: { room: 1, hop: 'FINAL_OPPONENT' } });
       const jump = await player.send('thread:jump', { battleId, roundNo: 1, room: 1 });
       expect(jump).toMatchObject({ accepted: true, data: { slot: 2 } });
       expect((jump as unknown as { data: { question: string } }).data.question).toMatch(/(jump 1\?|قفزة 1؟)$/);
       // The jump question is a new question: no letter carried over, its own hint clock.
       const jumped = await player.waitFor('thread:jumped', (event) => event.data['participantId'] === me);
-      expect(jumped.data['question']).toMatchObject({ room: 1, jumping: true });
+      // It asks for room 2's answer, so it carries room 2's hop.
+      expect(jumped.data['question']).toMatchObject({ room: 1, jumping: true, hop: 'CAPTAIN' });
       expect(jumped.data['question']).not.toHaveProperty('letter');
       expect((jumped.data['question'] as { hintAt: string }).hintAt).toBeTruthy();
       expect(await answer(1, 1, nameOf(2))).toMatchObject({ accepted: true, data: { result: 'RIGHT' } });
