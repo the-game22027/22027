@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:the_game/app/shell/side_menu/side_menu_content.dart';
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
+import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/account/domain/models/player_account_profile.dart';
 import 'package:the_game/features/account/domain/models/player_session.dart';
@@ -113,21 +113,30 @@ void main() {
     expect(find.text('124'), findsOneWidget);
     expect(find.text('#42'), findsOneWidget);
     expect(find.text('ادعي صحابك'), findsOneWidget);
-    for (final label in [
-      'حسابي',
-      'الدوريات',
-      'الأجهزة',
-      'اللغة',
-      'الإعدادات',
-    ]) {
+    for (final label in ['حسابي', 'الدوريات', 'الأجهزة', 'الإعدادات']) {
       expect(find.text(label), findsOneWidget);
     }
+    // The language is a switch in the menu now, not a row that opens the settings.
+    expect(find.text('العربية'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('تسجيل الخروج'), findsOneWidget);
     await expectLater(
       find.byType(SideMenuFrame),
       matchesGoldenFile('goldens/side_menu_ar.png'),
     );
+  });
+
+  testWidgets('the language switch in the menu changes the app at once', (
+    tester,
+  ) async {
+    await _pumpMenu(tester, locale: const Locale('ar'));
+    await tester.tap(find.text('English'));
+    await tester.pump();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SideMenuFrame)),
+    );
+    expect(container.read(appLanguageControllerProvider), AppLanguage.english);
   });
 
   testWidgets('the side menu reads left to right in English', (tester) async {
