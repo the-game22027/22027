@@ -45,6 +45,7 @@ from kb.threads import FinalGoal, collect_thread_facts, thread_rounds
 from kb.topics import TOPIC_PIECES_KEY, TopicFacts, load_topics, tag_line_topics
 from kb.vault_more import more_vault_facts
 from kb.vaults import KNOCKOUT_STAGES, VaultMatch, vault_facts, vault_rounds
+from kb.who_clues import extra_clues_by_player, load_player_profiles, merge_clues
 
 GENERATOR_VERSION = "kb-generate-5"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027); 5: RADAR, EXCLUSIVE
 CATEGORIES = [
@@ -146,6 +147,9 @@ def build_bundle(
         if catalog.get(player.external_ref, {}).get("kind") == "PLAYER"
     ]
     club_names_of = _names_lookup(catalog, "CLUB")
+    context = build_question_context(
+        connection, catalog, load_fame_rules(fame_path), load_label_lookup(connection)
+    )
 
     def player_popularity_of(ref: str) -> int | None:
         return catalog[ref]["popularity"] if catalog.get(ref, {}).get("kind") == "PLAYER" else None
@@ -153,17 +157,38 @@ def build_bundle(
     careers = [
         line
         for player in players
-        if (line := career_round(player, lambda ref: club_names_of(ref) is not None, kb_version)) is not None
+        if context.fame.is_famous_player(player.external_ref, player.sitelinks)
+        and (line := career_round(player, lambda ref: club_names_of(ref) is not None, kb_version)) is not None
     ]
-    context = build_question_context(
-        connection, catalog, load_fame_rules(fame_path), load_label_lookup(connection)
-    )
     buzzers = pick_buzzer_rounds(context, players, kb_version, _year_of_kb_version(kb_version), buzzer_count)
     country_names_of = _names_lookup(catalog, "COUNTRY")
+    famous_players = [p for p in players if context.fame.is_famous_player(p.external_ref, p.sitelinks)]
+    extra_clues = (
+        extra_clues_by_player(
+            context,
+            load_final_honour_wins(connection),
+            load_player_position_counts(connection),
+            load_player_profiles(connection),
+            [p.external_ref for p in famous_players],
+        )
+        if who_count
+        else {}
+    )
     whos = [
         line
-        for player in players
-        if (line := who_is_player_round(player, club_names_of, country_names_of, kb_version)) is not None
+        for player in famous_players
+        if (
+            line := who_is_player_round(
+                player,
+                context.famous_club_names_of,
+                country_names_of,
+                kb_version,
+                add_clues=lambda base, ref=player.external_ref: merge_clues(
+                    base, extra_clues.get(ref, []), ref
+                ),
+            )
+        )
+        is not None
     ]
     lines = sorted(
         pick_spread_over_difficulties(careers, career_count)
