@@ -1,0 +1,15 @@
+# Who is famous enough to be a question (product owner, 2026-12-01): "Marlon King of West Ham" is not a question,
+# Frank Lampard is. A player a round is about, or answers, must pass this floor; so must every club it names.
+# Popularity = Wikipedia editions with an article (core.entity.sitelinks). About 450 players have 60 or more and
+# about 2,400 have 40 or more (kb_version wikidata-2026-11-24). Wikipedia undercounts Egyptian and Arab stars, so
+# kb_overrides/famous_players.csv lists the ones the floor would wrongly drop.
+
+[players]
+# The default floor for the player a question is about or answers.
+famous_sitelinks = 60
+# A relaxed floor for facts where the player is only context (the assist giver, a scorer among ten).
+known_sitelinks = 40
+
+[clubs]
+# Clubs named in a question or answering it. West Ham has 86, Getafe 67, Lens 60; lower divisions have under 20.
+famous_sitelinks = 40
