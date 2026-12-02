@@ -219,5 +219,6 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/play-a-server-sent-reveal-row-by-row](mobile/play-a-server-sent-reveal-row-by-row.md) | N13 | The server sends the whole reveal; the app only paces it |
 | [mobile/remember-what-the-server-sends-once](mobile/remember-what-the-server-sends-once.md) | N7 | A fact that comes only in an ack is kept by the screen, with an honest fallback after a reconnect |
 | [mobile/read-a-fact-from-the-protocol](mobile/read-a-fact-from-the-protocol.md) | N8 | A field the server does not send can be read from the protocol's rules (the ball's kind), never decided |
+| [mobile/keep-what-the-next-event-clears](mobile/keep-what-the-next-event-clears.md) | N4 | Two events in one frame: read the first from the stream when the second clears the state |
 | [data/unknown-is-not-zero](data/unknown-is-not-zero.md) | N12 | A count we cannot prove is null, never 0 |
 | [data/a-question-needs-a-reason-to-be-true](data/a-question-needs-a-reason-to-be-true.md) | data | Fame floor, complete data, no giveaway, rotate the templates: the filters in front of a generated question |
