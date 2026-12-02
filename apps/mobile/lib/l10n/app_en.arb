@@ -5883,7 +5883,7 @@
   "@auctionBannerAllInBody": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
-  "auctionBarProofPlaceholder": "Type a player from the list",
+  "auctionBarProofPlaceholder": "Type a player's name",
   "@auctionBarProofPlaceholder": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
@@ -6086,7 +6086,7 @@
       }
     }
   },
-  "auctionPointsGained": "+{points} points",
+  "auctionPointsGained": "{points, plural, =1{+1 point} other{+{points} points}}",
   "@auctionPointsGained": {
     "description": "N2 AUCTION screens (orchestrator).",
     "placeholders": {
@@ -6095,7 +6095,7 @@
       }
     }
   },
-  "auctionPointsStolen": "+{points} points · a successful steal",
+  "auctionPointsStolen": "{points, plural, =1{+1 point} other{+{points} points}} · a successful steal",
   "@auctionPointsStolen": {
     "description": "N2 AUCTION screens (orchestrator).",
     "placeholders": {
