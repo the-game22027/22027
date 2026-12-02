@@ -62,6 +62,12 @@ void main() {
       expect(round.turnParticipantId, 'p-bot');
       expect(round.racingCell, isNull);
       expect(round.lastRightNames.single.name, 'جيمس ميلنر');
+      expect(round.picks, 1);
+      // The last race stays readable during the next pick (`HexClaimed`).
+      expect(round.lastRace?.cell, 0);
+      expect(round.lastRace?.winnerId, 'p-human');
+      expect(round.lastRace?.player?.name, 'ساديو ماني');
+      expect(round.lastRace?.question, contains('ليفربول'));
     });
 
     test('a cleared cell goes back to open and the clear is used up', () {
@@ -82,6 +88,9 @@ void main() {
       expect(round.clearsLeft, {'p-human': 1, 'p-bot': 0});
       expect(round.phase, HexPhase.racing);
       expect(round.letter, 'م');
+      expect(round.wasRaceCleared, isTrue);
+      expect(round.wasRacePickedByServer, isFalse);
+      expect(round.picks, 2);
     });
 
     test('a snapshot restores owners, the race and lockouts', () {

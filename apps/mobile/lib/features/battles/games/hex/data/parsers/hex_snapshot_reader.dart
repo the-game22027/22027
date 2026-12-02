@@ -33,6 +33,7 @@ HexRound readHexSnapshotRound(
     racingCell: round.readOptionalInt('racingCell'),
     question: round.readOptionalString('question'),
     letter: round.readOptionalString('letter'),
+    picks: round.readOptionalInt('picks') ?? 0,
     lockedUntil: {
       if (lockouts != null)
         for (final participantId in lockouts.json.keys)

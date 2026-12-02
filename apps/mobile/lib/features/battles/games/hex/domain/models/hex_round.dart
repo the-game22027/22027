@@ -1,5 +1,6 @@
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
+import 'package:the_game/features/battles/games/hex/domain/models/hex_race_outcome.dart';
 
 enum HexSide { westEast, northSouth }
 
@@ -25,6 +26,10 @@ class HexRound extends CurrentRound {
     this.letter,
     this.lockedUntil = const {},
     this.lastRightNames = const [],
+    this.wasRaceCleared = false,
+    this.wasRacePickedByServer = false,
+    this.picks = 0,
+    this.lastRace,
   }) : super(roundNo);
 
   final int size;
@@ -53,6 +58,16 @@ class HexRound extends CurrentRound {
   /// The other right names of the last race (for your letter).
   final List<EntityRef> lastRightNames;
 
+  /// The race is on a cell cleared with "شيلها" / picked by the server at the deadline.
+  final bool wasRaceCleared;
+  final bool wasRacePickedByServer;
+
+  /// Picks so far on this board (the board ends at `maxPicks`).
+  final int picks;
+
+  /// How the last race ended, shown during the next pick; null before the first one.
+  final HexRaceOutcome? lastRace;
+
   HexRound copyWith({
     List<String?>? owners,
     HexPhase? phase,
@@ -64,6 +79,10 @@ class HexRound extends CurrentRound {
     String? Function()? letter,
     Map<String, DateTime>? lockedUntil,
     List<EntityRef>? lastRightNames,
+    bool? wasRaceCleared,
+    bool? wasRacePickedByServer,
+    int? picks,
+    HexRaceOutcome? lastRace,
   }) => HexRound(
     roundNo: roundNo,
     size: size,
@@ -79,5 +98,9 @@ class HexRound extends CurrentRound {
     letter: letter != null ? letter() : this.letter,
     lockedUntil: lockedUntil ?? this.lockedUntil,
     lastRightNames: lastRightNames ?? this.lastRightNames,
+    wasRaceCleared: wasRaceCleared ?? this.wasRaceCleared,
+    wasRacePickedByServer: wasRacePickedByServer ?? this.wasRacePickedByServer,
+    picks: picks ?? this.picks,
+    lastRace: lastRace ?? this.lastRace,
   );
 }
