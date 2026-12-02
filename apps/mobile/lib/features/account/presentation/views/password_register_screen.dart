@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/design/components/match_buttons.dart';
-import 'package:the_game/core/design/match_spacing.dart';
-import 'package:the_game/features/account/account_routes.dart';
 import 'package:the_game/features/account/presentation/view_models/password_form_errors.dart';
 import 'package:the_game/features/account/presentation/view_models/password_register_view_model.dart';
 import 'package:the_game/features/account/presentation/widgets/password_form_extras.dart';
 import 'package:the_game/features/account/presentation/widgets/password_form_fields.dart';
 import 'package:the_game/features/account/presentation/widgets/password_form_layout.dart';
 import 'package:the_game/features/account/presentation/widgets/sign_in_banners.dart';
+import 'package:the_game/features/account/presentation/widgets/sign_in_mode_tabs.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Creating an account with a username and password
@@ -67,7 +65,10 @@ class _PasswordRegisterScreenState
       _ => const PasswordFormErrors(),
     };
     return PasswordFormLayout(
+      mode: SignInMode.register,
       title: l10n.passwordRegisterTitle,
+      subtitle: l10n.passwordRegisterSubtitle,
+      logoSize: 72,
       fields: [
         if (errors.banner != null) SignInErrorBanner(message: errors.banner!),
         PasswordFormField(
@@ -92,20 +93,12 @@ class _PasswordRegisterScreenState
         ),
         NoPasswordRecoveryWarning(message: l10n.passwordRegisterNoRecovery),
       ],
-      actions: [
-        AmberButton(
-          key: const Key('password-register-submit'),
-          label: l10n.passwordRegisterSubmit,
-          isBusy: register.isLoading,
-          onPressed: _canSubmit ? _register : null,
-        ),
-        const SizedBox(height: MatchSpacing.small),
-        PasswordFormSwitchLink(
-          prompt: l10n.passwordRegisterHaveAccountPrompt,
-          linkLabel: l10n.passwordRegisterSignInLink,
-          onPressed: () => context.pushReplacement(passwordSignInRoute),
-        ),
-      ],
+      submitButton: AmberButton(
+        key: const Key('password-register-submit'),
+        label: l10n.passwordRegisterSubmit,
+        isBusy: register.isLoading,
+        onPressed: _canSubmit ? _register : null,
+      ),
     );
   }
 }

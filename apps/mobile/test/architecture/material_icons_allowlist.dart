@@ -12,8 +12,6 @@ const materialIconAllowlist = <String, Set<String>>{
     'account_actions_card.dart',
     'favourite_team_picker.dart',
     'favourite_team_search_sheet.dart',
-    'password_form_extras.dart',
-    'password_form_fields.dart',
   },
   'lib/features/battles/games/high_press/presentation/widgets': {
     'high_press_check_row.dart',

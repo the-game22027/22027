@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/config/app_config.dart';
+import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/features/account/presentation/views/sign_in_screen.dart';
 import 'package:the_game/features/account/presentation/widgets/sign_in_provider_buttons.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -57,6 +58,32 @@ void main() {
       );
     },
   );
+
+  testWidgets('the new account tab changes the ways in to sign-up wording', (
+    tester,
+  ) async {
+    await pumpSignIn(tester);
+    expect(find.text('Sign in with Google'), findsOneWidget);
+
+    await tester.tap(find.text('New account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign up with Google'), findsOneWidget);
+    expect(find.textContaining('Sign up with a username'), findsOneWidget);
+  });
+
+  testWidgets('the round button switches the app language', (tester) async {
+    await pumpSignIn(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SignInScreen)),
+    );
+    final before = container.read(appLanguageControllerProvider);
+
+    await tester.tap(find.byKey(const Key('app-language-button')));
+    await tester.pumpAndSettle();
+
+    expect(container.read(appLanguageControllerProvider), isNot(before));
+  });
 
   testWidgets('matches SignIn with Google, Facebook, and X in Arabic (RTL)', (
     tester,

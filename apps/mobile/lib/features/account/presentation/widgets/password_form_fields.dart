@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// A labelled field of the password screens (`PasswordSignIn.dc.html`, `PasswordRegister.dc.html`):
-/// left to right like the value it holds, with a note under it that turns red on an error.
+/// left to right like the value it holds, with a leading icon and a note under it that turns
+/// red on an error.
 class PasswordFormField extends StatefulWidget {
   const PasswordFormField({
     required this.fieldKey,
@@ -26,7 +29,7 @@ class PasswordFormField extends StatefulWidget {
   final String? labelHint;
   final TextEditingController controller;
 
-  /// Hides the text and adds the show/hide button; otherwise an `@username` field.
+  /// Hides the text and adds the show/hide button; otherwise a username field.
   final bool isPassword;
   final String? note;
   final String? error;
@@ -82,9 +85,16 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
             onSubmitted: widget.onSubmitted,
             decoration: InputDecoration(
               counterText: '',
-              prefixText: widget.isPassword ? null : '@',
-              prefixStyle: context.matchText.body.copyWith(
-                color: NightMatchColors.muted,
+              filled: true,
+              fillColor: NightMatchColors.raised,
+              prefixIcon: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: AppIcon(
+                  widget.isPassword ? AppIcons.lockShort : AppIcons.user,
+                  size: 20,
+                  color: NightMatchColors.muted,
+                ),
               ),
               enabledBorder: hasError ? errorBorder : null,
               focusedBorder: hasError ? errorBorder : null,
@@ -93,11 +103,12 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
                       tooltip: _isPasswordShown
                           ? l10n.passwordHideButton
                           : l10n.passwordShowButton,
-                      icon: Icon(
-                        _isPasswordShown
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        color: NightMatchColors.muted,
+                      icon: AppIcon(
+                        AppIcons.eye,
+                        size: 22,
+                        color: _isPasswordShown
+                            ? NightMatchColors.amber
+                            : NightMatchColors.muted,
                       ),
                       onPressed: () =>
                           setState(() => _isPasswordShown = !_isPasswordShown),

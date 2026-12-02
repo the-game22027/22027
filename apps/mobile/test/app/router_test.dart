@@ -140,6 +140,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(SignInScreen), findsOneWidget);
+        await tester.ensureVisible(find.text('Dev sign-in'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Dev sign-in'));
         await tester.pumpAndSettle();
         expect(find.byType(DevSignInScreen), findsOneWidget);

@@ -72,6 +72,7 @@ enum AppIcons {
   server('server'),
   settingsGear('settings-gear'),
   share('share'),
+  shield('shield'),
   shirt('shirt'),
   shirtSolid('shirt-solid'),
   smartphone('smartphone'),

@@ -3,19 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/account/presentation/widgets/sign_in_mode_tabs.dart';
 import 'package:the_game/features/account/presentation/widgets/sign_in_provider_buttons.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The ways in on `SignIn.dc.html`: Google, Facebook and X, then "or" and the username +
-/// password button (ADR-0031).
+/// password button (ADR-0031). [mode] changes the words; the server decides whether a social
+/// account signs in or is created.
 class SignInButtons extends StatelessWidget {
   const SignInButtons({
+    required this.mode,
     required this.isGoogleBusy,
     required this.onGoogle,
     required this.onUsernameAndPassword,
     super.key,
   });
 
+  final SignInMode mode;
   final bool isGoogleBusy;
 
   /// Null while Google sign-in is not configured.
@@ -25,13 +29,16 @@ class SignInButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isRegistering = mode == SignInMode.register;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OAuthProviderButton(
           key: const Key('continue-with-google'),
           badgeText: 'G',
-          label: l10n.signInContinueWithGoogle,
+          label: isRegistering
+              ? l10n.signInRegisterWithGoogle
+              : l10n.signInWithGoogleButton,
           isPrimary: true,
           isBusy: isGoogleBusy,
           onPressed: onGoogle,
@@ -89,7 +96,7 @@ class SignInButtons extends StatelessWidget {
               ),
             ),
             child: Text(
-              '@  ${l10n.signInWithUsernameButton}',
+              '@  ${isRegistering ? l10n.signInRegisterWithUsername : l10n.signInWithUsernameButton}',
               style: context.matchText.button.copyWith(
                 color: NightMatchColors.amber,
               ),

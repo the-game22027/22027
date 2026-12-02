@@ -5,25 +5,36 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
-import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/pitch_world.dart';
+import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
-import 'package:the_game/core/widgets/app_bar_shortcuts.dart';
+import 'package:the_game/core/widgets/app_language_button.dart';
 import 'package:the_game/features/account/account_routes.dart';
 import 'package:the_game/features/account/domain/models/google_identity_result.dart';
 import 'package:the_game/features/account/presentation/view_models/account_deletion_notice.dart';
 import 'package:the_game/features/account/presentation/view_models/google_sign_in_view_model.dart';
 import 'package:the_game/features/account/presentation/widgets/sign_in_banners.dart';
 import 'package:the_game/features/account/presentation/widgets/sign_in_buttons.dart';
+import 'package:the_game/features/account/presentation/widgets/sign_in_hero.dart';
+import 'package:the_game/features/account/presentation/widgets/sign_in_legal_text.dart';
+import 'package:the_game/features/account/presentation/widgets/sign_in_mode_tabs.dart';
+import 'package:the_game/features/account/presentation/widgets/sign_in_panel.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Sign-in screen on the Night match pitch (`design/preview/project/SignIn.dc.html`, DEC-26).
-class SignInScreen extends ConsumerWidget {
+class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends ConsumerState<SignInScreen> {
+  SignInMode _mode = SignInMode.signIn;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final config = ref.watch(appConfigProvider);
     final googleSignIn = ref.watch(googleSignInViewModelProvider);
@@ -31,69 +42,59 @@ class SignInScreen extends ConsumerWidget {
 
     return Scaffold(
       body: PitchWorld(
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      MatchSpacing.extraLarge,
-                      MatchSpacing.small,
-                      MatchSpacing.extraLarge,
-                      MatchSpacing.bottomSafeGap,
+        presence: WorldPresence.faint,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          MatchSpacing.screenGutter,
+                          MatchSpacing.small,
+                          MatchSpacing.screenGutter,
+                          0,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [AppLanguageButton()],
+                        ),
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                    if (isDeletionNoticeVisible)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          MatchSpacing.screenGutter,
+                          MatchSpacing.small,
+                          MatchSpacing.screenGutter,
+                          0,
+                        ),
+                        child: AccountDeletionNoticeBanner(
+                          message: l10n.accountDeletionRequestedNotice,
+                          dismissLabel: l10n.dismissButton,
+                          onDismiss: () => ref
+                              .read(accountDeletionNoticeProvider.notifier)
+                              .dismissNotice(),
+                        ),
+                      ),
+                    const Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.all(MatchSpacing.large),
+                        child: Center(child: SignInHero()),
+                      ),
+                    ),
+                    SignInPanel(
                       children: [
-                        Row(
-                          children: [
-                            Text(
-                              l10n.signInTitle,
-                              style: context.matchText.caption,
-                            ),
-                            const Spacer(),
-                            ...buildAppBarShortcuts(context),
-                          ],
+                        SignInModeTabs(
+                          selected: _mode,
+                          onSelected: (mode) => setState(() => _mode = mode),
                         ),
-                        if (isDeletionNoticeVisible) ...[
-                          const SizedBox(height: MatchSpacing.small),
-                          AccountDeletionNoticeBanner(
-                            message: l10n.accountDeletionRequestedNotice,
-                            dismissLabel: l10n.dismissButton,
-                            onDismiss: () => ref
-                                .read(accountDeletionNoticeProvider.notifier)
-                                .dismissNotice(),
-                          ),
-                        ],
-                        const Spacer(flex: 2),
-                        Text(
-                          l10n.appTitle,
-                          textAlign: TextAlign.center,
-                          style: context.matchText.headlineLarge.copyWith(
-                            fontSize: 72,
-                            height: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: MatchSpacing.small),
-                        Text(
-                          l10n.signInTagline,
-                          textAlign: TextAlign.center,
-                          style: context.matchText.body.copyWith(
-                            fontSize: 17,
-                            color: NightMatchColors.muted,
-                          ),
-                        ),
-                        const Spacer(flex: 2),
-                        Text(
-                          l10n.signInFirstTimeHint,
-                          textAlign: TextAlign.center,
-                          style: context.matchText.caption.copyWith(
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: MatchSpacing.medium),
+                        const SizedBox(height: MatchSpacing.large),
                         if (googleSignIn case AsyncError(:final error)) ...[
                           SignInErrorBanner(
                             message: error is GoogleSignInUnavailableError
@@ -103,6 +104,7 @@ class SignInScreen extends ConsumerWidget {
                           const SizedBox(height: MatchSpacing.medium),
                         ],
                         SignInButtons(
+                          mode: _mode,
                           isGoogleBusy: googleSignIn.isLoading,
                           onGoogle: !config.isGoogleSignInConfigured
                               ? null
@@ -111,8 +113,11 @@ class SignInScreen extends ConsumerWidget {
                                       googleSignInViewModelProvider.notifier,
                                     )
                                     .signInWithGoogle(),
-                          onUsernameAndPassword: () =>
-                              context.push(passwordSignInRoute),
+                          onUsernameAndPassword: () => context.push(
+                            _mode == SignInMode.register
+                                ? passwordRegisterRoute
+                                : passwordSignInRoute,
+                          ),
                         ),
                         if (!config.isGoogleSignInConfigured) ...[
                           const SizedBox(height: MatchSpacing.small),
@@ -123,31 +128,8 @@ class SignInScreen extends ConsumerWidget {
                           ),
                         ],
                         const SizedBox(height: MatchSpacing.medium),
-                        Text.rich(
-                          TextSpan(
-                            text: l10n.signInLegalPrefix,
-                            children: [
-                              TextSpan(
-                                text: l10n.signInLegalTerms,
-                                style: const TextStyle(
-                                  color: NightMatchColors.ink,
-                                ),
-                              ),
-                              TextSpan(text: l10n.signInLegalAnd),
-                              TextSpan(
-                                text: l10n.signInLegalPrivacy,
-                                style: const TextStyle(
-                                  color: NightMatchColors.ink,
-                                ),
-                              ),
-                              const TextSpan(text: '.'),
-                            ],
-                          ),
-                          textAlign: TextAlign.center,
-                          style: context.matchText.caption,
-                        ),
-                        if (config.isDevFlavor) ...[
-                          const SizedBox(height: MatchSpacing.small),
+                        SignInLegalText(mode: _mode),
+                        if (config.isDevFlavor)
                           Center(
                             child: TextButton(
                               onPressed: () =>
@@ -155,10 +137,9 @@ class SignInScreen extends ConsumerWidget {
                               child: Text(l10n.openDevSignInButton),
                             ),
                           ),
-                        ],
                       ],
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
