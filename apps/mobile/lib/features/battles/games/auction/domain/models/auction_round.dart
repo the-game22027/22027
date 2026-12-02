@@ -55,6 +55,9 @@ class AuctionRound extends CurrentRound {
     this.strikes = 0,
     this.stealerParticipantId,
     this.lastAnswer,
+    this.feed = const [],
+    this.stealNames = 1,
+    this.currentBidderId,
   }) : super(roundNo);
 
   final List<AuctionListOffer> lists;
@@ -75,6 +78,15 @@ class AuctionRound extends CurrentRound {
   final String? stealerParticipantId;
   final AuctionAnswered? lastAnswer;
 
+  /// Every answer of the proof and the steal, in order, wrong and repeated ones too.
+  final List<AuctionAnswered> feed;
+
+  /// How many unsaid names the steal needs (`auction:steal.names`).
+  final int stealNames;
+
+  /// Who holds the highest bid; from `auction:turn`, or the last `auction:bid`.
+  final String? currentBidderId;
+
   int? get currentBid => bids.isEmpty ? null : bids.last.amount;
 
   AuctionRound copyWith({
@@ -91,6 +103,9 @@ class AuctionRound extends CurrentRound {
     int? strikes,
     String? stealerParticipantId,
     AuctionAnswered? lastAnswer,
+    List<AuctionAnswered>? feed,
+    int? stealNames,
+    String? currentBidderId,
   }) => AuctionRound(
     roundNo: roundNo,
     lists: lists,
@@ -108,5 +123,8 @@ class AuctionRound extends CurrentRound {
     strikes: strikes ?? this.strikes,
     stealerParticipantId: stealerParticipantId ?? this.stealerParticipantId,
     lastAnswer: lastAnswer ?? this.lastAnswer,
+    feed: feed ?? this.feed,
+    stealNames: stealNames ?? this.stealNames,
+    currentBidderId: currentBidderId ?? this.currentBidderId,
   );
 }

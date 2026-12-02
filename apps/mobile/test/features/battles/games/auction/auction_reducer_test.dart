@@ -105,6 +105,12 @@ void main() {
         expect(round.strikes, 1);
         expect(round.lastAnswer!.outcome, AuctionAnswerOutcome.repeated);
         expect(round.deadline, DateTime.utc(2026, 11, 12, 10, 1, 11));
+        // The feed keeps every answer, wrong and repeated ones too (`AuctionProve`).
+        expect(round.feed.map((answer) => answer.outcome), [
+          AuctionAnswerOutcome.correct,
+          AuctionAnswerOutcome.repeated,
+        ]);
+        expect(round.currentBidderId, 'p-human');
       },
     );
 
@@ -120,6 +126,7 @@ void main() {
       final round = state.currentRound! as AuctionRound;
       expect(round.phase, AuctionPhase.stealing);
       expect(round.stealerParticipantId, 'p-bot');
+      expect(round.stealNames, 1);
     });
 
     test('a snapshot restores the bidding and the names said', () {
