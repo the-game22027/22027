@@ -6161,5 +6161,390 @@
         "type": "int"
       }
     }
+  },
+  "imposterRoundLabel": "Round {number} of {count}",
+  "@imposterRoundLabel": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterYou": "You",
+  "@imposterYou": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterRoleKickerSecret": "The secret player",
+  "@imposterRoleKickerSecret": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterRoleKickerImposter": "This round..",
+  "@imposterRoleKickerImposter": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterRoleTitleImposter": "You're the imposter",
+  "@imposterRoleTitleImposter": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterRoleLineImposter": "Everyone sees a player's name but you. Listen to their clues and say something that fits without giving yourself away.",
+  "@imposterRoleLineImposter": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterRoleLineSecret": "Everyone sees the same name.. but one. Give a clue that shows you know, without making it easy for the imposter.",
+  "@imposterRoleLineSecret": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterRoleHide": "Hide your screen from your friends",
+  "@imposterRoleHide": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterRoleReady": "Got it · let's go",
+  "@imposterRoleReady": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterSecretLabel": "Player",
+  "@imposterSecretLabel": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterYouLabel": "You",
+  "@imposterYouLabel": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterSecretImposter": "The imposter · listen and guess",
+  "@imposterSecretImposter": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterCluesTitle": "Clues in turn",
+  "@imposterCluesTitle": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterClueRoundLine": "Clue round {number} of {count}",
+  "@imposterClueRoundLine": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterCluesDone": "Clues done · vote",
+  "@imposterCluesDone": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterVotesLegend": "Numbers = votes",
+  "@imposterVotesLegend": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterTag": "Imposter",
+  "@imposterTag": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterYourTurnChip": "Your turn..",
+  "@imposterYourTurnChip": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterTypingChip": "Typing..",
+  "@imposterTypingChip": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterNoClue": "Said nothing",
+  "@imposterNoClue": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterSpeakerTyping": "{name} is writing a clue..",
+  "@imposterSpeakerTyping": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imposterWaitLineNext": "Next: {name} · you are number {number} in turn",
+  "@imposterWaitLineNext": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterWaitLine": "You are number {number} in turn",
+  "@imposterWaitLine": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterFeedRule": "One clue, no player names. Clubs, countries and numbers are fine.",
+  "@imposterFeedRule": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterFeedRefused": "There's a player's name in the clue.. say something else (you keep your turn)",
+  "@imposterFeedRefused": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterFeedTooLong": "The clue is longer than {max} characters",
+  "@imposterFeedTooLong": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterFeedSaid": "Said: «{clue}»",
+  "@imposterFeedSaid": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "clue": {
+        "type": "String"
+      }
+    }
+  },
+  "imposterCluePrompt": "Your turn · one clue (up to {max} characters)",
+  "@imposterCluePrompt": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterCluePlaceholder": "e.g. the Premier League",
+  "@imposterCluePlaceholder": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterClueSend": "Say it",
+  "@imposterClueSend": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterVoteTitle": "Who's the imposter?",
+  "@imposterVoteTitle": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterVotedCount": "{voted} of {count} voted",
+  "@imposterVotedCount": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "voted": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterVoteNone": "You haven't voted yet.",
+  "@imposterVoteNone": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterVoteYours": "Your vote is on {name}. You can change it until time runs out.",
+  "@imposterVoteYours": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imposterVoteHidden": "Who voted for whom shows only at the end.",
+  "@imposterVoteHidden": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterCaughtTitle": "{name} is the imposter!",
+  "@imposterCaughtTitle": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imposterCaughtLine": "Caught with the most votes alone. They have {seconds} seconds to guess the player.",
+  "@imposterCaughtLine": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterEscapedTitle": "The imposter escaped",
+  "@imposterEscapedTitle": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterEscapedLine": "The votes tied or went elsewhere, so the imposter isn't caught. A tie is not a catch.",
+  "@imposterEscapedLine": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterYouEscapedTitle": "You escaped!",
+  "@imposterYouEscapedTitle": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterYouEscapedLine": "Nobody caught you alone. A point for everyone who didn't vote for you.",
+  "@imposterYouEscapedLine": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterGuessWaiting": "Writing the guess.. if it's right, the round goes back to them",
+  "@imposterGuessWaiting": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterYouCaught": "You're caught!",
+  "@imposterYouCaught": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterGuessNote": "One last chance: type the secret player. Right? The round comes back to you, +{points}.",
+  "@imposterGuessNote": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterGuessPrompt": "Who's the player?",
+  "@imposterGuessPrompt": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterGuessPlaceholder": "Type the player",
+  "@imposterGuessPlaceholder": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterGuessSend": "Guess",
+  "@imposterGuessSend": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterTabTitle": "Round {number}",
+  "@imposterTabTitle": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterTabYou": "You were the imposter",
+  "@imposterTabYou": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterTabImposter": "Imposter: {name}",
+  "@imposterTabImposter": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imposterHeadCaughtRight": "Caught.. but guessed right",
+  "@imposterHeadCaughtRight": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterHeadCaught": "Caught!",
+  "@imposterHeadCaught": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterHeadEscaped": "Escaped",
+  "@imposterHeadEscaped": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterHeadYouCaughtRight": "Caught.. but you guessed right",
+  "@imposterHeadYouCaughtRight": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterHeadYouCaught": "You were caught",
+  "@imposterHeadYouCaught": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterHeadYouEscaped": "You escaped",
+  "@imposterHeadYouEscaped": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterResultPlayer": "Player:",
+  "@imposterResultPlayer": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterResultImposter": "Imposter:",
+  "@imposterResultImposter": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterVotesTitle": "Who voted for whom",
+  "@imposterVotesTitle": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterNoVote": "No vote",
+  "@imposterNoVote": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterImposterVotesToo": "{name} (the imposter votes too)",
+  "@imposterImposterVotesToo": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "imposterVoteRight": "Right vote",
+  "@imposterVoteRight": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterVoteWrong": "Wrong vote",
+  "@imposterVoteWrong": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterPoints": "+{points}",
+  "@imposterPoints": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterGuessLineRight": "The last guess: «{secret}» · right, +{points} for the imposter and the round goes back to them",
+  "@imposterGuessLineRight": {
+    "description": "P8b IMPOSTER screens (orchestrator).",
+    "placeholders": {
+      "secret": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "imposterGuessLineWrong": "The last guess: wrong",
+  "@imposterGuessLineWrong": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterGuessLineNone": "Nobody caught them alone, so there was no guess",
+  "@imposterGuessLineNone": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterImposterClues": "The imposter's clues",
+  "@imposterImposterClues": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterNextRoundSoon": "The next round is starting…",
+  "@imposterNextRoundSoon": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
+  },
+  "imposterReportLink": "A rude clue? Report it",
+  "@imposterReportLink": {
+    "description": "P8b IMPOSTER screens (orchestrator)."
   }
 }
