@@ -11,5 +11,5 @@
 
 **In our code:** `fillAndSubmit` in [password_screens_test.dart](../../apps/mobile/test/features/account/presentation/password_screens_test.dart).
 
-**Check yourself:** a test calls `setState` in a listener and then reads `tester.widget<AmberButton>(...).onPressed`. Why is it still null?
-<details><summary>Answer</summary>No frame has run since `setState`, so the widget tree still holds the old `AmberButton`. One `pump()` rebuilds it.</details>
+**Check yourself:** a test calls `setState` in a listener and then reads `tester.widget<AccentButton>(...).onPressed`. Why is it still null?
+<details><summary>Answer</summary>No frame has run since `setState`, so the widget tree still holds the old `AccentButton`. One `pump()` rebuilds it.</details>
