@@ -1,6 +1,7 @@
 import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
 import 'package:the_game/features/battles/engine/domain/models/round_context.dart';
 import 'package:the_game/features/battles/games/hex/domain/events/hex_events.dart';
+import 'package:the_game/features/battles/games/hex/domain/models/hex_race_outcome.dart';
 import 'package:the_game/features/battles/games/hex/domain/models/hex_round.dart';
 
 /// The `HEX` round after [event] (`08 §13`): pure, from server events only.
@@ -50,6 +51,9 @@ CurrentRound? applyHexEvent(
         question: () => event.question,
         letter: () => event.letter,
         lockedUntil: const {},
+        wasRaceCleared: event.wasCleared,
+        wasRacePickedByServer: event.wasPickedByServer,
+        picks: round.picks + 1,
       );
     case HexWrongAnswer() when round is HexRound:
       return round.copyWith(
@@ -65,11 +69,21 @@ CurrentRound? applyHexEvent(
         owners: owners,
         racingCell: () => null,
         lastRightNames: event.rightNames,
+        lastRace: HexRaceOutcome(
+          cell: event.cell,
+          question: round.question ?? '',
+          winnerId: event.participantId,
+          player: event.player,
+        ),
       );
     case HexRaceExpired() when round is HexRound:
       return round.copyWith(
         racingCell: () => null,
         lastRightNames: event.rightNames,
+        lastRace: HexRaceOutcome(
+          cell: event.cell,
+          question: round.question ?? '',
+        ),
       );
     default:
       return round;
