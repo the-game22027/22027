@@ -5483,5 +5483,683 @@
   "hexReportLink": "A wrong question or letter? Report it",
   "@hexReportLink": {
     "description": "N4 HEX screens (orchestrator)."
+  },
+  "auctionRoundLabel": "Round {number} · first to {target}",
+  "@auctionRoundLabel": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionChipMyPick": "Your pick of the list",
+  "@auctionChipMyPick": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionChipRivalPick": "{name} is picking the list",
+  "@auctionChipRivalPick": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auctionPickTitle": "Pick one of the three lists to bid on",
+  "@auctionPickTitle": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionPickNote": "The picker opens the bidding. If time runs out, the server picks at random.",
+  "@auctionPickNote": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionRivalPickTitle": "{name} is choosing a list for the auction",
+  "@auctionRivalPickTitle": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auctionRivalPickNote": "The picker opens the bidding. Start thinking of names now.",
+  "@auctionRivalPickNote": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionListNo": "List {number}",
+  "@auctionListNo": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionListCount": "{count, plural, =1{1 player} other{{count} players}}",
+  "@auctionListCount": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionListBidRange": "Bid from {min} to {count} · all-in = +{points}",
+  "@auctionListBidRange": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionPickFooter": "Answer counts are shown to both · lowest opening bid {min}",
+  "@auctionPickFooter": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionPickFooterTarget": "First to {target}",
+  "@auctionPickFooterTarget": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionListOfRound": "This round's list",
+  "@auctionListOfRound": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionNamesInList": "{count, plural, =1{1 name in the list} other{{count} names in the list}}",
+  "@auctionNamesInList": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBidMyTurn": "Your turn to bid",
+  "@auctionBidMyTurn": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBidRivalTurn": "{name}'s turn",
+  "@auctionBidRivalTurn": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auctionBidHeaderOpen": "Open the bidding (lowest {min})",
+  "@auctionBidHeaderOpen": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBidHeaderTop": "The highest bid now",
+  "@auctionBidHeaderTop": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBidderNone": "Pick a number and open the bidding",
+  "@auctionBidderNone": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBidderYou": "Your bid.. waiting for your rival",
+  "@auctionBidderYou": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBidderRival": "{name}'s bid · raise it or call it",
+  "@auctionBidderRival": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auctionBidHistoryEmpty": "The bidding is open · start from any number from {min}",
+  "@auctionBidHistoryEmpty": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBidHistoryEntry": "{who}: {amount}",
+  "@auctionBidHistoryEntry": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBidLess": "Lower the bid",
+  "@auctionBidLess": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBidMore": "Raise the bid",
+  "@auctionBidMore": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionAllInButton": "All in! ({count})",
+  "@auctionAllInButton": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBidButton": "Bid {amount}",
+  "@auctionBidButton": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBidAllInButton": "All in! ({amount}) · for {points} points",
+  "@auctionBidAllInButton": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionCallButton": "Prove it (make them prove {amount})",
+  "@auctionCallButton": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionTimeoutHintCall": "If time runs out, it counts as «prove it»",
+  "@auctionTimeoutHintCall": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionTimeoutHintOpen": "If time runs out, you open with the lowest ({min})",
+  "@auctionTimeoutHintOpen": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionRivalThinking": "{name} is deciding whether to raise or call you…",
+  "@auctionRivalThinking": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auctionProofMine": "Prove it ({count} names)",
+  "@auctionProofMine": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionProofRival": "{name} is proving {count} names",
+  "@auctionProofRival": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionProofAllIn": "All in! · +{points} points",
+  "@auctionProofAllIn": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionRequired": "Needed:",
+  "@auctionRequired": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionStrikesLabel": "Strikes:",
+  "@auctionStrikesLabel": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionStrikesAllowed": "{count} mistakes allowed",
+  "@auctionStrikesAllowed": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionStrikeOnlyOne": "One mistake and you're out",
+  "@auctionStrikeOnlyOne": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionFeedTitle": "Answers live for both",
+  "@auctionFeedTitle": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBadgeRight": "Right",
+  "@auctionBadgeRight": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBadgeRepeated": "Repeated · strike",
+  "@auctionBadgeRepeated": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBadgeWrong": "Wrong · not in the list",
+  "@auctionBadgeWrong": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionFeedWrongUnnamed": "A wrong answer",
+  "@auctionFeedWrongUnnamed": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBannerWrong": "{name} is not in the list · strike {strikes} of {max}",
+  "@auctionBannerWrong": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "strikes": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBannerRepeated": "{name} was already said · strike {strikes} of {max}",
+  "@auctionBannerRepeated": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "strikes": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBannerWrongUnnamed": "A wrong answer · strike {strikes} of {max}",
+  "@auctionBannerWrongUnnamed": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "strikes": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBannerRivalWrong": "{who} said {name} · strike {strikes} of {max}",
+  "@auctionBannerRivalWrong": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "strikes": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBannerRivalLastStrike": "One more mistake from {name} and you get {seconds} seconds to steal the round.",
+  "@auctionBannerRivalLastStrike": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBannerAllInTitle": "All in! Worth {points} full points",
+  "@auctionBannerAllInTitle": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBannerAllInBody": "The bidding closed at once. One mistake and you lose the round to a steal chance.",
+  "@auctionBannerAllInBody": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBarProofPlaceholder": "Type a player from the list",
+  "@auctionBarProofPlaceholder": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBarSend": "Send",
+  "@auctionBarSend": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionRivalProving": "{name} is proving the bid.. if they bust, you can steal the round",
+  "@auctionRivalProving": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auctionStealChip": "A chance to steal the round!",
+  "@auctionStealChip": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionStealHeadline": "{name} fell at {found} of {bid}!",
+  "@auctionStealHeadline": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "bid": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionStealNoteOne": "Give just one name nobody said. If it's wrong or time runs out, nobody wins the round.",
+  "@auctionStealNoteOne": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionStealNoteMany": "Give {count} names nobody said. If one is wrong or time runs out, nobody wins the round.",
+  "@auctionStealNoteMany": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionStealSaid": "Already said (no repeats):",
+  "@auctionStealSaid": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionStealBarPrompt": "One name nobody said, to steal the round",
+  "@auctionStealBarPrompt": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionStealBarPlaceholder": "Type the player",
+  "@auctionStealBarPlaceholder": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionStealBarSend": "Steal!",
+  "@auctionStealBarSend": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionRivalStealing": "{name} is trying to steal the round",
+  "@auctionRivalStealing": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auctionRivalStealingNote": "You fell at {found} of {bid}. They have {seconds} seconds for one name nobody said.",
+  "@auctionRivalStealingNote": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "bid": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionResultProved": "You proved it and won the round!",
+  "@auctionResultProved": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionResultStolen": "You stole the round!",
+  "@auctionResultStolen": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionResultBust": "Nobody won the round",
+  "@auctionResultBust": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionResultRivalProved": "{name} proved it and won the round",
+  "@auctionResultRivalProved": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auctionResultRivalStole": "{name} stole the round from you",
+  "@auctionResultRivalStole": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auctionSummaryProved": "You named {found} of {total}",
+  "@auctionSummaryProved": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionSummaryRivalProved": "{name} named {found} of {total}",
+  "@auctionSummaryRivalProved": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionSummaryStolen": "{name} fell at {found} of {bid}, and you stole it",
+  "@auctionSummaryStolen": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "bid": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionSummaryRivalStole": "You fell at {found} of {bid}, and {name} stole it",
+  "@auctionSummaryRivalStole": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "bid": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionSummaryBust": "{name} fell at {found} of {bid} and the steal failed · the pick passes to the other player",
+  "@auctionSummaryBust": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "bid": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionSummaryBustMine": "You fell at {found} of {bid} and the steal failed · the pick passes to the other player",
+  "@auctionSummaryBustMine": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "bid": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionPointsGained": "+{points} points",
+  "@auctionPointsGained": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionPointsStolen": "+{points} points · a successful steal",
+  "@auctionPointsStolen": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionPointsNone": "0 points for both",
+  "@auctionPointsNone": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionRevealTitle": "Every name is out.. see who you forgot!",
+  "@auctionRevealTitle": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionTagYou": "You",
+  "@auctionTagYou": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionTagYouStole": "You · the steal!",
+  "@auctionTagYouStole": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionTagNobody": "Nobody said it",
+  "@auctionTagNobody": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionNextRoundSoon": "The next round is starting…",
+  "@auctionNextRoundSoon": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionReportLink": "A wrong list or player? Report it",
+  "@auctionReportLink": {
+    "description": "N2 AUCTION screens (orchestrator)."
+  },
+  "auctionBarProofPrompt": "Name {count} more from the list",
+  "@auctionBarProofPrompt": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionBarAllInPrompt": "All in! {count} names to go",
+  "@auctionBarAllInPrompt": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auctionStealHeadlineMine": "You fell at {found} of {bid}!",
+  "@auctionStealHeadlineMine": {
+    "description": "N2 AUCTION screens (orchestrator).",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "bid": {
+        "type": "int"
+      }
+    }
   }
 }
