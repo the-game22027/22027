@@ -4896,5 +4896,592 @@
   "oneTwoReportLink": "A wrong link or match? Report it",
   "@oneTwoReportLink": {
     "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "hexRoundLabel": "Board {number} of {count}",
+  "@hexRoundLabel": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hexChipMyPick": "Your pick",
+  "@hexChipMyPick": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexChipClear": "Clear on",
+  "@hexChipClear": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexChipRivalPick": "{name}'s pick",
+  "@hexChipRivalPick": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexChipRace": "Race!",
+  "@hexChipRace": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexChipLocked": "Locked",
+  "@hexChipLocked": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexChipDone": "Board over",
+  "@hexChipDone": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexStatusMyPick": "Pick an open cell · {seconds} s",
+  "@hexStatusMyPick": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "hexStatusClear": "Tap one of {name}'s cells",
+  "@hexStatusClear": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexStatusRivalPick": "{name} is picking a cell",
+  "@hexStatusRivalPick": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexStatusRace": "Picked by {who} · you both answer",
+  "@hexStatusRace": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "hexYou": "you",
+  "@hexYou": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexNorthSouthLabel": "{who} · touchline to touchline",
+  "@hexNorthSouthLabel": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "hexPickTitle": "Your turn to pick a cell",
+  "@hexPickTitle": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexPickClearTitle": "Clear mode · pick one of {name}'s cells",
+  "@hexPickClearTitle": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexDirectionWestEast": "right and left",
+  "@hexDirectionWestEast": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexDirectionNorthSouth": "top and bottom",
+  "@hexDirectionNorthSouth": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexPickHintWestEast": "Tap any open cell to build your attack from goal to goal. If time runs out, the server picks at random.",
+  "@hexPickHintWestEast": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexPickHintNorthSouth": "Tap any open cell to build your attack from touchline to touchline. If time runs out, the server picks at random.",
+  "@hexPickHintNorthSouth": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexPickClearHint": "The cells outlined in amber are {name}'s. Tap one to clear it and start a race at once on a new question.",
+  "@hexPickClearHint": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexClearButton": "Clear · take back a cell from {name} ({left}/{total})",
+  "@hexClearButton": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hexClearCancel": "Cancel clear",
+  "@hexClearCancel": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexClearUsed": "Clear used ({left}/{total})",
+  "@hexClearUsed": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hexCellCounts": "Your cells: {mine} · {name}: {theirs}",
+  "@hexCellCounts": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "mine": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "int"
+      }
+    }
+  },
+  "hexRivalClears": "{name}'s clear: {left}/{total}",
+  "@hexRivalClears": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hexRivalPicking": "{name} is picking a cell..",
+  "@hexRivalPicking": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexRivalPickingNote": "Be ready to type as soon as the question lands — you both race at the same second.",
+  "@hexRivalPickingNote": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexRaceLetter": "An answer starting with «{letter}» · the first right one takes the cell",
+  "@hexRaceLetter": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "hexRaceCleared": "Cleared · a new question with «{letter}»",
+  "@hexRaceCleared": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "hexNoticeWrongLetter": "«{answer}» is right but doesn't start with «{letter}» · try again, no lockout",
+  "@hexNoticeWrongLetter": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "hexBadgeWrongLetter": "Wrong letter",
+  "@hexBadgeWrongLetter": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexNoticeWrong": "«{answer}» is wrong · locked {seconds} s",
+  "@hexNoticeWrong": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "hexBadgeSeconds": "{seconds}s",
+  "@hexBadgeSeconds": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "hexNoticeYouCleared": "You cleared {name}'s cell! · a new question for both",
+  "@hexNoticeYouCleared": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexNoticeRivalCleared": "{name} cleared your cell! · a new question for both",
+  "@hexNoticeRivalCleared": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexBadgeClear": "Clear",
+  "@hexBadgeClear": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexNoticeAuto": "Time ran out · the server picked a random cell",
+  "@hexNoticeAuto": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexBadgeAuto": "Auto",
+  "@hexBadgeAuto": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexRivalLocked": "{name} answered wrong and is locked {seconds}s · your chance!",
+  "@hexRivalLocked": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "hexBarPrompt": "Type a name starting with «{letter}»",
+  "@hexBarPrompt": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "hexBarPlaceholder": "A name with {letter}...",
+  "@hexBarPlaceholder": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "hexBarSend": "Send",
+  "@hexBarSend": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexLockedTitle": "Locked · wrong answer",
+  "@hexLockedTitle": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexLockedNote": "Typing locked {seconds}s · {name} can still answer",
+  "@hexLockedNote": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexOutcomeYouTook": "You took the cell! · {answer}",
+  "@hexOutcomeYouTook": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "hexOutcomeRivalTook": "{name} got there first · {answer}",
+  "@hexOutcomeRivalTook": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "hexOutcomeExpired": "Time's up · the cell is still open",
+  "@hexOutcomeExpired": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexOutcomeYouTookLine": "You beat {name} to «{question}».",
+  "@hexOutcomeYouTookLine": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "hexOutcomeRivalTookLine": "{name} took the «{letter}» cell on «{question}».",
+  "@hexOutcomeRivalTookLine": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "hexOutcomeExpiredLine": "Nobody answered in {seconds} seconds. If it is picked again, it gets a new question.",
+  "@hexOutcomeExpiredLine": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "hexLetterPill": "Letter «{letter}»",
+  "@hexLetterPill": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "hexOtherNamesTitle": "Other names that worked with «{letter}»",
+  "@hexOtherNamesTitle": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "hexYouConnected": "Goal! Your attack connected",
+  "@hexYouConnected": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexRivalConnected": "{name} connected their attack",
+  "@hexRivalConnected": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexMaxPicks": "Out of picks · a draw",
+  "@hexMaxPicks": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexYouConnectedLineWestEast": "You went goal to goal with a path of {count} cells",
+  "@hexYouConnectedLineWestEast": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hexYouConnectedLineNorthSouth": "You went touchline to touchline with a path of {count} cells",
+  "@hexYouConnectedLineNorthSouth": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hexRivalConnectedLineWestEast": "{name} went goal to goal with a path of {count} cells",
+  "@hexRivalConnectedLineWestEast": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hexRivalConnectedLineNorthSouth": "{name} went touchline to touchline with a path of {count} cells",
+  "@hexRivalConnectedLineNorthSouth": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hexMaxPicksLine": "{count} picks passed with nobody connecting · no winner on this board",
+  "@hexMaxPicksLine": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hexStatYourCells": "Your cells",
+  "@hexStatYourCells": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexStatRivalCells": "{name}'s cells",
+  "@hexStatRivalCells": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexStatPicks": "Picks",
+  "@hexStatPicks": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexKeyMomentTitle": "The cell that settled it",
+  "@hexKeyMomentTitle": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexKeyMomentYou": "You took the «{letter}» cell with «{answer}» and closed the way.",
+  "@hexKeyMomentYou": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "hexKeyMomentRival": "{name} beat you to the «{letter}» cell with «{answer}» and closed the way.",
+  "@hexKeyMomentRival": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "hexMaxPicksWhyTitle": "Why did the board end with no winner?",
+  "@hexMaxPicksWhyTitle": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexMaxPicksWhy": "Some open cells ran out of time more than once, and the limit ({count} picks) keeps a board from going on forever.",
+  "@hexMaxPicksWhy": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hexClearSummaryYouUsed": "Clear: you used it",
+  "@hexClearSummaryYouUsed": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexClearSummaryYouLeft": "Clear: you still have {left}/{total}",
+  "@hexClearSummaryYouLeft": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hexClearSummaryRivalUsed": "{name} used it",
+  "@hexClearSummaryRivalUsed": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexClearSummaryRivalLeft": "{name} never used it",
+  "@hexClearSummaryRivalLeft": {
+    "description": "N4 HEX screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hexNextBoardSoon": "The next board is starting…",
+  "@hexNextBoardSoon": {
+    "description": "N4 HEX screens (orchestrator)."
+  },
+  "hexReportLink": "A wrong question or letter? Report it",
+  "@hexReportLink": {
+    "description": "N4 HEX screens (orchestrator)."
   }
 }
