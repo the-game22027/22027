@@ -2,6 +2,8 @@
 
 **The design canvas is the source of truth for screens** (product owner, 2026-11-27): <https://claude.ai/artifact/8FEMWMkapvsvYy44orw8HD>, copied into git in [design/preview/project/](../../design/preview/project/) so every agent can read it ([AGENTS.md](../../AGENTS.md)). The Figma file **[The Game — App Design](https://www.figma.com/design/6aji5F7anaL30JeSE1LvBS)** is an older copy of the first flows.
 
+**Colours since 2026-12-03: Midnight** ([ADR-0035](../adr/0035-midnight-theme.md)): a navy night with a grass-green accent (`#4ADE80`) and an orange rival. The canvas still draws the night-match colours below; the app maps them (`apps/mobile/tool/svg/theme_colors.py`). Where this section says amber, read the accent.
+
 ## Direction v0.1: Night match (2026-11-24)
 
 - **Arabic first, right-to-left.** Egyptian Arabic copy with matchday energy; English mirrors it later (ARB files).

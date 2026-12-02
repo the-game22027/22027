@@ -10,7 +10,7 @@ The screens are about to be built by three agents at once (screens-plan), from t
 ## Decision
 - **Four layers, each using only the ones below it:**
   1. **Tokens** (`lib/core/design/`): `NightMatchColors`, `MatchSpacing`, `MatchRadius`, `MatchSizes` as constants, and `MatchTypography` (Lalezar, Readex Pro, Oswald) as a theme extension read with `context.matchText`.
-  2. **Core components** (`lib/core/design/components/`): one widget per component artboard, with its name: `AmberButton`, `SecondaryButton`, `DangerButton`, `SolidCard`, `Pill`, `PlayerAvatar`, `ScreenHeader`, `SegmentedTabs`, `MatchSwitch`, `CodeCells`, `MatchNavBar`, `OfflineBanner`, `LoadingCards`, `ErrorCard`, `EmptyState`. They take plain values and callbacks: no Riverpod, no domain models, no copy of their own.
+  2. **Core components** (`lib/core/design/components/`): one widget per component artboard, with its name: `AccentButton`, `SecondaryButton`, `DangerButton`, `SolidCard`, `Pill`, `PlayerAvatar`, `ScreenHeader`, `SegmentedTabs`, `MatchSwitch`, `CodeCells`, `MatchNavBar`, `OfflineBanner`, `LoadingCards`, `ErrorCard`, `EmptyState`. They take plain values and callbacks: no Riverpod, no domain models, no copy of their own.
   3. **Feature widgets** (`<feature>/presentation/widgets/`): what only one feature uses. A widget a second feature needs moves to layer 2.
   4. **Screens** (`<feature>/presentation/views/`): read one view model and switch over its state; every state the artboard draws.
 - **Colours and spacing are constants; text styles are a theme extension.** The app has one dark look, so a colour lookup through the theme would buy nothing. Text styles go through the theme so the accessibility text scale and the locale reach them.
