@@ -104,7 +104,7 @@ class AuctionLiveView extends StatelessWidget {
           sendLabel: l10n.auctionBarSend,
           accent: round.isAllIn
               ? NightMatchColors.yellowCard
-              : NightMatchColors.amber,
+              : NightMatchColors.accent,
           deadline: deadline,
           totalTime: settings.proofMs == null
               ? null
@@ -115,7 +115,7 @@ class AuctionLiveView extends StatelessWidget {
           prompt: l10n.auctionStealBarPrompt,
           placeholder: l10n.auctionStealBarPlaceholder,
           sendLabel: l10n.auctionStealBarSend,
-          accent: NightMatchColors.amber,
+          accent: NightMatchColors.accent,
           deadline: deadline,
           totalTime: settings.stealMs == null
               ? null

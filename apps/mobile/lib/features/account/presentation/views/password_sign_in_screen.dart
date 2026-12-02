@@ -91,7 +91,7 @@ class _PasswordSignInScreenState extends ConsumerState<PasswordSignInScreen> {
         ),
       ],
       actions: [
-        AmberButton(
+        AccentButton(
           key: const Key('password-sign-in-submit'),
           label: l10n.passwordSignInSubmit,
           isBusy: signIn.isLoading,

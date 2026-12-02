@@ -20,17 +20,17 @@ class TacticsBoardLook implements WorldLook<TacticsBoardLook> {
   factory TacticsBoardLook.forMode(TacticsBoardMode mode) => switch (mode) {
     TacticsBoardMode.play => TacticsBoardLook(
       chalk: NightMatchColors.chalk.withValues(alpha: 0.07),
-      me: NightMatchColors.amber.withValues(alpha: 0.35),
+      me: NightMatchColors.accent.withValues(alpha: 0.35),
       rival: NightMatchColors.rival.withValues(alpha: 0.35),
     ),
     TacticsBoardMode.show => TacticsBoardLook(
       chalk: NightMatchColors.chalk.withValues(alpha: 0.16),
-      me: NightMatchColors.amber.withValues(alpha: 0.70),
+      me: NightMatchColors.accent.withValues(alpha: 0.70),
       rival: NightMatchColors.rival.withValues(alpha: 0.70),
     ),
     TacticsBoardMode.win => TacticsBoardLook(
       chalk: NightMatchColors.chalk.withValues(alpha: 0.10),
-      me: NightMatchColors.amber.withValues(alpha: 0.90),
+      me: NightMatchColors.accent.withValues(alpha: 0.90),
       rival: NightMatchColors.rival.withValues(alpha: 0.35),
     ),
   };

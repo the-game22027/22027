@@ -90,7 +90,7 @@ class SquadFriendRow extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(MatchRadius.small),
               side: BorderSide(
-                color: NightMatchColors.amber.withValues(alpha: 0.5),
+                color: NightMatchColors.accent.withValues(alpha: 0.5),
               ),
             ),
             child: InkWell(
@@ -108,7 +108,7 @@ class SquadFriendRow extends StatelessWidget {
                       l10n.friendsPlayWithButton,
                       style: context.matchText.label.copyWith(
                         fontSize: 13,
-                        color: NightMatchColors.amber,
+                        color: NightMatchColors.accent,
                       ),
                     ),
                   ),

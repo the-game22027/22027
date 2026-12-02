@@ -9,7 +9,7 @@ import 'package:the_game/features/leaderboards/domain/models/leaderboard_row.dar
 import 'package:the_game/features/leaderboards/presentation/widgets/leaderboard_formats.dart';
 
 /// The board after the podium, the fourth place on, in one card with a hairline between players.
-/// The signed-in player's row is tinted and amber.
+/// The signed-in player's row is tinted and accent.
 class LeaderboardList extends StatelessWidget {
   const LeaderboardList({required this.rows, super.key});
 
@@ -42,7 +42,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: row.isMe
-        ? NightMatchColors.amber.withValues(alpha: 0.09)
+        ? NightMatchColors.accent.withValues(alpha: 0.09)
         : Colors.transparent,
     child: Padding(
       padding: const EdgeInsetsDirectional.symmetric(
@@ -75,7 +75,9 @@ class _Row extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: context.matchText.label.copyWith(
-                color: row.isMe ? NightMatchColors.amber : NightMatchColors.ink,
+                color: row.isMe
+                    ? NightMatchColors.accent
+                    : NightMatchColors.ink,
               ),
             ),
           ),
@@ -85,7 +87,7 @@ class _Row extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: context.matchText.digits.copyWith(
               fontSize: 16,
-              color: row.isMe ? NightMatchColors.amber : NightMatchColors.ink,
+              color: row.isMe ? NightMatchColors.accent : NightMatchColors.ink,
             ),
           ),
         ],

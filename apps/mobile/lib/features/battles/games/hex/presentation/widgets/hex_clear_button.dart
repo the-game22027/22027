@@ -6,7 +6,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// The "شيلها" button of `HexMyPick`: amber outline, filled while clear mode is on; a muted note
+/// The "شيلها" button of `HexMyPick`: accent outline, filled while clear mode is on; a muted note
 /// once the clear is used ([onTap] null).
 class HexClearButton extends StatelessWidget {
   const HexClearButton({
@@ -26,16 +26,16 @@ class HexClearButton extends StatelessWidget {
     final color = isUsed
         ? NightMatchColors.muted
         : isActive
-        ? NightMatchColors.onAmber
-        : NightMatchColors.amber;
+        ? NightMatchColors.onAccent
+        : NightMatchColors.accent;
     return Material(
-      color: isActive ? NightMatchColors.amber : NightMatchColors.raised,
+      color: isActive ? NightMatchColors.accent : NightMatchColors.raised,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(MatchRadius.medium),
         side: BorderSide(
           color: isUsed
               ? NightMatchColors.faintLine
-              : NightMatchColors.amber.withValues(alpha: isActive ? 1 : 0.55),
+              : NightMatchColors.accent.withValues(alpha: isActive ? 1 : 0.55),
           width: isUsed ? 1 : 1.5,
         ),
       ),

@@ -45,7 +45,7 @@ class RoomInviteBanner extends StatelessWidget {
           decoration: BoxDecoration(
             color: NightMatchColors.card,
             borderRadius: BorderRadius.circular(MatchRadius.medium),
-            border: Border.all(color: NightMatchColors.amber, width: 1.5),
+            border: Border.all(color: NightMatchColors.accent, width: 1.5),
             boxShadow: [
               BoxShadow(
                 color: NightMatchColors.pitchNight.withValues(alpha: 0.5),
@@ -83,8 +83,8 @@ class RoomInviteBanner extends StatelessWidget {
               const SizedBox(width: MatchSpacing.medium),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: NightMatchColors.amber,
-                  foregroundColor: NightMatchColors.onAmber,
+                  backgroundColor: NightMatchColors.accent,
+                  foregroundColor: NightMatchColors.onAccent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(MatchSpacing.small),
                   ),

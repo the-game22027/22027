@@ -47,7 +47,7 @@ class NoMatchesView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              AmberButton(
+              AccentButton(
                 label: l10n.matchesEmptyPlayButton,
                 onPressed: onPlayPressed,
               ),

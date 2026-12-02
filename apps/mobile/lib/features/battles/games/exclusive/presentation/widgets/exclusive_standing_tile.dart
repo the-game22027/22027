@@ -36,17 +36,17 @@ class ExclusiveStandingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isMe ? NightMatchColors.amber : NightMatchColors.rival;
+    final color = isMe ? NightMatchColors.accent : NightMatchColors.rival;
     return Container(
       height: 58,
       padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: isMe
-            ? NightMatchColors.amber.withValues(alpha: 0.08)
+            ? NightMatchColors.accent.withValues(alpha: 0.08)
             : NightMatchColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isMe ? NightMatchColors.amber : NightMatchColors.faintLine,
+          color: isMe ? NightMatchColors.accent : NightMatchColors.faintLine,
           width: isMe ? 1.5 : 1,
         ),
       ),

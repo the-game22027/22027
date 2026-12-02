@@ -20,7 +20,7 @@ class HostFooter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      AmberButton(
+      AccentButton(
         label: l10n.roomStartButton,
         isBusy: lobby.isBusy,
         onPressed: ref.read(lobbyViewModelProvider.notifier).startBattle,

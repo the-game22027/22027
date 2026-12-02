@@ -34,13 +34,13 @@ class GridTurnHeader extends StatelessWidget {
               vertical: 6,
             ),
             decoration: BoxDecoration(
-              color: NightMatchColors.amber,
+              color: NightMatchColors.accent,
               borderRadius: BorderRadius.circular(MatchRadius.pill),
             ),
             child: Text(
               l10n.gridMyTurnPill,
               style: context.matchText.label.copyWith(
-                color: NightMatchColors.onAmber,
+                color: NightMatchColors.onAccent,
               ),
             ),
           ),

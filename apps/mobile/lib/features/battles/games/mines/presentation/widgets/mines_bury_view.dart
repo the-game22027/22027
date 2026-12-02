@@ -55,7 +55,7 @@ class MinesBuryView extends StatelessWidget {
             : countSecondsLeft(round.buryDeadlineAt!, serverNow);
         final clockColor = leftSec <= 5
             ? NightMatchColors.wrong
-            : NightMatchColors.amber;
+            : NightMatchColors.accent;
 
         return BattleScaffold(
           world: const MinefieldWorld(mode: MinefieldMode.bury),

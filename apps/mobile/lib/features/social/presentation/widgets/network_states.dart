@@ -25,7 +25,7 @@ class NetworkOfflineBanner extends StatelessWidget {
           color: NightMatchColors.warningStrip,
           borderRadius: BorderRadius.circular(MatchRadius.medium),
           border: Border.all(
-            color: NightMatchColors.amber.withValues(alpha: 0.4),
+            color: NightMatchColors.accent.withValues(alpha: 0.4),
           ),
         ),
         child: Text(

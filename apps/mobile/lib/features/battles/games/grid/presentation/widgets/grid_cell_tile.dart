@@ -52,15 +52,15 @@ class GridCellTile extends StatelessWidget {
     var isDashedSample = false;
 
     if (owner == youId) {
-      bg = NightMatchColors.amber;
+      bg = NightMatchColors.accent;
       borderColor = null;
-      fg = NightMatchColors.onAmber;
+      fg = NightMatchColors.onAccent;
       top = l10n.battleYou;
       label = claimedName ?? '✓';
       if (isWin) {
         boxShadow = [
           BoxShadow(
-            color: NightMatchColors.amber.withValues(alpha: 0.60),
+            color: NightMatchColors.accent.withValues(alpha: 0.60),
             blurRadius: 18,
           ),
         ];
@@ -81,14 +81,14 @@ class GridCellTile extends StatelessWidget {
       }
     } else if (isSelected) {
       bg = NightMatchColors.raisedHigh;
-      borderColor = NightMatchColors.amber;
+      borderColor = NightMatchColors.accent;
       borderWidth = 2;
-      fg = NightMatchColors.amber;
+      fg = NightMatchColors.accent;
       top = l10n.gridCellSelectedTop;
       label = isRtl ? '؟' : '?';
       boxShadow = [
         BoxShadow(
-          color: NightMatchColors.amber.withValues(alpha: 0.35),
+          color: NightMatchColors.accent.withValues(alpha: 0.35),
           blurRadius: 16,
         ),
       ];

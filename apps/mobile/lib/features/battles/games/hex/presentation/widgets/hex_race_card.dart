@@ -7,8 +7,8 @@ import 'package:the_game/features/battles/games/hex/presentation/widgets/hex_boa
 import 'package:the_game/features/battles/games/hex/presentation/widgets/hex_cell_painter.dart';
 import 'package:the_game/features/battles/games/hex/presentation/widgets/hex_cell_style.dart';
 
-/// What a notice in the race card is about: a right name with the wrong letter (amber), a
-/// wrong name (red), a cleared cell (amber), or the server's random pick (plain).
+/// What a notice in the race card is about: a right name with the wrong letter (accent), a
+/// wrong name (red), a cleared cell (accent), or the server's random pick (plain).
 enum HexNoticeTone { letter, wrong, clear, info }
 
 class HexNotice {
@@ -47,7 +47,7 @@ class HexRaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final noticeColor = switch (notice?.tone) {
       HexNoticeTone.wrong => NightMatchColors.wrong,
-      HexNoticeTone.letter || HexNoticeTone.clear => NightMatchColors.amber,
+      HexNoticeTone.letter || HexNoticeTone.clear => NightMatchColors.accent,
       _ => NightMatchColors.ink,
     };
     return Container(
@@ -62,8 +62,8 @@ class HexRaceCard extends StatelessWidget {
           color: isLocked
               ? NightMatchColors.wrong
               : isCleared
-              ? NightMatchColors.amber
-              : NightMatchColors.amber.withValues(alpha: 0.55),
+              ? NightMatchColors.accent
+              : NightMatchColors.accent.withValues(alpha: 0.55),
           width: 1.5,
         ),
       ),
@@ -78,14 +78,14 @@ class HexRaceCard extends StatelessWidget {
                 child: CustomPaint(
                   painter: HexCellPainter(
                     HexCellStyle(
-                      fill: NightMatchColors.amber,
+                      fill: NightMatchColors.accent,
                       stroke: Color.lerp(
-                        NightMatchColors.amber,
+                        NightMatchColors.accent,
                         NightMatchColors.ink,
                         0.8,
                       )!,
                       strokeWidth: 2,
-                      letterColor: NightMatchColors.onAmber,
+                      letterColor: NightMatchColors.onAccent,
                     ),
                     HexBoardGeometry.result,
                   ),
@@ -95,7 +95,7 @@ class HexRaceCard extends StatelessWidget {
                       style: context.matchText.headline.copyWith(
                         fontSize: 24,
                         height: 1,
-                        color: NightMatchColors.onAmber,
+                        color: NightMatchColors.onAccent,
                       ),
                     ),
                   ),
@@ -111,7 +111,7 @@ class HexRaceCard extends StatelessWidget {
                       style: context.matchText.label.copyWith(
                         fontSize: 11.5,
                         color: isCleared
-                            ? NightMatchColors.amber
+                            ? NightMatchColors.accent
                             : NightMatchColors.muted,
                       ),
                     ),

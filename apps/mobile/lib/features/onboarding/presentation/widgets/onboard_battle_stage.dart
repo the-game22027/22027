@@ -39,7 +39,7 @@ class OnboardBattleStage extends StatelessWidget {
         NightMatchColors.wrong,
       ),
       OnboardingAnswerVerdict.idle => (
-        NightMatchColors.amber,
+        NightMatchColors.accent,
         l10n.onboardingBattleVerdictIdle,
         NightMatchColors.muted,
       ),
@@ -125,7 +125,7 @@ class OnboardBattleStage extends StatelessWidget {
             SizedBox.square(
               dimension: MatchSizes.buttonHeight,
               child: Material(
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
                 borderRadius: BorderRadius.circular(MatchRadius.medium),
                 child: InkWell(
                   key: const Key('onboarding-answer-submit'),
@@ -137,7 +137,7 @@ class OnboardBattleStage extends StatelessWidget {
                     child: const Icon(
                       Icons.arrow_forward_rounded,
                       size: 22,
-                      color: NightMatchColors.onAmber,
+                      color: NightMatchColors.onAccent,
                     ),
                   ),
                 ),

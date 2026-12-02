@@ -38,12 +38,12 @@ class ExclusiveListCard extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: isSelected
-                ? NightMatchColors.amber.withValues(alpha: 0.08)
+                ? NightMatchColors.accent.withValues(alpha: 0.08)
                 : NightMatchColors.card,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelected
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.faintLine,
               width: isSelected ? 1.5 : 1,
             ),
@@ -68,7 +68,7 @@ class ExclusiveListCard extends StatelessWidget {
                       '$answerCount',
                       style: context.matchText.digits.copyWith(
                         fontSize: 28,
-                        color: NightMatchColors.amber,
+                        color: NightMatchColors.accent,
                       ),
                     ),
                     Text(

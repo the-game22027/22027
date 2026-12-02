@@ -7,7 +7,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The jump in `ThreadPlay`: an amber button while you have it and are not in the last room,
+/// The jump in `ThreadPlay`: an accent button while you have it and are not in the last room,
 /// otherwise a note saying why not (in use, used, or the last room).
 class ThreadJumpControl extends StatelessWidget {
   const ThreadJumpControl({
@@ -34,13 +34,13 @@ class ThreadJumpControl extends StatelessWidget {
         color: NightMatchColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(MatchRadius.medium),
-          side: const BorderSide(color: NightMatchColors.amber, width: 1.5),
+          side: const BorderSide(color: NightMatchColors.accent, width: 1.5),
         ),
         child: InkWell(
           onTap: onJump,
           borderRadius: BorderRadius.circular(MatchRadius.medium),
           child: _JumpRow(
-            iconColor: NightMatchColors.amber,
+            iconColor: NightMatchColors.accent,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +49,7 @@ class ThreadJumpControl extends StatelessWidget {
                   l10n.threadJumpButton,
                   style: context.matchText.label.copyWith(
                     fontSize: 15,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   ),
                 ),
                 Text(
@@ -75,20 +75,20 @@ class ThreadJumpControl extends StatelessWidget {
         borderRadius: BorderRadius.circular(MatchRadius.medium),
         border: Border.all(
           color: isJumping
-              ? NightMatchColors.amber.withValues(alpha: 0.55)
+              ? NightMatchColors.accent.withValues(alpha: 0.55)
               : NightMatchColors.faintLine,
           width: isJumping ? 1.5 : 1,
         ),
       ),
       child: _JumpRow(
         iconColor: isJumping
-            ? NightMatchColors.amber
+            ? NightMatchColors.accent
             : NightMatchColors.disabled,
         child: Text(
           note,
           style: context.matchText.caption.copyWith(
             fontSize: 13,
-            color: isJumping ? NightMatchColors.amber : NightMatchColors.muted,
+            color: isJumping ? NightMatchColors.accent : NightMatchColors.muted,
           ),
         ),
       ),

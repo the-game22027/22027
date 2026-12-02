@@ -31,16 +31,16 @@ class MinefieldLook implements WorldLook<MinefieldLook> {
 
   factory MinefieldLook.of(MinefieldMode mode) => switch (mode) {
     MinefieldMode.bury => MinefieldLook(
-      topGlow: NightMatchColors.amber.withValues(alpha: 0.12),
-      centerGlow: NightMatchColors.amber.withValues(alpha: 0.06),
+      topGlow: NightMatchColors.accent.withValues(alpha: 0.12),
+      centerGlow: NightMatchColors.accent.withValues(alpha: 0.06),
       pitchLine: NightMatchColors.chalk.withValues(alpha: 0.07),
-      radarRing: NightMatchColors.amber.withValues(alpha: 0.12),
-      mineStroke: NightMatchColors.amber.withValues(alpha: 0.22),
+      radarRing: NightMatchColors.accent.withValues(alpha: 0.12),
+      mineStroke: NightMatchColors.accent.withValues(alpha: 0.22),
       blastStroke: NightMatchColors.wrong.withValues(alpha: 0),
       tint: NightMatchColors.pitchNight.withValues(alpha: 0),
     ),
     MinefieldMode.play => MinefieldLook(
-      topGlow: NightMatchColors.amber.withValues(alpha: 0.08),
+      topGlow: NightMatchColors.accent.withValues(alpha: 0.08),
       centerGlow: NightMatchColors.chalk.withValues(alpha: 0.04),
       pitchLine: NightMatchColors.chalk.withValues(alpha: 0.06),
       radarRing: NightMatchColors.chalk.withValues(alpha: 0.07),
@@ -77,10 +77,10 @@ class MinefieldLook implements WorldLook<MinefieldLook> {
     ),
     MinefieldMode.win => MinefieldLook(
       topGlow: NightMatchColors.right.withValues(alpha: 0.20),
-      centerGlow: NightMatchColors.amber.withValues(alpha: 0.14),
+      centerGlow: NightMatchColors.accent.withValues(alpha: 0.14),
       pitchLine: NightMatchColors.chalk.withValues(alpha: 0.12),
       radarRing: NightMatchColors.right.withValues(alpha: 0.24),
-      mineStroke: NightMatchColors.amber.withValues(alpha: 0.28),
+      mineStroke: NightMatchColors.accent.withValues(alpha: 0.28),
       blastStroke: NightMatchColors.wrong.withValues(alpha: 0),
       tint: NightMatchColors.pitchNight.withValues(alpha: 0),
     ),

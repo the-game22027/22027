@@ -171,7 +171,7 @@ class _ExclusiveWriteViewState extends State<ExclusiveWriteView> {
                 ? l10n.exclusiveNameSend
                 : l10n.exclusiveReadSend,
             accent: readTarget == null
-                ? NightMatchColors.amber
+                ? NightMatchColors.accent
                 : NightMatchColors.rival,
             isEnabled:
                 !_isLocked &&

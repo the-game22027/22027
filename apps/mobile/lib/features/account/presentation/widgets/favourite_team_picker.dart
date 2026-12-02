@@ -57,7 +57,7 @@ class FavouriteTeamPicker extends StatelessWidget {
       borderRadius: BorderRadius.circular(MatchRadius.medium),
       side: BorderSide(
         color: selectedTeam != null
-            ? NightMatchColors.amber
+            ? NightMatchColors.accent
             : NightMatchColors.line,
         width: 1.5,
       ),
@@ -99,7 +99,7 @@ class FavouriteTeamPicker extends StatelessWidget {
                       Icons.search_rounded,
                       size: 20,
                       color: selectedTeam != null
-                          ? NightMatchColors.amber
+                          ? NightMatchColors.accent
                           : NightMatchColors.muted,
                     ),
                     const SizedBox(width: MatchSpacing.small),

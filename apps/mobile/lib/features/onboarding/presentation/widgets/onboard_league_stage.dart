@@ -78,7 +78,7 @@ class OnboardLeagueStage extends StatelessWidget {
         const SizedBox(height: MatchSpacing.large),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
             borderRadius: BorderRadius.circular(MatchRadius.pill),
           ),
           child: Padding(
@@ -92,14 +92,14 @@ class OnboardLeagueStage extends StatelessWidget {
                 const Icon(
                   Icons.emoji_events_outlined,
                   size: 16,
-                  color: NightMatchColors.onAmber,
+                  color: NightMatchColors.onAccent,
                 ),
                 const SizedBox(width: MatchSpacing.small),
                 Text(
                   l10n.onboardingLeaguePrizePill,
                   style: context.matchText.label.copyWith(
                     fontSize: 13,
-                    color: NightMatchColors.onAmber,
+                    color: NightMatchColors.onAccent,
                   ),
                 ),
               ],

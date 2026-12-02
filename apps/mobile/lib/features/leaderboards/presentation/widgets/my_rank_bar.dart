@@ -9,7 +9,7 @@ import 'package:the_game/features/leaderboards/presentation/widgets/leaderboard_
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The signed-in player's standing, a card that sits right on the nav bar: where they are, what
-/// gets them one place higher, and their points. Amber-lit like the bar's chosen tab.
+/// gets them one place higher, and their points. Accent-lit like the bar's chosen tab.
 class MyRankBar extends StatelessWidget {
   const MyRankBar({required this.board, super.key});
 
@@ -32,10 +32,10 @@ class MyRankBar extends StatelessWidget {
     return GlassEdge(
       borderRadius: BorderRadius.circular(MatchRadius.large),
       color: Color.alphaBlend(
-        NightMatchColors.amber.withValues(alpha: 0.10),
+        NightMatchColors.accent.withValues(alpha: 0.10),
         NightMatchColors.card,
       ),
-      edgeColor: NightMatchColors.amber,
+      edgeColor: NightMatchColors.accent,
       child: Padding(
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: MatchSpacing.medium,
@@ -51,7 +51,7 @@ class MyRankBar extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 style: context.matchText.digits.copyWith(
                   fontSize: 20,
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                 ),
               ),
             ),
@@ -77,7 +77,7 @@ class MyRankBar extends StatelessWidget {
               textDirection: TextDirection.ltr,
               style: context.matchText.digits.copyWith(
                 fontSize: 20,
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
               ),
             ),
           ],

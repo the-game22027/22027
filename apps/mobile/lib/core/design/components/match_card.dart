@@ -70,7 +70,7 @@ class MatchCard extends StatelessWidget {
     final hasDot =
         state == MatchCardState.predicted || state == MatchCardState.live;
     final footerColor = switch (state) {
-      MatchCardState.finished => NightMatchColors.amber,
+      MatchCardState.finished => NightMatchColors.accent,
       MatchCardState.postponed => NightMatchColors.yellowCard,
       _ => NightMatchColors.muted,
     };

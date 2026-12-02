@@ -72,7 +72,7 @@ class ImposterOthersTurnCard extends StatelessWidget {
 }
 
 /// What happened to your clue (`ImposterMyClue`, `ImposterRefused`): the rule, a refusal in red,
-/// or the clue you said in amber.
+/// or the clue you said in accent.
 enum ImposterFeedTone { muted, wrong, mine }
 
 class ImposterFeedLine extends StatelessWidget {
@@ -85,7 +85,7 @@ class ImposterFeedLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = switch (tone) {
       ImposterFeedTone.wrong => NightMatchColors.wrong,
-      ImposterFeedTone.mine => NightMatchColors.amber,
+      ImposterFeedTone.mine => NightMatchColors.accent,
       ImposterFeedTone.muted => NightMatchColors.muted,
     };
     return Semantics(

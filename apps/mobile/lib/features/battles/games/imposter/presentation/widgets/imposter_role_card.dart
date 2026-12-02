@@ -26,7 +26,7 @@ class ImposterRoleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final color = isImposter ? NightMatchColors.wrong : NightMatchColors.amber;
+    final color = isImposter ? NightMatchColors.wrong : NightMatchColors.accent;
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -91,14 +91,14 @@ class ImposterRoleCard extends StatelessWidget {
               onPressed: onReady,
               style: FilledButton.styleFrom(
                 minimumSize: const Size(180, 52),
-                backgroundColor: NightMatchColors.amber,
-                foregroundColor: NightMatchColors.onAmber,
+                backgroundColor: NightMatchColors.accent,
+                foregroundColor: NightMatchColors.onAccent,
               ),
               child: Text(
                 '${l10n.imposterRoleReady} '
                 '0:${secondsLeft.toString().padLeft(2, '0')}',
                 style: context.matchText.button.copyWith(
-                  color: NightMatchColors.onAmber,
+                  color: NightMatchColors.onAccent,
                 ),
               ),
             ),

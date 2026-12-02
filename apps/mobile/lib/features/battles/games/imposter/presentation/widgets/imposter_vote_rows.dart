@@ -101,7 +101,7 @@ class _VoteRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: context.matchText.label.copyWith(
                 fontSize: 12.5,
-                color: isMe ? NightMatchColors.amber : NightMatchColors.ink,
+                color: isMe ? NightMatchColors.accent : NightMatchColors.ink,
               ),
             ),
           ),
@@ -152,7 +152,7 @@ class _VoteRow extends StatelessWidget {
               style: context.matchText.digits.copyWith(
                 fontSize: 13,
                 color: points > 0
-                    ? NightMatchColors.amber
+                    ? NightMatchColors.accent
                     : NightMatchColors.disabled,
               ),
             ),

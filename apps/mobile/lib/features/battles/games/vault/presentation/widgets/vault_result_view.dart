@@ -34,7 +34,7 @@ class VaultResultView extends StatelessWidget {
     final yourPoints = result.pointsByParticipant[battle.youParticipantId] ?? 0;
 
     final (headline, accent) = youWon
-        ? (l10n.vaultOpenedByYouTitle, NightMatchColors.amber)
+        ? (l10n.vaultOpenedByYouTitle, NightMatchColors.accent)
         : winnerName != null
         ? (l10n.vaultOpenedByRivalTitle(winnerName), NightMatchColors.rival)
         : (l10n.vaultNobodyOpenedTitle, NightMatchColors.muted);
@@ -157,7 +157,7 @@ class VaultResultView extends StatelessWidget {
                             '${code[i]}',
                             style: context.matchText.digits.copyWith(
                               fontSize: 20,
-                              color: NightMatchColors.amber,
+                              color: NightMatchColors.accent,
                             ),
                           ),
                         ),

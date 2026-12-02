@@ -34,7 +34,7 @@ class RpsChoiceCard extends StatelessWidget {
     required this.choice,
     this.isLit = false,
     this.isDimmed = false,
-    this.color = NightMatchColors.amber,
+    this.color = NightMatchColors.accent,
     this.owner,
     this.onTap,
     this.iconSize = 48,

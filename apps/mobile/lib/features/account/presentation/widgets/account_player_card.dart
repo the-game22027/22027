@@ -31,7 +31,7 @@ class AccountPlayerCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: NightMatchColors.card,
           borderRadius: BorderRadius.circular(MatchRadius.card),
-          border: Border.all(color: NightMatchColors.amber, width: 1.5),
+          border: Border.all(color: NightMatchColors.accent, width: 1.5),
         ),
         child: Stack(
           children: [
@@ -46,8 +46,8 @@ class AccountPlayerCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        NightMatchColors.amber.withValues(alpha: 0.18),
-                        NightMatchColors.amber.withValues(alpha: 0),
+                        NightMatchColors.accent.withValues(alpha: 0.18),
+                        NightMatchColors.accent.withValues(alpha: 0),
                       ],
                     ),
                   ),
@@ -113,7 +113,7 @@ class AccountPlayerCard extends StatelessWidget {
                               l10n.accountEditButton,
                               style: context.matchText.label.copyWith(
                                 fontSize: 13,
-                                color: NightMatchColors.amber,
+                                color: NightMatchColors.accent,
                               ),
                             ),
                           ),

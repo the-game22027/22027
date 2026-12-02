@@ -120,12 +120,12 @@ class _PotStepChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = isActive
-        ? NightMatchColors.amber
+        ? NightMatchColors.accent
         : isPassed
         ? NightMatchColors.raisedHigh
         : NightMatchColors.card.withValues(alpha: 0);
     final fg = isActive
-        ? NightMatchColors.onAmber
+        ? NightMatchColors.onAccent
         : isPassed
         ? NightMatchColors.muted
         : NightMatchColors.ink.withValues(alpha: 0.55);
@@ -137,7 +137,9 @@ class _PotStepChip extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(MatchSpacing.small),
         border: Border.all(
-          color: isActive ? NightMatchColors.amber : NightMatchColors.faintLine,
+          color: isActive
+              ? NightMatchColors.accent
+              : NightMatchColors.faintLine,
         ),
       ),
       child: Text(

@@ -5,7 +5,7 @@ import 'package:the_game/core/models/game_type.dart';
 
 /// Each game's colour on its card and sheet (artboard `PlayHome`), taken from its world.
 Color findGameAccentColor(GameType gameType) => switch (gameType) {
-  GameType.buzzer => NightMatchColors.amber,
+  GameType.buzzer => NightMatchColors.accent,
   GameType.whoIsPlayer || GameType.career => NightMatchColors.floodlight,
   GameType.grid => NightMatchColors.chalk,
   GameType.vault => const Color(0xFFC9D6E3),

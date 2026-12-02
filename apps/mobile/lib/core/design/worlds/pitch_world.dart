@@ -49,14 +49,14 @@ class PitchLook implements WorldLook<PitchLook> {
   static const lightsOnLook = PitchLook(
     glow: 1,
     markings: 1,
-    lamp: Color(0xFFFFF5DB),
-    lampGlow: Color(0xE6FFEDB2),
+    lamp: Color(0xFFE8F0FF),
+    lampGlow: Color(0xE6C4DAFF),
   );
   static const lightsOffLook = PitchLook(
     glow: 0,
     markings: 0.3,
-    lamp: Color(0xFF3D4A42),
-    lampGlow: Color(0x00FFEDB2),
+    lamp: Color(0xFF404C71),
+    lampGlow: Color(0x00C4DAFF),
   );
 
   /// Strength of the floodlight wash over the top half (0–1).
@@ -96,7 +96,7 @@ class PitchPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final space = DesignSpace(size);
-    const light = Color(0xFFFFF2D1);
+    const light = Color(0xFFE4ECFF);
     paintRadialGlow(
       canvas,
       space.rect(-185, -360, 760, 620),

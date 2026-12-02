@@ -40,7 +40,7 @@ class AuctionProofHeader extends StatelessWidget {
     final edge = isAllIn
         ? NightMatchColors.yellowCard
         : isMine
-        ? NightMatchColors.amber.withValues(alpha: 0.55)
+        ? NightMatchColors.accent.withValues(alpha: 0.55)
         : NightMatchColors.rival.withValues(alpha: 0.55);
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
@@ -67,12 +67,12 @@ class AuctionProofHeader extends StatelessWidget {
                         ? l10n.auctionProofMine(bid)
                         : l10n.auctionProofRival(rivalName, bid),
                     color: isAllIn || isMine
-                        ? NightMatchColors.onAmber
+                        ? NightMatchColors.onAccent
                         : NightMatchColors.rival,
                     background: isAllIn
                         ? NightMatchColors.yellowCard
                         : isMine
-                        ? NightMatchColors.amber
+                        ? NightMatchColors.accent
                         : NightMatchColors.raised,
                   ),
                 ),

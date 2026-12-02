@@ -42,7 +42,7 @@ class RoomLengthPicker extends StatelessWidget {
                     borderRadius: BorderRadius.circular(MatchRadius.medium),
                     border: Border.all(
                       color: length == selected
-                          ? NightMatchColors.amber
+                          ? NightMatchColors.accent
                           : NightMatchColors.faintLine,
                       width: 1.5,
                     ),

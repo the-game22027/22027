@@ -4,7 +4,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/radar/domain/models/radar_tile.dart';
 
-/// One tile of a reading (artboard `RadarHunt`): green for a hit, amber for near, dark for a
+/// One tile of a reading (artboard `RadarHunt`): green for a hit, yellow for near, dark for a
 /// miss, with the guessed player's value and, on a number, which way the hidden player lies. The
 /// server sends the state, the value and the arrow; nothing here is worked out.
 class RadarTileCell extends StatelessWidget {
@@ -19,7 +19,10 @@ class RadarTileCell extends StatelessWidget {
         NightMatchColors.right,
         NightMatchColors.pitchNight,
       ),
-      RadarTileState.near => (NightMatchColors.amber, NightMatchColors.onAmber),
+      RadarTileState.near => (
+        NightMatchColors.yellowCard,
+        NightMatchColors.onAccent,
+      ),
       RadarTileState.miss => (
         NightMatchColors.raisedHigh,
         NightMatchColors.ink,

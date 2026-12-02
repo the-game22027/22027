@@ -142,7 +142,7 @@ class _RoundTabButton extends StatelessWidget {
     final tabTitle = round.title.isEmpty
         ? l10n.battleRoundNumber(round.roundNo)
         : splitLineupTitle(round.title, l10n).heading;
-    final fg = isSelected ? NightMatchColors.onAmber : NightMatchColors.ink;
+    final fg = isSelected ? NightMatchColors.onAccent : NightMatchColors.ink;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -152,7 +152,7 @@ class _RoundTabButton extends StatelessWidget {
           vertical: 4,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? NightMatchColors.amber : NightMatchColors.card,
+          color: isSelected ? NightMatchColors.accent : NightMatchColors.card,
           borderRadius: BorderRadius.circular(MatchRadius.pill),
           border: Border.all(color: NightMatchColors.line),
         ),

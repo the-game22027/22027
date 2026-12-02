@@ -47,7 +47,7 @@ class RallyPitchPainter extends CustomPainter {
       on: space.length(look.isLaneDotted ? 2 : 8),
       off: space.length(look.isLaneDotted ? 6 : 8),
     );
-    _paintSpot(canvas, space, _meSpot, NightMatchColors.amber, look.meLit);
+    _paintSpot(canvas, space, _meSpot, NightMatchColors.accent, look.meLit);
     _paintSpot(
       canvas,
       space,

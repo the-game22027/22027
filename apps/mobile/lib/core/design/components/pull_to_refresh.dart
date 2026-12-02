@@ -34,7 +34,7 @@ class PullToRefresh extends StatelessWidget {
   Widget build(BuildContext context) => RefreshIndicator(
     onRefresh: _refreshAtLeastAWhile,
     edgeOffset: edgeOffset,
-    color: NightMatchColors.amber,
+    color: NightMatchColors.accent,
     backgroundColor: NightMatchColors.card,
     child: child,
   );

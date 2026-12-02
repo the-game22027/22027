@@ -169,10 +169,10 @@ class OwnPredictionCard extends StatelessWidget {
                       ? l10n.predictionsPointsEarnedPill(points)
                       : '0',
                   background: points > 0
-                      ? NightMatchColors.amber
+                      ? NightMatchColors.accent
                       : NightMatchColors.raised,
                   color: points > 0
-                      ? NightMatchColors.onAmber
+                      ? NightMatchColors.onAccent
                       : NightMatchColors.muted,
                 ),
               ],

@@ -4,7 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
 /// Everything read or tapped sits on a solid card, never on the world behind it
-/// (`docs/design/README.md`). [isHighlighted] draws the amber edge (my row, the main choice).
+/// (`docs/design/README.md`). [isHighlighted] draws the accent edge (my row, the main choice).
 class SolidCard extends StatelessWidget {
   const SolidCard({
     required this.child,
@@ -25,7 +25,7 @@ class SolidCard extends StatelessWidget {
       color: NightMatchColors.card,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(
-        color: isHighlighted ? NightMatchColors.amber : NightMatchColors.line,
+        color: isHighlighted ? NightMatchColors.accent : NightMatchColors.line,
         width: isHighlighted ? 1.5 : 1,
       ),
     ),

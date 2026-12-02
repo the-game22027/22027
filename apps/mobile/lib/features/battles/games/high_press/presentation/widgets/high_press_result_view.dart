@@ -32,7 +32,7 @@ class HighPressResultView extends StatelessWidget {
         ? l10n.highPressPointsForMe(round.pot)
         : l10n.highPressPointsForRival(round.pot, rivalName);
     final pointsColor = round.didIWin
-        ? NightMatchColors.amber
+        ? NightMatchColors.accent
         : NightMatchColors.rival;
     final hasProof = round.outcome != 'TURN_TIMEOUT' && round.proverId != null;
 

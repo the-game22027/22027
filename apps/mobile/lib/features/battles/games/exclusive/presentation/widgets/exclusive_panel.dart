@@ -56,7 +56,7 @@ class ExclusivePanel extends StatelessWidget {
             prompt: prompt,
             deadline: deadline!,
             totalTime: totalTime,
-            accent: NightMatchColors.amber,
+            accent: NightMatchColors.accent,
           )
         else
           Text(

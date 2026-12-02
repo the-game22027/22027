@@ -47,7 +47,7 @@ class FriendProfileActions extends StatelessWidget {
           UserRelationship.none => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AmberButton(
+              AccentButton(
                 key: const Key('profile-add-friend'),
                 label: l10n.friendsAddButton,
                 onPressed: isBusy ? null : onAddFriend,
@@ -80,7 +80,7 @@ class FriendProfileActions extends StatelessWidget {
           UserRelationship.requestReceived => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AmberButton(
+              AccentButton(
                 key: const Key('profile-accept-request'),
                 label: l10n.friendsAcceptButton,
                 onPressed: isBusy ? null : onAcceptRequest,
@@ -109,7 +109,7 @@ class FriendProfileActions extends StatelessWidget {
           UserRelationship.friends => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AmberButton(
+              AccentButton(
                 key: const Key('profile-play-with'),
                 label: l10n.friendsPlayWithButton,
                 onPressed: isBusy ? null : onPlayWith,

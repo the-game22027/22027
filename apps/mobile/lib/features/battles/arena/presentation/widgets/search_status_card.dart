@@ -39,7 +39,7 @@ class SearchStatusCard extends StatelessWidget {
                   formatClock(elapsed),
                   style: context.matchText.digits.copyWith(
                     fontSize: 36,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   ),
                 ),
                 const SizedBox(height: MatchSpacing.small),

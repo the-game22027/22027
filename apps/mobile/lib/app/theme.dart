@@ -17,8 +17,8 @@ ThemeData buildNightMatchTheme() {
     fontFamily: 'ReadexPro',
     scaffoldBackgroundColor: NightMatchColors.pitchNight,
     colorScheme: const ColorScheme.dark(
-      primary: NightMatchColors.amber,
-      onPrimary: NightMatchColors.onAmber,
+      primary: NightMatchColors.accent,
+      onPrimary: NightMatchColors.onAccent,
       secondary: NightMatchColors.rival,
       surface: NightMatchColors.card,
       onSurface: NightMatchColors.ink,
@@ -51,7 +51,10 @@ ThemeData buildNightMatchTheme() {
       border: fieldShape,
       enabledBorder: fieldShape,
       focusedBorder: fieldShape.copyWith(
-        borderSide: const BorderSide(color: NightMatchColors.amber, width: 1.5),
+        borderSide: const BorderSide(
+          color: NightMatchColors.accent,
+          width: 1.5,
+        ),
       ),
       errorBorder: fieldShape.copyWith(
         borderSide: const BorderSide(color: NightMatchColors.wrong, width: 1.5),
@@ -59,7 +62,7 @@ ThemeData buildNightMatchTheme() {
       hintStyle: const TextStyle(color: NightMatchColors.muted),
     ),
     textSelectionTheme: const TextSelectionThemeData(
-      cursorColor: NightMatchColors.amber,
+      cursorColor: NightMatchColors.accent,
     ),
     extensions: const [MatchTypography.nightMatch],
   );

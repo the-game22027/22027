@@ -56,7 +56,7 @@ class NetworkRequestsSections extends StatelessWidget {
           NetworkSectionHeading(
             title: l10n.networkIncomingHeading,
             count: incoming.length,
-            countColor: NightMatchColors.amber,
+            countColor: NightMatchColors.accent,
           ),
           const SizedBox(height: MatchSpacing.small),
           for (var index = 0; index < incoming.length; index++) ...[

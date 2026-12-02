@@ -8,7 +8,7 @@ enum ThreadFeedTone {
   right(NightMatchColors.right),
   wrong(NightMatchColors.wrong),
   rival(NightMatchColors.rival),
-  jump(NightMatchColors.amber),
+  jump(NightMatchColors.accent),
   muted(NightMatchColors.muted);
 
   const ThreadFeedTone(this.color);

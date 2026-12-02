@@ -33,7 +33,7 @@ class AuctionBidBoard extends StatelessWidget {
     final bid = round.currentBid;
     final holderIsMe = round.currentBidderId == youId;
     final turnColor = isMyTurn
-        ? NightMatchColors.amber
+        ? NightMatchColors.accent
         : NightMatchColors.rival;
     return Container(
       padding: const EdgeInsetsDirectional.all(MatchSpacing.large),
@@ -57,7 +57,7 @@ class AuctionBidBoard extends StatelessWidget {
                         ? l10n.auctionBidMyTurn
                         : l10n.auctionBidRivalTurn(rivalName),
                     color: isMyTurn
-                        ? NightMatchColors.onAmber
+                        ? NightMatchColors.onAccent
                         : NightMatchColors.pitchNight,
                     background: turnColor,
                   ),
@@ -94,7 +94,7 @@ class AuctionBidBoard extends StatelessWidget {
                   color: bid == null
                       ? NightMatchColors.muted
                       : holderIsMe
-                      ? NightMatchColors.amber
+                      ? NightMatchColors.accent
                       : NightMatchColors.rival,
                 ),
               ),
@@ -141,10 +141,10 @@ class AuctionBidBoard extends StatelessWidget {
                       bid.amount,
                     ),
                     bid.participantId == youId
-                        ? NightMatchColors.amber
+                        ? NightMatchColors.accent
                         : NightMatchColors.rival,
                     (bid.participantId == youId
-                            ? NightMatchColors.amber
+                            ? NightMatchColors.accent
                             : NightMatchColors.rival)
                         .withValues(alpha: 0.4),
                   ),

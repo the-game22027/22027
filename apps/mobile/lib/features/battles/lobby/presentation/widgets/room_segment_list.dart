@@ -106,7 +106,7 @@ class _NumberBadge extends StatelessWidget {
       '$number',
       style: context.matchText.digits.copyWith(
         fontSize: 13,
-        color: NightMatchColors.amber,
+        color: NightMatchColors.accent,
       ),
     ),
   );

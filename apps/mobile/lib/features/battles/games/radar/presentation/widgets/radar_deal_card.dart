@@ -6,7 +6,7 @@ import 'package:the_game/features/battles/games/radar/domain/models/radar_axis.d
 import 'package:the_game/features/battles/games/radar/domain/models/radar_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// One dealt player (artboard `RadarDeal`): the name, a meta line and three honours. The amber
+/// One dealt player (artboard `RadarDeal`): the name, a meta line and three honours. The accent
 /// edge marks the card you will hide. Every value is the server's, in your language.
 class RadarDealCard extends StatelessWidget {
   const RadarDealCard({
@@ -64,11 +64,11 @@ class RadarDealCard extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: isChosen
-                ? NightMatchColors.amber.withValues(alpha: 0.08)
+                ? NightMatchColors.accent.withValues(alpha: 0.08)
                 : NightMatchColors.card,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isChosen ? NightMatchColors.amber : NightMatchColors.line,
+              color: isChosen ? NightMatchColors.accent : NightMatchColors.line,
               width: isChosen ? 1.5 : 1,
             ),
           ),

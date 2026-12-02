@@ -123,7 +123,7 @@ class NetworkIncomingCard extends StatelessWidget {
           ),
           const SizedBox(width: MatchSpacing.medium),
           Material(
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
             borderRadius: BorderRadius.circular(MatchRadius.small + 2),
             child: InkWell(
               key: Key('network-accept-${request.id}'),
@@ -139,7 +139,7 @@ class NetworkIncomingCard extends StatelessWidget {
                     child: Text(
                       l10n.networkAcceptButton,
                       style: context.matchText.label.copyWith(
-                        color: NightMatchColors.onAmber,
+                        color: NightMatchColors.onAccent,
                       ),
                     ),
                   ),

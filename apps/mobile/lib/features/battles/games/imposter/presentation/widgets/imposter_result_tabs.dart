@@ -61,9 +61,9 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isShown ? NightMatchColors.onAmber : NightMatchColors.ink;
+    final color = isShown ? NightMatchColors.onAccent : NightMatchColors.ink;
     return Material(
-      color: isShown ? NightMatchColors.amber : NightMatchColors.card,
+      color: isShown ? NightMatchColors.accent : NightMatchColors.card,
       shape: const StadiumBorder(
         side: BorderSide(color: NightMatchColors.line),
       ),

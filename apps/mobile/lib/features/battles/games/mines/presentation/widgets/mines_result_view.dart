@@ -48,7 +48,7 @@ class MinesResultView extends StatelessWidget {
     final headlineColor = iWon
         ? NightMatchColors.right
         : isDraw
-        ? NightMatchColors.amber
+        ? NightMatchColors.accent
         : NightMatchColors.rival;
     final reveal = readMinesReveal(result.reveal);
     final reason = switch (reveal.reason) {
@@ -106,7 +106,7 @@ class MinesResultView extends StatelessWidget {
                 style: context.matchText.digits.copyWith(
                   fontSize: 22,
                   fontFamilyFallback: [?context.matchText.label.fontFamily],
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                 ),
               ),
             ],
@@ -146,9 +146,9 @@ class MinesResultView extends StatelessWidget {
               const SizedBox(height: MatchSpacing.medium),
               MinesRevealGroup(
                 title: l10n.minesResultYourMines,
-                titleColor: NightMatchColors.amber,
+                titleColor: NightMatchColors.accent,
                 mines: myMines,
-                accent: NightMatchColors.amber,
+                accent: NightMatchColors.accent,
               ),
               if (rival != null) ...[
                 const SizedBox(height: 10),

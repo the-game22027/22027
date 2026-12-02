@@ -6,7 +6,7 @@ import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/widgets/stage_painter.dart';
 
 /// How the stage behind انفرادة reacts (artboard `StageWorld`, its `mode`): faint while everyone
-/// writes, lit amber for an exclusive and red for a clash, green when the room is won.
+/// writes, lit accent for an exclusive and red for a clash, green when the room is won.
 enum StageMode { calm, pick, write, solo, clash, win }
 
 /// The stage world: a dark floor under two lamps (`design/preview/project/StageWorld.dc.html`).
@@ -44,9 +44,9 @@ class StageLook implements WorldLook<StageLook> {
 
   factory StageLook.forMode(StageMode mode) => switch (mode) {
     StageMode.calm => _look(NightMatchColors.ink, 0.07, 0.05, 0.08, 0),
-    StageMode.pick => _look(NightMatchColors.amber, 0.14, 0.10, 0.20, 0),
+    StageMode.pick => _look(NightMatchColors.accent, 0.14, 0.10, 0.20, 0),
     StageMode.write => _look(NightMatchColors.floodlight, 0.10, 0.07, 0.12, 0),
-    StageMode.solo => _look(NightMatchColors.amber, 0.30, 0.22, 0.45, 0),
+    StageMode.solo => _look(NightMatchColors.accent, 0.30, 0.22, 0.45, 0),
     StageMode.clash => _look(NightMatchColors.wrong, 0.26, 0.18, 0.40, 0.04),
     StageMode.win => _look(NightMatchColors.right, 0.28, 0.20, 0.40, 0),
   };

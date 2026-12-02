@@ -15,10 +15,10 @@ class MinesTurnPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = isMyTurn ? NightMatchColors.onAmber : NightMatchColors.rival;
+    final fg = isMyTurn ? NightMatchColors.onAccent : NightMatchColors.rival;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: isMyTurn ? NightMatchColors.amber : NightMatchColors.raised,
+        color: isMyTurn ? NightMatchColors.accent : NightMatchColors.raised,
         borderRadius: BorderRadius.circular(MatchRadius.pill),
       ),
       child: Padding(
@@ -71,7 +71,7 @@ class MinesDetectorButton extends StatelessWidget {
         ? l10n.minesDetectorCancel
         : l10n.minesDetectorButton(costSeconds);
     final fg = isArmed
-        ? NightMatchColors.onAmber
+        ? NightMatchColors.onAccent
         : canUse
         ? NightMatchColors.yellowCard
         : NightMatchColors.muted;
@@ -155,12 +155,12 @@ class MinesPrivateStrip extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: mine.hasExploded
                           ? NightMatchColors.raised
-                          : NightMatchColors.amber.withValues(alpha: 0.12),
+                          : NightMatchColors.accent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(MatchRadius.pill),
                       border: Border.all(
                         color: mine.hasExploded
                             ? NightMatchColors.wrong.withValues(alpha: 0.45)
-                            : NightMatchColors.amber.withValues(alpha: 0.45),
+                            : NightMatchColors.accent.withValues(alpha: 0.45),
                       ),
                     ),
                     child: Padding(
@@ -175,7 +175,7 @@ class MinesPrivateStrip extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                           color: mine.hasExploded
                               ? NightMatchColors.muted
-                              : NightMatchColors.amber,
+                              : NightMatchColors.accent,
                           decoration: mine.hasExploded
                               ? TextDecoration.lineThrough
                               : null,

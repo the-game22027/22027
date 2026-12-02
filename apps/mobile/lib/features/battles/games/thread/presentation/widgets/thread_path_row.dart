@@ -81,7 +81,7 @@ class _Arrow extends StatelessWidget {
     child: AppIcon(
       AppIcons.arrowEndSmall,
       size: 12,
-      color: NightMatchColors.amber.withValues(alpha: 0.7),
+      color: NightMatchColors.accent.withValues(alpha: 0.7),
     ),
   );
 }
@@ -102,14 +102,14 @@ class _Knot extends StatelessWidget {
     padding: const EdgeInsetsDirectional.symmetric(horizontal: 9, vertical: 3),
     decoration: BoxDecoration(
       color: isJump
-          ? NightMatchColors.amber.withValues(alpha: 0.12)
+          ? NightMatchColors.accent.withValues(alpha: 0.12)
           : NightMatchColors.raised,
       borderRadius: BorderRadius.circular(MatchRadius.pill),
       border: Border.all(
         color: isJump
-            ? NightMatchColors.amber.withValues(alpha: 0.6)
+            ? NightMatchColors.accent.withValues(alpha: 0.6)
             : isPassed
-            ? NightMatchColors.amber.withValues(alpha: 0.45)
+            ? NightMatchColors.accent.withValues(alpha: 0.45)
             : NightMatchColors.line,
       ),
     ),
@@ -119,7 +119,7 @@ class _Knot extends StatelessWidget {
       style: context.matchText.label.copyWith(
         fontSize: 12,
         color: isJump
-            ? NightMatchColors.amber
+            ? NightMatchColors.accent
             : isPassed
             ? NightMatchColors.ink
             : NightMatchColors.muted,

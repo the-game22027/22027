@@ -73,7 +73,7 @@ class TopBarAvatarButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: NightMatchColors.raisedHigh,
                 shape: BoxShape.circle,
-                border: Border.all(color: NightMatchColors.amber, width: 2),
+                border: Border.all(color: NightMatchColors.accent, width: 2),
               ),
               child: SizedBox.square(
                 dimension: 38,
@@ -81,7 +81,7 @@ class TopBarAvatarButton extends StatelessWidget {
                   child: Text(
                     initials,
                     style: context.matchText.label.copyWith(
-                      color: NightMatchColors.amber,
+                      color: NightMatchColors.accent,
                     ),
                   ),
                 ),

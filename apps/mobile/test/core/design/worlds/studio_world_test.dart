@@ -27,7 +27,7 @@ void main() {
     });
   }
 
-  testWidgets('a buzz blends the studio into amber instead of jumping', (
+  testWidgets('a buzz blends the studio into accent instead of jumping', (
     tester,
   ) async {
     await pumpWorldOnPhone(tester, const StudioWorld());

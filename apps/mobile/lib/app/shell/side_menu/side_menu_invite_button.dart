@@ -7,7 +7,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The amber "invite your friends" button, the loudest thing of the menu (`SideMenu` artboard).
+/// The accent "invite your friends" button, the loudest thing of the menu (`SideMenu` artboard).
 class SideMenuInviteButton extends StatelessWidget {
   const SideMenuInviteButton({required this.onPressed, super.key});
 
@@ -18,7 +18,7 @@ class SideMenuInviteButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = context.matchText;
     return Material(
-      color: NightMatchColors.amber,
+      color: NightMatchColors.accent,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -33,7 +33,7 @@ class SideMenuInviteButton extends StatelessWidget {
               children: [
                 const AppIcon(
                   AppIcons.userPlus,
-                  color: NightMatchColors.onAmber,
+                  color: NightMatchColors.onAccent,
                 ),
                 const SizedBox(width: MatchSpacing.medium),
                 Expanded(
@@ -45,14 +45,14 @@ class SideMenuInviteButton extends StatelessWidget {
                         l10n.sideMenuInvite,
                         style: text.button.copyWith(
                           fontSize: 16,
-                          color: NightMatchColors.onAmber,
+                          color: NightMatchColors.onAccent,
                         ),
                       ),
                       Text(
                         l10n.sideMenuInviteHint,
                         style: text.caption.copyWith(
                           fontSize: 12,
-                          color: NightMatchColors.onAmber.withValues(
+                          color: NightMatchColors.onAccent.withValues(
                             alpha: 0.75,
                           ),
                         ),

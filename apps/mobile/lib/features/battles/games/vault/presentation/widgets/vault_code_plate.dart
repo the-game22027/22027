@@ -112,7 +112,7 @@ class VaultCodePlate extends StatelessWidget {
                     l10n.vaultLeakToast(pos + 1),
                     style: context.matchText.label.copyWith(
                       fontSize: 13,
-                      color: NightMatchColors.onAmber,
+                      color: NightMatchColors.onAccent,
                     ),
                   ),
                 ),

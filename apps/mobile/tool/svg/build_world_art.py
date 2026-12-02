@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python3 -I` leaves the script folder out
 from svg_paths import fix_quadratics_in_markup  # noqa: E402
+from theme_colors import recolor_hex, recolor_svg  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent.parent / "assets" / "worlds"
 
@@ -344,12 +345,13 @@ def main():
     differing = []
     for name, build in WORLDS.items():
         _, text = build()
+        text = recolor_svg(text)
         path = OUT / f"{name}.svg"
         if not path.exists() or path.read_text(encoding="utf8") != text:
             differing.append(name)
             if not args.check:
                 path.write_text(text, encoding="utf8")
-        print(f"{name:14} {len(text):6} bytes  base {build()[0]}")
+        print(f"{name:14} {len(text):6} bytes  base {recolor_hex(build()[0])}")
     if args.check and differing:
         sys.exit(f"worlds on disk differ from the generator: {differing}")
 

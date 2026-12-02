@@ -53,7 +53,7 @@ class ErrorCard extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: MatchSpacing.medium),
-        AmberButton(label: retryLabel, onPressed: onRetry),
+        AccentButton(label: retryLabel, onPressed: onRetry),
       ],
     ),
   );

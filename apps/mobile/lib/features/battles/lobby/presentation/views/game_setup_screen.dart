@@ -121,7 +121,7 @@ class GameSetupScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: MatchSpacing.large),
-                AmberButton(
+                AccentButton(
                   label: l10n.gameSetupCreateButton,
                   isBusy: setup.isSaving,
                   onPressed: viewModel.createRoomWithThisGame,

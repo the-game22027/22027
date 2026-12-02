@@ -73,7 +73,7 @@ class LineupShownAndFeed extends StatelessWidget {
                       fontSize: 11.5,
                       color: hasUsedYourAccusation
                           ? NightMatchColors.muted
-                          : NightMatchColors.amber,
+                          : NightMatchColors.accent,
                     ),
                   ),
                 ],
@@ -124,7 +124,7 @@ class _ShownNameChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final borderColor = !showTruth
-        ? NightMatchColors.amber.withValues(alpha: 0.50)
+        ? NightMatchColors.accent.withValues(alpha: 0.50)
         : isFake
         ? NightMatchColors.wrong.withValues(alpha: 0.55)
         : NightMatchColors.right.withValues(alpha: 0.45);

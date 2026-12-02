@@ -39,7 +39,7 @@ class AuctionListCard extends StatelessWidget {
               ),
               Pill(
                 label: l10n.auctionNamesInList(list.answerCount),
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
                 background: NightMatchColors.raisedHigh,
                 compact: true,
               ),

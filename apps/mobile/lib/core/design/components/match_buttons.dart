@@ -6,10 +6,10 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// The one main action of a screen: amber, full width of its parent (artboards: every
+/// The one main action of a screen: accent, full width of its parent (artboards: every
 /// "العب دلوقتي", "يلا", "ابدأ الماتش"). A null [onPressed] shows it unavailable.
-class AmberButton extends StatelessWidget {
-  const AmberButton({
+class AccentButton extends StatelessWidget {
+  const AccentButton({
     required this.label,
     required this.onPressed,
     this.icon,
@@ -26,7 +26,7 @@ class AmberButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _MatchButton(
-    look: _ButtonLook.amber,
+    look: _ButtonLook.accent,
     label: label,
     onPressed: onPressed,
     icon: icon,
@@ -81,7 +81,7 @@ class DangerButton extends StatelessWidget {
   );
 }
 
-enum _ButtonLook { amber, secondary, danger }
+enum _ButtonLook { accent, secondary, danger }
 
 class _MatchButton extends StatelessWidget {
   const _MatchButton({
@@ -102,14 +102,14 @@ class _MatchButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isEnabled = onPressed != null && !isBusy;
     final (background, foreground, edge) = switch (look) {
-      _ButtonLook.amber when !isEnabled && !isBusy => (
+      _ButtonLook.accent when !isEnabled && !isBusy => (
         NightMatchColors.raised,
         NightMatchColors.muted,
         Colors.transparent,
       ),
-      _ButtonLook.amber => (
-        NightMatchColors.amber,
-        NightMatchColors.onAmber,
+      _ButtonLook.accent => (
+        NightMatchColors.accent,
+        NightMatchColors.onAccent,
         Colors.transparent,
       ),
       _ButtonLook.secondary => (

@@ -25,7 +25,7 @@ class OnboardMiniBattleBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: NightMatchColors.card,
           borderRadius: BorderRadius.circular(MatchRadius.pill),
-          border: Border.all(color: NightMatchColors.amber, width: 1.5),
+          border: Border.all(color: NightMatchColors.accent, width: 1.5),
         ),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 8, 6),
@@ -35,7 +35,7 @@ class OnboardMiniBattleBar extends StatelessWidget {
               Text(
                 '1',
                 style: context.matchText.digits.copyWith(
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                 ),
               ),
               const SizedBox(width: MatchSpacing.small),

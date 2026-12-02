@@ -27,7 +27,7 @@ class FriendProfileHero extends StatelessWidget {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final username = profile.user.username?.trim() ?? '';
     final isSelf = profile.relationship == UserRelationship.self;
-    final ringColor = isSelf ? NightMatchColors.amber : NightMatchColors.rival;
+    final ringColor = isSelf ? NightMatchColors.accent : NightMatchColors.rival;
 
     return Column(
       children: [
@@ -89,7 +89,7 @@ Pill? _relationshipPill(UserRelationship relationship, AppLocalizations l10n) =>
       ),
       UserRelationship.requestReceived => Pill(
         label: l10n.friendsRequestReceivedBadge,
-        color: NightMatchColors.amber,
+        color: NightMatchColors.accent,
       ),
       _ => null,
     };

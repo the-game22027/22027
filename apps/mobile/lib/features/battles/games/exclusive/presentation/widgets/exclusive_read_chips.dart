@@ -42,8 +42,8 @@ class ExclusiveReadChips extends StatelessWidget {
         _Chip(
           label: l10n.exclusiveChipName,
           isSelected: selectedTargetId == null,
-          selectedColor: NightMatchColors.amber,
-          onSelectedColor: NightMatchColors.onAmber,
+          selectedColor: NightMatchColors.accent,
+          onSelectedColor: NightMatchColors.onAccent,
           onTap: onSelectName,
         ),
         for (final target in targets)

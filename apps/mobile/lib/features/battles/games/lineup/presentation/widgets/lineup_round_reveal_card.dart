@@ -93,7 +93,7 @@ class LineupRoundRevealCard extends StatelessWidget {
                 child: _ScoreTile(
                   name: l10n.battleYou,
                   points: round.mePoints,
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                 ),
               ),
               const SizedBox(width: 6),

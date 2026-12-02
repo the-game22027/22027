@@ -99,11 +99,11 @@ class _LogoAndName extends StatelessWidget {
     children: [
       DecoratedBox(
         decoration: BoxDecoration(
-          color: NightMatchColors.amber,
+          color: NightMatchColors.accent,
           borderRadius: BorderRadius.circular(MatchRadius.small + 2),
           boxShadow: [
             BoxShadow(
-              color: NightMatchColors.amber.withValues(alpha: 0.35),
+              color: NightMatchColors.accent.withValues(alpha: 0.35),
               blurRadius: 14,
             ),
           ],
@@ -113,7 +113,7 @@ class _LogoAndName extends StatelessWidget {
           child: AppIcon(
             AppIcons.ballHeavy,
             size: 22,
-            color: NightMatchColors.onAmber,
+            color: NightMatchColors.onAccent,
           ),
         ),
       ),

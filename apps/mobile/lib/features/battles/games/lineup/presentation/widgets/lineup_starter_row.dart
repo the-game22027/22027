@@ -25,8 +25,8 @@ class LineupStarterRow extends StatelessWidget {
     final (byLabel, byBg, byFg) = switch (slot.owner) {
       LineupSlotOwner.me => (
         l10n.battleYou,
-        NightMatchColors.amber,
-        NightMatchColors.onAmber,
+        NightMatchColors.accent,
+        NightMatchColors.onAccent,
       ),
       LineupSlotOwner.rival => (
         rivalName,
@@ -79,14 +79,14 @@ class LineupStarterRow extends StatelessWidget {
               height: 16,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
                 borderRadius: BorderRadius.circular(5),
               ),
               child: Text(
                 'C',
                 style: context.matchText.digits.copyWith(
                   fontSize: 10,
-                  color: NightMatchColors.onAmber,
+                  color: NightMatchColors.onAccent,
                 ),
               ),
             ),

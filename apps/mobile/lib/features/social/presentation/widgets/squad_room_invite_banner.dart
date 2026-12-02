@@ -72,7 +72,7 @@ class SquadRoomInviteBanner extends StatelessWidget {
           ),
           const SizedBox(width: MatchSpacing.small),
           Material(
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
             borderRadius: BorderRadius.circular(MatchRadius.medium - 2),
             child: InkWell(
               key: const Key('squad-invite-join'),
@@ -88,7 +88,7 @@ class SquadRoomInviteBanner extends StatelessWidget {
                     child: Text(
                       l10n.squadInviteJoinButton,
                       style: context.matchText.label.copyWith(
-                        color: NightMatchColors.onAmber,
+                        color: NightMatchColors.onAccent,
                       ),
                     ),
                   ),

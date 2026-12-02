@@ -8,8 +8,8 @@ import 'package:the_game/features/home/presentation/widgets/matches_formatters.d
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The week as seven small tiles around today (`MainNextB`): a dot under a day with matches,
-/// red when one is live. The chosen day has no fill: its name and number turn amber over a short
-/// amber line (PO, 2026-11-30). A tile is 44 points wide, the touch target.
+/// red when one is live. The chosen day has no fill: its name and number turn accent over a short
+/// accent line (PO, 2026-11-30). A tile is 44 points wide, the touch target.
 class MatchesWeekBar extends StatelessWidget {
   const MatchesWeekBar({
     required this.todayUtc,
@@ -102,7 +102,7 @@ class _DayTile extends StatelessWidget {
                 style: context.matchText.caption.copyWith(
                   fontSize: 10.5,
                   color: isSelected
-                      ? NightMatchColors.amber
+                      ? NightMatchColors.accent
                       : NightMatchColors.muted,
                 ),
               ),
@@ -113,7 +113,7 @@ class _DayTile extends StatelessWidget {
                   fontSize: 18,
                   height: 1.1,
                   color: isSelected
-                      ? NightMatchColors.amber
+                      ? NightMatchColors.accent
                       : NightMatchColors.ink,
                 ),
               ),
@@ -121,7 +121,7 @@ class _DayTile extends StatelessWidget {
               // The chosen day's line takes the place of its dot.
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: isSelected ? NightMatchColors.amber : dotColor,
+                  color: isSelected ? NightMatchColors.accent : dotColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
                 child: SizedBox(

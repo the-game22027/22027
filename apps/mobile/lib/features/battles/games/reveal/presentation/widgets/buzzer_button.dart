@@ -33,7 +33,7 @@ class BuzzerButton extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isLive
-                    ? NightMatchColors.amber
+                    ? NightMatchColors.accent
                     : NightMatchColors.raised,
                 border: isLive
                     ? null
@@ -41,11 +41,15 @@ class BuzzerButton extends StatelessWidget {
                 boxShadow: isLive
                     ? [
                         BoxShadow(
-                          color: NightMatchColors.amber.withValues(alpha: 0.14),
+                          color: NightMatchColors.accent.withValues(
+                            alpha: 0.14,
+                          ),
                           spreadRadius: 10,
                         ),
                         BoxShadow(
-                          color: NightMatchColors.amber.withValues(alpha: 0.45),
+                          color: NightMatchColors.accent.withValues(
+                            alpha: 0.45,
+                          ),
                           blurRadius: 40,
                         ),
                       ]
@@ -56,7 +60,7 @@ class BuzzerButton extends StatelessWidget {
                 style: context.matchText.headline.copyWith(
                   fontSize: 40,
                   color: isLive
-                      ? NightMatchColors.onAmber
+                      ? NightMatchColors.onAccent
                       : NightMatchColors.disabled,
                 ),
               ),
@@ -109,7 +113,7 @@ class BuzzerWorthPill extends StatelessWidget {
           '$points',
           style: context.matchText.digits.copyWith(
             fontSize: 20,
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
           ),
         ),
       ],

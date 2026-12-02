@@ -34,7 +34,7 @@ class ImposterClueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final color = isMe ? NightMatchColors.amber : NightMatchColors.rival;
+    final color = isMe ? NightMatchColors.accent : NightMatchColors.rival;
     final isSpeaking = turn?.participantId == participantId;
     return Container(
       constraints: const BoxConstraints(minHeight: 50),
@@ -49,7 +49,7 @@ class ImposterClueRow extends StatelessWidget {
           color: isImposter
               ? NightMatchColors.wrong
               : isSpeaking
-              ? NightMatchColors.amber
+              ? NightMatchColors.accent
               : NightMatchColors.raised,
           width: 1.5,
         ),

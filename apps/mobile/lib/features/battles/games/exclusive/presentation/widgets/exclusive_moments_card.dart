@@ -39,7 +39,7 @@ class ExclusiveMomentsCard extends StatelessWidget {
               l10n.exclusiveMomentsTitle,
               style: context.matchText.label.copyWith(
                 fontSize: 12,
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
               ),
             ),
             const SizedBox(height: 6),

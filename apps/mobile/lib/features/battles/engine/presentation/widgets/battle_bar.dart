@@ -8,8 +8,8 @@ import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar
 export 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_side.dart'
     show BattleBarSide;
 
-/// The top of every battle screen (artboard `BattleBar`): me on the start side in amber, the
-/// opponent on the end side in blue, the game, the round and the segment dots in the middle. It
+/// The top of every battle screen (artboard `BattleBar`): me on the start side in accent, the
+/// opponent on the end side in orange, the game, the round and the segment dots in the middle. It
 /// starts under the floodlight band.
 class BattleBar extends StatelessWidget {
   const BattleBar({
@@ -29,7 +29,7 @@ class BattleBar extends StatelessWidget {
   final String roundLabel;
   final int segmentCount;
 
-  /// 1-based: earlier segments show amber, later ones dim.
+  /// 1-based: earlier segments show accent, later ones dim.
   final int segmentNo;
 
   /// The way out of the battle, a small icon beside the game's name; null when there is none
@@ -51,7 +51,7 @@ class BattleBar extends StatelessWidget {
         Expanded(
           child: BattleBarSideView(
             side: me,
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
             isMe: true,
           ),
         ),
@@ -84,7 +84,7 @@ class BattleBar extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: number <= segmentNo
-                          ? NightMatchColors.amber
+                          ? NightMatchColors.accent
                           : NightMatchColors.track,
                       borderRadius: BorderRadius.circular(2),
                     ),

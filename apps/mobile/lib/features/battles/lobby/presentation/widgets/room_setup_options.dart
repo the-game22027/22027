@@ -63,7 +63,7 @@ class RoomSetupOptions extends StatelessWidget {
           ),
         ),
         const SizedBox(height: MatchSpacing.medium),
-        AmberButton(
+        AccentButton(
           label: isEditing
               ? l10n.roomSetupSaveButton
               : l10n.roomSetupCreateButton,

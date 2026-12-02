@@ -66,7 +66,7 @@ class _LevelTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isPicked ? NightMatchColors.amber : NightMatchColors.ink;
+    final color = isPicked ? NightMatchColors.accent : NightMatchColors.ink;
     return Semantics(
       button: true,
       selected: isPicked,
@@ -79,11 +79,13 @@ class _LevelTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(MatchRadius.medium),
             color: isPicked
                 ? Color.alphaBlend(
-                    NightMatchColors.amber.withValues(alpha: 0.14),
+                    NightMatchColors.accent.withValues(alpha: 0.14),
                     NightMatchColors.raised,
                   )
                 : NightMatchColors.raised,
-            edgeColor: isPicked ? NightMatchColors.amber : NightMatchColors.ink,
+            edgeColor: isPicked
+                ? NightMatchColors.accent
+                : NightMatchColors.ink,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 62),
               child: Column(

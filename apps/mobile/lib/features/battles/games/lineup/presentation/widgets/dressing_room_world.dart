@@ -9,7 +9,7 @@ import 'package:the_game/features/battles/games/lineup/presentation/widgets/dres
 enum DressingRoomMode { calm, play, wrong, unmasked, win, lose }
 
 /// The dressing room behind التشكيلة (`design/preview/project/DressingRoom.dc.html`):
-/// 11 locker bays on two walls, lit in amber for my starters and blue for my opponent's.
+/// 11 locker bays on two walls, lit in accent for my starters and orange for my opponent's.
 class DressingRoomWorld extends StatelessWidget {
   const DressingRoomWorld({
     super.key,

@@ -34,7 +34,7 @@ class RpsResultBody extends StatelessWidget {
     final (title, titleColor) = isTie
         ? (l10n.rpsTie, NightMatchColors.ink)
         : didIWin
-        ? (l10n.rpsYouStart, NightMatchColors.amber)
+        ? (l10n.rpsYouStart, NightMatchColors.accent)
         : (l10n.rpsRivalStarts(rivalName), NightMatchColors.rival);
     final reason = mine == rivals || isTie
         ? null
@@ -54,7 +54,7 @@ class RpsResultBody extends StatelessWidget {
               _card(
                 mine,
                 l10n.rpsYou,
-                NightMatchColors.amber,
+                NightMatchColors.accent,
                 isTie || didIWin,
                 isTie,
               ),

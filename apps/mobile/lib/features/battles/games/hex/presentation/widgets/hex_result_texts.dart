@@ -68,7 +68,7 @@ class HexResultTexts {
         HexResultStat(
           l10n.hexStatYourCells,
           reveal.countCellsOf(youId),
-          NightMatchColors.amber,
+          NightMatchColors.accent,
         ),
         HexResultStat(
           l10n.hexStatRivalCells(rivalName),
@@ -88,7 +88,7 @@ class HexResultTexts {
       momentColor: !hasMoment
           ? NightMatchColors.muted
           : last.winnerId == youId
-          ? NightMatchColors.amber
+          ? NightMatchColors.accent
           : NightMatchColors.rival,
       clearSummary:
           '${mine < total ? l10n.hexClearSummaryYouUsed : l10n.hexClearSummaryYouLeft(mine, total)} · '

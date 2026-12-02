@@ -172,7 +172,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
             MatchSpacing.screenGutter,
             MatchSpacing.bottomSafeGap,
           ),
-          child: AmberButton(
+          child: AccentButton(
             key: const Key('profile-save'),
             label: widget.submitLabel ?? l10n.saveButton,
             isBusy: _isSaving,

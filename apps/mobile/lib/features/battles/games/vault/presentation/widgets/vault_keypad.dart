@@ -82,7 +82,7 @@ class VaultKeypad extends StatelessWidget {
         ),
         const SizedBox(height: MatchSpacing.medium),
         if (canSubmit)
-          AmberButton(
+          AccentButton(
             key: const Key('vault-submit'),
             label: l10n.vaultOpenButton,
             onPressed: isSubmitting ? null : onSubmit,

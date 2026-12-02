@@ -85,14 +85,14 @@ class _FavouriteTeamSearchSheetState extends State<FavouriteTeamSearchSheet> {
                         team.name,
                         style: context.matchText.label.copyWith(
                           color: isSelected
-                              ? NightMatchColors.amber
+                              ? NightMatchColors.accent
                               : NightMatchColors.ink,
                         ),
                       ),
                       trailing: isSelected
                           ? const Icon(
                               Icons.check_rounded,
-                              color: NightMatchColors.amber,
+                              color: NightMatchColors.accent,
                             )
                           : null,
                       onTap: () => Navigator.of(context).pop(team.id),

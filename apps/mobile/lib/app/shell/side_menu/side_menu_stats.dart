@@ -47,7 +47,7 @@ class SideMenuPlayerCardLoader extends ConsumerWidget {
         SideMenuStat(
           value: allTime?.points.toString(),
           label: l10n.sideMenuStatPoints,
-          color: NightMatchColors.amber,
+          color: NightMatchColors.accent,
         ),
         SideMenuStat(
           value: weekly?.rank == null ? null : '#${weekly!.rank}',

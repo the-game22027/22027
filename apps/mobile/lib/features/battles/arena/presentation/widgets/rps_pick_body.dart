@@ -66,7 +66,7 @@ class RpsPickBody extends ConsumerWidget {
               formatClock(countSecondsLeft(deadline, serverNow)),
               style: text.digits.copyWith(
                 fontSize: 32,
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
               ),
             ),
           ),

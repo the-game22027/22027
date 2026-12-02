@@ -45,7 +45,7 @@ class SideMenuPlayerCard extends StatelessWidget {
         color: NightMatchColors.card,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: NightMatchColors.amber.withValues(alpha: 0.28),
+          color: NightMatchColors.accent.withValues(alpha: 0.28),
         ),
         boxShadow: [
           BoxShadow(
@@ -117,10 +117,10 @@ class _Avatar extends StatelessWidget {
     decoration: BoxDecoration(
       color: NightMatchColors.raisedHigh,
       shape: BoxShape.circle,
-      border: Border.all(color: NightMatchColors.amber, width: 2.5),
+      border: Border.all(color: NightMatchColors.accent, width: 2.5),
       boxShadow: [
         BoxShadow(
-          color: NightMatchColors.amber.withValues(alpha: 0.3),
+          color: NightMatchColors.accent.withValues(alpha: 0.3),
           blurRadius: 18,
         ),
       ],
@@ -132,7 +132,7 @@ class _Avatar extends StatelessWidget {
           initials,
           style: context.matchText.label.copyWith(
             fontSize: 21,
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
           ),
         ),
       ),

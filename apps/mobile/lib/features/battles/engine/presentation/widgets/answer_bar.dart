@@ -16,7 +16,7 @@ class AnswerBar extends StatefulWidget {
     this.deadline,
     this.totalTime,
     this.isEnabled = true,
-    this.accent = NightMatchColors.amber,
+    this.accent = NightMatchColors.accent,
     this.skipLabel,
     this.onSkip,
     super.key,
@@ -122,7 +122,7 @@ class _AnswerBarState extends State<AnswerBar> {
                 onPressed: widget.isEnabled ? _send : null,
                 style: FilledButton.styleFrom(
                   backgroundColor: widget.accent,
-                  foregroundColor: NightMatchColors.onAmber,
+                  foregroundColor: NightMatchColors.onAccent,
                   padding: EdgeInsets.zero,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(MatchRadius.medium),

@@ -4,7 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// A player's initials in a circle (no photos yet). [isMe] colours them amber; [isOnline] adds the
+/// A player's initials in a circle (no photos yet). [isMe] colours them accent; [isOnline] adds the
 /// green dot of friends' online status.
 class PlayerAvatar extends StatelessWidget {
   const PlayerAvatar({
@@ -36,7 +36,7 @@ class PlayerAvatar extends StatelessWidget {
               initials,
               style: context.matchText.label.copyWith(
                 fontSize: size * 0.36,
-                color: isMe ? NightMatchColors.amber : NightMatchColors.ink,
+                color: isMe ? NightMatchColors.accent : NightMatchColors.ink,
               ),
             ),
           ),

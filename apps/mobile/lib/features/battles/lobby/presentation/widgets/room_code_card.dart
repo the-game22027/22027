@@ -54,7 +54,7 @@ class RoomCodeCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: AmberButton(
+                child: AccentButton(
                   label: l10n.roomShareLinkButton,
                   icon: AppIcons.share,
                   onPressed: onShareLink,

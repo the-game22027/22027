@@ -24,7 +24,7 @@ class MinesFeedRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isMe = item.participantId == youParticipantId;
     final speaker = isMe ? l10n.minesYouLabel : rivalName;
-    final whoColor = isMe ? NightMatchColors.amber : NightMatchColors.rival;
+    final whoColor = isMe ? NightMatchColors.accent : NightMatchColors.rival;
 
     final title = switch (item.outcome) {
       MinesAnswerOutcome.timeout => l10n.minesFeedTimeoutName,

@@ -126,7 +126,7 @@ class ExclusiveEndView extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: AmberButton(
+              child: AccentButton(
                 label: l10n.exclusiveEndPlayAnother,
                 onPressed: onPlayAnother,
               ),

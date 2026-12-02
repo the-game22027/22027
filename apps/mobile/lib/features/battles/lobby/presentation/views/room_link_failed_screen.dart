@@ -89,7 +89,7 @@ class RoomLinkFailedScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const Spacer(flex: 3),
-                AmberButton(
+                AccentButton(
                   label: button,
                   onPressed: () => switch (refusal) {
                     RoomJoinRefusal.full ||

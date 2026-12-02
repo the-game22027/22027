@@ -52,7 +52,7 @@ class AuctionResultNames extends StatelessWidget {
               const SizedBox(width: MatchSpacing.small),
               Pill(
                 label: l10n.auctionListCount(reveal.names.length),
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
                 background: NightMatchColors.card,
                 compact: true,
               ),
@@ -115,7 +115,7 @@ class _NameTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isMine = saidBy == youId;
     final said = saidBy != null;
-    final color = isMine ? NightMatchColors.amber : NightMatchColors.rival;
+    final color = isMine ? NightMatchColors.accent : NightMatchColors.rival;
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: 10,

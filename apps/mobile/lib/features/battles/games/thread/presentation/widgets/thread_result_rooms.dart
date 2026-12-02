@@ -7,7 +7,7 @@ import 'package:the_game/features/battles/games/thread/domain/models/thread_reve
 import 'package:the_game/features/battles/games/thread/presentation/widgets/thread_reveal_room_tile.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// One pill per thread in `ThreadResult`: "الخيط 1" and who took it; the chosen one in amber.
+/// One pill per thread in `ThreadResult`: "الخيط 1" and who took it; the chosen one in accent.
 class ThreadResultTabs extends StatelessWidget {
   const ThreadResultTabs({
     required this.reveals,
@@ -34,7 +34,7 @@ class ThreadResultTabs extends StatelessWidget {
           Expanded(
             child: Material(
               color: index == shown
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.card,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(MatchRadius.pill),
@@ -50,7 +50,7 @@ class ThreadResultTabs extends StatelessWidget {
                   child: DefaultTextStyle.merge(
                     style: TextStyle(
                       color: index == shown
-                          ? NightMatchColors.onAmber
+                          ? NightMatchColors.onAccent
                           : NightMatchColors.ink,
                     ),
                     child: Column(
@@ -163,17 +163,17 @@ class ThreadResultRooms extends StatelessWidget {
     if (room == jumpedFromRoom) {
       return ThreadRoomTag(
         label: l10n.threadJumpedTag,
-        background: NightMatchColors.amber.withValues(alpha: 0.12),
-        color: NightMatchColors.amber,
-        borderColor: NightMatchColors.amber.withValues(alpha: 0.7),
+        background: NightMatchColors.accent.withValues(alpha: 0.12),
+        color: NightMatchColors.accent,
+        borderColor: NightMatchColors.accent.withValues(alpha: 0.7),
       );
     }
     return myRoom > room
         ? ThreadRoomTag(
             label: l10n.threadTagReached,
-            background: NightMatchColors.amber,
-            color: NightMatchColors.onAmber,
-            borderColor: NightMatchColors.amber,
+            background: NightMatchColors.accent,
+            color: NightMatchColors.onAccent,
+            borderColor: NightMatchColors.accent,
           )
         : ThreadRoomTag(
             label: l10n.threadTagYouMissed,

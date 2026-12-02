@@ -26,7 +26,7 @@ class HighPressDealtCardButton extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(MatchRadius.medium),
         side: BorderSide(
-          color: NightMatchColors.amber.withValues(alpha: 0.55),
+          color: NightMatchColors.accent.withValues(alpha: 0.55),
           width: 1.5,
         ),
       ),
@@ -63,7 +63,7 @@ class HighPressDealtCardButton extends StatelessWidget {
               Text(
                 l10n.highPressStackAction,
                 style: context.matchText.caption.copyWith(
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -75,7 +75,7 @@ class HighPressDealtCardButton extends StatelessWidget {
   }
 }
 
-/// Primary amber `اتحداه!` button (`PressMyTurn`, `PressMaxDepth`).
+/// Primary accent `اتحداه!` button (`PressMyTurn`, `PressMaxDepth`).
 class HighPressChallengeButton extends StatelessWidget {
   const HighPressChallengeButton({
     required this.label,
@@ -92,7 +92,7 @@ class HighPressChallengeButton extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: 52,
     child: Material(
-      color: isEnabled ? NightMatchColors.amber : NightMatchColors.raised,
+      color: isEnabled ? NightMatchColors.accent : NightMatchColors.raised,
       borderRadius: BorderRadius.circular(MatchRadius.medium),
       child: InkWell(
         key: const Key('press-challenge'),
@@ -104,7 +104,7 @@ class HighPressChallengeButton extends StatelessWidget {
             style: context.matchText.headline.copyWith(
               fontSize: 24,
               color: isEnabled
-                  ? NightMatchColors.onAmber
+                  ? NightMatchColors.onAccent
                   : NightMatchColors.muted,
             ),
           ),
@@ -135,7 +135,7 @@ class HighPressClaimButton extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(MatchRadius.medium),
         side: BorderSide(
-          color: isEnabled ? NightMatchColors.amber : NightMatchColors.line,
+          color: isEnabled ? NightMatchColors.accent : NightMatchColors.line,
           width: isEnabled ? 1.5 : 1,
         ),
       ),
@@ -149,7 +149,7 @@ class HighPressClaimButton extends StatelessWidget {
             style: context.matchText.label.copyWith(
               fontSize: 14.5,
               color: isEnabled
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.muted,
             ),
           ),

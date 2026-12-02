@@ -36,7 +36,7 @@ class GridResultSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (headline, accent) = revealed.didIWin
-        ? (l10n.gridResultWonHeadline, NightMatchColors.amber)
+        ? (l10n.gridResultWonHeadline, NightMatchColors.accent)
         : revealed.didRivalWin
         ? (l10n.gridResultRivalWonHeadline(rivalName), NightMatchColors.rival)
         : (l10n.gridResultDrawHeadline, NightMatchColors.ink);
@@ -100,14 +100,14 @@ class GridResultSheet extends StatelessWidget {
           Container(
             height: 56,
             decoration: BoxDecoration(
-              color: NightMatchColors.amber,
+              color: NightMatchColors.accent,
               borderRadius: BorderRadius.circular(MatchRadius.medium),
             ),
             alignment: Alignment.center,
             child: Text(
               l10n.gridContinueButton,
               style: context.matchText.button.copyWith(
-                color: NightMatchColors.onAmber,
+                color: NightMatchColors.onAccent,
               ),
             ),
           ),

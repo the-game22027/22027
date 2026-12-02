@@ -8,7 +8,7 @@ import 'package:the_game/features/battles/games/hex/presentation/widgets/hex_cel
 import 'package:the_game/features/battles/games/hex/presentation/widgets/hex_live_status.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The board during play: your cells amber and the rival's blue whichever side you connect,
+/// The board during play: your cells accent and the rival's orange whichever side you connect,
 /// the racing cell lit, and only the cells you may pick (or clear) tappable.
 class HexLiveBoard extends StatelessWidget {
   const HexLiveBoard({
@@ -40,7 +40,7 @@ class HexLiveBoard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isWestEast = status.isWestEast;
-    final myColor = NightMatchColors.amber;
+    final myColor = NightMatchColors.accent;
     final rivalColor = NightMatchColors.rival;
     // While one player picks, the other's bars dim.
     final myBars = status.isRivalPick ? 0.45 : 1.0;
@@ -74,9 +74,9 @@ class HexLiveBoard extends StatelessWidget {
         isWestEast ? rivalName : l10n.hexYou,
       ),
       borderColor: status.isMyPick && isClearMode
-          ? NightMatchColors.amber
+          ? NightMatchColors.accent
           : status.isRacing
-          ? NightMatchColors.amber.withValues(alpha: 0.45)
+          ? NightMatchColors.accent.withValues(alpha: 0.45)
           : NightMatchColors.chalk.withValues(alpha: 0.14),
       onCellTap: tap == null
           ? null

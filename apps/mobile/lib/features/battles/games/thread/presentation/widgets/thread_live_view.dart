@@ -152,7 +152,7 @@ class ThreadLiveView extends StatelessWidget {
                 isEnabled: !isLocked,
                 accent: isLocked
                     ? NightMatchColors.wrong
-                    : NightMatchColors.amber,
+                    : NightMatchColors.accent,
                 deadline: round.roundDeadlineAt,
                 totalTime: roundMs is num
                     ? Duration(milliseconds: roundMs.toInt())

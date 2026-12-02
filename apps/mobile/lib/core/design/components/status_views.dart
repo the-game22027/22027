@@ -28,7 +28,7 @@ class OfflineBanner extends StatelessWidget {
         color: NightMatchColors.warningStrip,
         border: Border(
           bottom: BorderSide(
-            color: NightMatchColors.amber.withValues(alpha: 0.35),
+            color: NightMatchColors.accent.withValues(alpha: 0.35),
           ),
         ),
       ),
@@ -37,7 +37,7 @@ class OfflineBanner extends StatelessWidget {
           const Icon(
             Icons.wifi_off_rounded,
             size: 18,
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
           ),
           const SizedBox(width: 10),
           Expanded(

@@ -41,7 +41,7 @@ class SegmentsCard extends StatelessWidget {
                     '${segment.segmentNo}',
                     style: context.matchText.digits.copyWith(
                       fontSize: 16,
-                      color: NightMatchColors.amber,
+                      color: NightMatchColors.accent,
                     ),
                   ),
                 ),

@@ -7,7 +7,7 @@ import 'package:the_game/features/battles/engine/domain/models/battle_state.dart
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Me in amber against the opponent in blue, big (artboard `MatchFound`). A bot says so.
+/// Me in accent against the opponent in orange, big (artboard `MatchFound`). A bot says so.
 class FaceOff extends StatelessWidget {
   const FaceOff({required this.battle, super.key});
 
@@ -25,7 +25,7 @@ class FaceOff extends StatelessWidget {
         _Player(
           initials: findInitialsOfName(me?.displayName ?? ''),
           name: l10n.battleYou,
-          color: NightMatchColors.amber,
+          color: NightMatchColors.accent,
         ),
         Padding(
           padding: const EdgeInsetsDirectional.only(top: 22),

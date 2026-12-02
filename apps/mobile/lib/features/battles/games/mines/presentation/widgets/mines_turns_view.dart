@@ -153,7 +153,7 @@ class MinesTurnsView extends StatelessWidget {
                   isEnabled: !isBusy,
                   accent: isScanning
                       ? NightMatchColors.yellowCard
-                      : NightMatchColors.amber,
+                      : NightMatchColors.accent,
                   onSubmitted: onSubmit,
                 )
               : MinesRivalWaitingCard(

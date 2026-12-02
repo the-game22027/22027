@@ -89,7 +89,7 @@ class HexFieldPainter extends CustomPainter {
           _stroke(
             space,
             width,
-            NightMatchColors.amber.withValues(alpha: alpha),
+            NightMatchColors.accent.withValues(alpha: alpha),
           ),
           on: space.length(on),
           off: space.length(off),

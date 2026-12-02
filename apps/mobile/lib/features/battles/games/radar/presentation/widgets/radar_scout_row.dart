@@ -37,7 +37,7 @@ class RadarScoutRow extends StatelessWidget {
               color: NightMatchColors.raised,
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: canUse ? NightMatchColors.amber : NightMatchColors.line,
+                color: canUse ? NightMatchColors.accent : NightMatchColors.line,
               ),
             ),
             child: Text(

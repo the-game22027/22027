@@ -55,7 +55,7 @@ class ExclusiveListHeader extends StatelessWidget {
                 '$answerCount',
                 style: context.matchText.digits.copyWith(
                   fontSize: 28,
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                 ),
               ),
               Text(

@@ -4,7 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// The field and button of the write screen: a name in amber, a read in blue (artboard
+/// The field and button of the write screen: a name in accent, a read in orange (artboard
 /// `ExclusiveWrite`). Typed text is judged by the server at the reveal, never here.
 class ExclusiveEntryInput extends StatefulWidget {
   const ExclusiveEntryInput({
@@ -80,7 +80,7 @@ class _ExclusiveEntryInputState extends State<ExclusiveEntryInput> {
           onPressed: widget.isEnabled && !_isSending ? _send : null,
           style: FilledButton.styleFrom(
             backgroundColor: widget.accent,
-            foregroundColor: NightMatchColors.onAmber,
+            foregroundColor: NightMatchColors.onAccent,
             padding: EdgeInsets.zero,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(MatchRadius.medium),
