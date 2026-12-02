@@ -78,3 +78,23 @@ void paintLamps(
     canvas.drawCircle(center, radius, lamp);
   }
 }
+
+/// [path] stroked with [paint] in dashes of [on] and gaps of [off] (SVG `stroke-dasharray`); a
+/// solid line when [on] is 0.
+void paintDashedPath(
+  Canvas canvas,
+  Path path,
+  Paint paint, {
+  required double on,
+  required double off,
+}) {
+  if (on <= 0) {
+    canvas.drawPath(path, paint);
+    return;
+  }
+  for (final metric in path.computeMetrics()) {
+    for (var start = 0.0; start < metric.length; start += on + off) {
+      canvas.drawPath(metric.extractPath(start, start + on), paint);
+    }
+  }
+}
