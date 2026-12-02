@@ -4,8 +4,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/core/models/entity_ref.dart';
+import 'package:the_game/features/battles/battles_providers.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
+import 'package:the_game/features/battles/games/one_two/domain/events/one_two_events.dart';
 import 'package:the_game/features/battles/games/one_two/domain/models/one_two_reveal.dart';
 import 'package:the_game/features/battles/games/one_two/domain/models/one_two_round.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/actions/one_two_actions.dart';
@@ -26,28 +29,37 @@ class OneTwoScreen extends ConsumerStatefulWidget {
 }
 
 class _OneTwoScreenState extends ConsumerState<OneTwoScreen> {
-  /// What each missed text matched: the reveal does not repeat it, and the round is replaced
-  /// when the next rally starts.
+  /// What each missed text matched: the reveal does not repeat it, and `round:result` clears
+  /// the round, often in the same frame as `oneTwo:missed`. So it is read from the event itself.
   final Map<int, EntityRef> _missedEntityByRound = {};
+  StreamSubscription<BattleServerEvent>? _subscription;
   bool _isPassSending = false;
 
   @override
   void initState() {
     super.initState();
-    _rememberMissedEntity();
-  }
-
-  @override
-  void didUpdateWidget(covariant OneTwoScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _rememberMissedEntity();
-  }
-
-  void _rememberMissedEntity() {
+    // After a resync the round may already hold the miss.
     final round = widget.battle.currentRound;
     if (round is OneTwoRound && round.missedEntity != null) {
       _missedEntityByRound[round.roundNo] = round.missedEntity!;
     }
+    _subscription = ref
+        .read(battleSocketConnectionProvider)
+        .events
+        .listen(_rememberMissedEntity);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+
+  void _rememberMissedEntity(BattleServerEvent event) {
+    if (!mounted || event is! OneTwoMissed) return;
+    final entity = event.entity;
+    if (entity == null) return;
+    setState(() => _missedEntityByRound[event.roundNo] = entity);
   }
 
   Future<void> _pass(String passType) async {
