@@ -221,5 +221,6 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/read-a-fact-from-the-protocol](mobile/read-a-fact-from-the-protocol.md) | N8 | A field the server does not send can be read from the protocol's rules (the ball's kind), never decided |
 | [mobile/keep-what-the-next-event-clears](mobile/keep-what-the-next-event-clears.md) | N4 | Two events in one frame: read the first from the stream when the second clears the state |
 | [mobile/clamp-for-display-never-for-rules](mobile/clamp-for-display-never-for-rules.md) | N2 | A control may keep a number sensible to show; the server still judges it |
+| [mobile/show-each-player-their-own-truth](mobile/show-each-player-their-own-truth.md) | P8b | Hidden roles: show what this player was sent, never fill the gap |
 | [data/unknown-is-not-zero](data/unknown-is-not-zero.md) | N12 | A count we cannot prove is null, never 0 |
 | [data/a-question-needs-a-reason-to-be-true](data/a-question-needs-a-reason-to-be-true.md) | data | Fame floor, complete data, no giveaway, rotate the templates: the filters in front of a generated question |

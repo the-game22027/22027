@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/routing/app_routes.dart';
@@ -11,6 +10,7 @@ import 'package:the_game/features/battles/engine/domain/models/battle_command_re
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/room_bar.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_reveal.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_reveal_reader.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_room_summary.dart';
@@ -20,7 +20,6 @@ import 'package:the_game/features/battles/games/exclusive/presentation/views/exc
 import 'package:the_game/features/battles/games/exclusive/presentation/views/exclusive_pick_view.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/views/exclusive_reveal_view.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/views/exclusive_write_view.dart';
-import 'package:the_game/features/battles/games/exclusive/presentation/widgets/room_bar.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/widgets/stage_world.dart';
 
 /// The live screen of `EXCLUSIVE` (انفرادة, `08` §23): the captain's pick, everyone writing, the
