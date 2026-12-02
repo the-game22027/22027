@@ -28,6 +28,7 @@ CurrentRound? applyAuctionEvent(
         phase: AuctionPhase.bidding,
         turnParticipantId: event.participantId,
         deadline: event.turnDeadlineAt,
+        currentBidderId: event.currentBidderId,
       );
     case AuctionBidPlaced() when round is AuctionRound:
       return round.copyWith(
@@ -35,6 +36,7 @@ CurrentRound? applyAuctionEvent(
           ...round.bids,
           AuctionBid(participantId: event.participantId, amount: event.amount),
         ],
+        currentBidderId: event.participantId,
       );
     case AuctionProofStarted() when round is AuctionRound:
       return round.copyWith(
@@ -60,12 +62,14 @@ CurrentRound? applyAuctionEvent(
             : null,
         strikes: event.strikes,
         lastAnswer: event,
+        feed: [...round.feed, event],
       );
     case AuctionStealStarted() when round is AuctionRound:
       return round.copyWith(
         phase: AuctionPhase.stealing,
         stealerParticipantId: event.stealerParticipantId,
         deadline: event.stealDeadlineAt,
+        stealNames: event.names,
       );
     default:
       return round;
