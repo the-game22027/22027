@@ -28,7 +28,7 @@ class RoomBarSeat {
 }
 
 /// The top of a room battle screen (artboard `RoomBar`): the game, the round and the room code,
-/// then every player in a row, me first in amber. A promotion to `core` is waiting in the PR.
+/// then every player in a row, me first in amber. Shared by the room games (EXCLUSIVE, IMPOSTER).
 class RoomBar extends StatelessWidget {
   const RoomBar({
     required this.gameName,

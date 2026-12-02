@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/pill.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -8,12 +7,12 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/room_bar.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_round.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/widgets/exclusive_config.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/widgets/exclusive_list_card.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/widgets/exclusive_panel.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/widgets/exclusive_seats.dart';
-import 'package:the_game/features/battles/games/exclusive/presentation/widgets/room_bar.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/widgets/stage_world.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 

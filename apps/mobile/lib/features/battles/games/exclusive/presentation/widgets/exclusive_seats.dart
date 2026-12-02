@@ -1,9 +1,9 @@
 import 'package:the_game/features/battles/engine/domain/models/battle_player.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/room_bar.dart';
 import 'package:the_game/features/battles/games/exclusive/domain/models/exclusive_round.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/widgets/exclusive_config.dart';
-import 'package:the_game/features/battles/games/exclusive/presentation/widgets/room_bar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The players of the room with me first, then the others by seat (the `RoomBar` order).
