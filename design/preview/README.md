@@ -6,7 +6,7 @@
 
 The Figma file (`design/figma-plugin/`) is an older copy. When it disagrees with the canvas, the canvas wins.
 
-Synced with published version `1796052515-a44a` (version 153) on 2026-11-30: this folder and the canvas match. Version 153 added the pages الرادار (`radar`) and انفرادة (`exclusive`). The page التجديد ١ holds the UI overhaul batch 1, waiting for the product owner's comments.
+Synced with published version `1796228045-fc1d` (version 161) on 2026-12-02: the sign-in screens and the index match the canvas. Version 161 redrew الدخول and both username screens and added the `LangButton` component. The page التجديد ١ holds the UI overhaul batch 1, waiting for the product owner's comments.
 
 ## What is here
 

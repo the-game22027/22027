@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>زرار اللغة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<button type="button" onClick="{{ switchLanguage }}" aria-label="{{ label }}" style="width: 44px; height: 44px; box-sizing: border-box; padding: 0; border-radius: 22px; border: 1px solid transparent; background: linear-gradient(#0E1B14, #0E1B14) padding-box, radial-gradient(circle at 100% 0%, rgba(243,246,239,0.7), rgba(243,246,239,0) 55%) border-box, radial-gradient(circle at 0% 100%, rgba(243,246,239,0.7), rgba(243,246,239,0) 55%) border-box, linear-gradient(rgba(238,243,234,0.10), rgba(238,243,234,0.10)) border-box; color: #F3F6EF; font: 600 17px 'Readex Pro', sans-serif; display: flex; align-items: center; justify-content: center; cursor: pointer">{{ letter }}</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":44,"height":44}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // A round glass button. It shows the letter of the language the app is in now; a tap switches.
+    const isArabic = (this.state && this.state.isArabic) ?? true;
+    return {
+      letter: isArabic ? 'ع' : 'E',
+      label: isArabic ? 'اللغة: عربي. دوس تحوّل للإنجليزي' : 'Language: English. Tap to switch to Arabic',
+      switchLanguage: () => this.setState({ isArabic: !isArabic }),
+    };
+  }
+}
+</script>
+</body>
+</html>

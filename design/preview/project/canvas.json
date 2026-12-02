@@ -2,6 +2,14 @@
  "v": 3,
  "attachments": {},
  "boards": {
+  "Account.dc.html": {
+   "h": 1000,
+   "page": "app",
+   "title": "حسابي",
+   "w": 390,
+   "x": 0,
+   "y": 13164
+  },
   "AnswerBar.dc.html": {
    "h": 190,
    "page": "match",
@@ -129,6 +137,14 @@
    "x": 470,
    "y": 0
   },
+  "BuzzerLockedOut.dc.html": {
+   "h": 844,
+   "page": "buzzer",
+   "title": "جاوبت غلط · اتقفلت",
+   "w": 390,
+   "x": 470,
+   "y": 964
+  },
   "BuzzerResult.dc.html": {
    "h": 844,
    "is_interactive": true,
@@ -147,6 +163,14 @@
    "x": 0,
    "y": 0
   },
+  "BuzzerRivalAnswering.dc.html": {
+   "h": 844,
+   "page": "buzzer",
+   "title": "خصمك داس بازر",
+   "w": 390,
+   "x": 0,
+   "y": 964
+  },
   "BuzzerRivalWrong.dc.html": {
    "h": 844,
    "is_interactive": true,
@@ -156,22 +180,6 @@
    "x": 940,
    "y": 0
   },
-  "BuzzerRivalAnswering.dc.html": {
-   "h": 844,
-   "page": "buzzer",
-   "title": "خصمك داس بازر",
-   "w": 390,
-   "x": 0,
-   "y": 964
-  },
-  "BuzzerLockedOut.dc.html": {
-   "h": 844,
-   "page": "buzzer",
-   "title": "جاوبت غلط · اتقفلت",
-   "w": 390,
-   "x": 470,
-   "y": 964
-  },
   "BuzzerRoundLost.dc.html": {
    "h": 844,
    "page": "buzzer",
@@ -179,6 +187,15 @@
    "w": 390,
    "x": 940,
    "y": 964
+  },
+  "CompetitionSheet.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "overhaul",
+   "title": "فلتر الدوريات · شيت",
+   "w": 390,
+   "x": 940,
+   "y": 2528
   },
   "Details.dc.html": {
    "h": 844,
@@ -196,6 +213,50 @@
    "w": 390,
    "x": 0,
    "y": 1244
+  },
+  "DugoutWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم الشلة · الدكة",
+   "w": 390,
+   "x": 1410,
+   "y": 1264
+  },
+  "ExclusiveEnd.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "exclusive",
+   "title": "نتيجة الأوضة · الترتيب",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "ExclusivePick.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "exclusive",
+   "title": "الكابتن بيختار القايمة",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "ExclusiveReveal.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "exclusive",
+   "title": "الكشف · انفرادة وتصادم وقريتك",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "ExclusiveWrite.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "exclusive",
+   "title": "اكتب 3 أسماء في السر · قريتك",
+   "w": 390,
+   "x": 470,
+   "y": 0
   },
   "ForgedCaught.dc.html": {
    "h": 844,
@@ -279,6 +340,40 @@
    "w": 390,
    "x": 3760,
    "y": 0
+  },
+  "FriendProfile.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "بروفايل صاحب",
+   "w": 390,
+   "x": 940,
+   "y": 10480
+  },
+  "FriendRequests.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "طلبات الصداقة",
+   "w": 390,
+   "x": 470,
+   "y": 10480
+  },
+  "FriendSearch.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "دوّر على صاحب",
+   "w": 390,
+   "x": 0,
+   "y": 10480
+  },
+  "GameSetup.dc.html": {
+   "h": 900,
+   "is_interactive": true,
+   "page": "overhaul",
+   "title": "العب · خصّص اللعبة",
+   "w": 390,
+   "x": 470,
+   "y": 3792
   },
   "GridBoard.dc.html": {
    "h": 340,
@@ -513,6 +608,58 @@
    "x": 1410,
    "y": 0
   },
+  "JoinCode.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "ادخل بكود",
+   "w": 390,
+   "x": 1880,
+   "y": 7300
+  },
+  "Leaderboard.dc.html": {
+   "h": 1000,
+   "is_interactive": true,
+   "page": "app",
+   "title": "الترتيب",
+   "w": 390,
+   "x": 0,
+   "y": 11744
+  },
+  "LeagueCreate.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "دوري جديد",
+   "w": 390,
+   "x": 0,
+   "y": 8960
+  },
+  "LeagueCreated.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "الدوري اتعمل",
+   "w": 390,
+   "x": 470,
+   "y": 8960
+  },
+  "LeagueDetail.dc.html": {
+   "h": 1100,
+   "is_interactive": true,
+   "page": "app",
+   "title": "الدوري · الترتيب",
+   "w": 390,
+   "x": 940,
+   "y": 8960
+  },
+  "LeagueJoin.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "ادخل دوري بكود",
+   "w": 390,
+   "x": 1410,
+   "y": 8960
+  },
   "LineupHints.dc.html": {
    "h": 844,
    "page": "lineup",
@@ -580,6 +727,14 @@
    "x": 1880,
    "y": 0
   },
+  "LockerWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم القايمة · غرفة اللبس",
+   "w": 390,
+   "x": 2350,
+   "y": 1264
+  },
   "Main.dc.html": {
    "h": 844,
    "is_interactive": true,
@@ -588,6 +743,24 @@
    "w": 390,
    "x": 0,
    "y": 0
+  },
+  "MainNextA.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "overhaul",
+   "title": "الماتشات · اختيار أ: شريط الجولة",
+   "w": 390,
+   "x": 0,
+   "y": 2528
+  },
+  "MainNextB.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "overhaul",
+   "title": "الماتشات · اختيار ب: خط الوقت",
+   "w": 390,
+   "x": 470,
+   "y": 2528
   },
   "MatchCard.dc.html": {
    "h": 230,
@@ -673,6 +846,24 @@
    "x": 0,
    "y": 2488
   },
+  "NavNext.dc.html": {
+   "h": 104,
+   "is_interactive": true,
+   "page": "overhaul",
+   "title": "Nav (جديد) · اكتشف بدل حسابي",
+   "w": 390,
+   "x": 0,
+   "y": 212
+  },
+  "Network.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "overhaul",
+   "title": "اكتشف · الطلبات والبحث",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
   "NoMatches.dc.html": {
    "h": 844,
    "is_interactive": true,
@@ -681,6 +872,22 @@
    "w": 390,
    "x": 940,
    "y": 0
+  },
+  "NotificationsAsk.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "نبعتلك إشعارات؟",
+   "w": 390,
+   "x": 940,
+   "y": 14584
+  },
+  "OfflineStates.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "مفيش نت · حصل مشكلة",
+   "w": 390,
+   "x": 470,
+   "y": 14584
   },
   "OnboardBattle.dc.html": {
    "h": 844,
@@ -776,6 +983,24 @@
    "x": 1410,
    "y": 0
   },
+  "PasswordRegister.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "حساب جديد باليوزرنيم",
+   "w": 390,
+   "x": 2790,
+   "y": 0
+  },
+  "PasswordSignIn.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "onboarding",
+   "title": "الدخول باليوزرنيم",
+   "w": 390,
+   "x": 2320,
+   "y": 0
+  },
   "Pitch.dc.html": {
    "h": 844,
    "page": "app",
@@ -799,6 +1024,24 @@
    "w": 390,
    "x": 0,
    "y": 3880
+  },
+  "PlayHomeNext.dc.html": {
+   "h": 1640,
+   "is_interactive": true,
+   "page": "overhaul",
+   "title": "العب · الألعاب (كروت بعوالمها)",
+   "w": 390,
+   "x": 0,
+   "y": 3792
+  },
+  "PlayerCardSetup.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "كارت اللاعب · أول مرة",
+   "w": 390,
+   "x": 940,
+   "y": 13164
   },
   "PressChallenged.dc.html": {
    "h": 844,
@@ -867,6 +1110,57 @@
    "x": 1410,
    "y": 0
   },
+  "RadarDeal.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "radar",
+   "title": "خبّي لاعب لكريم · 3 كروت",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "RadarHunt.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "radar",
+   "title": "الدوّارة · 6 خانات لكل اسم",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "RadarResult.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "radar",
+   "title": "لقيته! · نتيجة الجولة",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "RadarResultLost.dc.html": {
+   "h": 844,
+   "page": "radar",
+   "title": "كريم سبقك · نتيجة الجولة",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "RadarResultNobody.dc.html": {
+   "h": 844,
+   "page": "radar",
+   "title": "محدش لقى · الأقرب بالخانات الخضرا",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "RadarWorld.dc.html": {
+   "h": 844,
+   "page": "radar",
+   "title": "عالم اللعبة · شاشة الرادار",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
   "RallyPitch.dc.html": {
    "h": 844,
    "page": "onetwo",
@@ -874,6 +1168,22 @@
    "w": 390,
    "x": 0,
    "y": 1244
+  },
+  "RankingWorldA.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الترتيب · الخلفية أ (بقعة ضوء + منصة خافتة)",
+   "w": 390,
+   "x": 0,
+   "y": 4756
+  },
+  "RankingWorldB.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الترتيب · الخلفية ب (دواير الملعب + بقعة ضوء)",
+   "w": 390,
+   "x": 470,
+   "y": 4756
   },
   "RoomBar.dc.html": {
    "h": 120,
@@ -883,11 +1193,79 @@
    "x": 0,
    "y": 1484
   },
+  "RoomInviteSheet.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "app",
+   "title": "الأوضة · اعزم صحابك",
+   "w": 390,
+   "x": 1410,
+   "y": 7300
+  },
+  "RoomLinkFailed.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "اللينك مش شغال",
+   "w": 390,
+   "x": 2350,
+   "y": 7300
+  },
+  "RoomLobby.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "الأوضة · إنت الهوست",
+   "w": 390,
+   "x": 470,
+   "y": 7300
+  },
+  "RoomLobbyMember.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "الأوضة · مستني الهوست",
+   "w": 390,
+   "x": 940,
+   "y": 7300
+  },
+  "RoomSetup.dc.html": {
+   "h": 1240,
+   "is_interactive": true,
+   "page": "app",
+   "title": "الأوضة · اختار الألعاب",
+   "w": 390,
+   "x": 0,
+   "y": 7300
+  },
+  "ScreenHeader.dc.html": {
+   "h": 104,
+   "page": "app",
+   "title": "Header / Screen title",
+   "w": 390,
+   "x": 1362,
+   "y": 2488
+  },
   "SegmentIntro.dc.html": {
    "h": 844,
    "is_interactive": true,
    "page": "match",
    "title": "الفقرة الجاية",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "Settings.dc.html": {
+   "h": 1000,
+   "is_interactive": true,
+   "page": "app",
+   "title": "الإعدادات",
+   "w": 390,
+   "x": 470,
+   "y": 13164
+  },
+  "SideMenu.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "page": "overhaul",
+   "title": "القايمة الجانبية (من صورة البروفايل)",
    "w": 390,
    "x": 470,
    "y": 0
@@ -900,6 +1278,14 @@
    "w": 390,
    "x": 1410,
    "y": 0
+  },
+  "Splash.dc.html": {
+   "h": 844,
+   "page": "app",
+   "title": "Splash",
+   "w": 390,
+   "x": 0,
+   "y": 14584
   },
   "Spotlight.dc.html": {
    "h": 844,
@@ -925,6 +1311,46 @@
    "w": 390,
    "x": 470,
    "y": 5908
+  },
+  "SquadWorldA.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الشلة · الخلفية أ (نقط متوصلة)",
+   "w": 390,
+   "x": 940,
+   "y": 4756
+  },
+  "SquadWorldB.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "الشلة · الخلفية ب (خطوط العشب)",
+   "w": 390,
+   "x": 1410,
+   "y": 4756
+  },
+  "StadiumWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم الماتشات · استاد بالليل",
+   "w": 390,
+   "x": 0,
+   "y": 1264
+  },
+  "StageWorld.dc.html": {
+   "h": 844,
+   "page": "exclusive",
+   "title": "عالم اللعبة · المسرح تحت الكشافين",
+   "w": 390,
+   "x": 0,
+   "y": 1244
+  },
+  "StandsWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم اكتشف · المدرجات",
+   "w": 390,
+   "x": 1880,
+   "y": 1264
   },
   "Studio.dc.html": {
    "h": 844,
@@ -1108,6 +1534,30 @@
    "x": 1880,
    "y": 0
   },
+  "TopBar.dc.html": {
+   "h": 132,
+   "page": "overhaul",
+   "title": "Top bar · اللوجو والبروفايل تحت الكشافات",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "TrophyRoomWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم الترتيب · أوضة الكاسات",
+   "w": 390,
+   "x": 470,
+   "y": 1264
+  },
+  "TunnelWorld.dc.html": {
+   "h": 844,
+   "page": "overhaul",
+   "title": "عالم العب · النفق قبل الماتش",
+   "w": 390,
+   "x": 940,
+   "y": 1264
+  },
   "Vault.dc.html": {
    "h": 844,
    "page": "vault",
@@ -1150,459 +1600,14 @@
    "x": 0,
    "y": 0
   },
-  "ScreenHeader.dc.html": {
-   "x": 1362,
-   "y": 2488,
-   "w": 390,
-   "h": 104,
-   "title": "Header / Screen title",
-   "page": "app"
-  },
-  "RoomSetup.dc.html": {
-   "x": 0,
-   "y": 7300,
-   "w": 390,
-   "h": 1240,
-   "title": "الأوضة · اختار الألعاب",
-   "page": "app",
-   "is_interactive": true
-  },
-  "RoomLobby.dc.html": {
-   "x": 470,
-   "y": 7300,
-   "w": 390,
-   "h": 844,
-   "title": "الأوضة · إنت الهوست",
-   "page": "app"
-  },
-  "RoomLobbyMember.dc.html": {
-   "x": 940,
-   "y": 7300,
-   "w": 390,
-   "h": 844,
-   "title": "الأوضة · مستني الهوست",
-   "page": "app"
-  },
-  "RoomInviteSheet.dc.html": {
+  "LangButton.dc.html": {
    "x": 1410,
-   "y": 7300,
-   "w": 390,
-   "h": 844,
-   "title": "الأوضة · اعزم صحابك",
-   "page": "app",
-   "is_interactive": true
-  },
-  "JoinCode.dc.html": {
-   "x": 1880,
-   "y": 7300,
-   "w": 390,
-   "h": 844,
-   "title": "ادخل بكود",
-   "page": "app",
-   "is_interactive": true
-  },
-  "RoomLinkFailed.dc.html": {
-   "x": 2350,
-   "y": 7300,
-   "w": 390,
-   "h": 844,
-   "title": "اللينك مش شغال",
-   "page": "app"
-  },
-  "LeagueCreate.dc.html": {
-   "x": 0,
-   "y": 8960,
-   "w": 390,
-   "h": 844,
-   "title": "دوري جديد",
-   "page": "app",
-   "is_interactive": true
-  },
-  "LeagueCreated.dc.html": {
-   "x": 470,
-   "y": 8960,
-   "w": 390,
-   "h": 844,
-   "title": "الدوري اتعمل",
-   "page": "app"
-  },
-  "LeagueDetail.dc.html": {
-   "x": 940,
-   "y": 8960,
-   "w": 390,
-   "h": 1100,
-   "title": "الدوري · الترتيب",
-   "page": "app",
-   "is_interactive": true
-  },
-  "LeagueJoin.dc.html": {
-   "x": 1410,
-   "y": 8960,
-   "w": 390,
-   "h": 844,
-   "title": "ادخل دوري بكود",
-   "page": "app"
-  },
-  "FriendSearch.dc.html": {
-   "x": 0,
-   "y": 10480,
-   "w": 390,
-   "h": 844,
-   "title": "دوّر على صاحب",
-   "page": "app",
-   "is_interactive": true
-  },
-  "FriendRequests.dc.html": {
-   "x": 470,
-   "y": 10480,
-   "w": 390,
-   "h": 844,
-   "title": "طلبات الصداقة",
-   "page": "app"
-  },
-  "FriendProfile.dc.html": {
-   "x": 940,
-   "y": 10480,
-   "w": 390,
-   "h": 844,
-   "title": "بروفايل صاحب",
-   "page": "app"
-  },
-  "Leaderboard.dc.html": {
-   "x": 0,
-   "y": 11744,
-   "w": 390,
-   "h": 1000,
-   "title": "الترتيب",
-   "page": "app",
-   "is_interactive": true
-  },
-  "Account.dc.html": {
-   "x": 0,
-   "y": 13164,
-   "w": 390,
-   "h": 1000,
-   "title": "حسابي",
-   "page": "app"
-  },
-  "Settings.dc.html": {
-   "x": 470,
-   "y": 13164,
-   "w": 390,
-   "h": 1000,
-   "title": "الإعدادات",
-   "page": "app",
-   "is_interactive": true
-  },
-  "PlayerCardSetup.dc.html": {
-   "x": 940,
-   "y": 13164,
-   "w": 390,
-   "h": 844,
-   "title": "كارت اللاعب · أول مرة",
-   "page": "app",
-   "is_interactive": true
-  },
-  "Splash.dc.html": {
-   "x": 0,
-   "y": 14584,
-   "w": 390,
-   "h": 844,
-   "title": "Splash",
-   "page": "app"
-  },
-  "OfflineStates.dc.html": {
-   "x": 470,
-   "y": 14584,
-   "w": 390,
-   "h": 844,
-   "title": "مفيش نت · حصل مشكلة",
-   "page": "app"
-  },
-  "NotificationsAsk.dc.html": {
-   "x": 940,
-   "y": 14584,
-   "w": 390,
-   "h": 844,
-   "title": "نبعتلك إشعارات؟",
-   "page": "app"
-  },
-  "PasswordSignIn.dc.html": {
-   "h": 844,
-   "is_interactive": true,
+   "y": 924,
+   "w": 44,
+   "h": 44,
+   "title": "زرار اللغة (مكوّن)",
    "page": "onboarding",
-   "title": "الدخول باليوزرنيم",
-   "w": 390,
-   "x": 2320,
-   "y": 0
-  },
-  "PasswordRegister.dc.html": {
-   "h": 844,
-   "is_interactive": true,
-   "page": "onboarding",
-   "title": "حساب جديد باليوزرنيم",
-   "w": 390,
-   "x": 2790,
-   "y": 0
-  },
-  "TopBar.dc.html": {
-   "h": 132,
-   "page": "overhaul",
-   "title": "Top bar · اللوجو والبروفايل تحت الكشافات",
-   "w": 390,
-   "x": 0,
-   "y": 0
-  },
-  "NavNext.dc.html": {
-   "h": 104,
-   "page": "overhaul",
-   "title": "Nav (جديد) · اكتشف بدل حسابي",
-   "w": 390,
-   "x": 0,
-   "y": 212,
    "is_interactive": true
-  },
-  "StadiumWorld.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "عالم الماتشات · استاد بالليل",
-   "w": 390,
-   "x": 0,
-   "y": 1264
-  },
-  "MainNextA.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "الماتشات · اختيار أ: شريط الجولة",
-   "w": 390,
-   "x": 0,
-   "y": 2528,
-   "is_interactive": true
-  },
-  "SideMenu.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "القايمة الجانبية (من صورة البروفايل)",
-   "w": 390,
-   "x": 470,
-   "y": 0,
-   "is_interactive": true
-  },
-  "Network.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "اكتشف · الطلبات والبحث",
-   "w": 390,
-   "x": 940,
-   "y": 0,
-   "is_interactive": true
-  },
-  "StandsWorld.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "عالم اكتشف · المدرجات",
-   "w": 390,
-   "x": 1880,
-   "y": 1264
-  },
-  "LockerWorld.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "عالم القايمة · غرفة اللبس",
-   "w": 390,
-   "x": 2350,
-   "y": 1264
-  },
-  "TrophyRoomWorld.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "عالم الترتيب · أوضة الكاسات",
-   "w": 390,
-   "x": 470,
-   "y": 1264
-  },
-  "TunnelWorld.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "عالم العب · النفق قبل الماتش",
-   "w": 390,
-   "x": 940,
-   "y": 1264
-  },
-  "DugoutWorld.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "عالم الشلة · الدكة",
-   "w": 390,
-   "x": 1410,
-   "y": 1264
-  },
-  "MainNextB.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "الماتشات · اختيار ب: خط الوقت",
-   "w": 390,
-   "x": 470,
-   "y": 2528,
-   "is_interactive": true
-  },
-  "CompetitionSheet.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "فلتر الدوريات · شيت",
-   "w": 390,
-   "x": 940,
-   "y": 2528,
-   "is_interactive": true
-  },
-  "PlayHomeNext.dc.html": {
-   "h": 1640,
-   "page": "overhaul",
-   "title": "العب · الألعاب (كروت بعوالمها)",
-   "w": 390,
-   "x": 0,
-   "y": 3792,
-   "is_interactive": true
-  },
-  "GameSetup.dc.html": {
-   "h": 900,
-   "page": "overhaul",
-   "title": "العب · خصّص اللعبة",
-   "w": 390,
-   "x": 470,
-   "y": 3792,
-   "is_interactive": true
-  },
-  "RankingWorldA.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "الترتيب · الخلفية أ (بقعة ضوء + منصة خافتة)",
-   "w": 390,
-   "x": 0,
-   "y": 4756,
-   "is_interactive": false
-  },
-  "RankingWorldB.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "الترتيب · الخلفية ب (دواير الملعب + بقعة ضوء)",
-   "w": 390,
-   "x": 470,
-   "y": 4756,
-   "is_interactive": false
-  },
-  "SquadWorldA.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "الشلة · الخلفية أ (نقط متوصلة)",
-   "w": 390,
-   "x": 940,
-   "y": 4756,
-   "is_interactive": false
-  },
-  "SquadWorldB.dc.html": {
-   "h": 844,
-   "page": "overhaul",
-   "title": "الشلة · الخلفية ب (خطوط العشب)",
-   "w": 390,
-   "x": 1410,
-   "y": 4756,
-   "is_interactive": false
-  },
-  "RadarDeal.dc.html": {
-   "h": 844,
-   "page": "radar",
-   "title": "خبّي لاعب لكريم · 3 كروت",
-   "w": 390,
-   "x": 0,
-   "y": 0,
-   "is_interactive": true
-  },
-  "RadarHunt.dc.html": {
-   "h": 844,
-   "page": "radar",
-   "title": "الدوّارة · 6 خانات لكل اسم",
-   "w": 390,
-   "x": 470,
-   "y": 0,
-   "is_interactive": true
-  },
-  "RadarResult.dc.html": {
-   "h": 844,
-   "page": "radar",
-   "title": "لقيته! · نتيجة الجولة",
-   "w": 390,
-   "x": 940,
-   "y": 0,
-   "is_interactive": true
-  },
-  "RadarResultLost.dc.html": {
-   "h": 844,
-   "page": "radar",
-   "title": "كريم سبقك · نتيجة الجولة",
-   "w": 390,
-   "x": 1410,
-   "y": 0
-  },
-  "RadarResultNobody.dc.html": {
-   "h": 844,
-   "page": "radar",
-   "title": "محدش لقى · الأقرب بالخانات الخضرا",
-   "w": 390,
-   "x": 1880,
-   "y": 0
-  },
-  "RadarWorld.dc.html": {
-   "h": 844,
-   "page": "radar",
-   "title": "عالم اللعبة · شاشة الرادار",
-   "w": 390,
-   "x": 0,
-   "y": 1244
-  },
-  "ExclusivePick.dc.html": {
-   "h": 844,
-   "page": "exclusive",
-   "title": "الكابتن بيختار القايمة",
-   "w": 390,
-   "x": 0,
-   "y": 0,
-   "is_interactive": true
-  },
-  "ExclusiveWrite.dc.html": {
-   "h": 844,
-   "page": "exclusive",
-   "title": "اكتب 3 أسماء في السر · قريتك",
-   "w": 390,
-   "x": 470,
-   "y": 0,
-   "is_interactive": true
-  },
-  "ExclusiveReveal.dc.html": {
-   "h": 844,
-   "page": "exclusive",
-   "title": "الكشف · انفرادة وتصادم وقريتك",
-   "w": 390,
-   "x": 940,
-   "y": 0,
-   "is_interactive": true
-  },
-  "ExclusiveEnd.dc.html": {
-   "h": 844,
-   "page": "exclusive",
-   "title": "نتيجة الأوضة · الترتيب",
-   "w": 390,
-   "x": 1410,
-   "y": 0,
-   "is_interactive": true
-  },
-  "StageWorld.dc.html": {
-   "h": 844,
-   "page": "exclusive",
-   "title": "عالم اللعبة · المسرح تحت الكشافين",
-   "w": 390,
-   "x": 0,
-   "y": 1244
   }
  },
  "createdOnFiles": {
@@ -1742,6 +1747,14 @@
    "x": 0,
    "y": 944
   },
+  "exclusiveHow": {
+   "fill": "teal",
+   "page": "exclusive",
+   "text": "Rules as designed (08 §23, DEC-94): rooms of 3 to 8, no bots. The captain rotates each round and picks 1 of 3 lists (answer count shown, 10 s). Everyone types up to 3 names in secret (25 s); the third slot may instead be a read («قريتك») on a friend: a guess at a name he wrote. Nobody sees anyone's text before the reveal, only how many slots each player filled and who locked in (the ticks on the room bar). Reveal order is sent by the server and played row by row: exclusive +2, clash 0 for all who wrote it, wrong -1, read hit +3 (and it burns the friend's exclusive), read miss -1. 5 rounds, at least one per player as captain.\n\nSample data on these boards is hand-written; the app shows what the server sends.",
+   "w": 360,
+   "x": 1880,
+   "y": 0
+  },
   "flow0": {
    "kind": "title1",
    "maxW": 1800,
@@ -1758,6 +1771,24 @@
    "w": 360,
    "x": 1880,
    "y": 0
+  },
+  "flow10": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "text": "Flow 10 · حسابي",
+   "w": 240,
+   "x": 0,
+   "y": 12916
+  },
+  "flow11": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "text": "Flow 11 · حالات عامة",
+   "w": 240,
+   "x": 0,
+   "y": 14336
   },
   "flow2": {
    "kind": "title1",
@@ -1810,6 +1841,42 @@
    "w": 360,
    "x": 940,
    "y": 5908
+  },
+  "flow6": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "text": "Flow 6 · الأوضة",
+   "w": 240,
+   "x": 0,
+   "y": 7052
+  },
+  "flow7": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "text": "Flow 7 · الدوريات",
+   "w": 240,
+   "x": 0,
+   "y": 8712
+  },
+  "flow8": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "text": "Flow 8 · الصحاب",
+   "w": 240,
+   "x": 0,
+   "y": 10232
+  },
+  "flow9": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app",
+   "text": "Flow 9 · الترتيب",
+   "w": 240,
+   "x": 0,
+   "y": 11496
   },
   "forgedHow": {
    "fill": "teal",
@@ -2001,6 +2068,26 @@
    "x": 0,
    "y": 944
   },
+  "note-6cgj0n": {
+   "bold": false,
+   "kind": "title1",
+   "page": "imposter",
+   "size": 24,
+   "text": "لأ",
+   "w": 240,
+   "x": 2231,
+   "y": 1055
+  },
+  "note-aysmkj": {
+   "bold": false,
+   "kind": "title1",
+   "page": "onetwo",
+   "size": 24,
+   "text": "ds'h",
+   "w": 240,
+   "x": -63,
+   "y": 215
+  },
   "note-gk8zjh": {
    "bold": false,
    "kind": "title1",
@@ -2067,6 +2154,74 @@
    "x": 0,
    "y": 944
   },
+  "ovCalendar": {
+   "fill": "teal",
+   "page": "overhaul",
+   "text": "تم اختيار ب (خط الوقت) للماتشات: أسبوع صغير للتنقل وفوقه اليوم على خط وقت رأسي، العنوان بتاع اليوم ثابت وإنت بتسكرول. أ (شريط الجولة) فضل هنا للمراجعة ويتمسح من الصفحة. الفلتر: زرار واحد \"كل الدوريات\" بيفتح شيت فيه الدوريات بشعاراتها وعدد ماتشاتها (اختيار أكتر من دوري).",
+   "w": 360,
+   "x": 1410,
+   "y": 2528
+  },
+  "ovFrame": {
+   "fill": "teal",
+   "page": "overhaul",
+   "text": "البار العلوي ثابت وهو اللي شايل الكشافات: محدش يحط حاجة عليها. Top bar فيه اختيارين (layout): تحت الكشافات (افتراضي) أو الكشافات جوه نفس السطر. لما المحتوى يطلع تحته (scrolled) بيبقى إزاز غامق. صورة البروفايل بتفتح القايمة الجانبية زي X، وحسابي اتنقل جواها. الناف بار عايم وأوطى وليه خلفيته، لكن التابات نفسها من غير أي خلفية: التابة المختارة بيتغير لون الأيكون والاسم بتاعها بس (أصفر). واكتشف مكان حسابي.",
+   "w": 360,
+   "x": 1410,
+   "y": 0
+  },
+  "ovPlay": {
+   "fill": "teal",
+   "page": "overhaul",
+   "text": "كل كارت فيه عالم اللعبة نفسه. أيكون (i) بتفتح شرح اللعبة خطوة خطوة. الضغط على الكارت بيفتح \"خصّص اللعبة\": عدد الجولات (من 1 لحد ضعف الأساسي)، التصنيف (للألعاب اللي ليها تصنيفات)، المستوى (مختلط / سهل / عادي / صعب) بعدد الأسئلة المتاحة، وبعدين اعمل الجولة. ده أوضة خاصة فيها اللعبة دي بس (ADR-0032): مفيش حاجة جديدة في الباك اند. زرار الخروج بقى نص \"رجوع\" تحت الكشافات بدل الأيكون.",
+   "w": 360,
+   "x": 940,
+   "y": 3792
+  },
+  "ovTitle1": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "overhaul",
+   "text": "التجديد ١ · الإطار: البار، الناف، القايمة، اكتشف",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "ovTitle2": {
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "overhaul",
+   "text": "عوالم التابات",
+   "w": 240,
+   "x": 0,
+   "y": 964
+  },
+  "ovTitle3": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "overhaul",
+   "text": "الماتشات: الكالندر والفلتر (اختار أ أو ب)",
+   "w": 240,
+   "x": 0,
+   "y": 2228
+  },
+  "ovTitle4": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "overhaul",
+   "text": "العب: الألعاب والتخصيص",
+   "w": 240,
+   "x": 0,
+   "y": 3492
+  },
+  "ovWorlds": {
+   "fill": "teal",
+   "page": "overhaul",
+   "text": "كل تابة ليها عالم مرسوم SVG ثابت (مش بيتحرك مع الكيبورد). الشعاع بيطلع من الكشافات بتاعة البار. Presence: Full في التابة، Faint ورا الشيتات والقوايم. ده اللي Sonnet هيحوله لملفات SVG في الأبلكيشن.",
+   "w": 360,
+   "x": 2820,
+   "y": 1264
+  },
   "parts": {
    "kind": "title1",
    "maxW": 1300,
@@ -2101,6 +2256,14 @@
    "w": 240,
    "x": 0,
    "y": 944
+  },
+  "radarHow": {
+   "fill": "teal",
+   "page": "radar",
+   "text": "Rules as designed (08 §22, DEC-93): each player hides one of 3 dealt players for the rival (10 s, the server hides a random card on timeout); both hunt at once for 75 s with 8 typed guesses. Every guess returns 6 tiles computed on the server from player facts: nation (same = green, same continent = amber), position (same line / next line), birth year (±2, arrow), Champions League titles (±1, arrow), World Cup status (champion / played / never), Ballon d'Or (±1, arrow). The rival's tiles show as colours only, never names or values. The scout reveals one exact value once per battle. First to name the hidden player wins the round; if nobody does, the player with more green tiles in a best reading wins, equal is a draw. 3 rounds, 1 point per round.\n\nSample data on these boards is hand-written. Numbers, names and counts are placeholders: the app shows what the server sends. The player's nation shows as the country name in the viewer's language; Western digits.",
+   "w": 360,
+   "x": 2350,
+   "y": 0
   },
   "syncHow": {
    "fill": "teal",
@@ -2179,164 +2342,6 @@
    "w": 240,
    "x": 0,
    "y": 944
-  },
-  "flow6": {
-   "x": 0,
-   "y": 7052,
-   "text": "Flow 6 · الأوضة",
-   "kind": "title1",
-   "maxW": 2740,
-   "page": "app",
-   "w": 240
-  },
-  "flow7": {
-   "x": 0,
-   "y": 8712,
-   "text": "Flow 7 · الدوريات",
-   "kind": "title1",
-   "maxW": 2740,
-   "page": "app",
-   "w": 240
-  },
-  "flow8": {
-   "x": 0,
-   "y": 10232,
-   "text": "Flow 8 · الصحاب",
-   "kind": "title1",
-   "maxW": 2740,
-   "page": "app",
-   "w": 240
-  },
-  "flow9": {
-   "x": 0,
-   "y": 11496,
-   "text": "Flow 9 · الترتيب",
-   "kind": "title1",
-   "maxW": 2740,
-   "page": "app",
-   "w": 240
-  },
-  "flow10": {
-   "x": 0,
-   "y": 12916,
-   "text": "Flow 10 · حسابي",
-   "kind": "title1",
-   "maxW": 2740,
-   "page": "app",
-   "w": 240
-  },
-  "flow11": {
-   "x": 0,
-   "y": 14336,
-   "text": "Flow 11 · حالات عامة",
-   "kind": "title1",
-   "maxW": 2740,
-   "page": "app",
-   "w": 240
-  },
-  "note-6cgj0n": {
-   "bold": false,
-   "kind": "title1",
-   "page": "imposter",
-   "size": 24,
-   "text": "لأ",
-   "w": 240,
-   "x": 2231,
-   "y": 1055
-  },
-  "note-aysmkj": {
-   "bold": false,
-   "kind": "title1",
-   "page": "onetwo",
-   "size": 24,
-   "text": "ds'h",
-   "w": 240,
-   "x": -63,
-   "y": 215
-  },
-  "ovTitle1": {
-   "kind": "title1",
-   "maxW": 1800,
-   "page": "overhaul",
-   "text": "التجديد ١ · الإطار: البار، الناف، القايمة، اكتشف",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "ovTitle2": {
-   "kind": "title1",
-   "maxW": 2740,
-   "page": "overhaul",
-   "text": "عوالم التابات",
-   "w": 240,
-   "x": 0,
-   "y": 964
-  },
-  "ovTitle3": {
-   "kind": "title1",
-   "maxW": 1800,
-   "page": "overhaul",
-   "text": "الماتشات: الكالندر والفلتر (اختار أ أو ب)",
-   "w": 240,
-   "x": 0,
-   "y": 2228
-  },
-  "ovTitle4": {
-   "kind": "title1",
-   "maxW": 1800,
-   "page": "overhaul",
-   "text": "العب: الألعاب والتخصيص",
-   "w": 240,
-   "x": 0,
-   "y": 3492
-  },
-  "ovFrame": {
-   "fill": "teal",
-   "page": "overhaul",
-   "w": 360,
-   "x": 1410,
-   "y": 0,
-   "text": "البار العلوي ثابت وهو اللي شايل الكشافات: محدش يحط حاجة عليها. Top bar فيه اختيارين (layout): تحت الكشافات (افتراضي) أو الكشافات جوه نفس السطر. لما المحتوى يطلع تحته (scrolled) بيبقى إزاز غامق. صورة البروفايل بتفتح القايمة الجانبية زي X، وحسابي اتنقل جواها. الناف بار عايم وأوطى وليه خلفيته، لكن التابات نفسها من غير أي خلفية: التابة المختارة بيتغير لون الأيكون والاسم بتاعها بس (أصفر). واكتشف مكان حسابي."
-  },
-  "ovWorlds": {
-   "fill": "teal",
-   "page": "overhaul",
-   "w": 360,
-   "x": 2820,
-   "y": 1264,
-   "text": "كل تابة ليها عالم مرسوم SVG ثابت (مش بيتحرك مع الكيبورد). الشعاع بيطلع من الكشافات بتاعة البار. Presence: Full في التابة، Faint ورا الشيتات والقوايم. ده اللي Sonnet هيحوله لملفات SVG في الأبلكيشن."
-  },
-  "ovCalendar": {
-   "fill": "teal",
-   "page": "overhaul",
-   "w": 360,
-   "x": 1410,
-   "y": 2528,
-   "text": "تم اختيار ب (خط الوقت) للماتشات: أسبوع صغير للتنقل وفوقه اليوم على خط وقت رأسي، العنوان بتاع اليوم ثابت وإنت بتسكرول. أ (شريط الجولة) فضل هنا للمراجعة ويتمسح من الصفحة. الفلتر: زرار واحد \"كل الدوريات\" بيفتح شيت فيه الدوريات بشعاراتها وعدد ماتشاتها (اختيار أكتر من دوري)."
-  },
-  "ovPlay": {
-   "fill": "teal",
-   "page": "overhaul",
-   "w": 360,
-   "x": 940,
-   "y": 3792,
-   "text": "كل كارت فيه عالم اللعبة نفسه. أيكون (i) بتفتح شرح اللعبة خطوة خطوة. الضغط على الكارت بيفتح \"خصّص اللعبة\": عدد الجولات (من 1 لحد ضعف الأساسي)، التصنيف (للألعاب اللي ليها تصنيفات)، المستوى (مختلط / سهل / عادي / صعب) بعدد الأسئلة المتاحة، وبعدين اعمل الجولة. ده أوضة خاصة فيها اللعبة دي بس (ADR-0032): مفيش حاجة جديدة في الباك اند. زرار الخروج بقى نص \"رجوع\" تحت الكشافات بدل الأيكون."
-  },
-  "radarHow": {
-   "fill": "teal",
-   "page": "radar",
-   "text": "Rules as designed (08 §22, DEC-93): each player hides one of 3 dealt players for the rival (10 s, the server hides a random card on timeout); both hunt at once for 75 s with 8 typed guesses. Every guess returns 6 tiles computed on the server from player facts: nation (same = green, same continent = amber), position (same line / next line), birth year (±2, arrow), Champions League titles (±1, arrow), World Cup status (champion / played / never), Ballon d'Or (±1, arrow). The rival's tiles show as colours only, never names or values. The scout reveals one exact value once per battle. First to name the hidden player wins the round; if nobody does, the player with more green tiles in a best reading wins, equal is a draw. 3 rounds, 1 point per round.\n\nSample data on these boards is hand-written. Numbers, names and counts are placeholders: the app shows what the server sends. The player's nation shows as the country name in the viewer's language; Western digits.",
-   "w": 360,
-   "x": 2350,
-   "y": 0
-  },
-  "exclusiveHow": {
-   "fill": "teal",
-   "page": "exclusive",
-   "text": "Rules as designed (08 §23, DEC-94): rooms of 3 to 8, no bots. The captain rotates each round and picks 1 of 3 lists (answer count shown, 10 s). Everyone types up to 3 names in secret (25 s); the third slot may instead be a read («قريتك») on a friend: a guess at a name he wrote. Nobody sees anyone's text before the reveal, only how many slots each player filled and who locked in (the ticks on the room bar). Reveal order is sent by the server and played row by row: exclusive +2, clash 0 for all who wrote it, wrong -1, read hit +3 (and it burns the friend's exclusive), read miss -1. 5 rounds, at least one per player as captain.\n\nSample data on these boards is hand-written; the app shows what the server sends.",
-   "w": 360,
-   "x": 1880,
-   "y": 0
   }
  },
  "order": [
@@ -2529,7 +2534,8 @@
   "ExclusiveWrite.dc.html",
   "ExclusiveReveal.dc.html",
   "ExclusiveEnd.dc.html",
-  "StageWorld.dc.html"
+  "StageWorld.dc.html",
+  "LangButton.dc.html"
  ],
  "pages": [
   {
