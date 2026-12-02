@@ -86,6 +86,9 @@ void main() {
         expect(missed.phase, OneTwoPhase.closed);
         expect(missed.missReason, 'TIME_UP');
         expect(missed.deadline, isNull);
+        expect(missed.missedParticipantId, 'p-bot');
+        expect(missed.missedEntity, isNull);
+        expect(missed.isPassRandom, isTrue);
 
         final next =
             applyAll(state, [
@@ -105,6 +108,52 @@ void main() {
         expect(next.chain, isEmpty);
       },
     );
+
+    test('a burned answer keeps the name it matched, never the text', () {
+      final round =
+          applyAll(playOneTwoRally(), [
+                event('oneTwo:passed', 7, {
+                  'roundNo': 1,
+                  'passType': 'FACED_IN_FINAL',
+                  'receiverId': 'p-bot',
+                  'answerDeadlineAt': '2026-11-12T10:00:31.000Z',
+                  'random': false,
+                }),
+                event('oneTwo:missed', 8, {
+                  'roundNo': 1,
+                  'participantId': 'p-bot',
+                  'reason': 'BURNED',
+                  'entity': seed,
+                }),
+              ]).currentRound!
+              as OneTwoRound;
+      expect(round.missedEntity?.name, 'راموس');
+      expect(round.isPassRandom, isFalse);
+    });
+
+    test('a scored-against return makes the ball a club', () {
+      final playerBall = playOneTwoRally().currentRound! as OneTwoRound;
+      expect(playerBall.isBallClub, isFalse);
+      final clubBall =
+          applyAll(playOneTwoRally(), [
+                event('oneTwo:passed', 7, {
+                  'roundNo': 1,
+                  'passType': 'SCORED_AGAINST',
+                  'receiverId': 'p-bot',
+                  'answerDeadlineAt': '2026-11-12T10:00:31.000Z',
+                  'random': false,
+                }),
+                event('oneTwo:returned', 8, {
+                  'roundNo': 1,
+                  'entity': {'entityId': 'real', 'name': 'ريال مدريد'},
+                  'passType': 'SCORED_AGAINST',
+                  'evidence': 'نهائي 2014',
+                  'participantId': 'p-bot',
+                }),
+              ]).currentRound!
+              as OneTwoRound;
+      expect(clubBall.isBallClub, isTrue);
+    });
 
     test(
       'a snapshot restores the chain, the ball, the phase and the burned names',

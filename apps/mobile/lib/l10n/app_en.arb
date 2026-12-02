@@ -4406,5 +4406,495 @@
   "threadHopBiggestFeeBuyer": "Record fee",
   "@threadHopBiggestFeeBuyer": {
     "description": "N7 THREAD screens (orchestrator)."
+  },
+  "oneTwoRoundLabel": "Rally {number} · first to {target}",
+  "@oneTwoRoundLabel": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoChipMyPass": "Your pass",
+  "@oneTwoChipMyPass": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoChipRivalPass": "{name} is passing",
+  "@oneTwoChipRivalPass": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoChipMyReceive": "Your ball!",
+  "@oneTwoChipMyReceive": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoChipRivalReceive": "{name} is answering",
+  "@oneTwoChipRivalReceive": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoChipDone": "Rally over",
+  "@oneTwoChipDone": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPassCount": "Pass {number}",
+  "@oneTwoPassCount": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoBurnedCount": "{count, plural, =1{1 name burned} other{{count} names burned}}",
+  "@oneTwoBurnedCount": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoBallTitle": "The ball now",
+  "@oneTwoBallTitle": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoBallPlayer": "Player",
+  "@oneTwoBallPlayer": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoBallClub": "Club",
+  "@oneTwoBallClub": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoCameFrom": "Returned by {who} · {evidence}",
+  "@oneTwoCameFrom": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoRallyStart": "Start of the rally",
+  "@oneTwoRallyStart": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoChainTitle": "The rally so far",
+  "@oneTwoChainTitle": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoChainFirst": "First pass",
+  "@oneTwoChainFirst": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoSeedTag": "Start",
+  "@oneTwoSeedTag": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoYou": "You",
+  "@oneTwoYou": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPickTitle": "Pass to {name} · pick the question",
+  "@oneTwoPickTitle": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoPickHint": "Pick the one they won't know",
+  "@oneTwoPickHint": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPickNote": "We won't say how many right names there are. If time runs out, one is passed at random.",
+  "@oneTwoPickNote": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoRivalPicking": "{name} is choosing your pass..",
+  "@oneTwoRivalPicking": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoRivalPickingNote": "Start thinking: one of these is coming your way.",
+  "@oneTwoRivalPickingNote": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPassedToYou": "{name} passed to you",
+  "@oneTwoPassedToYou": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoPassedToYouRandom": "{name} ran out of time.. it passed itself",
+  "@oneTwoPassedToYouRandom": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoReceiveNote": "One try. The right name becomes the ball and you pass next.",
+  "@oneTwoReceiveNote": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoSentToRival": "You passed to {name}",
+  "@oneTwoSentToRival": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoSentToRivalRandom": "You ran out of time.. it passed itself",
+  "@oneTwoSentToRivalRandom": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoRivalTyping": "{name} is typing. Wrong, already said, or out of time? The rally is yours.",
+  "@oneTwoRivalTyping": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoBarPlaceholder": "Type a name",
+  "@oneTwoBarPlaceholder": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoBarSend": "Return it",
+  "@oneTwoBarSend": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPassChipFacedInFinal": "Faced in a final",
+  "@oneTwoPassChipFacedInFinal": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPassChipFacedInKnockout": "Faced in a knockout",
+  "@oneTwoPassChipFacedInKnockout": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPassChipScoredInSameMatch": "Scored in the same match",
+  "@oneTwoPassChipScoredInSameMatch": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPassChipAssistGiven": "Got his assist",
+  "@oneTwoPassChipAssistGiven": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPassChipAssistReceived": "Set him up",
+  "@oneTwoPassChipAssistReceived": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPassChipScoredAgainst": "Club he scored against",
+  "@oneTwoPassChipScoredAgainst": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoPassChipConcededTo": "Scored against them",
+  "@oneTwoPassChipConcededTo": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoAskFacedInFinal": "A player who faced {ball} in a final",
+  "@oneTwoAskFacedInFinal": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "ball": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoAskFacedInKnockout": "A player who faced {ball} in a knockout match",
+  "@oneTwoAskFacedInKnockout": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "ball": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoAskScoredInSameMatch": "A player who scored in a match where {ball} scored",
+  "@oneTwoAskScoredInSameMatch": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "ball": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoAskAssistGiven": "A player {ball} set up",
+  "@oneTwoAskAssistGiven": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "ball": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoAskAssistReceived": "A player who set up {ball}",
+  "@oneTwoAskAssistReceived": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "ball": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoAskScoredAgainst": "A club {ball} scored against",
+  "@oneTwoAskScoredAgainst": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "ball": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoAskConcededTo": "A player who scored against {ball}",
+  "@oneTwoAskConcededTo": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "ball": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoRivalMissed": "{name} dropped it.. the rally is yours!",
+  "@oneTwoRivalMissed": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoYouMissed": "You dropped it.. the rally goes to {name}",
+  "@oneTwoYouMissed": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoYouBurned": "Burned.. the rally goes to {name}",
+  "@oneTwoYouBurned": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoDeadEnd": "Dead end",
+  "@oneTwoDeadEnd": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoMaxPasses": "{count} passes.. a historic rally",
+  "@oneTwoMaxPasses": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoRallyYours": "The rally is yours",
+  "@oneTwoRallyYours": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoRallyTheirs": "The rally goes to {name}",
+  "@oneTwoRallyTheirs": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoYouPassed": "You passed «{question}»",
+  "@oneTwoYouPassed": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoRivalPassed": "{name} passed you «{question}»",
+  "@oneTwoRivalPassed": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoDeadEndLine": "{ball} has no link left that wasn't said. Nobody takes the rally; the next one starts from a new name.",
+  "@oneTwoDeadEndLine": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "ball": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoMaxPassesLine": "The rally stopped at {count} passes with no winner.",
+  "@oneTwoMaxPassesLine": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoYouSaid": "You said",
+  "@oneTwoYouSaid": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoRivalSaid": "{name} said",
+  "@oneTwoRivalSaid": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneTwoWhyWrong": "Not one of the right answers",
+  "@oneTwoWhyWrong": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoWhyBurned": "Right, but already said, and every name stays burned until the end of the match",
+  "@oneTwoWhyBurned": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoWhyTimeUp": "Time ran out with no name",
+  "@oneTwoWhyTimeUp": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoLeading": "You lead {mine}-{theirs}",
+  "@oneTwoLeading": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "mine": {
+        "type": "int"
+      },
+      "theirs": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoStillLeading": "You still lead {mine}-{theirs}",
+  "@oneTwoStillLeading": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "mine": {
+        "type": "int"
+      },
+      "theirs": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoOneMore": "one rally to go",
+  "@oneTwoOneMore": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoTied": "Level {mine}-{theirs}",
+  "@oneTwoTied": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "mine": {
+        "type": "int"
+      },
+      "theirs": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoRivalLeading": "{name} leads {theirs}-{mine}",
+  "@oneTwoRivalLeading": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "theirs": {
+        "type": "int"
+      },
+      "mine": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoChainFromStart": "The rally from the start",
+  "@oneTwoChainFromStart": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoSeedEvidence": "The rally started with him",
+  "@oneTwoSeedEvidence": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoExamplesTitle": "These would have worked (nobody said them)",
+  "@oneTwoExamplesTitle": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoExamplesNone": "No name was left.. a hard pass",
+  "@oneTwoExamplesNone": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoNextRallyTitle": "Next rally",
+  "@oneTwoNextRallyTitle": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoNextRallyLine": "It starts from a new name, and nobody got a point from this one.",
+  "@oneTwoNextRallyLine": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoNextRallySoon": "The next rally is starting…",
+  "@oneTwoNextRallySoon": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
+  },
+  "oneTwoTabTitle": "Rally {number}",
+  "@oneTwoTabTitle": {
+    "description": "N8 ONE_TWO screens (orchestrator).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "oneTwoReportLink": "A wrong link or match? Report it",
+  "@oneTwoReportLink": {
+    "description": "N8 ONE_TWO screens (orchestrator)."
   }
 }
