@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -46,7 +46,7 @@ class NetworkOutgoingCard extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: InkWell(
+            child: PressableSurface(
               key: Key('network-outgoing-profile-${request.to.id}'),
               onTap: onOpenProfile,
               borderRadius: BorderRadius.circular(MatchRadius.small),
@@ -112,7 +112,7 @@ class NetworkOutgoingCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: MatchSpacing.medium),
-          InkWell(
+          PressableSurface(
             key: Key('network-cancel-${request.id}'),
             onTap: isBusy ? null : onCancel,
             borderRadius: BorderRadius.circular(MatchRadius.small),

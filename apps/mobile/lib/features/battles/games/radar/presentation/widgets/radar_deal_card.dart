@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/radar/domain/models/radar_axis.dart';
@@ -54,65 +55,62 @@ class RadarDealCard extends StatelessWidget {
       label: isChosen
           ? l10n.radarDealChosenCard(card.entity.name)
           : card.entity.name,
-      child: GestureDetector(
+      child: PressableBox(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: 14,
-            vertical: 12,
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        decoration: BoxDecoration(
+          color: isChosen
+              ? NightMatchColors.accent.withValues(alpha: 0.08)
+              : NightMatchColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isChosen ? NightMatchColors.accent : NightMatchColors.line,
+            width: isChosen ? 1.5 : 1,
           ),
-          decoration: BoxDecoration(
-            color: isChosen
-                ? NightMatchColors.accent.withValues(alpha: 0.08)
-                : NightMatchColors.card,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isChosen ? NightMatchColors.accent : NightMatchColors.line,
-              width: isChosen ? 1.5 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      card.entity.name,
-                      style: context.matchText.headline.copyWith(
-                        fontSize: 26,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.radarResultMeta(
-                        text(RadarAxis.nation),
-                        text(RadarAxis.position),
-                        text(RadarAxis.born),
-                      ),
-                      style: muted.copyWith(fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  stat(l10n.radarCardUcl, text(RadarAxis.ucl)),
-                  const SizedBox(height: 2),
-                  stat(
-                    l10n.radarCardWorldCup,
-                    text(RadarAxis.worldCup),
-                    isNumber: false,
+                  Text(
+                    card.entity.name,
+                    style: context.matchText.headline.copyWith(
+                      fontSize: 26,
+                      height: 1.2,
+                    ),
                   ),
-                  const SizedBox(height: 2),
-                  stat(l10n.radarCardBallonDor, text(RadarAxis.ballonDor)),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.radarResultMeta(
+                      text(RadarAxis.nation),
+                      text(RadarAxis.position),
+                      text(RadarAxis.born),
+                    ),
+                    style: muted.copyWith(fontSize: 12),
+                  ),
                 ],
               ),
-            ],
-          ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                stat(l10n.radarCardUcl, text(RadarAxis.ucl)),
+                const SizedBox(height: 2),
+                stat(
+                  l10n.radarCardWorldCup,
+                  text(RadarAxis.worldCup),
+                  isNumber: false,
+                ),
+                const SizedBox(height: 2),
+                stat(l10n.radarCardBallonDor, text(RadarAxis.ballonDor)),
+              ],
+            ),
+          ],
         ),
       ),
     );

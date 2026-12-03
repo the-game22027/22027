@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -80,28 +81,25 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Opacity(
     opacity: isEnabled || isSelected ? 1 : 0.4,
-    child: GestureDetector(
+    child: PressableBox(
       onTap: isEnabled ? onTap : null,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        height: 34,
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: isSelected ? selectedColor : NightMatchColors.raised,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: isSelected ? selectedColor : NightMatchColors.line,
-          ),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: isSelected ? selectedColor : NightMatchColors.raised,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: isSelected ? selectedColor : NightMatchColors.line,
         ),
-        child: Center(
-          widthFactor: 1,
-          child: Text(
-            label,
-            style: context.matchText.label.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: isSelected ? onSelectedColor : NightMatchColors.ink,
-            ),
+      ),
+      height: 34,
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          label,
+          style: context.matchText.label.copyWith(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: isSelected ? onSelectedColor : NightMatchColors.ink,
           ),
         ),
       ),

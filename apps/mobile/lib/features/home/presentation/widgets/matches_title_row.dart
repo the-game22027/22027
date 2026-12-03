@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -46,7 +46,7 @@ class MatchesTitleRow extends StatelessWidget {
           label: l10n.matchesFilterPillLabel,
           excludeSemantics: true,
           // A light text control, no card: the filter icon, what is shown, a down chevron.
-          child: InkWell(
+          child: PressableSurface(
             borderRadius: BorderRadius.circular(MatchRadius.small),
             onTap: onOpenFilter,
             child: ConstrainedBox(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -80,7 +80,7 @@ class LeaderboardPeriodMenu extends StatelessWidget {
       builder: (context, controller, _) => Semantics(
         button: true,
         label: l10n.rankingPeriodSheetTitle,
-        child: InkWell(
+        child: PressableSurface(
           borderRadius: BorderRadius.circular(MatchRadius.small),
           onTap: () =>
               controller.isOpen ? controller.close() : controller.open(),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -24,45 +25,37 @@ class BuzzerButton extends StatelessWidget {
           enabled: isLive,
           label: l10n.battleBuzzerButtonLabel,
           excludeSemantics: true,
-          child: GestureDetector(
+          child: PressableBox(
             onTap: onBuzz,
-            child: Container(
-              width: 168,
-              height: 168,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isLive ? NightMatchColors.accent : NightMatchColors.raised,
+              border: isLive
+                  ? null
+                  : Border.all(color: NightMatchColors.line, width: 2),
+              boxShadow: isLive
+                  ? [
+                      BoxShadow(
+                        color: NightMatchColors.accent.withValues(alpha: 0.14),
+                        spreadRadius: 10,
+                      ),
+                      BoxShadow(
+                        color: NightMatchColors.accent.withValues(alpha: 0.45),
+                        blurRadius: 40,
+                      ),
+                    ]
+                  : null,
+            ),
+            width: 168,
+            height: 168,
+            alignment: Alignment.center,
+            child: Text(
+              l10n.battleBuzzerButton,
+              style: context.matchText.headline.copyWith(
+                fontSize: 40,
                 color: isLive
-                    ? NightMatchColors.accent
-                    : NightMatchColors.raised,
-                border: isLive
-                    ? null
-                    : Border.all(color: NightMatchColors.line, width: 2),
-                boxShadow: isLive
-                    ? [
-                        BoxShadow(
-                          color: NightMatchColors.accent.withValues(
-                            alpha: 0.14,
-                          ),
-                          spreadRadius: 10,
-                        ),
-                        BoxShadow(
-                          color: NightMatchColors.accent.withValues(
-                            alpha: 0.45,
-                          ),
-                          blurRadius: 40,
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Text(
-                l10n.battleBuzzerButton,
-                style: context.matchText.headline.copyWith(
-                  fontSize: 40,
-                  color: isLive
-                      ? NightMatchColors.onAccent
-                      : NightMatchColors.disabled,
-                ),
+                    ? NightMatchColors.onAccent
+                    : NightMatchColors.disabled,
               ),
             ),
           ),

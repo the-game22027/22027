@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -61,7 +61,8 @@ class _SideMenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.matchText;
-    return InkWell(
+    return PressableSurface(
+      borderRadius: BorderRadius.zero,
       onTap: row.onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),

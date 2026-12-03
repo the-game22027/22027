@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/match_card_score.dart';
 import 'package:the_game/core/design/components/pill.dart';
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -77,7 +78,7 @@ class MatchCard extends StatelessWidget {
     final borderColor = state == MatchCardState.live
         ? NightMatchColors.wrong
         : NightMatchColors.line;
-    final card = Opacity(
+    return Opacity(
       opacity: state == MatchCardState.cancelled ? 0.6 : 1,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -85,63 +86,66 @@ class MatchCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(MatchRadius.large),
           border: Border.all(color: borderColor),
         ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 9),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Material(
+          type: MaterialType.transparency,
+          child: PressableSurface(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(MatchRadius.large),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 9),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Flexible(
-                    child: Text(
-                      kickoffLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.matchText.caption.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          kickoffLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.matchText.caption.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: MatchSpacing.small),
+                      Pill(
+                        label: pillLabel,
+                        color: pillColor,
+                        dotColor: hasDot ? pillColor : null,
+                        compact: true,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: MatchSpacing.small),
-                  Pill(
-                    label: pillLabel,
-                    color: pillColor,
-                    dotColor: hasDot ? pillColor : null,
-                    compact: true,
+                  const SizedBox(height: MatchSpacing.small),
+                  MatchCardScoreBody(card: this),
+                  const SizedBox(height: 8),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: NightMatchColors.faintLine,
+                    ),
+                    child: SizedBox(height: 1),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    footerText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.matchText.caption.copyWith(
+                      fontSize: 11.5,
+                      height: 1.35,
+                      color: footerColor,
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: MatchSpacing.small),
-              MatchCardScoreBody(card: this),
-              const SizedBox(height: 8),
-              const DecoratedBox(
-                decoration: BoxDecoration(color: NightMatchColors.faintLine),
-                child: SizedBox(height: 1),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                footerText,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: context.matchText.caption.copyWith(
-                  fontSize: 11.5,
-                  height: 1.35,
-                  color: footerColor,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
-    );
-    if (onTap == null) return card;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: card,
     );
   }
 }

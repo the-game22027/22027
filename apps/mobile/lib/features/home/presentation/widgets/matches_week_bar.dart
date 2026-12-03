@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:the_game/core/design/components/glass_edge.dart';
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/home/presentation/view_models/matches_week_overview.dart';
@@ -86,9 +86,9 @@ class _DayTile extends StatelessWidget {
     return Semantics(
       selected: isSelected,
       button: true,
-      child: InkResponse(
+      child: PressableSurface(
         onTap: onTap,
-        radius: 26,
+        borderRadius: BorderRadius.circular(22),
         child: SizedBox(
           width: 44,
           height: 58,
