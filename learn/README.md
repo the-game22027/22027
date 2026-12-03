@@ -224,5 +224,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/show-each-player-their-own-truth](mobile/show-each-player-their-own-truth.md) | P8b | Hidden roles: show what this player was sent, never fill the gap |
 | [mobile/retheme-with-one-mapping](mobile/retheme-with-one-mapping.md) | M2 | Change a whole palette: tokens by job, one old→new mapping for every generated asset |
 | [mobile/wireless-debugging-and-adb-reverse](mobile/wireless-debugging-and-adb-reverse.md) | M0 | The phone calls the laptop's backend at `localhost` through the ADB link |
+| [mobile/a-ripple-needs-a-material-above-the-fill](mobile/a-ripple-needs-a-material-above-the-fill.md) | M2 | A press ripple hidden by a card's fill: where the Material must sit |
+| [mobile/go-back-instead-of-pushing-a-copy](mobile/go-back-instead-of-pushing-a-copy.md) | M2 | Two screens that open each other: return to the open one, never push a copy |
 | [data/unknown-is-not-zero](data/unknown-is-not-zero.md) | N12 | A count we cannot prove is null, never 0 |
 | [data/a-question-needs-a-reason-to-be-true](data/a-question-needs-a-reason-to-be-true.md) | data | Fame floor, complete data, no giveaway, rotate the templates: the filters in front of a generated question |
