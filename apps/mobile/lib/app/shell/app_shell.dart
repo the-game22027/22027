@@ -83,6 +83,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       extendBody: true,
       extendBodyBehindAppBar: true,
       endDrawer: const SideMenuFrame(content: SideMenuContent()),
+      // A swipe from the end edge opens the menu, as the avatar does. The default strip is 20 px,
+      // which a thumb rarely hits; 56 px is a real edge, past the phone's own back gesture.
+      endDrawerEnableOpenDragGesture: true,
+      drawerEdgeDragWidth: 56,
       body: Builder(
         builder: (context) => Stack(
           children: [

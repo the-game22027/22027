@@ -67,6 +67,19 @@ void main() {
     expect(find.text('My account'), findsOneWidget);
   });
 
+  testWidgets('a swipe from the end edge opens the side menu', (tester) async {
+    await _pumpSignedInApp(tester);
+    expect(find.byType(SideMenuFrame), findsNothing);
+
+    // English reads left to right, so the end edge is the right one; 40 px in is past the 20 px
+    // default strip, inside the 56 px the shell gives the swipe.
+    final width = tester.getSize(find.byType(Scaffold).first).width;
+    await tester.dragFrom(Offset(width - 40, 300), const Offset(-260, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SideMenuFrame), findsOneWidget);
+  });
+
   testWidgets('the tabs start under the top bar, not under the lamps', (
     tester,
   ) async {
