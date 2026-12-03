@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/match_spacing.dart';
 
-/// The way everything tappable answers a press (PO, 2026-12-03): a ripple that fills the whole
-/// card or row, as the side menu rows do. Put it INSIDE the card's decoration, around the card's
+/// The way a card or row answers a press: the app's normal Material ripple over its whole face,
+/// as the side menu rows do (no custom colour or shape: PO, 2026-12-03). Put it INSIDE the card's decoration, around the card's
 /// content: a ripple is painted on the nearest [Material] above, and a card's opaque fill drawn
 /// over that [Material] would hide it. This widget brings its own [Material] for exactly that.
 ///

@@ -35,6 +35,11 @@ class NavTabButton extends StatelessWidget {
       label: label,
       child: InkResponse(
         onTap: onTap,
+        // No press effect on the tabs (PO, 2026-11-29, 2026-12-03): only the icon and the title change.
+        splashFactory: NoSplash.splashFactory,
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
