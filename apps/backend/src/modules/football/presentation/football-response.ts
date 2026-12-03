@@ -32,6 +32,7 @@ export function matchSummary(match: MatchView, locale: Locale): MatchSummaryDto 
       id: match.competition.id,
       name: localizedName(match.competition.names, locale),
       code: match.competition.code,
+      emblemUrl: match.competition.emblemUrl,
     },
     roundLabel: match.roundLabel,
     homeTeam: teamDto(match.homeTeam, locale),

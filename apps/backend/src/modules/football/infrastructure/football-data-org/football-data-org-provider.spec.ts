@@ -107,6 +107,20 @@ describe('FootballDataOrgProvider', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('lists our competitions with their emblems', async () => {
+    const competitions = await buildProvider(jest.fn<FetchFunction>()).listCompetitions();
+
+    expect(competitions.map((competition) => competition.code)).toEqual([
+      'ENG-PL',
+      'ESP-LL',
+      'ITA-SA',
+      'GER-BL',
+      'FRA-L1',
+      'UEFA-CL',
+    ]);
+    expect(competitions[0].emblemUrl).toBe('https://crests.football-data.org/PL.png');
+  });
+
   it('has no lineups on the free plan', async () => {
     const fetchMock = jest.fn<FetchFunction>();
     expect(await buildProvider(fetchMock).getSquads('1')).toEqual([]);

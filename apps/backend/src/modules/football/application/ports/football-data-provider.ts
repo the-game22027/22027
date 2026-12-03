@@ -7,6 +7,8 @@ export interface ProviderCompetition {
   readonly type: string;
   readonly countryCode: string | null;
   readonly isNationalTeams: boolean;
+  /** The league or cup logo, as a URL on the provider's image host. */
+  readonly emblemUrl: string | null;
   readonly season: { readonly label: string; readonly startsOn: Date; readonly endsOn: Date };
 }
 

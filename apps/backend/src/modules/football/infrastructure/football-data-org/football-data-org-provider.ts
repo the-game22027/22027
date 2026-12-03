@@ -40,6 +40,7 @@ export class FootballDataOrgProvider implements FootballDataProvider {
         type: definition.type,
         countryCode: definition.countryCode,
         isNationalTeams: false,
+        emblemUrl: `https://crests.football-data.org/${definition.sourceCode}.png`,
         season,
       })),
     );

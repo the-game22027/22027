@@ -8,6 +8,7 @@ export interface CompetitionRecord {
   readonly type: string;
   readonly countryCode: string | null;
   readonly isNationalTeams: boolean;
+  readonly emblemUrl: string | null;
 }
 
 export interface TeamRecord {
@@ -20,7 +21,7 @@ export interface TeamRecord {
 
 export interface MatchRecord {
   readonly id: string;
-  readonly competition: Pick<CompetitionRecord, 'id' | 'code' | 'names'>;
+  readonly competition: Pick<CompetitionRecord, 'id' | 'code' | 'names' | 'emblemUrl'>;
   readonly roundLabel: string | null;
   readonly homeTeam: TeamRecord;
   readonly awayTeam: TeamRecord;

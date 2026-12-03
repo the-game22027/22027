@@ -138,14 +138,14 @@ interface PublicUser { id: string; displayName: string; username?: string | null
 
 // ---- Football ----
 interface Team { id: string; name: string; shortName?: string; crestUrl?: string | null; type: 'CLUB' | 'NATIONAL' }
-interface MatchSummary { id: string; competition: { id: string; name: string; code: string }; roundLabel?: string | null;
+interface MatchSummary { id: string; competition: { id: string; name: string; code: string; emblemUrl?: string | null }; roundLabel?: string | null;
   homeTeam: Team; awayTeam: Team; kickoffAt: string;
   status: 'SCHEDULED'|'LIVE'|'FINISHED'|'POSTPONED'|'CANCELLED'|'ABANDONED';
   score?: { home: number; away: number; decidedBy?: string; penalties?: { home: number; away: number } } | null;
   predictable: boolean;                 // computed server-side
   myPredictionExists?: boolean }
 interface MatchDetail extends MatchSummary { endedAt?: string | null; venue?: string | null; serverTime: string }
-interface Competition { id: string; code: string; name: string; type: string; countryCode: string | null; isNationalTeams: boolean }
+interface Competition { id: string; code: string; name: string; type: string; countryCode: string | null; isNationalTeams: boolean; emblemUrl?: string | null }
 interface SquadPlayer { playerId: string; name: string; teamId: string; role: 'STARTER' | 'SUBSTITUTE'; shirtNumber: number | null }
 
 // ---- Predictions ----

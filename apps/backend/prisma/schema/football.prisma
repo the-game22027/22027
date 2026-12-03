@@ -24,6 +24,7 @@ model Competition {
   type            String
   countryCode     String? @map("country_code") @db.Char(2)
   isNationalTeams Boolean @map("is_national_teams")
+  emblemUrl       String? @map("emblem_url")
   externalRefs    Json    @default("{}") @map("external_refs")
   isActive        Boolean @default(true) @map("is_active")
 

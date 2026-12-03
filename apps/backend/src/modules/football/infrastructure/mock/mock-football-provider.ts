@@ -41,6 +41,7 @@ export class MockFootballProvider implements FootballDataProvider {
     return Promise.resolve(
       this.seed().competitions.map(({ teams: _teams, season, ...competition }) => ({
         ...competition,
+        emblemUrl: null,
         season: { label: season.label, startsOn: new Date(season.startsOn), endsOn: new Date(season.endsOn) },
       })),
     );

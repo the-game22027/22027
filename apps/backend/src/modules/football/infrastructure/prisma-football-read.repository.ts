@@ -14,7 +14,7 @@ import type { FootballReadRepository } from '../application/ports/football-read-
 import type { LocalizedNames } from '../domain/localized-names';
 
 const MATCH_WITH_RELATIONS = {
-  competition: { select: { id: true, code: true, names: true } },
+  competition: { select: { id: true, code: true, names: true, emblemUrl: true } },
   homeTeam: true,
   awayTeam: true,
 } as const;
@@ -62,6 +62,7 @@ export class PrismaFootballReadRepository implements FootballReadRepository {
       type: row.type,
       countryCode: row.countryCode,
       isNationalTeams: row.isNationalTeams,
+      emblemUrl: row.emblemUrl,
     }));
   }
 

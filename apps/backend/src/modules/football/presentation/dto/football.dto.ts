@@ -38,6 +38,8 @@ export class CompetitionDto {
   type!: string;
   countryCode!: string | null;
   isNationalTeams!: boolean;
+  /** The league logo; absent or null when the provider has none. */
+  emblemUrl?: string | null;
 }
 
 export class CompetitionListDto {
@@ -56,6 +58,8 @@ export class MatchCompetitionDto {
   id!: string;
   name!: string;
   code!: string;
+  /** The league logo; absent or null when the provider has none. */
+  emblemUrl?: string | null;
 }
 
 export class PenaltiesDto {
