@@ -49,15 +49,22 @@ export class FootballDataOrgHttpClient {
     dateFrom: string,
     dateTo: string,
   ): Promise<readonly FootballDataOrgMatch[]> {
+    const payload = await this.fetchJson<FootballDataOrgMatchesResponse>(`/competitions/${sourceCode}/matches`, {
+      dateFrom,
+      dateTo,
+    });
+    return payload.matches ?? [];
+  }
+
+  /** One GET with the key, the minute limit, and errors as typed exceptions. */
+  async fetchJson<T>(path: string, query: Readonly<Record<string, string>>): Promise<T> {
     const { apiKey, baseUrl, requestTimeoutMs, minRequestIntervalMs } = this.config.footballSync.footballDataOrg;
     if (!apiKey) throw new FootballDataOrgRequestError('FOOTBALL_DATA_ORG_KEY is not configured');
 
     await this.waitForRateLimitSlot(minRequestIntervalMs);
 
-    const path = `/competitions/${sourceCode}/matches`;
     const url = new URL(`${baseUrl}${path}`);
-    url.searchParams.set('dateFrom', dateFrom);
-    url.searchParams.set('dateTo', dateTo);
+    for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
 
     let response: Response;
     try {
@@ -87,9 +94,7 @@ export class FootballDataOrgHttpClient {
     if (remaining !== null && Number(remaining) <= 1) {
       this.logger.warn(`football-data.org minute quota nearly used after ${path}`);
     }
-
-    const payload = (await response.json()) as FootballDataOrgMatchesResponse;
-    return payload.matches ?? [];
+    return (await response.json()) as T;
   }
 
   private async waitForRateLimitSlot(minIntervalMs: number): Promise<void> {

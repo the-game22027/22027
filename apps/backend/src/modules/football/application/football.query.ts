@@ -10,6 +10,14 @@ import {
   type PageRequest,
 } from '@shared/kernel';
 import { MatchNotFoundError } from '../domain/football-errors';
+import {
+  convertResultToFormLetter,
+  findMeetingWinnerSide,
+  type FormResult,
+  type MeetingWinner,
+  type StoredMeeting,
+  summarizeMeetings,
+} from '../domain/match-preview';
 import { isPredictable } from '../domain/match-status';
 import type {
   CompetitionRecord,
@@ -22,9 +30,27 @@ import type {
   MatchRecord,
   MatchTeamStatRecord,
   MatchView,
+  TeamStandingRecord,
   SquadPlayerRecord,
 } from './football-records';
 import { FOOTBALL_READ_REPOSITORY, type FootballReadRepository } from './ports/football-read-repository';
+
+const FORM_LENGTH = 5;
+
+export interface TeamForm {
+  readonly results: FormResult[];
+  readonly standing: TeamStandingRecord | null;
+}
+
+export interface MatchPreview {
+  readonly headToHead: {
+    readonly meetings: (StoredMeeting & { readonly winner: MeetingWinner })[];
+    readonly homeWins: number;
+    readonly draws: number;
+    readonly awayWins: number;
+  } | null;
+  readonly form: { readonly home: TeamForm; readonly away: TeamForm };
+}
 
 @Injectable()
 export class FootballQuery {
@@ -93,6 +119,31 @@ export class FootballQuery {
   async getLineups(matchId: string): Promise<{ match: MatchRecord; lineups: LineupRecord[] }> {
     const match = await this.requireMatch(matchId);
     return { match, lineups: await this.football.listLineups(matchId) };
+  }
+
+  /** Head-to-head as seen from this match, and each team's form and table position (09-match-details.md §7). */
+  async getPreview(matchId: string): Promise<MatchPreview> {
+    const match = await this.requireMatch(matchId);
+    const facts = await this.football.findMatchPreviewFacts(matchId);
+    const teamForm = async (teamId: string): Promise<TeamForm> => ({
+      results: (await this.football.listTeamResults(teamId, match.kickoffAt, FORM_LENGTH)).map(
+        convertResultToFormLetter,
+      ),
+      standing: await this.football.findTeamStanding(match.competition.id, teamId),
+    });
+    const [home, away] = await Promise.all([teamForm(match.homeTeam.id), teamForm(match.awayTeam.id)]);
+    const meetings = facts?.meetings;
+    const homeRef = facts?.homeTeamRef;
+    return {
+      headToHead:
+        meetings && homeRef
+          ? {
+              meetings: meetings.map((meeting) => ({ ...meeting, winner: findMeetingWinnerSide(meeting, homeRef) })),
+              ...summarizeMeetings(meetings, homeRef),
+            }
+          : null,
+      form: { home, away },
+    };
   }
 
   private async requireMatch(matchId: string): Promise<MatchRecord> {

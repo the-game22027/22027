@@ -1,4 +1,5 @@
 import type { LocalizedNames } from '../domain/localized-names';
+import type { StoredMeeting, TeamResult } from '../domain/match-preview';
 import type { MatchStatus } from '../domain/match-status';
 
 export interface CompetitionRecord {
@@ -81,6 +82,21 @@ export interface LineupRecord {
   readonly formation: string | null;
   readonly players: readonly LineupPlayerRecord[];
 }
+
+export interface MatchPreviewFacts {
+  /** Null until the sync asked the provider. */
+  readonly meetings: readonly StoredMeeting[] | null;
+  readonly homeTeamRef: string | null;
+}
+
+export interface TeamStandingRecord {
+  readonly position: number;
+  readonly points: number;
+  readonly playedGames: number;
+  readonly competitionNames: LocalizedNames;
+}
+
+export type { TeamResult };
 
 export interface MatchFilter {
   readonly from?: Date;

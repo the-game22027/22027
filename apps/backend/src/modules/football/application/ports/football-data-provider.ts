@@ -88,6 +88,25 @@ export interface ProviderMatchFacts {
   readonly lineups: readonly ProviderLineup[];
 }
 
+/** A past meeting of the two teams, as the provider tells it (09-match-details.md §3). */
+export interface ProviderMeeting {
+  readonly kickoffAt: Date;
+  readonly homeTeamRef: string;
+  readonly awayTeamRef: string;
+  readonly homeTeamName: string;
+  readonly awayTeamName: string;
+  readonly homeScore: number;
+  readonly awayScore: number;
+  readonly competitionName: string | null;
+}
+
+export interface ProviderStanding {
+  readonly teamRef: string;
+  readonly position: number;
+  readonly points: number;
+  readonly playedGames: number;
+}
+
 export interface FootballDataProvider {
   readonly name: string;
   listCompetitions(): Promise<ProviderCompetition[]>;
@@ -95,6 +114,13 @@ export interface FootballDataProvider {
   getSquads(providerMatchId: string): Promise<ProviderSquadPlayer[]>;
   /** `null` when the provider has no facts for this match (or none at all, like football-data.org free). */
   getMatchFacts(providerMatchId: string): Promise<ProviderMatchFacts | null>;
+  /** Finished meetings of the two teams before this match, newest first, at most `limit`. */
+  getHeadToHead(
+    match: { readonly providerMatchId: string; readonly homeTeamRef: string; readonly awayTeamRef: string },
+    limit: number,
+  ): Promise<ProviderMeeting[]>;
+  /** The league table; `[]` for a cup or when the provider has none. */
+  listStandings(competitionCode: string): Promise<ProviderStanding[]>;
 }
 
 /**

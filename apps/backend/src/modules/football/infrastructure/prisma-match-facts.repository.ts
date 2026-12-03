@@ -3,6 +3,7 @@ import type { Prisma } from '@generated/prisma/client';
 import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
 import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastructure/persistence';
 import { ID_GENERATOR, type IdGenerator } from '@shared/kernel';
+import type { ProviderMeeting } from '../application/ports/football-data-provider';
 import type {
   MatchFactsRepository,
   MatchFactsToStore,
@@ -26,8 +27,8 @@ export class PrismaMatchFactsRepository implements MatchFactsRepository {
     provider: string,
     window: { readonly lineupsFrom: Date; readonly staleScheduledFrom: Date; readonly finishedFrom: Date },
   ): Promise<MatchNeedingFacts[]> {
-    const rows = await this.txHost.tx.match.findMany({
-      where: {
+    return this.findMatches(
+      {
         provider,
         OR: [
           { status: 'LIVE' },
@@ -35,6 +36,52 @@ export class PrismaMatchFactsRepository implements MatchFactsRepository {
           { status: 'FINISHED', factsFinalAt: null, endedAt: { gte: window.finishedFrom } },
         ],
       },
+      undefined,
+    );
+  }
+
+  listMatchesWithoutHeadToHead(
+    provider: string,
+    window: { readonly from: Date; readonly to: Date },
+    limit: number,
+  ): Promise<MatchNeedingFacts[]> {
+    return this.findMatches(
+      { provider, status: 'SCHEDULED', headToHeadFetchedAt: null, kickoffAt: { gte: window.from, lte: window.to } },
+      limit,
+    );
+  }
+
+  async saveHeadToHead(matchId: string, meetings: readonly ProviderMeeting[], fetchedAt: Date): Promise<void> {
+    await this.txHost.tx.match.update({
+      where: { id: matchId },
+      data: {
+        headToHead: meetings.map((meeting) => ({ ...meeting, kickoffAt: meeting.kickoffAt.toISOString() })),
+        headToHeadFetchedAt: fetchedAt,
+      },
+    });
+  }
+
+  @Transactional()
+  async saveStandings(
+    competitionId: string,
+    rows: readonly { teamId: string; position: number; points: number; playedGames: number }[],
+    updatedAt: Date,
+  ): Promise<void> {
+    await this.txHost.tx.competitionStanding.deleteMany({ where: { competitionId } });
+    await this.txHost.tx.competitionStanding.createMany({
+      data: rows.map((row) => ({ competitionId, ...row, updatedAt })),
+      skipDuplicates: true,
+    });
+  }
+
+  private async findMatches(
+    where: Prisma.MatchWhereInput & { provider: string },
+    take: number | undefined,
+  ): Promise<MatchNeedingFacts[]> {
+    const { provider } = where;
+    const rows = await this.txHost.tx.match.findMany({
+      where,
+      ...(take === undefined ? {} : { take }),
       select: {
         id: true,
         providerMatchId: true,

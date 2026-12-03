@@ -171,3 +171,48 @@ export class SquadPlayerDto {
 export class SquadListDto {
   items!: SquadPlayerDto[];
 }
+
+export class MeetingDto {
+  kickoffAt!: string;
+  homeTeamName!: string;
+  awayTeamName!: string;
+  homeScore!: number;
+  awayScore!: number;
+  competitionName!: string | null;
+  /** The winner as seen from this match: `HOME` is this match's home team; null for a draw. */
+  @ApiProperty({ enum: ['HOME', 'AWAY'], nullable: true })
+  winner!: MatchSide | null;
+}
+
+export class HeadToHeadDto {
+  /** Newest first. */
+  meetings!: MeetingDto[];
+  homeWins!: number;
+  draws!: number;
+  awayWins!: number;
+}
+
+export class TeamStandingDto {
+  position!: number;
+  points!: number;
+  playedGames!: number;
+  competitionName!: string;
+}
+
+export class TeamFormDto {
+  /** The last 5 finished matches before kickoff, newest first; a shoot-out is a draw. */
+  @ApiProperty({ enum: ['W', 'D', 'L'], isArray: true })
+  results!: ('W' | 'D' | 'L')[];
+  standing!: TeamStandingDto | null;
+}
+
+export class MatchFormDto {
+  home!: TeamFormDto;
+  away!: TeamFormDto;
+}
+
+export class MatchPreviewDto {
+  /** Null until the provider was asked; football-data.org and API-Football have it, the mock too. */
+  headToHead!: HeadToHeadDto | null;
+  form!: MatchFormDto;
+}

@@ -34,3 +34,19 @@ export interface FootballDataOrgMatch {
 export interface FootballDataOrgMatchesResponse {
   readonly matches: readonly FootballDataOrgMatch[];
 }
+
+export interface FootballDataOrgHeadToHeadResponse {
+  readonly matches: readonly (FootballDataOrgMatch & { readonly competition?: { readonly name: string | null } })[];
+}
+
+export interface FootballDataOrgStandingsResponse {
+  readonly standings: readonly {
+    readonly type: string;
+    readonly table: readonly {
+      readonly position: number;
+      readonly team: { readonly id: number };
+      readonly playedGames: number;
+      readonly points: number;
+    }[];
+  }[];
+}

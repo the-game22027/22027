@@ -8,11 +8,14 @@ import type {
   MatchEventRecord,
   MatchFactsSummary,
   MatchFilter,
+  MatchPreviewFacts,
   MatchLockFacts,
   MatchPosition,
   MatchRecord,
   MatchTeamStatRecord,
   SquadPlayerRecord,
+  TeamResult,
+  TeamStandingRecord,
 } from '../application/football-records';
 import type { FootballReadRepository } from '../application/ports/football-read-repository';
 import type { LocalizedNames } from '../domain/localized-names';
@@ -174,5 +177,59 @@ export class PrismaFootballReadRepository implements FootballReadRepository {
           rating: row.rating === null ? null : row.rating.toNumber(),
         })),
     }));
+  }
+
+  async findMatchPreviewFacts(matchId: string): Promise<MatchPreviewFacts | null> {
+    const row = await this.txHost.tx.match.findUnique({
+      where: { id: matchId },
+      select: {
+        provider: true,
+        headToHead: true,
+        headToHeadFetchedAt: true,
+        homeTeam: { select: { externalRefs: true } },
+      },
+    });
+    if (!row) return null;
+    const ref = (row.homeTeam.externalRefs as Record<string, unknown> | null)?.[row.provider];
+    return {
+      meetings: row.headToHeadFetchedAt ? ((row.headToHead ?? []) as unknown as MatchPreviewFacts['meetings']) : null,
+      homeTeamRef: typeof ref === 'string' ? ref : null,
+    };
+  }
+
+  async listTeamResults(teamId: string, before: Date, limit: number): Promise<TeamResult[]> {
+    const rows = await this.txHost.tx.match.findMany({
+      where: {
+        status: 'FINISHED',
+        kickoffAt: { lt: before },
+        homeScore: { not: null },
+        awayScore: { not: null },
+        OR: [{ homeTeamId: teamId }, { awayTeamId: teamId }],
+      },
+      orderBy: { kickoffAt: 'desc' },
+      take: limit,
+      select: { homeTeamId: true, homeScore: true, awayScore: true, decidedBy: true },
+    });
+    return rows.map((row) => ({
+      isHome: row.homeTeamId === teamId,
+      homeScore: row.homeScore ?? 0,
+      awayScore: row.awayScore ?? 0,
+      decidedBy: row.decidedBy,
+    }));
+  }
+
+  async findTeamStanding(competitionId: string, teamId: string): Promise<TeamStandingRecord | null> {
+    const row = await this.txHost.tx.competitionStanding.findUnique({
+      where: { competitionId_teamId: { competitionId, teamId } },
+      include: { competition: { select: { names: true } } },
+    });
+    return (
+      row && {
+        position: row.position,
+        points: row.points,
+        playedGames: row.playedGames,
+        competitionNames: namesOf(row.competition.names),
+      }
+    );
   }
 }

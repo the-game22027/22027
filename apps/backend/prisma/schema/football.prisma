@@ -28,8 +28,9 @@ model Competition {
   externalRefs    Json    @default("{}") @map("external_refs")
   isActive        Boolean @default(true) @map("is_active")
 
-  seasons Season[]
-  matches Match[]
+  seasons   Season[]
+  matches   Match[]
+  standings CompetitionStanding[]
 
   @@map("competitions")
 }
@@ -64,6 +65,7 @@ model Team {
   lineups      MatchLineup[]
   events       MatchEvent[]
   teamStats    MatchTeamStat[]
+  standings    CompetitionStanding[]
   // Prisma needs this for the FK from user_profiles; football never reads it.
   fans         UserProfile[]
 
@@ -108,6 +110,9 @@ model Match {
   venue             String?
   liveMinute        Int?            @map("live_minute") @db.SmallInt
   factsFinalAt      DateTime?       @map("facts_final_at") @db.Timestamptz(3)
+  /// Provider meetings of the two teams before this match, newest first (09-match-details.md §5).
+  headToHead          Json?     @map("head_to_head")
+  headToHeadFetchedAt DateTime? @map("head_to_head_fetched_at") @db.Timestamptz(3)
   version           Int             @default(0)
   createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -192,6 +197,22 @@ model MatchTeamStat {
 
   @@id([matchId, teamId, key])
   @@map("match_team_stats")
+}
+
+/// The league table as the provider gives it; replaced per competition on every fixture sync.
+model CompetitionStanding {
+  competitionId String   @map("competition_id") @db.Uuid
+  teamId        String   @map("team_id") @db.Uuid
+  position      Int      @db.SmallInt
+  points        Int      @db.SmallInt
+  playedGames   Int      @map("played_games") @db.SmallInt
+  updatedAt     DateTime @map("updated_at") @db.Timestamptz(3)
+
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  team        Team        @relation(fields: [teamId], references: [id])
+
+  @@id([competitionId, teamId])
+  @@map("competition_standings")
 }
 
 model ProviderSyncRun {

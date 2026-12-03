@@ -1,4 +1,4 @@
-import type { MatchEventType, TeamStatKey } from './football-data-provider';
+import type { MatchEventType, ProviderMeeting, TeamStatKey } from './football-data-provider';
 import type { MatchRefs } from './match-write-repository';
 
 /** A match the facts sync should ask about now (09-match-details.md §4). */
@@ -48,6 +48,24 @@ export interface MatchFactsRepository {
   ): Promise<MatchNeedingFacts[]>;
   /** Replaces lineups, events and stats of the match with these, in one transaction. */
   saveMatchFacts(matchId: string, facts: MatchFactsToStore): Promise<void>;
+  /** Upcoming matches with no head-to-head stored yet, soonest first. */
+  listMatchesWithoutHeadToHead(
+    provider: string,
+    window: { readonly from: Date; readonly to: Date },
+    limit: number,
+  ): Promise<MatchNeedingFacts[]>;
+  saveHeadToHead(matchId: string, meetings: readonly ProviderMeeting[], fetchedAt: Date): Promise<void>;
+  /** Replaces the competition's table with these rows. */
+  saveStandings(
+    competitionId: string,
+    rows: readonly {
+      readonly teamId: string;
+      readonly position: number;
+      readonly points: number;
+      readonly playedGames: number;
+    }[],
+    updatedAt: Date,
+  ): Promise<void>;
 }
 
 export const MATCH_FACTS_REPOSITORY = Symbol('MATCH_FACTS_REPOSITORY');

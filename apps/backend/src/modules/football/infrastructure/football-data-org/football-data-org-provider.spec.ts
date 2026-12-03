@@ -121,6 +121,68 @@ describe('FootballDataOrgProvider', () => {
     expect(competitions[0].emblemUrl).toBe('https://crests.football-data.org/PL.png');
   });
 
+  it('maps head-to-head meetings newest first without this match and removes shoot-out goals', async () => {
+    const meeting = (
+      id: number,
+      utcDate: string,
+      home: number,
+      away: number,
+      duration = 'REGULAR',
+      penalties?: object,
+    ) => ({
+      ...sampleMatch,
+      id,
+      utcDate,
+      status: 'FINISHED',
+      competition: { name: 'Premier League' },
+      score: { duration, fullTime: { home, away }, ...(penalties ? { penalties } : {}) },
+    });
+    const fetchMock = jest.fn<FetchFunction>().mockResolvedValue(
+      jsonResponse({
+        matches: [
+          meeting(10, '2024-01-01T15:00:00Z', 2, 1),
+          meeting(11, '2025-05-01T15:00:00Z', 5, 4, 'PENALTY_SHOOTOUT', { home: 4, away: 3 }),
+          { ...sampleMatch, id: 1 },
+        ],
+      }),
+    );
+
+    const meetings = await buildProvider(fetchMock).getHeadToHead(
+      { providerMatchId: '1', homeTeamRef: '64', awayTeamRef: '71' },
+      5,
+    );
+
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.football-data.org/v4/matches/1/head2head?limit=5');
+    expect(meetings.map((item) => [item.kickoffAt.toISOString(), item.homeScore, item.awayScore])).toEqual([
+      ['2025-05-01T15:00:00.000Z', 1, 1],
+      ['2024-01-01T15:00:00.000Z', 2, 1],
+    ]);
+    expect(meetings[0]).toMatchObject({
+      homeTeamRef: '64',
+      homeTeamName: 'Liverpool',
+      competitionName: 'Premier League',
+    });
+  });
+
+  it('reads the TOTAL league table and has none for the Champions League', async () => {
+    const fetchMock = jest.fn<FetchFunction>().mockResolvedValue(
+      jsonResponse({
+        standings: [
+          { type: 'HOME', table: [] },
+          { type: 'TOTAL', table: [{ position: 1, team: { id: 57 }, playedGames: 13, points: 30 }] },
+        ],
+      }),
+    );
+    const provider = buildProvider(fetchMock);
+
+    expect(await provider.listStandings('ENG-PL')).toEqual([
+      { teamRef: '57', position: 1, points: 30, playedGames: 13 },
+    ]);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.football-data.org/v4/competitions/PL/standings');
+    expect(await provider.listStandings('UEFA-CL')).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('has no lineups on the free plan', async () => {
     const fetchMock = jest.fn<FetchFunction>();
     expect(await buildProvider(fetchMock).getSquads('1')).toEqual([]);

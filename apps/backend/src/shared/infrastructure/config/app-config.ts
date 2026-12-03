@@ -103,6 +103,8 @@ const configSchema = z
     // Live sync of match facts (09-match-details.md §4); 0 turns it off.
     FOOTBALL_LIVE_SYNC_INTERVAL_SECONDS: z.coerce.number().int().min(0).default(60),
     FOOTBALL_LINEUP_WINDOW_MINUTES: z.coerce.number().int().min(0).max(360).default(75),
+    // Head-to-head lookups per fixture sync, for matches in the next 7 days (09-match-details.md §4).
+    FOOTBALL_HEAD_TO_HEAD_PER_SYNC: z.coerce.number().int().min(0).max(200).default(20),
     MOCK_FOOTBALL_SEED_DIR: z.string().min(1).default('prisma/seed/football'),
     API_FOOTBALL_KEY: optionalNonEmptyEnvString,
     API_FOOTBALL_BASE_URL: z
@@ -230,6 +232,7 @@ export class AppConfig {
     readonly futureDays: number;
     readonly liveSyncIntervalSeconds: number;
     readonly lineupWindowMinutes: number;
+    readonly headToHeadPerSync: number;
     readonly mockSeedDir: string;
     readonly apiFootball: {
       readonly apiKey: string | undefined;
@@ -320,6 +323,7 @@ export class AppConfig {
       futureDays: env.FOOTBALL_SYNC_FUTURE_DAYS,
       liveSyncIntervalSeconds: env.FOOTBALL_LIVE_SYNC_INTERVAL_SECONDS,
       lineupWindowMinutes: env.FOOTBALL_LINEUP_WINDOW_MINUTES,
+      headToHeadPerSync: env.FOOTBALL_HEAD_TO_HEAD_PER_SYNC,
       mockSeedDir: env.MOCK_FOOTBALL_SEED_DIR,
       apiFootball: {
         apiKey: env.API_FOOTBALL_KEY,

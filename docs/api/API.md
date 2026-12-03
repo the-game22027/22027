@@ -150,6 +150,12 @@ interface MatchEvent { side: 'HOME' | 'AWAY'; minute: number; extraMinute: numbe
   type: 'GOAL' | 'OWN_GOAL' | 'PENALTY_GOAL' | 'MISSED_PENALTY' | 'YELLOW' | 'RED' | 'SUBSTITUTION';
   playerName: string; relatedPlayerName: string | null }        // assist, or the player who came off
 interface TeamStat { key: 'POSSESSION' | 'SHOTS' | 'SHOTS_ON_TARGET' | 'CORNERS'; home: number; away: number }
+interface Meeting { kickoffAt: string; homeTeamName: string; awayTeamName: string; homeScore: number; awayScore: number;
+  competitionName: string | null; winner: 'HOME' | 'AWAY' | null }   // winner as seen from THIS match
+interface TeamForm { results: ('W' | 'D' | 'L')[];                    // last 5 before kickoff, newest first
+  standing: { position: number; points: number; playedGames: number; competitionName: string } | null }
+interface MatchPreview { headToHead: { meetings: Meeting[]; homeWins: number; draws: number; awayWins: number } | null;
+  form: { home: TeamForm; away: TeamForm } }
 interface LineupPlayer { playerId: string; name: string; shirtNumber: number | null; position: string | null;
   grid: { row: number; column: number } | null; rating: number | null }
 interface TeamLineup { side: 'HOME' | 'AWAY'; teamId: string; formation: string | null;
@@ -264,6 +270,7 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | ✅ | GET | `/v1/matches/{matchId}/squads` | U | `{items: SquadPlayer[]}` (MOTM candidates source) |
 | ✅ | GET | `/v1/matches/{matchId}/timeline` | U | `{items: MatchEvent[] (newest first), stats: TeamStat[]}`; empty lists when the provider has none |
 | ✅ | GET | `/v1/matches/{matchId}/lineups` | U | `{items: TeamLineup[]}`, home first; empty until the lineups are out |
+| ✅ | GET | `/v1/matches/{matchId}/preview` | U | `MatchPreview`: head-to-head (`null` until fetched), form and table position |
 | 🔜 | GET | `/v1/teams/{teamId}` | U | Team page |
 
 ### 6.4 Predictions

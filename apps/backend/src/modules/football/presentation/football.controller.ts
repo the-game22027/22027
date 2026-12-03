@@ -11,6 +11,7 @@ import {
   MatchDetailDto,
   MatchLineupsDto,
   MatchPageDto,
+  MatchPreviewDto,
   MatchTimelineDto,
   SquadListDto,
 } from './dto/football.dto';
@@ -68,6 +69,30 @@ export class FootballController {
   async timeline(@Param('matchId', ParseUUIDPipe) matchId: string): Promise<MatchTimelineDto> {
     const { match, events, stats } = await this.football.getTimeline(matchId);
     return { items: matchEvents(match, events), stats: teamStats(match, stats) };
+  }
+
+  @Get('matches/:matchId/preview')
+  async preview(
+    @Param('matchId', ParseUUIDPipe) matchId: string,
+    @RequestLocale() locale: Locale,
+  ): Promise<MatchPreviewDto> {
+    const { headToHead, form } = await this.football.getPreview(matchId);
+    const teamForm = ({ results, standing }: (typeof form)['home']) => ({
+      results,
+      standing: standing && {
+        position: standing.position,
+        points: standing.points,
+        playedGames: standing.playedGames,
+        competitionName: localizedName(standing.competitionNames, locale),
+      },
+    });
+    return {
+      headToHead: headToHead && {
+        ...headToHead,
+        meetings: headToHead.meetings.map(({ homeTeamRef: _home, awayTeamRef: _away, ...meeting }) => meeting),
+      },
+      form: { home: teamForm(form.home), away: teamForm(form.away) },
+    };
   }
 
   @Get('matches/:matchId/lineups')

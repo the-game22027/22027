@@ -4,11 +4,14 @@ import type {
   MatchEventRecord,
   MatchFactsSummary,
   MatchFilter,
+  MatchPreviewFacts,
   MatchLockFacts,
   MatchPosition,
   MatchRecord,
   MatchTeamStatRecord,
   SquadPlayerRecord,
+  TeamResult,
+  TeamStandingRecord,
 } from '../football-records';
 
 export interface FootballReadRepository {
@@ -24,6 +27,10 @@ export interface FootballReadRepository {
   listMatchEvents(matchId: string): Promise<MatchEventRecord[]>;
   listMatchTeamStats(matchId: string): Promise<MatchTeamStatRecord[]>;
   listLineups(matchId: string): Promise<LineupRecord[]>;
+  findMatchPreviewFacts(matchId: string): Promise<MatchPreviewFacts | null>;
+  /** The team's finished matches before `before`, newest first, in any competition. */
+  listTeamResults(teamId: string, before: Date, limit: number): Promise<TeamResult[]>;
+  findTeamStanding(competitionId: string, teamId: string): Promise<TeamStandingRecord | null>;
 }
 
 export const FOOTBALL_READ_REPOSITORY = Symbol('FOOTBALL_READ_REPOSITORY');

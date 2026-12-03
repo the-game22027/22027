@@ -110,3 +110,15 @@ export interface ApiFootballFixtureDetailItem extends ApiFootballFixtureItem {
   readonly statistics?: readonly ApiFootballStatisticsItem[];
   readonly players?: readonly ApiFootballPlayersItem[];
 }
+
+export interface ApiFootballStandingsItem {
+  readonly league: {
+    readonly id: number;
+    readonly standings: readonly (readonly {
+      readonly rank: number;
+      readonly team: { readonly id: number };
+      readonly points: number;
+      readonly all: { readonly played: number };
+    }[])[];
+  };
+}
