@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/app/shell/side_menu/side_menu_invite_button.dart';
+import 'package:the_game/app/shell/side_menu/side_menu_language_toggle.dart';
 import 'package:the_game/app/shell/side_menu/side_menu_rows.dart';
 import 'package:the_game/app/shell/side_menu/side_menu_sign_out.dart';
 import 'package:the_game/app/shell/side_menu/side_menu_stats.dart';
-import 'package:the_game/core/design/components/sliding_segments.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/l10n/app_language_controller.dart';
@@ -77,19 +77,21 @@ class SideMenuContent extends ConsumerWidget {
                     label: l10n.sideMenuSettings,
                     onTap: () => goTo(AppRoutes.settings),
                   ),
+                  // The language switches here at once, no settings page in between (PO,
+                  // 2026-12-01): a press on the row flips it, the toggle shows which is on.
+                  SideMenuRowData(
+                    icon: AppIcons.menuLanguage,
+                    label: l10n.sideMenuLanguage,
+                    onTap: () => ref
+                        .read(appLanguageControllerProvider.notifier)
+                        .changeLanguage(
+                          language == AppLanguage.arabic
+                              ? AppLanguage.english
+                              : AppLanguage.arabic,
+                        ),
+                    trailing: SideMenuLanguageToggle(language: language),
+                  ),
                 ],
-              ),
-              const SizedBox(height: MatchSpacing.medium + 2),
-              // The language switches here at once, no settings page in between (PO, 2026-12-01).
-              SlidingSegments<AppLanguage>(
-                options: [
-                  (AppLanguage.arabic, l10n.languageNameArabic),
-                  (AppLanguage.english, l10n.languageNameEnglish),
-                ],
-                selected: language,
-                onSelected: (next) => ref
-                    .read(appLanguageControllerProvider.notifier)
-                    .changeLanguage(next),
               ),
               const SizedBox(height: MatchSpacing.large),
               const Spacer(),
