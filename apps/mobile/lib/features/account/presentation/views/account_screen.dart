@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
@@ -12,6 +11,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/core/routing/open_or_return_to.dart';
 import 'package:the_game/features/account/domain/models/account_deletion_outcome.dart';
 import 'package:the_game/features/account/domain/models/google_identity_result.dart';
 import 'package:the_game/features/account/presentation/view_models/account_view_model.dart';
@@ -118,7 +118,8 @@ class AccountScreen extends ConsumerWidget {
                             Icons.settings_outlined,
                             color: NightMatchColors.ink,
                           ),
-                          onPressed: () => context.push(AppRoutes.settings),
+                          onPressed: () =>
+                              context.openOrReturnTo(AppRoutes.settings),
                         ),
                       ),
                     ],
@@ -128,7 +129,7 @@ class AccountScreen extends ConsumerWidget {
                     AsyncData(:final value) => AccountPlayerCard(
                       profile: value,
                       onEditPressed: () =>
-                          context.push(AppRoutes.accountProfile),
+                          context.openOrReturnTo(AppRoutes.accountProfile),
                     ),
                     AsyncError(:final error) => ErrorCard(
                       title: l10n.accountTabTitle,
@@ -144,7 +145,7 @@ class AccountScreen extends ConsumerWidget {
                     linkedIdentities:
                         profileState.asData?.value.linkedIdentities ?? const [],
                     onOpenSessions: () =>
-                        context.push(AppRoutes.accountSessions),
+                        context.openOrReturnTo(AppRoutes.accountSessions),
                     onSignOut: () =>
                         ref.read(accountViewModelProvider.notifier).signOut(),
                     onDeleteAccount: () =>

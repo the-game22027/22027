@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/design/components/screen_header.dart';
 import 'package:the_game/core/design/components/solid_card.dart';
@@ -10,6 +9,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/core/routing/open_or_return_to.dart';
 import 'package:the_game/features/settings/presentation/view_models/settings_view_model.dart';
 import 'package:the_game/features/settings/presentation/widgets/language_segmented_control.dart';
 import 'package:the_game/features/settings/presentation/widgets/settings_link_row.dart';
@@ -92,14 +92,16 @@ class SettingsScreen extends ConsumerWidget {
                           key: const Key('settings-open-devices'),
                           label: l10n.settingsDevicesRow,
                           detail: devicesDetail,
-                          onTap: () => context.push(AppRoutes.accountSessions),
+                          onTap: () =>
+                              context.openOrReturnTo(AppRoutes.accountSessions),
                         ),
                         const _SettingsRowDivider(),
                         SettingsLinkRow(
                           key: const Key('settings-open-linked'),
                           label: l10n.settingsLinkedAccountsRow,
                           detail: linkedAccountsDetail,
-                          onTap: () => context.push(AppRoutes.account),
+                          onTap: () =>
+                              context.openOrReturnTo(AppRoutes.account),
                         ),
                         const _SettingsRowDivider(),
                         SettingsLinkRow(
@@ -107,7 +109,7 @@ class SettingsScreen extends ConsumerWidget {
                           label: l10n.settingsSignOutRow,
                           onTap:
                               onSignOut ??
-                              () => context.push(AppRoutes.account),
+                              () => context.openOrReturnTo(AppRoutes.account),
                         ),
                         const _SettingsRowDivider(),
                         SettingsLinkRow(
@@ -116,7 +118,7 @@ class SettingsScreen extends ConsumerWidget {
                           labelColor: NightMatchColors.wrong,
                           onTap:
                               onDeleteAccount ??
-                              () => context.push(AppRoutes.account),
+                              () => context.openOrReturnTo(AppRoutes.account),
                         ),
                       ],
                     ),
