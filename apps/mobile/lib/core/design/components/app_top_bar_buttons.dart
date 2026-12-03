@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -24,9 +24,9 @@ class TopBarBellButton extends StatelessWidget {
       button: true,
       label: tooltip,
       excludeSemantics: true,
-      child: InkResponse(
+      child: PressableSurface(
         onTap: onPressed,
-        radius: 24,
+        isCircle: true,
         child: const SizedBox.square(
           dimension: MatchSizes.touchTarget,
           child: Center(
@@ -61,9 +61,9 @@ class TopBarAvatarButton extends StatelessWidget {
     button: true,
     label: tooltip,
     excludeSemantics: true,
-    child: InkResponse(
+    child: PressableSurface(
       onTap: onPressed,
-      radius: 26,
+      isCircle: true,
       child: SizedBox.square(
         dimension: MatchSizes.touchTarget,
         child: Stack(
@@ -104,47 +104,6 @@ class TopBarAvatarButton extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// Switches the app between Arabic and English in one tap: just the letters of the language it goes to (EN or ع), no frame.
-class TopBarLanguageButton extends StatelessWidget {
-  const TopBarLanguageButton({
-    required this.label,
-    required this.tooltip,
-    required this.onPressed,
-    super.key,
-  });
-
-  final String label;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    excludeFromSemantics: true,
-    child: Semantics(
-      button: true,
-      label: tooltip,
-      excludeSemantics: true,
-      child: InkResponse(
-        onTap: onPressed,
-        radius: 24,
-        child: SizedBox.square(
-          dimension: MatchSizes.touchTarget,
-          child: Center(
-            child: Text(
-              label,
-              style: context.matchText.label.copyWith(
-                fontSize: 16,
-                color: NightMatchColors.muted,
-              ),
-            ),
-          ),
         ),
       ),
     ),
