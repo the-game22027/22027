@@ -30,6 +30,7 @@ class OutgoingFriendRequestRow extends StatelessWidget {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return SolidCard(
+      onTap: onOpenProfile,
       key: Key('outgoing-request-${request.id}'),
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: MatchSpacing.medium,
@@ -39,39 +40,35 @@ class OutgoingFriendRequestRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: InkWell(
-              onTap: onOpenProfile,
-              borderRadius: BorderRadius.circular(MatchRadius.small),
-              child: Row(
-                children: [
-                  PlayerAvatar(
-                    initials: initialsForDisplayName(
-                      request.to.displayName,
-                      isRtl: isRtl,
-                    ),
-                    size: 38,
+            child: Row(
+              children: [
+                PlayerAvatar(
+                  initials: initialsForDisplayName(
+                    request.to.displayName,
+                    isRtl: isRtl,
                   ),
-                  const SizedBox(width: MatchSpacing.small + 2),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          request.to.displayName,
-                          style: context.matchText.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 1),
-                        Text(
-                          l10n.friendsPendingReply,
-                          style: context.matchText.caption,
-                        ),
-                      ],
-                    ),
+                  size: 38,
+                ),
+                const SizedBox(width: MatchSpacing.small + 2),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        request.to.displayName,
+                        style: context.matchText.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        l10n.friendsPendingReply,
+                        style: context.matchText.caption,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: MatchSpacing.small),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
@@ -33,7 +34,8 @@ class NetworkOutgoingCard extends StatelessWidget {
         ? '@$username'
         : formatNetworkDate(request.createdAt, localeCode);
 
-    return Container(
+    return PressableBox(
+      onTap: onOpenProfile,
       key: Key('network-outgoing-${request.id}'),
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: MatchSpacing.medium,
@@ -46,69 +48,65 @@ class NetworkOutgoingCard extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: PressableSurface(
+            child: Row(
               key: Key('network-outgoing-profile-${request.to.id}'),
-              onTap: onOpenProfile,
-              borderRadius: BorderRadius.circular(MatchRadius.small),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: const BoxDecoration(
-                      color: NightMatchColors.raised,
-                      shape: BoxShape.circle,
-                    ),
-                    padding: const EdgeInsets.all(4),
-                    alignment: Alignment.center,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        initialsForDisplayName(
-                          request.to.displayName,
-                          isRtl: isRtl,
-                        ),
-                        style: context.matchText.label.copyWith(
-                          color: NightMatchColors.muted,
-                        ),
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(
+                    color: NightMatchColors.raised,
+                    shape: BoxShape.circle,
+                  ),
+                  padding: const EdgeInsets.all(4),
+                  alignment: Alignment.center,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      initialsForDisplayName(
+                        request.to.displayName,
+                        isRtl: isRtl,
+                      ),
+                      style: context.matchText.label.copyWith(
+                        color: NightMatchColors.muted,
                       ),
                     ),
                   ),
-                  const SizedBox(width: MatchSpacing.medium),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          request.to.displayName,
-                          style: context.matchText.label.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(width: MatchSpacing.medium),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        request.to.displayName,
+                        style: context.matchText.label.copyWith(
+                          fontWeight: FontWeight.w500,
                         ),
-                        if (username.isNotEmpty)
-                          Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              subtitle,
-                              style: context.matchText.caption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          )
-                        else
-                          Text(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (username.isNotEmpty)
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
                             subtitle,
                             style: context.matchText.caption,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                      ],
-                    ),
+                        )
+                      else
+                        Text(
+                          subtitle,
+                          style: context.matchText.caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: MatchSpacing.medium),
