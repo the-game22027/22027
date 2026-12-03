@@ -50,7 +50,9 @@ describe('dev:seed-showcase (e2e)', () => {
       prisma.userBlock.findMany({ orderBy: [{ blockerId: 'asc' }, { blockedId: 'asc' }] }),
       prisma.prediction.findMany({ orderBy: { id: 'asc' } }),
       prisma.predictionRevision.findMany({ orderBy: { id: 'asc' } }),
-      prisma.match.findMany({ orderBy: { id: 'asc' } }),
+      // Head-to-head is provider data the fixture sync fills a capped number of matches at a time
+      // (09-match-details.md §4), so a rerun may add more of it; the seed itself must change nothing.
+      prisma.match.findMany({ orderBy: { id: 'asc' }, omit: { headToHead: true, headToHeadFetchedAt: true } }),
       prisma.outboxEvent.count(),
       prisma.session.count(),
     ]);

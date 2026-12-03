@@ -52,13 +52,13 @@ export class PrismaMatchFactsRepository implements MatchFactsRepository {
   }
 
   async saveHeadToHead(matchId: string, meetings: readonly ProviderMeeting[], fetchedAt: Date): Promise<void> {
-    await this.txHost.tx.match.update({
-      where: { id: matchId },
-      data: {
-        headToHead: meetings.map((meeting) => ({ ...meeting, kickoffAt: meeting.kickoffAt.toISOString() })),
-        headToHeadFetchedAt: fetchedAt,
-      },
-    });
+    // Raw SQL so `updated_at` stays: past meetings are not a change of this match (Prisma's @updatedAt would bump it).
+    const json = JSON.stringify(
+      meetings.map((meeting) => ({ ...meeting, kickoffAt: meeting.kickoffAt.toISOString() })),
+    );
+    await this.txHost.tx.$executeRaw`
+      UPDATE matches SET head_to_head = ${json}::jsonb, head_to_head_fetched_at = ${fetchedAt}
+      WHERE id = ${matchId}::uuid`;
   }
 
   @Transactional()
