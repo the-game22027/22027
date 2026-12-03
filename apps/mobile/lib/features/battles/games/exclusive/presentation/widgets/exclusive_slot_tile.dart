@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_typography.dart';
@@ -90,22 +91,19 @@ class ExclusiveSlotTile extends StatelessWidget {
             Semantics(
               button: true,
               label: l10n.exclusiveClearSlot,
-              child: GestureDetector(
+              child: PressableBox(
                 onTap: onClear,
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: NightMatchColors.raisedHigh,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const AppIcon(
-                    AppIcons.close,
-                    size: 14,
-                    color: NightMatchColors.muted,
-                  ),
+                decoration: BoxDecoration(
+                  color: NightMatchColors.raisedHigh,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                child: const AppIcon(
+                  AppIcons.close,
+                  size: 14,
+                  color: NightMatchColors.muted,
                 ),
               ),
             ),

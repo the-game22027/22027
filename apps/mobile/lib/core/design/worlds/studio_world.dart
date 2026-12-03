@@ -63,7 +63,7 @@ class StudioLook implements WorldLook<StudioLook> {
       ring: 0.06,
     ),
     StudioMode.buzz => const StudioLook(
-      tint: NightMatchColors.amber,
+      tint: NightMatchColors.accent,
       beam: 0.18,
       wall: 0.11,
       led: 0.24,

@@ -72,7 +72,7 @@ class _PodiumGlowPainter extends CustomPainter {
       size,
       const Offset(195, 150),
       280,
-      NightMatchColors.amber,
+      NightMatchColors.accent,
       0.14,
     );
     final scale = size.width / 390;

@@ -9,7 +9,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 
 /// Shared frame of the three onboarding screens (`OnboardBattle`, `OnboardPredict`,
 /// `OnboardLeague`): `step / 3` + skip button at the top, interactive stage and copy in the
-/// middle, pager dots + primary amber button at the bottom.
+/// middle, pager dots + primary accent button at the bottom.
 class OnboardingScaffold extends StatelessWidget {
   const OnboardingScaffold({
     required this.stepIndex,
@@ -100,7 +100,7 @@ class OnboardingScaffold extends StatelessWidget {
                     const SizedBox(height: MatchSpacing.extraLarge),
                     _PagerDots(activeIndex: stepIndex),
                     const SizedBox(height: 22),
-                    AmberButton(label: primaryLabel, onPressed: onPrimary),
+                    AccentButton(label: primaryLabel, onPressed: onPrimary),
                   ],
                 ),
               ),
@@ -129,7 +129,7 @@ class _PagerDots extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(
               color: index == activeIndex
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.track,
               borderRadius: BorderRadius.circular(3),
             ),

@@ -127,7 +127,7 @@ class _RaceStop extends StatelessWidget {
       fontWeight: FontWeight.w600,
     );
     final ink = isPassed
-        ? NightMatchColors.onAmber
+        ? NightMatchColors.onAccent
         : isHere
         ? NightMatchColors.ink
         : NightMatchColors.muted;
@@ -140,7 +140,7 @@ class _RaceStop extends StatelessWidget {
             opacity: isHere ? 1 : 0,
             child: Text(
               AppLocalizations.of(context).battleYou,
-              style: tagStyle.copyWith(color: NightMatchColors.amber),
+              style: tagStyle.copyWith(color: NightMatchColors.accent),
             ),
           ),
           const SizedBox(height: 3),
@@ -151,13 +151,13 @@ class _RaceStop extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isPassed
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.raised,
               border: Border.all(
                 color: isHere
                     ? NightMatchColors.ink
                     : isPassed
-                    ? NightMatchColors.amber
+                    ? NightMatchColors.accent
                     : NightMatchColors.line,
                 width: isHere || isPassed ? 1.5 : 1,
               ),

@@ -39,7 +39,7 @@ class LineupPitchSlotNode extends StatelessWidget {
     final hasOwner = slot.owner != LineupSlotOwner.none;
     final hasHint = !slot.isRevealed && !hasOwner && slot.hintLetter != null;
     final fillColor = switch (slot.owner) {
-      LineupSlotOwner.me => NightMatchColors.amber,
+      LineupSlotOwner.me => NightMatchColors.accent,
       LineupSlotOwner.rival => NightMatchColors.rival,
       LineupSlotOwner.shown => NightMatchColors.disabled,
       LineupSlotOwner.none =>
@@ -48,7 +48,7 @@ class LineupPitchSlotNode extends StatelessWidget {
             : NightMatchColors.card.withValues(alpha: 0.95),
     };
     final labelColor = switch (slot.owner) {
-      LineupSlotOwner.me => NightMatchColors.amber,
+      LineupSlotOwner.me => NightMatchColors.accent,
       LineupSlotOwner.rival => NightMatchColors.rival,
       LineupSlotOwner.shown => NightMatchColors.ink,
       LineupSlotOwner.none => NightMatchColors.muted,
@@ -68,12 +68,12 @@ class LineupPitchSlotNode extends StatelessWidget {
                   fill: fillColor,
                   isDashed: !slot.isRevealed && !hasOwner && !hasHint,
                   borderColor: switch (slot.owner) {
-                    LineupSlotOwner.me => NightMatchColors.amber,
+                    LineupSlotOwner.me => NightMatchColors.accent,
                     LineupSlotOwner.rival => NightMatchColors.rival,
                     LineupSlotOwner.shown => NightMatchColors.disabled,
                     LineupSlotOwner.none =>
                       hasHint
-                          ? NightMatchColors.amber.withValues(alpha: 0.6)
+                          ? NightMatchColors.accent.withValues(alpha: 0.6)
                           : NightMatchColors.chalk.withValues(alpha: 0.30),
                   },
                 ),
@@ -94,14 +94,14 @@ class LineupPitchSlotNode extends StatelessWidget {
                     height: 16,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: NightMatchColors.amber,
+                      color: NightMatchColors.accent,
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Text(
                       'C',
                       style: context.matchText.digits.copyWith(
                         fontSize: 10,
-                        color: NightMatchColors.onAmber,
+                        color: NightMatchColors.onAccent,
                       ),
                     ),
                   ),
@@ -155,7 +155,7 @@ class LineupPitchSlotNode extends StatelessWidget {
         style: context.matchText.headline.copyWith(
           fontSize: 20,
           height: 1,
-          color: NightMatchColors.amber,
+          color: NightMatchColors.accent,
         ),
       );
     }

@@ -133,7 +133,7 @@ class _CodeCellsState extends State<CodeCells>
   Color _edgeAt(int index) {
     if (widget.hasError) return NightMatchColors.wrong;
     return index == widget.controller.text.length
-        ? NightMatchColors.amber
+        ? NightMatchColors.accent
         : NightMatchColors.line;
   }
 }

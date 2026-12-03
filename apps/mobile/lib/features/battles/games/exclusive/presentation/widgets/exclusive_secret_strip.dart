@@ -20,7 +20,7 @@ class ExclusiveSecretStrip extends StatelessWidget {
             l10n.exclusiveSecretHint,
             style: context.matchText.label.copyWith(
               fontSize: 12,
-              color: NightMatchColors.amber,
+              color: NightMatchColors.accent,
             ),
           ),
         ),

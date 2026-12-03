@@ -36,7 +36,7 @@ class AuctionPickView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final accent = isMyPick ? NightMatchColors.amber : NightMatchColors.rival;
+    final accent = isMyPick ? NightMatchColors.accent : NightMatchColors.rival;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -63,7 +63,7 @@ class AuctionPickView extends StatelessWidget {
                             ? l10n.auctionChipMyPick
                             : l10n.auctionChipRivalPick(rivalName),
                         color: isMyPick
-                            ? NightMatchColors.onAmber
+                            ? NightMatchColors.onAccent
                             : NightMatchColors.pitchNight,
                         background: accent,
                       ),
@@ -133,7 +133,7 @@ class AuctionPickView extends StatelessWidget {
                           ),
                           Pill(
                             label: l10n.auctionListCount(list.answerCount),
-                            color: NightMatchColors.amber,
+                            color: NightMatchColors.accent,
                             background: NightMatchColors.raisedHigh,
                           ),
                         ],
@@ -186,7 +186,7 @@ class AuctionPickView extends StatelessWidget {
                   l10n.auctionPickFooterTarget(targetScore!),
                   style: context.matchText.digits.copyWith(
                     fontSize: 14,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   ),
                 ),
             ],

@@ -61,7 +61,7 @@ class GameSetupRoundsCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: context.matchText.digits.copyWith(
                   fontSize: 28,
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                 ),
               ),
             ),

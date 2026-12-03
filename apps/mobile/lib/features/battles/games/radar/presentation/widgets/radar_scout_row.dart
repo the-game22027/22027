@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/radar/domain/models/radar_round.dart';
@@ -26,26 +27,23 @@ class RadarScoutRow extends StatelessWidget {
     final canUse = scoutsLeft > 0 && onUseScout != null;
     return Row(
       children: [
-        GestureDetector(
+        PressableBox(
           onTap: canUse ? onUseScout : null,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            height: 34,
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: NightMatchColors.raised,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: canUse ? NightMatchColors.amber : NightMatchColors.line,
-              ),
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: NightMatchColors.raised,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: canUse ? NightMatchColors.accent : NightMatchColors.line,
             ),
-            child: Text(
-              canUse ? l10n.radarScoutReady : l10n.radarScoutUsed,
-              style: context.matchText.caption.copyWith(
-                fontSize: 13,
-                color: canUse ? NightMatchColors.ink : NightMatchColors.muted,
-              ),
+          ),
+          height: 34,
+          alignment: Alignment.center,
+          child: Text(
+            canUse ? l10n.radarScoutReady : l10n.radarScoutUsed,
+            style: context.matchText.caption.copyWith(
+              fontSize: 13,
+              color: canUse ? NightMatchColors.ink : NightMatchColors.muted,
             ),
           ),
         ),

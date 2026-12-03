@@ -10,8 +10,8 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import '../../../helpers/component_golden.dart';
 
 List<Widget> _buttonsAndCards() => [
-  AmberButton(label: 'العب دلوقتي', onPressed: () {}),
-  const AmberButton(label: 'اختار صحاب تعزمهم', onPressed: null),
+  AccentButton(label: 'العب دلوقتي', onPressed: () {}),
+  const AccentButton(label: 'اختار صحاب تعزمهم', onPressed: null),
   SecondaryButton(label: 'أوضة صحاب', onPressed: () {}),
   DangerButton(label: 'اخرج من الأوضة', onPressed: () {}),
   const SolidCard(child: Text('كارت عادي')),
@@ -27,7 +27,7 @@ List<Widget> _buttonsAndCards() => [
       Pill(label: '8 أعضاء'),
       Pill(
         label: 'الهوست',
-        color: NightMatchColors.amber,
+        color: NightMatchColors.accent,
         background: Color(0x24FFB21A),
       ),
     ],
@@ -72,8 +72,8 @@ void main() {
     (tester) async {
       var taps = 0;
       await pumpComponentsOnPhone(tester, [
-        AmberButton(label: 'go', onPressed: () => taps++),
-        const AmberButton(label: 'off', onPressed: null),
+        AccentButton(label: 'go', onPressed: () => taps++),
+        const AccentButton(label: 'off', onPressed: null),
       ]);
       await tester.tap(find.text('off'));
       await tester.tap(find.text('go'));
@@ -89,7 +89,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: AmberButton(
+            body: AccentButton(
               label: 'send',
               isBusy: true,
               onPressed: () => taps++,
@@ -99,7 +99,7 @@ void main() {
       );
       expect(find.text('send'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      await tester.tap(find.byType(AmberButton));
+      await tester.tap(find.byType(AccentButton));
       expect(taps, 0);
     },
   );

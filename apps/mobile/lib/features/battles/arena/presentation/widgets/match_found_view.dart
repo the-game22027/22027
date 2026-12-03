@@ -59,7 +59,7 @@ class _MatchFoundViewState extends ConsumerState<MatchFoundView> {
                   )
                 else
                   ServerClockTicker(
-                    builder: (context, serverNow) => AmberButton(
+                    builder: (context, serverNow) => AccentButton(
                       key: const Key('battle-ready'),
                       label: deadline == null
                           ? l10n.battleReadyButton

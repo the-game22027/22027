@@ -94,7 +94,7 @@ class _JoinCodeScreenState extends ConsumerState<JoinCodeScreen> {
                     const SizedBox(height: MatchSpacing.medium),
                     ListenableBuilder(
                       listenable: _controller,
-                      builder: (context, _) => AmberButton(
+                      builder: (context, _) => AccentButton(
                         label: l10n.roomJoinButton,
                         isBusy: join.isJoining,
                         onPressed: _controller.text.length == roomCodeLength

@@ -5,7 +5,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// The amber warning on `PasswordRegister.dc.html`: a forgotten password cannot be recovered yet.
+/// The accent warning on `PasswordRegister.dc.html`: a forgotten password cannot be recovered yet.
 class NoPasswordRecoveryWarning extends StatelessWidget {
   const NoPasswordRecoveryWarning({required this.message, super.key});
 
@@ -25,7 +25,7 @@ class NoPasswordRecoveryWarning extends StatelessWidget {
         const Icon(
           Icons.warning_amber_rounded,
           size: 20,
-          color: NightMatchColors.amber,
+          color: NightMatchColors.accent,
         ),
         const SizedBox(width: MatchSpacing.small + 2),
         Expanded(
@@ -39,7 +39,7 @@ class NoPasswordRecoveryWarning extends StatelessWidget {
   );
 }
 
-/// "معندكش حساب؟ اعمل حساب" under the main button: muted text and an amber link.
+/// "معندكش حساب؟ اعمل حساب" under the main button: muted text and an accent link.
 class PasswordFormSwitchLink extends StatelessWidget {
   const PasswordFormSwitchLink({
     required this.prompt,
@@ -61,12 +61,12 @@ class PasswordFormSwitchLink extends StatelessWidget {
         onPressed: onPressed,
         style: TextButton.styleFrom(
           minimumSize: const Size(0, MatchSizes.touchTarget),
-          foregroundColor: NightMatchColors.amber,
+          foregroundColor: NightMatchColors.accent,
         ),
         child: Text(
           linkLabel,
           style: context.matchText.label.copyWith(
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
           ),
         ),
       ),

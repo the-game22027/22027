@@ -10,7 +10,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The heart of the app (PO, 2026-12-01): the random match against a real player, the one that
-/// counts for the ranking. A lit hero card with an amber glow, that it counts, a big title, and the
+/// counts for the ranking. A lit hero card with an accent glow, that it counts, a big title, and the
 /// play button.
 class RandomMatchCard extends StatelessWidget {
   const RandomMatchCard({required this.onPlay, super.key});
@@ -23,15 +23,15 @@ class RandomMatchCard extends StatelessWidget {
     final text = context.matchText;
     return GlassEdge(
       borderRadius: BorderRadius.circular(MatchRadius.large + 4),
-      edgeColor: NightMatchColors.amber,
+      edgeColor: NightMatchColors.accent,
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: RadialGradient(
             center: const AlignmentDirectional(0.9, -1.1),
             radius: 1.3,
             colors: [
-              NightMatchColors.amber.withValues(alpha: 0.22),
-              NightMatchColors.amber.withValues(alpha: 0),
+              NightMatchColors.accent.withValues(alpha: 0.22),
+              NightMatchColors.accent.withValues(alpha: 0),
             ],
           ),
         ),
@@ -59,7 +59,7 @@ class RandomMatchCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: MatchSpacing.extraLarge),
-              AmberButton(
+              AccentButton(
                 key: const Key('play-random-match'),
                 label: l10n.playNowButton,
                 icon: AppIcons.ballHeavy,
@@ -73,7 +73,7 @@ class RandomMatchCard extends StatelessWidget {
   }
 }
 
-/// It counts: a small amber chip with a trophy.
+/// It counts: a small accent chip with a trophy.
 class _RankedChip extends StatelessWidget {
   const _RankedChip({required this.label});
 
@@ -82,9 +82,9 @@ class _RankedChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: NightMatchColors.amber.withValues(alpha: 0.14),
+      color: NightMatchColors.accent.withValues(alpha: 0.14),
       borderRadius: BorderRadius.circular(MatchRadius.pill),
-      border: Border.all(color: NightMatchColors.amber.withValues(alpha: 0.5)),
+      border: Border.all(color: NightMatchColors.accent.withValues(alpha: 0.5)),
     ),
     child: Padding(
       padding: const EdgeInsetsDirectional.symmetric(
@@ -97,7 +97,7 @@ class _RankedChip extends StatelessWidget {
           const AppIcon(
             AppIcons.trophy,
             size: 14,
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
           ),
           const SizedBox(width: 6),
           Text(
@@ -105,7 +105,7 @@ class _RankedChip extends StatelessWidget {
             style: context.matchText.caption.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: NightMatchColors.amber,
+              color: NightMatchColors.accent,
             ),
           ),
         ],

@@ -54,7 +54,7 @@ class InviteFriendRow extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(MatchRadius.medium),
           side: BorderSide(
-            color: isPicked ? NightMatchColors.amber : Colors.transparent,
+            color: isPicked ? NightMatchColors.accent : Colors.transparent,
             width: 1.5,
           ),
         ),
@@ -104,10 +104,10 @@ class _TickBox extends StatelessWidget {
     width: 24,
     height: 24,
     decoration: BoxDecoration(
-      color: isPicked ? NightMatchColors.amber : Colors.transparent,
+      color: isPicked ? NightMatchColors.accent : Colors.transparent,
       borderRadius: BorderRadius.circular(7),
       border: Border.all(
-        color: isPicked ? NightMatchColors.amber : NightMatchColors.disabled,
+        color: isPicked ? NightMatchColors.accent : NightMatchColors.disabled,
         width: 2,
       ),
     ),
@@ -115,7 +115,7 @@ class _TickBox extends StatelessWidget {
         ? const AppIcon(
             AppIcons.check,
             size: 16,
-            color: NightMatchColors.onAmber,
+            color: NightMatchColors.onAccent,
           )
         : null,
   );

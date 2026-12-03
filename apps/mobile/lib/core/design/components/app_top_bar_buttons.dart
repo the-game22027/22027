@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -24,9 +24,9 @@ class TopBarBellButton extends StatelessWidget {
       button: true,
       label: tooltip,
       excludeSemantics: true,
-      child: InkResponse(
+      child: PressableSurface(
         onTap: onPressed,
-        radius: 24,
+        isCircle: true,
         child: const SizedBox.square(
           dimension: MatchSizes.touchTarget,
           child: Center(
@@ -61,9 +61,9 @@ class TopBarAvatarButton extends StatelessWidget {
     button: true,
     label: tooltip,
     excludeSemantics: true,
-    child: InkResponse(
+    child: PressableSurface(
       onTap: onPressed,
-      radius: 26,
+      isCircle: true,
       child: SizedBox.square(
         dimension: MatchSizes.touchTarget,
         child: Stack(
@@ -73,7 +73,7 @@ class TopBarAvatarButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: NightMatchColors.raisedHigh,
                 shape: BoxShape.circle,
-                border: Border.all(color: NightMatchColors.amber, width: 2),
+                border: Border.all(color: NightMatchColors.accent, width: 2),
               ),
               child: SizedBox.square(
                 dimension: 38,
@@ -81,7 +81,7 @@ class TopBarAvatarButton extends StatelessWidget {
                   child: Text(
                     initials,
                     style: context.matchText.label.copyWith(
-                      color: NightMatchColors.amber,
+                      color: NightMatchColors.accent,
                     ),
                   ),
                 ),
@@ -104,56 +104,6 @@ class TopBarAvatarButton extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// Switches the app between Arabic and English in one tap; [label] is the language it goes to.
-class TopBarLanguageButton extends StatelessWidget {
-  const TopBarLanguageButton({
-    required this.label,
-    required this.tooltip,
-    required this.onPressed,
-    super.key,
-  });
-
-  final String label;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    excludeFromSemantics: true,
-    child: Semantics(
-      button: true,
-      label: tooltip,
-      excludeSemantics: true,
-      child: InkResponse(
-        onTap: onPressed,
-        radius: 24,
-        child: SizedBox.square(
-          dimension: MatchSizes.touchTarget,
-          child: Center(
-            child: Container(
-              constraints: const BoxConstraints(minWidth: 30, minHeight: 26),
-              alignment: Alignment.center,
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: 5),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(MatchRadius.small),
-                border: Border.all(color: NightMatchColors.line),
-              ),
-              child: Text(
-                label,
-                style: context.matchText.label.copyWith(
-                  fontSize: 12,
-                  color: NightMatchColors.muted,
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     ),

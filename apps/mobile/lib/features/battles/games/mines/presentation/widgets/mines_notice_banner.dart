@@ -42,8 +42,8 @@ class MinesNoticeBanner extends StatelessWidget {
         true,
       ),
       MinesBannerKind.own => (
-        NightMatchColors.amber,
-        NightMatchColors.amber,
+        NightMatchColors.accent,
+        NightMatchColors.accent,
         false,
       ),
       MinesBannerKind.radarMine => (

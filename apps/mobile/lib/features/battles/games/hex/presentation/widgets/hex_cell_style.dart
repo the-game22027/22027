@@ -27,26 +27,26 @@ class HexCellStyle {
     if (isRacing) {
       return const HexCellStyle(
         fill: NightMatchColors.raisedHigh,
-        stroke: NightMatchColors.amber,
+        stroke: NightMatchColors.accent,
         strokeWidth: 2.8,
-        letterColor: NightMatchColors.amber,
+        letterColor: NightMatchColors.accent,
       );
     }
     if (isClearTarget) {
       return HexCellStyle(
         fill: NightMatchColors.rival.withValues(alpha: 0.28),
-        stroke: NightMatchColors.amber,
+        stroke: NightMatchColors.accent,
         strokeWidth: 2.4,
-        letterColor: NightMatchColors.amber,
+        letterColor: NightMatchColors.accent,
         isDashed: true,
       );
     }
     return switch (owner) {
       HexCellOwner.mine => HexCellStyle(
-        fill: NightMatchColors.amber,
-        stroke: _lighter(NightMatchColors.amber, 0.45),
+        fill: NightMatchColors.accent,
+        stroke: _lighter(NightMatchColors.accent, 0.45),
         strokeWidth: 1.4,
-        letterColor: NightMatchColors.onAmber,
+        letterColor: NightMatchColors.onAccent,
       ),
       HexCellOwner.rival => HexCellStyle(
         fill: NightMatchColors.rival,
@@ -60,7 +60,7 @@ class HexCellStyle {
           NightMatchColors.raisedHigh,
           0.5,
         )!,
-        stroke: NightMatchColors.amber.withValues(alpha: 0.34),
+        stroke: NightMatchColors.accent.withValues(alpha: 0.34),
         strokeWidth: 1.5,
         letterColor: NightMatchColors.ink,
       ),
@@ -79,7 +79,7 @@ class HexCellStyle {
     required bool isOnPath,
   }) {
     final color = owner == HexCellOwner.mine
-        ? NightMatchColors.amber
+        ? NightMatchColors.accent
         : NightMatchColors.rival;
     if (owner == HexCellOwner.none) {
       return HexCellStyle(
@@ -95,7 +95,7 @@ class HexCellStyle {
             stroke: _lighter(color, 0.8),
             strokeWidth: 2.4,
             letterColor: owner == HexCellOwner.mine
-                ? NightMatchColors.onAmber
+                ? NightMatchColors.onAccent
                 : NightMatchColors.pitchNight,
           )
         : HexCellStyle(

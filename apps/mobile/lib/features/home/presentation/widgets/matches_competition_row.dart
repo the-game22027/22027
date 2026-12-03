@@ -6,7 +6,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 
 /// One league of the league sheet (`CompetitionSheet`) as a compact tile: crest, name and how many
-/// matches. A chosen league is outlined and filled in amber; there is no checkbox, so two tiles fit
+/// matches. A chosen league is outlined and filled in accent; there is no checkbox, so two tiles fit
 /// side by side and the sheet stays short (PO, 2026-11-30).
 class CompetitionSheetRow extends StatelessWidget {
   const CompetitionSheetRow({
@@ -30,13 +30,13 @@ class CompetitionSheetRow extends StatelessWidget {
       inMutuallyExclusiveGroup: false,
       child: Material(
         color: isChosen
-            ? NightMatchColors.amber.withValues(alpha: 0.12)
+            ? NightMatchColors.accent.withValues(alpha: 0.12)
             : NightMatchColors.raised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(MatchRadius.medium),
           side: BorderSide(
             color: isChosen
-                ? NightMatchColors.amber
+                ? NightMatchColors.accent
                 : NightMatchColors.faintLine,
             width: isChosen ? 1.5 : 1,
           ),
@@ -67,7 +67,7 @@ class CompetitionSheetRow extends StatelessWidget {
                         height: 1.2,
                         fontWeight: FontWeight.w500,
                         color: isChosen
-                            ? NightMatchColors.amber
+                            ? NightMatchColors.accent
                             : NightMatchColors.ink,
                       ),
                     ),
@@ -111,7 +111,7 @@ class CompetitionCrest extends StatelessWidget {
           code.length > 3 ? code.substring(0, 3) : code,
           style: context.matchText.digits.copyWith(
             fontSize: size <= 26 ? 9.5 : 11,
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
           ),
         ),
       ),

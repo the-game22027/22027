@@ -66,7 +66,7 @@ class _LanguageOptionPill extends StatelessWidget {
     selected: isSelected,
     button: true,
     child: Material(
-      color: isSelected ? NightMatchColors.amber : Colors.transparent,
+      color: isSelected ? NightMatchColors.accent : Colors.transparent,
       borderRadius: BorderRadius.circular(MatchRadius.pill),
       child: InkWell(
         key: optionKey,
@@ -79,7 +79,7 @@ class _LanguageOptionPill extends StatelessWidget {
               label,
               style: context.matchText.label.copyWith(
                 color: isSelected
-                    ? NightMatchColors.onAmber
+                    ? NightMatchColors.onAccent
                     : NightMatchColors.muted,
               ),
             ),

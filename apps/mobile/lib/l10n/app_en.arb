@@ -636,7 +636,7 @@
   "@playRadarStep2": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playRadarStep3": "Green is right, amber is close. First to find their player takes the round.",
+  "playRadarStep3": "Green is right, yellow is close. First to find their player takes the round.",
   "@playRadarStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -5016,7 +5016,7 @@
   "@hexPickHintNorthSouth": {
     "description": "N4 HEX screens (orchestrator)."
   },
-  "hexPickClearHint": "The cells outlined in amber are {name}'s. Tap one to clear it and start a race at once on a new question.",
+  "hexPickClearHint": "The cells outlined in green are {name}'s. Tap one to clear it and start a race at once on a new question.",
   "@hexPickClearHint": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {

@@ -7,8 +7,8 @@ import 'package:the_game/features/battles/games/auction/presentation/widgets/auc
 import 'package:the_game/features/battles/games/auction/presentation/widgets/auction_hall_looks.dart';
 import 'package:the_game/features/battles/games/auction/presentation/widgets/auction_hall_painter.dart';
 
-/// How the hall behind المزاد reacts (artboard `AuctionHall`, its `mode`): amber while bidding,
-/// gold on an all-in, blue on a steal, red on a bust, green on a won round.
+/// How the hall behind المزاد reacts (artboard `AuctionHall`, its `mode`): accent while bidding,
+/// gold on an all-in, orange on a steal, red on a bust, green on a won round.
 enum AuctionHallMode { pick, bid, prove, allin, steal, bust, win }
 
 /// The auction hall: price tickers top and bottom, a board grid and a podium

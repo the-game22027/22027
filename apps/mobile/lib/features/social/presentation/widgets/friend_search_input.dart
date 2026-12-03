@@ -4,7 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// Amber-bordered search field on `FriendSearchScreen` (`FriendSearch.dc.html`).
+/// Accent-bordered search field on `FriendSearchScreen` (`FriendSearch.dc.html`).
 class FriendSearchInput extends StatelessWidget {
   const FriendSearchInput({
     required this.controller,
@@ -26,7 +26,7 @@ class FriendSearchInput extends StatelessWidget {
     decoration: BoxDecoration(
       color: NightMatchColors.raised,
       borderRadius: BorderRadius.circular(MatchRadius.medium),
-      border: Border.all(color: NightMatchColors.amber, width: 1.5),
+      border: Border.all(color: NightMatchColors.accent, width: 1.5),
     ),
     child: Row(
       children: [

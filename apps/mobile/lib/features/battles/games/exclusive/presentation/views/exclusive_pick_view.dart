@@ -109,7 +109,7 @@ class _ExclusivePickViewState extends State<ExclusivePickView> {
                       : l10n.exclusiveCaptainOther(captainName),
                   style: context.matchText.headline.copyWith(
                     fontSize: 24,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   ),
                 ),
               ),
@@ -149,7 +149,7 @@ class _ExclusivePickViewState extends State<ExclusivePickView> {
         totalTime: readExclusiveDuration(widget.battle.publicConfig, 'pickMs'),
         children: [
           if (_isCaptain)
-            AmberButton(
+            AccentButton(
               label: l10n.exclusivePickConfirm,
               isBusy: _isSending,
               onPressed: _selectedList == null ? null : _confirm,

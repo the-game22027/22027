@@ -93,7 +93,7 @@ class _PasswordRegisterScreenState
         NoPasswordRecoveryWarning(message: l10n.passwordRegisterNoRecovery),
       ],
       actions: [
-        AmberButton(
+        AccentButton(
           key: const Key('password-register-submit'),
           label: l10n.passwordRegisterSubmit,
           isBusy: register.isLoading,

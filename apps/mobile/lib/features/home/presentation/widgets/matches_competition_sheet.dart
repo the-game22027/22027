@@ -141,7 +141,7 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
                 SizedBox(
                   height: _applyButtonHeight,
                   child: Material(
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                     borderRadius: BorderRadius.circular(MatchRadius.medium),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(MatchRadius.medium),
@@ -150,7 +150,7 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
                         child: Text(
                           applyLabel,
                           style: text.button.copyWith(
-                            color: NightMatchColors.onAmber,
+                            color: NightMatchColors.onAccent,
                           ),
                         ),
                       ),

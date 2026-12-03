@@ -27,7 +27,7 @@ class BattleEndView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ending = findMyBattleEnding(battle);
     final (title, color) = switch (ending) {
-      MyBattleEnding.won => (l10n.battleWonTitle, NightMatchColors.amber),
+      MyBattleEnding.won => (l10n.battleWonTitle, NightMatchColors.accent),
       MyBattleEnding.lost => (l10n.battleLostTitle, NightMatchColors.ink),
       MyBattleEnding.drawn => (l10n.battleDrawTitle, NightMatchColors.ink),
       MyBattleEnding.cancelled => (
@@ -77,8 +77,8 @@ class BattleEndView extends StatelessWidget {
                   child: points != null && points > 0
                       ? Pill(
                           label: pointsLine,
-                          color: NightMatchColors.onAmber,
-                          background: NightMatchColors.amber,
+                          color: NightMatchColors.onAccent,
+                          background: NightMatchColors.accent,
                         )
                       : Pill(label: pointsLine),
                 ),
@@ -91,7 +91,7 @@ class BattleEndView extends StatelessWidget {
               ],
               const SizedBox(height: MatchSpacing.extraLarge),
               if (!battle.isRoomBattle) ...[
-                AmberButton(
+                AccentButton(
                   label: l10n.battlePlayAgainButton,
                   onPressed: () => context.go(PlayPaths.searching),
                 ),

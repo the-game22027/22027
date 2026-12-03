@@ -38,7 +38,7 @@ void main() {
     await _pumpArena(tester, height: 1700);
     expect(find.byType(GameCard), findsNWidgets(playableGameTypes.length));
     expect(find.text('البازر'), findsOneWidget);
-    expect(find.text('المندس'), findsNothing);
+    expect(find.text('المندس'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/play_home_ar.png'),

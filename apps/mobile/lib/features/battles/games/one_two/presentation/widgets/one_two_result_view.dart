@@ -141,7 +141,7 @@ class _OneTwoResultViewState extends State<OneTwoResultView> {
             textAlign: TextAlign.center,
             style: context.matchText.digits.copyWith(
               fontSize: 20,
-              color: isWon ? NightMatchColors.amber : NightMatchColors.muted,
+              color: isWon ? NightMatchColors.accent : NightMatchColors.muted,
             ),
           ),
           const SizedBox(height: MatchSpacing.large),

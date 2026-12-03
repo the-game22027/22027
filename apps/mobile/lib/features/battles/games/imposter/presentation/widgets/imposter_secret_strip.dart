@@ -22,7 +22,7 @@ class ImposterSecretStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final color = isImposter ? NightMatchColors.wrong : NightMatchColors.amber;
+    final color = isImposter ? NightMatchColors.wrong : NightMatchColors.accent;
     return Container(
       height: 46,
       padding: const EdgeInsetsDirectional.symmetric(

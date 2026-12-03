@@ -47,8 +47,8 @@ class HexMyPickCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(MatchRadius.large),
         border: Border.all(
           color: isClearMode
-              ? NightMatchColors.amber
-              : NightMatchColors.amber.withValues(alpha: 0.42),
+              ? NightMatchColors.accent
+              : NightMatchColors.accent.withValues(alpha: 0.42),
           width: 1.5,
         ),
       ),
@@ -64,7 +64,7 @@ class HexMyPickCard extends StatelessWidget {
                       : l10n.hexPickTitle,
                   style: context.matchText.label.copyWith(
                     fontSize: 15,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   ),
                 ),
               ),

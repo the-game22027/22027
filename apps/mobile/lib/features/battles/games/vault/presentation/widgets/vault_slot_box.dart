@@ -30,7 +30,7 @@ class VaultSlotBox extends StatelessWidget {
     final (edge, width) = isLocked
         ? (NightMatchColors.wrong.withValues(alpha: 0.6), 1.5)
         : isActive
-        ? (NightMatchColors.amber, 2.0)
+        ? (NightMatchColors.accent, 2.0)
         : isLeaked
         ? (NightMatchColors.yellowCard, 1.5)
         : (NightMatchColors.line, 1.0);
@@ -39,7 +39,9 @@ class VaultSlotBox extends StatelessWidget {
       height: 1.1,
       color: NightMatchColors.yellowCard,
     );
-    final digitColor = isLeaked ? NightMatchColors.ink : NightMatchColors.amber;
+    final digitColor = isLeaked
+        ? NightMatchColors.ink
+        : NightMatchColors.accent;
 
     return Material(
       color: NightMatchColors.raised,

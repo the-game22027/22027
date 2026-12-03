@@ -98,7 +98,7 @@ class _BurySlotTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final filled = name != null;
     final edge = filled || isNext
-        ? NightMatchColors.amber
+        ? NightMatchColors.accent
         : NightMatchColors.chalk.withValues(alpha: 0.16);
 
     return Container(
@@ -106,7 +106,7 @@ class _BurySlotTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
         color: filled
-            ? NightMatchColors.amber.withValues(alpha: 0.10)
+            ? NightMatchColors.accent.withValues(alpha: 0.10)
             : NightMatchColors.raised,
         borderRadius: BorderRadius.circular(MatchRadius.medium),
         border: Border.all(color: edge, width: filled || isNext ? 1.5 : 1),
@@ -120,7 +120,7 @@ class _BurySlotTile extends StatelessWidget {
               fontSize: 12,
               fontFamilyFallback: [?context.matchText.label.fontFamily],
               color: filled || isNext
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.muted,
             ),
           ),

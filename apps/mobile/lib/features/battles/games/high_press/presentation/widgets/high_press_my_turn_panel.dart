@@ -46,7 +46,7 @@ class HighPressMyTurnPanel extends StatelessWidget {
               child: Text(
                 l10n.highPressHandTitle,
                 style: context.matchText.caption.copyWith(
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -74,7 +74,7 @@ class HighPressMyTurnPanel extends StatelessWidget {
               color: NightMatchColors.raised,
               borderRadius: BorderRadius.circular(MatchRadius.medium),
               border: Border.all(
-                color: NightMatchColors.amber.withValues(alpha: 0.50),
+                color: NightMatchColors.accent.withValues(alpha: 0.50),
               ),
             ),
             child: Column(
@@ -84,7 +84,7 @@ class HighPressMyTurnPanel extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: context.matchText.headline.copyWith(
                     fontSize: 22,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   ),
                 ),
                 const SizedBox(height: MatchSpacing.tiny),

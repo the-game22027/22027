@@ -7,7 +7,6 @@ import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
-import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/core/navigation/nav_dock_compact.dart';
 import 'package:the_game/core/navigation/nav_dock_scroll_tracker.dart';
 import 'package:the_game/core/routing/app_routes.dart';
@@ -80,7 +79,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     // Measured out here, not inside the scaffold: with `extendBody` the scaffold already adds the
     // nav bar's height to its body's bottom padding, and it would be counted twice.
     final navBarCovered = MatchNavBar.coveredHeightOf(context);
-    final language = ref.watch(appLanguageControllerProvider);
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
@@ -110,14 +108,6 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: AppTopBar(
                 initials: AppShell._initialsOf(profile?.displayName),
                 onAvatarPressed: () => Scaffold.of(context).openEndDrawer(),
-                language: language,
-                onLanguagePressed: () => ref
-                    .read(appLanguageControllerProvider.notifier)
-                    .changeLanguage(
-                      language == AppLanguage.arabic
-                          ? AppLanguage.english
-                          : AppLanguage.arabic,
-                    ),
                 // Placeholder until the notifications work (PO, 2026-11-30).
                 onNotificationsPressed: () => TopNotice.show(
                   context,

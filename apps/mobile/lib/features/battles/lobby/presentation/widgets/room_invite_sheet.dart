@@ -104,12 +104,12 @@ class RoomInviteSheet extends ConsumerWidget {
                 ),
               ),
             if (invite.isSent)
-              AmberButton(
+              AccentButton(
                 label: l10n.roomInviteDone,
                 onPressed: () => Navigator.of(context).pop(),
               )
             else
-              AmberButton(
+              AccentButton(
                 label: count == 0
                     ? l10n.roomInvitePickFriends
                     : l10n.roomInviteSend(count),

@@ -40,7 +40,7 @@ class ThreadLinePainter extends CustomPainter {
     for (final (index, door) in _doors.indexed) {
       _paintDoor(canvas, space, index, door);
     }
-    _paintDot(canvas, space, look.myRoom, -38, NightMatchColors.amber);
+    _paintDot(canvas, space, look.myRoom, -38, NightMatchColors.accent);
     _paintDot(canvas, space, look.rivalRoom, 38, NightMatchColors.rival);
     if (look.tint > 0) {
       canvas.drawRect(

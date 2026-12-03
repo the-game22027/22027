@@ -39,7 +39,7 @@ class AuctionBidControls extends StatelessWidget {
     final isAllIn = draftBid >= listSize;
     final accent = isAllIn
         ? NightMatchColors.yellowCard
-        : NightMatchColors.amber;
+        : NightMatchColors.accent;
     return Container(
       padding: const EdgeInsetsDirectional.all(14),
       decoration: BoxDecoration(
@@ -97,14 +97,14 @@ class AuctionBidControls extends StatelessWidget {
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
               backgroundColor: accent,
-              foregroundColor: NightMatchColors.onAmber,
+              foregroundColor: NightMatchColors.onAccent,
             ),
             child: Text(
               isAllIn
                   ? l10n.auctionBidAllInButton(draftBid, allInPoints)
                   : l10n.auctionBidButton(draftBid),
               style: context.matchText.button.copyWith(
-                color: NightMatchColors.onAmber,
+                color: NightMatchColors.onAccent,
               ),
             ),
           ),

@@ -6,7 +6,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
 /// One tab. No background of its own (PO, 2026-11-29): the chosen tab only turns its icon and
-/// its title amber; the icon gives a small bounce when it becomes the chosen one.
+/// its title accent; the icon gives a small bounce when it becomes the chosen one.
 class NavTabButton extends StatelessWidget {
   const NavTabButton({
     required this.icon,
@@ -27,7 +27,7 @@ class NavTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? NightMatchColors.amber : NightMatchColors.muted;
+    final color = isSelected ? NightMatchColors.accent : NightMatchColors.muted;
     return Semantics(
       selected: isSelected,
       button: true,

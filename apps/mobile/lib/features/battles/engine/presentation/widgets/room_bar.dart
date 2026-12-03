@@ -28,7 +28,7 @@ class RoomBarSeat {
 }
 
 /// The top of a room battle screen (artboard `RoomBar`): the game, the round and the room code,
-/// then every player in a row, me first in amber. Shared by the room games (EXCLUSIVE, IMPOSTER).
+/// then every player in a row, me first in accent. Shared by the room games (EXCLUSIVE, IMPOSTER).
 class RoomBar extends StatelessWidget {
   const RoomBar({
     required this.gameName,
@@ -111,7 +111,7 @@ class _SeatAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = seat.isMe ? NightMatchColors.amber : NightMatchColors.rival;
+    final color = seat.isMe ? NightMatchColors.accent : NightMatchColors.rival;
     return Semantics(
       label: '${seat.name}, ${seat.score}',
       child: SizedBox(

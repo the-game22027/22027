@@ -6,7 +6,6 @@ import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The fixed top bar of the tabs (artboard `TopBar`): the logo and "ذا جيم" at the start, the
@@ -19,8 +18,6 @@ class AppTopBar extends StatelessWidget {
     required this.initials,
     required this.onAvatarPressed,
     required this.onNotificationsPressed,
-    required this.language,
-    required this.onLanguagePressed,
     this.hasNews = false,
     super.key,
   });
@@ -37,10 +34,6 @@ class AppTopBar extends StatelessWidget {
 
   /// The bell: the notifications page is not built yet, so the shell only says so for now.
   final VoidCallback onNotificationsPressed;
-
-  /// The app's language now; the button beside the bell switches to the other one.
-  final AppLanguage language;
-  final VoidCallback onLanguagePressed;
 
   /// A red dot on the avatar: requests or invites are waiting.
   final bool hasNews;
@@ -65,12 +58,6 @@ class AppTopBar extends StatelessWidget {
             children: [
               const _LogoAndName(),
               const Spacer(),
-              TopBarLanguageButton(
-                // Shows the language a tap switches to.
-                label: language == AppLanguage.arabic ? 'EN' : 'ع',
-                tooltip: l10n.sideMenuLanguage,
-                onPressed: onLanguagePressed,
-              ),
               TopBarBellButton(
                 tooltip: l10n.notificationsTooltip,
                 onPressed: onNotificationsPressed,
@@ -99,11 +86,11 @@ class _LogoAndName extends StatelessWidget {
     children: [
       DecoratedBox(
         decoration: BoxDecoration(
-          color: NightMatchColors.amber,
+          color: NightMatchColors.accent,
           borderRadius: BorderRadius.circular(MatchRadius.small + 2),
           boxShadow: [
             BoxShadow(
-              color: NightMatchColors.amber.withValues(alpha: 0.35),
+              color: NightMatchColors.accent.withValues(alpha: 0.35),
               blurRadius: 14,
             ),
           ],
@@ -113,7 +100,7 @@ class _LogoAndName extends StatelessWidget {
           child: AppIcon(
             AppIcons.ballHeavy,
             size: 22,
-            color: NightMatchColors.onAmber,
+            color: NightMatchColors.onAccent,
           ),
         ),
       ),

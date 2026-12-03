@@ -131,15 +131,15 @@ class _RelationshipActionButton extends StatelessWidget {
       ),
       UserRelationship.requestReceived => (
         l10n.friendsAcceptShort,
-        NightMatchColors.amber,
-        NightMatchColors.onAmber,
+        NightMatchColors.accent,
+        NightMatchColors.onAccent,
         Colors.transparent,
       ),
       _ => (
         l10n.friendsAddButton,
         Colors.transparent,
-        NightMatchColors.amber,
-        NightMatchColors.amber.withValues(alpha: 0.6),
+        NightMatchColors.accent,
+        NightMatchColors.accent.withValues(alpha: 0.6),
       ),
     };
 

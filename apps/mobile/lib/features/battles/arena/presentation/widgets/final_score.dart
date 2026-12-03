@@ -7,7 +7,7 @@ import 'package:the_game/features/battles/engine/domain/models/battle_state.dart
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The match score as place points over the segments (`08` §19.2): me in amber, them in blue.
+/// The match score as place points over the segments (`08` §19.2): me in accent, them in orange.
 class FinalScore extends StatelessWidget {
   const FinalScore({required this.battle, super.key});
 
@@ -31,7 +31,7 @@ class FinalScore extends StatelessWidget {
         side(
           battle.placePointsOf(battle.youParticipantId),
           AppLocalizations.of(context).battleYou,
-          NightMatchColors.amber,
+          NightMatchColors.accent,
         ),
         const SizedBox(width: MatchSpacing.large),
         Text(

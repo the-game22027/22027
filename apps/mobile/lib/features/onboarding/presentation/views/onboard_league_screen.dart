@@ -50,8 +50,8 @@ class OnboardLeagueScreen extends ConsumerWidget {
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        NightMatchColors.amber.withValues(alpha: 0.16),
-                        NightMatchColors.amber.withValues(alpha: 0),
+                        NightMatchColors.accent.withValues(alpha: 0.16),
+                        NightMatchColors.accent.withValues(alpha: 0),
                       ],
                     ),
                   ),

@@ -86,7 +86,7 @@ class _RadarDealViewState extends State<RadarDealView> {
                     style: context.matchText.headline.copyWith(
                       fontSize: 24,
                       height: 1.2,
-                      color: NightMatchColors.amber,
+                      color: NightMatchColors.accent,
                     ),
                   ),
                 ),

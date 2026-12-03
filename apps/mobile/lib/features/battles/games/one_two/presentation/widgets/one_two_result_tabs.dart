@@ -5,7 +5,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The tabs at the top of `OneTwoResult`, one per finished rally; the shown one is amber.
+/// The tabs at the top of `OneTwoResult`, one per finished rally; the shown one is accent.
 class OneTwoResultTabs extends StatelessWidget {
   const OneTwoResultTabs({
     required this.roundNumbers,
@@ -28,7 +28,7 @@ class OneTwoResultTabs extends StatelessWidget {
           Expanded(
             child: Material(
               color: index == shown
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.raised,
               shape: const StadiumBorder(
                 side: BorderSide(color: NightMatchColors.line),
@@ -47,7 +47,7 @@ class OneTwoResultTabs extends StatelessWidget {
                       style: context.matchText.label.copyWith(
                         fontSize: 12,
                         color: index == shown
-                            ? NightMatchColors.onAmber
+                            ? NightMatchColors.onAccent
                             : NightMatchColors.muted,
                       ),
                     ),

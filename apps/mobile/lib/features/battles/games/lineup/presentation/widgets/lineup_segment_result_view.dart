@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -142,38 +143,36 @@ class _RoundTabButton extends StatelessWidget {
     final tabTitle = round.title.isEmpty
         ? l10n.battleRoundNumber(round.roundNo)
         : splitLineupTitle(round.title, l10n).heading;
-    final fg = isSelected ? NightMatchColors.onAmber : NightMatchColors.ink;
-    return GestureDetector(
+    final fg = isSelected ? NightMatchColors.onAccent : NightMatchColors.ink;
+    return PressableBox(
       onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: MatchSizes.touchTarget),
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: 6,
-          vertical: 4,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? NightMatchColors.amber : NightMatchColors.card,
-          borderRadius: BorderRadius.circular(MatchRadius.pill),
-          border: Border.all(color: NightMatchColors.line),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              tabTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.matchText.caption.copyWith(
-                color: fg,
-                fontWeight: FontWeight.w600,
-              ),
+      constraints: const BoxConstraints(minHeight: MatchSizes.touchTarget),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 6,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: isSelected ? NightMatchColors.accent : NightMatchColors.card,
+        borderRadius: BorderRadius.circular(MatchRadius.pill),
+        border: Border.all(color: NightMatchColors.line),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            tabTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.matchText.caption.copyWith(
+              color: fg,
+              fontWeight: FontWeight.w600,
             ),
-            Text(
-              '${round.mePoints} – ${round.rivalPoints}',
-              style: context.matchText.digits.copyWith(fontSize: 11, color: fg),
-            ),
-          ],
-        ),
+          ),
+          Text(
+            '${round.mePoints} – ${round.rivalPoints}',
+            style: context.matchText.digits.copyWith(fontSize: 11, color: fg),
+          ),
+        ],
       ),
     );
   }

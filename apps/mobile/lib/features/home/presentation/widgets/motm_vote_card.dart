@@ -93,7 +93,7 @@ class _MotmVoteCardState extends State<MotmVoteCard> {
                 textDirection: TextDirection.ltr,
                 style: context.matchText.digits.copyWith(
                   fontSize: 24,
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                 ),
               ),
             ],

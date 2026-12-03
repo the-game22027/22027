@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python3 -I` leaves the script folder out
 from oswald_digits import DIGITS, UNITS_PER_EM  # noqa: E402
 from svg_paths import fix_quadratics_in_markup  # noqa: E402
+from theme_colors import recolor_svg  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent.parent / "assets" / "worlds"
 CANVAS = Path(__file__).resolve().parent.parent.parent.parent.parent / "design" / "preview" / "project"
@@ -109,7 +110,7 @@ def main():
     args = parser.parse_args()
     differing = []
     for name, (artboard, values) in TAB_WORLDS.items():
-        text = convert(artboard, values, CANVAS)
+        text = recolor_svg(convert(artboard, values, CANVAS))
         path = OUT / f"{name}.svg"
         if not path.exists() or path.read_text(encoding="utf8") != text:
             differing.append(name)

@@ -7,7 +7,7 @@ import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/features/battles/games/thread/presentation/widgets/thread_line_painter.dart';
 
 /// How the thread behind الخيط reacts (artboard `ThreadLine`, its `mode`): warm white before a
-/// thread, amber while racing, red when locked out, green on a right answer or a won thread.
+/// thread, accent while racing, red when locked out, green on a right answer or a won thread.
 enum ThreadMode { calm, play, wrong, right, jump, win, lose }
 
 /// The thread world: five doors on one line, lit as far as you got, with your dot and the
@@ -58,10 +58,10 @@ class ThreadLook implements WorldLook<ThreadLook> {
   }) {
     final (light, glow, tint) = switch (mode) {
       ThreadMode.calm => (NightMatchColors.floodlight, 0.08, 0.0),
-      ThreadMode.play => (NightMatchColors.amber, 0.06, 0.0),
+      ThreadMode.play => (NightMatchColors.accent, 0.06, 0.0),
       ThreadMode.wrong => (NightMatchColors.wrong, 0.14, 0.04),
       ThreadMode.right => (NightMatchColors.right, 0.12, 0.0),
-      ThreadMode.jump => (NightMatchColors.amber, 0.18, 0.0),
+      ThreadMode.jump => (NightMatchColors.accent, 0.18, 0.0),
       ThreadMode.win => (NightMatchColors.right, 0.20, 0.0),
       ThreadMode.lose => (NightMatchColors.wrong, 0.16, 0.04),
     };

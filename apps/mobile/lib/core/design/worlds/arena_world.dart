@@ -35,7 +35,7 @@ class _ArenaPainter extends CustomPainter {
 
   final Animation<double> loop;
 
-  static const _grass = Color(0xFF0C2418);
+  static const _grass = Color(0xFF0C241F);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -124,7 +124,7 @@ class _ArenaPainter extends CustomPainter {
       ..drawCircle(
         center,
         3,
-        Paint()..color = NightMatchColors.amber.withValues(alpha: 0.6),
+        Paint()..color = NightMatchColors.accent.withValues(alpha: 0.6),
       );
   }
 
@@ -136,7 +136,7 @@ class _ArenaPainter extends CustomPainter {
       final progress = (t * 2 + ring / 3) % 1;
       final radius = width * (0.1 + 0.7 * progress);
       final fadeIn = math.min(1.0, progress * 6);
-      line.color = NightMatchColors.amber.withValues(
+      line.color = NightMatchColors.accent.withValues(
         alpha: 0.2 * (1 - progress) * fadeIn,
       );
       canvas.drawOval(

@@ -26,7 +26,7 @@ class LineupRoundLineupCard extends StatelessWidget {
     final (unmaskText, unmaskColor) = switch (round.fakeUnmaskedBy) {
       final id? when id == youId => (
         l10n.lineupUnmaskedByMe(round.pointValues.accuseRight),
-        NightMatchColors.amber,
+        NightMatchColors.accent,
       ),
       final _? => (
         l10n.lineupUnmaskedByRival(rivalName, round.pointValues.accuseRight),

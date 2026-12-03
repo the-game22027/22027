@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -33,32 +34,30 @@ class RoomLengthPicker extends StatelessWidget {
             child: Semantics(
               button: true,
               selected: length == selected,
-              child: GestureDetector(
+              child: PressableBox(
                 onTap: () => onSelected(length),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  decoration: BoxDecoration(
-                    color: NightMatchColors.card,
-                    borderRadius: BorderRadius.circular(MatchRadius.medium),
-                    border: Border.all(
-                      color: length == selected
-                          ? NightMatchColors.amber
-                          : NightMatchColors.faintLine,
-                      width: 1.5,
-                    ),
+                constraints: const BoxConstraints(minHeight: 48),
+                decoration: BoxDecoration(
+                  color: NightMatchColors.card,
+                  borderRadius: BorderRadius.circular(MatchRadius.medium),
+                  border: Border.all(
+                    color: length == selected
+                        ? NightMatchColors.accent
+                        : NightMatchColors.faintLine,
+                    width: 1.5,
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(name, style: context.matchText.label),
-                      Text(
-                        hint,
-                        style: context.matchText.caption.copyWith(
-                          color: NightMatchColors.muted,
-                        ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(name, style: context.matchText.label),
+                    Text(
+                      hint,
+                      style: context.matchText.caption.copyWith(
+                        color: NightMatchColors.muted,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

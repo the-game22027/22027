@@ -41,7 +41,7 @@ class ThreadRevealRoomTile extends StatelessWidget {
         border: isLit
             ? Border.all(
                 color: isLitHere
-                    ? NightMatchColors.amber.withValues(alpha: 0.35)
+                    ? NightMatchColors.accent.withValues(alpha: 0.35)
                     : NightMatchColors.chalk.withValues(alpha: 0.08),
               )
             : null,
@@ -56,7 +56,7 @@ class ThreadRevealRoomTile extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isLitHere
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.raisedHigh,
             ),
             child: Text(
@@ -64,7 +64,7 @@ class ThreadRevealRoomTile extends StatelessWidget {
               style: context.matchText.digits.copyWith(
                 fontSize: 12,
                 color: isLitHere
-                    ? NightMatchColors.onAmber
+                    ? NightMatchColors.onAccent
                     : isLit
                     ? NightMatchColors.muted
                     : NightMatchColors.ink,
@@ -108,7 +108,7 @@ class ThreadRevealRoomTile extends StatelessWidget {
   }
 }
 
-/// A small tag beside a revealed room: amber "قفزتها", a filled "أنت" or rival name, or a faint
+/// A small tag beside a revealed room: accent "قفزتها", a filled "أنت" or rival name, or a faint
 /// "موصلتش".
 class ThreadRoomTag extends StatelessWidget {
   const ThreadRoomTag({

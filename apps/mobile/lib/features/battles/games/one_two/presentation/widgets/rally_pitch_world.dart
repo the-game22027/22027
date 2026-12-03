@@ -5,8 +5,8 @@ import 'package:the_game/core/design/worlds/game_world.dart';
 import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/widgets/rally_pitch_painter.dart';
 
-/// How the pitch behind وان تو reacts (artboard `RallyPitch`, its `mode`): amber when the ball
-/// is yours, blue when it is the rival's, red when someone missed, green on a won rally.
+/// How the pitch behind وان تو reacts (artboard `RallyPitch`, its `mode`): accent when the ball
+/// is yours, orange when it is the rival's, red when someone missed, green on a won rally.
 enum RallyMode {
   calm,
   iPass,
@@ -60,15 +60,21 @@ class RallyLook implements WorldLook<RallyLook> {
 
   factory RallyLook.forMode(RallyMode mode, {required int passes}) {
     const white = NightMatchColors.ink;
-    const amber = NightMatchColors.amber;
-    const blue = NightMatchColors.rival;
+    const myColor = NightMatchColors.accent;
+    const rivalColor = NightMatchColors.rival;
     final (accent, glow, ball, me, rival) = switch (mode) {
       RallyMode.calm => (white, 0.05, _center, false, false),
-      RallyMode.iPass => (amber, 0.10, _me, true, false),
-      RallyMode.rivalPass => (blue, 0.10, _rival, false, true),
-      RallyMode.iReceive => (amber, 0.14, const Offset(250, 470), true, false),
+      RallyMode.iPass => (myColor, 0.10, _me, true, false),
+      RallyMode.rivalPass => (rivalColor, 0.10, _rival, false, true),
+      RallyMode.iReceive => (
+        myColor,
+        0.14,
+        const Offset(250, 470),
+        true,
+        false,
+      ),
       RallyMode.rivalReceive => (
-        blue,
+        rivalColor,
         0.14,
         const Offset(120, 470),
         false,

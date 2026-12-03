@@ -28,8 +28,8 @@ _RowLook _lookOf(ExclusiveRowKind kind) => switch (kind) {
   ),
   ExclusiveRowKind.exclusive => _RowLook(
     NightMatchColors.card,
-    NightMatchColors.amber.withValues(alpha: 0.55),
-    NightMatchColors.amber,
+    NightMatchColors.accent.withValues(alpha: 0.55),
+    NightMatchColors.accent,
   ),
   ExclusiveRowKind.burned => _RowLook(
     NightMatchColors.rival.withValues(alpha: 0.07),
@@ -70,7 +70,7 @@ class ExclusiveRowTile extends StatelessWidget {
   final ExclusiveRowKind kind;
   final String name;
 
-  /// Who wrote it, `isMe` for the amber pill.
+  /// Who wrote it, `isMe` for the accent pill.
   final List<({String name, bool isMe})> writers;
   final String verdict;
   final bool isRevealed;
@@ -155,7 +155,7 @@ class _WriterPill extends StatelessWidget {
       style: context.matchText.caption.copyWith(
         fontSize: 11,
         height: 20 / 11,
-        color: writer.isMe ? NightMatchColors.amber : NightMatchColors.muted,
+        color: writer.isMe ? NightMatchColors.accent : NightMatchColors.muted,
       ),
     ),
   );

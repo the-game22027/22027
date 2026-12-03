@@ -28,7 +28,7 @@ class HighPressCheckRow extends StatelessWidget {
       null => (l10n.highPressBaseBadge, NightMatchColors.muted),
       final id when id == youId => (
         l10n.highPressAddedByMe,
-        NightMatchColors.amber,
+        NightMatchColors.accent,
       ),
       _ => (l10n.highPressAddedByRival(rivalName), NightMatchColors.rival),
     };

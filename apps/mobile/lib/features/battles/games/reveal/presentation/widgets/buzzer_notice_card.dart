@@ -5,7 +5,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
 /// A short notice under the question: a wrong answer (red card, artboards `BuzzerRivalWrong`,
-/// `BuzzerLockedOut`) or the rival typing (blue, `BuzzerRivalAnswering`).
+/// `BuzzerLockedOut`) or the rival typing (orange, `BuzzerRivalAnswering`).
 class BuzzerNoticeCard extends StatelessWidget {
   const BuzzerNoticeCard({
     required this.title,

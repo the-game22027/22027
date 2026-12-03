@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:the_game/core/design/components/glass_edge.dart';
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -66,24 +66,25 @@ class _LevelTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isPicked ? NightMatchColors.amber : NightMatchColors.ink;
+    final color = isPicked ? NightMatchColors.accent : NightMatchColors.ink;
     return Semantics(
       button: true,
       selected: isPicked,
       enabled: isEnabled,
-      child: GestureDetector(
-        onTap: isEnabled ? onTap : null,
-        child: Opacity(
-          opacity: isEnabled ? 1 : 0.4,
-          child: GlassEdge(
+      child: Opacity(
+        opacity: isEnabled ? 1 : 0.4,
+        child: GlassEdge(
+          borderRadius: BorderRadius.circular(MatchRadius.medium),
+          color: isPicked
+              ? Color.alphaBlend(
+                  NightMatchColors.accent.withValues(alpha: 0.14),
+                  NightMatchColors.raised,
+                )
+              : NightMatchColors.raised,
+          edgeColor: isPicked ? NightMatchColors.accent : NightMatchColors.ink,
+          child: PressableSurface(
+            onTap: isEnabled ? onTap : null,
             borderRadius: BorderRadius.circular(MatchRadius.medium),
-            color: isPicked
-                ? Color.alphaBlend(
-                    NightMatchColors.amber.withValues(alpha: 0.14),
-                    NightMatchColors.raised,
-                  )
-                : NightMatchColors.raised,
-            edgeColor: isPicked ? NightMatchColors.amber : NightMatchColors.ink,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 62),
               child: Column(

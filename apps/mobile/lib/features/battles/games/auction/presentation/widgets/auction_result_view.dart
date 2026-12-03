@@ -52,7 +52,7 @@ class AuctionResultView extends StatelessWidget {
     final accent = isBust
         ? NightMatchColors.wrong
         : isStolen && isWon
-        ? NightMatchColors.amber
+        ? NightMatchColors.accent
         : isWon
         ? NightMatchColors.right
         : NightMatchColors.wrong;
@@ -140,7 +140,7 @@ class AuctionResultView extends StatelessWidget {
               fontSize: 20,
               color: isBust || pointsForYou <= 0
                   ? NightMatchColors.muted
-                  : NightMatchColors.amber,
+                  : NightMatchColors.accent,
             ),
           ),
           const SizedBox(height: MatchSpacing.large),

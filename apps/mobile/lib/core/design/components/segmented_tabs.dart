@@ -4,7 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// One choice out of a few, as amber-on-dark pill tabs (صحابي / الدوريات, الأسبوع / الشهر …).
+/// One choice out of a few, as accent-on-dark pill tabs (صحابي / الدوريات, الأسبوع / الشهر …).
 class SegmentedTabs<T> extends StatelessWidget {
   const SegmentedTabs({
     required this.options,
@@ -58,7 +58,7 @@ class _Tab extends StatelessWidget {
     selected: isSelected,
     button: true,
     child: Material(
-      color: isSelected ? NightMatchColors.amber : Colors.transparent,
+      color: isSelected ? NightMatchColors.accent : Colors.transparent,
       borderRadius: BorderRadius.circular(MatchRadius.pill),
       child: InkWell(
         onTap: onTap,
@@ -71,7 +71,7 @@ class _Tab extends StatelessWidget {
               style: context.matchText.label.copyWith(
                 fontSize: 13,
                 color: isSelected
-                    ? NightMatchColors.onAmber
+                    ? NightMatchColors.onAccent
                     : NightMatchColors.muted,
               ),
             ),

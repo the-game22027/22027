@@ -54,9 +54,9 @@ class HighPressLook implements WorldLook<HighPressLook> {
         NightMatchColors.pitchNight.withValues(alpha: 0),
       ),
       HighPressMode.myTurn => (
-        NightMatchColors.amber,
+        NightMatchColors.accent,
         NightMatchColors.chalk.withValues(alpha: 0.07),
-        NightMatchColors.amber.withValues(alpha: 0.10),
+        NightMatchColors.accent.withValues(alpha: 0.10),
         NightMatchColors.pitchNight.withValues(alpha: 0),
       ),
       HighPressMode.rivalTurn => (

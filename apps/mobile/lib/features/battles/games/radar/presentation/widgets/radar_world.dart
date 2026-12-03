@@ -6,7 +6,7 @@ import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/features/battles/games/radar/presentation/widgets/radar_painter.dart';
 
 /// How the radar behind الرادار reacts (artboard `RadarWorld`, its `mode`): faint while players
-/// read and type, amber while they pick, glowing green on a find and red when the rival finds first.
+/// read and type, accent while they pick, glowing green on a find and red when the rival finds first.
 enum RadarMode { calm, deal, hunt, win, lose }
 
 /// The radar world: rings and a sweep over a dark pitch (`design/preview/project/RadarWorld.dc.html`).
@@ -46,7 +46,7 @@ class RadarLook implements WorldLook<RadarLook> {
 
   factory RadarLook.forMode(RadarMode mode) => switch (mode) {
     RadarMode.calm => _look(NightMatchColors.chalk, 0.06, 0.04, 0.05, 0.18, 0),
-    RadarMode.deal => _look(NightMatchColors.amber, 0.07, 0.10, 0.08, 0.42, 0),
+    RadarMode.deal => _look(NightMatchColors.accent, 0.07, 0.10, 0.08, 0.42, 0),
     RadarMode.hunt => _look(NightMatchColors.right, 0.07, 0.08, 0.11, 0.42, 0),
     RadarMode.win => _look(NightMatchColors.right, 0.13, 0.22, 0.30, 0.42, 0),
     RadarMode.lose => _look(

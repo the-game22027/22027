@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -18,7 +18,7 @@ String describeLeaderboardKind(LeaderboardKind kind, AppLocalizations l10n) =>
     };
 
 /// The period of the board as a light control that drops a small menu under itself (PO,
-/// 2026-12-01): the four periods, the chosen one amber with a check. One tap chooses and closes.
+/// 2026-12-01): the four periods, the chosen one accent with a check. One tap chooses and closes.
 class LeaderboardPeriodMenu extends StatelessWidget {
   const LeaderboardPeriodMenu({
     required this.selected,
@@ -62,7 +62,7 @@ class LeaderboardPeriodMenu extends StatelessWidget {
                 ? const AppIcon(
                     AppIcons.check,
                     size: 18,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   )
                 : null,
             child: Text(
@@ -71,7 +71,7 @@ class LeaderboardPeriodMenu extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: kind == selected
-                    ? NightMatchColors.amber
+                    ? NightMatchColors.accent
                     : NightMatchColors.ink,
               ),
             ),
@@ -80,7 +80,7 @@ class LeaderboardPeriodMenu extends StatelessWidget {
       builder: (context, controller, _) => Semantics(
         button: true,
         label: l10n.rankingPeriodSheetTitle,
-        child: InkWell(
+        child: PressableSurface(
           borderRadius: BorderRadius.circular(MatchRadius.small),
           onTap: () =>
               controller.isOpen ? controller.close() : controller.open(),
@@ -96,14 +96,14 @@ class LeaderboardPeriodMenu extends StatelessWidget {
                   const AppIcon(
                     AppIcons.calendar,
                     size: 16,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     describeLeaderboardKind(selected, l10n),
                     style: context.matchText.label.copyWith(
                       fontSize: 13,
-                      color: NightMatchColors.amber,
+                      color: NightMatchColors.accent,
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -113,7 +113,7 @@ class LeaderboardPeriodMenu extends StatelessWidget {
                     child: const AppIcon(
                       AppIcons.chevronDown,
                       size: 14,
-                      color: NightMatchColors.amber,
+                      color: NightMatchColors.accent,
                     ),
                   ),
                 ],

@@ -38,7 +38,7 @@ class RoomChoiceCard extends StatelessWidget {
     required this.actionLabel,
     required this.onPressed,
     this.tag,
-    this.accent = NightMatchColors.amber,
+    this.accent = NightMatchColors.accent,
     this.isPicked = false,
     super.key,
     this.actionKey,
@@ -114,7 +114,7 @@ class RoomChoiceCard extends StatelessWidget {
                       isPicked ? AppIcons.check : AppIcons.plus,
                       size: 18,
                       color: isPicked
-                          ? NightMatchColors.onAmber
+                          ? NightMatchColors.onAccent
                           : NightMatchColors.ink,
                     ),
                   ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -8,7 +8,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The title of the tab and the one control that opens the league sheet (`MainNextB`). The control
-/// says what is chosen, and turns amber when something is.
+/// says what is chosen, and turns accent when something is.
 class MatchesTitleRow extends StatelessWidget {
   const MatchesTitleRow({
     required this.chosenCount,
@@ -28,7 +28,7 @@ class MatchesTitleRow extends StatelessWidget {
     final label = isActive
         ? l10n.matchesFilterPillMany(chosenCount)
         : l10n.matchesFilterPillAll;
-    final color = isActive ? NightMatchColors.amber : NightMatchColors.ink;
+    final color = isActive ? NightMatchColors.accent : NightMatchColors.ink;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -46,7 +46,7 @@ class MatchesTitleRow extends StatelessWidget {
           label: l10n.matchesFilterPillLabel,
           excludeSemantics: true,
           // A light text control, no card: the filter icon, what is shown, a down chevron.
-          child: InkWell(
+          child: PressableSurface(
             borderRadius: BorderRadius.circular(MatchRadius.small),
             onTap: onOpenFilter,
             child: ConstrainedBox(

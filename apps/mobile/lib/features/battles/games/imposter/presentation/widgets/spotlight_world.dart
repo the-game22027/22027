@@ -6,7 +6,7 @@ import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/features/battles/games/imposter/presentation/widgets/spotlight_painter.dart';
 
 /// How the table behind المندس reacts (artboard `Spotlight`, its `mode`): a warm lamp before the
-/// clues, amber during them, red for the vote, green or red at the end.
+/// clues, accent during them, red for the vote, green or red at the end.
 enum SpotlightMode { calm, clue, vote, win, lose }
 
 /// The imposter world: a round table under one lamp, a seat per player (you at the bottom), and
@@ -56,7 +56,7 @@ class SpotlightLook implements WorldLook<SpotlightLook> {
   }) {
     final (light, beam, tint) = switch (mode) {
       SpotlightMode.calm => (NightMatchColors.floodlight, 0.10, 0.0),
-      SpotlightMode.clue => (NightMatchColors.amber, 0.16, 0.0),
+      SpotlightMode.clue => (NightMatchColors.accent, 0.16, 0.0),
       SpotlightMode.vote => (NightMatchColors.wrong, 0.12, 0.03),
       SpotlightMode.win => (NightMatchColors.right, 0.20, 0.0),
       SpotlightMode.lose => (NightMatchColors.wrong, 0.20, 0.05),

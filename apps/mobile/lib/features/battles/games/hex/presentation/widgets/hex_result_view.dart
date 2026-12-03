@@ -124,11 +124,11 @@ class HexResultView extends StatelessWidget {
                 ),
             ],
             westEastColor: isWestEast
-                ? NightMatchColors.amber
+                ? NightMatchColors.accent
                 : NightMatchColors.rival,
             northSouthColor: isWestEast
                 ? NightMatchColors.rival
-                : NightMatchColors.amber,
+                : NightMatchColors.accent,
             westEastOpacity: isNoWinner ? 0.55 : (winnerIsWestEast ? 1 : 0.28),
             northSouthOpacity: isNoWinner
                 ? 0.55

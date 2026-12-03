@@ -150,7 +150,7 @@ class LineupLiveRoundView extends StatelessWidget {
                 ? l10n.lineupLockedButton
                 : l10n.lineupSendButton,
             isEnabled: !isLocked,
-            accent: isLocked ? NightMatchColors.wrong : NightMatchColors.amber,
+            accent: isLocked ? NightMatchColors.wrong : NightMatchColors.accent,
             deadline: isLocked ? round.yourLockedUntil : round.roundDeadlineAt,
             totalTime: isLocked
                 ? timerLengths.lockoutTime

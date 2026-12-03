@@ -22,7 +22,7 @@ class OnboardPeriodTab extends StatelessWidget {
     selected: isSelected,
     button: true,
     child: Material(
-      color: isSelected ? NightMatchColors.amber : Colors.transparent,
+      color: isSelected ? NightMatchColors.accent : Colors.transparent,
       borderRadius: BorderRadius.circular(MatchRadius.pill),
       child: InkWell(
         onTap: onTap,
@@ -37,7 +37,7 @@ class OnboardPeriodTab extends StatelessWidget {
                 style: context.matchText.caption.copyWith(
                   fontWeight: FontWeight.w500,
                   color: isSelected
-                      ? NightMatchColors.onAmber
+                      ? NightMatchColors.onAccent
                       : NightMatchColors.muted,
                 ),
               ),
@@ -58,7 +58,7 @@ class OnboardLeagueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accentColor = entry.isMe
-        ? NightMatchColors.amber
+        ? NightMatchColors.accent
         : NightMatchColors.muted;
     final initial = entry.name.isEmpty ? '' : entry.name.substring(0, 1);
     return DecoratedBox(
@@ -68,7 +68,7 @@ class OnboardLeagueRow extends StatelessWidget {
             : NightMatchColors.raised,
         borderRadius: BorderRadius.circular(MatchRadius.medium),
         border: Border.all(
-          color: entry.isMe ? NightMatchColors.amber : Colors.transparent,
+          color: entry.isMe ? NightMatchColors.accent : Colors.transparent,
           width: 1.5,
         ),
       ),
@@ -110,7 +110,7 @@ class OnboardLeagueRow extends StatelessWidget {
               entry.points,
               style: context.matchText.digits.copyWith(
                 color: entry.isMe
-                    ? NightMatchColors.amber
+                    ? NightMatchColors.accent
                     : NightMatchColors.ink,
               ),
             ),

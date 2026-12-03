@@ -46,7 +46,7 @@ class RadarHideBar extends StatelessWidget {
             prompt: prompt,
             deadline: deadline!,
             totalTime: totalTime,
-            accent: NightMatchColors.amber,
+            accent: NightMatchColors.accent,
           )
         else
           Text(prompt, style: context.matchText.label),
@@ -56,8 +56,8 @@ class RadarHideBar extends StatelessWidget {
           child: FilledButton(
             onPressed: onPressed,
             style: FilledButton.styleFrom(
-              backgroundColor: NightMatchColors.amber,
-              foregroundColor: NightMatchColors.onAmber,
+              backgroundColor: NightMatchColors.accent,
+              foregroundColor: NightMatchColors.onAccent,
               disabledBackgroundColor: NightMatchColors.raisedHigh,
               disabledForegroundColor: NightMatchColors.muted,
               shape: RoundedRectangleBorder(

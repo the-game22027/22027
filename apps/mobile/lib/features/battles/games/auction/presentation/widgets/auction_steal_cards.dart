@@ -28,7 +28,7 @@ class AuctionStealCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final accent = isMine ? NightMatchColors.amber : NightMatchColors.rival;
+    final accent = isMine ? NightMatchColors.accent : NightMatchColors.rival;
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: MatchSpacing.large,
@@ -52,7 +52,7 @@ class AuctionStealCard extends StatelessWidget {
                         ? l10n.auctionStealChip
                         : l10n.auctionRivalStealing(rivalName),
                     color: isMine
-                        ? NightMatchColors.onAmber
+                        ? NightMatchColors.onAccent
                         : NightMatchColors.pitchNight,
                     background: accent,
                   ),
@@ -92,7 +92,7 @@ class AuctionStealCard extends StatelessWidget {
   }
 }
 
-/// "اتقال قبل كده": the names already said, as chips (blue for the rival's, amber for yours).
+/// "اتقال قبل كده": the names already said, as chips (orange for the rival's, accent for yours).
 class AuctionSaidChips extends StatelessWidget {
   const AuctionSaidChips({required this.title, required this.names, super.key});
 
@@ -137,7 +137,7 @@ class AuctionSaidChips extends StatelessWidget {
                     border: Border.all(
                       color:
                           (isMine
-                                  ? NightMatchColors.amber
+                                  ? NightMatchColors.accent
                                   : NightMatchColors.rival)
                               .withValues(alpha: 0.40),
                     ),
@@ -147,7 +147,7 @@ class AuctionSaidChips extends StatelessWidget {
                     style: context.matchText.label.copyWith(
                       fontSize: 12,
                       color: isMine
-                          ? NightMatchColors.amber
+                          ? NightMatchColors.accent
                           : NightMatchColors.rival,
                     ),
                   ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -121,9 +121,9 @@ class BattleBarExitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tooltip(
     message: AppLocalizations.of(context).battleExitTooltip,
-    child: InkResponse(
+    child: PressableSurface(
       onTap: onPressed,
-      radius: 18,
+      borderRadius: BorderRadius.circular(6),
       child: const SizedBox.square(
         dimension: 20,
         child: AppIcon(

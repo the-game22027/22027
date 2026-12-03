@@ -115,7 +115,7 @@ class _GameGuideCardState extends State<_GameGuideCard> {
               accent: accent,
             ),
             const SizedBox(height: MatchSpacing.large),
-            AmberButton(
+            AccentButton(
               label: isLast
                   ? l10n.gameGuideDoneButton
                   : l10n.onboardingNextButton,

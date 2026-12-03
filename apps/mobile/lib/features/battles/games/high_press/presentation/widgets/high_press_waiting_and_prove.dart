@@ -132,7 +132,7 @@ class HighPressProvingCard extends StatelessWidget {
             Text(
               l10n.highPressAtStake(pot),
               style: context.matchText.label.copyWith(
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
               ),
             ),
           ],

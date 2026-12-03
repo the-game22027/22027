@@ -80,7 +80,7 @@ class IncomingFriendRequestRow extends StatelessWidget {
           ),
           const SizedBox(width: MatchSpacing.small),
           Material(
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
             borderRadius: BorderRadius.circular(MatchRadius.small),
             child: InkWell(
               key: Key('accept-request-${request.id}'),
@@ -97,7 +97,7 @@ class IncomingFriendRequestRow extends StatelessWidget {
                       l10n.friendsAcceptButton,
                       style: context.matchText.label.copyWith(
                         fontSize: 13,
-                        color: NightMatchColors.onAmber,
+                        color: NightMatchColors.onAccent,
                       ),
                     ),
                   ),

@@ -6,7 +6,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
 /// Asks before something that costs the player (leaving the queue, a room, a battle): a title, a
-/// line, the amber way to stay and the quiet way to go. True when the player goes.
+/// line, the accent way to stay and the quiet way to go. True when the player goes.
 Future<bool> askToConfirm(
   BuildContext context, {
   required String title,
@@ -55,7 +55,7 @@ Future<bool> askToConfirm(
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 14),
-            AmberButton(
+            AccentButton(
               label: stayLabel,
               onPressed: () => Navigator.of(context).pop(false),
             ),

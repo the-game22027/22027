@@ -38,7 +38,7 @@ class OneTwoOfferPicker extends StatelessWidget {
                 l10n.oneTwoPickTitle(rivalName),
                 style: context.matchText.label.copyWith(
                   fontSize: 12,
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                 ),
               ),
             ),
@@ -55,7 +55,7 @@ class OneTwoOfferPicker extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(MatchRadius.medium),
               side: BorderSide(
-                color: NightMatchColors.amber.withValues(alpha: 0.55),
+                color: NightMatchColors.accent.withValues(alpha: 0.55),
                 width: 1.5,
               ),
             ),

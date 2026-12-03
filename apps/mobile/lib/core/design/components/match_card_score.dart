@@ -19,7 +19,7 @@ class MatchCardScoreBody extends StatelessWidget {
     return switch (card.state) {
       MatchCardState.open || MatchCardState.predicted => _buildSteppers(
         card.state == MatchCardState.predicted
-            ? NightMatchColors.amber
+            ? NightMatchColors.accent
             : dashColor,
       ),
       MatchCardState.live || MatchCardState.finished => _buildScoreboard(),

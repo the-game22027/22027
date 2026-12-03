@@ -90,8 +90,8 @@ class HighPressScreen extends ConsumerWidget {
         : isMyTurn
         ? (
             l10n.highPressPhaseMyTurn,
-            NightMatchColors.amber,
-            NightMatchColors.onAmber,
+            NightMatchColors.accent,
+            NightMatchColors.onAccent,
           )
         : (
             l10n.highPressPhaseRivalTurn(rivalName),

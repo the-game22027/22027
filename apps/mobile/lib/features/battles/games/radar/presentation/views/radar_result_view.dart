@@ -100,7 +100,7 @@ class RadarResultView extends StatelessWidget {
                             tileText(RadarAxis.position),
                             tileText(RadarAxis.born),
                           ),
-                    edge: NightMatchColors.amber,
+                    edge: NightMatchColors.accent,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -154,7 +154,7 @@ class RadarResultView extends StatelessWidget {
         title: l10n.radarResultFound,
         titleColor: NightMatchColors.right,
         points: l10n.radarResultPointsMe(myPoints),
-        pointsColor: NightMatchColors.amber,
+        pointsColor: NightMatchColors.accent,
         subtitle: l10n.radarResultFoundSub(huntedByMeName, myGuessCount),
       );
     }
@@ -172,7 +172,7 @@ class RadarResultView extends StatelessWidget {
       );
     }
     final (points, color) = reveal.winnerIds.contains(youId)
-        ? (l10n.radarResultPointsMe(myPoints), NightMatchColors.amber)
+        ? (l10n.radarResultPointsMe(myPoints), NightMatchColors.accent)
         : reveal.winnerIds.contains(rivalId)
         ? (
             l10n.radarResultPointsRival(rivalName, rivalPoints),

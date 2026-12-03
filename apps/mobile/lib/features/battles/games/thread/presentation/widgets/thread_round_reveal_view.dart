@@ -113,10 +113,10 @@ class ThreadRoundRevealView extends StatelessWidget {
                   trailing: room.room == jumpedFromRoom
                       ? ThreadRoomTag(
                           label: l10n.threadJumpedTag,
-                          background: NightMatchColors.amber.withValues(
+                          background: NightMatchColors.accent.withValues(
                             alpha: 0.16,
                           ),
-                          color: NightMatchColors.amber,
+                          color: NightMatchColors.accent,
                         )
                       : null,
                 ),

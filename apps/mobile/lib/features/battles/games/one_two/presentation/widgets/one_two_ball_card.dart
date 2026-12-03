@@ -22,7 +22,7 @@ class OneTwoBallCard extends StatelessWidget {
   final String youId;
   final String rivalName;
 
-  /// Amber edge while the ball is yours to pass or to answer, blue otherwise.
+  /// Accent edge while the ball is yours to pass or to answer, orange otherwise.
   final bool isBallMine;
 
   @override
@@ -39,7 +39,7 @@ class OneTwoBallCard extends StatelessWidget {
         color: NightMatchColors.card,
         borderRadius: BorderRadius.circular(MatchRadius.large),
         border: Border.all(
-          color: isBallMine ? NightMatchColors.amber : NightMatchColors.rival,
+          color: isBallMine ? NightMatchColors.accent : NightMatchColors.rival,
           width: 1.5,
         ),
       ),
@@ -85,7 +85,7 @@ class OneTwoBallCard extends StatelessWidget {
               color: last == null
                   ? NightMatchColors.muted
                   : isLastMine
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.rival,
             ),
           ),

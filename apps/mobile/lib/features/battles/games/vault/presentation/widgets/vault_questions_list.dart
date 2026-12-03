@@ -63,7 +63,7 @@ class _VaultQuestionItem extends StatelessWidget {
       borderRadius: BorderRadius.circular(MatchRadius.small + 2),
       side: BorderSide(
         color: isActive
-            ? NightMatchColors.amber.withValues(alpha: 0.7)
+            ? NightMatchColors.accent.withValues(alpha: 0.7)
             : NightMatchColors.faintLine,
       ),
     ),
@@ -91,7 +91,7 @@ class _VaultQuestionItem extends StatelessWidget {
                 style: context.matchText.digits.copyWith(
                   fontSize: 13,
                   color: isActive
-                      ? NightMatchColors.amber
+                      ? NightMatchColors.accent
                       : NightMatchColors.muted,
                 ),
               ),
@@ -123,7 +123,7 @@ class _VaultQuestionItem extends StatelessWidget {
                     '= $answer',
                     style: context.matchText.digits.copyWith(
                       fontSize: 13,
-                      color: NightMatchColors.onAmber,
+                      color: NightMatchColors.onAccent,
                     ),
                   ),
                 ),

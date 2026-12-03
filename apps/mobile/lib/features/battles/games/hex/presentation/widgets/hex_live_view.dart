@@ -120,7 +120,7 @@ class HexLiveView extends StatelessWidget {
                 prompt: l10n.hexBarPrompt(letter),
                 placeholder: l10n.hexBarPlaceholder(letter),
                 sendLabel: l10n.hexBarSend,
-                accent: NightMatchColors.amber,
+                accent: NightMatchColors.accent,
                 deadline: round.deadline,
                 totalTime: answerMs is num
                     ? Duration(milliseconds: answerMs.toInt())

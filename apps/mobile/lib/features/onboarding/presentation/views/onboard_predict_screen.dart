@@ -104,7 +104,7 @@ class OnboardPredictScreen extends ConsumerWidget {
                   const Icon(
                     Icons.lock_outline_rounded,
                     size: 16,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   ),
                   const SizedBox(width: MatchSpacing.small),
                   Flexible(

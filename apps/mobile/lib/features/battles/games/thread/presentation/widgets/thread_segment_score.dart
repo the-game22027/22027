@@ -4,7 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// The segment's points under `ThreadResult`'s headline, yours in amber and the rival's in blue,
+/// The segment's points under `ThreadResult`'s headline, yours in accent and the rival's in orange,
 /// on a small solid card so the doors of the world behind never cut through it.
 class ThreadSegmentScore extends StatelessWidget {
   const ThreadSegmentScore({
@@ -34,7 +34,7 @@ class ThreadSegmentScore extends StatelessWidget {
           children: [
             TextSpan(
               text: '$myPoints',
-              style: const TextStyle(color: NightMatchColors.amber),
+              style: const TextStyle(color: NightMatchColors.accent),
             ),
             const TextSpan(text: ' – '),
             TextSpan(

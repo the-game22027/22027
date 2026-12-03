@@ -64,7 +64,7 @@ class BuzzerResultBody extends StatelessWidget {
                     '+$myPoints',
                     style: context.matchText.digits.copyWith(
                       fontSize: 28,
-                      color: NightMatchColors.amber,
+                      color: NightMatchColors.accent,
                     ),
                   ),
                 ),
@@ -77,7 +77,9 @@ class BuzzerResultBody extends StatelessWidget {
         BuzzerPointsLine(
           name: l10n.battleYou,
           points: myPoints,
-          color: myPoints > 0 ? NightMatchColors.amber : NightMatchColors.muted,
+          color: myPoints > 0
+              ? NightMatchColors.accent
+              : NightMatchColors.muted,
         ),
         if (rival != null) ...[
           const SizedBox(height: MatchSpacing.small),
@@ -137,7 +139,7 @@ class _NextRoundIn extends StatelessWidget {
         Text(
           '$seconds',
           style: context.matchText.digits.copyWith(
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
           ),
         ),
       ],

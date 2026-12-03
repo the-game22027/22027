@@ -32,7 +32,7 @@ class OneTwoReceiveCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: NightMatchColors.card,
           borderRadius: BorderRadius.circular(MatchRadius.large),
-          border: Border.all(color: NightMatchColors.amber, width: 1.5),
+          border: Border.all(color: NightMatchColors.accent, width: 1.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,7 +43,7 @@ class OneTwoReceiveCard extends StatelessWidget {
                   : l10n.oneTwoPassedToYou(rivalName),
               style: context.matchText.label.copyWith(
                 fontSize: 12,
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
               ),
             ),
             const SizedBox(height: 6),

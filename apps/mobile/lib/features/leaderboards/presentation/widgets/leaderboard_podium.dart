@@ -48,7 +48,7 @@ class _Slot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final row = this.row;
-    final accent = _isFirst ? NightMatchColors.amber : NightMatchColors.muted;
+    final accent = _isFirst ? NightMatchColors.accent : NightMatchColors.muted;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -63,7 +63,7 @@ class _Slot extends StatelessWidget {
               boxShadow: _isFirst
                   ? [
                       BoxShadow(
-                        color: NightMatchColors.amber.withValues(alpha: 0.3),
+                        color: NightMatchColors.accent.withValues(alpha: 0.3),
                         blurRadius: 22,
                       ),
                     ]
@@ -86,7 +86,7 @@ class _Slot extends StatelessWidget {
             textAlign: TextAlign.center,
             style: context.matchText.label.copyWith(
               fontSize: 13,
-              color: row.isMe ? NightMatchColors.amber : NightMatchColors.ink,
+              color: row.isMe ? NightMatchColors.accent : NightMatchColors.ink,
             ),
           ),
           const SizedBox(height: 2),

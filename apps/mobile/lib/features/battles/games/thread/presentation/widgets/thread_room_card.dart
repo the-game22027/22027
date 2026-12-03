@@ -53,14 +53,14 @@ class ThreadRoomCard extends StatelessWidget {
           color: isLocked
               ? NightMatchColors.wrong.withValues(alpha: 0.7)
               : room.isJumping
-              ? NightMatchColors.amber
+              ? NightMatchColors.accent
               : NightMatchColors.line,
           width: isLocked || room.isJumping ? 1.5 : 1,
         ),
         boxShadow: room.isJumping
             ? [
                 BoxShadow(
-                  color: NightMatchColors.amber.withValues(alpha: 0.18),
+                  color: NightMatchColors.accent.withValues(alpha: 0.18),
                   blurRadius: 28,
                 ),
               ]
@@ -81,7 +81,7 @@ class ThreadRoomCard extends StatelessWidget {
                     style: context.matchText.label.copyWith(
                       fontSize: 13,
                       color: room.isJumping
-                          ? NightMatchColors.amber
+                          ? NightMatchColors.accent
                           : NightMatchColors.ink,
                     ),
                   ),
@@ -109,7 +109,7 @@ class ThreadRoomCard extends StatelessWidget {
                     footnote,
                     style: context.matchText.caption.copyWith(
                       color: letter != null && !isLocked
-                          ? NightMatchColors.amber
+                          ? NightMatchColors.accent
                           : NightMatchColors.muted,
                     ),
                   ),

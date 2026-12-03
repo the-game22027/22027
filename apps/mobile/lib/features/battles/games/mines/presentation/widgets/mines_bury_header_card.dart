@@ -42,7 +42,7 @@ class MinesBuryHeaderCard extends StatelessWidget {
         color: NightMatchColors.card,
         borderRadius: BorderRadius.circular(MatchRadius.large),
         border: Border.all(
-          color: NightMatchColors.amber.withValues(alpha: 0.45),
+          color: NightMatchColors.accent.withValues(alpha: 0.45),
         ),
       ),
       child: Column(
@@ -68,13 +68,13 @@ class MinesBuryHeaderCard extends StatelessWidget {
                         const Icon(
                           Icons.crisis_alert_rounded,
                           size: 14,
-                          color: NightMatchColors.amber,
+                          color: NightMatchColors.accent,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           l10n.minesBuryBadge(count),
                           style: context.matchText.caption.copyWith(
-                            color: NightMatchColors.amber,
+                            color: NightMatchColors.accent,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

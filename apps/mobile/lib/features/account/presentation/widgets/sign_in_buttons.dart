@@ -82,8 +82,11 @@ class SignInButtons extends StatelessWidget {
             key: const Key('continue-with-username'),
             onPressed: onUsernameAndPassword,
             style: OutlinedButton.styleFrom(
-              foregroundColor: NightMatchColors.amber,
-              side: const BorderSide(color: NightMatchColors.amber, width: 1.5),
+              foregroundColor: NightMatchColors.accent,
+              side: const BorderSide(
+                color: NightMatchColors.accent,
+                width: 1.5,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(MatchRadius.medium),
               ),
@@ -91,7 +94,7 @@ class SignInButtons extends StatelessWidget {
             child: Text(
               '@  ${l10n.signInWithUsernameButton}',
               style: context.matchText.button.copyWith(
-                color: NightMatchColors.amber,
+                color: NightMatchColors.accent,
               ),
             ),
           ),

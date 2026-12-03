@@ -39,7 +39,7 @@ class SquadFriendsTab extends StatelessWidget {
           AsyncData(:final value) when value.items.isEmpty => EmptyState(
             title: l10n.squadEmptyTitle,
             message: l10n.squadEmptyMessage,
-            action: AmberButton(
+            action: AccentButton(
               label: l10n.squadSearchTooltip,
               onPressed: onOpenSearch,
             ),

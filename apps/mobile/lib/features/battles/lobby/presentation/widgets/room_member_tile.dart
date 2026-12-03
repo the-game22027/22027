@@ -10,7 +10,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// One player of the lobby (artboard `RoomLobby`): amber edge for me, a badge for the host, and
+/// One player of the lobby (artboard `RoomLobby`): accent edge for me, a badge for the host, and
 /// a remove button when the host looks at someone else.
 class RoomMemberTile extends StatelessWidget {
   const RoomMemberTile({
@@ -36,7 +36,7 @@ class RoomMemberTile extends StatelessWidget {
         color: NightMatchColors.card,
         borderRadius: BorderRadius.circular(MatchRadius.medium),
         border: Border.all(
-          color: isMe ? NightMatchColors.amber : Colors.transparent,
+          color: isMe ? NightMatchColors.accent : Colors.transparent,
           width: 1.5,
         ),
       ),
@@ -64,8 +64,8 @@ class RoomMemberTile extends StatelessWidget {
             if (isHost)
               Pill(
                 label: l10n.roomHostBadge,
-                color: NightMatchColors.amber,
-                background: NightMatchColors.amber.withValues(alpha: 0.14),
+                color: NightMatchColors.accent,
+                background: NightMatchColors.accent.withValues(alpha: 0.14),
               ),
             if (onRemove != null)
               IconButton(

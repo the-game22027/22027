@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// One row of the grouped list: an amber icon, the label, a value on the far side, a chevron.
+/// One row of the grouped list: an accent icon, the label, a value on the far side, a chevron.
 class SideMenuRowData {
   const SideMenuRowData({
     required this.icon,
@@ -61,7 +61,8 @@ class _SideMenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = context.matchText;
-    return InkWell(
+    return PressableSurface(
+      borderRadius: BorderRadius.zero,
       onTap: row.onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
@@ -71,7 +72,7 @@ class _SideMenuRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AppIcon(row.icon, color: NightMatchColors.amber),
+              AppIcon(row.icon, color: NightMatchColors.accent),
               const SizedBox(width: MatchSpacing.medium + 2),
               Expanded(
                 child: Text(

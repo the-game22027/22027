@@ -16,9 +16,14 @@ ThemeData buildNightMatchTheme() {
     brightness: Brightness.dark,
     fontFamily: 'ReadexPro',
     scaffoldBackgroundColor: NightMatchColors.pitchNight,
+    // The same press answer on every button, row and card (PO, 2026-12-03): an accent ripple and a
+    // faint wash while the finger is down. `PressableSurface` is how a card gets it.
+    splashFactory: InkRipple.splashFactory,
+    splashColor: NightMatchColors.accent.withValues(alpha: 0.16),
+    highlightColor: NightMatchColors.chalk.withValues(alpha: 0.06),
     colorScheme: const ColorScheme.dark(
-      primary: NightMatchColors.amber,
-      onPrimary: NightMatchColors.onAmber,
+      primary: NightMatchColors.accent,
+      onPrimary: NightMatchColors.onAccent,
       secondary: NightMatchColors.rival,
       surface: NightMatchColors.card,
       onSurface: NightMatchColors.ink,
@@ -51,7 +56,10 @@ ThemeData buildNightMatchTheme() {
       border: fieldShape,
       enabledBorder: fieldShape,
       focusedBorder: fieldShape.copyWith(
-        borderSide: const BorderSide(color: NightMatchColors.amber, width: 1.5),
+        borderSide: const BorderSide(
+          color: NightMatchColors.accent,
+          width: 1.5,
+        ),
       ),
       errorBorder: fieldShape.copyWith(
         borderSide: const BorderSide(color: NightMatchColors.wrong, width: 1.5),
@@ -59,7 +67,7 @@ ThemeData buildNightMatchTheme() {
       hintStyle: const TextStyle(color: NightMatchColors.muted),
     ),
     textSelectionTheme: const TextSelectionThemeData(
-      cursorColor: NightMatchColors.amber,
+      cursorColor: NightMatchColors.accent,
     ),
     extensions: const [MatchTypography.nightMatch],
   );

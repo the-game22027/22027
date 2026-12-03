@@ -55,7 +55,7 @@ class SegmentIntroView extends StatelessWidget {
                   l10n.battleSegmentNumber(battle.currentSegmentNo),
                   style: context.matchText.label.copyWith(
                     fontSize: 20,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                   ),
                 ),
                 const SizedBox(height: MatchSpacing.small),

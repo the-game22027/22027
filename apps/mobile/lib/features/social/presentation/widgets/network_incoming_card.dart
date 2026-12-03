@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -53,7 +53,7 @@ class NetworkIncomingCard extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: InkWell(
+            child: PressableSurface(
               key: Key('network-incoming-profile-${request.from.id}'),
               onTap: onOpenProfile,
               borderRadius: BorderRadius.circular(MatchRadius.small),
@@ -123,9 +123,9 @@ class NetworkIncomingCard extends StatelessWidget {
           ),
           const SizedBox(width: MatchSpacing.medium),
           Material(
-            color: NightMatchColors.amber,
+            color: NightMatchColors.accent,
             borderRadius: BorderRadius.circular(MatchRadius.small + 2),
-            child: InkWell(
+            child: PressableSurface(
               key: Key('network-accept-${request.id}'),
               onTap: isBusy ? null : onAccept,
               borderRadius: BorderRadius.circular(MatchRadius.small + 2),
@@ -139,7 +139,7 @@ class NetworkIncomingCard extends StatelessWidget {
                     child: Text(
                       l10n.networkAcceptButton,
                       style: context.matchText.label.copyWith(
-                        color: NightMatchColors.onAmber,
+                        color: NightMatchColors.onAccent,
                       ),
                     ),
                   ),

@@ -22,7 +22,7 @@ class WorldIconButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onPressed;
 
-  /// Above zero, an amber count sits on the disc's top corner (waiting friend requests).
+  /// Above zero, an accent count sits on the disc's top corner (waiting friend requests).
   final int badgeCount;
 
   @override
@@ -78,7 +78,7 @@ class _CountBadge extends StatelessWidget {
     padding: const EdgeInsetsDirectional.symmetric(horizontal: 5),
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: NightMatchColors.amber,
+      color: NightMatchColors.accent,
       borderRadius: BorderRadius.circular(MatchRadius.pill),
       border: Border.all(color: NightMatchColors.pitchNight, width: 2),
     ),
@@ -86,7 +86,7 @@ class _CountBadge extends StatelessWidget {
       count > 9 ? '9+' : '$count',
       style: context.matchText.digits.copyWith(
         fontSize: 11,
-        color: NightMatchColors.onAmber,
+        color: NightMatchColors.onAccent,
       ),
     ),
   );

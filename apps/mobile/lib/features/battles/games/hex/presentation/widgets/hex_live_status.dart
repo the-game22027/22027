@@ -82,8 +82,8 @@ class HexLiveStatus {
     final (chip, chipColor, chipText) = isMyPick
         ? (
             isClearMode ? l10n.hexChipClear : l10n.hexChipMyPick,
-            NightMatchColors.amber,
-            NightMatchColors.onAmber,
+            NightMatchColors.accent,
+            NightMatchColors.onAccent,
           )
         : isRivalPick
         ? (
@@ -93,7 +93,11 @@ class HexLiveStatus {
           )
         : isLocked
         ? (l10n.hexChipLocked, NightMatchColors.wrong, NightMatchColors.ink)
-        : (l10n.hexChipRace, NightMatchColors.amber, NightMatchColors.onAmber);
+        : (
+            l10n.hexChipRace,
+            NightMatchColors.accent,
+            NightMatchColors.onAccent,
+          );
     final middle = isMyPick
         ? (isClearMode
               ? l10n.hexStatusClear(rivalName)

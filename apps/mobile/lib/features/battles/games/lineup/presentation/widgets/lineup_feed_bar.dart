@@ -33,7 +33,7 @@ class LineupFeedBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final feedColor = switch (feed.tone) {
-      LineupFeedTone.me || LineupFeedTone.hint => NightMatchColors.amber,
+      LineupFeedTone.me || LineupFeedTone.hint => NightMatchColors.accent,
       LineupFeedTone.rival => NightMatchColors.rival,
       LineupFeedTone.wrong => NightMatchColors.wrong,
       LineupFeedTone.win => NightMatchColors.right,
@@ -81,7 +81,7 @@ class LineupFeedBar extends StatelessWidget {
             '$roundMePoints',
             style: context.matchText.digits.copyWith(
               fontSize: 13,
-              color: NightMatchColors.amber,
+              color: NightMatchColors.accent,
             ),
           ),
           Text(' · ', style: context.matchText.caption.copyWith(fontSize: 11)),

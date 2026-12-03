@@ -4,7 +4,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// A game's steps, numbered in amber (artboards `PlayGameSheet` and the segment intro).
+/// A game's steps, numbered in accent (artboards `PlayGameSheet` and the segment intro).
 class GameGuideSteps extends StatelessWidget {
   const GameGuideSteps({required this.steps, super.key});
 
@@ -30,7 +30,7 @@ class GameGuideSteps extends StatelessWidget {
                 '${index + 1}',
                 style: context.matchText.digits.copyWith(
                   fontSize: 14,
-                  color: NightMatchColors.amber,
+                  color: NightMatchColors.accent,
                 ),
               ),
             ),

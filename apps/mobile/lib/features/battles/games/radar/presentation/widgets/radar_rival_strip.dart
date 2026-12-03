@@ -88,7 +88,7 @@ class _MiniReading extends StatelessWidget {
           decoration: BoxDecoration(
             color: switch (tile.state) {
               RadarTileState.hit => NightMatchColors.right,
-              RadarTileState.near => NightMatchColors.amber,
+              RadarTileState.near => NightMatchColors.yellowCard,
               RadarTileState.miss => NightMatchColors.raisedHigh,
             },
             borderRadius: BorderRadius.circular(2),

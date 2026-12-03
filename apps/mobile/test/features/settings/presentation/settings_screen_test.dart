@@ -80,12 +80,28 @@ void main() {
     expect(deleted, isTrue);
   });
 
+  testWidgets('a signed-out player sees the language alone', (tester) async {
+    await pumpSettings(
+      tester,
+      repository: _FakeSettingsRepository(AppLanguageOption.english),
+      locale: const Locale('en'),
+    );
+
+    expect(find.byKey(const Key('language-ar')), findsOneWidget);
+    expect(find.byKey(const Key('settings-open-devices')), findsNothing);
+    expect(find.byKey(const Key('settings-open-linked')), findsNothing);
+    expect(find.byKey(const Key('settings-sign-out')), findsNothing);
+    expect(find.byKey(const Key('settings-delete-account')), findsNothing);
+  });
+
   testWidgets('renders Arabic settings golden', (tester) async {
     final repository = _FakeSettingsRepository(AppLanguageOption.arabic);
     await pumpSettings(
       tester,
       repository: repository,
       locale: const Locale('ar'),
+      onSignOut: () {},
+      onDeleteAccount: () {},
     );
 
     await expectLater(
@@ -100,6 +116,8 @@ void main() {
       tester,
       repository: repository,
       locale: const Locale('en'),
+      onSignOut: () {},
+      onDeleteAccount: () {},
     );
 
     await expectLater(

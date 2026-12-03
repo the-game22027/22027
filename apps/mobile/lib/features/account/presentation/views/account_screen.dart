@@ -1,23 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/status_views.dart';
-import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
-import 'package:the_game/features/account/domain/models/account_deletion_outcome.dart';
-import 'package:the_game/features/account/domain/models/google_identity_result.dart';
+import 'package:the_game/core/routing/open_or_return_to.dart';
+import 'package:the_game/features/account/presentation/actions/confirm_and_delete_account.dart';
 import 'package:the_game/features/account/presentation/view_models/account_view_model.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
 import 'package:the_game/features/account/presentation/widgets/account_actions_card.dart';
-import 'package:the_game/features/account/presentation/widgets/account_dialogs.dart';
 import 'package:the_game/features/account/presentation/widgets/account_player_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -25,45 +21,6 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 /// signed-in devices, linked accounts, sign-out, and account deletion.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
-
-  Future<void> _confirmAndDeleteAccount(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final isConfirmed = await askToConfirmAccountDeletion(context);
-    if (isConfirmed != true || !context.mounted) return;
-
-    final config = ref.read(appConfigProvider);
-    void showMessage(String message) {
-      if (!context.mounted) return;
-      TopNotice.show(context, message);
-    }
-
-    try {
-      final outcome = await ref
-          .read(accountViewModelProvider.notifier)
-          .deleteAccount(
-            askHowToReauthenticate: () => context.mounted
-                ? askHowToReauthenticate(context, config)
-                : Future.value(),
-          );
-      switch (outcome) {
-        case AccountDeletionRequested():
-          return; // Signed out: the router shows the sign-in screen and its notice.
-        case ReauthenticatedAsDifferentAccount():
-          showMessage(l10n.reauthenticatedAsDifferentAccount);
-        case ReauthenticationRequired():
-          showMessage(l10n.errorRecentSignInRequired);
-        case ReauthenticationCancelled():
-          break;
-      }
-    } on GoogleSignInUnavailableError {
-      showMessage(l10n.googleSignInUnavailable);
-    } on Object catch (error) {
-      showMessage(describeErrorForUser(error, l10n));
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,7 +75,8 @@ class AccountScreen extends ConsumerWidget {
                             Icons.settings_outlined,
                             color: NightMatchColors.ink,
                           ),
-                          onPressed: () => context.push(AppRoutes.settings),
+                          onPressed: () =>
+                              context.openOrReturnTo(AppRoutes.settings),
                         ),
                       ),
                     ],
@@ -128,7 +86,7 @@ class AccountScreen extends ConsumerWidget {
                     AsyncData(:final value) => AccountPlayerCard(
                       profile: value,
                       onEditPressed: () =>
-                          context.push(AppRoutes.accountProfile),
+                          context.openOrReturnTo(AppRoutes.accountProfile),
                     ),
                     AsyncError(:final error) => ErrorCard(
                       title: l10n.accountTabTitle,
@@ -144,11 +102,11 @@ class AccountScreen extends ConsumerWidget {
                     linkedIdentities:
                         profileState.asData?.value.linkedIdentities ?? const [],
                     onOpenSessions: () =>
-                        context.push(AppRoutes.accountSessions),
+                        context.openOrReturnTo(AppRoutes.accountSessions),
                     onSignOut: () =>
                         ref.read(accountViewModelProvider.notifier).signOut(),
                     onDeleteAccount: () =>
-                        _confirmAndDeleteAccount(context, ref),
+                        confirmAndDeleteAccount(context, ref),
                   ),
                 ],
               ),

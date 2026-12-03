@@ -26,9 +26,9 @@ class ImposterClueChip extends StatelessWidget {
     final (text, background, edge, color) = isTyping
         ? (
             isMe ? l10n.imposterYourTurnChip : l10n.imposterTypingChip,
-            NightMatchColors.amber.withValues(alpha: 0.10),
-            NightMatchColors.amber.withValues(alpha: 0.6),
-            NightMatchColors.amber,
+            NightMatchColors.accent.withValues(alpha: 0.10),
+            NightMatchColors.accent.withValues(alpha: 0.6),
+            NightMatchColors.accent,
           )
         : given == null
         ? (

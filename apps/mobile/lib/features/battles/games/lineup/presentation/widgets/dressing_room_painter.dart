@@ -128,7 +128,7 @@ class DressingRoomPainter extends CustomPainter {
     for (var index = 0; index < spots.length; index++) {
       final spot = spots[index];
       final ownerColor = index < mine
-          ? NightMatchColors.amber
+          ? NightMatchColors.accent
           : index < mine + rival
           ? NightMatchColors.rival
           : null;

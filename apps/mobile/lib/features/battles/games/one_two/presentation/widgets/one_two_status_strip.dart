@@ -33,8 +33,8 @@ class OneTwoStatusStrip extends StatelessWidget {
     final (label, background, color) = switch (turn) {
       OneTwoTurn.myPass => (
         l10n.oneTwoChipMyPass,
-        NightMatchColors.amber,
-        NightMatchColors.onAmber,
+        NightMatchColors.accent,
+        NightMatchColors.onAccent,
       ),
       OneTwoTurn.rivalPass => (
         l10n.oneTwoChipRivalPass(rivalName),
@@ -43,8 +43,8 @@ class OneTwoStatusStrip extends StatelessWidget {
       ),
       OneTwoTurn.myReceive => (
         l10n.oneTwoChipMyReceive,
-        NightMatchColors.amber,
-        NightMatchColors.onAmber,
+        NightMatchColors.accent,
+        NightMatchColors.onAccent,
       ),
       OneTwoTurn.rivalReceive => (
         l10n.oneTwoChipRivalReceive(rivalName),

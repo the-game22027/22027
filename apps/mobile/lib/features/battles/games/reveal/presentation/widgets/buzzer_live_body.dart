@@ -166,7 +166,7 @@ class _YouBuzzed extends StatelessWidget {
             l10n.battleBuzzerYouBuzzed,
             style: context.matchText.headline.copyWith(
               fontSize: 36,
-              color: NightMatchColors.amber,
+              color: NightMatchColors.accent,
             ),
           ),
           const SizedBox(height: MatchSpacing.small),

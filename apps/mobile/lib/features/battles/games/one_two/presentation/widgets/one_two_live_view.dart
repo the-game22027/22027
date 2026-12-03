@@ -148,7 +148,7 @@ class OneTwoLiveView extends StatelessWidget {
                 prompt: question,
                 placeholder: l10n.oneTwoBarPlaceholder,
                 sendLabel: l10n.oneTwoBarSend,
-                accent: NightMatchColors.amber,
+                accent: NightMatchColors.accent,
                 deadline: deadline,
                 totalTime: answerMs is num
                     ? Duration(milliseconds: answerMs.toInt())

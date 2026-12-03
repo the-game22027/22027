@@ -77,7 +77,7 @@ class MinesTurnHeader extends StatelessWidget {
                   MinesHeartColumn(
                     filled: myHearts,
                     total: maxHearts,
-                    color: NightMatchColors.amber,
+                    color: NightMatchColors.accent,
                     caption: l10n.minesMyMinesCount(myMinesLeft),
                     alignEnd: false,
                   ),

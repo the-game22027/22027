@@ -88,7 +88,7 @@ class _StackedRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final (byText, byColor) = switch (entry.addedBy) {
       null => (l10n.highPressBaseBadge, NightMatchColors.muted),
-      final id when id == youId => (l10n.battleYou, NightMatchColors.amber),
+      final id when id == youId => (l10n.battleYou, NightMatchColors.accent),
       _ => (rivalName, NightMatchColors.rival),
     };
     return Container(

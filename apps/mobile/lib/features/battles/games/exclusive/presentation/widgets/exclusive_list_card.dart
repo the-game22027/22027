@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -27,59 +28,56 @@ class ExclusiveListCard extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       selected: isSelected,
-      child: GestureDetector(
+      child: PressableBox(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 84),
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: 14,
-            vertical: MatchSpacing.medium,
-          ),
-          decoration: BoxDecoration(
+        constraints: const BoxConstraints(minHeight: 84),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 14,
+          vertical: MatchSpacing.medium,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? NightMatchColors.accent.withValues(alpha: 0.08)
+              : NightMatchColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
             color: isSelected
-                ? NightMatchColors.amber.withValues(alpha: 0.08)
-                : NightMatchColors.card,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isSelected
-                  ? NightMatchColors.amber
-                  : NightMatchColors.faintLine,
-              width: isSelected ? 1.5 : 1,
-            ),
+                ? NightMatchColors.accent
+                : NightMatchColors.faintLine,
+            width: isSelected ? 1.5 : 1,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: context.matchText.label.copyWith(
-                    fontSize: 15,
-                    height: 1.5,
-                  ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: context.matchText.label.copyWith(
+                  fontSize: 15,
+                  height: 1.5,
                 ),
               ),
-              if (answerCount != null) ...[
-                const SizedBox(width: MatchSpacing.medium),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$answerCount',
-                      style: context.matchText.digits.copyWith(
-                        fontSize: 28,
-                        color: NightMatchColors.amber,
-                      ),
+            ),
+            if (answerCount != null) ...[
+              const SizedBox(width: MatchSpacing.medium),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$answerCount',
+                    style: context.matchText.digits.copyWith(
+                      fontSize: 28,
+                      color: NightMatchColors.accent,
                     ),
-                    Text(
-                      l10n.exclusiveAnswerCountLabel,
-                      style: context.matchText.caption.copyWith(fontSize: 10),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                  Text(
+                    l10n.exclusiveAnswerCountLabel,
+                    style: context.matchText.caption.copyWith(fontSize: 10),
+                  ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

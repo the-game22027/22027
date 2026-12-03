@@ -14,17 +14,21 @@ GameSeats findGameSeats(GameType gameType) => switch (gameType) {
   _ => GameSeats.duel,
 };
 
-/// The games on the play home and in the room setup, in the canvas order: only games whose
-/// screens are built, so no player lands in a match they cannot see (PO, 2026-11-30). `CAREER` is
-/// switched off (DEC-88).
-// TODO(screens-plan phase 2): add each game back with its screens: WHO_IS_PLAYER, AUCTION, HEX,
-// ONE_TWO, BRIDGE, THREAD, IMPOSTER, RADAR.
+/// The games on the play home and in the room setup: only games whose screens are built, so no
+/// player lands in a match they cannot see (PO, 2026-11-30). `CAREER` is switched off (DEC-88).
+/// Still missing their screens: WHO_IS_PLAYER and BRIDGE (`game_screens.dart`).
 const playableGameTypes = [
   GameType.buzzer,
   GameType.grid,
   GameType.vault,
   GameType.mines,
+  GameType.auction,
+  GameType.hex,
   GameType.lineup,
+  GameType.oneTwo,
+  GameType.thread,
+  GameType.imposter,
   GameType.highPress,
+  GameType.radar,
   GameType.exclusive,
 ];

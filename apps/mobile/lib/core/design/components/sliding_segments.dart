@@ -8,7 +8,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
 /// One choice out of two to four, as a track with a thumb that slides to the chosen one (the
-/// ranking's predictions / questions switch). The chosen label turns amber, the thumb is a lit
+/// ranking's predictions / questions switch). The chosen label turns accent, the thumb is a lit
 /// card, and a change buzzes lightly. A tap anywhere in a segment picks it.
 class SlidingSegments<T> extends StatelessWidget {
   const SlidingSegments({
@@ -56,7 +56,7 @@ class SlidingSegments<T> extends StatelessWidget {
                     color: NightMatchColors.raisedHigh,
                     borderRadius: BorderRadius.circular(MatchRadius.pill),
                     border: Border.all(
-                      color: NightMatchColors.amber.withValues(alpha: 0.55),
+                      color: NightMatchColors.accent.withValues(alpha: 0.55),
                     ),
                   ),
                 ),
@@ -86,7 +86,7 @@ class SlidingSegments<T> extends StatelessWidget {
                                 ? FontWeight.w600
                                 : FontWeight.w500,
                             color: value == selected
-                                ? NightMatchColors.amber
+                                ? NightMatchColors.accent
                                 : NightMatchColors.muted,
                           ),
                           child: Text(label),

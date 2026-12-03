@@ -71,7 +71,7 @@ class OneTwoResultCard extends StatelessWidget {
               name: link.entity.name,
               by: link.returnedBy == youId ? l10n.oneTwoYou : rivalName,
               color: link.returnedBy == youId
-                  ? NightMatchColors.amber
+                  ? NightMatchColors.accent
                   : NightMatchColors.rival,
               evidence:
                   '${describePassChip(link.passType, l10n)} · ${link.evidence}',

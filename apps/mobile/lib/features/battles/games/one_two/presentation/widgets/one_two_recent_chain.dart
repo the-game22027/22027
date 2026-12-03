@@ -38,7 +38,7 @@ class OneTwoRecentChain extends StatelessWidget {
                 '${describePassChip(link.passType, l10n)} · '
                 '${link.returnedBy == youId ? l10n.oneTwoYou : rivalName}',
             color: link.returnedBy == youId
-                ? NightMatchColors.amber
+                ? NightMatchColors.accent
                 : NightMatchColors.rival,
           ),
         _ChainRow(
