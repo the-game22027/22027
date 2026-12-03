@@ -15,9 +15,10 @@ import 'package:the_game/features/settings/presentation/widgets/language_segment
 import 'package:the_game/features/settings/presentation/widgets/settings_link_row.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// App settings (`Settings.dc.html`): language selector, account links, and version footer.
-/// Optional account details and direct sign-out/delete callbacks are passed from outside
-/// so `settings` never imports `features/account`.
+/// App settings (`Settings.dc.html`): language selector, the account group, and version footer.
+/// The account group (devices, linked accounts, sign out, delete) exists only for a signed-in
+/// player: the app layer passes [onSignOut] and [onDeleteAccount] then, so `settings` never imports
+/// `features/account`, and a signed-out player sees the language alone.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({
     this.devicesDetail,
@@ -73,57 +74,14 @@ class SettingsScreen extends ConsumerWidget {
                   },
                 ),
                 const SizedBox(height: MatchSpacing.extraLarge),
-                Text(
-                  l10n.settingsAccountSectionTitle,
-                  style: context.matchText.caption.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                if (onSignOut != null && onDeleteAccount != null) ...[
+                  _AccountGroup(
+                    devicesDetail: devicesDetail,
+                    linkedAccountsDetail: linkedAccountsDetail,
+                    onSignOut: onSignOut!,
+                    onDeleteAccount: onDeleteAccount!,
                   ),
-                ),
-                const SizedBox(height: MatchSpacing.small),
-                SolidCard(
-                  padding: EdgeInsets.zero,
-                  radius: MatchRadius.large,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(MatchRadius.large),
-                    child: Column(
-                      children: [
-                        SettingsLinkRow(
-                          key: const Key('settings-open-devices'),
-                          label: l10n.settingsDevicesRow,
-                          detail: devicesDetail,
-                          onTap: () =>
-                              context.openOrReturnTo(AppRoutes.accountSessions),
-                        ),
-                        const _SettingsRowDivider(),
-                        SettingsLinkRow(
-                          key: const Key('settings-open-linked'),
-                          label: l10n.settingsLinkedAccountsRow,
-                          detail: linkedAccountsDetail,
-                          onTap: () =>
-                              context.openOrReturnTo(AppRoutes.account),
-                        ),
-                        const _SettingsRowDivider(),
-                        SettingsLinkRow(
-                          key: const Key('settings-sign-out'),
-                          label: l10n.settingsSignOutRow,
-                          onTap:
-                              onSignOut ??
-                              () => context.openOrReturnTo(AppRoutes.account),
-                        ),
-                        const _SettingsRowDivider(),
-                        SettingsLinkRow(
-                          key: const Key('settings-delete-account'),
-                          label: l10n.settingsDeleteAccountRow,
-                          labelColor: NightMatchColors.wrong,
-                          onTap:
-                              onDeleteAccount ??
-                              () => context.openOrReturnTo(AppRoutes.account),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                ],
                 const SizedBox(height: MatchSpacing.extraLarge),
                 Text(
                   l10n.settingsFooterLine,
@@ -145,4 +103,76 @@ class _SettingsRowDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const Divider(height: 1, thickness: 1, color: NightMatchColors.faintLine);
+}
+
+/// Devices, linked accounts, sign out and delete: what the account screen also offers, here for
+/// a player who came to settings first.
+class _AccountGroup extends StatelessWidget {
+  const _AccountGroup({
+    required this.devicesDetail,
+    required this.linkedAccountsDetail,
+    required this.onSignOut,
+    required this.onDeleteAccount,
+  });
+
+  final String? devicesDetail;
+  final String? linkedAccountsDetail;
+  final VoidCallback onSignOut;
+  final VoidCallback onDeleteAccount;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.settingsAccountSectionTitle,
+          style: context.matchText.caption.copyWith(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: MatchSpacing.small),
+        SolidCard(
+          padding: EdgeInsets.zero,
+          radius: MatchRadius.large,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(MatchRadius.large),
+            child: Column(
+              children: [
+                SettingsLinkRow(
+                  key: const Key('settings-open-devices'),
+                  label: l10n.settingsDevicesRow,
+                  detail: devicesDetail,
+                  onTap: () =>
+                      context.openOrReturnTo(AppRoutes.accountSessions),
+                ),
+                const _SettingsRowDivider(),
+                SettingsLinkRow(
+                  key: const Key('settings-open-linked'),
+                  label: l10n.settingsLinkedAccountsRow,
+                  detail: linkedAccountsDetail,
+                  onTap: () => context.openOrReturnTo(AppRoutes.account),
+                ),
+                const _SettingsRowDivider(),
+                SettingsLinkRow(
+                  key: const Key('settings-sign-out'),
+                  label: l10n.settingsSignOutRow,
+                  onTap: onSignOut,
+                ),
+                const _SettingsRowDivider(),
+                SettingsLinkRow(
+                  key: const Key('settings-delete-account'),
+                  label: l10n.settingsDeleteAccountRow,
+                  labelColor: NightMatchColors.wrong,
+                  onTap: onDeleteAccount,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

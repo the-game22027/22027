@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:the_game/app/settings_route.dart';
 import 'package:the_game/app/shell/app_shell.dart';
 import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/models/stored_session.dart';
@@ -18,7 +19,6 @@ import 'package:the_game/features/home/home_routes.dart';
 import 'package:the_game/features/leaderboards/leaderboards_routes.dart';
 import 'package:the_game/features/onboarding/onboarding_routes.dart';
 import 'package:the_game/features/server_status/server_status_routes.dart';
-import 'package:the_game/features/settings/settings_routes.dart';
 import 'package:the_game/features/social/social_routes.dart';
 import 'package:the_game/features/splash/splash_routes.dart';
 
