@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/match_buttons.dart';
+import 'package:the_game/core/design/components/network_crest.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -9,8 +10,8 @@ import 'package:the_game/features/home/presentation/view_models/match_prediction
 import 'package:the_game/features/home/presentation/widgets/details/details_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// "Your prediction" before kickoff: a goal stepper per team and the save button
-/// (`MidDetailsNextUpcoming`).
+/// "Your prediction" before kickoff: one row per team with its crest, name and goal stepper, then
+/// the save button.
 class PredictionEditorCard extends StatelessWidget {
   const PredictionEditorCard({
     required this.match,
@@ -35,53 +36,18 @@ class PredictionEditorCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _GoalStepper(
-                  goals: draft.homeGoals,
-                  teamName: match.homeTeam.name,
-                  onChange: (delta) =>
-                      onChangeGoals(isHome: true, delta: delta),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: MatchSpacing.medium,
-                  ),
-                  child: Text(
-                    '-',
-                    style: context.matchText.digits.copyWith(
-                      fontSize: 28,
-                      color: NightMatchColors.disabled,
-                    ),
-                  ),
-                ),
-                _GoalStepper(
-                  goals: draft.awayGoals,
-                  teamName: match.awayTeam.name,
-                  onChange: (delta) =>
-                      onChangeGoals(isHome: false, delta: delta),
-                ),
-              ],
-            ),
+          _TeamGoalsRow(
+            team: match.homeTeam,
+            goals: draft.homeGoals,
+            onChange: (delta) => onChangeGoals(isHome: true, delta: delta),
           ),
           const SizedBox(height: MatchSpacing.small),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                match.homeTeam.name,
-                style: context.matchText.caption.copyWith(fontSize: 12),
-              ),
-              Text(
-                match.awayTeam.name,
-                style: context.matchText.caption.copyWith(fontSize: 12),
-              ),
-            ],
+          _TeamGoalsRow(
+            team: match.awayTeam,
+            goals: draft.awayGoals,
+            onChange: (delta) => onChangeGoals(isHome: false, delta: delta),
           ),
-          const SizedBox(height: MatchSpacing.medium),
+          const SizedBox(height: MatchSpacing.large),
           if (draft.isSaved)
             SecondaryButton(
               label: l10n.matchDetailsSavedPrediction,
@@ -99,6 +65,56 @@ class PredictionEditorCard extends StatelessWidget {
   }
 }
 
+/// One team: crest and name on the start side, its goals with − and + on the end side, so it is
+/// clear which number belongs to which team.
+class _TeamGoalsRow extends StatelessWidget {
+  const _TeamGoalsRow({
+    required this.team,
+    required this.goals,
+    required this.onChange,
+  });
+
+  final HubTeam team;
+  final int goals;
+  final ValueChanged<int> onChange;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: NightMatchColors.raised,
+      borderRadius: BorderRadius.circular(MatchRadius.large),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(MatchSpacing.small),
+      child: Row(
+        children: [
+          NetworkCrest(code: team.badgeCode, imageUrl: team.crestUrl, size: 36),
+          const SizedBox(width: MatchSpacing.small),
+          Expanded(
+            child: Text(
+              team.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.matchText.label.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: _GoalStepper(
+              goals: goals,
+              teamName: team.name,
+              onChange: onChange,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _GoalStepper extends StatelessWidget {
   const _GoalStepper({
     required this.goals,
@@ -114,6 +130,7 @@ class _GoalStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         _StepButton(
           symbol: '−',
@@ -121,12 +138,12 @@ class _GoalStepper extends StatelessWidget {
           onPressed: () => onChange(-1),
         ),
         SizedBox(
-          width: 48,
+          width: 44,
           child: Text(
             '$goals',
             textAlign: TextAlign.center,
             style: context.matchText.digits.copyWith(
-              fontSize: 44,
+              fontSize: 32,
               height: 1,
               color: NightMatchColors.right,
             ),

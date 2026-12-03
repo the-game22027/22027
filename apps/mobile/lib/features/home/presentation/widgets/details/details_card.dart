@@ -33,6 +33,7 @@ class DetailsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
+              flex: 3,
               child: Semantics(
                 header: true,
                 child: Text(
@@ -46,6 +47,7 @@ class DetailsCard extends StatelessWidget {
             else if (caption case final text?) ...[
               const SizedBox(width: MatchSpacing.small),
               Flexible(
+                flex: 2,
                 child: Text(
                   text,
                   textAlign: TextAlign.end,

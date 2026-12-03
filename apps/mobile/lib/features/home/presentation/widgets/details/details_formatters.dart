@@ -1,6 +1,7 @@
 /// Text for the match details screen, from server values and the server clock only.
 library;
 
+import 'package:the_game/features/home/domain/models/hub_detail_models.dart';
 import 'package:the_game/features/home/domain/models/hub_match_facts_models.dart';
 import 'package:the_game/features/home/domain/models/hub_preview_models.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -85,3 +86,37 @@ String formatRating(double rating) => rating.toStringAsFixed(1);
 
 /// `4-3-3` kept left to right inside Arabic text, which would otherwise show it as `3-3-4`.
 String formatFormation(String formation) => '\u2066$formation\u2069';
+
+/// The first two words of a club's full name: `RCD Espanyol de Barcelona` → `RCD Espanyol`
+/// (product owner, 2026-12-04), so two names and the score fit one row.
+String shortenTeamName(String name) =>
+    name.trim().split(RegExp(r'\s+')).take(2).join(' ');
+
+/// The details bundle with every team name shortened, once, before the sections draw it.
+HubMatchDetailsBundle shortenTeamNames(HubMatchDetailsBundle details) {
+  final match = details.match;
+  final headToHead = details.preview?.headToHead;
+  return details.copyWith(
+    match: match.copyWith(
+      homeTeam: match.homeTeam.copyWith(
+        name: shortenTeamName(match.homeTeam.name),
+      ),
+      awayTeam: match.awayTeam.copyWith(
+        name: shortenTeamName(match.awayTeam.name),
+      ),
+    ),
+    preview: headToHead == null
+        ? details.preview
+        : details.preview!.copyWith(
+            headToHead: headToHead.copyWith(
+              meetings: [
+                for (final meeting in headToHead.meetings)
+                  meeting.copyWith(
+                    homeTeamName: shortenTeamName(meeting.homeTeamName),
+                    awayTeamName: shortenTeamName(meeting.awayTeamName),
+                  ),
+              ],
+            ),
+          ),
+  );
+}

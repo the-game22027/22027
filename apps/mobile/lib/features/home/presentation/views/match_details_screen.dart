@@ -14,6 +14,7 @@ import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/presentation/view_models/match_details_view_model.dart';
 import 'package:the_game/features/home/presentation/view_models/match_prediction_draft.dart';
+import 'package:the_game/features/home/presentation/widgets/details/details_formatters.dart';
 import 'package:the_game/features/home/presentation/widgets/details/match_details_sections_list.dart';
 import 'package:the_game/features/home/presentation/widgets/details/match_details_top_bar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -87,7 +88,7 @@ class MatchDetailsScreen extends ConsumerWidget {
                 const SizedBox(height: MatchSpacing.large),
                 switch (detailsAsync) {
                   AsyncData(:final value) => MatchDetailsSectionsList(
-                    details: value,
+                    details: shortenTeamNames(value),
                     draft: draft,
                     onChangeGoals: draftNotifier.changeGoals,
                     onPickManOfTheMatch: draftNotifier.pickManOfTheMatch,
