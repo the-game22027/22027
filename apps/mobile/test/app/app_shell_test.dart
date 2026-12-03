@@ -6,6 +6,7 @@ import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/components/glass_edge.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
+import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/features/battles/arena/presentation/views/play_home_screen.dart';
 import 'package:the_game/features/home/presentation/views/home_screen.dart';
 import 'package:the_game/features/leaderboards/presentation/views/leaderboard_screen.dart';
@@ -137,6 +138,7 @@ void main() {
         hasNews: true,
         onAvatarPressed: () {},
         onNotificationsPressed: () {},
+        language: AppLanguage.arabic,
         onLanguagePressed: () {},
       ),
     ]);

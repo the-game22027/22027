@@ -110,14 +110,16 @@ class TopBarAvatarButton extends StatelessWidget {
   );
 }
 
-/// Switches the app between Arabic and English in one tap: a plain globe, the same weight as the bell.
+/// Switches the app between Arabic and English in one tap: just the letters of the language it goes to (EN or ع), no frame.
 class TopBarLanguageButton extends StatelessWidget {
   const TopBarLanguageButton({
+    required this.label,
     required this.tooltip,
     required this.onPressed,
     super.key,
   });
 
+  final String label;
   final String tooltip;
   final VoidCallback onPressed;
 
@@ -132,13 +134,15 @@ class TopBarLanguageButton extends StatelessWidget {
       child: InkResponse(
         onTap: onPressed,
         radius: 24,
-        child: const SizedBox.square(
+        child: SizedBox.square(
           dimension: MatchSizes.touchTarget,
           child: Center(
-            child: AppIcon(
-              AppIcons.menuLanguage,
-              size: 22,
-              color: NightMatchColors.muted,
+            child: Text(
+              label,
+              style: context.matchText.label.copyWith(
+                fontSize: 16,
+                color: NightMatchColors.muted,
+              ),
             ),
           ),
         ),

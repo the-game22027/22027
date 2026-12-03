@@ -110,6 +110,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: AppTopBar(
                 initials: AppShell._initialsOf(profile?.displayName),
                 onAvatarPressed: () => Scaffold.of(context).openEndDrawer(),
+                language: language,
                 onLanguagePressed: () => ref
                     .read(appLanguageControllerProvider.notifier)
                     .changeLanguage(
