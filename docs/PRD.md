@@ -36,7 +36,7 @@ Assumptions: native mobile apps on Android and iOS (A-01, Flutter A-09); one pla
 |---|---|---|
 | F1 | Accounts and sign-in (Google, Facebook, X) | 5.1 |
 | F2 | Matches and predictions | 5.2 |
-| F3 | Man of the Match voting | 5.3 |
+| F3 | Man of the Match prediction | 5.3 |
 | F4 | Quiz battles: random matchmaking, bots, private rooms (**core**) | 5.4 |
 | F5 | Friends and blocking | 5.5 |
 | F6 | Private leagues | 5.6 |
@@ -79,18 +79,17 @@ Each feature lists user stories, the rules that apply (decided or open), and acc
 
 **Open:** the scoring formula (DEC-01; values at playtesting).
 
-### 5.3 F3 — Man of the Match voting
+### 5.3 F3 — Man of the Match prediction (ADR-0037, 2026-12-03; replaces the vote)
 
 **Stories**
-- As a fan, after the final whistle I vote for the best player from the two squads.
-- As a voter, I see the community result when voting closes.
+- As a fan, once the lineups are out, I pick the player I think will be Man of the Match, before kickoff.
+- During the match I see who leads by rating; after it I see the Man of the Match and whether my pick was right.
 
 **Rules**
-- Voting opens at the authoritative match end and closes **exactly 1 hour later** (Confirmed), by the server clock.
-- One vote per user per match; the vote can be changed until close (DEC-05). Any active account can vote (DEC-07).
-- Winner = most votes; ties = co-winners (DEC-04/04b). Tallies are hidden until close, then the winner and vote shares are shown; individual votes are never public (DEC-06).
-- MOTM gives no points in v1.0 (DEC-08).
-- If the match end time is corrected after the result is final, the result stays (DEC-29).
+- The pick opens when both lineups are stored and locks at kickoff, by the server clock, like the score prediction. Any player of either lineup, starter or bench.
+- Man of the Match = the highest provider rating at the final whistle; ties are co-winners; no ratings → no result (DEC-96).
+- Points for a correct pick come from the prediction rule set (DEC-95); none until prediction scoring is built (P3.2).
+- Design: `docs/architecture/09-match-details.md` §6.
 
 **Open (release blocker):** where candidates (match squads/lineups) come from in production (DEC-27, with DEC-45).
 
