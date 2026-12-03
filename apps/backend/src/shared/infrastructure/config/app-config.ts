@@ -96,7 +96,7 @@ const configSchema = z
     GOOGLE_JWKS_URL: z.url().default('https://www.googleapis.com/oauth2/v3/certs'),
     GOOGLE_ISSUERS: list.default(['https://accounts.google.com', 'accounts.google.com']),
 
-    FOOTBALL_PROVIDER: z.enum(['mock', 'api-football']).default('mock'),
+    FOOTBALL_PROVIDER: z.enum(['mock', 'api-football', 'football-data-org']).default('mock'),
     FOOTBALL_SYNC_INTERVAL_SECONDS: z.coerce.number().int().min(1).default(3600),
     FOOTBALL_SYNC_PAST_DAYS: z.coerce.number().int().min(0).default(30),
     FOOTBALL_SYNC_FUTURE_DAYS: z.coerce.number().int().min(0).default(60),
@@ -112,6 +112,14 @@ const configSchema = z
     API_FOOTBALL_MAX_DAYS_PER_SYNC: z.coerce.number().int().min(1).max(90).default(7),
     API_FOOTBALL_MAX_SQUAD_REQUESTS_PER_SYNC: z.coerce.number().int().min(0).max(100).default(10),
     API_FOOTBALL_LEAGUE_IDS: positiveIntegerList.default([]),
+    FOOTBALL_DATA_ORG_KEY: optionalNonEmptyEnvString,
+    FOOTBALL_DATA_ORG_BASE_URL: z
+      .url({ protocol: /^https?$/ })
+      .refine((value) => !value.endsWith('/'), 'no trailing slash')
+      .default('https://api.football-data.org/v4'),
+    FOOTBALL_DATA_ORG_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(30_000),
+    // The free plan allows 10 calls a minute; one call per competition per sync.
+    FOOTBALL_DATA_ORG_MIN_REQUEST_INTERVAL_MS: z.coerce.number().int().min(0).max(60_000).default(6_500),
     BATTLE_CONFIG_PATH: z.string().min(1).default('config/battles.dev.json'),
     LEADERBOARD_CONFIG_PATH: z.string().min(1).default('config/leaderboards.dev.json'),
 
@@ -172,6 +180,10 @@ const configSchema = z
   .refine((env) => env.FOOTBALL_PROVIDER !== 'api-football' || env.API_FOOTBALL_KEY !== undefined, {
     message: 'required when FOOTBALL_PROVIDER is api-football',
     path: ['API_FOOTBALL_KEY'],
+  })
+  .refine((env) => env.FOOTBALL_PROVIDER !== 'football-data-org' || env.FOOTBALL_DATA_ORG_KEY !== undefined, {
+    message: 'required when FOOTBALL_PROVIDER is football-data-org',
+    path: ['FOOTBALL_DATA_ORG_KEY'],
   });
 
 type ConfigEnv = z.infer<typeof configSchema>;
@@ -223,6 +235,13 @@ export class AppConfig {
       readonly maxDaysPerSync: number;
       readonly maxSquadRequestsPerSync: number;
       readonly leagueIds: readonly number[];
+    };
+    /** Free development source (football-data.org); production uses API-Football. */
+    readonly footballDataOrg: {
+      readonly apiKey: string | undefined;
+      readonly baseUrl: string;
+      readonly requestTimeoutMs: number;
+      readonly minRequestIntervalMs: number;
     };
   };
   readonly rateLimit: {
@@ -304,6 +323,12 @@ export class AppConfig {
         maxDaysPerSync: env.API_FOOTBALL_MAX_DAYS_PER_SYNC,
         maxSquadRequestsPerSync: env.API_FOOTBALL_MAX_SQUAD_REQUESTS_PER_SYNC,
         leagueIds: env.API_FOOTBALL_LEAGUE_IDS,
+      },
+      footballDataOrg: {
+        apiKey: env.FOOTBALL_DATA_ORG_KEY,
+        baseUrl: env.FOOTBALL_DATA_ORG_BASE_URL,
+        requestTimeoutMs: env.FOOTBALL_DATA_ORG_REQUEST_TIMEOUT_MS,
+        minRequestIntervalMs: env.FOOTBALL_DATA_ORG_MIN_REQUEST_INTERVAL_MS,
       },
     };
     this.rateLimit = {
