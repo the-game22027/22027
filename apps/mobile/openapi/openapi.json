@@ -240,6 +240,11 @@
             "nullable": true,
             "type": "string"
           },
+          "emblemUrl": {
+            "description": "The league logo; absent or null when the provider has none.",
+            "nullable": true,
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -766,6 +771,11 @@
       "MatchCompetitionDto": {
         "properties": {
           "code": {
+            "type": "string"
+          },
+          "emblemUrl": {
+            "description": "The league logo; absent or null when the provider has none.",
+            "nullable": true,
             "type": "string"
           },
           "id": {

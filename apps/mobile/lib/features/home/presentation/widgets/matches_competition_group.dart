@@ -48,7 +48,11 @@ class MatchesCompetitionGroupSection extends StatelessWidget {
             ),
             child: Row(
               children: [
-                CompetitionCrest(code: group.competitionCode, size: 24),
+                CompetitionCrest(
+                  code: group.competitionCode,
+                  emblemUrl: group.competitionEmblemUrl,
+                  size: 24,
+                ),
                 const SizedBox(width: MatchSpacing.small),
                 Expanded(
                   child: Text.rich(

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:the_game/core/design/components/network_crest.dart';
 import 'package:the_game/core/design/components/pill.dart';
 import 'package:the_game/core/design/components/solid_card.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -91,22 +92,13 @@ class _DetailTeamBadge extends StatelessWidget {
       padding: const EdgeInsetsDirectional.symmetric(horizontal: 2),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: const BoxDecoration(
-              color: NightMatchColors.raisedHigh,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              team.badgeCode,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.matchText.caption.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
+          NetworkCrest(
+            code: team.badgeCode,
+            imageUrl: team.crestUrl,
+            size: 56,
+            codeStyle: context.matchText.caption.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 6),

@@ -9,6 +9,7 @@ import 'package:api_client/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **code** | **String** |  | 
+**emblemUrl** | **String** | The league logo; absent or null when the provider has none. | [optional] 
 **id** | **String** |  | 
 **name** | **String** |  | 
 

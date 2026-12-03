@@ -15,24 +15,21 @@ HubMatchStatus convertHubMatchStatus(String code) => switch (code) {
   _ => HubMatchStatus.unknown,
 };
 
-HubCompetition convertHubCompetition(CompetitionDto dto) =>
-    HubCompetition(id: dto.id, name: dto.name, code: dto.code);
+HubCompetition convertHubCompetition(CompetitionDto dto) => HubCompetition(
+  id: dto.id,
+  name: dto.name,
+  code: dto.code,
+  emblemUrl: dto.emblemUrl,
+);
 
 HubMatch convertHubMatchSummary(MatchSummaryDto dto) => HubMatch(
   id: dto.id,
   competitionId: dto.competition.id,
   competitionName: dto.competition.name,
+  competitionEmblemUrl: dto.competition.emblemUrl,
   roundLabel: dto.roundLabel,
-  homeTeam: HubTeam(
-    id: dto.homeTeam.id,
-    name: dto.homeTeam.name,
-    shortName: dto.homeTeam.shortName,
-  ),
-  awayTeam: HubTeam(
-    id: dto.awayTeam.id,
-    name: dto.awayTeam.name,
-    shortName: dto.awayTeam.shortName,
-  ),
+  homeTeam: _convertHubTeam(dto.homeTeam),
+  awayTeam: _convertHubTeam(dto.awayTeam),
   kickoffAt: parseServerTimestamp(dto.kickoffAt),
   status: convertHubMatchStatus(dto.status.value),
   score: dto.score == null
@@ -50,17 +47,10 @@ convertHubMatchDetail(MatchDetailDto dto) => (
     id: dto.id,
     competitionId: dto.competition.id,
     competitionName: dto.competition.name,
+    competitionEmblemUrl: dto.competition.emblemUrl,
     roundLabel: dto.roundLabel,
-    homeTeam: HubTeam(
-      id: dto.homeTeam.id,
-      name: dto.homeTeam.name,
-      shortName: dto.homeTeam.shortName,
-    ),
-    awayTeam: HubTeam(
-      id: dto.awayTeam.id,
-      name: dto.awayTeam.name,
-      shortName: dto.awayTeam.shortName,
-    ),
+    homeTeam: _convertHubTeam(dto.homeTeam),
+    awayTeam: _convertHubTeam(dto.awayTeam),
     kickoffAt: parseServerTimestamp(dto.kickoffAt),
     status: convertHubMatchStatus(dto.status.value),
     score: dto.score == null
@@ -73,6 +63,13 @@ convertHubMatchDetail(MatchDetailDto dto) => (
   ),
   endedAt: parseOptionalServerTimestamp(dto.endedAt),
   serverTime: parseServerTimestamp(dto.serverTime),
+);
+
+HubTeam _convertHubTeam(TeamDto team) => HubTeam(
+  id: team.id,
+  name: team.name,
+  shortName: team.shortName,
+  crestUrl: team.crestUrl,
 );
 
 HubOwnPrediction? convertHubOwnPrediction(PredictionDto dto) {

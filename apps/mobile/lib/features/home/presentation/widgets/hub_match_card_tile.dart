@@ -109,6 +109,8 @@ class HubMatchCardTile extends StatelessWidget {
       awayName: match.awayTeam.name,
       homeCode: match.homeTeam.badgeCode,
       awayCode: match.awayTeam.badgeCode,
+      homeCrestUrl: match.homeTeam.crestUrl,
+      awayCrestUrl: match.awayTeam.crestUrl,
       kickoffLabel: kickoffLabel,
       pillLabel: pillLabel,
       homeScoreText: homeText,

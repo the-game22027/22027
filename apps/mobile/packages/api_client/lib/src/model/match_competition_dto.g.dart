@@ -9,6 +9,8 @@ part of 'match_competition_dto.dart';
 abstract class _$MatchCompetitionDtoCWProxy {
   MatchCompetitionDto code(String code);
 
+  MatchCompetitionDto emblemUrl(String? emblemUrl);
+
   MatchCompetitionDto id(String id);
 
   MatchCompetitionDto name(String name);
@@ -19,7 +21,12 @@ abstract class _$MatchCompetitionDtoCWProxy {
   /// ```dart
   /// MatchCompetitionDto(...).copyWith(id: 12, name: "My name")
   /// ````
-  MatchCompetitionDto call({String code, String id, String name});
+  MatchCompetitionDto call({
+    String code,
+    String? emblemUrl,
+    String id,
+    String name,
+  });
 }
 
 /// Proxy class for `copyWith` functionality. This is a callable class and can be used as follows: `instanceOfMatchCompetitionDto.copyWith(...)`. Additionally contains functions for specific fields e.g. `instanceOfMatchCompetitionDto.copyWith.fieldName(...)`
@@ -30,6 +37,10 @@ class _$MatchCompetitionDtoCWProxyImpl implements _$MatchCompetitionDtoCWProxy {
 
   @override
   MatchCompetitionDto code(String code) => this(code: code);
+
+  @override
+  MatchCompetitionDto emblemUrl(String? emblemUrl) =>
+      this(emblemUrl: emblemUrl);
 
   @override
   MatchCompetitionDto id(String id) => this(id: id);
@@ -46,6 +57,7 @@ class _$MatchCompetitionDtoCWProxyImpl implements _$MatchCompetitionDtoCWProxy {
   /// ````
   MatchCompetitionDto call({
     Object? code = const $CopyWithPlaceholder(),
+    Object? emblemUrl = const $CopyWithPlaceholder(),
     Object? id = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
   }) {
@@ -54,6 +66,10 @@ class _$MatchCompetitionDtoCWProxyImpl implements _$MatchCompetitionDtoCWProxy {
           ? _value.code
           // ignore: cast_nullable_to_non_nullable
           : code as String,
+      emblemUrl: emblemUrl == const $CopyWithPlaceholder()
+          ? _value.emblemUrl
+          // ignore: cast_nullable_to_non_nullable
+          : emblemUrl as String?,
       id: id == const $CopyWithPlaceholder()
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
@@ -82,6 +98,7 @@ MatchCompetitionDto _$MatchCompetitionDtoFromJson(Map<String, dynamic> json) =>
       $checkKeys(json, requiredKeys: const ['code', 'id', 'name']);
       final val = MatchCompetitionDto(
         code: $checkedConvert('code', (v) => v as String),
+        emblemUrl: $checkedConvert('emblemUrl', (v) => v as String?),
         id: $checkedConvert('id', (v) => v as String),
         name: $checkedConvert('name', (v) => v as String),
       );
@@ -92,6 +109,7 @@ Map<String, dynamic> _$MatchCompetitionDtoToJson(
   MatchCompetitionDto instance,
 ) => <String, dynamic>{
   'code': instance.code,
+  'emblemUrl': ?instance.emblemUrl,
   'id': instance.id,
   'name': instance.name,
 };

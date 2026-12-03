@@ -20,6 +20,8 @@ class MatchCompetitionDto {
   MatchCompetitionDto({
     required this.code,
 
+    this.emblemUrl,
+
     required this.id,
 
     required this.name,
@@ -27,6 +29,10 @@ class MatchCompetitionDto {
 
   @JsonKey(name: r'code', required: true, includeIfNull: false)
   final String code;
+
+  /// The league logo; absent or null when the provider has none.
+  @JsonKey(name: r'emblemUrl', required: false, includeIfNull: false)
+  final String? emblemUrl;
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
   final String id;
@@ -39,11 +45,16 @@ class MatchCompetitionDto {
       identical(this, other) ||
       other is MatchCompetitionDto &&
           other.code == code &&
+          other.emblemUrl == emblemUrl &&
           other.id == id &&
           other.name == name;
 
   @override
-  int get hashCode => code.hashCode + id.hashCode + name.hashCode;
+  int get hashCode =>
+      code.hashCode +
+      (emblemUrl == null ? 0 : emblemUrl.hashCode) +
+      id.hashCode +
+      name.hashCode;
 
   factory MatchCompetitionDto.fromJson(Map<String, dynamic> json) =>
       _$MatchCompetitionDtoFromJson(json);
