@@ -11,6 +11,7 @@ import type {
 import { localizedName } from '../domain/localized-names';
 import type {
   LineupPlayerDto,
+  MotmPlayerDto,
   MatchEventDto,
   MatchSide,
   MatchSummaryDto,
@@ -118,4 +119,17 @@ export function teamLineups(match: MatchRecord, lineups: readonly LineupRecord[]
       ];
     })
     .sort((a, b) => (a.side === b.side ? 0 : a.side === 'HOME' ? -1 : 1));
+}
+
+export function motmPlayers(
+  match: MatchRecord,
+  players: readonly LineupPlayerRecord[],
+  locale: Locale,
+): MotmPlayerDto[] {
+  return players.flatMap((player) => {
+    const side = sideOf(match, player.teamId);
+    return side && player.rating !== null
+      ? [{ playerId: player.playerId, name: localizedName(player.names, locale), side, rating: player.rating }]
+      : [];
+  });
 }

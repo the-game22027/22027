@@ -124,13 +124,20 @@ export class PrismaFootballReadRepository implements FootballReadRepository {
   async findMatchFactsSummary(matchId: string): Promise<MatchFactsSummary | null> {
     const row = await this.txHost.tx.match.findUnique({
       where: { id: matchId },
-      select: { venue: true, liveMinute: true, status: true, _count: { select: { lineups: true } } },
+      select: {
+        venue: true,
+        liveMinute: true,
+        status: true,
+        factsFinalAt: true,
+        _count: { select: { lineups: true } },
+      },
     });
     if (!row) return null;
     return {
       venue: row.venue,
       liveMinute: row.status === 'LIVE' ? row.liveMinute : null,
       hasLineups: row._count.lineups >= 2,
+      hasFinalFacts: row.factsFinalAt !== null,
     };
   }
 
@@ -231,5 +238,13 @@ export class PrismaFootballReadRepository implements FootballReadRepository {
         competitionNames: namesOf(row.competition.names),
       }
     );
+  }
+
+  async isPlayerInLineup(matchId: string, playerId: string): Promise<boolean> {
+    const row = await this.txHost.tx.matchSquadPlayer.findUnique({
+      where: { matchId_playerId: { matchId, playerId } },
+      select: { playerId: true },
+    });
+    return row !== null;
   }
 }

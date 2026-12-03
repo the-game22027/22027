@@ -8,6 +8,7 @@ import { localizedName } from '../domain/localized-names';
 import {
   CompetitionListDto,
   ListMatchesQueryDto,
+  ManOfTheMatchDto,
   MatchDetailDto,
   MatchLineupsDto,
   MatchPageDto,
@@ -15,7 +16,7 @@ import {
   MatchTimelineDto,
   SquadListDto,
 } from './dto/football.dto';
-import { matchEvents, matchSummary, teamLineups, teamStats } from './football-response';
+import { matchEvents, matchSummary, motmPlayers, teamLineups, teamStats } from './football-response';
 
 @ApiTags('football')
 @ApiBearerAuth()
@@ -93,6 +94,15 @@ export class FootballController {
       },
       form: { home: teamForm(form.home), away: teamForm(form.away) },
     };
+  }
+
+  @Get('matches/:matchId/motm')
+  async manOfTheMatch(
+    @Param('matchId', ParseUUIDPipe) matchId: string,
+    @RequestLocale() locale: Locale,
+  ): Promise<ManOfTheMatchDto> {
+    const { match, status, leaders, winners } = await this.football.getManOfTheMatch(matchId);
+    return { status, leaders: motmPlayers(match, leaders, locale), winners: motmPlayers(match, winners, locale) };
   }
 
   @Get('matches/:matchId/lineups')

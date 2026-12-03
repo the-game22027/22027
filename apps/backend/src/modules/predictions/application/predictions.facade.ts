@@ -4,8 +4,18 @@ import { ClsService } from 'nestjs-cls';
 import { FootballQuery } from '@modules/football';
 import { AppConfig } from '@shared/infrastructure/config';
 import { ID_GENERATOR, type IdGenerator } from '@shared/kernel';
-import { type ExactScore, exactScoreFrom, sameScore, type SubmittedPick } from '../domain/exact-score';
-import { MatchNotPredictableError, PredictionLockedError } from '../domain/prediction-errors';
+import {
+  readSubmittedPrediction,
+  sameSubmittedPrediction,
+  type SubmittedPick,
+  type SubmittedPrediction,
+} from '../domain/exact-score';
+import {
+  MatchNotPredictableError,
+  MotmPickNotOpenError,
+  MotmPlayerNotInLineupError,
+  PredictionLockedError,
+} from '../domain/prediction-errors';
 import {
   PREDICTION_REPOSITORY,
   type PredictionKey,
@@ -27,32 +37,44 @@ export class PredictionsFacade {
 
   @Transactional()
   async submit(key: PredictionKey, picks: readonly SubmittedPick[]): Promise<StoredPrediction> {
-    const score = exactScoreFrom(picks, this.config.predictions.maxGoals);
+    const submitted = readSubmittedPrediction(picks, this.config.predictions.maxGoals);
     if (!(await this.predictions.lockMatchIfPredictable(key.matchId))) await this.refuse(key.matchId);
+    if (submitted.motmPlayerId) await this.checkMotmPick(key.matchId, submitted.motmPlayerId);
 
     const existing = await this.predictions.findForUpdate(key);
-    if (existing) return this.edit(key, existing, score);
+    if (existing) return this.edit(key, existing, submitted);
 
     const id = this.ids.next();
     if (await this.predictions.insertIfAbsent(id, key)) {
-      await this.saveRevision(id, 1, score);
+      await this.saveRevision(id, 1, submitted);
       return this.load(key);
     }
-    return this.edit(key, await this.load(key, true), score);
+    return this.edit(key, await this.load(key, true), submitted);
   }
 
-  private async edit(key: PredictionKey, current: StoredPrediction, score: ExactScore): Promise<StoredPrediction> {
-    if (sameScore(current.score, score)) return current;
-    await this.saveRevision(current.id, current.revision + 1, score);
+  /** Checked after the kickoff lock is held, so the lineups seen here are the ones of an open match. */
+  private async checkMotmPick(matchId: string, playerId: string): Promise<void> {
+    const { hasLineups, isInLineup } = await this.football.checkMotmPick(matchId, playerId);
+    if (!hasLineups) throw new MotmPickNotOpenError();
+    if (!isInLineup) throw new MotmPlayerNotInLineupError();
+  }
+
+  private async edit(
+    key: PredictionKey,
+    current: StoredPrediction,
+    submitted: SubmittedPrediction,
+  ): Promise<StoredPrediction> {
+    if (sameSubmittedPrediction(current, submitted)) return current;
+    await this.saveRevision(current.id, current.revision + 1, submitted);
     return this.load(key);
   }
 
-  private saveRevision(predictionId: string, revision: number, score: ExactScore): Promise<void> {
+  private saveRevision(predictionId: string, revision: number, submitted: SubmittedPrediction): Promise<void> {
     return this.predictions.saveRevision({
       predictionId,
       revisionId: this.ids.next(),
       revision,
-      score,
+      ...submitted,
       requestId: this.cls.getId() ?? null,
     });
   }

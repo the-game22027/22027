@@ -11,6 +11,13 @@ export interface SubmittedPick {
   readonly type: string;
   readonly home?: number;
   readonly away?: number;
+  readonly playerId?: string;
+}
+
+/** What one submit says: the score, and the Man of the Match pick or none (ADR-0037). */
+export interface SubmittedPrediction {
+  readonly score: ExactScore;
+  readonly motmPlayerId: string | null;
 }
 
 const inRange = (goals: number | undefined, maxGoals: number): goals is number =>
@@ -27,6 +34,27 @@ export function exactScoreFrom(picks: readonly SubmittedPick[], maxGoals: number
   }
   return { home, away };
 }
+
+/**
+ * DEC-03 + ADR-0037: exactly one `EXACT_SCORE`, and at most one `MOTM` with a player. A submit replaces the whole
+ * prediction, so leaving `MOTM` out removes an earlier pick.
+ */
+export function readSubmittedPrediction(picks: readonly SubmittedPick[], maxGoals: number): SubmittedPrediction {
+  const scores = picks.filter((pick) => pick.type === 'EXACT_SCORE');
+  const motms = picks.filter((pick) => pick.type === 'MOTM');
+  if (scores.length + motms.length !== picks.length || motms.length > 1) {
+    throw new InvalidPicksError('Send one EXACT_SCORE pick and at most one MOTM pick.');
+  }
+  const score = exactScoreFrom(scores, maxGoals);
+  const motm = motms[0];
+  if (motm && (typeof motm.playerId !== 'string' || motm.playerId.length === 0)) {
+    throw new InvalidPicksError('A MOTM pick needs a playerId.');
+  }
+  return { score, motmPlayerId: motm?.playerId ?? null };
+}
+
+export const sameSubmittedPrediction = (a: SubmittedPrediction, b: SubmittedPrediction): boolean =>
+  sameScore(a.score, b.score) && a.motmPlayerId === b.motmPlayerId;
 
 export function outcomeOf({ home, away }: ExactScore): Outcome {
   if (home > away) return 'HOME';

@@ -31,6 +31,7 @@ export interface FootballReadRepository {
   /** The team's finished matches before `before`, newest first, in any competition. */
   listTeamResults(teamId: string, before: Date, limit: number): Promise<TeamResult[]>;
   findTeamStanding(competitionId: string, teamId: string): Promise<TeamStandingRecord | null>;
+  isPlayerInLineup(matchId: string, playerId: string): Promise<boolean>;
 }
 
 export const FOOTBALL_READ_REPOSITORY = Symbol('FOOTBALL_READ_REPOSITORY');

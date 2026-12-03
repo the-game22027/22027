@@ -216,3 +216,21 @@ export class MatchPreviewDto {
   headToHead!: HeadToHeadDto | null;
   form!: MatchFormDto;
 }
+
+export class MotmPlayerDto {
+  playerId!: string;
+  name!: string;
+  @ApiProperty({ enum: ['HOME', 'AWAY'] })
+  side!: MatchSide;
+  rating!: number;
+}
+
+export class ManOfTheMatchDto {
+  /** ADR-0037: the pick waits for the lineups, is open until kickoff, then locked until the final ratings decide. */
+  @ApiProperty({ enum: ['WAITING_FOR_LINEUPS', 'OPEN', 'LOCKED', 'DECIDED', 'NO_RESULT'] })
+  status!: 'WAITING_FOR_LINEUPS' | 'OPEN' | 'LOCKED' | 'DECIDED' | 'NO_RESULT';
+  /** The top three by rating while the match is played. */
+  leaders!: MotmPlayerDto[];
+  /** The highest rating at the end; several on a tie. */
+  winners!: MotmPlayerDto[];
+}

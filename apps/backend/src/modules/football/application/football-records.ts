@@ -53,6 +53,7 @@ export interface MatchFactsSummary {
   readonly venue: string | null;
   readonly liveMinute: number | null;
   readonly hasLineups: boolean;
+  readonly hasFinalFacts: boolean;
 }
 
 export interface MatchEventRecord {

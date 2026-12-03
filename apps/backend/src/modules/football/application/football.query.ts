@@ -10,6 +10,7 @@ import {
   type PageRequest,
 } from '@shared/kernel';
 import { MatchNotFoundError } from '../domain/football-errors';
+import { findMotmLeaders, findMotmStatus, findMotmWinners, type MotmStatus } from '../domain/man-of-the-match';
 import {
   convertResultToFormLetter,
   findMeetingWinnerSide,
@@ -21,6 +22,7 @@ import {
 import { isPredictable } from '../domain/match-status';
 import type {
   CompetitionRecord,
+  LineupPlayerRecord,
   LineupRecord,
   MatchEventRecord,
   MatchFactsSummary,
@@ -119,6 +121,46 @@ export class FootballQuery {
   async getLineups(matchId: string): Promise<{ match: MatchRecord; lineups: LineupRecord[] }> {
     const match = await this.requireMatch(matchId);
     return { match, lineups: await this.football.listLineups(matchId) };
+  }
+
+  /** For the MOTM pick (ADR-0037): are both lineups stored, and is this player in one of them? */
+  async checkMotmPick(matchId: string, playerId: string): Promise<{ hasLineups: boolean; isInLineup: boolean }> {
+    const facts = await this.football.findMatchFactsSummary(matchId);
+    if (!facts) throw new MatchNotFoundError();
+    return {
+      hasLineups: facts.hasLineups,
+      isInLineup: facts.hasLineups && (await this.football.isPlayerInLineup(matchId, playerId)),
+    };
+  }
+
+  /** The Man of the Match state, the live leaders and the winners (ADR-0037). */
+  async getManOfTheMatch(matchId: string): Promise<{
+    match: MatchRecord;
+    status: MotmStatus;
+    leaders: LineupPlayerRecord[];
+    winners: LineupPlayerRecord[];
+  }> {
+    const [match, facts, lineups] = await Promise.all([
+      this.requireMatch(matchId),
+      this.football.findMatchFactsSummary(matchId),
+      this.football.listLineups(matchId),
+    ]);
+    const players = lineups.flatMap((lineup) => lineup.players);
+    const status = findMotmStatus(
+      {
+        hasLineups: facts?.hasLineups ?? false,
+        isPredictable: isPredictable(match.status, match.kickoffAt, this.clock.now()),
+        isFinished: match.status === 'FINISHED',
+        hasFinalFacts: facts?.hasFinalFacts ?? false,
+      },
+      players,
+    );
+    return {
+      match,
+      status,
+      leaders: status === 'LOCKED' ? findMotmLeaders(players) : [],
+      winners: status === 'DECIDED' ? findMotmWinners(players) : [],
+    };
   }
 
   /** Head-to-head as seen from this match, and each team's form and table position (09-match-details.md §7). */

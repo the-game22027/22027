@@ -91,6 +91,8 @@ Content-Type: application/problem+json
 | `REFRESH_TOKEN_REUSED` | 401 | Rotated token presented again (session family revoked) |
 | `MATCH_NOT_PREDICTABLE` | 409 | Match status not `SCHEDULED` (postponed, cancelled...) |
 | `PREDICTION_LOCKED` | 409 | Kickoff reached |
+| `MOTM_PICK_NOT_OPEN` | 409 | MOTM pick sent before both lineups are out (ADR-0037) |
+| `MOTM_PLAYER_NOT_IN_LINEUP` | 422 | MOTM pick for a player in neither lineup |
 | `PREDICTION_INVALID_PICKS` | 422 | Picks violate the active prediction config |
 | `MOTM_VOTING_NOT_OPEN` / `MOTM_VOTING_CLOSED` | 409 | Outside the window |
 | `MOTM_ALREADY_VOTED` | 409 | Vote changes disabled (DEC-05) |
@@ -154,6 +156,10 @@ interface Meeting { kickoffAt: string; homeTeamName: string; awayTeamName: strin
   competitionName: string | null; winner: 'HOME' | 'AWAY' | null }   // winner as seen from THIS match
 interface TeamForm { results: ('W' | 'D' | 'L')[];                    // last 5 before kickoff, newest first
   standing: { position: number; points: number; playedGames: number; competitionName: string } | null }
+interface ManOfTheMatch { status: 'WAITING_FOR_LINEUPS' | 'OPEN' | 'LOCKED' | 'DECIDED' | 'NO_RESULT';
+  leaders: MotmPlayer[];   // top 3 by rating while LOCKED
+  winners: MotmPlayer[] }  // highest rating when DECIDED; several on a tie
+interface MotmPlayer { playerId: string; name: string; side: 'HOME' | 'AWAY'; rating: number }
 interface MatchPreview { headToHead: { meetings: Meeting[]; homeWins: number; draws: number; awayWins: number } | null;
   form: { home: TeamForm; away: TeamForm } }
 interface LineupPlayer { playerId: string; name: string; shirtNumber: number | null; position: string | null;
@@ -167,7 +173,7 @@ interface SquadPlayer { playerId: string; name: string; teamId: string; role: 'S
 type Pick =
   | { type: 'RESULT'; outcome: 'HOME' | 'DRAW' | 'AWAY' }   // response only: derived from EXACT_SCORE (DEC-03)
   | { type: 'EXACT_SCORE'; home: number; away: number }
-  | { type: 'MOTM'; playerId: string };            // disabled until DEC-08
+  | { type: 'MOTM'; playerId: string };            // optional, with EXACT_SCORE; opens with the lineups (ADR-0037)
 interface SubmitPredictionRequest { picks: Pick[] }
 interface Prediction { id: string; matchId: string; picks: Pick[]; revision: number; status: 'ACTIVE' | 'VOID';
   updatedAt: string; locked: boolean;
@@ -277,7 +283,7 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 
 | | Method | Path | Auth | Purpose / notes |
 |---|---|---|---|---|
-| ✅ | PUT | `/v1/matches/{matchId}/prediction` | U | Create/replace own prediction; `409 PREDICTION_LOCKED` / `MATCH_NOT_PREDICTABLE`; optional `If-Match` |
+| ✅ | PUT | `/v1/matches/{matchId}/prediction` | U | Create/replace own prediction (score + optional MOTM pick); `409 PREDICTION_LOCKED` / `MATCH_NOT_PREDICTABLE` / `MOTM_PICK_NOT_OPEN`, `422 MOTM_PLAYER_NOT_IN_LINEUP`; optional `If-Match` |
 | ✅ | GET | `/v1/matches/{matchId}/prediction` | U | Own prediction (`404` if none) |
 | ✅ | GET | `/v1/me/predictions?status=upcoming\|settled&cursor=` | U | Own history with scores |
 | ✅ | GET | `/v1/matches/{matchId}/predictions/friends?cursor=` | U | `FriendPrediction[]` filtered by `PredictionVisibilityPolicy` |
@@ -288,8 +294,7 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 
 | | Method | Path | Auth | Purpose / notes |
 |---|---|---|---|---|
-| ✅ | GET | `/v1/matches/{matchId}/motm` | U | `MotmPoll` |
-| ✅ | PUT | `/v1/matches/{matchId}/motm/vote` | U | `CastVoteRequest`; window enforced with the DB clock |
+| ✅ | GET | `/v1/matches/{matchId}/motm` | U | `ManOfTheMatch` (ADR-0037; the pick itself is in `PUT /prediction`) |
 
 ### 6.6 Questions
 

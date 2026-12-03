@@ -18,7 +18,7 @@ const pageOf = (query: PredictionPageQueryDto) => ({
 
 const toVisibleDto = (prediction: OwnedPrediction): VisiblePredictionDto => ({
   matchId: prediction.matchId,
-  picks: picksOf(prediction.score),
+  picks: picksOf(prediction),
   status: prediction.status,
   updatedAt: prediction.updatedAt.toISOString(),
   score: null,
@@ -41,7 +41,7 @@ export class VisiblePredictionsController {
     return {
       items: page.items.map(({ user, prediction }) => ({
         user,
-        picks: picksOf(prediction.score),
+        picks: picksOf(prediction),
         status: prediction.status,
         score: null,
       })),

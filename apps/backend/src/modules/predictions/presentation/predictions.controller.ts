@@ -10,7 +10,7 @@ import { picksOf } from './prediction-picks';
 const toDto = (prediction: StoredPrediction, locked: boolean): PredictionDto => ({
   id: prediction.id,
   matchId: prediction.matchId,
-  picks: picksOf(prediction.score),
+  picks: picksOf(prediction),
   revision: prediction.revision,
   status: prediction.status,
   updatedAt: prediction.updatedAt.toISOString(),
