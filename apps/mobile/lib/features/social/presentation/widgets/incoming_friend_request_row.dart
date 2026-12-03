@@ -37,6 +37,7 @@ class IncomingFriendRequestRow extends StatelessWidget {
     );
 
     return SolidCard(
+      onTap: onOpenProfile,
       key: Key('incoming-request-${request.id}'),
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: MatchSpacing.medium,
@@ -46,36 +47,32 @@ class IncomingFriendRequestRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: InkWell(
-              onTap: onOpenProfile,
-              borderRadius: BorderRadius.circular(MatchRadius.small),
-              child: Row(
-                children: [
-                  PlayerAvatar(
-                    initials: initialsForDisplayName(
-                      request.from.displayName,
-                      isRtl: isRtl,
-                    ),
-                    size: 38,
+            child: Row(
+              children: [
+                PlayerAvatar(
+                  initials: initialsForDisplayName(
+                    request.from.displayName,
+                    isRtl: isRtl,
                   ),
-                  const SizedBox(width: MatchSpacing.small + 2),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          request.from.displayName,
-                          style: context.matchText.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 1),
-                        Text(sentDate, style: context.matchText.caption),
-                      ],
-                    ),
+                  size: 38,
+                ),
+                const SizedBox(width: MatchSpacing.small + 2),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        request.from.displayName,
+                        style: context.matchText.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 1),
+                      Text(sentDate, style: context.matchText.caption),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: MatchSpacing.small),

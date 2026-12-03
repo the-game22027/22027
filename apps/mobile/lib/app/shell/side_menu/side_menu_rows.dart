@@ -13,12 +13,16 @@ class SideMenuRowData {
     required this.label,
     required this.onTap,
     this.value,
+    this.trailing,
   });
 
   final AppIcons icon;
   final String label;
   final String? value;
   final VoidCallback onTap;
+
+  /// Replaces the value and the chevron: a row that shows its own state (the language toggle).
+  final Widget? trailing;
 }
 
 /// The list of the side menu as one solid card with hairlines between its rows.
@@ -83,15 +87,19 @@ class _SideMenuRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (row.value case final value? when value.isNotEmpty) ...[
-                Text(value, style: text.caption.copyWith(fontSize: 13)),
-                const SizedBox(width: MatchSpacing.small),
+              if (row.trailing case final trailing?)
+                trailing
+              else ...[
+                if (row.value case final value? when value.isNotEmpty) ...[
+                  Text(value, style: text.caption.copyWith(fontSize: 13)),
+                  const SizedBox(width: MatchSpacing.small),
+                ],
+                const AppIcon(
+                  AppIcons.chevronStart,
+                  size: 18,
+                  color: NightMatchColors.disabled,
+                ),
               ],
-              const AppIcon(
-                AppIcons.chevronStart,
-                size: 18,
-                color: NightMatchColors.disabled,
-              ),
             ],
           ),
         ),

@@ -34,6 +34,7 @@ class FriendSearchRow extends StatelessWidget {
     final username = user.username?.trim() ?? '';
 
     return SolidCard(
+      onTap: onOpenProfile,
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: MatchSpacing.medium,
         vertical: 10,
@@ -42,47 +43,43 @@ class FriendSearchRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: InkWell(
+            child: Row(
               key: Key('search-user-${user.id}'),
-              onTap: onOpenProfile,
-              borderRadius: BorderRadius.circular(MatchRadius.small),
-              child: Row(
-                children: [
-                  PlayerAvatar(
-                    initials: initialsForDisplayName(
-                      user.displayName,
-                      isRtl: isRtl,
-                    ),
-                    size: 38,
+              children: [
+                PlayerAvatar(
+                  initials: initialsForDisplayName(
+                    user.displayName,
+                    isRtl: isRtl,
                   ),
-                  const SizedBox(width: MatchSpacing.medium),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user.displayName,
-                          style: context.matchText.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (username.isNotEmpty) ...[
-                          const SizedBox(height: 1),
-                          Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              '@$username',
-                              style: context.matchText.caption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                  size: 38,
+                ),
+                const SizedBox(width: MatchSpacing.medium),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        user.displayName,
+                        style: context.matchText.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (username.isNotEmpty) ...[
+                        const SizedBox(height: 1),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            '@$username',
+                            style: context.matchText.caption,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ],
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: MatchSpacing.small),

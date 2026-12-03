@@ -6,7 +6,6 @@
 **How:**
 - Put the `Material` (type `transparency`) *inside* the card's decoration, around the content, so the ripple lands above the fill. We hold that in `PressableSurface` (ripple, clipped to the card's corners) and `PressableBox` (decoration, padding, constraints and ripple in one, laid out like a `Container`).
 - `SolidCard` and `GlassEdge` hold a transparent `Material` themselves, so any button inside them shows its ripple.
-- One splash and highlight colour in the theme gives every button and row the same press answer.
 
 **In our code:** [pressable_surface.dart](../../apps/mobile/lib/core/design/components/pressable_surface.dart), [pressable_box.dart](../../apps/mobile/lib/core/design/components/pressable_box.dart), [pressable_box_test.dart](../../apps/mobile/test/core/design/components/pressable_box_test.dart).
 

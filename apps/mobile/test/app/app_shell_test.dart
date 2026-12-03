@@ -67,6 +67,51 @@ void main() {
     expect(find.text('My account'), findsOneWidget);
   });
 
+  testWidgets('a swipe from the end edge opens the side menu', (tester) async {
+    await _pumpSignedInApp(tester);
+    expect(find.byType(SideMenuFrame), findsNothing);
+
+    // English reads left to right, so the end edge is the right one; 40 px in is past the 20 px
+    // default strip, inside the 56 px the shell gives the swipe.
+    final width = tester.getSize(find.byType(Scaffold).first).width;
+    await tester.dragFrom(Offset(width - 40, 300), const Offset(-260, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SideMenuFrame), findsOneWidget);
+  });
+
+  group('a swipe over the tabs opens the side menu', () {
+    // English reads left to right: the menu is on the right, so opening moves leftwards.
+    Future<void> swipeFromTheMiddle(WidgetTester tester, Offset by) async {
+      await _pumpSignedInApp(tester);
+      final size = tester.getSize(find.byType(Scaffold).first);
+      await tester.dragFrom(Offset(size.width / 2, size.height / 2), by);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('from the middle of the screen, toward the menu', (
+      tester,
+    ) async {
+      await swipeFromTheMiddle(tester, const Offset(-200, 0));
+      expect(find.byType(SideMenuFrame), findsOneWidget);
+    });
+
+    testWidgets('not a short, slow drag', (tester) async {
+      await swipeFromTheMiddle(tester, const Offset(-30, 0));
+      expect(find.byType(SideMenuFrame), findsNothing);
+    });
+
+    testWidgets('not away from the menu', (tester) async {
+      await swipeFromTheMiddle(tester, const Offset(200, 0));
+      expect(find.byType(SideMenuFrame), findsNothing);
+    });
+
+    testWidgets('not a vertical scroll', (tester) async {
+      await swipeFromTheMiddle(tester, const Offset(0, -200));
+      expect(find.byType(SideMenuFrame), findsNothing);
+    });
+  });
+
   testWidgets('the tabs start under the top bar, not under the lamps', (
     tester,
   ) async {

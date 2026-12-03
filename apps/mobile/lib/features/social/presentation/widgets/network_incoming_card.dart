@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
@@ -37,7 +38,8 @@ class NetworkIncomingCard extends StatelessWidget {
         ? '@$username'
         : formatNetworkDate(request.createdAt, localeCode);
 
-    return Container(
+    return PressableBox(
+      onTap: onOpenProfile,
       key: Key('network-incoming-${request.id}'),
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: MatchSpacing.medium,
@@ -53,72 +55,65 @@ class NetworkIncomingCard extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: PressableSurface(
+            child: Row(
               key: Key('network-incoming-profile-${request.from.id}'),
-              onTap: onOpenProfile,
-              borderRadius: BorderRadius.circular(MatchRadius.small),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: NightMatchColors.raised,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: NightMatchColors.rival,
-                        width: 2,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: NightMatchColors.raised,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: NightMatchColors.rival, width: 2),
+                  ),
+                  padding: const EdgeInsets.all(4),
+                  alignment: Alignment.center,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      initialsForDisplayName(
+                        request.from.displayName,
+                        isRtl: isRtl,
                       ),
-                    ),
-                    padding: const EdgeInsets.all(4),
-                    alignment: Alignment.center,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        initialsForDisplayName(
-                          request.from.displayName,
-                          isRtl: isRtl,
-                        ),
-                        style: context.matchText.label.copyWith(
-                          fontSize: 15,
-                          color: NightMatchColors.rival,
-                        ),
+                      style: context.matchText.label.copyWith(
+                        fontSize: 15,
+                        color: NightMatchColors.rival,
                       ),
                     ),
                   ),
-                  const SizedBox(width: MatchSpacing.medium),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          request.from.displayName,
-                          style: context.matchText.label.copyWith(fontSize: 15),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (username.isNotEmpty)
-                          Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              subtitle,
-                              style: context.matchText.caption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          )
-                        else
-                          Text(
+                ),
+                const SizedBox(width: MatchSpacing.medium),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        request.from.displayName,
+                        style: context.matchText.label.copyWith(fontSize: 15),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (username.isNotEmpty)
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
                             subtitle,
                             style: context.matchText.caption,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                      ],
-                    ),
+                        )
+                      else
+                        Text(
+                          subtitle,
+                          style: context.matchText.caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: MatchSpacing.medium),

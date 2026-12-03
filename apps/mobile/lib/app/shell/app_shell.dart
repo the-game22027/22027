@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:the_game/app/shell/side_menu/side_menu_content.dart';
+import 'package:the_game/app/shell/swipe_to_open_menu.dart';
 import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
@@ -83,6 +84,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       extendBody: true,
       extendBodyBehindAppBar: true,
       endDrawer: const SideMenuFrame(content: SideMenuContent()),
+      // A swipe from the end edge opens the menu, as the avatar does. The default strip is 20 px,
+      // which a thumb rarely hits; 56 px is a real edge, past the phone's own back gesture.
+      endDrawerEnableOpenDragGesture: true,
+      drawerEdgeDragWidth: 56,
       body: Builder(
         builder: (context) => Stack(
           children: [
@@ -94,10 +99,12 @@ class _AppShellState extends ConsumerState<AppShell> {
                   bottom: navBarCovered,
                 ),
               ),
-              child: NotificationListener<ScrollNotification>(
-                onNotification: _followScroll,
-                child: RoomLinkOutcomeListener(
-                  child: RoomInviteBannerHost(child: navigationShell),
+              child: SwipeToOpenMenu(
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _followScroll,
+                  child: RoomLinkOutcomeListener(
+                    child: RoomInviteBannerHost(child: navigationShell),
+                  ),
                 ),
               ),
             ),

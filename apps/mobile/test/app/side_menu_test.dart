@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:the_game/app/shell/side_menu/side_menu_content.dart';
+import 'package:the_game/app/shell/side_menu/side_menu_language_toggle.dart';
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
 import 'package:the_game/core/l10n/app_language_controller.dart';
@@ -113,12 +114,17 @@ void main() {
     expect(find.text('124'), findsOneWidget);
     expect(find.text('#42'), findsOneWidget);
     expect(find.text('ادعي صحابك'), findsOneWidget);
-    for (final label in ['حسابي', 'الدوريات', 'الأجهزة', 'الإعدادات']) {
+    for (final label in [
+      'حسابي',
+      'الدوريات',
+      'الأجهزة',
+      'الإعدادات',
+      'اللغة',
+    ]) {
       expect(find.text(label), findsOneWidget);
     }
-    // The language is a switch in the menu now, not a row that opens the settings.
-    expect(find.text('العربية'), findsOneWidget);
-    expect(find.text('English'), findsOneWidget);
+    // The language is a row of the list with its own toggle, not a page behind the settings.
+    expect(find.byType(SideMenuLanguageToggle), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('تسجيل الخروج'), findsOneWidget);
     await expectLater(
@@ -127,16 +133,21 @@ void main() {
     );
   });
 
-  testWidgets('the language switch in the menu changes the app at once', (
+  testWidgets('a press on the language row flips the app at once, and back', (
     tester,
   ) async {
     await _pumpMenu(tester, locale: const Locale('ar'));
-    await tester.tap(find.text('English'));
+    await tester.tap(find.text('اللغة'));
     await tester.pump();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SideMenuFrame)),
     );
     expect(container.read(appLanguageControllerProvider), AppLanguage.english);
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اللغة'));
+    await tester.pump();
+    expect(container.read(appLanguageControllerProvider), AppLanguage.arabic);
   });
 
   testWidgets('the side menu reads left to right in English', (tester) async {
