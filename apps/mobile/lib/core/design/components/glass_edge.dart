@@ -38,7 +38,11 @@ class GlassEdge extends StatelessWidget {
           borderRadius:
               borderRadius -
               const BorderRadius.all(Radius.circular(_edgeWidth)),
-          child: ColoredBox(color: color, child: child),
+          // A transparent Material above the fill, so a ripple inside the card shows over it.
+          child: ColoredBox(
+            color: color,
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
         ),
       ),
     ],

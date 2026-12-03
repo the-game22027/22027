@@ -16,6 +16,11 @@ ThemeData buildNightMatchTheme() {
     brightness: Brightness.dark,
     fontFamily: 'ReadexPro',
     scaffoldBackgroundColor: NightMatchColors.pitchNight,
+    // The same press answer on every button, row and card (PO, 2026-12-03): an accent ripple and a
+    // faint wash while the finger is down. `PressableSurface` is how a card gets it.
+    splashFactory: InkRipple.splashFactory,
+    splashColor: NightMatchColors.accent.withValues(alpha: 0.16),
+    highlightColor: NightMatchColors.chalk.withValues(alpha: 0.06),
     colorScheme: const ColorScheme.dark(
       primary: NightMatchColors.accent,
       onPrimary: NightMatchColors.onAccent,
