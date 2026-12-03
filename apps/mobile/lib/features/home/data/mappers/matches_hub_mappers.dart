@@ -41,8 +41,16 @@ HubMatch convertHubMatchSummary(MatchSummaryDto dto) => HubMatch(
   isPredictable: dto.predictable,
 );
 
-({HubMatch match, DateTime? endedAt, DateTime serverTime})
-convertHubMatchDetail(MatchDetailDto dto) => (
+typedef HubMatchDetail = ({
+  HubMatch match,
+  DateTime? endedAt,
+  DateTime serverTime,
+  String? venue,
+  int? liveMinute,
+  bool hasLineups,
+});
+
+HubMatchDetail convertHubMatchDetail(MatchDetailDto dto) => (
   match: HubMatch(
     id: dto.id,
     competitionId: dto.competition.id,
@@ -63,6 +71,9 @@ convertHubMatchDetail(MatchDetailDto dto) => (
   ),
   endedAt: parseOptionalServerTimestamp(dto.endedAt),
   serverTime: parseServerTimestamp(dto.serverTime),
+  venue: dto.venue,
+  liveMinute: dto.minute?.toInt(),
+  hasLineups: dto.lineupsAvailable ?? false,
 );
 
 HubTeam _convertHubTeam(TeamDto team) => HubTeam(
@@ -74,6 +85,10 @@ HubTeam _convertHubTeam(TeamDto team) => HubTeam(
 
 HubOwnPrediction? convertHubOwnPrediction(PredictionDto dto) {
   if (dto.status == PredictionDtoStatusEnum.VOID) return null;
+  final motmPlayerId = [
+    for (final pick in dto.picks)
+      if (pick.type == PredictionPickDtoTypeEnum.MOTM) pick.playerId,
+  ].firstOrNull;
   for (final pick in dto.picks) {
     final home = pick.home;
     final away = pick.away;
@@ -84,6 +99,7 @@ HubOwnPrediction? convertHubOwnPrediction(PredictionDto dto) {
         homeGoals: home.toInt(),
         awayGoals: away.toInt(),
         isLocked: dto.locked,
+        motmPlayerId: motmPlayerId,
       );
     }
   }

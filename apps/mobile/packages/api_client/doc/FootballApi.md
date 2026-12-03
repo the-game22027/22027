@@ -10,9 +10,13 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**footballControllerCompetitionsV1**](FootballApi.md#footballcontrollercompetitionsv1) | **GET** /v1/competitions | 
+[**footballControllerLineupsV1**](FootballApi.md#footballcontrollerlineupsv1) | **GET** /v1/matches/{matchId}/lineups | 
+[**footballControllerManOfTheMatchV1**](FootballApi.md#footballcontrollermanofthematchv1) | **GET** /v1/matches/{matchId}/motm | 
 [**footballControllerMatchV1**](FootballApi.md#footballcontrollermatchv1) | **GET** /v1/matches/{matchId} | 
 [**footballControllerMatchesV1**](FootballApi.md#footballcontrollermatchesv1) | **GET** /v1/matches | 
+[**footballControllerPreviewV1**](FootballApi.md#footballcontrollerpreviewv1) | **GET** /v1/matches/{matchId}/preview | 
 [**footballControllerSquadsV1**](FootballApi.md#footballcontrollersquadsv1) | **GET** /v1/matches/{matchId}/squads | 
+[**footballControllerTimelineV1**](FootballApi.md#footballcontrollertimelinev1) | **GET** /v1/matches/{matchId}/timeline | 
 
 
 # **footballControllerCompetitionsV1**
@@ -40,6 +44,88 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**CompetitionListDto**](CompetitionListDto.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **footballControllerLineupsV1**
+> MatchLineupsDto footballControllerLineupsV1(matchId)
+
+
+
+### Example
+```dart
+import 'package:api_client/api.dart';
+
+final api = ApiClient().getFootballApi();
+final String matchId = matchId_example; // String | 
+
+try {
+    final response = api.footballControllerLineupsV1(matchId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling FootballApi->footballControllerLineupsV1: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **matchId** | **String**|  | 
+
+### Return type
+
+[**MatchLineupsDto**](MatchLineupsDto.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **footballControllerManOfTheMatchV1**
+> ManOfTheMatchDto footballControllerManOfTheMatchV1(matchId)
+
+
+
+### Example
+```dart
+import 'package:api_client/api.dart';
+
+final api = ApiClient().getFootballApi();
+final String matchId = matchId_example; // String | 
+
+try {
+    final response = api.footballControllerManOfTheMatchV1(matchId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling FootballApi->footballControllerManOfTheMatchV1: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **matchId** | **String**|  | 
+
+### Return type
+
+[**ManOfTheMatchDto**](ManOfTheMatchDto.md)
 
 ### Authorization
 
@@ -144,6 +230,47 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **footballControllerPreviewV1**
+> MatchPreviewDto footballControllerPreviewV1(matchId)
+
+
+
+### Example
+```dart
+import 'package:api_client/api.dart';
+
+final api = ApiClient().getFootballApi();
+final String matchId = matchId_example; // String | 
+
+try {
+    final response = api.footballControllerPreviewV1(matchId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling FootballApi->footballControllerPreviewV1: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **matchId** | **String**|  | 
+
+### Return type
+
+[**MatchPreviewDto**](MatchPreviewDto.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **footballControllerSquadsV1**
 > SquadListDto footballControllerSquadsV1(matchId)
 
@@ -173,6 +300,47 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**SquadListDto**](SquadListDto.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **footballControllerTimelineV1**
+> MatchTimelineDto footballControllerTimelineV1(matchId)
+
+
+
+### Example
+```dart
+import 'package:api_client/api.dart';
+
+final api = ApiClient().getFootballApi();
+final String matchId = matchId_example; // String | 
+
+try {
+    final response = api.footballControllerTimelineV1(matchId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling FootballApi->footballControllerTimelineV1: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **matchId** | **String**|  | 
+
+### Return type
+
+[**MatchTimelineDto**](MatchTimelineDto.md)
 
 ### Authorization
 

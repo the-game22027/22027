@@ -33,6 +33,10 @@ class MatchDetailDto {
 
     required this.kickoffAt,
 
+    this.lineupsAvailable,
+
+    this.minute,
+
     required this.predictable,
 
     required this.roundLabel,
@@ -42,6 +46,8 @@ class MatchDetailDto {
     required this.serverTime,
 
     required this.status,
+
+    this.venue,
   });
 
   @JsonKey(name: r'awayTeam', required: true, includeIfNull: false)
@@ -61,6 +67,14 @@ class MatchDetailDto {
 
   @JsonKey(name: r'kickoffAt', required: true, includeIfNull: false)
   final String kickoffAt;
+
+  /// Both lineups are stored: the lineup and the MOTM pick can be shown.
+  @JsonKey(name: r'lineupsAvailable', required: false, includeIfNull: false)
+  final bool? lineupsAvailable;
+
+  /// The minute of play while the match is live.
+  @JsonKey(name: r'minute', required: false, includeIfNull: false)
+  final num? minute;
 
   @JsonKey(name: r'predictable', required: true, includeIfNull: false)
   final bool predictable;
@@ -82,6 +96,10 @@ class MatchDetailDto {
   )
   final MatchDetailDtoStatusEnum status;
 
+  /// Stadium and city; null when the provider has none (09-match-details.md §7).
+  @JsonKey(name: r'venue', required: false, includeIfNull: false)
+  final String? venue;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -92,11 +110,14 @@ class MatchDetailDto {
           other.homeTeam == homeTeam &&
           other.id == id &&
           other.kickoffAt == kickoffAt &&
+          other.lineupsAvailable == lineupsAvailable &&
+          other.minute == minute &&
           other.predictable == predictable &&
           other.roundLabel == roundLabel &&
           other.score == score &&
           other.serverTime == serverTime &&
-          other.status == status;
+          other.status == status &&
+          other.venue == venue;
 
   @override
   int get hashCode =>
@@ -106,11 +127,14 @@ class MatchDetailDto {
       homeTeam.hashCode +
       id.hashCode +
       kickoffAt.hashCode +
+      lineupsAvailable.hashCode +
+      (minute == null ? 0 : minute.hashCode) +
       predictable.hashCode +
       (roundLabel == null ? 0 : roundLabel.hashCode) +
       (score == null ? 0 : score.hashCode) +
       serverTime.hashCode +
-      status.hashCode;
+      status.hashCode +
+      (venue == null ? 0 : venue.hashCode);
 
   factory MatchDetailDto.fromJson(Map<String, dynamic> json) =>
       _$MatchDetailDtoFromJson(json);

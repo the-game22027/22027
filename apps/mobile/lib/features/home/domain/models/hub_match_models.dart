@@ -82,5 +82,8 @@ abstract class HubOwnPrediction with _$HubOwnPrediction {
     required bool isLocked,
     int? points,
     String? explanation,
+
+    /// The Man of the Match pick (ADR-0037), or none.
+    String? motmPlayerId,
   }) = _HubOwnPrediction;
 }

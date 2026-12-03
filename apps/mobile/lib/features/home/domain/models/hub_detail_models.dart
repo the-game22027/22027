@@ -1,7 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:the_game/core/models/public_user.dart';
+import 'package:the_game/features/home/domain/models/hub_match_facts_models.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
+import 'package:the_game/features/home/domain/models/hub_motm_models.dart';
+import 'package:the_game/features/home/domain/models/hub_preview_models.dart';
 
 part 'hub_detail_models.freezed.dart';
 
@@ -16,41 +19,8 @@ abstract class HubFriendPick with _$HubFriendPick {
   }) = _HubFriendPick;
 }
 
-@freezed
-abstract class MotmCandidate with _$MotmCandidate {
-  const factory MotmCandidate({
-    required String playerId,
-    required String name,
-  }) = _MotmCandidate;
-}
-
-/// Man-of-the-Match poll window (`Details.dc.html`). Computed strictly from server timestamps.
-@freezed
-abstract class MotmPoll with _$MotmPoll {
-  const MotmPoll._();
-
-  const factory MotmPoll({
-    required DateTime closesAt,
-    required DateTime serverTime,
-    required List<MotmCandidate> candidates,
-    String? selectedPlayerId,
-  }) = _MotmPoll;
-
-  Duration get remainingWindow {
-    final diff = closesAt.difference(serverTime);
-    return diff.isNegative ? Duration.zero : diff;
-  }
-
-  MotmCandidate? get selectedCandidate {
-    final id = selectedPlayerId;
-    if (id == null) return null;
-    for (final candidate in candidates) {
-      if (candidate.playerId == id) return candidate;
-    }
-    return null;
-  }
-}
-
+/// Everything the match details screen shows (`09-match-details.md` §1). Lists are empty when the
+/// provider has no such data; the screen leaves those sections out.
 @freezed
 abstract class HubMatchDetailsBundle with _$HubMatchDetailsBundle {
   const factory HubMatchDetailsBundle({
@@ -59,6 +29,13 @@ abstract class HubMatchDetailsBundle with _$HubMatchDetailsBundle {
     required List<HubFriendPick> friendsPredictions,
     DateTime? endedAt,
     HubOwnPrediction? ownPrediction,
-    MotmPoll? motmPoll,
+    String? venue,
+    int? liveMinute,
+    @Default(false) bool hasLineups,
+    @Default(<HubMatchEvent>[]) List<HubMatchEvent> events,
+    @Default(<HubTeamStat>[]) List<HubTeamStat> stats,
+    @Default(<HubLineup>[]) List<HubLineup> lineups,
+    HubMatchPreview? preview,
+    HubMotmStanding? motm,
   }) = _HubMatchDetailsBundle;
 }

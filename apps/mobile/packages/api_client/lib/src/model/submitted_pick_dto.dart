@@ -17,13 +17,17 @@ part 'submitted_pick_dto.g.dart';
 )
 class SubmittedPickDto {
   /// Returns a new [SubmittedPickDto] instance.
-  SubmittedPickDto({this.away, this.home, required this.type});
+  SubmittedPickDto({this.away, this.home, this.playerId, required this.type});
 
   @JsonKey(name: r'away', required: false, includeIfNull: false)
   final num? away;
 
   @JsonKey(name: r'home', required: false, includeIfNull: false)
   final num? home;
+
+  /// The player of a `MOTM` pick, from one of the two lineups (ADR-0037).
+  @JsonKey(name: r'playerId', required: false, includeIfNull: false)
+  final String? playerId;
 
   @JsonKey(name: r'type', required: true, includeIfNull: false)
   final String type;
@@ -34,10 +38,12 @@ class SubmittedPickDto {
       other is SubmittedPickDto &&
           other.away == away &&
           other.home == home &&
+          other.playerId == playerId &&
           other.type == type;
 
   @override
-  int get hashCode => away.hashCode + home.hashCode + type.hashCode;
+  int get hashCode =>
+      away.hashCode + home.hashCode + playerId.hashCode + type.hashCode;
 
   factory SubmittedPickDto.fromJson(Map<String, dynamic> json) =>
       _$SubmittedPickDtoFromJson(json);

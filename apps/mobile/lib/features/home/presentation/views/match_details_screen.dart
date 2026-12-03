@@ -3,22 +3,23 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:the_game/core/design/components/back_icon_button.dart';
+
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
-import 'package:the_game/core/design/match_typography.dart';
+import 'package:the_game/core/design/worlds/match_details_world.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
-import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/presentation/view_models/match_details_view_model.dart';
-import 'package:the_game/features/home/presentation/widgets/friends_predictions_section.dart';
-import 'package:the_game/features/home/presentation/widgets/match_details_sections.dart';
-import 'package:the_game/features/home/presentation/widgets/motm_vote_card.dart';
+import 'package:the_game/features/home/presentation/view_models/match_prediction_draft.dart';
+import 'package:the_game/features/home/presentation/widgets/details/match_details_sections_list.dart';
+import 'package:the_game/features/home/presentation/widgets/details/match_details_top_bar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Match details screen (`Details.dc.html`, `/home/matches/:matchId`).
+/// Match details (`DetailsNext*` artboards, `/home/matches/:matchId`): one screen in four states,
+/// over the stadium world lit in the teams' colours.
 class MatchDetailsScreen extends ConsumerWidget {
   const MatchDetailsScreen({required this.matchId, super.key});
 
@@ -27,104 +28,92 @@ class MatchDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final bundleAsync = ref.watch(matchDetailsViewModelProvider(matchId));
-    final topInset = math.max(
-      MediaQuery.paddingOf(context).top + MatchSpacing.small,
-      56.0,
+    final detailsAsync = ref.watch(matchDetailsViewModelProvider(matchId));
+    final draft = ref.watch(matchPredictionDraftProvider(matchId));
+    final draftNotifier = ref.read(
+      matchPredictionDraftProvider(matchId).notifier,
     );
-    final bottomPadding = math.max(
-      MediaQuery.paddingOf(context).bottom + 14,
-      132.0,
-    );
+    ref.listen(matchDetailsViewModelProvider(matchId), (_, next) {
+      if (next case AsyncData(:final value)) {
+        draftNotifier.seedFromSaved(value.ownPrediction);
+      }
+    });
+    if (detailsAsync case AsyncData(:final value) when draft == null) {
+      Future.microtask(() => draftNotifier.seedFromSaved(value.ownPrediction));
+    }
 
-    final match = bundleAsync.value?.match;
-    final round = match?.roundLabel?.trim();
-    final headerText = match == null
-        ? ''
-        : (round != null && round.isNotEmpty
-              ? '${match.competitionName} · $round'
-              : match.competitionName);
+    Future<void> save() async {
+      final current = ref.read(matchPredictionDraftProvider(matchId));
+      if (current == null) return;
+      draftNotifier.markSaving(isSaving: true);
+      try {
+        final saved = await ref
+            .read(matchDetailsViewModelProvider(matchId).notifier)
+            .savePrediction(current);
+        if (saved) {
+          draftNotifier.markSaved();
+        }
+      } on Object catch (error) {
+        draftNotifier.markSaving(isSaving: false);
+        if (context.mounted) {
+          TopNotice.show(context, describeErrorForUser(error, l10n));
+        }
+      }
+    }
 
+    final match = detailsAsync.value?.match;
+    final padding = MediaQuery.paddingOf(context);
     return Scaffold(
-      body: PullToRefresh(
-        onRefresh: () async {
-          ref.invalidate(matchDetailsViewModelProvider(matchId));
-          await ref.read(matchDetailsViewModelProvider(matchId).future);
-        },
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsetsDirectional.fromSTEB(
-            MatchSpacing.extraLarge,
-            topInset,
-            MatchSpacing.extraLarge,
-            bottomPadding,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: MatchDetailsWorld(mode: _worldModeFor(match?.status)),
           ),
-          children: [
-            Row(
+          PullToRefresh(
+            onRefresh: () async {
+              ref.invalidate(matchDetailsViewModelProvider(matchId));
+              await ref.read(matchDetailsViewModelProvider(matchId).future);
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                MatchSpacing.large,
+                math.max(padding.top + MatchSpacing.small, 56),
+                MatchSpacing.large,
+                math.max(padding.bottom + 14, 132),
+              ),
               children: [
-                BackIconButton(
-                  onPressed: () => context.canPop()
-                      ? context.pop()
-                      : context.go(AppRoutes.home),
-                ),
-                Expanded(
-                  child: Text(
-                    headerText,
-                    textAlign: TextAlign.center,
-                    style: context.matchText.caption.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
+                MatchDetailsTopBar(match: match),
+                const SizedBox(height: MatchSpacing.large),
+                switch (detailsAsync) {
+                  AsyncData(:final value) => MatchDetailsSectionsList(
+                    details: value,
+                    draft: draft,
+                    onChangeGoals: draftNotifier.changeGoals,
+                    onPickManOfTheMatch: draftNotifier.pickManOfTheMatch,
+                    onSave: () => unawaited(save()),
                   ),
-                ),
-                const SizedBox.square(dimension: MatchSizes.touchTarget),
+                  AsyncError(:final error) => ErrorCard(
+                    title: l10n.matchesHeaderTitle,
+                    message: describeErrorForUser(error, l10n),
+                    retryLabel: l10n.tryAgainButton,
+                    onRetry: () =>
+                        ref.invalidate(matchDetailsViewModelProvider(matchId)),
+                  ),
+                  _ => const LoadingCards(count: 3),
+                },
               ],
             ),
-            const SizedBox(height: MatchSpacing.large),
-            switch (bundleAsync) {
-              AsyncData(:final value) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MatchScoreboardCard(match: value.match),
-                  const SizedBox(height: MatchSpacing.large),
-                  OwnPredictionCard(
-                    match: value.match,
-                    ownPrediction: value.ownPrediction,
-                  ),
-                  if (value.friendsPredictions.isNotEmpty) ...[
-                    const SizedBox(height: 20),
-                    FriendsPredictionsSection(
-                      match: value.match,
-                      friends: value.friendsPredictions,
-                    ),
-                  ],
-                  if (value.motmPoll case final poll?) ...[
-                    const SizedBox(height: MatchSpacing.large),
-                    MotmVoteCard(
-                      poll: poll,
-                      onSelectCandidate: (playerId) => unawaited(
-                        ref
-                            .read(
-                              matchDetailsViewModelProvider(matchId).notifier,
-                            )
-                            .voteForMotm(playerId),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              AsyncError(:final error) => ErrorCard(
-                title: l10n.matchesHeaderTitle,
-                message: describeErrorForUser(error, l10n),
-                retryLabel: l10n.tryAgainButton,
-                onRetry: () =>
-                    ref.invalidate(matchDetailsViewModelProvider(matchId)),
-              ),
-              _ => const LoadingCards(count: 3),
-            },
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+
+  static MatchDetailsWorldMode _worldModeFor(HubMatchStatus? status) =>
+      switch (status) {
+        HubMatchStatus.live => MatchDetailsWorldMode.live,
+        HubMatchStatus.finished => MatchDetailsWorldMode.finished,
+        _ => MatchDetailsWorldMode.beforeKickoff,
+      };
 }

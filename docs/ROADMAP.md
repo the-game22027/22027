@@ -173,7 +173,7 @@ Split in three PRs (2026-11-21), in this order:
 ### P9 — MOTM (replaced, 2026-12-03)
 - The community vote is dropped (ADR-0037). Man of the Match is a prediction pick, built in **D.4d** below.
 
-### D.4 — Match details data (design: `architecture/09-match-details.md`, 2026-12-03)
+### D.4 — Match details data (design: `architecture/09-match-details.md`, 2026-12-03) ✅ built 2026-12-03
 - **D.4a** match facts (venue, live minute, events, team stats, lineups with grid and ratings): provider port, mock + API-Football adapters, storage, live sync.
 - **D.4b** `GET /v1/matches/{id}/timeline`, `/lineups`, `MatchDetail` fields.
 - **D.4c** `GET /v1/matches/{id}/preview`: head-to-head, form, table (mock, football-data.org, API-Football).

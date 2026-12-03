@@ -19,6 +19,10 @@ abstract class _$MatchDetailDtoCWProxy {
 
   MatchDetailDto kickoffAt(String kickoffAt);
 
+  MatchDetailDto lineupsAvailable(bool? lineupsAvailable);
+
+  MatchDetailDto minute(num? minute);
+
   MatchDetailDto predictable(bool predictable);
 
   MatchDetailDto roundLabel(String? roundLabel);
@@ -28,6 +32,8 @@ abstract class _$MatchDetailDtoCWProxy {
   MatchDetailDto serverTime(String serverTime);
 
   MatchDetailDto status(MatchDetailDtoStatusEnum status);
+
+  MatchDetailDto venue(String? venue);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `MatchDetailDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
@@ -42,11 +48,14 @@ abstract class _$MatchDetailDtoCWProxy {
     TeamDto homeTeam,
     String id,
     String kickoffAt,
+    bool? lineupsAvailable,
+    num? minute,
     bool predictable,
     String? roundLabel,
     ScoreDto? score,
     String serverTime,
     MatchDetailDtoStatusEnum status,
+    String? venue,
   });
 }
 
@@ -76,6 +85,13 @@ class _$MatchDetailDtoCWProxyImpl implements _$MatchDetailDtoCWProxy {
   MatchDetailDto kickoffAt(String kickoffAt) => this(kickoffAt: kickoffAt);
 
   @override
+  MatchDetailDto lineupsAvailable(bool? lineupsAvailable) =>
+      this(lineupsAvailable: lineupsAvailable);
+
+  @override
+  MatchDetailDto minute(num? minute) => this(minute: minute);
+
+  @override
   MatchDetailDto predictable(bool predictable) =>
       this(predictable: predictable);
 
@@ -93,6 +109,9 @@ class _$MatchDetailDtoCWProxyImpl implements _$MatchDetailDtoCWProxy {
       this(status: status);
 
   @override
+  MatchDetailDto venue(String? venue) => this(venue: venue);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `MatchDetailDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -106,11 +125,14 @@ class _$MatchDetailDtoCWProxyImpl implements _$MatchDetailDtoCWProxy {
     Object? homeTeam = const $CopyWithPlaceholder(),
     Object? id = const $CopyWithPlaceholder(),
     Object? kickoffAt = const $CopyWithPlaceholder(),
+    Object? lineupsAvailable = const $CopyWithPlaceholder(),
+    Object? minute = const $CopyWithPlaceholder(),
     Object? predictable = const $CopyWithPlaceholder(),
     Object? roundLabel = const $CopyWithPlaceholder(),
     Object? score = const $CopyWithPlaceholder(),
     Object? serverTime = const $CopyWithPlaceholder(),
     Object? status = const $CopyWithPlaceholder(),
+    Object? venue = const $CopyWithPlaceholder(),
   }) {
     return MatchDetailDto(
       awayTeam: awayTeam == const $CopyWithPlaceholder()
@@ -137,6 +159,14 @@ class _$MatchDetailDtoCWProxyImpl implements _$MatchDetailDtoCWProxy {
           ? _value.kickoffAt
           // ignore: cast_nullable_to_non_nullable
           : kickoffAt as String,
+      lineupsAvailable: lineupsAvailable == const $CopyWithPlaceholder()
+          ? _value.lineupsAvailable
+          // ignore: cast_nullable_to_non_nullable
+          : lineupsAvailable as bool?,
+      minute: minute == const $CopyWithPlaceholder()
+          ? _value.minute
+          // ignore: cast_nullable_to_non_nullable
+          : minute as num?,
       predictable: predictable == const $CopyWithPlaceholder()
           ? _value.predictable
           // ignore: cast_nullable_to_non_nullable
@@ -157,6 +187,10 @@ class _$MatchDetailDtoCWProxyImpl implements _$MatchDetailDtoCWProxy {
           ? _value.status
           // ignore: cast_nullable_to_non_nullable
           : status as MatchDetailDtoStatusEnum,
+      venue: venue == const $CopyWithPlaceholder()
+          ? _value.venue
+          // ignore: cast_nullable_to_non_nullable
+          : venue as String?,
     );
   }
 }
@@ -205,6 +239,11 @@ MatchDetailDto _$MatchDetailDtoFromJson(Map<String, dynamic> json) =>
         ),
         id: $checkedConvert('id', (v) => v as String),
         kickoffAt: $checkedConvert('kickoffAt', (v) => v as String),
+        lineupsAvailable: $checkedConvert(
+          'lineupsAvailable',
+          (v) => v as bool?,
+        ),
+        minute: $checkedConvert('minute', (v) => v as num?),
         predictable: $checkedConvert('predictable', (v) => v as bool),
         roundLabel: $checkedConvert('roundLabel', (v) => v as String?),
         score: $checkedConvert(
@@ -221,6 +260,7 @@ MatchDetailDto _$MatchDetailDtoFromJson(Map<String, dynamic> json) =>
             unknownValue: MatchDetailDtoStatusEnum.unknownDefaultOpenApi,
           ),
         ),
+        venue: $checkedConvert('venue', (v) => v as String?),
       );
       return val;
     });
@@ -233,11 +273,14 @@ Map<String, dynamic> _$MatchDetailDtoToJson(MatchDetailDto instance) =>
       'homeTeam': instance.homeTeam.toJson(),
       'id': instance.id,
       'kickoffAt': instance.kickoffAt,
+      'lineupsAvailable': ?instance.lineupsAvailable,
+      'minute': ?instance.minute,
       'predictable': instance.predictable,
       'roundLabel': instance.roundLabel,
       'score': instance.score?.toJson(),
       'serverTime': instance.serverTime,
       'status': _$MatchDetailDtoStatusEnumEnumMap[instance.status]!,
+      'venue': ?instance.venue,
     };
 
 const _$MatchDetailDtoStatusEnumEnumMap = {

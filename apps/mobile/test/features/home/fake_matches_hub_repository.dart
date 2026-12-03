@@ -20,7 +20,6 @@ class FakeMatchesHubRepository implements MatchesHubRepository {
   final int totalPoints;
   HubMatchDetailsBundle? detailsBundle;
   final List<({String matchId, int home, int away})> submittedPredictions = [];
-  final List<({String matchId, String playerId})> submittedMotmVotes = [];
 
   @override
   Future<int> fetchPredictionPointsTotal() async => totalPoints;
@@ -59,6 +58,7 @@ class FakeMatchesHubRepository implements MatchesHubRepository {
     required String matchId,
     required int homeGoals,
     required int awayGoals,
+    String? motmPlayerId,
   }) async {
     submittedPredictions.add((
       matchId: matchId,
@@ -69,6 +69,7 @@ class FakeMatchesHubRepository implements MatchesHubRepository {
       homeGoals: homeGoals,
       awayGoals: awayGoals,
       isLocked: false,
+      motmPlayerId: motmPlayerId ?? ownPredictions[matchId]?.motmPlayerId,
     );
     ownPredictions[matchId] = saved;
     return saved;
@@ -77,17 +78,4 @@ class FakeMatchesHubRepository implements MatchesHubRepository {
   @override
   Future<HubMatchDetailsBundle> fetchMatchDetails(String matchId) async =>
       detailsBundle!;
-
-  @override
-  Future<MotmPoll?> submitMotmVote({
-    required String matchId,
-    required String playerId,
-  }) async {
-    submittedMotmVotes.add((matchId: matchId, playerId: playerId));
-    final poll = detailsBundle?.motmPoll?.copyWith(selectedPlayerId: playerId);
-    if (detailsBundle != null && poll != null) {
-      detailsBundle = detailsBundle!.copyWith(motmPoll: poll);
-    }
-    return poll;
-  }
 }

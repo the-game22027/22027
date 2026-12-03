@@ -145,19 +145,6 @@ FakeMatchesHubRepository buildLongNamesMatchesHub({required bool isArabic}) {
           isExactHit: true,
         ),
       ],
-      motmPoll: MotmPoll(
-        closesAt: DateTime.utc(2026, 11, 24, 22, 0),
-        serverTime: DateTime.utc(2026, 11, 24, 21, 17, 50),
-        selectedPlayerId: 'p-1',
-        candidates: [
-          MotmCandidate(
-            playerId: 'p-1',
-            name: isArabic
-                ? 'أنطوان جريزمان الفرنسي'
-                : 'Dominik Szoboszlai-Alexander',
-          ),
-        ],
-      ),
     ),
   );
 }
