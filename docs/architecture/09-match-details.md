@@ -71,7 +71,7 @@ Form is computed, not stored: the team's last 5 `FINISHED` matches before this k
 
 ## 6. Man of the Match prediction (ADR-0037)
 
-- The pick is the existing `MOTM` pick type of the prediction (`{ type: 'MOTM', playerId }`), sent in the same `PUT /prediction` next to the required `EXACT_SCORE`. A submit replaces the whole prediction: leaving `MOTM` out removes an earlier pick.
+- The pick is the existing `MOTM` pick type of the prediction (`{ type: 'MOTM', playerId }`), sent in the same `PUT /prediction` next to the required `EXACT_SCORE`. Leaving `MOTM` out keeps an earlier pick, so a score saved from a match card never loses it; there is no "clear my pick".
 - **Opens** when the match has a stored lineup (both teams). Before that the API answers `409 MOTM_PICK_NOT_OPEN`; the screen shows "opens when the lineups are out".
 - **Locks** at kickoff, with the same database-clock check as the score (CLAUDE.md §2.6). Any player of either lineup, starter or bench, is valid; anything else is `422 MOTM_PLAYER_NOT_IN_LINEUP`.
 - **Winner**: when the final facts are stored, the player(s) with the highest provider rating. Ties are co-winners. No ratings at all → no result (`NO_RESULT`), and the pick scores nothing.

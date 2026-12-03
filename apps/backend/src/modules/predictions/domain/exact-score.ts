@@ -36,8 +36,8 @@ export function exactScoreFrom(picks: readonly SubmittedPick[], maxGoals: number
 }
 
 /**
- * DEC-03 + ADR-0037: exactly one `EXACT_SCORE`, and at most one `MOTM` with a player. A submit replaces the whole
- * prediction, so leaving `MOTM` out removes an earlier pick.
+ * DEC-03 + ADR-0037: exactly one `EXACT_SCORE`, and at most one `MOTM` with a player. Leaving `MOTM` out keeps an
+ * earlier pick (the facade merges it), so a score saved from a match card never loses it.
  */
 export function readSubmittedPrediction(picks: readonly SubmittedPick[], maxGoals: number): SubmittedPrediction {
   const scores = picks.filter((pick) => pick.type === 'EXACT_SCORE');

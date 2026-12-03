@@ -67,7 +67,7 @@ describe('Man of the Match pick (e2e, ADR-0037)', () => {
     expect((await getMotm(match.id)).status).toBe('WAITING_FOR_LINEUPS');
   });
 
-  it('takes a player of either lineup, refuses anyone else, and a later submit without it removes it', async () => {
+  it('takes a player of either lineup, refuses anyone else, and a later score-only submit keeps it', async () => {
     const match = await world.createMatch(FUTURE);
     const { awayStar } = await addLineups(match.id);
     expect((await getMotm(match.id)).status).toBe('OPEN');
@@ -85,12 +85,14 @@ describe('Man of the Match pick (e2e, ADR-0037)', () => {
     const same = await put(match.id, [score, { type: 'MOTM', playerId: awayStar }]).expect(200);
     expect(same.body).toMatchObject({ revision: 1 });
 
-    const removed = await put(match.id, [score]).expect(200);
-    expect(removed.body).toMatchObject({ revision: 2 });
-    expect((removed.body as { picks: { type: string }[] }).picks.map((pick) => pick.type)).toEqual([
-      'EXACT_SCORE',
-      'RESULT',
-    ]);
+    const scoreOnly = await put(match.id, [{ ...score, home: 3 }]).expect(200);
+    expect(scoreOnly.body).toMatchObject({
+      revision: 2,
+      picks: expect.arrayContaining([
+        { type: 'MOTM', playerId: awayStar },
+        { type: 'EXACT_SCORE', home: 3, away: 1 },
+      ]),
+    });
   });
 
   it('after the final whistle the top rating is the Man of the Match', async () => {

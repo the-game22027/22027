@@ -64,8 +64,10 @@ export class PredictionsFacade {
     current: StoredPrediction,
     submitted: SubmittedPrediction,
   ): Promise<StoredPrediction> {
-    if (sameSubmittedPrediction(current, submitted)) return current;
-    await this.saveRevision(current.id, current.revision + 1, submitted);
+    // A submit without MOTM keeps the stored pick: the match cards save the score alone (ADR-0037).
+    const next = { ...submitted, motmPlayerId: submitted.motmPlayerId ?? current.motmPlayerId };
+    if (sameSubmittedPrediction(current, next)) return current;
+    await this.saveRevision(current.id, current.revision + 1, next);
     return this.load(key);
   }
 
