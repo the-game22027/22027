@@ -47,6 +47,41 @@ export interface SquadPlayerRecord {
   readonly shirtNumber: number | null;
 }
 
+/** Venue, live minute and whether lineups exist: what `MatchDetail` adds to a summary. */
+export interface MatchFactsSummary {
+  readonly venue: string | null;
+  readonly liveMinute: number | null;
+  readonly hasLineups: boolean;
+}
+
+export interface MatchEventRecord {
+  readonly teamId: string;
+  readonly minute: number;
+  readonly extraMinute: number | null;
+  readonly type: string;
+  readonly playerName: string;
+  readonly relatedPlayerName: string | null;
+}
+
+export interface MatchTeamStatRecord {
+  readonly teamId: string;
+  readonly key: string;
+  readonly value: number;
+}
+
+export interface LineupPlayerRecord extends SquadPlayerRecord {
+  readonly position: string | null;
+  readonly gridRow: number | null;
+  readonly gridColumn: number | null;
+  readonly rating: number | null;
+}
+
+export interface LineupRecord {
+  readonly teamId: string;
+  readonly formation: string | null;
+  readonly players: readonly LineupPlayerRecord[];
+}
+
 export interface MatchFilter {
   readonly from?: Date;
   readonly to?: Date;

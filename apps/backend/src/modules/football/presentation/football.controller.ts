@@ -9,10 +9,12 @@ import {
   CompetitionListDto,
   ListMatchesQueryDto,
   MatchDetailDto,
+  MatchLineupsDto,
   MatchPageDto,
+  MatchTimelineDto,
   SquadListDto,
 } from './dto/football.dto';
-import { matchSummary } from './football-response';
+import { matchEvents, matchSummary, teamLineups, teamStats } from './football-response';
 
 @ApiTags('football')
 @ApiBearerAuth()
@@ -56,7 +58,25 @@ export class FootballController {
       ...matchSummary(match, locale),
       endedAt: match.endedAt?.toISOString() ?? null,
       serverTime: match.serverTime.toISOString(),
+      venue: match.venue,
+      minute: match.liveMinute,
+      lineupsAvailable: match.hasLineups,
     };
+  }
+
+  @Get('matches/:matchId/timeline')
+  async timeline(@Param('matchId', ParseUUIDPipe) matchId: string): Promise<MatchTimelineDto> {
+    const { match, events, stats } = await this.football.getTimeline(matchId);
+    return { items: matchEvents(match, events), stats: teamStats(match, stats) };
+  }
+
+  @Get('matches/:matchId/lineups')
+  async lineups(
+    @Param('matchId', ParseUUIDPipe) matchId: string,
+    @RequestLocale() locale: Locale,
+  ): Promise<MatchLineupsDto> {
+    const { match, lineups } = await this.football.getLineups(matchId);
+    return { items: teamLineups(match, lineups, locale) };
   }
 
   @Get('matches/:matchId/squads')

@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
 import { MATCH_STATUSES, type MatchStatus } from '../../domain/match-status';
@@ -94,6 +95,69 @@ export class MatchPageDto {
 export class MatchDetailDto extends MatchSummaryDto {
   endedAt!: string | null;
   serverTime!: string;
+  /** Stadium and city; null when the provider has none (09-match-details.md §7). */
+  venue?: string | null;
+  /** The minute of play while the match is live. */
+  minute?: number | null;
+  /** Both lineups are stored: the lineup and the MOTM pick can be shown. */
+  lineupsAvailable?: boolean;
+}
+
+export type MatchSide = 'HOME' | 'AWAY';
+
+export class MatchEventDto {
+  @ApiProperty({ enum: ['HOME', 'AWAY'] })
+  side!: MatchSide;
+  minute!: number;
+  extraMinute!: number | null;
+  /** `GOAL`, `OWN_GOAL`, `PENALTY_GOAL`, `MISSED_PENALTY`, `YELLOW`, `RED` or `SUBSTITUTION`. */
+  type!: string;
+  playerName!: string;
+  /** The assist of a goal, or the player who came off for a substitution. */
+  relatedPlayerName!: string | null;
+}
+
+export class TeamStatDto {
+  /** `POSSESSION` (percent), `SHOTS`, `SHOTS_ON_TARGET` or `CORNERS`. */
+  key!: string;
+  home!: number;
+  away!: number;
+}
+
+export class MatchTimelineDto {
+  /** Newest first. */
+  items!: MatchEventDto[];
+  stats!: TeamStatDto[];
+}
+
+export class LineupGridDto {
+  row!: number;
+  column!: number;
+}
+
+export class LineupPlayerDto {
+  playerId!: string;
+  name!: string;
+  shirtNumber!: number | null;
+  /** `GK`, `DF`, `MF`, `FW`, or null. */
+  position!: string | null;
+  /** Place on the pitch, keeper on row 1; null for the bench. */
+  grid!: LineupGridDto | null;
+  /** The provider's match rating, 0-10; null before the player has one. */
+  rating!: number | null;
+}
+
+export class TeamLineupDto {
+  @ApiProperty({ enum: ['HOME', 'AWAY'] })
+  side!: MatchSide;
+  teamId!: string;
+  formation!: string | null;
+  starters!: LineupPlayerDto[];
+  bench!: LineupPlayerDto[];
+}
+
+export class MatchLineupsDto {
+  items!: TeamLineupDto[];
 }
 
 export class SquadPlayerDto {

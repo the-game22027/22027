@@ -144,7 +144,16 @@ interface MatchSummary { id: string; competition: { id: string; name: string; co
   score?: { home: number; away: number; decidedBy?: string; penalties?: { home: number; away: number } } | null;
   predictable: boolean;                 // computed server-side
   myPredictionExists?: boolean }
-interface MatchDetail extends MatchSummary { endedAt?: string | null; venue?: string | null; serverTime: string }
+interface MatchDetail extends MatchSummary { endedAt?: string | null; venue?: string | null; serverTime: string;
+  minute?: number | null; lineupsAvailable?: boolean }          // 09-match-details.md §7
+interface MatchEvent { side: 'HOME' | 'AWAY'; minute: number; extraMinute: number | null;
+  type: 'GOAL' | 'OWN_GOAL' | 'PENALTY_GOAL' | 'MISSED_PENALTY' | 'YELLOW' | 'RED' | 'SUBSTITUTION';
+  playerName: string; relatedPlayerName: string | null }        // assist, or the player who came off
+interface TeamStat { key: 'POSSESSION' | 'SHOTS' | 'SHOTS_ON_TARGET' | 'CORNERS'; home: number; away: number }
+interface LineupPlayer { playerId: string; name: string; shirtNumber: number | null; position: string | null;
+  grid: { row: number; column: number } | null; rating: number | null }
+interface TeamLineup { side: 'HOME' | 'AWAY'; teamId: string; formation: string | null;
+  starters: LineupPlayer[]; bench: LineupPlayer[] }
 interface Competition { id: string; code: string; name: string; type: string; countryCode: string | null; isNationalTeams: boolean; emblemUrl?: string | null }
 interface SquadPlayer { playerId: string; name: string; teamId: string; role: 'STARTER' | 'SUBSTITUTE'; shirtNumber: number | null }
 
@@ -253,6 +262,8 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | ✅ | GET | `/v1/matches?from=&to=&competitionId=&status=&cursor=` | U | `MatchSummary` list ordered by kickoff |
 | ✅ | GET | `/v1/matches/{matchId}` | U | `MatchDetail` |
 | ✅ | GET | `/v1/matches/{matchId}/squads` | U | `{items: SquadPlayer[]}` (MOTM candidates source) |
+| ✅ | GET | `/v1/matches/{matchId}/timeline` | U | `{items: MatchEvent[] (newest first), stats: TeamStat[]}`; empty lists when the provider has none |
+| ✅ | GET | `/v1/matches/{matchId}/lineups` | U | `{items: TeamLineup[]}`, home first; empty until the lineups are out |
 | 🔜 | GET | `/v1/teams/{teamId}` | U | Team page |
 
 ### 6.4 Predictions

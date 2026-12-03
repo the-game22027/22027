@@ -4,10 +4,14 @@ import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastr
 import type { Prisma } from '@generated/prisma/client';
 import type {
   CompetitionRecord,
+  LineupRecord,
+  MatchEventRecord,
+  MatchFactsSummary,
   MatchFilter,
   MatchLockFacts,
   MatchPosition,
   MatchRecord,
+  MatchTeamStatRecord,
   SquadPlayerRecord,
 } from '../application/football-records';
 import type { FootballReadRepository } from '../application/ports/football-read-repository';
@@ -111,6 +115,64 @@ export class PrismaFootballReadRepository implements FootballReadRepository {
       teamId: row.teamId,
       role: row.role,
       shirtNumber: row.shirtNumber,
+    }));
+  }
+
+  async findMatchFactsSummary(matchId: string): Promise<MatchFactsSummary | null> {
+    const row = await this.txHost.tx.match.findUnique({
+      where: { id: matchId },
+      select: { venue: true, liveMinute: true, status: true, _count: { select: { lineups: true } } },
+    });
+    if (!row) return null;
+    return {
+      venue: row.venue,
+      liveMinute: row.status === 'LIVE' ? row.liveMinute : null,
+      hasLineups: row._count.lineups >= 2,
+    };
+  }
+
+  async listMatchEvents(matchId: string): Promise<MatchEventRecord[]> {
+    const rows = await this.txHost.tx.matchEvent.findMany({ where: { matchId }, orderBy: { sortOrder: 'asc' } });
+    return rows.map(({ teamId, minute, extraMinute, type, playerName, relatedPlayerName }) => ({
+      teamId,
+      minute,
+      extraMinute,
+      type,
+      playerName,
+      relatedPlayerName,
+    }));
+  }
+
+  async listMatchTeamStats(matchId: string): Promise<MatchTeamStatRecord[]> {
+    const rows = await this.txHost.tx.matchTeamStat.findMany({ where: { matchId } });
+    return rows.map((row) => ({ teamId: row.teamId, key: row.key, value: row.value.toNumber() }));
+  }
+
+  async listLineups(matchId: string): Promise<LineupRecord[]> {
+    const [lineups, players] = await Promise.all([
+      this.txHost.tx.matchLineup.findMany({ where: { matchId } }),
+      this.txHost.tx.matchSquadPlayer.findMany({
+        where: { matchId },
+        include: { player: { select: { names: true } } },
+        orderBy: [{ gridRow: 'asc' }, { gridColumn: 'asc' }, { shirtNumber: 'asc' }],
+      }),
+    ]);
+    return lineups.map((lineup) => ({
+      teamId: lineup.teamId,
+      formation: lineup.formation,
+      players: players
+        .filter((row) => row.teamId === lineup.teamId)
+        .map((row) => ({
+          playerId: row.playerId,
+          names: namesOf(row.player.names),
+          teamId: row.teamId,
+          role: row.role,
+          shirtNumber: row.shirtNumber,
+          position: row.position,
+          gridRow: row.gridRow,
+          gridColumn: row.gridColumn,
+          rating: row.rating === null ? null : row.rating.toNumber(),
+        })),
     }));
   }
 }

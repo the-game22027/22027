@@ -13,10 +13,14 @@ import { MatchNotFoundError } from '../domain/football-errors';
 import { isPredictable } from '../domain/match-status';
 import type {
   CompetitionRecord,
+  LineupRecord,
+  MatchEventRecord,
+  MatchFactsSummary,
   MatchFilter,
   MatchLockInfo,
   MatchPosition,
   MatchRecord,
+  MatchTeamStatRecord,
   MatchView,
   SquadPlayerRecord,
 } from './football-records';
@@ -65,10 +69,36 @@ export class FootballQuery {
     return this.football.findMatchIdsPastKickoff(matchIds);
   }
 
-  async getMatch(matchId: string): Promise<MatchView & { serverTime: Date }> {
+  async getMatch(matchId: string): Promise<MatchView & MatchFactsSummary & { serverTime: Date }> {
+    const [match, facts] = await Promise.all([
+      this.football.findMatch(matchId),
+      this.football.findMatchFactsSummary(matchId),
+    ]);
+    if (!match || !facts) throw new MatchNotFoundError();
+    return { ...this.view(match), ...facts, serverTime: this.clock.now() };
+  }
+
+  /** Events newest first, as the screen lists them, with the team stats. */
+  async getTimeline(
+    matchId: string,
+  ): Promise<{ match: MatchRecord; events: MatchEventRecord[]; stats: MatchTeamStatRecord[] }> {
+    const match = await this.requireMatch(matchId);
+    const [events, stats] = await Promise.all([
+      this.football.listMatchEvents(matchId),
+      this.football.listMatchTeamStats(matchId),
+    ]);
+    return { match, events: events.reverse(), stats };
+  }
+
+  async getLineups(matchId: string): Promise<{ match: MatchRecord; lineups: LineupRecord[] }> {
+    const match = await this.requireMatch(matchId);
+    return { match, lineups: await this.football.listLineups(matchId) };
+  }
+
+  private async requireMatch(matchId: string): Promise<MatchRecord> {
     const match = await this.football.findMatch(matchId);
     if (!match) throw new MatchNotFoundError();
-    return { ...this.view(match), serverTime: this.clock.now() };
+    return match;
   }
 
   async getSquads(matchId: string): Promise<SquadPlayerRecord[]> {
