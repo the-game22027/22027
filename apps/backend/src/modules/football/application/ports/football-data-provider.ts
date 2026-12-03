@@ -43,11 +43,58 @@ export interface ProviderSquadPlayer {
   readonly shirtNumber: number | null;
 }
 
+export type MatchEventType =
+  'GOAL' | 'OWN_GOAL' | 'PENALTY_GOAL' | 'MISSED_PENALTY' | 'YELLOW' | 'RED' | 'SUBSTITUTION';
+
+export type TeamStatKey = 'POSSESSION' | 'SHOTS' | 'SHOTS_ON_TARGET' | 'CORNERS';
+
+export interface ProviderMatchEvent {
+  readonly minute: number;
+  readonly extraMinute: number | null;
+  readonly teamRef: string;
+  readonly type: MatchEventType;
+  readonly playerName: string;
+  /** The assist for a goal, the player who came off for a substitution. */
+  readonly relatedPlayerName: string | null;
+}
+
+export interface ProviderTeamStat {
+  readonly teamRef: string;
+  readonly key: TeamStatKey;
+  readonly value: number;
+}
+
+export interface ProviderLineupPlayer extends ProviderSquadPlayer {
+  readonly gridRow: number | null;
+  readonly gridColumn: number | null;
+  /** The provider's match rating, 0-10, null before the player has one. */
+  readonly rating: number | null;
+}
+
+export interface ProviderLineup {
+  readonly teamRef: string;
+  readonly formation: string | null;
+  readonly players: readonly ProviderLineupPlayer[];
+}
+
+/** What a provider knows about one match beyond the fixture (09-match-details.md §3). */
+export interface ProviderMatchFacts {
+  /** The fixture as the same call returned it, when the provider sends it (a live score). */
+  readonly match: ProviderMatch | null;
+  readonly venue: string | null;
+  readonly minute: number | null;
+  readonly events: readonly ProviderMatchEvent[];
+  readonly teamStats: readonly ProviderTeamStat[];
+  readonly lineups: readonly ProviderLineup[];
+}
+
 export interface FootballDataProvider {
   readonly name: string;
   listCompetitions(): Promise<ProviderCompetition[]>;
   listFixtures(range: { readonly from: Date; readonly to: Date }): Promise<ProviderMatch[]>;
   getSquads(providerMatchId: string): Promise<ProviderSquadPlayer[]>;
+  /** `null` when the provider has no facts for this match (or none at all, like football-data.org free). */
+  getMatchFacts(providerMatchId: string): Promise<ProviderMatchFacts | null>;
 }
 
 /**

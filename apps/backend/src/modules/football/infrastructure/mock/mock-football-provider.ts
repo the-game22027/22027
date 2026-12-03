@@ -9,10 +9,12 @@ import type {
   FootballDataProvider,
   ProviderCompetition,
   ProviderMatch,
+  ProviderMatchFacts,
   ProviderSquadPlayer,
   ProviderTeam,
 } from '../../application/ports/football-data-provider';
 import { generateFixtures, generateSquad, type PlayerNames, type SeedCompetition } from './mock-fixtures';
+import { generateMatchFacts } from './mock-match-facts';
 
 const PROVIDER = 'mock';
 
@@ -57,6 +59,11 @@ export class MockFootballProvider implements FootballDataProvider {
     const fixture = (await this.fixtures()).find((candidate) => candidate.providerMatchId === providerMatchId);
     if (!fixture) throw new Error(`Unknown mock match ${providerMatchId}`);
     return [fixture.homeTeam, fixture.awayTeam].flatMap((team) => generateSquad(team, this.seed().names));
+  }
+
+  async getMatchFacts(providerMatchId: string): Promise<ProviderMatchFacts | null> {
+    const fixture = (await this.fixtures()).find((candidate) => candidate.providerMatchId === providerMatchId);
+    return fixture ? generateMatchFacts(fixture, this.seed().names, this.clock.now()) : null;
   }
 
   private async fixtures(): Promise<ProviderMatch[]> {

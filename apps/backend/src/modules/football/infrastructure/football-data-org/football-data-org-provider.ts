@@ -4,6 +4,7 @@ import type {
   FootballDataProvider,
   ProviderCompetition,
   ProviderMatch,
+  ProviderMatchFacts,
   ProviderSquadPlayer,
 } from '../../application/ports/football-data-provider';
 import { buildSeasonWindowForDate } from '../api-football/api-football-competitions';
@@ -70,5 +71,10 @@ export class FootballDataOrgProvider implements FootballDataProvider {
 
   getSquads(_providerMatchId: string): Promise<ProviderSquadPlayer[]> {
     return Promise.resolve([]);
+  }
+
+  /** The free plan has no events, stats, lineups or ratings (09-match-details.md §2). */
+  getMatchFacts(_providerMatchId: string): Promise<ProviderMatchFacts | null> {
+    return Promise.resolve(null);
   }
 }

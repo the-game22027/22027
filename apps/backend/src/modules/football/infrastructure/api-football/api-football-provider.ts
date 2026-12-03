@@ -5,6 +5,7 @@ import type {
   FootballDataProvider,
   ProviderCompetition,
   ProviderMatch,
+  ProviderMatchFacts,
   ProviderSquadPlayer,
 } from '../../application/ports/football-data-provider';
 import type { MatchStatus } from '../../domain/match-status';
@@ -13,6 +14,7 @@ import {
   buildProviderCompetition,
   resolveConfiguredApiFootballCompetitions,
 } from './api-football-competitions';
+import { mapApiFootballFixtureDetailToFacts } from './api-football-facts-mapper';
 import { ApiFootballHttpClient, ApiFootballPlanLimitError } from './api-football-http-client';
 import {
   isMatchEligibleForSquadFetch,
@@ -21,7 +23,7 @@ import {
   selectAllowedUtcDatesForSync,
   type SyncDateWindowSelection,
 } from './api-football-mapper';
-import type { ApiFootballFixtureItem, ApiFootballLineupItem } from './api-football-types';
+import type { ApiFootballFixtureDetailItem, ApiFootballFixtureItem, ApiFootballLineupItem } from './api-football-types';
 
 export const API_FOOTBALL_PROVIDER_NAME = 'api-football';
 
@@ -125,6 +127,15 @@ export class ApiFootballProvider implements FootballDataProvider {
       this.logger.warn(`Skipping lineups for fixture ${providerMatchId}: ${message}`);
       return [];
     }
+  }
+
+  /** One `/fixtures?id=` call: score, venue, minute, events, stats, lineups and ratings together. */
+  async getMatchFacts(providerMatchId: string): Promise<ProviderMatchFacts | null> {
+    const [item] = await this.client.fetchEndpointItems<ApiFootballFixtureDetailItem>('/fixtures', {
+      id: providerMatchId,
+    });
+    if (!item) return null;
+    return mapApiFootballFixtureDetailToFacts(item, this.competitionByLeagueId.get(item.league.id), this.clock.now());
   }
 
   private async fetchFixturesForDate(date: string): Promise<readonly ApiFootballFixtureItem[]> {
