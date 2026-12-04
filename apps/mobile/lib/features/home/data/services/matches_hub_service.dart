@@ -67,4 +67,24 @@ class MatchesHubService {
           limit: 20,
         ),
       );
+
+  Future<MatchTimelineDto> fetchTimeline(String matchId) =>
+      sendRequestAndReadData(
+        () => _footballApi.footballControllerTimelineV1(matchId: matchId),
+      );
+
+  Future<MatchLineupsDto> fetchLineups(String matchId) =>
+      sendRequestAndReadData(
+        () => _footballApi.footballControllerLineupsV1(matchId: matchId),
+      );
+
+  Future<MatchPreviewDto> fetchPreview(String matchId) =>
+      sendRequestAndReadData(
+        () => _footballApi.footballControllerPreviewV1(matchId: matchId),
+      );
+
+  Future<ManOfTheMatchDto> fetchManOfTheMatch(String matchId) =>
+      sendRequestAndReadData(
+        () => _footballApi.footballControllerManOfTheMatchV1(matchId: matchId),
+      );
 }

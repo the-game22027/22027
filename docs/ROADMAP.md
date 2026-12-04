@@ -18,7 +18,7 @@ flowchart LR
   P3 --> P7
   P6 --> P8[P8 Private battle rooms]
   P7 --> P8
-  P2 --> P9[P9 MOTM voting]
+  P2 --> P9[P9 MOTM prediction - see D.4]
   P4 --> P10[P10 Private leagues]
   P7 --> P10
   P1 --> P11[P11 Facebook + X adapters]
@@ -171,9 +171,16 @@ Split in three PRs (2026-11-21), in this order:
 - `battle_rooms` + members; topic and difficulty filters set by the host (ADR-0020, DEC-64); code generation; create/join/leave/remove/start/close endpoints; lobby pushes (`room:*`); host transfer; rematch back to `LOBBY` (DEC-42); idle timers + backstop sweeper; block checks on join; join rate limits.
 - **Exit:** concurrency tests (last seat, join vs start, double start); blocked user gets `ROOM_NOT_FOUND`; room survives an API restart and returns to `LOBBY`; two `maxPlayers` configs work (DEC-38); a room with 3 or more players plays a full battle and a rematch.
 
-### P9 — MOTM voting
-- Poll creation on `MatchFinished`, window from `ended_at`, votes with DB-clock window check, delayed close + sweeper, aggregation strategy registry, end-time correction handling.
-- **Exit:** votes at window edges behave per spec; lost delayed job still closes via sweeper; aggregation strategies swappable by config.
+### P9 — MOTM (replaced, 2026-12-03)
+- The community vote is dropped (ADR-0037). Man of the Match is a prediction pick, built in **D.4d** below.
+
+### D.4 — Match details data (design: `architecture/09-match-details.md`, 2026-12-03) ✅ built 2026-12-03
+- **D.4a** match facts (venue, live minute, events, team stats, lineups with grid and ratings): provider port, mock + API-Football adapters, storage, live sync.
+- **D.4b** `GET /v1/matches/{id}/timeline`, `/lineups`, `MatchDetail` fields.
+- **D.4c** `GET /v1/matches/{id}/preview`: head-to-head, form, table (mock, football-data.org, API-Football).
+- **D.4d** MOTM pick: opens with the lineups, locks at kickoff, winner = top rating; `GET /v1/matches/{id}/motm`.
+- **M2 details screen** in four states from the canvas.
+- **Exit:** with the mock provider every section of the four artboards shows real API data; with football-data.org the pre-match sections do; e2e covers the MOTM lock at kickoff.
 
 ### P10 — Private leagues
 - Leagues, members, invites (code), competitions (PREDICTIONS first, then BATTLES), `LeaguePolicy`, league leaderboard from the ledger.

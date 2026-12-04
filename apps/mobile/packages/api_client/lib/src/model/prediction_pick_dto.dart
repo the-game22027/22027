@@ -17,7 +17,17 @@ part 'prediction_pick_dto.g.dart';
 )
 class PredictionPickDto {
   /// Returns a new [PredictionPickDto] instance.
-  PredictionPickDto({this.away, this.home, this.outcome, required this.type});
+  PredictionPickDto({
+    this.away,
+
+    this.home,
+
+    this.outcome,
+
+    this.playerId,
+
+    required this.type,
+  });
 
   @JsonKey(name: r'away', required: false, includeIfNull: false)
   final num? away;
@@ -32,6 +42,9 @@ class PredictionPickDto {
     unknownEnumValue: PredictionPickDtoOutcomeEnum.unknownDefaultOpenApi,
   )
   final PredictionPickDtoOutcomeEnum? outcome;
+
+  @JsonKey(name: r'playerId', required: false, includeIfNull: false)
+  final String? playerId;
 
   @JsonKey(
     name: r'type',
@@ -48,11 +61,16 @@ class PredictionPickDto {
           other.away == away &&
           other.home == home &&
           other.outcome == outcome &&
+          other.playerId == playerId &&
           other.type == type;
 
   @override
   int get hashCode =>
-      away.hashCode + home.hashCode + outcome.hashCode + type.hashCode;
+      away.hashCode +
+      home.hashCode +
+      outcome.hashCode +
+      playerId.hashCode +
+      type.hashCode;
 
   factory PredictionPickDto.fromJson(Map<String, dynamic> json) =>
       _$PredictionPickDtoFromJson(json);
@@ -84,6 +102,8 @@ enum PredictionPickDtoOutcomeEnum {
 }
 
 enum PredictionPickDtoTypeEnum {
+  @JsonValue(r'MOTM')
+  MOTM(r'MOTM'),
   @JsonValue(r'EXACT_SCORE')
   EXACT_SCORE(r'EXACT_SCORE'),
   @JsonValue(r'RESULT')

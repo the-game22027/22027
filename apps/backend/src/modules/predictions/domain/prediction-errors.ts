@@ -27,6 +27,25 @@ export class MatchNotPredictableError extends DomainError {
   }
 }
 
+/** ADR-0037: the MOTM pick opens with the lineups. */
+export class MotmPickNotOpenError extends DomainError {
+  readonly code = 'MOTM_PICK_NOT_OPEN';
+  readonly kind = 'CONFLICT';
+
+  constructor() {
+    super('The Man of the Match pick opens when both lineups are out.');
+  }
+}
+
+export class MotmPlayerNotInLineupError extends DomainError {
+  readonly code = 'MOTM_PLAYER_NOT_IN_LINEUP';
+  readonly kind = 'UNPROCESSABLE';
+
+  constructor() {
+    super('Pick a player from one of the two lineups.');
+  }
+}
+
 export class PredictionNotFoundError extends DomainError {
   readonly code = 'NOT_FOUND';
   readonly kind = 'NOT_FOUND';

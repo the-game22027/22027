@@ -22,6 +22,8 @@ class CompetitionDto {
 
     required this.countryCode,
 
+    this.emblemUrl,
+
     required this.id,
 
     required this.isNationalTeams,
@@ -36,6 +38,10 @@ class CompetitionDto {
 
   @JsonKey(name: r'countryCode', required: true, includeIfNull: true)
   final String? countryCode;
+
+  /// The league logo; absent or null when the provider has none.
+  @JsonKey(name: r'emblemUrl', required: false, includeIfNull: false)
+  final String? emblemUrl;
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
   final String id;
@@ -55,6 +61,7 @@ class CompetitionDto {
       other is CompetitionDto &&
           other.code == code &&
           other.countryCode == countryCode &&
+          other.emblemUrl == emblemUrl &&
           other.id == id &&
           other.isNationalTeams == isNationalTeams &&
           other.name == name &&
@@ -64,6 +71,7 @@ class CompetitionDto {
   int get hashCode =>
       code.hashCode +
       (countryCode == null ? 0 : countryCode.hashCode) +
+      (emblemUrl == null ? 0 : emblemUrl.hashCode) +
       id.hashCode +
       isNationalTeams.hashCode +
       name.hashCode +

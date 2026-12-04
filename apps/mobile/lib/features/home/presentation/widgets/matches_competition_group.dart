@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/match_card_group.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -9,7 +10,8 @@ import 'package:the_game/features/home/presentation/widgets/hub_match_card_tile.
 import 'package:the_game/features/home/presentation/widgets/matches_competition_row.dart';
 
 /// One competition's matches on the selected day: a compact league header (crest, name, optional
-/// round, live indicator and match count) followed by its match cards stacked closely beneath it.
+/// round, live indicator and match count) followed by one shared card holding all matches of that
+/// league separated by dotted dividers.
 class MatchesCompetitionGroupSection extends StatelessWidget {
   const MatchesCompetitionGroupSection({
     required this.group,
@@ -48,7 +50,11 @@ class MatchesCompetitionGroupSection extends StatelessWidget {
             ),
             child: Row(
               children: [
-                CompetitionCrest(code: group.competitionCode, size: 24),
+                CompetitionCrest(
+                  code: group.competitionCode,
+                  emblemUrl: group.competitionEmblemUrl,
+                  size: 24,
+                ),
                 const SizedBox(width: MatchSpacing.small),
                 Expanded(
                   child: Text.rich(
@@ -91,21 +97,20 @@ class MatchesCompetitionGroupSection extends StatelessWidget {
               ],
             ),
           ),
-          for (var i = 0; i < group.matches.length; i++) ...[
-            if (i > 0) const SizedBox(height: MatchSpacing.small),
-            HubMatchCardTile(
-              match: group.matches[i],
-              ownPrediction: ownPredictions[group.matches[i].id],
-              nowUtc: nowUtc,
-              onAdjustPrediction: ({required isHome, required delta}) =>
-                  onAdjustPrediction(
-                    group.matches[i],
-                    isHome: isHome,
-                    delta: delta,
-                  ),
-              onTap: () => onOpenMatch(group.matches[i]),
-            ),
-          ],
+          MatchCardGroup(
+            children: [
+              for (final match in group.matches)
+                HubMatchCardTile(
+                  match: match,
+                  ownPrediction: ownPredictions[match.id],
+                  nowUtc: nowUtc,
+                  isEmbedded: true,
+                  onAdjustPrediction: ({required isHome, required delta}) =>
+                      onAdjustPrediction(match, isHome: isHome, delta: delta),
+                  onTap: () => onOpenMatch(match),
+                ),
+            ],
+          ),
         ],
       ),
     );

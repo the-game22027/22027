@@ -19,6 +19,7 @@ interface PredictionRow {
   updatedAt: Date;
   home: number;
   away: number;
+  motmPlayerId: string | null;
 }
 
 const toPrediction = ({ home, away, ...prediction }: PredictionRow): StoredPrediction => ({
@@ -39,7 +40,13 @@ const toOwnedPrediction = ({ userId, createdAt, ...row }: OwnedPredictionRow): O
 
 const OWNED_PREDICTION_COLUMNS = Prisma.sql`
   p.id::text, p.user_id::text AS "userId", p.match_id::text AS "matchId", p.status::text, p.revision,
-  p.created_at AS "createdAt", p.updated_at AS "updatedAt", pick.home_score AS home, pick.away_score AS away`;
+  p.created_at AS "createdAt", p.updated_at AS "updatedAt", pick.home_score AS home, pick.away_score AS away,
+  motm.player_id::text AS "motmPlayerId"`;
+
+/** Every prediction has its score pick; the MOTM pick is optional (ADR-0037). */
+const PICK_JOINS = Prisma.sql`
+  JOIN prediction_picks pick ON pick.prediction_id = p.id AND pick.pick_type = 'EXACT_SCORE'
+  LEFT JOIN prediction_picks motm ON motm.prediction_id = p.id AND motm.pick_type = 'MOTM'`;
 
 @Injectable()
 export class PrismaPredictionRepository implements PredictionRepository {
@@ -56,9 +63,9 @@ export class PrismaPredictionRepository implements PredictionRepository {
   async findForUpdate({ userId, matchId }: PredictionKey): Promise<StoredPrediction | null> {
     const rows = await this.txHost.tx.$queryRaw<PredictionRow[]>`
       SELECT p.id::text, p.match_id::text AS "matchId", p.status::text, p.revision, p.updated_at AS "updatedAt",
-             pick.home_score AS home, pick.away_score AS away
+             pick.home_score AS home, pick.away_score AS away, motm.player_id::text AS "motmPlayerId"
       FROM predictions p
-      JOIN prediction_picks pick ON pick.prediction_id = p.id AND pick.pick_type = 'EXACT_SCORE'
+      ${PICK_JOINS}
       WHERE p.user_id = ${userId}::uuid AND p.match_id = ${matchId}::uuid
       FOR UPDATE OF p`;
     return rows.length === 1 ? toPrediction(rows[0]) : null;
@@ -72,14 +79,33 @@ export class PrismaPredictionRepository implements PredictionRepository {
     return inserted === 1;
   }
 
-  async saveRevision({ predictionId, revisionId, revision, score, requestId }: PredictionRevisionWrite): Promise<void> {
+  async saveRevision({
+    predictionId,
+    revisionId,
+    revision,
+    score,
+    motmPlayerId,
+    requestId,
+  }: PredictionRevisionWrite): Promise<void> {
     const { tx } = this.txHost;
-    const picks = JSON.stringify([{ type: 'EXACT_SCORE', home: score.home, away: score.away }]);
+    const picks = JSON.stringify([
+      { type: 'EXACT_SCORE', home: score.home, away: score.away },
+      ...(motmPlayerId ? [{ type: 'MOTM', playerId: motmPlayerId }] : []),
+    ]);
     await tx.$executeRaw`
       INSERT INTO prediction_picks (prediction_id, pick_type, home_score, away_score)
       VALUES (${predictionId}::uuid, 'EXACT_SCORE', ${score.home}::smallint, ${score.away}::smallint)
       ON CONFLICT (prediction_id, pick_type)
       DO UPDATE SET home_score = EXCLUDED.home_score, away_score = EXCLUDED.away_score`;
+    if (motmPlayerId) {
+      await tx.$executeRaw`
+        INSERT INTO prediction_picks (prediction_id, pick_type, player_id)
+        VALUES (${predictionId}::uuid, 'MOTM', ${motmPlayerId}::uuid)
+        ON CONFLICT (prediction_id, pick_type) DO UPDATE SET player_id = EXCLUDED.player_id`;
+    } else {
+      await tx.$executeRaw`
+        DELETE FROM prediction_picks WHERE prediction_id = ${predictionId}::uuid AND pick_type = 'MOTM'`;
+    }
     await tx.$executeRaw`
       INSERT INTO prediction_revisions (id, prediction_id, revision, picks, submitted_at, request_id)
       VALUES (${revisionId}::uuid, ${predictionId}::uuid, ${revision}, ${picks}::jsonb, now(), ${requestId})`;
@@ -90,9 +116,9 @@ export class PrismaPredictionRepository implements PredictionRepository {
   async findOwn({ userId, matchId }: PredictionKey): Promise<StoredPrediction | null> {
     const rows = await this.txHost.tx.$queryRaw<PredictionRow[]>`
       SELECT p.id::text, p.match_id::text AS "matchId", p.status::text, p.revision, p.updated_at AS "updatedAt",
-             pick.home_score AS home, pick.away_score AS away
+             pick.home_score AS home, pick.away_score AS away, motm.player_id::text AS "motmPlayerId"
       FROM predictions p
-      JOIN prediction_picks pick ON pick.prediction_id = p.id AND pick.pick_type = 'EXACT_SCORE'
+      ${PICK_JOINS}
       WHERE p.user_id = ${userId}::uuid AND p.match_id = ${matchId}::uuid`;
     return rows.length === 1 ? toPrediction(rows[0]) : null;
   }
@@ -107,7 +133,7 @@ export class PrismaPredictionRepository implements PredictionRepository {
     const rows = await this.txHost.tx.$queryRaw<OwnedPredictionRow[]>`
       SELECT ${OWNED_PREDICTION_COLUMNS}
       FROM predictions p
-      JOIN prediction_picks pick ON pick.prediction_id = p.id AND pick.pick_type = 'EXACT_SCORE'
+      ${PICK_JOINS}
       WHERE p.match_id = ${matchId}::uuid AND p.user_id = ANY(${[...userIds]}::uuid[])
         ${afterUserId ? Prisma.sql`AND p.user_id > ${afterUserId}::uuid` : Prisma.empty}
       ORDER BY p.user_id
@@ -123,7 +149,7 @@ export class PrismaPredictionRepository implements PredictionRepository {
     const rows = await this.txHost.tx.$queryRaw<OwnedPredictionRow[]>`
       SELECT ${OWNED_PREDICTION_COLUMNS}
       FROM predictions p
-      JOIN prediction_picks pick ON pick.prediction_id = p.id AND pick.pick_type = 'EXACT_SCORE'
+      ${PICK_JOINS}
       WHERE p.user_id = ${userId}::uuid
         ${after ? Prisma.sql`AND (p.created_at, p.id) < (${after.createdAt}, ${after.id}::uuid)` : Prisma.empty}
       ORDER BY p.created_at DESC, p.id DESC

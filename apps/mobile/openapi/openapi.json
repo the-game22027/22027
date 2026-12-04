@@ -241,6 +241,11 @@
             "nullable": true,
             "type": "string"
           },
+          "emblemUrl": {
+            "description": "The league logo; absent or null when the provider has none.",
+            "nullable": true,
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -512,6 +517,33 @@
         ],
         "type": "object"
       },
+      "HeadToHeadDto": {
+        "properties": {
+          "awayWins": {
+            "type": "number"
+          },
+          "draws": {
+            "type": "number"
+          },
+          "homeWins": {
+            "type": "number"
+          },
+          "meetings": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/MeetingDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "meetings",
+          "homeWins",
+          "draws",
+          "awayWins"
+        ],
+        "type": "object"
+      },
       "IdentityDto": {
         "properties": {
           "id": {
@@ -738,6 +770,64 @@
         ],
         "type": "object"
       },
+      "LineupGridDto": {
+        "properties": {
+          "column": {
+            "type": "number"
+          },
+          "row": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "row",
+          "column"
+        ],
+        "type": "object"
+      },
+      "LineupPlayerDto": {
+        "properties": {
+          "grid": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LineupGridDto"
+              }
+            ],
+            "description": "Place on the pitch, keeper on row 1; null for the bench.",
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "playerId": {
+            "type": "string"
+          },
+          "position": {
+            "description": "`GK`, `DF`, `MF`, `FW`, or null.",
+            "nullable": true,
+            "type": "string"
+          },
+          "rating": {
+            "description": "The provider's match rating, 0-10; null before the player has one.",
+            "nullable": true,
+            "type": "number"
+          },
+          "shirtNumber": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "playerId",
+          "name",
+          "shirtNumber",
+          "position",
+          "grid",
+          "rating"
+        ],
+        "type": "object"
+      },
       "LoginDto": {
         "properties": {
           "device": {
@@ -766,9 +856,49 @@
         ],
         "type": "object"
       },
+      "ManOfTheMatchDto": {
+        "properties": {
+          "leaders": {
+            "description": "The top three by rating while the match is played.",
+            "items": {
+              "$ref": "#/components/schemas/MotmPlayerDto"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "ADR-0037: the pick waits for the lineups, is open until kickoff, then locked until the final ratings decide.",
+            "enum": [
+              "WAITING_FOR_LINEUPS",
+              "OPEN",
+              "LOCKED",
+              "DECIDED",
+              "NO_RESULT"
+            ],
+            "type": "string"
+          },
+          "winners": {
+            "description": "The highest rating at the end; several on a tie.",
+            "items": {
+              "$ref": "#/components/schemas/MotmPlayerDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "leaders",
+          "winners"
+        ],
+        "type": "object"
+      },
       "MatchCompetitionDto": {
         "properties": {
           "code": {
+            "type": "string"
+          },
+          "emblemUrl": {
+            "description": "The league logo; absent or null when the provider has none.",
+            "nullable": true,
             "type": "string"
           },
           "id": {
@@ -806,6 +936,15 @@
           "kickoffAt": {
             "type": "string"
           },
+          "lineupsAvailable": {
+            "description": "Both lineups are stored: the lineup and the MOTM pick can be shown.",
+            "type": "boolean"
+          },
+          "minute": {
+            "description": "The minute of play while the match is live.",
+            "nullable": true,
+            "type": "number"
+          },
           "predictable": {
             "type": "boolean"
           },
@@ -835,6 +974,11 @@
               "POSTPONED"
             ],
             "type": "string"
+          },
+          "venue": {
+            "description": "Stadium and city; null when the provider has none (09-match-details.md §7).",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -849,6 +993,74 @@
           "predictable",
           "endedAt",
           "serverTime"
+        ],
+        "type": "object"
+      },
+      "MatchEventDto": {
+        "properties": {
+          "extraMinute": {
+            "nullable": true,
+            "type": "number"
+          },
+          "minute": {
+            "type": "number"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "relatedPlayerName": {
+            "description": "The assist of a goal, or the player who came off for a substitution.",
+            "nullable": true,
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "HOME",
+              "AWAY"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "description": "`GOAL`, `OWN_GOAL`, `PENALTY_GOAL`, `MISSED_PENALTY`, `YELLOW`, `RED` or `SUBSTITUTION`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "side",
+          "minute",
+          "extraMinute",
+          "type",
+          "playerName",
+          "relatedPlayerName"
+        ],
+        "type": "object"
+      },
+      "MatchFormDto": {
+        "properties": {
+          "away": {
+            "$ref": "#/components/schemas/TeamFormDto"
+          },
+          "home": {
+            "$ref": "#/components/schemas/TeamFormDto"
+          }
+        },
+        "required": [
+          "home",
+          "away"
+        ],
+        "type": "object"
+      },
+      "MatchLineupsDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TeamLineupDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -868,6 +1080,28 @@
         "required": [
           "items",
           "nextCursor"
+        ],
+        "type": "object"
+      },
+      "MatchPreviewDto": {
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/MatchFormDto"
+          },
+          "headToHead": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HeadToHeadDto"
+              }
+            ],
+            "description": "Null until the provider was asked; football-data.org and API-Football have it, the mock too.",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "headToHead",
+          "form"
         ],
         "type": "object"
       },
@@ -926,6 +1160,28 @@
           "status",
           "score",
           "predictable"
+        ],
+        "type": "object"
+      },
+      "MatchTimelineDto": {
+        "properties": {
+          "items": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/MatchEventDto"
+            },
+            "type": "array"
+          },
+          "stats": {
+            "items": {
+              "$ref": "#/components/schemas/TeamStatDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "stats"
         ],
         "type": "object"
       },
@@ -1027,6 +1283,75 @@
           "favouriteTeamId",
           "identities",
           "privacy"
+        ],
+        "type": "object"
+      },
+      "MeetingDto": {
+        "properties": {
+          "awayScore": {
+            "type": "number"
+          },
+          "awayTeamName": {
+            "type": "string"
+          },
+          "competitionName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "homeScore": {
+            "type": "number"
+          },
+          "homeTeamName": {
+            "type": "string"
+          },
+          "kickoffAt": {
+            "type": "string"
+          },
+          "winner": {
+            "description": "The winner as seen from this match: `HOME` is this match's home team; null for a draw.",
+            "enum": [
+              "HOME",
+              "AWAY"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "winner",
+          "kickoffAt",
+          "homeTeamName",
+          "awayTeamName",
+          "homeScore",
+          "awayScore",
+          "competitionName"
+        ],
+        "type": "object"
+      },
+      "MotmPlayerDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "playerId": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "side": {
+            "enum": [
+              "HOME",
+              "AWAY"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "side",
+          "playerId",
+          "name",
+          "rating"
         ],
         "type": "object"
       },
@@ -1184,8 +1509,12 @@
             ],
             "type": "string"
           },
+          "playerId": {
+            "type": "string"
+          },
           "type": {
             "enum": [
+              "MOTM",
               "EXACT_SCORE",
               "RESULT"
             ],
@@ -1560,6 +1889,11 @@
           "home": {
             "type": "number"
           },
+          "playerId": {
+            "description": "The player of a `MOTM` pick, from one of the two lineups (ADR-0037).",
+            "format": "uuid",
+            "type": "string"
+          },
           "type": {
             "type": "string"
           }
@@ -1593,6 +1927,117 @@
           "name",
           "crestUrl",
           "type"
+        ],
+        "type": "object"
+      },
+      "TeamFormDto": {
+        "properties": {
+          "results": {
+            "description": "The last 5 finished matches before kickoff, newest first; a shoot-out is a draw.",
+            "items": {
+              "enum": [
+                "W",
+                "D",
+                "L"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "standing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamStandingDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "results",
+          "standing"
+        ],
+        "type": "object"
+      },
+      "TeamLineupDto": {
+        "properties": {
+          "bench": {
+            "items": {
+              "$ref": "#/components/schemas/LineupPlayerDto"
+            },
+            "type": "array"
+          },
+          "formation": {
+            "nullable": true,
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "HOME",
+              "AWAY"
+            ],
+            "type": "string"
+          },
+          "starters": {
+            "items": {
+              "$ref": "#/components/schemas/LineupPlayerDto"
+            },
+            "type": "array"
+          },
+          "teamId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "side",
+          "teamId",
+          "formation",
+          "starters",
+          "bench"
+        ],
+        "type": "object"
+      },
+      "TeamStandingDto": {
+        "properties": {
+          "competitionName": {
+            "type": "string"
+          },
+          "playedGames": {
+            "type": "number"
+          },
+          "points": {
+            "type": "number"
+          },
+          "position": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "position",
+          "points",
+          "playedGames",
+          "competitionName"
+        ],
+        "type": "object"
+      },
+      "TeamStatDto": {
+        "properties": {
+          "away": {
+            "type": "number"
+          },
+          "home": {
+            "type": "number"
+          },
+          "key": {
+            "description": "`POSSESSION` (percent), `SHOTS`, `SHOTS_ON_TARGET` or `CORNERS`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "home",
+          "away"
         ],
         "type": "object"
       },
@@ -3067,6 +3512,76 @@
         ]
       }
     },
+    "/v1/matches/{matchId}/lineups": {
+      "get": {
+        "operationId": "FootballController_lineups_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchLineupsDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/v1/matches/{matchId}/motm": {
+      "get": {
+        "operationId": "FootballController_manOfTheMatch_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManOfTheMatchDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "football"
+        ]
+      }
+    },
     "/v1/matches/{matchId}/prediction": {
       "get": {
         "operationId": "PredictionsController_getOwn_v1",
@@ -3198,6 +3713,41 @@
         ]
       }
     },
+    "/v1/matches/{matchId}/preview": {
+      "get": {
+        "operationId": "FootballController_preview_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchPreviewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "football"
+        ]
+      }
+    },
     "/v1/matches/{matchId}/squads": {
       "get": {
         "operationId": "FootballController_squads_v1",
@@ -3217,6 +3767,41 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SquadListDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/v1/matches/{matchId}/timeline": {
+      "get": {
+        "operationId": "FootballController_timeline_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchTimelineDto"
                 }
               }
             },

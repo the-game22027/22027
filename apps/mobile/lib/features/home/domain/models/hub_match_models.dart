@@ -19,6 +19,9 @@ abstract class HubCompetition with _$HubCompetition {
     required String id,
     required String name,
     required String code,
+
+    /// The league logo URL from the server; null shows [code] on a disc.
+    String? emblemUrl,
   }) = _HubCompetition;
 }
 
@@ -30,6 +33,9 @@ abstract class HubTeam with _$HubTeam {
     required String id,
     required String name,
     String? shortName,
+
+    /// The club or national team crest URL from the server.
+    String? crestUrl,
   }) = _HubTeam;
 
   /// Short 3-letter badge code for `MatchCard` and `Details` circles.
@@ -55,6 +61,7 @@ abstract class HubMatch with _$HubMatch {
     required String id,
     required String competitionId,
     required String competitionName,
+    String? competitionEmblemUrl,
     required HubTeam homeTeam,
     required HubTeam awayTeam,
     required DateTime kickoffAt,
@@ -75,5 +82,8 @@ abstract class HubOwnPrediction with _$HubOwnPrediction {
     required bool isLocked,
     int? points,
     String? explanation,
+
+    /// The Man of the Match pick (ADR-0037), or none.
+    String? motmPlayerId,
   }) = _HubOwnPrediction;
 }

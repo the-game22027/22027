@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HubCompetition {
 
- String get id; String get name; String get code;
+ String get id; String get name; String get code;/// The league logo URL from the server; null shows [code] on a disc.
+ String? get emblemUrl;
 /// Create a copy of HubCompetition
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +26,16 @@ $HubCompetitionCopyWith<HubCompetition> get copyWith => _$HubCompetitionCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubCompetition&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.code, code) || other.code == code));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubCompetition&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.code, code) || other.code == code)&&(identical(other.emblemUrl, emblemUrl) || other.emblemUrl == emblemUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,code);
+int get hashCode => Object.hash(runtimeType,id,name,code,emblemUrl);
 
 @override
 String toString() {
-  return 'HubCompetition(id: $id, name: $name, code: $code)';
+  return 'HubCompetition(id: $id, name: $name, code: $code, emblemUrl: $emblemUrl)';
 }
 
 
@@ -45,7 +46,7 @@ abstract mixin class $HubCompetitionCopyWith<$Res>  {
   factory $HubCompetitionCopyWith(HubCompetition value, $Res Function(HubCompetition) _then) = _$HubCompetitionCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String code
+ String id, String name, String code, String? emblemUrl
 });
 
 
@@ -62,12 +63,13 @@ class _$HubCompetitionCopyWithImpl<$Res>
 
 /// Create a copy of HubCompetition
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? code = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? code = null,Object? emblemUrl = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
-as String,
+as String,emblemUrl: freezed == emblemUrl ? _self.emblemUrl : emblemUrl // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -152,10 +154,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String code)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String code,  String? emblemUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HubCompetition() when $default != null:
-return $default(_that.id,_that.name,_that.code);case _:
+return $default(_that.id,_that.name,_that.code,_that.emblemUrl);case _:
   return orElse();
 
 }
@@ -173,10 +175,10 @@ return $default(_that.id,_that.name,_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String code)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String code,  String? emblemUrl)  $default,) {final _that = this;
 switch (_that) {
 case _HubCompetition():
-return $default(_that.id,_that.name,_that.code);case _:
+return $default(_that.id,_that.name,_that.code,_that.emblemUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -193,10 +195,10 @@ return $default(_that.id,_that.name,_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String code)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String code,  String? emblemUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _HubCompetition() when $default != null:
-return $default(_that.id,_that.name,_that.code);case _:
+return $default(_that.id,_that.name,_that.code,_that.emblemUrl);case _:
   return null;
 
 }
@@ -208,12 +210,14 @@ return $default(_that.id,_that.name,_that.code);case _:
 
 
 class _HubCompetition implements HubCompetition {
-  const _HubCompetition({required this.id, required this.name, required this.code});
+  const _HubCompetition({required this.id, required this.name, required this.code, this.emblemUrl});
   
 
 @override final  String id;
 @override final  String name;
 @override final  String code;
+/// The league logo URL from the server; null shows [code] on a disc.
+@override final  String? emblemUrl;
 
 /// Create a copy of HubCompetition
 /// with the given fields replaced by the non-null parameter values.
@@ -225,16 +229,16 @@ _$HubCompetitionCopyWith<_HubCompetition> get copyWith => __$HubCompetitionCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubCompetition&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.code, code) || other.code == code));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubCompetition&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.code, code) || other.code == code)&&(identical(other.emblemUrl, emblemUrl) || other.emblemUrl == emblemUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,code);
+int get hashCode => Object.hash(runtimeType,id,name,code,emblemUrl);
 
 @override
 String toString() {
-  return 'HubCompetition(id: $id, name: $name, code: $code)';
+  return 'HubCompetition(id: $id, name: $name, code: $code, emblemUrl: $emblemUrl)';
 }
 
 
@@ -245,7 +249,7 @@ abstract mixin class _$HubCompetitionCopyWith<$Res> implements $HubCompetitionCo
   factory _$HubCompetitionCopyWith(_HubCompetition value, $Res Function(_HubCompetition) _then) = __$HubCompetitionCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String code
+ String id, String name, String code, String? emblemUrl
 });
 
 
@@ -262,12 +266,13 @@ class __$HubCompetitionCopyWithImpl<$Res>
 
 /// Create a copy of HubCompetition
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? code = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? code = null,Object? emblemUrl = freezed,}) {
   return _then(_HubCompetition(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
-as String,
+as String,emblemUrl: freezed == emblemUrl ? _self.emblemUrl : emblemUrl // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -277,7 +282,8 @@ as String,
 /// @nodoc
 mixin _$HubTeam {
 
- String get id; String get name; String? get shortName;
+ String get id; String get name; String? get shortName;/// The club or national team crest URL from the server.
+ String? get crestUrl;
 /// Create a copy of HubTeam
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -288,16 +294,16 @@ $HubTeamCopyWith<HubTeam> get copyWith => _$HubTeamCopyWithImpl<HubTeam>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubTeam&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.shortName, shortName) || other.shortName == shortName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubTeam&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.shortName, shortName) || other.shortName == shortName)&&(identical(other.crestUrl, crestUrl) || other.crestUrl == crestUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,shortName);
+int get hashCode => Object.hash(runtimeType,id,name,shortName,crestUrl);
 
 @override
 String toString() {
-  return 'HubTeam(id: $id, name: $name, shortName: $shortName)';
+  return 'HubTeam(id: $id, name: $name, shortName: $shortName, crestUrl: $crestUrl)';
 }
 
 
@@ -308,7 +314,7 @@ abstract mixin class $HubTeamCopyWith<$Res>  {
   factory $HubTeamCopyWith(HubTeam value, $Res Function(HubTeam) _then) = _$HubTeamCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String? shortName
+ String id, String name, String? shortName, String? crestUrl
 });
 
 
@@ -325,11 +331,12 @@ class _$HubTeamCopyWithImpl<$Res>
 
 /// Create a copy of HubTeam
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? shortName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? shortName = freezed,Object? crestUrl = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,shortName: freezed == shortName ? _self.shortName : shortName // ignore: cast_nullable_to_non_nullable
+as String?,crestUrl: freezed == crestUrl ? _self.crestUrl : crestUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -415,10 +422,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? shortName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? shortName,  String? crestUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HubTeam() when $default != null:
-return $default(_that.id,_that.name,_that.shortName);case _:
+return $default(_that.id,_that.name,_that.shortName,_that.crestUrl);case _:
   return orElse();
 
 }
@@ -436,10 +443,10 @@ return $default(_that.id,_that.name,_that.shortName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? shortName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? shortName,  String? crestUrl)  $default,) {final _that = this;
 switch (_that) {
 case _HubTeam():
-return $default(_that.id,_that.name,_that.shortName);case _:
+return $default(_that.id,_that.name,_that.shortName,_that.crestUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -456,10 +463,10 @@ return $default(_that.id,_that.name,_that.shortName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? shortName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? shortName,  String? crestUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _HubTeam() when $default != null:
-return $default(_that.id,_that.name,_that.shortName);case _:
+return $default(_that.id,_that.name,_that.shortName,_that.crestUrl);case _:
   return null;
 
 }
@@ -471,12 +478,14 @@ return $default(_that.id,_that.name,_that.shortName);case _:
 
 
 class _HubTeam extends HubTeam {
-  const _HubTeam({required this.id, required this.name, this.shortName}): super._();
+  const _HubTeam({required this.id, required this.name, this.shortName, this.crestUrl}): super._();
   
 
 @override final  String id;
 @override final  String name;
 @override final  String? shortName;
+/// The club or national team crest URL from the server.
+@override final  String? crestUrl;
 
 /// Create a copy of HubTeam
 /// with the given fields replaced by the non-null parameter values.
@@ -488,16 +497,16 @@ _$HubTeamCopyWith<_HubTeam> get copyWith => __$HubTeamCopyWithImpl<_HubTeam>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubTeam&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.shortName, shortName) || other.shortName == shortName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubTeam&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.shortName, shortName) || other.shortName == shortName)&&(identical(other.crestUrl, crestUrl) || other.crestUrl == crestUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,shortName);
+int get hashCode => Object.hash(runtimeType,id,name,shortName,crestUrl);
 
 @override
 String toString() {
-  return 'HubTeam(id: $id, name: $name, shortName: $shortName)';
+  return 'HubTeam(id: $id, name: $name, shortName: $shortName, crestUrl: $crestUrl)';
 }
 
 
@@ -508,7 +517,7 @@ abstract mixin class _$HubTeamCopyWith<$Res> implements $HubTeamCopyWith<$Res> {
   factory _$HubTeamCopyWith(_HubTeam value, $Res Function(_HubTeam) _then) = __$HubTeamCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String? shortName
+ String id, String name, String? shortName, String? crestUrl
 });
 
 
@@ -525,11 +534,12 @@ class __$HubTeamCopyWithImpl<$Res>
 
 /// Create a copy of HubTeam
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? shortName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? shortName = freezed,Object? crestUrl = freezed,}) {
   return _then(_HubTeam(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,shortName: freezed == shortName ? _self.shortName : shortName // ignore: cast_nullable_to_non_nullable
+as String?,crestUrl: freezed == crestUrl ? _self.crestUrl : crestUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -800,7 +810,7 @@ as int,
 /// @nodoc
 mixin _$HubMatch {
 
- String get id; String get competitionId; String get competitionName; HubTeam get homeTeam; HubTeam get awayTeam; DateTime get kickoffAt; HubMatchStatus get status; bool get isPredictable; String? get roundLabel; HubMatchScore? get score; int? get liveMinute; int? get friendsPredictedCount;
+ String get id; String get competitionId; String get competitionName; String? get competitionEmblemUrl; HubTeam get homeTeam; HubTeam get awayTeam; DateTime get kickoffAt; HubMatchStatus get status; bool get isPredictable; String? get roundLabel; HubMatchScore? get score; int? get liveMinute; int? get friendsPredictedCount;
 /// Create a copy of HubMatch
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -811,16 +821,16 @@ $HubMatchCopyWith<HubMatch> get copyWith => _$HubMatchCopyWithImpl<HubMatch>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubMatch&&(identical(other.id, id) || other.id == id)&&(identical(other.competitionId, competitionId) || other.competitionId == competitionId)&&(identical(other.competitionName, competitionName) || other.competitionName == competitionName)&&(identical(other.homeTeam, homeTeam) || other.homeTeam == homeTeam)&&(identical(other.awayTeam, awayTeam) || other.awayTeam == awayTeam)&&(identical(other.kickoffAt, kickoffAt) || other.kickoffAt == kickoffAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.isPredictable, isPredictable) || other.isPredictable == isPredictable)&&(identical(other.roundLabel, roundLabel) || other.roundLabel == roundLabel)&&(identical(other.score, score) || other.score == score)&&(identical(other.liveMinute, liveMinute) || other.liveMinute == liveMinute)&&(identical(other.friendsPredictedCount, friendsPredictedCount) || other.friendsPredictedCount == friendsPredictedCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubMatch&&(identical(other.id, id) || other.id == id)&&(identical(other.competitionId, competitionId) || other.competitionId == competitionId)&&(identical(other.competitionName, competitionName) || other.competitionName == competitionName)&&(identical(other.competitionEmblemUrl, competitionEmblemUrl) || other.competitionEmblemUrl == competitionEmblemUrl)&&(identical(other.homeTeam, homeTeam) || other.homeTeam == homeTeam)&&(identical(other.awayTeam, awayTeam) || other.awayTeam == awayTeam)&&(identical(other.kickoffAt, kickoffAt) || other.kickoffAt == kickoffAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.isPredictable, isPredictable) || other.isPredictable == isPredictable)&&(identical(other.roundLabel, roundLabel) || other.roundLabel == roundLabel)&&(identical(other.score, score) || other.score == score)&&(identical(other.liveMinute, liveMinute) || other.liveMinute == liveMinute)&&(identical(other.friendsPredictedCount, friendsPredictedCount) || other.friendsPredictedCount == friendsPredictedCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,competitionId,competitionName,homeTeam,awayTeam,kickoffAt,status,isPredictable,roundLabel,score,liveMinute,friendsPredictedCount);
+int get hashCode => Object.hash(runtimeType,id,competitionId,competitionName,competitionEmblemUrl,homeTeam,awayTeam,kickoffAt,status,isPredictable,roundLabel,score,liveMinute,friendsPredictedCount);
 
 @override
 String toString() {
-  return 'HubMatch(id: $id, competitionId: $competitionId, competitionName: $competitionName, homeTeam: $homeTeam, awayTeam: $awayTeam, kickoffAt: $kickoffAt, status: $status, isPredictable: $isPredictable, roundLabel: $roundLabel, score: $score, liveMinute: $liveMinute, friendsPredictedCount: $friendsPredictedCount)';
+  return 'HubMatch(id: $id, competitionId: $competitionId, competitionName: $competitionName, competitionEmblemUrl: $competitionEmblemUrl, homeTeam: $homeTeam, awayTeam: $awayTeam, kickoffAt: $kickoffAt, status: $status, isPredictable: $isPredictable, roundLabel: $roundLabel, score: $score, liveMinute: $liveMinute, friendsPredictedCount: $friendsPredictedCount)';
 }
 
 
@@ -831,7 +841,7 @@ abstract mixin class $HubMatchCopyWith<$Res>  {
   factory $HubMatchCopyWith(HubMatch value, $Res Function(HubMatch) _then) = _$HubMatchCopyWithImpl;
 @useResult
 $Res call({
- String id, String competitionId, String competitionName, HubTeam homeTeam, HubTeam awayTeam, DateTime kickoffAt, HubMatchStatus status, bool isPredictable, String? roundLabel, HubMatchScore? score, int? liveMinute, int? friendsPredictedCount
+ String id, String competitionId, String competitionName, String? competitionEmblemUrl, HubTeam homeTeam, HubTeam awayTeam, DateTime kickoffAt, HubMatchStatus status, bool isPredictable, String? roundLabel, HubMatchScore? score, int? liveMinute, int? friendsPredictedCount
 });
 
 
@@ -848,12 +858,13 @@ class _$HubMatchCopyWithImpl<$Res>
 
 /// Create a copy of HubMatch
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? competitionId = null,Object? competitionName = null,Object? homeTeam = null,Object? awayTeam = null,Object? kickoffAt = null,Object? status = null,Object? isPredictable = null,Object? roundLabel = freezed,Object? score = freezed,Object? liveMinute = freezed,Object? friendsPredictedCount = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? competitionId = null,Object? competitionName = null,Object? competitionEmblemUrl = freezed,Object? homeTeam = null,Object? awayTeam = null,Object? kickoffAt = null,Object? status = null,Object? isPredictable = null,Object? roundLabel = freezed,Object? score = freezed,Object? liveMinute = freezed,Object? friendsPredictedCount = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,competitionId: null == competitionId ? _self.competitionId : competitionId // ignore: cast_nullable_to_non_nullable
 as String,competitionName: null == competitionName ? _self.competitionName : competitionName // ignore: cast_nullable_to_non_nullable
-as String,homeTeam: null == homeTeam ? _self.homeTeam : homeTeam // ignore: cast_nullable_to_non_nullable
+as String,competitionEmblemUrl: freezed == competitionEmblemUrl ? _self.competitionEmblemUrl : competitionEmblemUrl // ignore: cast_nullable_to_non_nullable
+as String?,homeTeam: null == homeTeam ? _self.homeTeam : homeTeam // ignore: cast_nullable_to_non_nullable
 as HubTeam,awayTeam: null == awayTeam ? _self.awayTeam : awayTeam // ignore: cast_nullable_to_non_nullable
 as HubTeam,kickoffAt: null == kickoffAt ? _self.kickoffAt : kickoffAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -977,10 +988,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String competitionId,  String competitionName,  HubTeam homeTeam,  HubTeam awayTeam,  DateTime kickoffAt,  HubMatchStatus status,  bool isPredictable,  String? roundLabel,  HubMatchScore? score,  int? liveMinute,  int? friendsPredictedCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String competitionId,  String competitionName,  String? competitionEmblemUrl,  HubTeam homeTeam,  HubTeam awayTeam,  DateTime kickoffAt,  HubMatchStatus status,  bool isPredictable,  String? roundLabel,  HubMatchScore? score,  int? liveMinute,  int? friendsPredictedCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HubMatch() when $default != null:
-return $default(_that.id,_that.competitionId,_that.competitionName,_that.homeTeam,_that.awayTeam,_that.kickoffAt,_that.status,_that.isPredictable,_that.roundLabel,_that.score,_that.liveMinute,_that.friendsPredictedCount);case _:
+return $default(_that.id,_that.competitionId,_that.competitionName,_that.competitionEmblemUrl,_that.homeTeam,_that.awayTeam,_that.kickoffAt,_that.status,_that.isPredictable,_that.roundLabel,_that.score,_that.liveMinute,_that.friendsPredictedCount);case _:
   return orElse();
 
 }
@@ -998,10 +1009,10 @@ return $default(_that.id,_that.competitionId,_that.competitionName,_that.homeTea
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String competitionId,  String competitionName,  HubTeam homeTeam,  HubTeam awayTeam,  DateTime kickoffAt,  HubMatchStatus status,  bool isPredictable,  String? roundLabel,  HubMatchScore? score,  int? liveMinute,  int? friendsPredictedCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String competitionId,  String competitionName,  String? competitionEmblemUrl,  HubTeam homeTeam,  HubTeam awayTeam,  DateTime kickoffAt,  HubMatchStatus status,  bool isPredictable,  String? roundLabel,  HubMatchScore? score,  int? liveMinute,  int? friendsPredictedCount)  $default,) {final _that = this;
 switch (_that) {
 case _HubMatch():
-return $default(_that.id,_that.competitionId,_that.competitionName,_that.homeTeam,_that.awayTeam,_that.kickoffAt,_that.status,_that.isPredictable,_that.roundLabel,_that.score,_that.liveMinute,_that.friendsPredictedCount);case _:
+return $default(_that.id,_that.competitionId,_that.competitionName,_that.competitionEmblemUrl,_that.homeTeam,_that.awayTeam,_that.kickoffAt,_that.status,_that.isPredictable,_that.roundLabel,_that.score,_that.liveMinute,_that.friendsPredictedCount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1018,10 +1029,10 @@ return $default(_that.id,_that.competitionId,_that.competitionName,_that.homeTea
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String competitionId,  String competitionName,  HubTeam homeTeam,  HubTeam awayTeam,  DateTime kickoffAt,  HubMatchStatus status,  bool isPredictable,  String? roundLabel,  HubMatchScore? score,  int? liveMinute,  int? friendsPredictedCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String competitionId,  String competitionName,  String? competitionEmblemUrl,  HubTeam homeTeam,  HubTeam awayTeam,  DateTime kickoffAt,  HubMatchStatus status,  bool isPredictable,  String? roundLabel,  HubMatchScore? score,  int? liveMinute,  int? friendsPredictedCount)?  $default,) {final _that = this;
 switch (_that) {
 case _HubMatch() when $default != null:
-return $default(_that.id,_that.competitionId,_that.competitionName,_that.homeTeam,_that.awayTeam,_that.kickoffAt,_that.status,_that.isPredictable,_that.roundLabel,_that.score,_that.liveMinute,_that.friendsPredictedCount);case _:
+return $default(_that.id,_that.competitionId,_that.competitionName,_that.competitionEmblemUrl,_that.homeTeam,_that.awayTeam,_that.kickoffAt,_that.status,_that.isPredictable,_that.roundLabel,_that.score,_that.liveMinute,_that.friendsPredictedCount);case _:
   return null;
 
 }
@@ -1033,12 +1044,13 @@ return $default(_that.id,_that.competitionId,_that.competitionName,_that.homeTea
 
 
 class _HubMatch implements HubMatch {
-  const _HubMatch({required this.id, required this.competitionId, required this.competitionName, required this.homeTeam, required this.awayTeam, required this.kickoffAt, required this.status, required this.isPredictable, this.roundLabel, this.score, this.liveMinute, this.friendsPredictedCount});
+  const _HubMatch({required this.id, required this.competitionId, required this.competitionName, this.competitionEmblemUrl, required this.homeTeam, required this.awayTeam, required this.kickoffAt, required this.status, required this.isPredictable, this.roundLabel, this.score, this.liveMinute, this.friendsPredictedCount});
   
 
 @override final  String id;
 @override final  String competitionId;
 @override final  String competitionName;
+@override final  String? competitionEmblemUrl;
 @override final  HubTeam homeTeam;
 @override final  HubTeam awayTeam;
 @override final  DateTime kickoffAt;
@@ -1059,16 +1071,16 @@ _$HubMatchCopyWith<_HubMatch> get copyWith => __$HubMatchCopyWithImpl<_HubMatch>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubMatch&&(identical(other.id, id) || other.id == id)&&(identical(other.competitionId, competitionId) || other.competitionId == competitionId)&&(identical(other.competitionName, competitionName) || other.competitionName == competitionName)&&(identical(other.homeTeam, homeTeam) || other.homeTeam == homeTeam)&&(identical(other.awayTeam, awayTeam) || other.awayTeam == awayTeam)&&(identical(other.kickoffAt, kickoffAt) || other.kickoffAt == kickoffAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.isPredictable, isPredictable) || other.isPredictable == isPredictable)&&(identical(other.roundLabel, roundLabel) || other.roundLabel == roundLabel)&&(identical(other.score, score) || other.score == score)&&(identical(other.liveMinute, liveMinute) || other.liveMinute == liveMinute)&&(identical(other.friendsPredictedCount, friendsPredictedCount) || other.friendsPredictedCount == friendsPredictedCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubMatch&&(identical(other.id, id) || other.id == id)&&(identical(other.competitionId, competitionId) || other.competitionId == competitionId)&&(identical(other.competitionName, competitionName) || other.competitionName == competitionName)&&(identical(other.competitionEmblemUrl, competitionEmblemUrl) || other.competitionEmblemUrl == competitionEmblemUrl)&&(identical(other.homeTeam, homeTeam) || other.homeTeam == homeTeam)&&(identical(other.awayTeam, awayTeam) || other.awayTeam == awayTeam)&&(identical(other.kickoffAt, kickoffAt) || other.kickoffAt == kickoffAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.isPredictable, isPredictable) || other.isPredictable == isPredictable)&&(identical(other.roundLabel, roundLabel) || other.roundLabel == roundLabel)&&(identical(other.score, score) || other.score == score)&&(identical(other.liveMinute, liveMinute) || other.liveMinute == liveMinute)&&(identical(other.friendsPredictedCount, friendsPredictedCount) || other.friendsPredictedCount == friendsPredictedCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,competitionId,competitionName,homeTeam,awayTeam,kickoffAt,status,isPredictable,roundLabel,score,liveMinute,friendsPredictedCount);
+int get hashCode => Object.hash(runtimeType,id,competitionId,competitionName,competitionEmblemUrl,homeTeam,awayTeam,kickoffAt,status,isPredictable,roundLabel,score,liveMinute,friendsPredictedCount);
 
 @override
 String toString() {
-  return 'HubMatch(id: $id, competitionId: $competitionId, competitionName: $competitionName, homeTeam: $homeTeam, awayTeam: $awayTeam, kickoffAt: $kickoffAt, status: $status, isPredictable: $isPredictable, roundLabel: $roundLabel, score: $score, liveMinute: $liveMinute, friendsPredictedCount: $friendsPredictedCount)';
+  return 'HubMatch(id: $id, competitionId: $competitionId, competitionName: $competitionName, competitionEmblemUrl: $competitionEmblemUrl, homeTeam: $homeTeam, awayTeam: $awayTeam, kickoffAt: $kickoffAt, status: $status, isPredictable: $isPredictable, roundLabel: $roundLabel, score: $score, liveMinute: $liveMinute, friendsPredictedCount: $friendsPredictedCount)';
 }
 
 
@@ -1079,7 +1091,7 @@ abstract mixin class _$HubMatchCopyWith<$Res> implements $HubMatchCopyWith<$Res>
   factory _$HubMatchCopyWith(_HubMatch value, $Res Function(_HubMatch) _then) = __$HubMatchCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String competitionId, String competitionName, HubTeam homeTeam, HubTeam awayTeam, DateTime kickoffAt, HubMatchStatus status, bool isPredictable, String? roundLabel, HubMatchScore? score, int? liveMinute, int? friendsPredictedCount
+ String id, String competitionId, String competitionName, String? competitionEmblemUrl, HubTeam homeTeam, HubTeam awayTeam, DateTime kickoffAt, HubMatchStatus status, bool isPredictable, String? roundLabel, HubMatchScore? score, int? liveMinute, int? friendsPredictedCount
 });
 
 
@@ -1096,12 +1108,13 @@ class __$HubMatchCopyWithImpl<$Res>
 
 /// Create a copy of HubMatch
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? competitionId = null,Object? competitionName = null,Object? homeTeam = null,Object? awayTeam = null,Object? kickoffAt = null,Object? status = null,Object? isPredictable = null,Object? roundLabel = freezed,Object? score = freezed,Object? liveMinute = freezed,Object? friendsPredictedCount = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? competitionId = null,Object? competitionName = null,Object? competitionEmblemUrl = freezed,Object? homeTeam = null,Object? awayTeam = null,Object? kickoffAt = null,Object? status = null,Object? isPredictable = null,Object? roundLabel = freezed,Object? score = freezed,Object? liveMinute = freezed,Object? friendsPredictedCount = freezed,}) {
   return _then(_HubMatch(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,competitionId: null == competitionId ? _self.competitionId : competitionId // ignore: cast_nullable_to_non_nullable
 as String,competitionName: null == competitionName ? _self.competitionName : competitionName // ignore: cast_nullable_to_non_nullable
-as String,homeTeam: null == homeTeam ? _self.homeTeam : homeTeam // ignore: cast_nullable_to_non_nullable
+as String,competitionEmblemUrl: freezed == competitionEmblemUrl ? _self.competitionEmblemUrl : competitionEmblemUrl // ignore: cast_nullable_to_non_nullable
+as String?,homeTeam: null == homeTeam ? _self.homeTeam : homeTeam // ignore: cast_nullable_to_non_nullable
 as HubTeam,awayTeam: null == awayTeam ? _self.awayTeam : awayTeam // ignore: cast_nullable_to_non_nullable
 as HubTeam,kickoffAt: null == kickoffAt ? _self.kickoffAt : kickoffAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -1150,7 +1163,8 @@ $HubMatchScoreCopyWith<$Res>? get score {
 /// @nodoc
 mixin _$HubOwnPrediction {
 
- int get homeGoals; int get awayGoals; bool get isLocked; int? get points; String? get explanation;
+ int get homeGoals; int get awayGoals; bool get isLocked; int? get points; String? get explanation;/// The Man of the Match pick (ADR-0037), or none.
+ String? get motmPlayerId;
 /// Create a copy of HubOwnPrediction
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1161,16 +1175,16 @@ $HubOwnPredictionCopyWith<HubOwnPrediction> get copyWith => _$HubOwnPredictionCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubOwnPrediction&&(identical(other.homeGoals, homeGoals) || other.homeGoals == homeGoals)&&(identical(other.awayGoals, awayGoals) || other.awayGoals == awayGoals)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&(identical(other.points, points) || other.points == points)&&(identical(other.explanation, explanation) || other.explanation == explanation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubOwnPrediction&&(identical(other.homeGoals, homeGoals) || other.homeGoals == homeGoals)&&(identical(other.awayGoals, awayGoals) || other.awayGoals == awayGoals)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&(identical(other.points, points) || other.points == points)&&(identical(other.explanation, explanation) || other.explanation == explanation)&&(identical(other.motmPlayerId, motmPlayerId) || other.motmPlayerId == motmPlayerId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,homeGoals,awayGoals,isLocked,points,explanation);
+int get hashCode => Object.hash(runtimeType,homeGoals,awayGoals,isLocked,points,explanation,motmPlayerId);
 
 @override
 String toString() {
-  return 'HubOwnPrediction(homeGoals: $homeGoals, awayGoals: $awayGoals, isLocked: $isLocked, points: $points, explanation: $explanation)';
+  return 'HubOwnPrediction(homeGoals: $homeGoals, awayGoals: $awayGoals, isLocked: $isLocked, points: $points, explanation: $explanation, motmPlayerId: $motmPlayerId)';
 }
 
 
@@ -1181,7 +1195,7 @@ abstract mixin class $HubOwnPredictionCopyWith<$Res>  {
   factory $HubOwnPredictionCopyWith(HubOwnPrediction value, $Res Function(HubOwnPrediction) _then) = _$HubOwnPredictionCopyWithImpl;
 @useResult
 $Res call({
- int homeGoals, int awayGoals, bool isLocked, int? points, String? explanation
+ int homeGoals, int awayGoals, bool isLocked, int? points, String? explanation, String? motmPlayerId
 });
 
 
@@ -1198,13 +1212,14 @@ class _$HubOwnPredictionCopyWithImpl<$Res>
 
 /// Create a copy of HubOwnPrediction
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? homeGoals = null,Object? awayGoals = null,Object? isLocked = null,Object? points = freezed,Object? explanation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? homeGoals = null,Object? awayGoals = null,Object? isLocked = null,Object? points = freezed,Object? explanation = freezed,Object? motmPlayerId = freezed,}) {
   return _then(_self.copyWith(
 homeGoals: null == homeGoals ? _self.homeGoals : homeGoals // ignore: cast_nullable_to_non_nullable
 as int,awayGoals: null == awayGoals ? _self.awayGoals : awayGoals // ignore: cast_nullable_to_non_nullable
 as int,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
 as bool,points: freezed == points ? _self.points : points // ignore: cast_nullable_to_non_nullable
 as int?,explanation: freezed == explanation ? _self.explanation : explanation // ignore: cast_nullable_to_non_nullable
+as String?,motmPlayerId: freezed == motmPlayerId ? _self.motmPlayerId : motmPlayerId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -1290,10 +1305,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int homeGoals,  int awayGoals,  bool isLocked,  int? points,  String? explanation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int homeGoals,  int awayGoals,  bool isLocked,  int? points,  String? explanation,  String? motmPlayerId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HubOwnPrediction() when $default != null:
-return $default(_that.homeGoals,_that.awayGoals,_that.isLocked,_that.points,_that.explanation);case _:
+return $default(_that.homeGoals,_that.awayGoals,_that.isLocked,_that.points,_that.explanation,_that.motmPlayerId);case _:
   return orElse();
 
 }
@@ -1311,10 +1326,10 @@ return $default(_that.homeGoals,_that.awayGoals,_that.isLocked,_that.points,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int homeGoals,  int awayGoals,  bool isLocked,  int? points,  String? explanation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int homeGoals,  int awayGoals,  bool isLocked,  int? points,  String? explanation,  String? motmPlayerId)  $default,) {final _that = this;
 switch (_that) {
 case _HubOwnPrediction():
-return $default(_that.homeGoals,_that.awayGoals,_that.isLocked,_that.points,_that.explanation);case _:
+return $default(_that.homeGoals,_that.awayGoals,_that.isLocked,_that.points,_that.explanation,_that.motmPlayerId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1331,10 +1346,10 @@ return $default(_that.homeGoals,_that.awayGoals,_that.isLocked,_that.points,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int homeGoals,  int awayGoals,  bool isLocked,  int? points,  String? explanation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int homeGoals,  int awayGoals,  bool isLocked,  int? points,  String? explanation,  String? motmPlayerId)?  $default,) {final _that = this;
 switch (_that) {
 case _HubOwnPrediction() when $default != null:
-return $default(_that.homeGoals,_that.awayGoals,_that.isLocked,_that.points,_that.explanation);case _:
+return $default(_that.homeGoals,_that.awayGoals,_that.isLocked,_that.points,_that.explanation,_that.motmPlayerId);case _:
   return null;
 
 }
@@ -1346,7 +1361,7 @@ return $default(_that.homeGoals,_that.awayGoals,_that.isLocked,_that.points,_tha
 
 
 class _HubOwnPrediction implements HubOwnPrediction {
-  const _HubOwnPrediction({required this.homeGoals, required this.awayGoals, required this.isLocked, this.points, this.explanation});
+  const _HubOwnPrediction({required this.homeGoals, required this.awayGoals, required this.isLocked, this.points, this.explanation, this.motmPlayerId});
   
 
 @override final  int homeGoals;
@@ -1354,6 +1369,8 @@ class _HubOwnPrediction implements HubOwnPrediction {
 @override final  bool isLocked;
 @override final  int? points;
 @override final  String? explanation;
+/// The Man of the Match pick (ADR-0037), or none.
+@override final  String? motmPlayerId;
 
 /// Create a copy of HubOwnPrediction
 /// with the given fields replaced by the non-null parameter values.
@@ -1365,16 +1382,16 @@ _$HubOwnPredictionCopyWith<_HubOwnPrediction> get copyWith => __$HubOwnPredictio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubOwnPrediction&&(identical(other.homeGoals, homeGoals) || other.homeGoals == homeGoals)&&(identical(other.awayGoals, awayGoals) || other.awayGoals == awayGoals)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&(identical(other.points, points) || other.points == points)&&(identical(other.explanation, explanation) || other.explanation == explanation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubOwnPrediction&&(identical(other.homeGoals, homeGoals) || other.homeGoals == homeGoals)&&(identical(other.awayGoals, awayGoals) || other.awayGoals == awayGoals)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&(identical(other.points, points) || other.points == points)&&(identical(other.explanation, explanation) || other.explanation == explanation)&&(identical(other.motmPlayerId, motmPlayerId) || other.motmPlayerId == motmPlayerId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,homeGoals,awayGoals,isLocked,points,explanation);
+int get hashCode => Object.hash(runtimeType,homeGoals,awayGoals,isLocked,points,explanation,motmPlayerId);
 
 @override
 String toString() {
-  return 'HubOwnPrediction(homeGoals: $homeGoals, awayGoals: $awayGoals, isLocked: $isLocked, points: $points, explanation: $explanation)';
+  return 'HubOwnPrediction(homeGoals: $homeGoals, awayGoals: $awayGoals, isLocked: $isLocked, points: $points, explanation: $explanation, motmPlayerId: $motmPlayerId)';
 }
 
 
@@ -1385,7 +1402,7 @@ abstract mixin class _$HubOwnPredictionCopyWith<$Res> implements $HubOwnPredicti
   factory _$HubOwnPredictionCopyWith(_HubOwnPrediction value, $Res Function(_HubOwnPrediction) _then) = __$HubOwnPredictionCopyWithImpl;
 @override @useResult
 $Res call({
- int homeGoals, int awayGoals, bool isLocked, int? points, String? explanation
+ int homeGoals, int awayGoals, bool isLocked, int? points, String? explanation, String? motmPlayerId
 });
 
 
@@ -1402,13 +1419,14 @@ class __$HubOwnPredictionCopyWithImpl<$Res>
 
 /// Create a copy of HubOwnPrediction
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? homeGoals = null,Object? awayGoals = null,Object? isLocked = null,Object? points = freezed,Object? explanation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? homeGoals = null,Object? awayGoals = null,Object? isLocked = null,Object? points = freezed,Object? explanation = freezed,Object? motmPlayerId = freezed,}) {
   return _then(_HubOwnPrediction(
 homeGoals: null == homeGoals ? _self.homeGoals : homeGoals // ignore: cast_nullable_to_non_nullable
 as int,awayGoals: null == awayGoals ? _self.awayGoals : awayGoals // ignore: cast_nullable_to_non_nullable
 as int,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
 as bool,points: freezed == points ? _self.points : points // ignore: cast_nullable_to_non_nullable
 as int?,explanation: freezed == explanation ? _self.explanation : explanation // ignore: cast_nullable_to_non_nullable
+as String?,motmPlayerId: freezed == motmPlayerId ? _self.motmPlayerId : motmPlayerId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

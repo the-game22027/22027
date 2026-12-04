@@ -91,9 +91,13 @@ Class | Method | HTTP request | Description
 [*DevApi*](doc/DevApi.md) | [**devControllerEchoV1**](doc/DevApi.md#devcontrollerechov1) | **POST** /v1/_dev/echo | 
 [*DevApi*](doc/DevApi.md) | [**devControllerSampleConflictV1**](doc/DevApi.md#devcontrollersampleconflictv1) | **GET** /v1/_dev/sample-conflict | 
 [*FootballApi*](doc/FootballApi.md) | [**footballControllerCompetitionsV1**](doc/FootballApi.md#footballcontrollercompetitionsv1) | **GET** /v1/competitions | 
+[*FootballApi*](doc/FootballApi.md) | [**footballControllerLineupsV1**](doc/FootballApi.md#footballcontrollerlineupsv1) | **GET** /v1/matches/{matchId}/lineups | 
+[*FootballApi*](doc/FootballApi.md) | [**footballControllerManOfTheMatchV1**](doc/FootballApi.md#footballcontrollermanofthematchv1) | **GET** /v1/matches/{matchId}/motm | 
 [*FootballApi*](doc/FootballApi.md) | [**footballControllerMatchV1**](doc/FootballApi.md#footballcontrollermatchv1) | **GET** /v1/matches/{matchId} | 
 [*FootballApi*](doc/FootballApi.md) | [**footballControllerMatchesV1**](doc/FootballApi.md#footballcontrollermatchesv1) | **GET** /v1/matches | 
+[*FootballApi*](doc/FootballApi.md) | [**footballControllerPreviewV1**](doc/FootballApi.md#footballcontrollerpreviewv1) | **GET** /v1/matches/{matchId}/preview | 
 [*FootballApi*](doc/FootballApi.md) | [**footballControllerSquadsV1**](doc/FootballApi.md#footballcontrollersquadsv1) | **GET** /v1/matches/{matchId}/squads | 
+[*FootballApi*](doc/FootballApi.md) | [**footballControllerTimelineV1**](doc/FootballApi.md#footballcontrollertimelinev1) | **GET** /v1/matches/{matchId}/timeline | 
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerMyRankV1**](doc/LeaderboardsApi.md#leaderboardscontrollermyrankv1) | **GET** /v1/leaderboards/{kind}/{periodKey}/me | 
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerPageV1**](doc/LeaderboardsApi.md#leaderboardscontrollerpagev1) | **GET** /v1/leaderboards/{kind}/{periodKey} | 
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerPeriodsV1**](doc/LeaderboardsApi.md#leaderboardscontrollerperiodsv1) | **GET** /v1/leaderboards/periods | 
@@ -143,6 +147,7 @@ Class | Method | HTTP request | Description
  - [FriendRequestDto](doc/FriendRequestDto.md)
  - [FriendRequestPageDto](doc/FriendRequestPageDto.md)
  - [GoogleSignInDto](doc/GoogleSignInDto.md)
+ - [HeadToHeadDto](doc/HeadToHeadDto.md)
  - [IdentityDto](doc/IdentityDto.md)
  - [InviteFriendsToRoomDto](doc/InviteFriendsToRoomDto.md)
  - [InviteResultDto](doc/InviteResultDto.md)
@@ -153,13 +158,23 @@ Class | Method | HTTP request | Description
  - [LeaderboardPeriodDto](doc/LeaderboardPeriodDto.md)
  - [LeaderboardPeriodListDto](doc/LeaderboardPeriodListDto.md)
  - [LeaderboardRowDto](doc/LeaderboardRowDto.md)
+ - [LineupGridDto](doc/LineupGridDto.md)
+ - [LineupPlayerDto](doc/LineupPlayerDto.md)
  - [LoginDto](doc/LoginDto.md)
+ - [ManOfTheMatchDto](doc/ManOfTheMatchDto.md)
  - [MatchCompetitionDto](doc/MatchCompetitionDto.md)
  - [MatchDetailDto](doc/MatchDetailDto.md)
+ - [MatchEventDto](doc/MatchEventDto.md)
+ - [MatchFormDto](doc/MatchFormDto.md)
+ - [MatchLineupsDto](doc/MatchLineupsDto.md)
  - [MatchPageDto](doc/MatchPageDto.md)
+ - [MatchPreviewDto](doc/MatchPreviewDto.md)
  - [MatchSummaryDto](doc/MatchSummaryDto.md)
+ - [MatchTimelineDto](doc/MatchTimelineDto.md)
  - [MatchmakingTicketDto](doc/MatchmakingTicketDto.md)
  - [MeDto](doc/MeDto.md)
+ - [MeetingDto](doc/MeetingDto.md)
+ - [MotmPlayerDto](doc/MotmPlayerDto.md)
  - [MyRankDto](doc/MyRankDto.md)
  - [PenaltiesDto](doc/PenaltiesDto.md)
  - [PlayStateBattleDto](doc/PlayStateBattleDto.md)
@@ -185,6 +200,10 @@ Class | Method | HTTP request | Description
  - [SubmitPredictionDto](doc/SubmitPredictionDto.md)
  - [SubmittedPickDto](doc/SubmittedPickDto.md)
  - [TeamDto](doc/TeamDto.md)
+ - [TeamFormDto](doc/TeamFormDto.md)
+ - [TeamLineupDto](doc/TeamLineupDto.md)
+ - [TeamStandingDto](doc/TeamStandingDto.md)
+ - [TeamStatDto](doc/TeamStatDto.md)
  - [UpdateBattleRoomDto](doc/UpdateBattleRoomDto.md)
  - [UpdateMeDto](doc/UpdateMeDto.md)
  - [UserProfileDto](doc/UserProfileDto.md)

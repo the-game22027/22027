@@ -13,6 +13,8 @@ abstract class _$PredictionPickDtoCWProxy {
 
   PredictionPickDto outcome(PredictionPickDtoOutcomeEnum? outcome);
 
+  PredictionPickDto playerId(String? playerId);
+
   PredictionPickDto type(PredictionPickDtoTypeEnum type);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `PredictionPickDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
@@ -25,6 +27,7 @@ abstract class _$PredictionPickDtoCWProxy {
     num? away,
     num? home,
     PredictionPickDtoOutcomeEnum? outcome,
+    String? playerId,
     PredictionPickDtoTypeEnum type,
   });
 }
@@ -46,6 +49,9 @@ class _$PredictionPickDtoCWProxyImpl implements _$PredictionPickDtoCWProxy {
       this(outcome: outcome);
 
   @override
+  PredictionPickDto playerId(String? playerId) => this(playerId: playerId);
+
+  @override
   PredictionPickDto type(PredictionPickDtoTypeEnum type) => this(type: type);
 
   @override
@@ -59,6 +65,7 @@ class _$PredictionPickDtoCWProxyImpl implements _$PredictionPickDtoCWProxy {
     Object? away = const $CopyWithPlaceholder(),
     Object? home = const $CopyWithPlaceholder(),
     Object? outcome = const $CopyWithPlaceholder(),
+    Object? playerId = const $CopyWithPlaceholder(),
     Object? type = const $CopyWithPlaceholder(),
   }) {
     return PredictionPickDto(
@@ -74,6 +81,10 @@ class _$PredictionPickDtoCWProxyImpl implements _$PredictionPickDtoCWProxy {
           ? _value.outcome
           // ignore: cast_nullable_to_non_nullable
           : outcome as PredictionPickDtoOutcomeEnum?,
+      playerId: playerId == const $CopyWithPlaceholder()
+          ? _value.playerId
+          // ignore: cast_nullable_to_non_nullable
+          : playerId as String?,
       type: type == const $CopyWithPlaceholder()
           ? _value.type
           // ignore: cast_nullable_to_non_nullable
@@ -107,6 +118,7 @@ PredictionPickDto _$PredictionPickDtoFromJson(Map<String, dynamic> json) =>
             unknownValue: PredictionPickDtoOutcomeEnum.unknownDefaultOpenApi,
           ),
         ),
+        playerId: $checkedConvert('playerId', (v) => v as String?),
         type: $checkedConvert(
           'type',
           (v) => $enumDecode(
@@ -124,6 +136,7 @@ Map<String, dynamic> _$PredictionPickDtoToJson(PredictionPickDto instance) =>
       'away': ?instance.away,
       'home': ?instance.home,
       'outcome': ?_$PredictionPickDtoOutcomeEnumEnumMap[instance.outcome],
+      'playerId': ?instance.playerId,
       'type': _$PredictionPickDtoTypeEnumEnumMap[instance.type]!,
     };
 
@@ -136,6 +149,7 @@ const _$PredictionPickDtoOutcomeEnumEnumMap = {
 };
 
 const _$PredictionPickDtoTypeEnumEnumMap = {
+  PredictionPickDtoTypeEnum.MOTM: 'MOTM',
   PredictionPickDtoTypeEnum.EXACT_SCORE: 'EXACT_SCORE',
   PredictionPickDtoTypeEnum.RESULT: 'RESULT',
   PredictionPickDtoTypeEnum.unknownDefaultOpenApi: 'unknown_default_open_api',

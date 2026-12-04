@@ -11,6 +11,8 @@ abstract class _$CompetitionDtoCWProxy {
 
   CompetitionDto countryCode(String? countryCode);
 
+  CompetitionDto emblemUrl(String? emblemUrl);
+
   CompetitionDto id(String id);
 
   CompetitionDto isNationalTeams(bool isNationalTeams);
@@ -28,6 +30,7 @@ abstract class _$CompetitionDtoCWProxy {
   CompetitionDto call({
     String code,
     String? countryCode,
+    String? emblemUrl,
     String id,
     bool isNationalTeams,
     String name,
@@ -47,6 +50,9 @@ class _$CompetitionDtoCWProxyImpl implements _$CompetitionDtoCWProxy {
   @override
   CompetitionDto countryCode(String? countryCode) =>
       this(countryCode: countryCode);
+
+  @override
+  CompetitionDto emblemUrl(String? emblemUrl) => this(emblemUrl: emblemUrl);
 
   @override
   CompetitionDto id(String id) => this(id: id);
@@ -71,6 +77,7 @@ class _$CompetitionDtoCWProxyImpl implements _$CompetitionDtoCWProxy {
   CompetitionDto call({
     Object? code = const $CopyWithPlaceholder(),
     Object? countryCode = const $CopyWithPlaceholder(),
+    Object? emblemUrl = const $CopyWithPlaceholder(),
     Object? id = const $CopyWithPlaceholder(),
     Object? isNationalTeams = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
@@ -85,6 +92,10 @@ class _$CompetitionDtoCWProxyImpl implements _$CompetitionDtoCWProxy {
           ? _value.countryCode
           // ignore: cast_nullable_to_non_nullable
           : countryCode as String?,
+      emblemUrl: emblemUrl == const $CopyWithPlaceholder()
+          ? _value.emblemUrl
+          // ignore: cast_nullable_to_non_nullable
+          : emblemUrl as String?,
       id: id == const $CopyWithPlaceholder()
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
@@ -131,6 +142,7 @@ CompetitionDto _$CompetitionDtoFromJson(Map<String, dynamic> json) =>
       final val = CompetitionDto(
         code: $checkedConvert('code', (v) => v as String),
         countryCode: $checkedConvert('countryCode', (v) => v as String?),
+        emblemUrl: $checkedConvert('emblemUrl', (v) => v as String?),
         id: $checkedConvert('id', (v) => v as String),
         isNationalTeams: $checkedConvert('isNationalTeams', (v) => v as bool),
         name: $checkedConvert('name', (v) => v as String),
@@ -143,6 +155,7 @@ Map<String, dynamic> _$CompetitionDtoToJson(CompetitionDto instance) =>
     <String, dynamic>{
       'code': instance.code,
       'countryCode': instance.countryCode,
+      'emblemUrl': ?instance.emblemUrl,
       'id': instance.id,
       'isNationalTeams': instance.isNationalTeams,
       'name': instance.name,

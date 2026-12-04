@@ -13,6 +13,7 @@ class HubMatchCardTile extends StatelessWidget {
     required this.onAdjustPrediction,
     required this.onTap,
     this.ownPrediction,
+    this.isEmbedded = false,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class HubMatchCardTile extends StatelessWidget {
   final void Function({required bool isHome, required int delta})
   onAdjustPrediction;
   final VoidCallback onTap;
+  final bool isEmbedded;
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +111,8 @@ class HubMatchCardTile extends StatelessWidget {
       awayName: match.awayTeam.name,
       homeCode: match.homeTeam.badgeCode,
       awayCode: match.awayTeam.badgeCode,
+      homeCrestUrl: match.homeTeam.crestUrl,
+      awayCrestUrl: match.awayTeam.crestUrl,
       kickoffLabel: kickoffLabel,
       pillLabel: pillLabel,
       homeScoreText: homeText,
@@ -132,6 +136,7 @@ class HubMatchCardTile extends StatelessWidget {
           ? () => onAdjustPrediction(isHome: false, delta: -1)
           : null,
       onTap: onTap,
+      isEmbedded: isEmbedded,
     );
   }
 

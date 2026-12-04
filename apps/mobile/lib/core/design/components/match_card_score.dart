@@ -29,9 +29,17 @@ class MatchCardScoreBody extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                MatchCardTeamRow(code: card.homeCode, name: card.homeName),
+                MatchCardTeamRow(
+                  code: card.homeCode,
+                  name: card.homeName,
+                  crestUrl: card.homeCrestUrl,
+                ),
                 const SizedBox(height: 6),
-                MatchCardTeamRow(code: card.awayCode, name: card.awayName),
+                MatchCardTeamRow(
+                  code: card.awayCode,
+                  name: card.awayName,
+                  crestUrl: card.awayCrestUrl,
+                ),
               ],
             ),
           ),
@@ -55,6 +63,7 @@ class MatchCardScoreBody extends StatelessWidget {
       MatchCardTeamRow(
         code: card.homeCode,
         name: card.homeName,
+        crestUrl: card.homeCrestUrl,
         trailing: MatchCardScoreStepper(
           scoreText: card.homeScoreText,
           digitColor: digitColor,
@@ -68,6 +77,7 @@ class MatchCardScoreBody extends StatelessWidget {
       MatchCardTeamRow(
         code: card.awayCode,
         name: card.awayName,
+        crestUrl: card.awayCrestUrl,
         trailing: MatchCardScoreStepper(
           scoreText: card.awayScoreText,
           digitColor: digitColor,
@@ -95,6 +105,7 @@ class MatchCardScoreBody extends StatelessWidget {
         MatchCardTeamRow(
           code: card.homeCode,
           name: card.homeName,
+          crestUrl: card.homeCrestUrl,
           isMuted: homeMuted,
           trailing: _ScoreDigit(text: card.homeScoreText, isMuted: homeMuted),
         ),
@@ -102,6 +113,7 @@ class MatchCardScoreBody extends StatelessWidget {
         MatchCardTeamRow(
           code: card.awayCode,
           name: card.awayName,
+          crestUrl: card.awayCrestUrl,
           isMuted: awayMuted,
           trailing: _ScoreDigit(text: card.awayScoreText, isMuted: awayMuted),
         ),

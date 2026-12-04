@@ -32,6 +32,7 @@ export class PrismaFootballReferenceRepository implements FootballReferenceRepos
       type: competition.type,
       countryCode: competition.countryCode,
       isNationalTeams: competition.isNationalTeams,
+      emblemUrl: competition.emblemUrl,
     };
     const { id: competitionId } = await this.txHost.tx.competition.upsert({
       where: { code: competition.code },

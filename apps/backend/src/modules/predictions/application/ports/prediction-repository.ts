@@ -9,6 +9,8 @@ export interface StoredPrediction {
   readonly revision: number;
   readonly updatedAt: Date;
   readonly score: ExactScore;
+  /** The Man of the Match pick (ADR-0037), or none. */
+  readonly motmPlayerId: string | null;
 }
 
 /** A prediction with its owner, for the read paths that show other players' predictions. */
@@ -27,6 +29,7 @@ export interface PredictionRevisionWrite {
   readonly revisionId: string;
   readonly revision: number;
   readonly score: ExactScore;
+  readonly motmPlayerId: string | null;
   readonly requestId: string | null;
 }
 

@@ -6925,5 +6925,298 @@
   "whoHoldsEndBackToRoom": "Back to room",
   "@whoHoldsEndBackToRoom": { "description": "End screen secondary button." },
   "whoHoldsEndPlayAnother": "Play another",
-  "@whoHoldsEndPlayAnother": { "description": "End screen primary button." }
+  "@whoHoldsEndPlayAnother": { "description": "End screen primary button." },
+  "matchDetailsKickoffIn": "In {hours} h {minutes} min",
+  "@matchDetailsKickoffIn": {
+    "description": "Match details screen (09-match-details.md, M2).",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "matchDetailsKickoffInMinutes": "Kickoff in {minutes} min",
+  "@matchDetailsKickoffInMinutes": {
+    "description": "Match details screen (09-match-details.md, M2).",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "matchDetailsLivePill": "Live · {minute}'",
+  "@matchDetailsLivePill": {
+    "description": "Match details screen (09-match-details.md, M2).",
+    "placeholders": {
+      "minute": {
+        "type": "int"
+      }
+    }
+  },
+  "matchDetailsLiveNoMinute": "Live",
+  "@matchDetailsLiveNoMinute": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEndedPill": "Full time",
+  "@matchDetailsEndedPill": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsYourPredictionTitle": "Your prediction",
+  "@matchDetailsYourPredictionTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsLocksAtKickoff": "Locks at kickoff",
+  "@matchDetailsLocksAtKickoff": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsSavePrediction": "Save prediction",
+  "@matchDetailsSavePrediction": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsSavedPrediction": "Saved · you can change it until kickoff",
+  "@matchDetailsSavedPrediction": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsHeadToHeadTitle": "Last time they met",
+  "@matchDetailsHeadToHeadTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsHeadToHeadSummary": "Draws {draws} · {count} played",
+  "@matchDetailsHeadToHeadSummary": {
+    "description": "Match details screen (09-match-details.md, M2).",
+    "placeholders": {
+      "draws": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchDetailsFormTitle": "Form",
+  "@matchDetailsFormTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsFormCaption": "Last 5 matches · newest first",
+  "@matchDetailsFormCaption": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsStanding": "Position {position} · {points} pts",
+  "@matchDetailsStanding": {
+    "description": "Match details screen (09-match-details.md, M2).",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "matchDetailsFormWinLetter": "W",
+  "@matchDetailsFormWinLetter": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsFormDrawLetter": "D",
+  "@matchDetailsFormDrawLetter": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsFormLossLetter": "L",
+  "@matchDetailsFormLossLetter": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsFormWin": "Win",
+  "@matchDetailsFormWin": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsFormDraw": "Draw",
+  "@matchDetailsFormDraw": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsFormLoss": "Loss",
+  "@matchDetailsFormLoss": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmTitle": "Man of the Match pick",
+  "@matchDetailsMotmTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmWaiting": "Opens when the lineups are out, about an hour before kickoff. Pick a starter or a sub.",
+  "@matchDetailsMotmWaiting": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmPickTitle": "Who's Man of the Match?",
+  "@matchDetailsMotmPickTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsLineupsOut": "Lineups out",
+  "@matchDetailsLineupsOut": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmRule": "Pick a starter or a sub. It locks at kickoff; the top-rated player at the end wins.",
+  "@matchDetailsMotmRule": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsStarters": "Starters",
+  "@matchDetailsStarters": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsBench": "Bench",
+  "@matchDetailsBench": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmYourPick": "Your pick: {name}",
+  "@matchDetailsMotmYourPick": {
+    "description": "Match details screen (09-match-details.md, M2).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchDetailsMotmNoPick": "No pick yet",
+  "@matchDetailsMotmNoPick": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsSave": "Save",
+  "@matchDetailsSave": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsSavedShort": "Saved",
+  "@matchDetailsSavedShort": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmRaceTitle": "Man of the Match race",
+  "@matchDetailsMotmRaceTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmRaceCaption": "By rating so far",
+  "@matchDetailsMotmRaceCaption": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmYourChoiceTag": "Your pick",
+  "@matchDetailsMotmYourChoiceTag": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmWinnerTitle": "Man of the Match",
+  "@matchDetailsMotmWinnerTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmWinnerCaption": "Highest rating in the match",
+  "@matchDetailsMotmWinnerCaption": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmPickRight": "Right",
+  "@matchDetailsMotmPickRight": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmPickWrong": "Wrong",
+  "@matchDetailsMotmPickWrong": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmNoResult": "No Man of the Match: no player ratings for this match.",
+  "@matchDetailsMotmNoResult": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEventsTitle": "Match events",
+  "@matchDetailsEventsTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEventGoal": "Goal",
+  "@matchDetailsEventGoal": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEventOwnGoal": "Own goal",
+  "@matchDetailsEventOwnGoal": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEventPenaltyGoal": "Penalty",
+  "@matchDetailsEventPenaltyGoal": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEventMissedPenalty": "Missed penalty",
+  "@matchDetailsEventMissedPenalty": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEventYellowCard": "Yellow card",
+  "@matchDetailsEventYellowCard": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEventRedCard": "Red card",
+  "@matchDetailsEventRedCard": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEventSubstitution": "Substitution",
+  "@matchDetailsEventSubstitution": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsEventAssist": "Assist {name}",
+  "@matchDetailsEventAssist": {
+    "description": "Match details screen (09-match-details.md, M2).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchDetailsEventSubstitutedFor": "For {name}",
+  "@matchDetailsEventSubstitutedFor": {
+    "description": "Match details screen (09-match-details.md, M2).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchDetailsStatsLiveTitle": "The numbers so far",
+  "@matchDetailsStatsLiveTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsStatsTitle": "The numbers",
+  "@matchDetailsStatsTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsStatPossession": "Possession",
+  "@matchDetailsStatPossession": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsStatShots": "Shots",
+  "@matchDetailsStatShots": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsStatShotsOnTarget": "On target",
+  "@matchDetailsStatShotsOnTarget": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsStatCorners": "Corners",
+  "@matchDetailsStatCorners": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsLineupTitle": "Lineups",
+  "@matchDetailsLineupTitle": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsScorePredictionLine": "Your score prediction",
+  "@matchDetailsScorePredictionLine": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsMotmPredictionLine": "Your Man of the Match",
+  "@matchDetailsMotmPredictionLine": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsPredictionExact": "Spot on!",
+  "@matchDetailsPredictionExact": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsPredictionMissed": "Not this time",
+  "@matchDetailsPredictionMissed": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "matchDetailsPredictionNone": "You didn't predict this match",
+  "@matchDetailsPredictionNone": {
+    "description": "Match details screen (09-match-details.md, M2)."
+  }
 }

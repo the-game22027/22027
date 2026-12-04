@@ -125,6 +125,17 @@ describe('loadConfig', () => {
     expect(config.footballSync.apiFootball.maxSquadRequestsPerSync).toBe(10);
   });
 
+  it('requires FOOTBALL_DATA_ORG_KEY when FOOTBALL_PROVIDER is football-data-org', () => {
+    expect(issuesOf({ ...valid, FOOTBALL_PROVIDER: 'football-data-org' })).toContain('FOOTBALL_DATA_ORG_KEY');
+    const config = loadConfig({
+      ...valid,
+      FOOTBALL_PROVIDER: 'football-data-org',
+      FOOTBALL_DATA_ORG_KEY: 'secret-key',
+    });
+    expect(config.footballSync.provider).toBe('football-data-org');
+    expect(config.footballSync.footballDataOrg.baseUrl).toBe('https://api.football-data.org/v4');
+  });
+
   it('requires API_FOOTBALL_KEY when FOOTBALL_PROVIDER is api-football', () => {
     expect(issuesOf({ ...valid, FOOTBALL_PROVIDER: 'api-football' })).toContain('API_FOOTBALL_KEY');
     expect(issuesOf({ ...valid, FOOTBALL_PROVIDER: 'api-football', API_FOOTBALL_KEY: '' })).toContain(

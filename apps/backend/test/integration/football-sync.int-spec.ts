@@ -45,6 +45,21 @@ describe('football sync with the mock provider', () => {
     expect(await prisma.match.count({ where: { ...mockMatches, squad: { none: {} } } })).toBe(0);
   });
 
+  it('stores the league tables and the head-to-head of matches in the coming week', async () => {
+    const league = await prisma.competition.findUniqueOrThrow({ where: { code: 'ENG-PL' } });
+    const table = await prisma.competitionStanding.findMany({
+      where: { competitionId: league.id },
+      orderBy: { position: 'asc' },
+    });
+    expect(table).toHaveLength(6);
+    expect(table.map((row) => row.position)).toEqual([1, 2, 3, 4, 5, 6]);
+
+    const soon = await prisma.match.findFirstOrThrow({
+      where: { ...mockMatches, status: 'SCHEDULED', headToHeadFetchedAt: { not: null } },
+    });
+    expect(Array.isArray(soon.headToHead)).toBe(true);
+  });
+
   it('a second run creates nothing and announces nothing', async () => {
     const before = {
       matches: await prisma.match.count({ where: mockMatches }),

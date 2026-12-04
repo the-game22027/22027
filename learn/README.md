@@ -213,6 +213,8 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/password-hashing-and-lockout](backend/password-hashing-and-lockout.md) | ADR-0031 | argon2id behind a limiter, one error for every failure, known devices so strangers cannot lock the owner out |
 | [backend/expire-on-read](backend/expire-on-read.md) | P8e | Save `expires_at` and filter on every read instead of a timer per row; tidy the status when the row is touched anyway |
 | [backend/optional-external-adapter-quota-guard](backend/optional-external-adapter-quota-guard.md) | P2+ | Plug a rate-limited API behind the provider port and cap days/lineups inside the adapter |
+| [backend/rate-limit-by-spacing-calls](backend/rate-limit-by-spacing-calls.md) | P2+ | Respect a provider's calls-per-minute limit by spacing calls in the client |
+| [backend/replace-the-set-on-every-sync](backend/replace-the-set-on-every-sync.md) | D.4 | Store the provider's current list exactly: delete and insert in one transaction |
 | [mobile/keep-private-data-private-until-the-reveal](mobile/keep-private-data-private-until-the-reveal.md) | N13 | In a hidden-information game the app keeps your own entries and the others' counts, never their text |
 | [backend/one-event-one-copy-per-viewer](backend/one-event-one-copy-per-viewer.md) | N12 | Build each viewer's copy of an event on the server; never send the full one and hide parts in the app |
 | [backend/idempotency-key-per-command](backend/idempotency-key-per-command.md) | N13 | One clientMsgId covers one command: rows that belong to no command are saved with a null id |
@@ -226,6 +228,8 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/wireless-debugging-and-adb-reverse](mobile/wireless-debugging-and-adb-reverse.md) | M0 | The phone calls the laptop's backend at `localhost` through the ADB link |
 | [mobile/a-ripple-needs-a-material-above-the-fill](mobile/a-ripple-needs-a-material-above-the-fill.md) | M2 | A press ripple hidden by a card's fill: where the Material must sit |
 | [mobile/go-back-instead-of-pushing-a-copy](mobile/go-back-instead-of-pushing-a-copy.md) | M2 | Two screens that open each other: return to the open one, never push a copy |
+| [mobile/network-image-with-a-fallback](mobile/network-image-with-a-fallback.md) | M2 | A logo from a URL: show the code while it loads, when it is missing or broken |
+| [mobile/left-to-right-inside-arabic](mobile/left-to-right-inside-arabic.md) | M2 | `4-3-3` shows as `3-3-4` in Arabic: isolate left-to-right tokens |
 | [data/unknown-is-not-zero](data/unknown-is-not-zero.md) | N12 | A count we cannot prove is null, never 0 |
 | [data/a-question-needs-a-reason-to-be-true](data/a-question-needs-a-reason-to-be-true.md) | data | Fame floor, complete data, no giveaway, rotate the templates: the filters in front of a generated question |
 | [backend/server-ticker-and-seat-deadlines](backend/server-ticker-and-seat-deadlines.md) | N14 | Pure rules reschedule one flip ticker and scoped per-seat timers via `SCHEDULE` / `CANCEL` effects |

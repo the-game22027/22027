@@ -1,5 +1,15 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsInt, IsOptional, IsString, MaxLength, Min, ValidateNested } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { PublicUserDto } from '@modules/users';
 
 export class SubmittedPickDto {
@@ -13,6 +23,11 @@ export class SubmittedPickDto {
   @IsOptional()
   @IsInt()
   away?: number;
+
+  /** The player of a `MOTM` pick, from one of the two lineups (ADR-0037). */
+  @IsOptional()
+  @IsUUID()
+  playerId?: string;
 }
 
 export class SubmitPredictionDto {
@@ -24,10 +39,11 @@ export class SubmitPredictionDto {
 }
 
 export class PredictionPickDto {
-  type!: 'EXACT_SCORE' | 'RESULT';
+  type!: 'EXACT_SCORE' | 'RESULT' | 'MOTM';
   home?: number;
   away?: number;
   outcome?: 'HOME' | 'DRAW' | 'AWAY';
+  playerId?: string;
 }
 
 export class PredictionDto {
