@@ -117,13 +117,15 @@ GameRoundEvent parseWhoHoldsEvent(
         counts: readIntMap(data.readObject('counts')),
       );
     case 'whoHolds:star':
+      // `stars` is every player's total (`{ [id]: n }`, WEBSOCKET.md §4); only the winner's changes.
+      final starWinnerId = data.readString('participantId');
       return WhoHoldsStarEarned(
         serverTime: header.serverTime,
         battleId: header.battleId,
         seq: header.seq,
         roundNo: roundNo,
-        participantId: data.readString('participantId'),
-        stars: data.readInt('stars'),
+        participantId: starWinnerId,
+        stars: readIntMap(data.readObject('stars'))[starWinnerId] ?? 0,
         counts: readIntMap(data.readObject('counts')),
       );
     case 'whoHolds:left':

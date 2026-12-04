@@ -140,7 +140,7 @@ void main() {
         event('whoHolds:star', 7, {
           'roundNo': 1,
           'participantId': 'p-human',
-          'stars': 1,
+          'stars': {'p-human': 1, 'p-bot': 0, 'p-third': 0},
           'counts': {'p-human': 0, 'p-bot': 0, 'p-third': 0},
         }),
       ]);
