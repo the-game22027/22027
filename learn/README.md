@@ -228,3 +228,5 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/go-back-instead-of-pushing-a-copy](mobile/go-back-instead-of-pushing-a-copy.md) | M2 | Two screens that open each other: return to the open one, never push a copy |
 | [data/unknown-is-not-zero](data/unknown-is-not-zero.md) | N12 | A count we cannot prove is null, never 0 |
 | [data/a-question-needs-a-reason-to-be-true](data/a-question-needs-a-reason-to-be-true.md) | data | Fame floor, complete data, no giveaway, rotate the templates: the filters in front of a generated question |
+| [backend/server-ticker-and-seat-deadlines](backend/server-ticker-and-seat-deadlines.md) | N14 | Pure rules reschedule one flip ticker and scoped per-seat timers via `SCHEDULE` / `CANCEL` effects |
+| [mobile/3d-flip-and-reduced-motion](mobile/3d-flip-and-reduced-motion.md) | N14 | `Transform` perspective `rotateY` swaps faces at 90°, counter-mirrors the front, and cross-fades under reduced motion |
