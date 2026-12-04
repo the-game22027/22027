@@ -91,7 +91,7 @@ void main() {
         'cardNo': 2,
         'entity': {'id': 'ent-drogba', 'name': 'دروجبا'},
         'openTiles': 2,
-        'points': 3,
+        'points': {'p-human': 3},
         'counts': {'p-human': 3, 'p-bot': 0, 'p-third': 0},
       }),
     ]);
@@ -123,7 +123,7 @@ void main() {
         'participantId': 'p-human',
         'cardNo': 1,
         'entity': {'id': 'ent-zidane', 'name': 'زيدان'},
-        'points': 2,
+        'points': {'p-human': 2},
         'counts': {'p-human': 2, 'p-bot': 0, 'p-third': 0},
       }),
     ]);

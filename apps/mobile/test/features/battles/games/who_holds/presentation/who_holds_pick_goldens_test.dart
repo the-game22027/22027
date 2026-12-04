@@ -94,7 +94,7 @@ void main() {
           roomCode: 'K7M2QX',
           refusal: WhoHoldsPickResult(
             accepted: false,
-            refusalCode: 'CONDITION_NOT_MET',
+            refusalCode: 'PLAYER_MISSES_CONDITION',
             missingConditions: const [1],
             typedText: isAr ? 'بوفون' : 'Buffon',
           ),

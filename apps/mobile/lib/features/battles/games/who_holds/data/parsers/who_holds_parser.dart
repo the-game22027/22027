@@ -79,17 +79,18 @@ GameRoundEvent parseWhoHoldsEvent(
         nextFlipAt: data.readTimestamp('nextFlipAt'),
       );
     case 'whoHolds:named':
+      final guesserId = data.readString('guesserId');
       return WhoHoldsCardNamed(
         serverTime: header.serverTime,
         battleId: header.battleId,
         seq: header.seq,
         roundNo: roundNo,
-        guesserId: data.readString('guesserId'),
+        guesserId: guesserId,
         participantId: data.readString('participantId'),
         cardNo: data.readInt('cardNo'),
         entityName: data.readObject('entity').readString('name'),
         openTiles: data.readInt('openTiles'),
-        points: data.readInt('points'),
+        points: readIntMap(data.readObject('points'))[guesserId] ?? 0,
         counts: readIntMap(data.readObject('counts')),
       );
     case 'whoHolds:missed':
@@ -103,15 +104,16 @@ GameRoundEvent parseWhoHoldsEvent(
         cardNo: data.readInt('cardNo'),
       );
     case 'whoHolds:survived':
+      final participantId = data.readString('participantId');
       return WhoHoldsCardSurvived(
         serverTime: header.serverTime,
         battleId: header.battleId,
         seq: header.seq,
         roundNo: roundNo,
-        participantId: data.readString('participantId'),
+        participantId: participantId,
         cardNo: data.readInt('cardNo'),
         entityName: data.readObject('entity').readString('name'),
-        points: data.readInt('points'),
+        points: readIntMap(data.readObject('points'))[participantId] ?? 0,
         counts: readIntMap(data.readObject('counts')),
       );
     case 'whoHolds:star':

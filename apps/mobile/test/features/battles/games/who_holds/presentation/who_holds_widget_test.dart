@@ -113,11 +113,11 @@ void main() {
     tester,
   ) async {
     final codes = [
-      'CONDITION_NOT_MET',
-      'PROFILE_INCOMPLETE',
-      'UNKNOWN_PLAYER',
-      'CARD_ALREADY_TAKEN',
-      'BELOW_FAME_FLOOR',
+      'PLAYER_MISSES_CONDITION',
+      'PLAYER_FACTS_INCOMPLETE',
+      'PLAYER_NOT_FOUND',
+      'PLAYER_TAKEN',
+      'PLAYER_TOO_OBSCURE',
     ];
     final round = WhoHoldsRound(
       roundNo: 1,

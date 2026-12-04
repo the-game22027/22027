@@ -36,20 +36,20 @@ void main() {
   }
 
   test(
-    'pickCard returns missing condition indices on CONDITION_NOT_MET',
+    'pickCard returns missing condition indices on PLAYER_MISSES_CONDITION',
     () async {
       final (actions, round) = await startPicking();
       harness.socket.answerCommand = (_, _) => const BattleCommandRejected(
-        'CONDITION_NOT_MET',
+        'PLAYER_MISSES_CONDITION',
         data: {
-          'missing': [1],
+          'conditions': [1],
         },
       );
 
       final result = await actions.pickCard('بوفون');
 
       expect(result.accepted, isFalse);
-      expect(result.refusalCode, 'CONDITION_NOT_MET');
+      expect(result.refusalCode, 'PLAYER_MISSES_CONDITION');
       expect(result.missingConditions, [1]);
       expect(round().myCard, isNull);
     },

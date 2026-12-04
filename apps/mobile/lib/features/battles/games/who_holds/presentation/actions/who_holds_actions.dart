@@ -48,7 +48,7 @@ class WhoHoldsActions {
       'answer': {'text': text},
     });
     if (result is BattleCommandRejected) {
-      final rawMissing = result.data['missing'];
+      final rawMissing = result.data['conditions'];
       final missing = rawMissing is List
           ? [
               for (final item in rawMissing)

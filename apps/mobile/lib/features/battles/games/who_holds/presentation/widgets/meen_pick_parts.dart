@@ -112,7 +112,7 @@ class MeenRefusalBanner extends StatelessWidget {
 ) {
   final player = refusal.typedText;
   return switch (refusal.refusalCode) {
-    'CONDITION_NOT_MET' => (
+    'PLAYER_MISSES_CONDITION' => (
       l10n.whoHoldsRefusalConditionTitle(
         player,
         refusal.missingConditions.isNotEmpty &&
@@ -122,15 +122,15 @@ class MeenRefusalBanner extends StatelessWidget {
       ),
       l10n.whoHoldsRefusalConditionBody,
     ),
-    'PROFILE_INCOMPLETE' => (
+    'PLAYER_FACTS_INCOMPLETE' => (
       l10n.whoHoldsRefusalFactsTitle(player),
       l10n.whoHoldsRefusalFactsBody,
     ),
-    'CARD_ALREADY_TAKEN' => (
+    'PLAYER_TAKEN' => (
       l10n.whoHoldsRefusalTakenTitle(player),
       l10n.whoHoldsRefusalTakenBody,
     ),
-    'BELOW_FAME_FLOOR' => (
+    'PLAYER_TOO_OBSCURE' => (
       l10n.whoHoldsRefusalObscureTitle(player),
       l10n.whoHoldsRefusalObscureBody,
     ),
