@@ -22,9 +22,12 @@ export interface RulesStep<State, Event> {
 export interface Rejection {
   rejected: true;
   code: string;
+  /** Optional structured details on a rejection ack (e.g. `PLAYER_MISSES_CONDITION`, `HAND_LOCKED`). */
+  data?: Record<string, unknown>;
 }
 
-export const reject = (code: string): Rejection => ({ rejected: true, code });
+export const reject = (code: string, data?: Record<string, unknown>): Rejection =>
+  data ? { rejected: true, code, data } : { rejected: true, code };
 
 export const isRejection = (value: unknown): value is Rejection =>
   typeof value === 'object' && value !== null && (value as Rejection).rejected === true;
@@ -74,7 +77,10 @@ export interface RoundAction {
     | 'EXCLUSIVE_PICK'
     | 'EXCLUSIVE_WRITE'
     | 'EXCLUSIVE_READ'
-    | 'EXCLUSIVE_LOCK';
+    | 'EXCLUSIVE_LOCK'
+    | 'WHO_HOLDS_PICK'
+    | 'WHO_HOLDS_SHOW'
+    | 'WHO_HOLDS_GUESS';
   answer?: JudgedAnswer;
   /** Grid: row * 3 + col; bridge: the line; thread: the answer slot (room); imposter: the clue round of a clue, the
    * clue-order position of whom a vote is for. */
@@ -129,6 +135,8 @@ export interface RoundResult {
     | 'FOUND'
     | 'NOBODY_FOUND'
     | 'REVEALED'
+    | 'HOST_ENDED'
+    | 'TOO_FEW_PLAYERS'
     | 'FORFEIT';
   /** Points earned in this round, by participant; missing means 0. */
   points: Record<ParticipantId, number>;
