@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مين معاه · الأوضة اتقفلت</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="MeenWorld" mode="star" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="RoomBar" game="مين معاه؟" round="الأوضة اتقفلت" code="K7M2QX" names="أنت,كريم,مريم,يوسف" scores="7,4,9,2" focus="-1" ticks="" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <div role="status" style="position: absolute; top: 136px; left: 16px; right: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+    <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 36px; line-height: 1.1; color: #FFB21A">الأول · نجمتين</h1>
+    <span style="font-size: 13px; color: #93A89A; line-height: 1.5">الكابتن قفل الأوضة بعد 24 دقيقة. الترتيب بالنجوم، واللي نجومهم زي بعض بيتشاركوا المركز.</span>
+  </div>
+
+  <section aria-label="الترتيب" style="position: absolute; top: 226px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px">
+    <sc-for list="{{ rows }}" as="row" hint-placeholder-count="4">
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 58px; box-sizing: border-box; padding: 6px 12px; border-radius: 14px; background: #0E1B14; border: 1.5px solid {{ row.edge }}">
+        <span style="flex: none; width: 22px; font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ row.placeColor }}">{{ row.place }}</span>
+        <span style="flex: none; width: 34px; height: 34px; border-radius: 17px; background: #1D3326; border: 1.5px solid {{ row.color }}; color: {{ row.color }}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600">{{ row.initials }}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 14px; font-weight: 600">{{ row.name }}</span>
+          <span style="font-size: 11.5px; color: #93A89A">عرف {{ row.caught }} كروت · صمد {{ row.survived }} مرة</span>
+        </span>
+        <span style="flex: none; display: flex; flex-direction: column; align-items: flex-end">
+          <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: #FFB21A">★ {{ row.stars }}</span>
+          <span style="font-size: 11px; color: #93A89A"><span style="font-family: Oswald, sans-serif">{{ row.points }}</span> نقطة</span>
+        </span>
+      </div>
+    </sc-for>
+  </section>
+
+  <section aria-label="أحسن كشف" style="position: absolute; left: 16px; right: 16px; bottom: 108px; box-sizing: border-box; padding: 10px 14px; border-radius: 16px; background: #0E1B14; border: 1.5px solid rgba(47,211,107,0.45); display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 12px; font-weight: 600; color: #2FD36B">أسرع كشف في الأوضة</span>
+    <span style="font-size: 13px; line-height: 1.6">مريم عرفت كارتك (زيدان) من «لعب في يوفنتوس» ومعلومة واحدة: 1972.</span>
+    <span style="font-size: 12px; line-height: 1.6; color: #93A89A">أصعب كارت: «كاكا» بتاع يوسف، صمد 7 معلومات.</span>
+  </section>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; display: flex; gap: 8px">
+    <button type="button" style="flex: 1; height: 52px; border-radius: 14px; border: 0; background: #FFB21A; color: #1A1200; font: 600 15px 'Readex Pro', sans-serif; cursor: pointer">شير الترتيب</button>
+    <a href="RoomLobby.dc.html" style="flex: 1; height: 52px; box-sizing: border-box; border-radius: 14px; background: #15261C; border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">ارجع للأوضة</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Sample: places come from stars only; equal stars share a place (DEC-33). Points on the current count are shown, never used.
+    const players = [
+      { name: 'أنت', stars: 2, points: 7, caught: 11, survived: 1 },
+      { name: 'مريم', stars: 1, points: 9, caught: 8, survived: 0 },
+      { name: 'يوسف', stars: 1, points: 2, caught: 6, survived: 2 },
+      { name: 'كريم', stars: 0, points: 4, caught: 4, survived: 1 },
+    ];
+    const rows = players.map((p) => {
+      const me = p.name === 'أنت';
+      const place = 1 + players.filter((o) => o.stars > p.stars).length;
+      return {
+        place: String(place),
+        placeColor: place === 1 ? '#FFB21A' : '#93A89A',
+        initials: me ? 'أس' : p.name.slice(0, 2),
+        name: p.name,
+        color: me ? '#FFB21A' : '#5BB8FF',
+        edge: me ? 'rgba(255,178,26,0.55)' : 'rgba(238,243,234,0.12)',
+        stars: String(p.stars),
+        points: String(p.points),
+        caught: String(p.caught),
+        survived: String(p.survived),
+      };
+    });
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

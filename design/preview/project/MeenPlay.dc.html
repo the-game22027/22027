@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مين معاه · الترابيزة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="MeenWorld" mode="{{ worldMode }}" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="RoomBar" game="مين معاه؟" round="لـ 15 نقطة" code="K7M2QX" names="أنت,كريم,مريم,يوسف" scores="{{ scores }}" focus="{{ focus }}" ticks="" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <div role="status" style="position: absolute; top: 122px; left: 16px; right: 16px; min-height: 38px; box-sizing: border-box; padding: 6px 12px; border-radius: 12px; background: {{ bannerBg }}; border: {{ bannerBorder }}; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <span style="font-size: 13px; font-weight: 600; line-height: 1.4; color: {{ bannerColor }}">{{ banner }}</span>
+    <sc-if value="{{ hasFlip }}" hint-placeholder-val="{{ true }}">
+      <span style="flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: #93A89A">معلومة جاية <b style="font-family: Oswald, sans-serif; font-size: 14px; color: #F3F6EF">3</b></span>
+    </sc-if>
+  </div>
+
+  <section aria-label="كروت صحابك" style="position: absolute; top: 168px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{ cards }}" as="card" hint-placeholder-count="3">
+      <dc-import name="MeenCard" look="{{ card.look }}" player="{{ card.name }}" score="{{ card.score }}" shown="{{ card.shown }}" values="{{ card.values }}" open="{{ card.open }}" answer="{{ card.answer }}" status="{{ card.status }}" hint-size="358px,142px"></dc-import>
+    </sc-for>
+  </section>
+
+  <sc-if value="{{ hasMine }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="كارتك" style="position: absolute; left: 16px; right: 16px; bottom: 182px; min-height: 48px; box-sizing: border-box; padding: 6px 12px; border-radius: 14px; background: {{ mineBg }}; border: 1.5px solid rgba(255,178,26,0.55); display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <span style="font-size: 12px; color: #93A89A">{{ mineLead }}</span>
+      <span style="font-family: Lalezar, sans-serif; font-size: 19px; color: #FFB21A">{{ mineName }}</span>
+      <sc-for list="{{ mineChips }}" as="chip" hint-placeholder-count="2">
+        <span style="padding: 2px 9px; border-radius: 999px; background: #1D3326; color: #FFF4D6; font-size: 11.5px">{{ chip }}</span>
+      </sc-for>
+      <span style="flex: 1"></span>
+      <span style="font-size: 11.5px; color: #93A89A">{{ mineMeta }}</span>
+    </section>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0">
+    <dc-import name="AnswerBar" prompt="{{ prompt }}" value="{{ typed }}" placeholder="{{ placeholder }}" timer-text="{{ timerText }}" timer-share="{{ timerShare }}" send-href="{{ sendHref }}" button-label="{{ buttonLabel }}" accent="{{ accent }}" hint-size="390px,170px"></dc-import>
+  </div>
+
+  <sc-if value="{{ star }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(7,17,12,0.82)"></div>
+    <section role="dialog" aria-label="نجمة" style="position: absolute; top: 210px; left: 24px; right: 24px; box-sizing: border-box; padding: 22px 18px; border-radius: 22px; background: #0E1B14; border: 1.5px solid #FFB21A; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="#FFB21A" stroke="#FFB21A" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"></path></svg>
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 34px; line-height: 1.1; color: #FFB21A">وصلت 15 · خدت نجمة</h1>
+      <span style="font-size: 13px; line-height: 1.6; color: #93A89A">آخر كارت: عرفت كاكا من غير ولا معلومة مقلوبة. العداد بدأ من الأول للكل، والكروت زي ما هي.</span>
+      <div style="width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px">
+        <sc-for list="{{ stars }}" as="s" hint-placeholder-count="4">
+          <div style="padding: 6px 0; border-radius: 12px; background: #15261C; display: flex; flex-direction: column; align-items: center; gap: 2px">
+            <span style="font-size: 11.5px; color: {{ s.color }}">{{ s.name }}</span>
+            <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: #FFB21A">★ {{ s.count }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <a href="MeenPlay.dc.html" style="align-self: stretch; height: 52px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">كمّل</a>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["play","locked","right","caught","survived","star"],"default":"play"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const state = this.props.state ?? 'play';
+    // The three other cards on the table. values: nation|position|born|UCL|World Cup|Ballon d'Or|second condition.
+    const K = { name: 'كريم', shown: 'لعب في تشيلسي', values: 'كوت ديفوار|مهاجم|1978|1|شارك|0|كسب الأبطال', open: '1,2' };
+    const M = { name: 'مريم', shown: 'لعب في برشلونة', values: 'إسبانيا|وسط|1984|4|بطل|0|كسب المونديال', open: '3' };
+    const Y = { name: 'يوسف', shown: 'لعب في ميلان', values: 'البرازيل|وسط|1982|1|بطل|1|الذهبية', open: '' };
+    const card = (c, score, look, extra) => ({ look, score, answer: '', status: '', ...c, ...(extra || {}) });
+    const NEW_CONDS = ['لعب في ريال مدريد', 'كسب أبطال أوروبا'];
+    const neutral = { bannerBg: '#0E1B14', bannerBorder: '1px solid rgba(238,243,234,0.10)', bannerColor: '#F3F6EF' };
+    const red = { bannerBg: 'rgba(240,68,58,0.08)', bannerBorder: '1.5px solid rgba(240,68,58,0.6)', bannerColor: '#F0443A' };
+    const green = { bannerBg: 'rgba(47,211,107,0.08)', bannerBorder: '1.5px solid rgba(47,211,107,0.6)', bannerColor: '#2FD36B' };
+    const guessBar = { prompt: 'خمّن كارت كريم', typed: '', placeholder: 'اسم اللاعب', timerText: '00:03', timerShare: '60', sendHref: 'MeenRight.dc.html', buttonLabel: 'خمّن', accent: '#FFB21A' };
+    const repickBar = { prompt: 'كارت جديد وإنت بتلعب', typed: '', placeholder: 'لاعب بيحقق الشرطين', timerText: '00:18', timerShare: '90', sendHref: 'MeenPlay.dc.html', buttonLabel: 'ثبّت', accent: '#FFB21A' };
+    const myCard = { hasMine: true, mineBg: 'rgba(255,178,26,0.05)', mineLead: 'كارتك', mineName: 'زيدان', mineChips: ['ظاهر: لعب في يوفنتوس'], mineMeta: 'اتكشف 2 من 7' };
+    const newCard = { hasMine: true, mineBg: '#0E1B14', mineLead: 'شروطك الجديدة', mineName: '', mineChips: NEW_CONDS, mineMeta: '' };
+    const views = {
+      play: {
+        worldMode: 'play', scores: '6,9,3,12', focus: '1', ...neutral, hasFlip: true,
+        banner: 'اضغط على كارت وخمّن هو مين',
+        cards: [card(K, '9', 'target'), card(M, '3', 'rival'), card(Y, '12', 'rival')],
+        ...myCard, ...guessBar,
+      },
+      locked: {
+        worldMode: 'play', scores: '6,9,3,12', focus: '1', ...red, hasFlip: false,
+        banner: '«أنيلكا» غلط · إيدك مقفولة 4 ثواني',
+        cards: [card(K, '9', 'target'), card(M, '3', 'rival', { open: '3,0' }), card(Y, '12', 'rival')],
+        ...myCard, ...guessBar, prompt: 'إيدك مقفولة', typed: 'أنيلكا', timerText: '00:03', timerShare: '20', sendHref: 'MeenPlay.dc.html', buttonLabel: 'استنى', accent: '#F0443A',
+      },
+      right: {
+        worldMode: 'win', scores: '9,9,3,12', focus: '-1', ...green, hasFlip: false,
+        banner: 'صح! +3 · كريم بيختار كارت جديد',
+        cards: [card(K, '9', 'caught', { answer: 'دروجبا', status: '+3 لك' }), card(M, '3', 'rival'), card(Y, '12', 'rival')],
+        hasMine: false, ...guessBar, prompt: 'اضغط على كارت تاني وخمّن', sendHref: 'MeenPlay.dc.html',
+      },
+      caught: {
+        worldMode: 'lose', scores: '6,9,6,12', focus: '-1', ...red, hasFlip: false,
+        banner: 'مريم عرفت كارتك: زيدان · +3 لمريم',
+        cards: [card(K, '9', 'rival'), card(M, '6', 'rival'), card(Y, '12', 'rival')],
+        ...newCard, ...repickBar,
+      },
+      survived: {
+        worldMode: 'win', scores: '8,9,3,12', focus: '-1', ...green, hasFlip: false,
+        banner: 'كارتك صمد! اتكشف كله ومحدش عرف زيدان · +2',
+        cards: [card(K, '9', 'rival', { open: '1,2,4' }), card(M, '3', 'rival', { open: '3,6' }), card(Y, '12', 'rival', { open: '0' })],
+        ...newCard, ...repickBar,
+      },
+      star: {
+        worldMode: 'star', scores: '0,0,0,0', focus: '-1', ...green, hasFlip: false,
+        banner: 'عرفت كارت يوسف: كاكا · +3',
+        cards: [card(K, '0', 'rival'), card(M, '0', 'rival'), card(Y, '0', 'caught', { answer: 'كاكا', status: '+3 لك' })],
+        hasMine: false, ...guessBar, prompt: 'اضغط على كارت وخمّن', sendHref: 'MeenPlay.dc.html',
+      },
+    };
+    const v = views[state] || views.play;
+    return {
+      ...v,
+      star: state === 'star',
+      stars: [
+        { name: 'أنت', count: '1', color: '#FFB21A' },
+        { name: 'يوسف', count: '1', color: '#5BB8FF' },
+        { name: 'كريم', count: '0', color: '#5BB8FF' },
+        { name: 'مريم', count: '0', color: '#5BB8FF' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

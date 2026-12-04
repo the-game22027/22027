@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مين معاه · اختار كارتك</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div style="position: absolute; inset: 0">
+    <dc-import name="MeenWorld" mode="pick" hint-size="390px,844px"></dc-import>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="RoomBar" game="مين معاه؟" round="قبل الماتش" code="K7M2QX" names="أنت,كريم,مريم,يوسف" scores="0,0,0,0" focus="-1" ticks="{{ ticks }}" hint-size="390px,120px"></dc-import>
+  </div>
+
+  <div style="position: absolute; top: 128px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center">
+    <span style="font-family: Lalezar, sans-serif; font-size: 24px; color: {{ titleColor }}">{{ title }}</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #93A89A"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2FD36B"></span>{{ roomStatus }}</span>
+  </div>
+
+  <sc-if value="{{ writing }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="شروطك" style="position: absolute; top: 176px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+        <sc-for list="{{ conds }}" as="cond" hint-placeholder-count="2">
+          <div style="min-height: 88px; box-sizing: border-box; padding: 10px 12px; border-radius: 16px; background: #0E1B14; border: 1px solid rgba(255,178,26,0.45); display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 11.5px; color: #93A89A">{{ cond.label }}</span>
+            <span style="font-family: Lalezar, sans-serif; font-size: 21px; line-height: 1.25">{{ cond.text }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size: 13px; line-height: 1.6; color: #93A89A">اكتب لاعب بيحقق الشرطين، ولازم يكون عندنا كل معلوماته الست. محدش شايف شروطك ولا اختيارك.</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ rejected }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="السيرفر رفض" style="position: absolute; top: 352px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div role="alert" style="box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: rgba(240,68,58,0.08); border: 1.5px solid rgba(240,68,58,0.6); display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 15px; font-weight: 600; color: #F0443A">{{ refusal.title }}</span>
+        <span style="font-size: 13px; line-height: 1.6; color: #F3F6EF">{{ refusal.text }}</span>
+      </div>
+      <span style="font-size: 11.5px; color: #93A89A">أسباب الرفض التانية:</span>
+      <div role="tablist" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+        <sc-for list="{{ reasonTabs }}" as="tab" hint-placeholder-count="4">
+          <button type="button" role="tab" onClick="{{ tab.pick }}" style="min-height: 44px; border-radius: 999px; border: 1px solid rgba(238,243,234,0.16); background: {{ tab.bg }}; color: {{ tab.color }}; font: 600 12px 'Readex Pro', sans-serif; cursor: pointer">{{ tab.label }}</button>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ writing }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0">
+      <dc-import name="AnswerBar" prompt="لاعب بيحقق الشرطين" value="{{ typed }}" placeholder="اسم لاعب" timer-text="00:48" timer-share="80" send-href="MeenChoose.dc.html" button-label="ثبّت" hint-size="390px,190px"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ choosing }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="أنهي شرط يبان" style="position: absolute; top: 172px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 500">أنهي شرط يبان لصحابك؟</span>
+      <sc-for list="{{ showOptions }}" as="opt" hint-placeholder-count="2">
+        <button type="button" onClick="{{ opt.pick }}" aria-pressed="{{ opt.pressed }}" style="min-height: 60px; box-sizing: border-box; padding: 8px 14px; border-radius: 14px; background: {{ opt.bg }}; border: {{ opt.border }}; color: #F3F6EF; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: start; font-family: 'Readex Pro', sans-serif; cursor: pointer">
+          <span style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 600">اكشف: {{ opt.text }}</span>
+            <span style="font-size: 11.5px; color: #93A89A">{{ opt.sub }}</span>
+          </span>
+          <sc-if value="{{ opt.broad }}" hint-placeholder-val="{{ false }}">
+            <span style="flex: none; padding: 2px 8px; border-radius: 999px; background: #1D3326; color: #FFF4D6; font-size: 11px">الأوسع</span>
+          </sc-if>
+        </button>
+      </sc-for>
+      <span style="font-size: 12px; line-height: 1.6; color: #93A89A">التاني هيبقى معلومة سابعة مقلوبة على كارتك وبتتقلب زي الباقي.</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ hasCard }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; top: {{ cardTop }}; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; color: #93A89A">{{ cardCaption }}</span>
+      <dc-import name="MeenCard" look="{{ cardLook }}" player="أنت" score="0" shown="{{ shownText }}" hidden-cond="{{ hiddenText }}" values="{{ cardValues }}" open="" answer="زيدان" hint-size="358px,170px"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ waiting }}" hint-placeholder-val="{{ false }}">
+    <section aria-label="الأوضة" style="position: absolute; top: 400px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{ seats }}" as="seat" hint-placeholder-count="3">
+        <div style="min-height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.10); display: flex; align-items: center; justify-content: space-between">
+          <span style="font-size: 14px; font-weight: 500; color: #5BB8FF">{{ seat.name }}</span>
+          <span style="font-size: 12px; font-weight: 600; color: {{ seat.color }}">{{ seat.state }}</span>
+        </div>
+      </sc-for>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ footer }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 14px 24px 34px; background: #0E1B14; border-top: 1px solid rgba(238,243,234,0.16); display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="font-size: 13px; color: #93A89A">{{ footerText }}</span>
+        <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: #FFB21A">{{ footerTimer }}</span>
+      </div>
+      <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: rgba(238,243,234,0.10); overflow: hidden"><div style="height: 4px; width: {{ footerShare }}; background: #FFB21A"></div></div>
+      <a href="{{ footerHref }}" style="height: 52px; border-radius: 14px; background: {{ footerBg }}; border: {{ footerBorder }}; color: {{ footerColor }}; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">{{ footerLabel }}</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["write","rejected","choose","ready"],"default":"write"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const state = this.props.state ?? 'write';
+    const s = this.state || {};
+    const writing = state === 'write' || state === 'rejected';
+    const CONDS = [
+      { text: 'لعب في يوفنتوس', short: 'يوفنتوس', sub: 'بيلمّ لاعيبة كتير' },
+      { text: 'كسب الكرة الذهبية', short: 'الذهبية', sub: 'بيضيّق الدايرة جامد' },
+    ];
+    // The server refuses a pick for one of four reasons; each says what to do next.
+    const REFUSALS = {
+      condition: { label: 'مش بيحقق شرط', title: '«بوفون» مكسبش الكرة الذهبية', text: 'لعب في يوفنتوس آه، بس لازم الشرطين مع بعض. اختار لاعب تاني.' },
+      facts: { label: 'معلوماته ناقصة', title: 'معندناش كل معلومات «ديل بييرو»', text: 'الكارت محتاج المعلومات الست كاملة عشان تتقلب. اختار لاعب تاني.' },
+      missing: { label: 'مش عندنا', title: 'ملقيناش «زيدانو»', text: 'جرّب الاسم بشكل تاني، أو اختار لاعب تاني.' },
+      taken: { label: 'حد خده', title: 'حد في الأوضة اختار «نيدفيد» قبلك', text: 'كل كارت لواحد بس. اختار لاعب تاني.' },
+      obscure: { label: 'مش معروف كفاية', title: '«تاكيناردي» مش معروف كفاية للعبة دي', text: 'الكروت لازم تبقى للاعيبة معروفة عشان صحابك يقدروا يعرفوها. اختار لاعب أشهر.' },
+    };
+    const reason = s.reason || 'condition';
+    const shownIndex = typeof s.shown === 'number' ? s.shown : 0;
+    const on = { bg: '#F3F6EF', color: '#07110C' };
+    const off = { bg: '#15261C', color: '#F3F6EF' };
+    const ready = state === 'ready';
+    const footers = {
+      choose: { text: 'لو ما اخترتش، هنكشف الأوسع', timer: '00:06', share: '75%', label: 'ثبّت', href: 'MeenReady.dc.html', bg: '#FFB21A', border: '0', color: '#1A1200' },
+      ready: { text: 'الماتش بيبدأ لما الكل يبقى جاهز', timer: '', share: '100%', label: 'مستنيين مريم…', href: 'MeenPlay.dc.html', bg: '#15261C', border: '1px solid rgba(238,243,234,0.16)', color: '#93A89A' },
+    };
+    const f = footers[state] || footers.choose;
+    return {
+      ticks: ready ? '0,1,3' : '1,3',
+      title: state === 'choose' ? 'اتقبل! كارتك: زيدان' : ready ? 'جاهز' : 'اختار كارتك',
+      titleColor: writing ? '#F3F6EF' : '#FFB21A',
+      roomStatus: ready ? '3 من 4 جاهزين' : 'كريم ويوسف جاهزين',
+      writing,
+      rejected: state === 'rejected',
+      typed: state === 'rejected' ? 'بوفون' : '',
+      conds: CONDS.map((c, i) => ({ label: 'شرط ' + (i + 1), text: c.text })),
+      refusal: REFUSALS[reason],
+      reasonTabs: Object.keys(REFUSALS).map((key) => ({
+        label: REFUSALS[key].label,
+        bg: key === reason ? on.bg : off.bg,
+        color: key === reason ? on.color : off.color,
+        pick: () => this.setState({ reason: key }),
+      })),
+      choosing: state === 'choose',
+      showOptions: CONDS.map((c, i) => ({
+        text: c.text,
+        sub: c.sub,
+        broad: i === 0,
+        pressed: i === shownIndex ? 'true' : 'false',
+        bg: i === shownIndex ? 'rgba(255,178,26,0.08)' : '#0E1B14',
+        border: i === shownIndex ? '1.5px solid #FFB21A' : '1px solid rgba(238,243,234,0.12)',
+        pick: () => this.setState({ shown: i }),
+      })),
+      hasCard: !writing,
+      cardTop: ready ? '172px' : '376px',
+      cardCaption: ready ? 'ده اللي صحابك هيشوفوه أول ما الماتش يبدأ' : 'كارتك زي ما هتشوفه إنت',
+      cardLook: ready ? 'ready' : 'mine',
+      shownText: CONDS[shownIndex].text,
+      hiddenText: CONDS[1 - shownIndex].text,
+      cardValues: 'فرنسا|وسط|1972|1|بطل|1|' + CONDS[1 - shownIndex].short,
+      waiting: ready,
+      seats: [
+        { name: 'كريم', state: 'جاهز', color: '#2FD36B' },
+        { name: 'يوسف', state: 'جاهز', color: '#2FD36B' },
+        { name: 'مريم', state: 'بتختار كارت', color: '#93A89A' },
+      ],
+      footer: !writing,
+      footerText: f.text,
+      footerTimer: f.timer,
+      footerShare: f.share,
+      footerLabel: f.label,
+      footerHref: f.href,
+      footerBg: f.bg,
+      footerBorder: f.border,
+      footerColor: f.color,
+    };
+  }
+}
+</script>
+</body>
+</html>
