@@ -337,6 +337,47 @@ const radarGame = z.strictObject({
   }),
 });
 
+const localizedLabel = z.strictObject({ ar: z.string().min(1), en: z.string().min(1) });
+
+const whoHoldsGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roomsOnly: z.boolean(),
+  playsAlone: z.boolean(),
+  roundCount: z.number().int().positive(),
+  targetScore: z.number().int().positive().nullable().optional(),
+  players: z
+    .strictObject({ min: z.number().int().min(2), max: z.number().int().min(2).nullable() })
+    .refine((count) => count.max === null || count.min <= count.max, 'min > max'),
+  contentGameType: z.enum(GAME_TYPES),
+  pickMs: positiveMs,
+  chooseMs: positiveMs,
+  repickMs: positiveMs,
+  flipMs: positiveMs,
+  survivalGraceMs: positiveMs,
+  wrongLockMs: positiveMs,
+  maxMatchMs: positiveMs,
+  points: z.strictObject({ rightGuess: z.number().int().positive(), survived: z.number().int().positive() }),
+  starAt: z.number().int().positive(),
+  showWrongGuesses: z.boolean(),
+  conditions: z.strictObject({
+    kinds: z.array(z.string().min(1)).min(1),
+    minPlayersPerPair: z.number().int().positive(),
+    maxDrawTries: z.number().int().positive(),
+    honourLabels: z.strictObject({
+      'honour:world-cup-champion': localizedLabel,
+      'honour:ucl-winner': localizedLabel,
+      'honour:ballon-dor': localizedLabel,
+    }),
+  }),
+  selection: z
+    .strictObject({
+      difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+      followsRoomLevel: z.boolean().optional(),
+    })
+    .default({ difficulties: null, followsRoomLevel: false }),
+});
+
 const answers = z.strictObject({
   maxLength: z.number().int().positive(),
   typoTolerance: z
@@ -409,6 +450,7 @@ const settingsSchema = z
       HIGH_PRESS: highPressGame.optional(),
       RADAR: radarGame.optional(),
       EXCLUSIVE: exclusiveGame.optional(),
+      WHO_HOLDS: whoHoldsGame.optional(),
     }),
   })
   .superRefine((settings, context) => {
@@ -423,7 +465,7 @@ const settingsSchema = z
           ? 'listed twice'
           : !game?.enabled
             ? 'not enabled'
-            : findPlayerCount(game).min > 2
+            : ('roomsOnly' in game && game.roomsOnly) || findPlayerCount(game).min > 2
               ? 'not played by 2'
               : null;
       if (problem) {

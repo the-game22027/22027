@@ -52,10 +52,18 @@ export type PlayerCommand =
   | { type: 'EXCLUSIVE_WRITE'; slot: number; text: string }
   | { type: 'EXCLUSIVE_CLEAR'; slot: number }
   | { type: 'EXCLUSIVE_READ'; targetId: string; text: string }
-  | { type: 'EXCLUSIVE_LOCK' };
+  | { type: 'EXCLUSIVE_LOCK' }
+  | { type: 'WHO_HOLDS_PICK'; text: string }
+  | { type: 'WHO_HOLDS_SHOW'; condition: number }
+  | { type: 'WHO_HOLDS_GUESS'; targetId: ParticipantId; cardNo: number; text: string }
+  | { type: 'WHO_HOLDS_END' };
 
-/** null when accepted, a string for the ack's error code, or an accepted ack that carries data (08 §10.3). */
-export type RoundCommandOutcome = string | null | { accepted: true; data: Record<string, unknown> };
+/** null when accepted, a string for an error code, or an explicit accepted/rejected ack with data. */
+export type RoundCommandOutcome =
+  | string
+  | null
+  | { accepted: true; data: Record<string, unknown> }
+  | { accepted: false; code: string; data: Record<string, unknown> };
 
 export type ViewerData = (viewer: LiveParticipant) => Record<string, unknown>;
 
@@ -75,7 +83,12 @@ export interface RoundHost {
   now(): Date;
   participants(): LiveParticipant[];
   activeParticipantIds(): ParticipantId[];
+  /** Current room host participant id for room battles; null in matchmaking (ADR-0038). */
+  roomHostParticipantId(): ParticipantId | null;
   emit(type: string, dataFor: ViewerData): Promise<void>;
+  /** Owner-only event delivered solely to `participantId` using their own `seq` (ADR-0038). */
+  emitTo(participantId: ParticipantId, type: string, dataFor: ViewerData): Promise<void>;
+  warn(message: string): void;
   schedule(key: string, at: Date, task: () => Promise<void>): void;
   cancel(key: string): void;
   recordAction(action: RoundAction): Promise<void>;

@@ -562,6 +562,36 @@
         "fastGuessMs": 1200
       },
       "selection": { "difficulties": null }
+    },
+    "WHO_HOLDS": {
+      "enabled": true,
+      "roomsOnly": true,
+      "playsAlone": true,
+      "roundCount": 1,
+      "firstMover": "NONE",
+      "players": { "min": 3, "max": 8 },
+      "contentGameType": "RADAR",
+      "pickMs": 60000,
+      "chooseMs": 8000,
+      "repickMs": 20000,
+      "flipMs": 5000,
+      "survivalGraceMs": 5000,
+      "wrongLockMs": 4000,
+      "maxMatchMs": 1800000,
+      "points": { "rightGuess": 3, "survived": 2 },
+      "starAt": 15,
+      "showWrongGuesses": false,
+      "conditions": {
+        "kinds": ["club", "league", "origin:country", "honour"],
+        "minPlayersPerPair": 3,
+        "maxDrawTries": 200,
+        "honourLabels": {
+          "honour:world-cup-champion": { "ar": "كسب كأس العالم", "en": "Won the World Cup" },
+          "honour:ucl-winner": { "ar": "كسب دوري أبطال أوروبا", "en": "Won the Champions League" },
+          "honour:ballon-dor": { "ar": "كسب الكرة الذهبية", "en": "Won the Ballon d'Or" }
+        }
+      },
+      "selection": { "difficulties": null, "followsRoomLevel": false }
     }
   }
 }

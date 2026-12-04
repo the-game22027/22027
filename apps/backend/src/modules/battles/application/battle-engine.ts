@@ -159,6 +159,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
   async createRoomBattle(battle: {
     battleId: string;
     roomId: string;
+    hostUserId?: string;
     /** The host's games in order; a null `roundCount` is the game's official count (08 §19.4). */
     segments: { gameType: GameType; roundCount: number | null }[];
     userIds: string[];
@@ -167,6 +168,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
   }): Promise<void> {
     await this.openBattle({
       ...battle,
+      hostUserId: battle.hostUserId ?? battle.userIds[0] ?? null,
       mode: 'ROOM',
       withBot: false,
       moveActivities: null,
@@ -182,6 +184,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     battleId: string;
     mode: 'MATCHMAKING' | 'ROOM';
     roomId: string | null;
+    hostUserId?: string | null;
     /**
      * In order; a null `roundCount` is the game's official count for this many players (08 §19.4).
      * DRAW_FROM_POOL: the random match's segments, drawn with the battle's seed (08 §19.3).
@@ -322,20 +325,30 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
       throw new Error(`A player left the queue before battle ${battleId} started`);
     }
 
-    const battle = new LiveBattle(battleId, mode, roomId, participants, questionIds, config, readyDeadlineAt, {
-      repository: this.battles,
-      notifier: this.notifier,
-      timers: this.timers,
-      clock: this.clock,
-      rounds: this.rounds,
-      checker: this.checker,
-      catalog: this.catalog,
-      linkGraph: this.linkGraph,
-      playerFacts: this.playerFacts,
-      logger: this.logger,
-      random,
-      onFinished: (finished) => this.forgetBattle(finished),
-    });
+    const battle = new LiveBattle(
+      battleId,
+      mode,
+      roomId,
+      participants,
+      questionIds,
+      config,
+      readyDeadlineAt,
+      {
+        repository: this.battles,
+        notifier: this.notifier,
+        timers: this.timers,
+        clock: this.clock,
+        rounds: this.rounds,
+        checker: this.checker,
+        catalog: this.catalog,
+        linkGraph: this.linkGraph,
+        playerFacts: this.playerFacts,
+        logger: this.logger,
+        random,
+        onFinished: (finished) => this.forgetBattle(finished),
+      },
+      request.hostUserId ?? null,
+    );
     this.live.set(battleId, battle);
     for (const userId of request.userIds) this.battleOfUser.set(userId, battleId);
     await battle.open();
@@ -556,6 +569,24 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `whoHolds:pick`, `show`, `guess` and `end` (08 §24, WEBSOCKET.md §3). */
+  sendWhoHoldsCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command:
+      | { type: 'WHO_HOLDS_PICK'; text: string }
+      | { type: 'WHO_HOLDS_SHOW'; condition: number }
+      | { type: 'WHO_HOLDS_GUESS'; targetId: string; cardNo: number; text: string }
+      | { type: 'WHO_HOLDS_END' },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
   /** `thread:answer` and `thread:jump` (08 §17.3). */
   sendThreadCommand(
     battleId: string,
@@ -652,7 +683,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     const levelDifficulties = game?.selection.followsRoomLevel === false ? null : room.difficulties;
     const difficulties = levelDifficulties ?? game?.selection.difficulties ?? null;
     const filter = {
-      gameType,
+      gameType: game?.contentGameType ?? gameType,
       count: roundCount,
       locales,
       ...(difficulties ? { difficulties } : {}),

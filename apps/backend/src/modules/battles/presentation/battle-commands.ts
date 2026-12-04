@@ -112,6 +112,28 @@ export const exclusiveReadCommand = z.object({
 });
 /** `exclusive:lock` carries nothing but the round. */
 export const exclusiveLockCommand = pressCallCommand;
+/** WHO_HOLDS (08 §24): pick a secret footballer, choose shown condition, guess a rival's card, or host end. */
+export const whoHoldsPickCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  answer: z.strictObject({ text: answerText }),
+});
+export const whoHoldsShowCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  condition: z.number().int().min(0).max(1),
+});
+export const whoHoldsGuessCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  targetId: z.uuid(),
+  cardNo: z.number().int().positive(),
+  answer: z.strictObject({ text: answerText }),
+});
+export const whoHoldsEndCommand = pressCallCommand;
 export const bridgePickCommand = z.object({ clientMsgId, battleId, roundNo, line: z.number().int().min(0) });
 export const minesTextCommand = z.object({
   clientMsgId,

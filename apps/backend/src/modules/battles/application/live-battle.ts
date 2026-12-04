@@ -35,6 +35,7 @@ import type {
   HighPressGameSettings,
   RadarGameSettings,
   ExclusiveGameSettings,
+  WhoHoldsGameSettings,
   BattleConfigSnapshot,
   BattleSegmentSnapshot,
   GameSettings,
@@ -58,6 +59,7 @@ import { ImposterRoundRunner } from './rounds/imposter-round-runner';
 import { HighPressRoundRunner } from './rounds/high-press-round-runner';
 import { RadarRoundRunner } from './rounds/radar-round-runner';
 import { ExclusiveRoundRunner } from './rounds/exclusive-round-runner';
+import { WhoHoldsRoundRunner } from './rounds/who-holds-round-runner';
 import { MinesRoundRunner } from './rounds/mines-round-runner';
 import { RevealRoundRunner } from './rounds/reveal-round-runner';
 import type {
@@ -106,7 +108,10 @@ export interface LiveBattleDependencies {
  */
 export class LiveBattle {
   status: 'WAITING_READY' | 'PICKING_FIRST' | 'IN_PROGRESS' | 'FINISHED' = 'WAITING_READY';
-  private seq = 0;
+  /** Per-participant monotonic event sequence, so owner-only events never cause `seq` gaps on other clients (ADR-0038). */
+  private readonly seqByParticipant = new Map<ParticipantId, number>();
+  /** Current room host participant id for room battles; null in matchmaking (ADR-0038). */
+  private roomHostId: ParticipantId | null = null;
   /** Set at shutdown: no new timers. */
   private stopped = false;
   private queue: Promise<unknown> = Promise.resolve();
@@ -146,8 +151,15 @@ export class LiveBattle {
     private readonly config: BattleConfigSnapshot,
     readonly readyDeadlineAt: Date,
     private readonly deps: LiveBattleDependencies,
+    roomHostUserId: string | null = null,
   ) {
-    for (const participant of participants) this.scores.set(participant.id, 0);
+    for (const participant of participants) {
+      this.scores.set(participant.id, 0);
+      this.seqByParticipant.set(participant.id, 0);
+    }
+    if (roomHostUserId) {
+      this.roomHostId = participants.find((participant) => participant.userId === roomHostUserId)?.id ?? null;
+    }
   }
 
   get humanUserIds(): string[] {
@@ -342,7 +354,9 @@ export class LiveBattle {
         const ack: Ack =
           typeof outcome === 'string'
             ? { clientMsgId, accepted: false, code: outcome }
-            : { clientMsgId, accepted: true, ...(outcome ? { data: outcome.data } : {}) };
+            : outcome && outcome.accepted === false
+              ? { clientMsgId, accepted: false, code: outcome.code, ...(outcome.data ? { data: outcome.data } : {}) }
+              : { clientMsgId, accepted: true, ...(outcome ? { data: outcome.data } : {}) };
         this.acks.set(key, ack);
         return ack;
       } finally {
@@ -409,6 +423,13 @@ export class LiveBattle {
     if (participant.forfeited || this.status === 'FINISHED') return;
     participant.forfeited = true;
     this.cancel(`grace:${participant.id}`);
+    // If the room host leaves mid-battle, pass host control to the earliest-seated remaining human (ADR-0038).
+    if (this.roomHostId === participant.id) {
+      const nextHost = [...this.activeParticipants]
+        .filter((candidate) => candidate.kind === 'HUMAN')
+        .sort((a, b) => a.seat - b.seat)[0];
+      this.roomHostId = nextHost?.id ?? null;
+    }
     await this.deps.repository.markParticipantForfeited(participant.id, this.deps.clock.now());
     await this.emit('player:forfeited', () => ({ participantId: participant.id, reason }));
 
@@ -607,8 +628,8 @@ export class LiveBattle {
     const content = await this.deps.rounds.getContentForEngine(this.questionIds[this.roundIndex], locales);
     const host = this.roundHost();
     const latencyGraceMs = this.config.engine.latencyGraceMs;
-    // The registry of 08 §2.2: the one place that picks a mechanic from the game type.
-    switch (content.body.gameType) {
+    // The registry of 08 §2.2: the one place that picks a mechanic from the game type (segment gameType for content reuse, ADR-0038).
+    switch (this.segment.gameType) {
       case 'GRID':
         this.runner = new GridRoundRunner(roundNo, content, this.game as GridGameSettings, latencyGraceMs, host);
         break;
@@ -666,6 +687,15 @@ export class LiveBattle {
       case 'RADAR':
         this.runner = new RadarRoundRunner(roundNo, content, this.game as RadarGameSettings, latencyGraceMs, host);
         break;
+      case 'WHO_HOLDS':
+        this.runner = new WhoHoldsRoundRunner(
+          roundNo,
+          content,
+          this.game as WhoHoldsGameSettings,
+          latencyGraceMs,
+          host,
+        );
+        break;
       default:
         this.runner = new RevealRoundRunner(roundNo, content, this.game as RevealGameSettings, latencyGraceMs, host);
     }
@@ -688,7 +718,10 @@ export class LiveBattle {
       now: () => this.deps.clock.now(),
       participants: () => this.participants,
       activeParticipantIds: () => this.activeParticipants.map((participant) => participant.id),
+      roomHostParticipantId: () => this.roomHostId,
       emit: (type, dataFor) => this.emit(type, dataFor),
+      emitTo: (participantId, type, dataFor) => this.emitTo(participantId, type, dataFor),
+      warn: (message) => this.deps.logger.warn(`Battle ${this.id}: ${message}`),
       schedule: (key, at, task) => this.schedule(`round:${key}`, at, task),
       cancel: (key) => this.cancel(`round:${key}`),
       recordAction: (action) => this.recordRoundAction(action),
@@ -735,6 +768,7 @@ export class LiveBattle {
       roundNo: runner.roundNo,
       // Sent only once the round is over, for POST /v1/questions/{id}/reports (08 §5.7).
       questionId: this.questionIds[runner.roundNo - 1],
+      endReason: result.endReason,
       winnerParticipantIds: result.winnerParticipantId ? [result.winnerParticipantId] : [],
       reveal: revealFor(viewer),
       points: this.participants.map((participant) => ({
@@ -833,21 +867,48 @@ export class LiveBattle {
 
   // ---- events ----
 
-  /** One event to every human, each in their own locale; all share one `seq` (WEBSOCKET.md §2). */
+  private nextSeqFor(participantId: ParticipantId): number {
+    const next = (this.seqByParticipant.get(participantId) ?? 0) + 1;
+    this.seqByParticipant.set(participantId, next);
+    return next;
+  }
+
+  private currentSeqFor(participantId: ParticipantId): number {
+    return this.seqByParticipant.get(participantId) ?? 0;
+  }
+
+  /** One event to every human, each in their own locale (WEBSOCKET.md §2). */
   private async emit(type: string, dataFor: (viewer: LiveParticipant) => Record<string, unknown>): Promise<void> {
-    this.seq += 1;
     const serverTime = this.deps.clock.now().toISOString();
     for (const viewer of this.participants) {
       if (!viewer.userId) continue;
       this.deps.notifier.sendToUser(viewer.userId, type, {
         battleId: this.id,
-        seq: this.seq,
+        seq: this.nextSeqFor(viewer.id),
         serverTime,
         type,
         // Every runner's round:start says which segment it belongs to (08 §19.5).
         data: type === 'round:start' ? { ...dataFor(viewer), segmentNo: this.segment.segmentNo } : dataFor(viewer),
       });
     }
+    return Promise.resolve();
+  }
+
+  /** One private event to a single human participant, bumping only their `seq` (ADR-0038). */
+  private async emitTo(
+    participantId: ParticipantId,
+    type: string,
+    dataFor: (viewer: LiveParticipant) => Record<string, unknown>,
+  ): Promise<void> {
+    const viewer = this.participants.find((participant) => participant.id === participantId);
+    if (!viewer?.userId) return Promise.resolve();
+    this.deps.notifier.sendToUser(viewer.userId, type, {
+      battleId: this.id,
+      seq: this.nextSeqFor(viewer.id),
+      serverTime: this.deps.clock.now().toISOString(),
+      type,
+      data: dataFor(viewer),
+    });
     return Promise.resolve();
   }
 
@@ -868,7 +929,7 @@ export class LiveBattle {
         participantId: participant.id,
         score: this.scores.get(participant.id) ?? 0,
       })),
-      seq: this.seq,
+      seq: this.currentSeqFor(viewer.id),
     };
   }
 

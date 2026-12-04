@@ -681,3 +681,96 @@ export const exclusiveFixture = () => {
   });
   return { entities: lists.flat(), lists, line };
 };
+
+/**
+ * WHO_HOLDS fixture (08 §24): 12 eligible players with complete radar profiles and press cards across clubs, leagues
+ * and countries (plus honours from profiles), 1 obscure player (eligible: false), 1 incomplete player (null UCL),
+ * and a RADAR pool line. Every eligible player fits at least one pair of different-kind conditions.
+ */
+export const whoHoldsFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const entity = (name: string, kind: string, popularity: number) => ({
+    externalRef: `test:whoholds-${name}-${id}`,
+    kind,
+    names: { en: `${name}${id}`, ar: `${name}${id}` },
+    aliases: { en: [], ar: [] },
+    popularity,
+    search: [`${name}${id}`],
+  });
+  const countryA = entity('countrya', 'COUNTRY', 60);
+  const countryB = entity('countryb', 'COUNTRY', 59);
+  const players = Array.from({ length: 12 }, (_, index) => entity(`holder${String(index)}`, 'PLAYER', 100 - index));
+  const obscure = entity('obscure', 'PLAYER', 10);
+  const incomplete = entity('incomplete', 'PLAYER', 80);
+
+  const card = (cardId: string, group: string, label: string) => ({
+    cardId,
+    group,
+    parentCardId: null,
+    labels: { en: label, ar: label },
+    entityRef: null,
+  });
+  const clubA = card(`club:wh-a-${id}`, 'CLUB', `ClubA ${id}`);
+  const clubB = card(`club:wh-b-${id}`, 'CLUB', `ClubB ${id}`);
+  const leagueA = card(`league:wh-la-${id}`, 'LEAGUE', `LeagueA ${id}`);
+  const leagueB = card(`league:wh-lb-${id}`, 'LEAGUE', `LeagueB ${id}`);
+  const cards = [clubA, clubB, leagueA, leagueB];
+
+  const profileOf = (index: number, uclTitles: number | null) => ({
+    nation: index % 2 === 0 ? countryA.externalRef : countryB.externalRef,
+    continent: index % 2 === 0 ? 'europe' : 'south-america',
+    line: (['GK', 'DEF', 'MID', 'FWD'] as const)[index % 4],
+    bornYear: 1970 + index * 2,
+    uclTitles,
+    worldCupStatus: (['CHAMPION', 'PLAYED', 'NEVER'] as const)[index % 3],
+    ballonDor: index < 6 ? 1 : 0,
+    topics: [],
+  });
+
+  const makeFact = (
+    player: { externalRef: string },
+    eligible: boolean,
+    cardIds: string[],
+    profile: ReturnType<typeof profileOf>,
+  ) => ({
+    externalRef: player.externalRef,
+    eligible,
+    cards: cardIds,
+    evidence: Object.fromEntries(cardIds.map((cardId) => [cardId, { en: 'ok', ar: 'ok' }])),
+    profile,
+  });
+
+  const facts = [
+    ...players.map((player, index) =>
+      makeFact(
+        player,
+        true,
+        [index < 6 ? clubA.cardId : clubB.cardId, index % 2 === 0 ? leagueA.cardId : leagueB.cardId],
+        profileOf(index, index % 3 === 0 ? 2 : 1),
+      ),
+    ),
+    makeFact(obscure, false, [clubA.cardId, leagueA.cardId], profileOf(13, 1)),
+    makeFact(incomplete, true, [clubA.cardId, leagueA.cardId], profileOf(14, null)),
+  ];
+
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'RADAR',
+    content: { pool: { topic: null } },
+    answers: [],
+  });
+
+  return {
+    entities: [countryA, countryB, ...players, obscure, incomplete],
+    players,
+    obscure,
+    incomplete,
+    cards,
+    facts,
+    clubA,
+    clubB,
+    leagueA,
+    leagueB,
+    line,
+  };
+};

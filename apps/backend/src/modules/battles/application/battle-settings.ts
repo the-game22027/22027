@@ -10,6 +10,7 @@ import type { ExclusivePoints } from '../domain/games/exclusive-score';
 import type { RadarConfig } from '../domain/games/radar-rules';
 import type { RevealAndBuzzConfig } from '../domain/games/reveal-and-buzz-rules';
 import type { ThreadTimeUp } from '../domain/games/thread-rules';
+import type { WhoHoldsConditionConfig } from '../domain/games/who-holds-conditions';
 
 export const BATTLE_SETTINGS = Symbol('BATTLE_SETTINGS');
 
@@ -37,6 +38,12 @@ interface CommonGameSettings extends FirstMoverSettings {
   targetScore?: number | null;
   /** Players in a room (08 §18.1). Missing: a duel, exactly 2. */
   players?: PlayerCount;
+  /** True: rooms only, never matchmaking or singleGameQueues (08 §24.1, ADR-0038). */
+  roomsOnly?: boolean;
+  /** True: cannot be combined with other games in one room's segment list (ADR-0038). */
+  playsAlone?: boolean;
+  /** Reuses another game type's content pool lines (e.g. WHO_HOLDS -> RADAR, ADR-0038). */
+  contentGameType?: GameType;
 }
 
 /** Difficulty levels a room's host picks from (ADR-0020); `MIXED` is no filter. */
@@ -181,6 +188,24 @@ export interface HighPressGameSettings extends CommonGameSettings {
   bot: { challengeChance: number; claimFromPot: number; bluffChance: number };
 }
 
+/** The `WHO_HOLDS` section of the battle config (08 §24.7, DEC-97, ADR-0038). Rooms only, plays alone. */
+export interface WhoHoldsGameSettings extends CommonGameSettings {
+  roomsOnly: boolean;
+  playsAlone: boolean;
+  contentGameType: GameType;
+  pickMs: number;
+  chooseMs: number;
+  repickMs: number;
+  flipMs: number;
+  survivalGraceMs: number;
+  wrongLockMs: number;
+  maxMatchMs: number;
+  points: { rightGuess: number; survived: number };
+  starAt: number;
+  showWrongGuesses: boolean;
+  conditions: WhoHoldsConditionConfig;
+}
+
 /** The `EXCLUSIVE` section of the battle config (08 §23.6, DEC-94). Rooms only: no bot, no matchmaking. */
 export interface ExclusiveGameSettings extends CommonGameSettings {
   oneRoundPerPlayer: boolean;
@@ -296,6 +321,7 @@ export interface BattleSettings {
     HIGH_PRESS?: HighPressGameSettings;
     RADAR?: RadarGameSettings;
     EXCLUSIVE?: ExclusiveGameSettings;
+    WHO_HOLDS?: WhoHoldsGameSettings;
   };
 }
 
@@ -313,7 +339,8 @@ export type GameSettings =
   | ImposterGameSettings
   | HighPressGameSettings
   | RadarGameSettings
-  | ExclusiveGameSettings;
+  | ExclusiveGameSettings
+  | WhoHoldsGameSettings;
 
 /** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */
 export function findPlayerCount(game: GameSettings): PlayerCount {
@@ -338,9 +365,9 @@ export function findSegmentRoundCount(game: GameSettings, playerCount: number, c
   return 'oneRoundPerPlayer' in game && game.oneRoundPerPlayer ? Math.min(chosen, playerCount) : chosen;
 }
 
-/** Whether a game type can be played 1v1 in matchmaking: rooms-only games need more than two players (08 §18.1). */
+/** Whether a game type can be played 1v1 in matchmaking: rooms-only games need more than two players (08 §18.1, §24.1). */
 export function isPlayableInMatchmaking(game: GameSettings): boolean {
-  return game.enabled && findPlayerCount(game).min <= 2;
+  return game.enabled && game.roomsOnly !== true && findPlayerCount(game).min <= 2;
 }
 
 /** The config of a game type, or undefined when it has none. */

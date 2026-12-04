@@ -27,6 +27,7 @@ enum BattleGameType {
   HIGH_PRESS
   RADAR
   EXCLUSIVE
+  WHO_HOLDS
 
   @@map("battle_game_type")
 }

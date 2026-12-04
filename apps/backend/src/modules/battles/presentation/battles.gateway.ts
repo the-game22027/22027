@@ -45,6 +45,10 @@ import {
   exclusivePickCommand,
   exclusiveReadCommand,
   exclusiveWriteCommand,
+  whoHoldsEndCommand,
+  whoHoldsGuessCommand,
+  whoHoldsPickCommand,
+  whoHoldsShowCommand,
   readyCommand,
   resyncCommand,
   roomResyncCommand,
@@ -518,6 +522,62 @@ export class BattlesGateway
         socket.id,
         command.roundNo,
         { type: 'EXCLUSIVE_LOCK' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('whoHolds:pick')
+  pickWhoHoldsCard(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(whoHoldsPickCommand, body, (command) =>
+      this.engine.sendWhoHoldsCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'WHO_HOLDS_PICK', text: command.answer.text },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('whoHolds:show')
+  showWhoHoldsCondition(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(whoHoldsShowCommand, body, (command) =>
+      this.engine.sendWhoHoldsCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'WHO_HOLDS_SHOW', condition: command.condition },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('whoHolds:guess')
+  guessWhoHoldsCard(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(whoHoldsGuessCommand, body, (command) =>
+      this.engine.sendWhoHoldsCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'WHO_HOLDS_GUESS', targetId: command.targetId, cardNo: command.cardNo, text: command.answer.text },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('whoHolds:end')
+  endWhoHoldsMatch(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(whoHoldsEndCommand, body, (command) =>
+      this.engine.sendWhoHoldsCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'WHO_HOLDS_END' },
         command.clientMsgId,
       ),
     );

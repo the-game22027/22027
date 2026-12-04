@@ -18,6 +18,7 @@ export const GAME_TYPES = [
   'HIGH_PRESS',
   'RADAR',
   'EXCLUSIVE',
+  'WHO_HOLDS',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 

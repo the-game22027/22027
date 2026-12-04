@@ -10,7 +10,6 @@ import {
   ANSWER_KINDS,
   type BundleQuestion,
   ENTITY_KINDS,
-  GAME_TYPES,
   type GameBody,
   LINEUP_LINES,
 } from '../domain/question-content';
@@ -97,10 +96,29 @@ const minesCriterion = z.union([
   z.strictObject({ kind: z.literal('DECADE'), fromYear: z.number().int() }),
 ]);
 
+const BUNDLE_GAME_TYPES = [
+  'BUZZER',
+  'CAREER',
+  'WHO_IS_PLAYER',
+  'GRID',
+  'MINES',
+  'AUCTION',
+  'VAULT',
+  'HEX',
+  'LINEUP',
+  'ONE_TWO',
+  'BRIDGE',
+  'THREAD',
+  'IMPOSTER',
+  'HIGH_PRESS',
+  'RADAR',
+  'EXCLUSIVE',
+] as const;
+
 const gameLineSchema = z.strictObject({
   ...commonLineFields,
   type: z.literal('GAME'),
-  gameType: z.enum(GAME_TYPES),
+  gameType: z.enum(BUNDLE_GAME_TYPES),
   content: z.record(z.string(), z.unknown()),
   answers: z.array(z.strictObject({ slot: z.number().int(), entities: z.array(externalRef) })).default([]),
 });
