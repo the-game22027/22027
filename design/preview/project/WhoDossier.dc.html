@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملف اللاعب</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="ملف اللاعب" aria-live="polite" dir="rtl" style="width: 350px; box-sizing: border-box; padding: 14px; border-radius: 22px; background: #0E1B14; border: 1px solid {{ edge }}; display: flex; flex-direction: column; gap: 12px; font-family: 'Readex Pro', sans-serif; color: #F3F6EF">
+  <header style="display: flex; align-items: center; gap: 12px">
+    <span style="flex: none; width: 48px; height: 48px; box-sizing: border-box; border-radius: 24px; background: #15261C; border: 2px {{ ringStyle }} {{ ringColor }}; display: flex; align-items: center; justify-content: center; color: {{ ringColor }}; font-size: {{ faceSize }}; font-family: {{ faceFont }}">{{ face }}</span>
+    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-family: Lalezar, sans-serif; font-size: {{ titleSize }}; line-height: 1.2">{{ title }}</span>
+      <span style="font-size: 12.5px; color: #93A89A">{{ subtitle }}</span>
+    </span>
+    <span aria-hidden="true" style="flex: none; display: grid; grid-template-columns: repeat(4, 10px); gap: 3px">
+      <sc-for list="{{ clues }}" as="clue" hint-placeholder-count="8">
+        <span style="height: 4px; border-radius: 2px; background: {{ clue.tick }}"></span>
+      </sc-for>
+    </span>
+  </header>
+  <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: {{ gap }}">
+    <sc-for list="{{ clues }}" as="clue" hint-placeholder-count="8">
+      <li style="min-height: {{ rowHeight }}; box-sizing: border-box; padding: 0 10px; border-radius: 12px; background: {{ clue.background }}; border: 1px {{ clue.borderStyle }} {{ clue.border }}; display: flex; align-items: center; gap: 10px; opacity: {{ clue.opacity }}">
+        <sc-if value="{{ clue.isShown }}" hint-placeholder-val="{{ true }}">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ clue.iconColor }}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ clue.icon }}"></path></svg>
+          <span style="flex: 1; font-size: {{ textSize }}; line-height: 1.4; font-weight: {{ clue.weight }}">{{ clue.text }}</span>
+          <sc-if value="{{ clue.isNewest }}" hint-placeholder-val="{{ false }}">
+            <span style="flex: none; padding: 2px 8px; border-radius: 999px; background: #FFB21A; color: #1A1200; font-size: 11px; font-weight: 600">جديد</span>
+          </sc-if>
+          <sc-if value="{{ clue.isLate }}" hint-placeholder-val="{{ false }}">
+            <span style="flex: none; font-size: 11px; color: #93A89A">ماكانش اتكشف</span>
+          </sc-if>
+        </sc-if>
+        <sc-if value="{{ clue.isHidden }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="flex: none; width: 18px; text-align: center; font-family: Oswald, sans-serif; font-weight: 600; font-size: 13px; color: #3E5446">{{ clue.number }}</span>
+          <span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 4px; background: #15261C"></span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3E5446" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+        </sc-if>
+      </li>
+    </sc-for>
+  </ol>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"shown":{"editor":"int","default":4,"min":1,"max":8},"mode":{"editor":"enum","options":["play","paused","result","missed"],"default":"play"},"compact":{"editor":"boolean","default":false},"$preview":{"width":350,"height":460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The clues of one WHO_IS_PLAYER round, hardest first (07 §5.8, a real dev-0018 round). Each kind has its
+    // icon, so the app needs the clue's kind in round:clue (clueKind), not only its text.
+    const shown = Math.max(1, Math.min(8, this.props.shown ?? 4));
+    const mode = this.props.mode ?? 'play';
+    const compact = !!(this.props.compact ?? false);
+    // result: I got it (green); missed: nobody did, the answer is shown without praise.
+    const result = mode === 'result' || mode === 'missed';
+    const won = mode === 'result';
+    const icons = {
+      BIRTH_YEAR: 'M4 21h16M5 21v-7h14v7M8 14v-3M12 14v-3M16 14v-3M8 7.5c.8-.8.8-1.7 0-2.5M12 7.5c.8-.8.8-1.7 0-2.5M16 7.5c.8-.8.8-1.7 0-2.5',
+      CLUB_COUNT: 'M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.7 1.2-2.2 2-4 2s-3.3-.8-4-2z',
+      FIRST_CLUB: 'M5 21V4M5 4h11l-2 4 2 4H5',
+      POSITION: 'M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z',
+      NATIONALITY: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z',
+      LONGEST_SPELL: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+      WON_WORLD_CUP: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6',
+      BALLON_DOR: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+    };
+    const clues = [
+      ['BIRTH_YEAR', 'من مواليد 1973'],
+      ['CLUB_COUNT', 'عدد أنديته: 6'],
+      ['FIRST_CLUB', 'بدأ مسيرته مع نابولي'],
+      ['POSITION', 'يلعب في مركز دفاع'],
+      ['NATIONALITY', 'الجنسية: إيطاليا'],
+      ['LONGEST_SPELL', 'في بارما من 1995 إلى 2002'],
+      ['WON_WORLD_CUP', 'بطل كأس العالم عام 2006'],
+      ['BALLON_DOR', 'فاز بالكرة الذهبية عام 2006'],
+    ].map(([kind, text], index) => {
+      const isRevealed = index < shown;
+      const isNewest = mode === 'play' && index === shown - 1;
+      const isLate = result && !isRevealed;
+      return {
+        text,
+        icon: icons[kind],
+        number: String(index + 1),
+        isShown: isRevealed || result,
+        isHidden: !isRevealed && !result,
+        isNewest,
+        isLate,
+        weight: isNewest ? '600' : '400',
+        iconColor: isNewest ? '#FFB21A' : (isLate ? '#5E7366' : '#93A89A'),
+        background: isNewest ? 'rgba(255,178,26,0.08)' : (isRevealed || result ? '#15261C' : 'rgba(0,0,0,0)'),
+        border: isNewest ? '#FFB21A' : 'rgba(238,243,234,0.10)',
+        borderStyle: isRevealed || result ? 'solid' : 'dashed',
+        opacity: isLate ? '0.6' : '1',
+        tick: index < shown ? '#FFB21A' : 'rgba(238,243,234,0.16)',
+      };
+    });
+    return {
+      clues,
+      edge: mode === 'paused' ? 'rgba(238,243,234,0.10)' : (won ? '#2FD36B' : 'rgba(238,243,234,0.16)'),
+      face: result ? 'ف ك' : '؟',
+      faceFont: result ? "'Readex Pro', sans-serif" : 'Lalezar, sans-serif',
+      faceSize: result ? '15px' : '26px',
+      ringColor: won ? '#2FD36B' : (result ? '#F3F6EF' : '#93A89A'),
+      ringStyle: result ? 'solid' : 'dashed',
+      title: result ? 'فابيو كانافارو' : 'مين اللاعب؟',
+      titleSize: result ? '24px' : '22px',
+      subtitle: result
+        ? (won ? `اتكشف ${shown} من 8 قبل إجابتك` : 'الملف كله اتكشف · محدش عرفه')
+        : (mode === 'paused' ? `الكشف واقف · ${shown} من 8` : `اتكشف ${shown} من 8 · الأصعب الأول`),
+      rowHeight: compact ? '34px' : '40px',
+      gap: compact ? '4px' : '6px',
+      textSize: compact ? '14px' : '15px',
+    };
+  }
+}
+</script>
+</body>
+</html>
