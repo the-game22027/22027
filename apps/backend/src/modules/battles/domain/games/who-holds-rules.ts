@@ -100,8 +100,7 @@ export interface WhoHoldsRoundState {
 }
 
 export type WhoHoldsGuessResolution =
-  | { status: 'KNOWN_PLAYER'; entityId: string; match: TextMatch }
-  | { status: 'UNKNOWN_PLAYER' };
+  { status: 'KNOWN_PLAYER'; entityId: string; match: TextMatch } | { status: 'UNKNOWN_PLAYER' };
 
 export type WhoHoldsCommand =
   | { type: 'WHO_HOLDS_PICK'; resolution: CardPickResolution; text: string }
@@ -231,9 +230,20 @@ export class WhoHoldsRules {
       endSummary: null,
     };
 
-    const effects: Effect<WhoHoldsEvent>[] = [{ type: 'EMIT', event: { type: 'ROUND_STARTED', roundNo, pickDeadlineAt } }];
+    const effects: Effect<WhoHoldsEvent>[] = [
+      { type: 'EMIT', event: { type: 'ROUND_STARTED', roundNo, pickDeadlineAt } },
+    ];
     for (const participantId of participants) {
-      const assigned = this.assignConditionsOrFallback(state, participantId, catalog, pool, pickDeadlineAt, false, now, random);
+      const assigned = this.assignConditionsOrFallback(
+        state,
+        participantId,
+        catalog,
+        pool,
+        pickDeadlineAt,
+        false,
+        now,
+        random,
+      );
       state = assigned.state;
       effects.push(...assigned.effects);
     }
@@ -265,7 +275,18 @@ export class WhoHoldsRules {
       case 'WHO_HOLDS_SHOW':
         return this.handleShow(state, from, command.condition, now);
       case 'WHO_HOLDS_GUESS':
-        return this.handleGuess(state, from, command.targetId, command.cardNo, command.resolution, command.text, catalog, pool, now, random);
+        return this.handleGuess(
+          state,
+          from,
+          command.targetId,
+          command.cardNo,
+          command.resolution,
+          command.text,
+          catalog,
+          pool,
+          now,
+          random,
+        );
       case 'WHO_HOLDS_END':
         if (from !== command.hostParticipantId) return reject('NOT_ROOM_HOST');
         return this.closeRound(state, 'HOST_ENDED');
@@ -407,7 +428,10 @@ export class WhoHoldsRules {
       state: nextState,
       effects: [
         { type: 'CANCEL', timer: repickTimerOf(from) },
-        { type: 'EMIT', event: { type: 'SEAT_CHANGED', roundNo: state.roundNo, participantId: from, state: 'CHOOSING' } },
+        {
+          type: 'EMIT',
+          event: { type: 'SEAT_CHANGED', roundNo: state.roundNo, participantId: from, state: 'CHOOSING' },
+        },
         {
           type: 'RECORD_ACTION',
           action: {
@@ -428,7 +452,12 @@ export class WhoHoldsRules {
     };
   }
 
-  private handleShow(state: WhoHoldsRoundState, from: ParticipantId, condition: number, now: Date): WhoHoldsStep | Rejection {
+  private handleShow(
+    state: WhoHoldsRoundState,
+    from: ParticipantId,
+    condition: number,
+    now: Date,
+  ): WhoHoldsStep | Rejection {
     const seat = state.seats[from];
     if (!seat || seat.state !== 'CHOOSING' || !seat.pendingPick) return reject('NOT_CHOOSING');
     if (condition !== 0 && condition !== 1) return reject('INVALID_CONDITION');
@@ -726,7 +755,9 @@ export class WhoHoldsRules {
     const nextState: WhoHoldsRoundState = {
       ...state,
       nextCardNo: cardNo + 1,
-      usedEntityIds: used.has(chosenPlayer.entityId) ? state.usedEntityIds : [...state.usedEntityIds, chosenPlayer.entityId],
+      usedEntityIds: used.has(chosenPlayer.entityId)
+        ? state.usedEntityIds
+        : [...state.usedEntityIds, chosenPlayer.entityId],
       seats: {
         ...state.seats,
         [participantId]: {
@@ -908,7 +939,16 @@ export class WhoHoldsRules {
   ): WhoHoldsStep {
     if (!state.participants.includes(participantId)) return { state, effects: [] };
     const deadlineAt = this.after(now, this.config.repickMs);
-    const assigned = this.assignConditionsOrFallback(state, participantId, catalog, pool, deadlineAt, true, now, random);
+    const assigned = this.assignConditionsOrFallback(
+      state,
+      participantId,
+      catalog,
+      pool,
+      deadlineAt,
+      true,
+      now,
+      random,
+    );
     if (assigned.state.seats[participantId].state === 'PICKING') {
       return {
         state: assigned.state,
@@ -1063,7 +1103,9 @@ export class WhoHoldsRules {
     catalog: WhoHoldsConditionCatalog,
     player: WhoHoldsPoolPlayer,
   ): [WhoHoldsCondition, WhoHoldsCondition] {
-    const matching = catalog.conditions.filter((condition) => findPlayersMeetingCondition([player], condition).length > 0);
+    const matching = catalog.conditions.filter(
+      (condition) => findPlayersMeetingCondition([player], condition).length > 0,
+    );
     if (matching.length >= 2) {
       const diffKind = matching.find((condition) => condition.kind !== matching[0].kind);
       return [matching[0], diffKind ?? matching[1]];

@@ -101,14 +101,12 @@ describe('WHO_HOLDS runner timers and concurrency (integration)', () => {
     engine = moduleRef.get(BattleEngine, { strict: false });
 
     const version = `whoholds-int-${randomUUID()}`;
-    await moduleRef
-      .get(ImportQuestionBundle)
-      .importBundle(
-        bundle(version, [fixture.line(`test:${randomUUID()}`)], fixture.entities, undefined, {
-          cards: fixture.cards,
-          facts: fixture.facts,
-        }),
-      );
+    await moduleRef.get(ImportQuestionBundle).importBundle(
+      bundle(version, [fixture.line(`test:${randomUUID()}`)], fixture.entities, undefined, {
+        cards: fixture.cards,
+        facts: fixture.facts,
+      }),
+    );
     await moduleRef.get(QuestionBankFacade).publishQuestionsOfBundle(version);
   });
 
@@ -201,7 +199,14 @@ describe('WHO_HOLDS runner timers and concurrency (integration)', () => {
     expect(repickedCard.payload.data['auto']).toBe(true);
 
     // End the battle cleanly as host u1
-    const endAck = await engine.sendWhoHoldsCommand(battleId, u1, `sock-${u1}`, 1, { type: 'WHO_HOLDS_END' }, ids.next());
+    const endAck = await engine.sendWhoHoldsCommand(
+      battleId,
+      u1,
+      `sock-${u1}`,
+      1,
+      { type: 'WHO_HOLDS_END' },
+      ids.next(),
+    );
     expect(endAck.accepted).toBe(true);
     await notifier.waitFor(u1, 'battle:completed', () => true, 3_000);
   });

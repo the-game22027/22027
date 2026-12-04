@@ -436,7 +436,14 @@ describe('WhoHoldsRules', () => {
         if (i < catchesNeeded - 1) {
           expect(state.seats.P1.stars).toBe(0);
           // Server repick P2
-          state = rules.handleTimer(state, repickTimerOf('P2'), noHonoursCatalog, pool, random, at(time + cfg.repickMs + 500)).state;
+          state = rules.handleTimer(
+            state,
+            repickTimerOf('P2'),
+            noHonoursCatalog,
+            pool,
+            random,
+            at(time + cfg.repickMs + 500),
+          ).state;
           time += cfg.repickMs + 1_000;
         } else {
           expect(state.seats.P1.stars).toBe(1);

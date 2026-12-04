@@ -78,8 +78,18 @@ describe('WhoHoldsRoundRunner hidden-information boundary', () => {
     const pressCards: PressCardView[] = [
       { cardId: 'club:alpha', group: 'CLUB', parentCardId: null, labels: { en: 'SECRET_CLUB_ALPHA', ar: 'نادي ألفا' } },
       { cardId: 'club:beta', group: 'CLUB', parentCardId: null, labels: { en: 'SECRET_CLUB_BETA', ar: 'نادي بيتا' } },
-      { cardId: 'league:one', group: 'LEAGUE', parentCardId: null, labels: { en: 'SECRET_LEAGUE_ONE', ar: 'دوري واحد' } },
-      { cardId: 'league:two', group: 'LEAGUE', parentCardId: null, labels: { en: 'SECRET_LEAGUE_TWO', ar: 'دوري اتنين' } },
+      {
+        cardId: 'league:one',
+        group: 'LEAGUE',
+        parentCardId: null,
+        labels: { en: 'SECRET_LEAGUE_ONE', ar: 'دوري واحد' },
+      },
+      {
+        cardId: 'league:two',
+        group: 'LEAGUE',
+        parentCardId: null,
+        labels: { en: 'SECRET_LEAGUE_TWO', ar: 'دوري اتنين' },
+      },
     ];
 
     for (let i = 1; i <= 12; i += 1) {
@@ -238,9 +248,9 @@ describe('WhoHoldsRoundRunner hidden-information boundary', () => {
     await scheduled.get('rules:flip')?.task();
 
     const p2Snapshot = runner.snapshotFor(participants[0]); // P1's snapshot!
-    const p2PublicCard = (p2Snapshot['cards'] as { participantId: string; cardNo: number; tiles: { axis: string; open: boolean }[] }[]).find(
-      (c) => c.participantId === 'P2',
-    )!;
+    const p2PublicCard = (
+      p2Snapshot['cards'] as { participantId: string; cardNo: number; tiles: { axis: string; open: boolean }[] }[]
+    ).find((c) => c.participantId === 'P2')!;
     const wrongEntity = profiles.find((p) => p.entityId !== chosenEntityBySeat.P2.entityId)!;
     acksBy.P1.push(
       await runner.handleCommand('P1', {
@@ -268,9 +278,9 @@ describe('WhoHoldsRoundRunner hidden-information boundary', () => {
         expect(serialized).not.toContain(playerNames.get(secret.entityId)!.en);
 
         // Determine which tiles of `owner` have flipped open so far
-        const publicCard = (snapshot['cards'] as { participantId: string; tiles: { axis: string; open: boolean }[] }[]).find(
-          (c) => c.participantId === owner.id,
-        )!;
+        const publicCard = (
+          snapshot['cards'] as { participantId: string; tiles: { axis: string; open: boolean }[] }[]
+        ).find((c) => c.participantId === owner.id)!;
         const isOpen = (axis: string) => publicCard.tiles.find((t) => t.axis === axis)?.open === true;
 
         // If NATION tile is still face-down, its unique country name must not appear anywhere in viewer's traffic

@@ -14,7 +14,12 @@ import {
 } from './who-holds-table';
 
 const condA: WhoHoldsCondition = { id: 'club:a', kind: 'club', labels: { ar: 'أ', en: 'A' }, source: 'PRESS' };
-const condB: WhoHoldsCondition = { id: 'honour:ucl-winner', kind: 'honour', labels: { ar: 'ب', en: 'B' }, source: 'HONOUR' };
+const condB: WhoHoldsCondition = {
+  id: 'honour:ucl-winner',
+  kind: 'honour',
+  labels: { ar: 'ب', en: 'B' },
+  source: 'HONOUR',
+};
 
 const samplePlayer = (id: string): WhoHoldsPoolPlayer => ({
   entityId: id,
@@ -83,7 +88,12 @@ describe('who-holds-table', () => {
     const first = recordFastestCatch(null, { guesserId: 'P1', participantId: 'P2', entityId: 'e2', openTiles: 2 });
     const tiedLater = recordFastestCatch(first, { guesserId: 'P3', participantId: 'P1', entityId: 'e1', openTiles: 2 });
     expect(tiedLater).toEqual(first);
-    const faster = recordFastestCatch(tiedLater, { guesserId: 'P2', participantId: 'P3', entityId: 'e3', openTiles: 1 });
+    const faster = recordFastestCatch(tiedLater, {
+      guesserId: 'P2',
+      participantId: 'P3',
+      entityId: 'e3',
+      openTiles: 1,
+    });
     expect(faster.guesserId).toBe('P2');
     expect(faster.openTiles).toBe(1);
   });

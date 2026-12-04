@@ -47,7 +47,12 @@ describe('who-holds-pick', () => {
     });
 
     // Obscure AND misses both conditions AND taken -> TOO_OBSCURE wins.
-    const obscureMissTaken = makePlayer({ entityId: 'tacchinardi', eligible: false, pressCards: new Set(), ballonDor: 0 });
+    const obscureMissTaken = makePlayer({
+      entityId: 'tacchinardi',
+      eligible: false,
+      pressCards: new Set(),
+      ballonDor: 0,
+    });
     expect(judgeCardPick({ status: 'COMPLETE', player: obscureMissTaken }, pair, new Set(['tacchinardi']))).toEqual({
       accepted: false,
       code: 'PLAYER_TOO_OBSCURE',

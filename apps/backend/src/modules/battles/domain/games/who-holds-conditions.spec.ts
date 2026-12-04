@@ -64,7 +64,12 @@ const pressCards: PressCardSummary[] = [
 
 describe('who-holds-conditions', () => {
   const pool: WhoHoldsPoolPlayer[] = [
-    makePlayer('p1', { cards: ['club:juve', 'league:serie-a', 'origin:country:fr'], uclTitles: 1, worldCupStatus: 'CHAMPION', ballonDor: 1 }),
+    makePlayer('p1', {
+      cards: ['club:juve', 'league:serie-a', 'origin:country:fr'],
+      uclTitles: 1,
+      worldCupStatus: 'CHAMPION',
+      ballonDor: 1,
+    }),
     makePlayer('p2', { cards: ['club:juve', 'league:serie-a', 'origin:country:fr'], uclTitles: 1, ballonDor: 1 }),
     makePlayer('p3', { cards: ['club:juve', 'league:serie-a', 'origin:country:fr'], uclTitles: 2, ballonDor: 1 }),
     makePlayer('p4', { cards: ['club:real', 'origin:country:fr'], uclTitles: 3, worldCupStatus: 'CHAMPION' }),

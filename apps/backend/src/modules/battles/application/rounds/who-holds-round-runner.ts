@@ -128,7 +128,14 @@ export class WhoHoldsRoundRunner implements RoundRunner {
     this.catalog = buildWhoHoldsConditionCatalog(pressCards, this.pool, this.settings.conditions);
 
     const active = this.host.activeParticipantIds();
-    const step = this.rules.startRound(this.roundNo, active, this.catalog, this.pool, this.host.now(), this.host.random);
+    const step = this.rules.startRound(
+      this.roundNo,
+      active,
+      this.catalog,
+      this.pool,
+      this.host.now(),
+      this.host.random,
+    );
     this.state = step.state;
     await this.ensureNamesForState(step.state);
     await this.applyEffects(step.effects);
@@ -173,7 +180,15 @@ export class WhoHoldsRoundRunner implements RoundRunner {
         return 'WRONG_GAME_TYPE';
     }
 
-    const step = this.rules.handleCommand(state, from, rulesCommand, catalog, this.pool, this.host.now(), this.host.random);
+    const step = this.rules.handleCommand(
+      state,
+      from,
+      rulesCommand,
+      catalog,
+      this.pool,
+      this.host.now(),
+      this.host.random,
+    );
     if (isRejection(step)) {
       return step.data ? { accepted: false, code: step.code, data: step.data } : step.code;
     }
@@ -459,7 +474,11 @@ export class WhoHoldsRoundRunner implements RoundRunner {
     }));
   }
 
-  private tileValue(card: WhoHoldsTableCard, tileIndex: number, locale: Locale): { label: string } | { number: number } {
+  private tileValue(
+    card: WhoHoldsTableCard,
+    tileIndex: number,
+    locale: Locale,
+  ): { label: string } | { number: number } {
     if (tileIndex === 6) return { label: card.hidden.labels[locale] ?? card.hidden.labels.en };
     return this.viewAxisValue(readAxisValue(card.profile, SIX_RADAR_AXES[tileIndex]), locale);
   }

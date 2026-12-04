@@ -2,11 +2,7 @@ import type { RandomSource } from '../random-source';
 import type { RadarProfile } from './radar-reading';
 
 /** The three honours computed directly from each player's radar profile (08 §24.3). */
-export const WHO_HOLDS_HONOUR_IDS = [
-  'honour:world-cup-champion',
-  'honour:ucl-winner',
-  'honour:ballon-dor',
-] as const;
+export const WHO_HOLDS_HONOUR_IDS = ['honour:world-cup-champion', 'honour:ucl-winner', 'honour:ballon-dor'] as const;
 export type WhoHoldsHonourId = (typeof WHO_HOLDS_HONOUR_IDS)[number];
 
 export interface LocalizedConditionLabel {
