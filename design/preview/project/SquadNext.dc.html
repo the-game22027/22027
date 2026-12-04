@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الشلة · القعدة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;family=Alfa+Slab+One&amp;family=Bungee+Outline&amp;family=Bungee+Inline&amp;family=Monoton&amp;family=VT323&amp;family=Archivo+Black&amp;family=Special+Elite&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 1780px; position: relative; overflow: hidden; background: #060E0A; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div aria-hidden="true" style="position: absolute; top: 0; left: 0; right: 0; height: 844px">
+    <dc-import name="DugoutWorld" presence="Full" hint-size="390px,844px"></dc-import>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 520px; bottom: 0; background: linear-gradient(180deg, rgba(6,14,10,0) 0%, #060E0A 20%)"></div>
+
+  <div style="position: relative; box-sizing: border-box; padding: 136px 16px 140px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 32px; line-height: 1.2">الشلة</h1>
+        <span style="font-size: 14px; color: #93A89A">صحابك، والألعاب اللي محتاجة لمّة</span>
+      </div>
+      <a href="NetworkNext.dc.html" aria-label="زوّد صحاب من اكتشف" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(21,38,28,0.95); border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: flex; align-items: center; justify-content: center; text-decoration: none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M19 8v6M16 11h6"></path></svg>
+      </a>
+    </div>
+
+    <sc-if value="{{ hasInvite }}" hint-placeholder-val="{{ true }}">
+      <a href="RoomLobbyMember.dc.html" aria-label="محمد عادل بيعزمك على أوضة ساس، ادخل" style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: rgba(14,27,20,0.96); border: 1.5px solid #FFB21A; box-shadow: 0 0 24px rgba(255,178,26,0.12); color: #F3F6EF; text-decoration: none">
+        <span style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #1D3326; border: 2px solid #FFB21A; box-sizing: border-box; color: #FFB21A; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">م ع</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 600">محمد عادل فاتح أوضة</span>
+          <span style="font-size: 12px; color: #93A89A"><span style="font-family: 'Bungee Outline', sans-serif; font-size: 13px; color: #F3F6EF; direction: ltr">SUS</span> · <span style="font-family: Oswald, sans-serif">3</span> من <span style="font-family: Oswald, sans-serif">8</span> · مستنيك</span>
+        </span>
+        <span style="min-height: 40px; padding: 0 16px; border-radius: 12px; background: #FFB21A; color: #1A1200; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600">ادخل</span>
+      </a>
+    </sc-if>
+
+    <section aria-label="على الدكة دلوقتي" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">على الدكة دلوقتي</h2>
+        <span style="font-size: 12.5px; color: #93A89A">{{ benchNote }}</span>
+      </div>
+      <div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px">
+        <div style="flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <span style="position: relative; width: 56px; height: 56px; box-sizing: border-box; border-radius: 28px; background: rgba(255,178,26,0.16); border: 2px solid #FFB21A; color: #FFB21A; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">أنا</span>
+          <span style="font-size: 12px; font-weight: 600; color: #FFB21A">إنت</span>
+        </div>
+        <sc-for list="{{ seats }}" as="seat" hint-placeholder-count="6">
+          <button type="button" onClick="{{ seat.toggle }}" aria-pressed="{{ seat.pressed }}" aria-label="{{ seat.label }}" style="flex: none; width: 68px; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: {{ seat.cursor }}; opacity: {{ seat.opacity }}">
+            <span style="position: relative; width: 56px; height: 56px; box-sizing: border-box; border-radius: 28px; background: {{ seat.fill }}; border: 2px solid {{ seat.edge }}; color: {{ seat.ink }}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; box-shadow: {{ seat.glow }}">
+              {{ seat.initials }}
+              <sc-if value="{{ seat.isPicked }}">
+                <span aria-hidden="true" style="position: absolute; top: -3px; left: -3px; width: 20px; height: 20px; border-radius: 10px; background: #FFB21A; border: 2px solid #060E0A; color: #1A1200; display: flex; align-items: center; justify-content: center">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                </span>
+              </sc-if>
+              <span aria-hidden="true" style="position: absolute; bottom: 0; right: 0; width: 13px; height: 13px; box-sizing: border-box; border-radius: 7px; background: {{ seat.dot }}; border: 2.5px solid #060E0A"></span>
+            </span>
+            <span style="max-width: 68px; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{ seat.nameInk }}">{{ seat.short }}</span>
+            <span style="margin-top: -6px; font-size: 10.5px; color: {{ seat.stateInk }}">{{ seat.state }}</span>
+          </button>
+        </sc-for>
+        <a href="NetworkNext.dc.html" style="flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: #93A89A">
+          <span style="width: 56px; height: 56px; box-sizing: border-box; border-radius: 28px; border: 1.5px dashed rgba(238,243,234,0.28); display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+          </span>
+          <span style="font-size: 12px; font-weight: 500">زوّد</span>
+        </a>
+      </div>
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(14,27,20,0.94); border: 1px solid rgba(91,184,255,0.35)">
+          <span style="flex: 1; font-size: 13px; line-height: 1.6">الدكة فاضية لسه. دوّر على صحابك في اكتشف، أو ابعت لينك أوضة لأي حد.</span>
+          <a href="NetworkNext.dc.html" style="flex: none; min-height: 40px; padding: 0 14px; border-radius: 12px; background: #15261C; border: 1px solid rgba(91,184,255,0.5); color: #5BB8FF; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; text-decoration: none">اكتشف</a>
+        </div>
+      </sc-if>
+    </section>
+
+    <section aria-label="ألعاب اللمّة" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 600">ألعاب اللمّة</h2>
+        <span style="font-size: 12.5px; color: #93A89A">في أوضة بس · من 3 لاعيبة</span>
+      </div>
+
+      <div style="position: relative; overflow: hidden; height: 168px; border-radius: 22px; background: #0E1B14; border: 1px solid {{ holds.edge }}">
+        <div aria-hidden="true" style="position: absolute; top: -262px; left: -30px; width: 390px; height: 844px; transform: scale(0.92); transform-origin: top left">
+          <dc-import name="MeenWorld" mode="pick" hint-size="390px,844px"></dc-import>
+        </div>
+        <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(270deg, #0E1B14 38%, rgba(14,27,20,0.55) 70%, rgba(14,27,20,0.1) 100%)"></div>
+        <a href="GameSetup.dc.html" aria-label="العب أندركڤر، مين معاه؟" style="position: absolute; inset: 0; z-index: 1"></a>
+        <a href="MeenIntro.dc.html" aria-label="إزاي تتلعب أندركڤر؟" style="position: absolute; z-index: 2; top: 6px; left: 6px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none">
+          <span style="width: 30px; height: 30px; border-radius: 15px; background: rgba(7,17,12,0.78); border: 1px solid rgba(238,243,234,0.25); color: #F3F6EF; display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 11v6M12 7.5v.01"></path></svg>
+          </span>
+        </a>
+        <div style="position: absolute; top: 16px; right: 16px; left: 64px; display: flex; flex-direction: column; gap: 4px">
+          <span dir="ltr" style="align-self: flex-end; font-family: 'Alfa Slab One', serif; font-size: 27px; line-height: 1.05; color: #F3F6EF; text-shadow: 0 2px 14px rgba(0,0,0,0.6)">UNDERCOVER</span>
+          <span style="font-size: 12px; color: #93A89A">أندركڤر · مين معاه؟</span>
+          <span style="max-width: 220px; font-size: 13px; line-height: 1.5">كل واحد مستخبي ورا كارت لاعب.. اكشف كروت صحابك قبل ما يكشفوك</span>
+        </div>
+        <div style="position: absolute; right: 16px; bottom: 14px; display: flex; gap: 6px">
+          <span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(7,17,12,0.78); font-size: 12px; color: #F3F6EF"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.2 3.2 0 0 1 0 6.3M18 14.3c1.8.8 3 2.7 3 5.7"></path></svg><span style="font-family: Oswald, sans-serif; direction: ltr">3–8</span></span>
+          <span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: {{ holds.chipFill }}; color: {{ holds.chipInk }}; font-size: 12px; font-weight: 600">{{ holds.status }}</span>
+        </div>
+      </div>
+
+      <div style="position: relative; overflow: hidden; height: 168px; border-radius: 22px; background: #0E1B14; border: 1px solid {{ sus.edge }}">
+        <div aria-hidden="true" style="position: absolute; top: -360px; left: -40px; width: 390px; height: 844px; transform: scale(0.92); transform-origin: top left">
+          <dc-import name="Spotlight" mode="clue" seats="5" focus="2" hint-size="390px,844px"></dc-import>
+        </div>
+        <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(270deg, #0E1B14 38%, rgba(14,27,20,0.55) 70%, rgba(14,27,20,0.1) 100%)"></div>
+        <a href="GameSetup.dc.html" aria-label="العب ساس، المندس" style="position: absolute; inset: 0; z-index: 1"></a>
+        <a href="ImposterIntro.dc.html" aria-label="إزاي تتلعب ساس؟" style="position: absolute; z-index: 2; top: 6px; left: 6px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none">
+          <span style="width: 30px; height: 30px; border-radius: 15px; background: rgba(7,17,12,0.78); border: 1px solid rgba(238,243,234,0.25); color: #F3F6EF; display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 11v6M12 7.5v.01"></path></svg>
+          </span>
+        </a>
+        <div style="position: absolute; top: 12px; right: 16px; left: 64px; display: flex; flex-direction: column; gap: 4px">
+          <span dir="ltr" style="align-self: flex-end; font-family: 'Bungee Outline', sans-serif; font-size: 40px; line-height: 1.05; color: #F3F6EF">SUS</span>
+          <span style="font-size: 12px; color: #93A89A">ساس · المندس</span>
+          <span style="max-width: 220px; font-size: 13px; line-height: 1.5">كله عارف اللاعب إلا واحد.. تلميح ورا تلميح، وبعدين التصويت</span>
+        </div>
+        <div style="position: absolute; right: 16px; bottom: 14px; display: flex; gap: 6px">
+          <span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(7,17,12,0.78); font-size: 12px; color: #F3F6EF"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.2 3.2 0 0 1 0 6.3M18 14.3c1.8.8 3 2.7 3 5.7"></path></svg><span style="font-family: Oswald, sans-serif; direction: ltr">4–8</span></span>
+          <span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: {{ sus.chipFill }}; color: {{ sus.chipInk }}; font-size: 12px; font-weight: 600">{{ sus.status }}</span>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+        <div style="position: relative; overflow: hidden; height: 196px; border-radius: 20px; background: #0E1B14; border: 1px solid {{ solo.edge }}">
+          <div aria-hidden="true" style="position: absolute; top: -170px; right: -10px; width: 390px; height: 844px; transform: scale(0.48); transform-origin: top right">
+            <dc-import name="StageWorld" mode="solo" hint-size="390px,844px"></dc-import>
+          </div>
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,27,20,0) 30%, #0E1B14 70%)"></div>
+          <a href="GameSetup.dc.html" aria-label="العب سولو، انفرادة" style="position: absolute; inset: 0; z-index: 1"></a>
+          <div style="position: absolute; top: 34px; left: 0; right: 0; text-align: center"><span dir="ltr" style="font-family: Monoton, sans-serif; font-size: 34px; color: #F3F6EF; text-shadow: 0 0 18px rgba(255,178,26,0.45)">SOLO</span></div>
+          <div style="position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; color: #93A89A">سولو · انفرادة</span>
+            <span style="font-size: 12px; line-height: 1.45">اكتب الاسم اللي محدش من الشلة هيقوله</span>
+            <span style="display: flex; gap: 5px">
+              <span style="height: 24px; padding: 0 8px; border-radius: 999px; background: rgba(7,17,12,0.78); font-family: Oswald, sans-serif; font-size: 12px; display: inline-flex; align-items: center; direction: ltr">3–8</span>
+              <span style="height: 24px; padding: 0 8px; border-radius: 999px; background: {{ solo.chipFill }}; color: {{ solo.chipInk }}; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center">{{ solo.status }}</span>
+            </span>
+          </div>
+        </div>
+        <div style="position: relative; overflow: hidden; height: 196px; border-radius: 20px; background: #0E1B14; border: 1px solid {{ jinx.edge }}">
+          <div aria-hidden="true" style="position: absolute; top: -110px; right: -2px; width: 390px; height: 844px; transform: scale(0.46); transform-origin: top right">
+            <dc-import name="SyncRadar" mode="match" groups="0,2;1,4" hint-size="390px,844px"></dc-import>
+          </div>
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,27,20,0) 30%, #0E1B14 70%)"></div>
+          <a href="GameSetup.dc.html" aria-label="العب جينكس، توارد" style="position: absolute; inset: 0; z-index: 1"></a>
+          <div style="position: absolute; top: 34px; left: 0; right: 0; text-align: center"><span dir="ltr" style="font-family: 'Bungee Inline', sans-serif; font-size: 34px; color: #F3F6EF; text-shadow: 0 0 18px rgba(47,211,107,0.4)">JINX</span></div>
+          <div style="position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px; color: #93A89A">جينكس · توارد</span>
+            <span style="font-size: 12px; line-height: 1.45">اكتب نفس الاسم اللي في دماغ صاحبك</span>
+            <span style="display: flex; gap: 5px">
+              <span style="height: 24px; padding: 0 8px; border-radius: 999px; background: rgba(7,17,12,0.78); font-family: Oswald, sans-serif; font-size: 12px; display: inline-flex; align-items: center; direction: ltr">3–8</span>
+              <span style="height: 24px; padding: 0 8px; border-radius: 999px; background: {{ jinx.chipFill }}; color: {{ jinx.chipInk }}; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center">{{ jinx.status }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="وتتلعب بأكتر من اتنين" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">وتنفع للمّة كمان</h2>
+        <span style="font-size: 12.5px; color: #93A89A">من 2 لاعيبة لحد 8</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px">
+        <a href="GameSetup.dc.html" style="height: 104px; box-sizing: border-box; padding: 12px 8px; border-radius: 16px; background: rgba(14,27,20,0.94); border: 1px solid rgba(238,243,234,0.10); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-decoration: none; color: #F3F6EF">
+          <span dir="ltr" style="font-family: VT323, monospace; font-size: 34px; line-height: 1; color: #2FD36B; text-shadow: 0 0 12px rgba(47,211,107,0.35)">VAULT</span>
+          <span style="font-size: 12px; color: #93A89A">ڤولت · الخزنة</span>
+          <span style="font-family: Oswald, sans-serif; font-size: 12px; direction: ltr">2+</span>
+        </a>
+        <a href="GameSetup.dc.html" style="height: 104px; box-sizing: border-box; padding: 12px 8px; border-radius: 16px; background: rgba(14,27,20,0.94); border: 1px solid rgba(238,243,234,0.10); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-decoration: none; color: #F3F6EF">
+          <span dir="ltr" style="font-family: 'Archivo Black', sans-serif; font-size: 20px; line-height: 1.6; border-bottom: 2px dashed rgba(255,178,26,0.55)">THREAD</span>
+          <span style="font-size: 12px; color: #93A89A">ثريد · الخيط</span>
+          <span style="font-family: Oswald, sans-serif; font-size: 12px; direction: ltr">2+</span>
+        </a>
+        <a href="GameSetup.dc.html" style="height: 104px; box-sizing: border-box; padding: 12px 8px; border-radius: 16px; background: rgba(14,27,20,0.94); border: 1px solid rgba(238,243,234,0.10); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-decoration: none; color: #F3F6EF">
+          <span dir="ltr" style="font-family: 'Special Elite', monospace; font-size: 24px; line-height: 1.4; color: #F0443A; border: 2px solid rgba(240,68,58,0.7); border-radius: 6px; padding: 0 6px; transform: rotate(-6deg)">BLUFF</span>
+          <span style="font-size: 12px; color: #93A89A">بلَف · مضروبة</span>
+          <span style="font-family: Oswald, sans-serif; font-size: 12px; direction: ltr">2+</span>
+        </a>
+      </div>
+    </section>
+
+    <div style="display: flex; gap: 10px">
+      <a href="RoomSetup.dc.html" style="flex: 1.4; min-height: 56px; border-radius: 14px; background: #FFB21A; color: #1A1200; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; text-decoration: none; box-shadow: 0 0 24px rgba(255,178,26,0.22)">{{ roomLabel }}</a>
+      <a href="JoinCode.dc.html" style="flex: 1; min-height: 56px; border-radius: 14px; background: rgba(21,38,28,0.95); border: 1px solid rgba(238,243,234,0.16); color: #F3F6EF; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; text-decoration: none">معاك كود؟</a>
+    </div>
+    <span style="margin-top: -8px; text-align: center; font-size: 12px; color: #93A89A">الأوضة بتعزم اللي اخترتهم من الدكة، وتقدر تخلط أكتر من لعبة.</span>
+
+    <section aria-label="دوريات الشلة" style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">دوريات الشلة</h2>
+        <a href="LeagueJoin.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; text-decoration: none">ادخل بكود</a>
+      </div>
+      <sc-for list="{{ leagues }}" as="league" hint-placeholder-count="2">
+        <a href="LeagueDetail.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(14,27,20,0.94); border: 1px solid rgba(238,243,234,0.08); color: #F3F6EF; text-decoration: none">
+          <span style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: #15261C; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1">
+            <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 20px; color: {{ league.rankInk }}">{{ league.rank }}</span>
+            <span style="font-size: 9.5px; color: #93A89A">مركزك</span>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 600">{{ league.name }}</span>
+            <span style="font-size: 12px; color: #93A89A">{{ league.note }}</span>
+          </span>
+          <span style="padding: 3px 10px; border-radius: 999px; background: #15261C; font-size: 12px; color: #93A89A">{{ league.kind }}</span>
+        </a>
+      </sc-for>
+      <a href="LeagueCreate.dc.html" style="min-height: 48px; border-radius: 14px; border: 1px dashed rgba(238,243,234,0.22); color: #F3F6EF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; text-decoration: none">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        اعمل دوري للشلة
+      </a>
+    </section>
+  </div>
+
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="TopBar" layout="UnderLamps" hint-size="390px,132px"></dc-import>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0">
+    <dc-import name="NavNext" active="squad" hint-size="390px,104px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["populated","invite","empty"],"default":"invite"},"$preview":{"width":390,"height":1780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // الشلة = your people and what you play together. اكتشف = new people. The bench shows friends by presence
+    // (online first, ADR-0029); tapping a free friend picks them for the next room, and every group game says at
+    // once whether the picked group fits it (count includes me). Requests and search live in اكتشف only.
+    const mode = this.props.state ?? 'invite';
+    const isEmpty = mode === 'empty';
+    const friends = isEmpty ? [] : [
+      { id: 'karim', initials: 'ك س', name: 'كريم سامي', status: 'online' },
+      { id: 'omar', initials: 'ع ح', name: 'عمر حسام', status: 'online' },
+      { id: 'youssef', initials: 'ي م', name: 'يوسف مجدي', status: 'online' },
+      { id: 'nour', initials: 'ن ع', name: 'نور عاطف', status: 'online' },
+      { id: 'adel', initials: 'م ع', name: 'محمد عادل', status: 'room' },
+      { id: 'sara', initials: 'س', name: 'سارة فؤاد', status: 'offline', seen: 'من ساعتين' },
+      { id: 'hesham', initials: 'خ م', name: 'خالد منير', status: 'offline', seen: 'امبارح' },
+    ];
+    const picked = (this.state && this.state.picked) || ['karim', 'omar'];
+    const toggle = (id) => {
+      const next = picked.includes(id) ? picked.filter((x) => x !== id) : picked.concat([id]);
+      this.setState({ picked: next });
+    };
+    const seats = friends.map((f) => {
+      const free = f.status === 'online';
+      const on = free && picked.includes(f.id);
+      return {
+        initials: f.initials,
+        short: f.name.split(' ')[0],
+        label: free ? (on ? 'شيل ' : 'اختار ') + f.name : f.name + (f.status === 'room' ? '، في أوضة' : '، مش أونلاين'),
+        pressed: on ? 'true' : 'false',
+        isPicked: on,
+        toggle: () => { if (free) toggle(f.id); },
+        cursor: free ? 'pointer' : 'default',
+        opacity: f.status === 'offline' ? 0.5 : 1,
+        fill: on ? 'rgba(255,178,26,0.14)' : '#15261C',
+        edge: on ? '#FFB21A' : f.status === 'room' ? 'rgba(91,184,255,0.6)' : 'rgba(238,243,234,0.14)',
+        ink: on ? '#FFB21A' : '#F3F6EF',
+        glow: on ? '0 0 16px rgba(255,178,26,0.3)' : 'none',
+        dot: f.status === 'online' ? '#2FD36B' : f.status === 'room' ? '#5BB8FF' : '#3A4A40',
+        nameInk: on ? '#FFB21A' : '#F3F6EF',
+        state: f.status === 'online' ? 'فاضي' : f.status === 'room' ? 'في أوضة' : f.seen,
+        stateInk: f.status === 'online' ? '#2FD36B' : f.status === 'room' ? '#5BB8FF' : '#93A89A',
+      };
+    });
+    const count = 1 + picked.filter((id) => friends.some((f) => f.id === id && f.status === 'online')).length;
+    // Room sizes per game: IMPOSTER 4-8 (08 §18), EXCLUSIVE 3-8 (DEC-94), WHO_HOLDS 3-8 and SYNC 3+ are pending
+    // defaults; the app reads them from the server, never from these numbers.
+    const fit = (min, max) => {
+      if (count < min) {
+        const missing = min - count;
+        return { status: 'ناقص ' + missing, chipFill: 'rgba(255,178,26,0.16)', chipInk: '#FFB21A', edge: 'rgba(238,243,234,0.10)' };
+      }
+      if (count > max) return { status: 'أكتر من ' + max, chipFill: 'rgba(240,68,58,0.16)', chipInk: '#F0443A', edge: 'rgba(238,243,234,0.10)' };
+      return { status: 'جاهزة لـ ' + count, chipFill: 'rgba(47,211,107,0.16)', chipInk: '#2FD36B', edge: 'rgba(47,211,107,0.40)' };
+    };
+    const onlineCount = friends.filter((f) => f.status === 'online').length;
+    return {
+      hasInvite: mode === 'invite',
+      isEmpty,
+      seats,
+      benchNote: isEmpty ? 'محدش لسه' : onlineCount + ' فاضيين · اختار مين يلعب',
+      holds: fit(3, 8),
+      sus: fit(4, 8),
+      solo: fit(3, 8),
+      jinx: fit(3, 8),
+      roomLabel: count > 1 ? 'اعمل أوضة لـ ' + count : 'اعمل أوضة',
+      leagues: isEmpty ? [] : [
+        { rank: '2', rankInk: '#FFB21A', name: 'شلة القهوة', note: '8 أعضاء · الشهر ده', kind: 'توقعات' },
+        { rank: '5', rankInk: '#F3F6EF', name: 'دوري الشغل', note: '12 عضو · الشهر ده', kind: 'ماتشات' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

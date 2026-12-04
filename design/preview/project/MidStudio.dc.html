@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>البازر · الاستوديو · منتصف الليل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #070C1A">
+  <div style="position: absolute; left: -80px; right: -80px; top: -160px; height: 560px; border-radius: 50%; background: radial-gradient(closest-side, {{ wall }}, rgba(7,12,26,0) 100%)"></div>
+
+  <div style="position: absolute; left: 0; right: 0; top: 40px; height: 2px; background: rgba(226,233,250,0.08)"></div>
+  <div style="position: absolute; left: 0; right: 0; top: 34px; display: flex; justify-content: space-around; padding: 0 28px">
+    <sc-for list="{{ lamps }}" as="lamp" hint-placeholder-count="7">
+      <span style="width: 10px; height: 10px; border-radius: 5px; background: {{ lampColor }}; box-shadow: {{ lampGlow }}"></span>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: -110px; right: -110px; top: -260px; height: 640px; border-radius: 50%; background: radial-gradient(closest-side, {{ beam }}, rgba(7,12,26,0) 100%)"></div>
+
+  <div style="position: absolute; left: -5px; top: 354px; width: 400px; height: 400px; box-sizing: border-box; border-radius: 50%; border: 1px solid {{ ring }}"></div>
+  <div style="position: absolute; left: 35px; top: 394px; width: 320px; height: 320px; box-sizing: border-box; border-radius: 50%; border: 1px solid {{ ring }}"></div>
+  <div style="position: absolute; left: 75px; top: 434px; width: 240px; height: 240px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{ ring }}"></div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 320px; background-image: radial-gradient({{ led }} 1.3px, transparent 1.8px); background-size: 14px 14px; -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0)); mask-image: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["play","buzz","wrong","win"],"default":"play"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const looks = {
+      play: { tint: '255,244,214', beam: 0.09, wall: 0.05, led: 0.10, ring: 0.06 },
+      buzz: { tint: '255,178,26', beam: 0.18, wall: 0.11, led: 0.24, ring: 0.16 },
+      wrong: { tint: '240,68,58', beam: 0.14, wall: 0.08, led: 0.18, ring: 0.12 },
+      win: { tint: '47,211,107', beam: 0.15, wall: 0.09, led: 0.20, ring: 0.14 },
+    };
+    const look = looks[this.props.mode ?? 'play'] || looks.play;
+    const rgba = (alpha) => 'rgba(' + look.tint + ',' + alpha + ')';
+    return {
+      wall: rgba(look.wall),
+      beam: rgba(look.beam),
+      led: rgba(look.led),
+      ring: rgba(look.ring),
+      lampColor: rgba(Math.min(1, look.beam * 5)),
+      lampGlow: '0 0 10px ' + rgba(Math.min(1, look.beam * 4)),
+      lamps: [1, 2, 3, 4, 5, 6, 7],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شعار فريق</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="img" aria-label="{{ label }}" style="width: {{ box }}; height: {{ box }}; box-sizing: border-box; border-radius: {{ radius }}; background: radial-gradient(circle at 35% 30%, #1D3326 0%, #0E1B14 100%); border: {{ ring }} solid {{ color }}; display: flex; align-items: center; justify-content: center; color: #F3F6EF; font-family: Oswald, sans-serif; font-weight: 700; font-size: {{ fontSize }}; letter-spacing: 0.5px; box-shadow: 0 0 {{ glow }} {{ glowColor }}">{{ code }}</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"code":{"editor":"text","default":"RMA"},"color":{"editor":"color","default":"#E8D9A0"},"size":{"editor":"int","default":64,"min":16,"max":160},"shape":{"editor":"enum","options":["circle","square"],"default":"circle"},"$preview":{"width":96,"height":96}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const size = Number(this.props.size ?? 64);
+    const color = this.props.color ?? '#E8D9A0';
+    const rgba = (hex, a) => {
+      const n = parseInt(hex.slice(1), 16);
+      return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+    };
+    const code = this.props.code ?? 'RMA';
+    return {
+      code,
+      label: 'شعار ' + code,
+      box: size + 'px',
+      radius: (this.props.shape ?? 'circle') === 'square' ? Math.round(size * 0.28) + 'px' : '50%',
+      ring: Math.max(1.5, Math.round(size / 28)) + 'px',
+      fontSize: Math.round(size * (code.length > 2 ? 0.3 : 0.4)) + 'px',
+      color,
+      glow: Math.round(size * 0.35) + 'px',
+      glowColor: rgba(color, 0.22),
+    };
+  }
+}
+</script>
+</body>
+</html>

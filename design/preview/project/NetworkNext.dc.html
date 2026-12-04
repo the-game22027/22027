@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اكتشف · ناس جديدة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;family=Bungee+Outline&amp;family=Monoton&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFB21A}a:hover{color:#FFC54D}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 1320px; position: relative; overflow: hidden; background: #060E0A; color: #F3F6EF; font-family: 'Readex Pro', sans-serif">
+  <div aria-hidden="true" style="position: absolute; top: 0; left: 0; right: 0; height: 844px">
+    <dc-import name="StandsWorld" presence="Full" hint-size="390px,844px"></dc-import>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 600px; bottom: 0; background: linear-gradient(180deg, rgba(6,14,10,0) 0%, #060E0A 18%)"></div>
+
+  <div style="position: relative; box-sizing: border-box; padding: 136px 16px 140px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 32px; line-height: 1.2">اكتشف</h1>
+      <span style="font-size: 14px; color: #93A89A">ناس جديدة تلعب معاها.. واللي تقبله ينزل الشلة</span>
+    </div>
+
+    <label style="display: flex; align-items: center; gap: 10px; height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 16px; background: rgba(21,38,28,0.95); border: 1.5px solid rgba(238,243,234,0.16)">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93A89A" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">دوّر على حد</span>
+      <input type="text" placeholder="دوّر باسم أو @يوزرنيم" style="flex: 1; min-width: 0; border: 0; background: none; color: #F3F6EF; font: 400 16px 'Readex Pro', sans-serif; outline: none">
+    </label>
+
+    <section aria-label="طلبات جاتلك" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">طلبات جاتلك <span style="font-family: Oswald, sans-serif; color: #FFB21A">{{ pendingCount }}</span></h2>
+      <sc-for list="{{ incoming }}" as="person" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(14,27,20,0.94); border: 1px solid {{ person.edge }}">
+          <span style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #15261C; border: 2px solid {{ person.ring }}; color: {{ person.ring }}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; box-sizing: border-box">{{ person.initials }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+            <span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ person.name }}</span>
+            <span style="font-size: 12px; color: {{ person.noteInk }}">{{ person.note }}</span>
+          </span>
+          <sc-if value="{{ person.isPending }}">
+            <button type="button" onClick="{{ person.accept }}" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: #FFB21A; color: #1A1200; font: 600 14px 'Readex Pro', sans-serif; cursor: pointer">قبول</button>
+            <button type="button" aria-label="{{ person.declineLabel }}" style="width: 40px; height: 40px; border: 1px solid rgba(238,243,234,0.16); border-radius: 12px; background: #15261C; color: #93A89A; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </sc-if>
+          <sc-if value="{{ person.isAccepted }}">
+            <a href="SquadNext.dc.html" style="min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,178,26,0.55); color: #FFB21A; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; text-decoration: none">العب معاه</a>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-label="كانوا معاك في أوضة" style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">كانوا معاك في أوضة</h2>
+        <span style="font-size: 12.5px; color: #93A89A">دخلوا بالكود أو اللينك ولسه مش في الشلة</span>
+      </div>
+      <sc-for list="{{ roomPeople }}" as="person" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(14,27,20,0.94); border: 1px solid rgba(238,243,234,0.08)">
+          <span style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #15261C; color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">{{ person.initials }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 600">{{ person.name }}</span>
+            <span style="font-size: 12px; color: #93A89A">لعبتوا <span dir="ltr" style="font-family: {{ person.font }}; font-size: 13px; color: #F3F6EF">{{ person.game }}</span> {{ person.when }}</span>
+          </span>
+          <button type="button" onClick="{{ person.add }}" aria-pressed="{{ person.pressed }}" style="min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid {{ person.edge }}; background: none; color: {{ person.ink }}; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">{{ person.label }}</button>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-label="ممكن تعرفهم" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">ممكن تعرفهم</h2>
+      <div style="display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px">
+        <sc-for list="{{ suggestions }}" as="person" hint-placeholder-count="3">
+          <div style="flex: none; width: 132px; box-sizing: border-box; padding: 14px 10px; border-radius: 18px; background: rgba(14,27,20,0.94); border: 1px solid rgba(238,243,234,0.08); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+            <span style="width: 52px; height: 52px; border-radius: 26px; background: #15261C; color: #F3F6EF; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">{{ person.initials }}</span>
+            <span style="font-size: 14px; font-weight: 600">{{ person.name }}</span>
+            <span style="font-size: 11.5px; color: #93A89A">{{ person.note }}</span>
+            <button type="button" style="margin-top: 4px; width: 100%; min-height: 36px; border: 1px solid #FFB21A; border-radius: 10px; background: none; color: #FFB21A; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">+ صاحبه</button>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-label="بعتلهم طلب" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">بعتلهم طلب <span style="font-family: Oswald, sans-serif; color: #93A89A">2</span></h2>
+      <sc-for list="{{ outgoing }}" as="person" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(14,27,20,0.85)">
+          <span style="width: 40px; height: 40px; flex: none; border-radius: 20px; background: #15261C; color: #93A89A; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">{{ person.initials }}</span>
+          <span style="flex: 1; display: flex; flex-direction: column">
+            <span style="font-size: 14px; font-weight: 500">{{ person.name }}</span>
+            <span style="font-size: 12px; color: #93A89A">{{ person.note }}</span>
+          </span>
+          <button type="button" style="min-height: 40px; padding: 0 12px; border: 0; background: none; color: #93A89A; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer">إلغاء</button>
+        </div>
+      </sc-for>
+    </section>
+
+    <a href="SquadNext.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: rgba(14,27,20,0.94); border: 1px solid rgba(91,184,255,0.30); color: #F3F6EF; text-decoration: none">
+      <span aria-hidden="true" style="display: flex; flex-direction: row-reverse">
+        <span style="width: 32px; height: 32px; border-radius: 16px; background: #1D3326; border: 2px solid #060E0A; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600">ك</span>
+        <span style="margin-right: -10px; width: 32px; height: 32px; border-radius: 16px; background: #1D3326; border: 2px solid #060E0A; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600">ع</span>
+        <span style="margin-right: -10px; width: 32px; height: 32px; border-radius: 16px; background: #1D3326; border: 2px solid #060E0A; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600">ي</span>
+      </span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; font-weight: 600">الشلة: {{ squadCount }} صحاب</span>
+        <span style="font-size: 12px; color: #2FD36B">4 فاضيين دلوقتي</span>
+      </span>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#93A89A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+  </div>
+
+  <div style="position: absolute; top: 0; left: 0; right: 0">
+    <dc-import name="TopBar" layout="UnderLamps" hint-size="390px,132px"></dc-import>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0">
+    <dc-import name="NavNext" active="network" hint-size="390px,104px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // اكتشف = people who are not in الشلة yet. Accepting moves the person to الشلة at once (the row turns into
+    // «العب معاه», which opens الشلة with them on the bench). «كانوا معاك في أوضة» and «ممكن تعرفهم» need endpoints
+    // that do not exist yet: until then both sections are hidden in the app, never faked. Empty, loading and offline
+    // states stay as on Network.
+    const s = Object.assign({ accepted: [], added: [] }, this.state || {});
+    const set = (c) => this.setState(Object.assign({}, s, c));
+    const incomingRaw = [
+      ['karim', 'ك س', 'كريم سامي', '3 صحاب مشتركين · من ساعة'],
+      ['youssef', 'ي م', 'يوسف مجدي', 'لعبتوا ماتش مع بعض امبارح'],
+      ['nour', 'ن ع', 'نور عاطف', '@nour_10'],
+    ];
+    const incoming = incomingRaw.map(([id, initials, name, note]) => {
+      const done = s.accepted.includes(id);
+      return {
+        initials, name,
+        note: done ? 'نزل الشلة ✓' : note,
+        noteInk: done ? '#2FD36B' : '#93A89A',
+        ring: done ? '#2FD36B' : '#5BB8FF',
+        edge: done ? 'rgba(47,211,107,0.35)' : 'rgba(238,243,234,0.08)',
+        isPending: !done,
+        isAccepted: done,
+        accept: () => set({ accepted: s.accepted.concat([id]) }),
+        declineLabel: 'ارفض طلب ' + name,
+      };
+    });
+    const roomRaw = [
+      ['hany', 'ه ن', 'هاني نبيل', 'SUS', "'Bungee Outline', sans-serif", 'امبارح'],
+      ['mariam', 'م ش', 'مريم شريف', 'SOLO', 'Monoton, sans-serif', 'من 3 أيام'],
+    ];
+    const roomPeople = roomRaw.map(([id, initials, name, game, font, when]) => {
+      const sent = s.added.includes(id);
+      return {
+        initials, name, game, font, when,
+        label: sent ? 'اتبعت ✓' : '+ صاحبه',
+        pressed: sent ? 'true' : 'false',
+        edge: sent ? 'rgba(238,243,234,0.16)' : '#FFB21A',
+        ink: sent ? '#93A89A' : '#FFB21A',
+        add: () => { if (!sent) set({ added: s.added.concat([id]) }); },
+      };
+    });
+    const person = (initials, name, note) => ({ initials, name, note });
+    return {
+      incoming,
+      pendingCount: String(incomingRaw.length - s.accepted.length),
+      roomPeople,
+      squadCount: String(7 + s.accepted.length),
+      suggestions: [
+        person('أ ح', 'أحمد حسن', 'صاحب كريم'),
+        person('ل س', 'ليلى سمير', '5 صحاب مشتركين'),
+        person('ع ط', 'عمر طارق', 'صاحب يوسف'),
+      ],
+      outgoing: [
+        person('ه ر', 'هشام رضا', 'بعته من يومين'),
+        person('س ف', 'سلمى فؤاد', 'بعته النهارده'),
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
