@@ -95,6 +95,7 @@ const _$CreateBattleRoomDtoGameTypeEnumEnumMap = {
   CreateBattleRoomDtoGameTypeEnum.HIGH_PRESS: 'HIGH_PRESS',
   CreateBattleRoomDtoGameTypeEnum.RADAR: 'RADAR',
   CreateBattleRoomDtoGameTypeEnum.EXCLUSIVE: 'EXCLUSIVE',
+  CreateBattleRoomDtoGameTypeEnum.WHO_HOLDS: 'WHO_HOLDS',
   CreateBattleRoomDtoGameTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

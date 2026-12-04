@@ -57,8 +57,9 @@ export class RoomTopicsQuery {
     const game = findGameSettings(this.settings, gameType);
     const account = await this.users.getAccount(userId);
     if (!game?.enabled || !account) return [];
+    const contentType = game.contentGameType ?? gameType;
     const topics = await this.topics.findTopicsWithRoundCounts(
-      gameType,
+      contentType,
       account.locale,
       'minAnswersPerCell' in game ? game.minAnswersPerCell : undefined,
     );

@@ -4,6 +4,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/games/shared/domain/models/game_catalog.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -110,6 +112,15 @@ GameGuide describeGameGuide(
       l10n.playExclusiveStep3,
     ],
   ),
+  GameType.whoHolds => GameGuide(
+    name: l10n.playWhoHoldsName,
+    tagline: l10n.playWhoHoldsTagline,
+    steps: [
+      l10n.playWhoHoldsStep1,
+      l10n.playWhoHoldsStep2,
+      l10n.playWhoHoldsStep3,
+    ],
+  ),
   GameType.imposter || GameType.unknown => GameGuide(
     name: l10n.playImposterName,
     tagline: l10n.playImposterTagline,
@@ -136,8 +147,20 @@ String describeGameSeats(
     isLong ? l10n.playSeatsFourOrMoreLong : l10n.playSeatsFourOrMore,
 };
 
-/// A stand-in icon per game until the canvas icon set exists (ADR-0030).
-IconData findGameIcon(GameType gameType) => switch (gameType) {
+/// The icon of [gameType]: SVG [AppIcon] for games with a Lucide/canvas asset, stand-in
+/// Material icon for older ones until the canvas icon set migration finishes (ADR-0030).
+Widget buildGameIcon(
+  GameType gameType, {
+  required Color color,
+  required double size,
+}) {
+  if (gameType == GameType.whoHolds) {
+    return AppIcon(AppIcons.gameWhoHolds, color: color, size: size);
+  }
+  return Icon(_legacyGameIcon(gameType), color: color, size: size);
+}
+
+IconData _legacyGameIcon(GameType gameType) => switch (gameType) {
   GameType.buzzer => Icons.campaign_outlined,
   GameType.whoIsPlayer || GameType.career => Icons.person_search_outlined,
   GameType.grid => Icons.grid_3x3_rounded,
@@ -152,5 +175,7 @@ IconData findGameIcon(GameType gameType) => switch (gameType) {
   GameType.highPress => Icons.layers_outlined,
   GameType.radar => Icons.radar_rounded,
   GameType.exclusive => Icons.groups_outlined,
-  GameType.imposter || GameType.unknown => Icons.theater_comedy_outlined,
+  GameType.whoHolds ||
+  GameType.imposter ||
+  GameType.unknown => Icons.theater_comedy_outlined,
 };

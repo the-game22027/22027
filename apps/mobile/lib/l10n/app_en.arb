@@ -414,6 +414,10 @@
   "@playCardHookVault": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
+  "playCardHookWhoHolds": "Hide your player, reveal your friends' cards",
+  "@playCardHookWhoHolds": {
+    "description": "Play home: short hook under Who Holds."
+  },
   "playCardHookWhoIsPlayer": "Facts one by one.. guess before your rival",
   "@playCardHookWhoIsPlayer": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
@@ -728,6 +732,26 @@
   "playVaultTagline": "4 questions with number answers = the code.. open it first",
   "@playVaultTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playWhoHoldsName": "Who Holds?",
+  "@playWhoHoldsName": {
+    "description": "Name of WHO_HOLDS."
+  },
+  "playWhoHoldsStep1": "Before the match: you get two conditions and type a player who fits both. That's the card you hide behind.",
+  "@playWhoHoldsStep1": {
+    "description": "Step 1 of WHO_HOLDS."
+  },
+  "playWhoHoldsStep2": "Only one condition shows to your friends, and you pick which. The other becomes a face-down tile on your card.",
+  "@playWhoHoldsStep2": {
+    "description": "Step 2 of WHO_HOLDS."
+  },
+  "playWhoHoldsStep3": "During the match: card tiles flip one by one. Tap a friend's card and guess who it is.",
+  "@playWhoHoldsStep3": {
+    "description": "Step 3 of WHO_HOLDS."
+  },
+  "playWhoHoldsTagline": "Hide your player and name your friends' cards",
+  "@playWhoHoldsTagline": {
+    "description": "Tagline of WHO_HOLDS."
   },
   "playWhoIsPlayerName": "Who is it?",
   "@playWhoIsPlayerName": {
@@ -2361,6 +2385,10 @@
   "@roomEndedRemoved": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
+  "roomErrorGamePlaysAlone": "This game plays alone in a room and cannot be mixed with other games.",
+  "@roomErrorGamePlaysAlone": {
+    "description": "Room setup refusal when mixing a playsAlone game."
+  },
   "roomErrorInvalidSegments": "These games are not accepted, try changing them.",
   "@roomErrorInvalidSegments": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
@@ -2775,6 +2803,10 @@
   "roomUnitVault": "A round = a vault (4 questions)",
   "@roomUnitVault": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitWhoHolds": "Open room · to 15 pts",
+  "@roomUnitWhoHolds": {
+    "description": "Room setup unit line for WHO_HOLDS."
   },
   "roomUnitWhoIsPlayer": "A round = one player",
   "@roomUnitWhoIsPlayer": {
@@ -6547,6 +6579,353 @@
   "@imposterReportLink": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
+  "whoHoldsIntroRoundLabel": "Open room",
+  "@whoHoldsIntroRoundLabel": {
+    "description": "WHO_HOLDS intro round label."
+  },
+  "whoHoldsIntroStep1Lead": "Before the match:",
+  "@whoHoldsIntroStep1Lead": {
+    "description": "WHO_HOLDS intro step 1 lead."
+  },
+  "whoHoldsIntroStep1Body": "You get two conditions and type a player who fits both. That's the card you hide behind.",
+  "@whoHoldsIntroStep1Body": {
+    "description": "WHO_HOLDS intro step 1 body."
+  },
+  "whoHoldsIntroStep2Lead": "Only one condition shows",
+  "@whoHoldsIntroStep2Lead": {
+    "description": "WHO_HOLDS intro step 2 lead."
+  },
+  "whoHoldsIntroStep2Body": "to your friends, and you pick which. The other becomes a face-down tile on your card.",
+  "@whoHoldsIntroStep2Body": {
+    "description": "WHO_HOLDS intro step 2 body."
+  },
+  "whoHoldsIntroStep3Lead": "During the match:",
+  "@whoHoldsIntroStep3Lead": {
+    "description": "WHO_HOLDS intro step 3 lead."
+  },
+  "whoHoldsIntroStep3Body": "Card tiles flip one by one. Tap a friend's card and guess who it is.",
+  "@whoHoldsIntroStep3Body": {
+    "description": "WHO_HOLDS intro step 3 body."
+  },
+  "whoHoldsIntroPointNamed": "Named card",
+  "@whoHoldsIntroPointNamed": {
+    "description": "WHO_HOLDS intro point chip: named a card."
+  },
+  "whoHoldsIntroPointSurvived": "Card survived",
+  "@whoHoldsIntroPointSurvived": {
+    "description": "WHO_HOLDS intro point chip: card survived."
+  },
+  "whoHoldsIntroPointWrong": "Wrong",
+  "@whoHoldsIntroPointWrong": {
+    "description": "WHO_HOLDS intro point chip: wrong guess."
+  },
+  "whoHoldsIntroPointWrongValue": "{seconds}s",
+  "@whoHoldsIntroPointWrongValue": {
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+  "whoHoldsIntroPointStar": "Reach {target}",
+  "@whoHoldsIntroPointStar": {
+    "placeholders": { "target": { "type": "int" } }
+  },
+  "whoHoldsIntroFootnote": "A tile flips every {flipSec}s · wrong guess = {lockSec}s lockout\nOpen-ended: first to {starAt} earns a star and everyone's count resets",
+  "@whoHoldsIntroFootnote": {
+    "placeholders": {
+      "flipSec": { "type": "int" },
+      "lockSec": { "type": "int" },
+      "starAt": { "type": "int" }
+    }
+  },
+  "whoHoldsIntroStartButton": "Pick your card",
+  "@whoHoldsIntroStartButton": {
+    "description": "WHO_HOLDS intro primary button."
+  },
+  "whoHoldsTileNation": "Nation",
+  "@whoHoldsTileNation": { "description": "Tile label: nation." },
+  "whoHoldsTilePosition": "Pos",
+  "@whoHoldsTilePosition": { "description": "Tile label: position." },
+  "whoHoldsTileBorn": "Born",
+  "@whoHoldsTileBorn": { "description": "Tile label: birth year." },
+  "whoHoldsTileUcl": "UCL",
+  "@whoHoldsTileUcl": { "description": "Tile label: UCL titles." },
+  "whoHoldsTileWorldCup": "WC",
+  "@whoHoldsTileWorldCup": { "description": "Tile label: World Cup." },
+  "whoHoldsTileBallonDor": "Ballon",
+  "@whoHoldsTileBallonDor": { "description": "Tile label: Ballon d'Or." },
+  "whoHoldsTileHiddenCondition": "2nd cond.",
+  "@whoHoldsTileHiddenCondition": { "description": "Tile label: hidden second condition." },
+  "whoHoldsTileClosedSemantics": "face down",
+  "@whoHoldsTileClosedSemantics": { "description": "Screen reader text for a closed tile." },
+  "whoHoldsCardShownPrefix": "Shown: {condition}",
+  "@whoHoldsCardShownPrefix": {
+    "placeholders": { "condition": { "type": "String" } }
+  },
+  "whoHoldsCardHiddenPrefix": "Hidden: {condition}",
+  "@whoHoldsCardHiddenPrefix": {
+    "placeholders": { "condition": { "type": "String" } }
+  },
+  "whoHoldsCardStatusTarget": "Guessing",
+  "@whoHoldsCardStatusTarget": { "description": "Card status pill: target." },
+  "whoHoldsCardStatusCaught": "Named",
+  "@whoHoldsCardStatusCaught": { "description": "Card status pill: caught." },
+  "whoHoldsCardStatusPicking": "Picking",
+  "@whoHoldsCardStatusPicking": { "description": "Card status pill: picking." },
+  "whoHoldsCardStatusMine": "Your card",
+  "@whoHoldsCardStatusMine": { "description": "Card status pill: mine." },
+  "whoHoldsCardStatusSurvived": "Survived · +{points}",
+  "@whoHoldsCardStatusSurvived": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "whoHoldsCardStatusReady": "Ready",
+  "@whoHoldsCardStatusReady": { "description": "Card status pill: ready." },
+  "whoHoldsCardStatusPointsForYou": "+{points} you",
+  "@whoHoldsCardStatusPointsForYou": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "whoHoldsCardAnswerWas": "Was",
+  "@whoHoldsCardAnswerWas": { "description": "Answer lead for a caught card." },
+  "whoHoldsCardAnswerYours": "Your card",
+  "@whoHoldsCardAnswerYours": { "description": "Answer lead for your own card." },
+  "whoHoldsCardPickingBody": "Picking a new card",
+  "@whoHoldsCardPickingBody": { "description": "Placeholder text while rival is picking." },
+  "whoHoldsPickRoundLabel": "Before match",
+  "@whoHoldsPickRoundLabel": { "description": "RoomBar label while picking." },
+  "whoHoldsPickTitleWrite": "Pick your card",
+  "@whoHoldsPickTitleWrite": { "description": "Heading while writing a pick." },
+  "whoHoldsPickTitleAccepted": "Accepted! Your card: {player}",
+  "@whoHoldsPickTitleAccepted": {
+    "placeholders": { "player": { "type": "String" } }
+  },
+  "whoHoldsPickTitleReady": "Ready",
+  "@whoHoldsPickTitleReady": { "description": "Heading once ready." },
+  "whoHoldsPickRoomReadyCount": "{ready} of {total} ready",
+  "@whoHoldsPickRoomReadyCount": {
+    "placeholders": {
+      "ready": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "whoHoldsPickConditionLabel": "Condition {number}",
+  "@whoHoldsPickConditionLabel": {
+    "placeholders": { "number": { "type": "int" } }
+  },
+  "whoHoldsPickHint": "Type a player who fits both conditions and has all six facts on file. Nobody sees your conditions or pick.",
+  "@whoHoldsPickHint": { "description": "Pick helper text." },
+  "whoHoldsPickPrompt": "Player matching both conditions",
+  "@whoHoldsPickPrompt": { "description": "AnswerBar prompt while picking." },
+  "whoHoldsPickPlaceholder": "Player name",
+  "@whoHoldsPickPlaceholder": { "description": "AnswerBar placeholder while picking." },
+  "whoHoldsPickConfirm": "Confirm",
+  "@whoHoldsPickConfirm": { "description": "Confirm pick button." },
+  "whoHoldsRefusalConditionTitle": "\"{player}\" does not meet {condition}",
+  "@whoHoldsRefusalConditionTitle": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "condition": { "type": "String" }
+    }
+  },
+  "whoHoldsRefusalConditionBody": "Both conditions must hold together. Pick another player.",
+  "@whoHoldsRefusalConditionBody": { "description": "Refusal body for CONDITION_NOT_MET." },
+  "whoHoldsRefusalFactsTitle": "We don't have all six facts for \"{player}\"",
+  "@whoHoldsRefusalFactsTitle": {
+    "placeholders": { "player": { "type": "String" } }
+  },
+  "whoHoldsRefusalFactsBody": "A card needs all six facts so its tiles can flip. Pick another player.",
+  "@whoHoldsRefusalFactsBody": { "description": "Refusal body for PROFILE_INCOMPLETE." },
+  "whoHoldsRefusalUnknownTitle": "Couldn't find \"{player}\"",
+  "@whoHoldsRefusalUnknownTitle": {
+    "placeholders": { "player": { "type": "String" } }
+  },
+  "whoHoldsRefusalUnknownBody": "Try a different spelling, or pick another player.",
+  "@whoHoldsRefusalUnknownBody": { "description": "Refusal body for UNKNOWN_PLAYER." },
+  "whoHoldsRefusalTakenTitle": "Someone in the room already picked \"{player}\"",
+  "@whoHoldsRefusalTakenTitle": {
+    "placeholders": { "player": { "type": "String" } }
+  },
+  "whoHoldsRefusalTakenBody": "Every card belongs to one player only. Pick someone else.",
+  "@whoHoldsRefusalTakenBody": { "description": "Refusal body for CARD_ALREADY_TAKEN." },
+  "whoHoldsRefusalObscureTitle": "\"{player}\" isn't well-known enough for this game",
+  "@whoHoldsRefusalObscureTitle": {
+    "placeholders": { "player": { "type": "String" } }
+  },
+  "whoHoldsRefusalObscureBody": "Cards must be well-known players your friends can name. Pick someone more famous.",
+  "@whoHoldsRefusalObscureBody": { "description": "Refusal body for BELOW_FAME_FLOOR." },
+  "whoHoldsChooseHeading": "Which condition should show to your friends?",
+  "@whoHoldsChooseHeading": { "description": "Choose condition heading." },
+  "whoHoldsChooseOption": "Show: {condition}",
+  "@whoHoldsChooseOption": {
+    "placeholders": { "condition": { "type": "String" } }
+  },
+  "whoHoldsChooseBroaderBadge": "Broader",
+  "@whoHoldsChooseBroaderBadge": { "description": "Badge on server broader condition." },
+  "whoHoldsChooseBroaderSub": "Matches more players",
+  "@whoHoldsChooseBroaderSub": { "description": "Subtitle for broader condition." },
+  "whoHoldsChooseNarrowSub": "Narrows it down fast",
+  "@whoHoldsChooseNarrowSub": { "description": "Subtitle for narrower condition." },
+  "whoHoldsChooseNote": "The other becomes the seventh face-down tile on your card and flips like the rest.",
+  "@whoHoldsChooseNote": { "description": "Note below condition buttons." },
+  "whoHoldsChooseCardCaption": "Your card as you see it",
+  "@whoHoldsChooseCardCaption": { "description": "Caption above card preview while choosing." },
+  "whoHoldsReadyCardCaption": "What your friends will see when the match starts",
+  "@whoHoldsReadyCardCaption": { "description": "Caption above card preview when ready." },
+  "whoHoldsChooseFooterHint": "If you don't pick, the broader one shows",
+  "@whoHoldsChooseFooterHint": { "description": "Choose footer hint." },
+  "whoHoldsReadyFooterHint": "Match starts when everyone is ready",
+  "@whoHoldsReadyFooterHint": { "description": "Ready footer hint." },
+  "whoHoldsReadyWaiting": "Waiting for others…",
+  "@whoHoldsReadyWaiting": { "description": "Ready disabled button label." },
+  "whoHoldsSeatReady": "Ready",
+  "@whoHoldsSeatReady": { "description": "Seat row state: ready." },
+  "whoHoldsSeatPicking": "Picking a card",
+  "@whoHoldsSeatPicking": { "description": "Seat row state: picking." },
+  "whoHoldsPlayRoundLabel": "To {target} pts",
+  "@whoHoldsPlayRoundLabel": {
+    "placeholders": { "target": { "type": "int" } }
+  },
+  "whoHoldsPlayNextFlip": "Next tile",
+  "@whoHoldsPlayNextFlip": { "description": "Next tile countdown label." },
+  "whoHoldsPlayBannerDefault": "Tap a card and guess who it is",
+  "@whoHoldsPlayBannerDefault": { "description": "Default play banner." },
+  "whoHoldsPlayBannerLocked": "Hand locked for {seconds}s",
+  "@whoHoldsPlayBannerLocked": {
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+  "whoHoldsPlayBannerLockedWithGuess": "\"{guess}\" wrong · hand locked for {seconds}s",
+  "@whoHoldsPlayBannerLockedWithGuess": {
+    "placeholders": {
+      "guess": { "type": "String" },
+      "seconds": { "type": "int" }
+    }
+  },
+  "whoHoldsPlayBannerRight": "Right! +{points} · {owner} is picking a new card",
+  "@whoHoldsPlayBannerRight": {
+    "placeholders": {
+      "points": { "type": "int" },
+      "owner": { "type": "String" }
+    }
+  },
+  "whoHoldsPlayBannerOtherNamed": "{guesser} named {owner}'s card: {player} · +{points}",
+  "@whoHoldsPlayBannerOtherNamed": {
+    "placeholders": {
+      "guesser": { "type": "String" },
+      "owner": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "whoHoldsPlayBannerCaught": "{guesser} named your card: {player} · +{points} to {guesser}",
+  "@whoHoldsPlayBannerCaught": {
+    "placeholders": {
+      "guesser": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "whoHoldsPlayBannerSurvived": "Your card survived! All tiles flipped and nobody named {player} · +{points}",
+  "@whoHoldsPlayBannerSurvived": {
+    "placeholders": {
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "whoHoldsPlayBannerOtherSurvived": "{owner}'s card ({player}) survived! +{points}",
+  "@whoHoldsPlayBannerOtherSurvived": {
+    "placeholders": {
+      "owner": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "whoHoldsPlayBannerStarNamed": "Named {owner}'s card: {player} · +{points}",
+  "@whoHoldsPlayBannerStarNamed": {
+    "placeholders": {
+      "owner": { "type": "String" },
+      "player": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "whoHoldsPlayBannerLeft": "{name} left the room",
+  "@whoHoldsPlayBannerLeft": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "whoHoldsPlayMyCardMeta": "{open} of 7 flipped",
+  "@whoHoldsPlayMyCardMeta": {
+    "placeholders": { "open": { "type": "int" } }
+  },
+  "whoHoldsPlayNewConditionsLead": "New conditions",
+  "@whoHoldsPlayNewConditionsLead": { "description": "My card strip lead when repicking." },
+  "whoHoldsPlayGuessPrompt": "Guess {name}'s card",
+  "@whoHoldsPlayGuessPrompt": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "whoHoldsPlayPickAnotherPrompt": "Tap another card to guess",
+  "@whoHoldsPlayPickAnotherPrompt": { "description": "Prompt when no rival card is targeted." },
+  "whoHoldsPlayGuessPlaceholder": "Player name",
+  "@whoHoldsPlayGuessPlaceholder": { "description": "Guess AnswerBar placeholder." },
+  "whoHoldsPlayGuessButton": "Guess",
+  "@whoHoldsPlayGuessButton": { "description": "Guess AnswerBar button." },
+  "whoHoldsPlayLockedPrompt": "Hand locked",
+  "@whoHoldsPlayLockedPrompt": { "description": "Locked AnswerBar prompt." },
+  "whoHoldsPlayWaitButton": "Wait",
+  "@whoHoldsPlayWaitButton": { "description": "Locked AnswerBar button." },
+  "whoHoldsPlayRepickPrompt": "New card while playing",
+  "@whoHoldsPlayRepickPrompt": { "description": "Repick AnswerBar prompt." },
+  "whoHoldsPlayEndRoomButton": "End room",
+  "@whoHoldsPlayEndRoomButton": { "description": "Host button to end the open room." },
+  "whoHoldsPlayStarTitleYou": "Reached {target} · you earned a star",
+  "@whoHoldsPlayStarTitleYou": {
+    "placeholders": { "target": { "type": "int" } }
+  },
+  "whoHoldsPlayStarTitleOther": "{name} reached {target} · earned a star",
+  "@whoHoldsPlayStarTitleOther": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "target": { "type": "int" }
+    }
+  },
+  "whoHoldsPlayStarBody": "Everyone's count reset to 0; cards stay on the table.",
+  "@whoHoldsPlayStarBody": { "description": "Star celebration dialog subtitle." },
+  "whoHoldsPlayStarContinue": "Continue",
+  "@whoHoldsPlayStarContinue": { "description": "Star dialog continue button." },
+  "whoHoldsEndRoundLabel": "Room closed",
+  "@whoHoldsEndRoundLabel": { "description": "End screen RoomBar round label." },
+  "whoHoldsEndTitle": "Place #{place}",
+  "@whoHoldsEndTitle": {
+    "placeholders": {
+      "place": { "type": "int" }
+    }
+  },
+  "whoHoldsEndReasonHost": "The host closed the room. Standings are by stars; equal stars share a place.",
+  "@whoHoldsEndReasonHost": { "description": "End screen subtitle: host ended." },
+  "whoHoldsEndReasonTooFew": "Room closed because fewer than 3 players remained. Standings are by stars.",
+  "@whoHoldsEndReasonTooFew": { "description": "End screen subtitle: too few players." },
+  "whoHoldsEndReasonMaxTime": "Time limit reached. Standings are by stars; equal stars share a place.",
+  "@whoHoldsEndReasonMaxTime": { "description": "End screen subtitle: max match time." },
+  "whoHoldsEndRowStats": "Named {named} · Survived {survived}",
+  "@whoHoldsEndRowStats": {
+    "placeholders": {
+      "named": { "type": "int" },
+      "survived": { "type": "int" }
+    }
+  },
+  "whoHoldsEndRowPoints": "{points} pts",
+  "@whoHoldsEndRowPoints": {
+    "placeholders": { "points": { "type": "int" } }
+  },
+  "whoHoldsEndFastestTitle": "Fastest catch in the room",
+  "@whoHoldsEndFastestTitle": { "description": "Fastest catch card title." },
+  "whoHoldsEndFastestLine": "{guesser} named {owner}'s card ({player}) with {tiles} tiles flipped.",
+  "@whoHoldsEndFastestLine": {
+    "placeholders": {
+      "guesser": { "type": "String" },
+      "owner": { "type": "String" },
+      "player": { "type": "String" },
+      "tiles": { "type": "int" }
+    }
+  },
+  "whoHoldsEndBackToRoom": "Back to room",
+  "@whoHoldsEndBackToRoom": { "description": "End screen secondary button." },
+  "whoHoldsEndPlayAnother": "Play another",
+  "@whoHoldsEndPlayAnother": { "description": "End screen primary button." },
   "matchDetailsKickoffIn": "In {hours} h {minutes} min",
   "@matchDetailsKickoffIn": {
     "description": "Match details screen (09-match-details.md, M2).",

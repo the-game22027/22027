@@ -103,11 +103,24 @@ class RoomDraft {
       copyWith(segments: [...segments]..removeAt(index));
 
   RoomDraft withGameAdded(GameType gameType) {
-    if (isFull) return this;
+    final limits = findRoundLimits(gameType);
+    if (limits.playsAlone) {
+      return copyWith(
+        segments: [RoomSegment(gameType: gameType, roundCount: 1)],
+      );
+    }
     final rounds = roundsForLength(
       gameType,
       length == RoomLength.custom ? RoomLength.normal : length,
     );
+    if (segments.any(
+      (segment) => findRoundLimits(segment.gameType).playsAlone,
+    )) {
+      return copyWith(
+        segments: [RoomSegment(gameType: gameType, roundCount: rounds)],
+      );
+    }
+    if (isFull) return this;
     return copyWith(
       segments: [
         ...segments,
@@ -137,7 +150,9 @@ class RoomDraft {
 }
 
 int roundsForLength(GameType gameType, RoomLength length) {
-  final official = findRoundLimits(gameType).officialRounds;
+  final limits = findRoundLimits(gameType);
+  if (limits.playsAlone) return 1;
+  final official = limits.officialRounds;
   return switch (length) {
     RoomLength.short => (official / 2).ceil().clamp(1, official),
     RoomLength.long => official * maxRoundsMultiplier,

@@ -208,6 +208,12 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       if (segments.some(({ gameType }) => !findGameSettings(this.settings, gameType)?.enabled)) {
         refuse('GAME_TYPE_UNAVAILABLE');
       }
+      if (
+        segments.length > 1 &&
+        segments.some(({ gameType }) => findGameSettings(this.settings, gameType)?.playsAlone === true)
+      ) {
+        refuse('GAME_PLAYS_ALONE');
+      }
       const refusal = findSegmentListRefusal(
         segments,
         this.settings.rooms.segments,
@@ -269,6 +275,7 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
       await this.engine.createRoomBattle({
         battleId,
         roomId,
+        hostUserId: room.hostUserId,
         segments: findSegmentChoicesOfRoom(room),
         userIds: room.members.map((member) => member.userId),
         difficulties: level === 'MIXED' ? null : this.settings.rooms.difficultyLevels[level],

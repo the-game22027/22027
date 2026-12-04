@@ -88,6 +88,8 @@ function writeBattleConfig(
     delete config.gameTypes['IMPOSTER'];
     // Rooms only too (08 §23), tested in rooms.e2e-spec.ts.
     delete config.gameTypes['EXCLUSIVE'];
+    // Rooms only too (08 §24), tested in who-holds.e2e-spec.ts.
+    delete config.gameTypes['WHO_HOLDS'];
     const {
       GRID: grid,
       MINES: mines,

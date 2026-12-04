@@ -36,6 +36,7 @@ const ANSWERING_ACTIONS = new Set([
   'IMPOSTER_GUESS',
   'PRESS_PROVE',
   'EXCLUSIVE_WRITE',
+  'WHO_HOLDS_GUESS',
 ]);
 
 // HIGH_PRESS: a pot won because the other side's proof failed, or its turn ran out, proves nothing (08 §20.6).

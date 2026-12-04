@@ -144,6 +144,7 @@ class GameSetupScreen extends ConsumerWidget {
 
   String _errorText(AppLocalizations l10n, String code) => switch (code) {
     'PLAYER_BUSY' => l10n.errorConflict,
+    'GAME_PLAYS_ALONE' => l10n.roomErrorGamePlaysAlone,
     'NOT_ENOUGH_CONTENT' || 'INVALID_SEGMENTS' => l10n.roomErrorInvalidSegments,
     _ => l10n.errorUnexpected,
   };

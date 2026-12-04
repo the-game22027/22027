@@ -23,7 +23,7 @@ class RoomGameRow extends StatelessWidget {
           RoomChoiceCard(
             actionKey: Key('add-${convertGameTypeToCode(gameType)}'),
             buildMark: (color) =>
-                Icon(findGameIcon(gameType), color: color, size: 19),
+                buildGameIcon(gameType, color: color, size: 19),
             label: describeGameGuide(gameType, l10n).name,
             actionLabel: l10n.roomAddGameLabel(
               describeGameGuide(gameType, l10n).name,

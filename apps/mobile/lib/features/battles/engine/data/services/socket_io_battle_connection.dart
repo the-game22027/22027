@@ -95,7 +95,13 @@ class SocketIoBattleConnection implements BattleSocketConnection {
     final ackJson = ack.cast<String, Object?>();
     // time:sync acks carry no `accepted`; every other command does.
     if (ackJson['accepted'] == false) {
-      return BattleCommandRejected(ackJson['code'] as String? ?? 'UNKNOWN');
+      final data = ackJson['data'] is Map
+          ? (ackJson['data']! as Map).cast<String, Object?>()
+          : const <String, Object?>{};
+      return BattleCommandRejected(
+        ackJson['code'] as String? ?? 'UNKNOWN',
+        data: data,
+      );
     }
     return BattleCommandAccepted(ackJson);
   }

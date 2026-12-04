@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مين معاه · كارت لاعب</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 358px; box-sizing: border-box; padding: 10px 12px 12px; border-radius: 16px; background: {{ bg }}; border: {{ border }}; display: flex; flex-direction: column; gap: 8px; font-family: 'Readex Pro', sans-serif; color: #F3F6EF">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <span style="flex: none; width: 30px; height: 30px; box-sizing: border-box; border-radius: 15px; background: #1D3326; border: 1.5px solid {{ color }}; color: {{ color }}; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600">{{ initials }}</span>
+    <span style="font-size: 13px; font-weight: 600">{{ name }}</span>
+    <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 15px; color: {{ color }}">{{ score }}</span>
+    <span style="flex: 1"></span>
+    <sc-if value="{{ hasStatus }}" hint-placeholder-val="{{ true }}">
+      <span style="flex: none; padding: 2px 10px; border-radius: 999px; background: {{ statusBg }}; color: {{ statusColor }}; font-size: 11px; font-weight: 600">{{ status }}</span>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ hasAnswer }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; align-items: baseline; gap: 8px">
+      <span style="font-size: 12px; color: #93A89A">{{ answerLead }}</span>
+      <span style="font-family: Lalezar, sans-serif; font-size: 24px; line-height: 1.15; color: {{ answerColor }}">{{ answer }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
+    <div style="height: 64px; box-sizing: border-box; border-radius: 10px; border: 1.5px dashed rgba(238,243,234,0.16); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; color: #93A89A">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#93A89A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6"></path></svg>
+      {{ pickingText }}
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasTiles }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+      <span style="padding: 3px 10px; border-radius: 999px; background: #1D3326; color: #FFF4D6; font-size: 12px; font-weight: 500">{{ shown }}</span>
+      <sc-if value="{{ showHiddenCond }}" hint-placeholder-val="{{ false }}">
+        <span style="padding: 2px 10px; border-radius: 999px; border: 1px dashed rgba(238,243,234,0.28); color: #93A89A; font-size: 11.5px">مستخبي: {{ hiddenCond }}</span>
+      </sc-if>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px">
+      <sc-for list="{{ tiles }}" as="tile" hint-placeholder-count="7">
+        <span aria-label="{{ tile.aria }}" style="height: 50px; box-sizing: border-box; padding: 3px 2px; border-radius: 8px; background: {{ tile.bg }}; border: {{ tile.edge }}; opacity: {{ tile.opacity }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; overflow: hidden">
+          <span style="font-size: 8.5px; line-height: 1.1; color: {{ tile.labelColor }}">{{ tile.label }}</span>
+          <span style="font-size: {{ tile.size }}; font-family: {{ tile.family }}; font-weight: 600; line-height: 1.1; color: {{ tile.color }}">{{ tile.text }}</span>
+        </span>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"look":{"editor":"enum","options":["rival","target","caught","picking","mine","survived","ready"],"default":"rival"},"player":{"editor":null},"initials":{"editor":null},"score":{"editor":null},"shown":{"editor":null},"hiddenCond":{"editor":null},"values":{"editor":null},"open":{"editor":null},"answer":{"editor":null},"status":{"editor":null},"$preview":{"width":358,"height":140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const look = this.props.look ?? 'rival';
+    const mine = look === 'mine' || look === 'survived' || look === 'ready';
+    // values: the 7 facts of the hidden player, '|' separated: nation, position, born, UCL, World Cup, Ballon d'Or, the second condition.
+    const values = String(this.props.values ?? 'كوت ديفوار|مهاجم|1978|1|شارك|0|كسب الأبطال').split('|');
+    const open = String(this.props.open ?? '1,2').split(',').filter((x) => x !== '').map(Number);
+    const allOpen = look === 'caught' || look === 'survived';
+    const LABELS = ['الجنسية', 'المركز', 'المواليد', 'الأبطال', 'المونديال', 'الذهبية', 'الشرط التاني'];
+    const NUMERIC = [false, false, true, true, false, true, false];
+    const tiles = LABELS.map((label, i) => {
+      const isOpen = allOpen || open.includes(i);
+      // The owner sees every value; a tile still closed to the others is dimmed for them.
+      const visible = isOpen || mine;
+      const hiddenTile = i === 6;
+      return {
+        label,
+        aria: label + (visible ? '، ' + values[i] : '، مقفولة'),
+        text: visible ? values[i] : '?',
+        size: visible ? (NUMERIC[i] ? '15px' : '10px') : '17px',
+        family: visible && NUMERIC[i] ? 'Oswald, sans-serif' : "'Readex Pro', sans-serif",
+        bg: isOpen ? (hiddenTile ? '#2A2A12' : '#1D3326') : '#0A1610',
+        edge: isOpen ? (hiddenTile ? '1px solid rgba(255,178,26,0.45)' : '1px solid rgba(238,243,234,0.14)') : '1px dashed rgba(238,243,234,0.16)',
+        color: isOpen ? '#F3F6EF' : (mine ? '#93A89A' : 'rgba(238,243,234,0.32)'),
+        labelColor: isOpen ? '#93A89A' : 'rgba(147,168,154,0.7)',
+        opacity: '1',
+      };
+    });
+    const looks = {
+      rival: { bg: '#0E1B14', border: '1px solid rgba(238,243,234,0.12)', status: '', statusBg: '', statusColor: '' },
+      target: { bg: '#0E1B14', border: '2px solid #F3F6EF', status: 'بتخمّنه', statusBg: '#F3F6EF', statusColor: '#07110C' },
+      caught: { bg: 'rgba(47,211,107,0.07)', border: '1.5px solid #2FD36B', status: 'اتعرف', statusBg: '#2FD36B', statusColor: '#04210F' },
+      picking: { bg: '#0E1B14', border: '1px solid rgba(238,243,234,0.12)', status: 'بيختار', statusBg: '#15261C', statusColor: '#93A89A' },
+      mine: { bg: 'rgba(255,178,26,0.05)', border: '1.5px solid rgba(255,178,26,0.6)', status: 'كارتك', statusBg: '#FFB21A', statusColor: '#1A1200' },
+      survived: { bg: 'rgba(47,211,107,0.07)', border: '1.5px solid #2FD36B', status: 'صمد · +2', statusBg: '#2FD36B', statusColor: '#04210F' },
+      ready: { bg: 'rgba(255,178,26,0.05)', border: '1.5px solid rgba(255,178,26,0.6)', status: 'جاهز', statusBg: '#2FD36B', statusColor: '#04210F' },
+    };
+    const l = looks[look] || looks.rival;
+    const status = this.props.status ?? l.status;
+    const answer = this.props.answer ?? '';
+    return {
+      ...l,
+      status,
+      hasStatus: status !== '',
+      name: this.props.player ?? 'كريم',
+      initials: this.props.initials ?? (mine ? 'أس' : String(this.props.player ?? 'كريم').slice(0, 2)),
+      score: this.props.score ?? '9',
+      color: mine ? '#FFB21A' : '#5BB8FF',
+      shown: 'ظاهر: ' + (this.props.shown ?? 'لعب في تشيلسي'),
+      hiddenCond: this.props.hiddenCond ?? 'كسب الكرة الذهبية',
+      showHiddenCond: mine,
+      hasAnswer: answer !== '',
+      answer,
+      answerLead: look === 'caught' ? 'كان' : 'كارتك',
+      answerColor: look === 'caught' || look === 'survived' ? '#2FD36B' : '#FFB21A',
+      picking: look === 'picking',
+      pickingText: 'بيختار كارت جديد',
+      hasTiles: look !== 'picking',
+      tiles,
+    };
+  }
+}
+</script>
+</body>
+</html>

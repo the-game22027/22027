@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مين معاه · عالم اللعبة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #07110C">
+  <div style="position: absolute; left: -120px; top: 120px; width: 630px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, {{ felt }}, rgba(7,17,12,0) 100%)"></div>
+  <div style="position: absolute; left: 95px; top: -40px; width: 200px; height: 420px; background: linear-gradient(to bottom, {{ lamp }}, rgba(0,0,0,0)); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%)"></div>
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" style="position: absolute; inset: 0">
+    <ellipse cx="195" cy="380" rx="230" ry="170" stroke="{{ rim }}" stroke-width="1.4"></ellipse>
+    <ellipse cx="195" cy="380" rx="200" ry="144" stroke="{{ rim }}" stroke-width="1" stroke-dasharray="4 8"></ellipse>
+    <sc-for list="{{ cards }}" as="card" hint-placeholder-count="5">
+      <g transform="{{ card.transform }}">
+        <rect x="-26" y="-36" width="52" height="72" rx="7" fill="{{ card.fill }}" stroke="{{ card.stroke }}" stroke-width="1.4"></rect>
+        <path d="M-12 -14h24M-12 -2h24M-12 10h14" stroke="{{ card.stroke }}" stroke-width="1.2" stroke-linecap="round"></path>
+      </g>
+    </sc-for>
+  </svg>
+  <div style="position: absolute; inset: 0; background: {{ tint }}"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 320px; background: linear-gradient(to top, rgba(7,17,12,0.97) 50%, rgba(7,17,12,0))"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["calm","pick","play","win","lose","star"],"default":"play"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'play';
+    // A card table under one lamp. Faint while players read and type; green when you name a card, red when yours is named, amber for a star.
+    const looks = {
+      calm: { rgb: '238,243,234', felt: 0.05, lamp: 0.05, rim: 0.06, card: 0.08, tint: 'rgba(0,0,0,0)' },
+      pick: { rgb: '255,178,26', felt: 0.08, lamp: 0.09, rim: 0.08, card: 0.14, tint: 'rgba(0,0,0,0)' },
+      play: { rgb: '47,211,107', felt: 0.07, lamp: 0.06, rim: 0.07, card: 0.10, tint: 'rgba(0,0,0,0)' },
+      win: { rgb: '47,211,107', felt: 0.18, lamp: 0.14, rim: 0.14, card: 0.24, tint: 'rgba(0,0,0,0)' },
+      lose: { rgb: '240,68,58', felt: 0.14, lamp: 0.10, rim: 0.11, card: 0.20, tint: 'rgba(240,68,58,0.04)' },
+      star: { rgb: '255,178,26', felt: 0.20, lamp: 0.20, rim: 0.16, card: 0.28, tint: 'rgba(0,0,0,0)' },
+    };
+    const look = looks[mode] || looks.play;
+    const c = (a) => 'rgba(' + look.rgb + ',' + a + ')';
+    const spots = [[78, 300, -14], [312, 286, 12], [120, 470, 8], [276, 476, -10], [195, 250, 0]];
+    const cards = spots.map(([x, y, turn]) => ({
+      transform: 'translate(' + x + ' ' + y + ') rotate(' + turn + ')',
+      fill: c(look.card * 0.25),
+      stroke: c(look.card),
+    }));
+    return { felt: c(look.felt), lamp: c(look.lamp), rim: c(look.rim), tint: look.tint, cards };
+  }
+}
+</script>
+</body>
+</html>

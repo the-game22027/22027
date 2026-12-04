@@ -24,6 +24,7 @@ WorldArts findWorldOfGame(GameType gameType) => switch (gameType) {
   GameType.imposter ||
   GameType.radar ||
   GameType.exclusive ||
+  GameType.whoHolds ||
   GameType.career ||
   GameType.unknown => WorldArts.spotlight,
 };

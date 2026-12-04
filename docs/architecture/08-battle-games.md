@@ -25,6 +25,7 @@ Every number in this file is configuration (per game type), never a constant. Na
 | `HIGH_PRESS` (الضغط العالي) | Stacked constraints with a pot, challenge or claim (N10, §20; backend and mobile data layer built, screens next) | A base card, then each card a player adds | One player who fits every card on the stack | 2 |
 | `RADAR` (الرادار) | Hide and hunt at the same time, readings computed from player facts (N12, §22; designed) | Each player's dealt cards; a six-tile reading per guess | The player the opponent hid | 2 |
 | `EXCLUSIVE` (انفرادة) | Secret entries, scored only when nobody else in the room wrote them (N13, §23; designed) | A list title and its answer count | Names of the list nobody else wrote; «قريتك» reads a friend | 3..`maxPlayers`, rooms only |
+| `WHO_HOLDS` (مين معاه؟) | Open-ended card table with timed tile flips and live guessing (N14, §24; ADR-0038) | Each card's chosen shown condition, then one face-down tile every `flipMs` | The famous player behind a rival's card | 3..`maxPlayers`, rooms only, plays alone |
 
 The new game types (DEC-68, plus `ONE_TWO` chosen on 2026-11-20) are designed one by one in track N; §9 holds what they share. A battle has **one** game type, chosen when it is created: by the queue the player joined (DEC-59), or by the host in a room. A battle is `roundCount` rounds of that game (DEC-31, per game type).
 
@@ -1257,6 +1258,7 @@ Rules chosen by the product owner on 2026-11-21 (DEC-58): everyone but the impos
 | `GRID`, `MINES`, `AUCTION`, `HEX`, `LINEUP`, `ONE_TWO`, `BRIDGE` | exactly 2 | Turn-based duels |
 | `RADAR` | exactly 2 (rooms of 3+ are DEC-93 e) | Each player hides for the other |
 | `EXCLUSIVE` | 3 to `maxPlayers`, rooms only (DEC-94 d) | With two players clashes are too rare |
+| `WHO_HOLDS` | 3 to `maxPlayers`, rooms only, plays alone (DEC-97, ADR-0038) | One open round ended by the host; 3+ cards keep the table tense |
 
 - **Leaving a race with 3 or more players:** the leaver is out of the round and the race goes on; the round ends on a forfeit only when one player is left (today's two-player rule is that case).
 
@@ -1860,3 +1862,107 @@ stateDiagram-v2
 3. **Backend** (orchestrator): rules, `scoreExclusiveReveal`, the runner, config; unit tests (every scoring case, reads on a clash, a read on a wrong name, leaving players, empty slots, the reveal order) and an e2e room of 3 sockets.
 4. **Canvas** (orchestrator): artboards `ExclusivePick`, `ExclusiveWrite`, `ExclusiveReveal`, `ExclusiveEnd` and the stage world, on the `exclusive` page.
 5. **Mobile** (Neon session): the `games/exclusive/` module, its screens and a `test_live` room of 3 test accounts.
+
+## 24. `WHO_HOLDS` (مين معاه؟, N14)
+
+An open-ended **rooms-only** social card game (ADR-0038). Before the match, every player receives two different conditions (for example «لعب في يوفنتوس» and «كسب الكرة الذهبية») and types a famous footballer who meets both. Once accepted, the owner chooses which **one** condition shows on their card; the other becomes a 7th face-down tile. When everyone is ready, the match runs on a server ticker: every `flipMs` (5 s) the server flips one face-down tile on one card for everyone. Anyone may tap a rival's card and type a name: right earns `points.rightGuess` (+3) and forces that card's owner to pick a new card while the room keeps playing; wrong locks the guesser's hand for `wrongLockMs` (4 s). A card that opens all 7 tiles and stays unnamed for `survivalGraceMs` (5 s) survives for `points.survived` (+2). The first player to reach `starAt` (15) earns a **star (★)** and every player's counter resets to 0. The room never ends by itself: the room host ends it.
+
+### 24.1 Where it plays
+
+- **Rooms only**, `players: { min: 3, max: 8 }` (DEC-97, `roomsOnly: true`). Never in matchmaking, never in the random segment pool, never in `singleGameQueues`, no bots (03 §3.5).
+- **Plays alone** (`playsAlone: true`, ADR-0038): a room that picks `WHO_HOLDS` plays only that game. Room setup refuses any segment list of length > 1 that includes it (`GAME_PLAYS_ALONE`).
+- **One open round** (`roundCount: 1`, `firstMover: NONE`): stays open until the room host ends it (`HOST_ENDED`), the safety cap `maxMatchMs` fires (`TIME_UP`), or active players drop below `players.min` (`TOO_FEW_PLAYERS`).
+- **Content:** reuses a `RADAR` pool line via `contentGameType: "RADAR"`, filtered by the room's topic (P8c), with no new bundle files. Player pool = radar-eligible players of that topic (`RadarProfilesIndex`); conditions come from `PressFactsIndex` cards and the radar profiles (`dev-0017` or later; dev uses `dev-0018`).
+
+### 24.2 State machine
+
+```mermaid
+stateDiagram-v2
+  [*] --> PICKING: round:start + private whoHolds:conditions per seat
+  PICKING --> PLAYING: every active seat READY (or pickDeadlineAt server picks) -> whoHolds:started
+  PLAYING --> PLAYING: flip ticker (every flipMs), survival grace, guess right (+3, owner re-picks), wrong (lockout), star at starAt (counters -> 0)
+  PICKING --> ENDED: whoHolds:end (host) | TOO_FEW_PLAYERS
+  PLAYING --> ENDED: whoHolds:end (host) | maxMatchMs (TIME_UP) | TOO_FEW_PLAYERS
+  ENDED --> [*]: round:result (reveals remaining cards, stars, stats, fastest catch)
+```
+
+Per-seat states:
+- Before `PLAYING`: `PICKING` (typing a player) → `CHOOSING` (picking which condition to show, within `chooseMs`) → `READY` (card ready for the table).
+- During `PLAYING`: `ON_TABLE` (card live on the table) → after card named or survived: `PICKING` (20 s re-pick while still allowed to guess rivals) → `CHOOSING` → `ON_TABLE`.
+
+### 24.3 Conditions and card picking
+
+- **Condition catalog:**
+  - Press cards from `PressFactsIndex` matching `conditions.kinds` (default `["club", "league", "origin:country", "honour"]`; `era:*` and `pos:*` are off by default, DEC-97).
+  - Honours computed from the radar profile: `honour:world-cup-champion` (`worldCupStatus = CHAMPION`), `honour:ucl-winner` (`uclTitles ≥ 1`), `honour:ballon-dor` (`ballonDor ≥ 1`), with localized labels in config `conditions.honourLabels`.
+- **Drawing a pair** (seeded from the battle's random source): two conditions of **different kinds** with at least `conditions.minPlayersPerPair` (3) **free** pool players meeting both (free = not on the table now and not used as a card earlier in this battle), and no two seats holding the same pair at once. After `conditions.maxDrawTries` (200) tries, falls back to any pair with ≥ 1 free fitting player; if none exists, the server picks any free pool player directly (logging a warning with pool size only, never the player).
+- **Broader condition:** the condition met by more pool players (tie: index `0`); used as the default shown condition on timeout.
+- **Picking (`whoHolds:pick`):** the server resolves the typed text (typo tolerance as `judgeRadarGuess`) and checks in this exact order, returning the first failure:
+  1. `PLAYER_NOT_FOUND` (matches no catalog player);
+  2. `PLAYER_FACTS_INCOMPLETE` (known player missing any of the 6 radar facts);
+  3. `PLAYER_TOO_OBSCURE` (complete facts, not `eligible`);
+  4. `PLAYER_MISSES_CONDITION` (misses at least one condition; ack `data: { conditions: [0|1, …] }`);
+  5. `PLAYER_TAKEN` (currently on the table or used earlier in this battle).
+  Accepted: ack carries the owner's full card and `chooseDeadlineAt`.
+- **Choosing shown condition (`whoHolds:show { condition: 0|1 }`):** within `chooseMs` (8 s); timeout shows the broader condition (`auto: true`).
+- **Pre-match deadline:** `pickMs` (60 s). At `pickDeadlineAt` the server assigns a random free fitting player to every seat without an accepted card and shows the broader condition. The match starts as soon as every active seat is `READY`, or immediately after deadline server picks.
+- **Re-pick during `PLAYING`:** after a player's card is named or survives, they get a new pair and `repickMs` (20 s) to type a player, then `chooseMs` to choose (timeouts auto-pick and show broader). They may keep guessing other cards while re-picking; others see their seat as `PICKING`.
+
+### 24.4 The table, flips, guessing, survival and stars
+
+- **Card & 7 tiles:** each card on the table has a battle-unique `cardNo`, owner, shown condition, and 7 tiles in fixed order: `NATION`, `POSITION`, `BORN`, `UCL`, `WORLD_CUP`, `BALLON_DOR`, `SECOND_CONDITION`. Tiles 0–5 use the exact `RADAR` localized values (§22.2); tile 6 is the hidden condition's label.
+- **Flips:** every `flipMs` (5 s) the server picks uniformly among cards on the table with at least one face-down tile (cards whose owner is still picking/choosing are not on the table), then picks one of that card's face-down tiles uniformly, and emits `whoHolds:flip` with `nextFlipAt`. If no eligible card is on the table, the tick is a no-op and schedules the next tick.
+- **Survival:** when a card's 7th tile flips open, a `survivalGraceMs` (5 s) timer starts for that card. If still unnamed when it fires, the owner scores `points.survived` (+2), `whoHolds:survived` reveals the card, and the owner re-picks.
+- **Guessing (`whoHolds:guess { targetId, cardNo, answer }`):** any active player other than the card's owner, while not locked out. Checks: `OWN_CARD`, `CARD_NOT_ON_TABLE`, `CARD_CHANGED` (stale `cardNo`, no lockout), `HAND_LOCKED` (ack `data: { lockedUntil }`). Judged against all players with complete radar profiles:
+  - Matches target card's player: ack `RIGHT`, `points.rightGuess` (+3), card revealed via `whoHolds:named` (including `openTiles`), owner re-picks.
+  - Matches another known player: ack `WRONG`, guesser locked `wrongLockMs` (4 s) across **all** cards; room receives `whoHolds:missed { guesserId, participantId, cardNo }` without the text (`showWrongGuesses: false`, DEC-97).
+  - Matches no player: ack `UNKNOWN_PLAYER`, no lockout, no broadcast.
+  - Concurrent right guesses serialize through the battle's command queue: first wins, second gets `CARD_CHANGED` with no lockout.
+- **Stars:** when any player's counter reaches `starAt` (15), they earn 1 star (`★`), **every** player's counter resets to 0 (`whoHolds:star`), and all cards on the table stay intact.
+- **Leaving:** a leaver's card leaves the table and is revealed (`whoHolds:left`, no points). Dropping below `players.min` active players ends the battle (`TOO_FEW_PLAYERS`).
+- **The end:** host sends `whoHolds:end` (`HOST_ENDED`; others get `NOT_ROOM_HOST`), or `maxMatchMs` (`TIME_UP`), or `TOO_FEW_PLAYERS`. `round:result` reveals remaining table cards and reports per-player stars, current counter, cards named, cards survived, and the room's fastest catch (fewest open tiles; ties: earliest). Battle score = **stars** (`placeParticipantsByScore`, equal stars share a place, DEC-33). Current counter is displayed only, never used for placements. Room leaderboard points follow the existing path (0, DEC-41).
+
+### 24.5 Hidden information
+
+- No event, ack, snapshot, or log line ever gives a non-owner a card's player, entity id, any face-down tile's value, or the hidden condition before its tile flips (or the card is named, survives, owner leaves, or the room ends).
+- `whoHolds:conditions` is delivered **only** to the seat receiving the pair (per-participant `seq`, ADR-0038).
+- `whoHolds:card` sends face-down tiles without values to everyone else, and full entity/values/hidden condition only to the card's owner.
+- `whoHolds:missed` never carries typed text (`showWrongGuesses: false`).
+
+### 24.6 How it fits the engine
+
+- **Rules (pure domain):**
+  - `battles/domain/games/who-holds-conditions.ts`: condition catalog from press cards and radar profiles, `findPlayersMeetingCondition`, `drawConditionPairForSeat`, `findBroaderCondition`.
+  - `battles/domain/games/who-holds-pick.ts`: `judgeCardPick` enforcing the exact refusal order of §24.3.
+  - `battles/domain/games/who-holds-table.ts`: cards, 7 tiles, `chooseNextFlip`, survival, lockouts, counters, stars, end summary and fastest catch.
+  - `battles/domain/games/who-holds-rules.ts` (`WhoHoldsRules`): orchestrates state transitions and effects.
+- **Runner:** `WhoHoldsRoundRunner` (`battles/application/rounds/who-holds-round-runner.ts`) loads `RadarProfilesIndex` and `PressFactsIndex`, manages timers (pick deadline, per-seat choose/re-pick deadlines, flip ticker, per-card survival grace, `maxMatchMs`), resolves `judgeRadarGuess`, checks `host.roomHostParticipantId()`, and emits per-viewer or owner-only events (`emitTo`, ADR-0038).
+- **Actions:** `WHO_HOLDS_PICK`, `WHO_HOLDS_SHOW`, `WHO_HOLDS_GUESS` (`is_correct`, counted in question stats), `TURN_TIMEOUT` (server auto-picks). Question stats attach to the `RADAR` pool line as in `RADAR`.
+- **End reasons:** `HOST_ENDED`, `TIME_UP`, `TOO_FEW_PLAYERS`.
+- **Snapshot `currentRound`:** phase, `hostParticipantId`, deadlines (`pickDeadlineAt`, viewer's `chooseDeadlineAt`/`repickDeadlineAt`, `nextFlipAt`, viewer's `lockedUntil`, `endsAt`), seats with state/stars/counts, all table cards in public form, viewer's own card in full, and viewer's pending conditions when picking.
+
+### 24.7 Configuration (`gameTypes.WHO_HOLDS`, all Pending in DEC-97)
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `enabled`, `roomsOnly`, `playsAlone`, `roundCount`, `firstMover` | `true`, `true`, `true`, `1`, `NONE` | ADR-0038 |
+| `players` | `{ min: 3, max: 8 }` | DEC-97 |
+| `contentGameType` | `"RADAR"` | ADR-0038 |
+| `pickMs`, `chooseMs`, `repickMs` | `60000`, `8000`, `20000` | DEC-97 |
+| `flipMs`, `survivalGraceMs`, `wrongLockMs`, `maxMatchMs` | `5000`, `5000`, `4000`, `1800000` | DEC-97 |
+| `points` | `{ rightGuess: 3, survived: 2 }` | DEC-97 |
+| `starAt` | `15` | DEC-97 |
+| `showWrongGuesses` | `false` | DEC-97 |
+| `conditions.kinds` | `["club", "league", "origin:country", "honour"]` | DEC-97 |
+| `conditions.minPlayersPerPair`, `conditions.maxDrawTries` | `3`, `200` | DEC-97 |
+| `conditions.honourLabels` | ar/en labels for World Cup champion, UCL winner, Ballon d'Or | DEC-97 |
+
+### 24.8 Build order (N14)
+
+1. **Artboards:** 14 `Meen*.dc.html` files in `design/preview/project/`.
+2. **Design & contract:** this section, `WEBSOCKET.md` §3/§4/§9c, DEC-97, ADR-0038, ROADMAP N14, GLOSSARY.
+3. **Backend domain:** conditions, pick judging, table/flips/stars/end, rules, unit tests (two configs) and hidden-information test.
+4. **Backend application & wiring:** runner, engine hooks (ADR-0038), gateway commands, `playsAlone` room validation, Prisma enum migration, config, Testcontainers integration and e2e tests.
+5. **REST contract:** OpenAPI snapshot + regenerated Dart API client.
+6. **Mobile data layer:** `GameType.whoHolds`, freezed state, events, reducer, parsers, snapshot reader, actions, registry, `playsAlone` room setup, reducer tests.
+7. **Mobile screens & live test:** `MeenWorld`, `MeenCard` (with 3D flip), `MeenIntro`, `MeenPick` (all states), `MeenPlay` (all states + star dialog), `MeenEnd`, goldens (ar/en), `test_live/who_holds_room_live_test.dart`, learn cards.
