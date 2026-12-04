@@ -18,6 +18,7 @@ import 'package:the_game/features/battles/games/radar/data/parsers/radar_module.
 import 'package:the_game/features/battles/games/reveal/data/parsers/reveal_module.dart';
 import 'package:the_game/features/battles/games/thread/data/parsers/thread_module.dart';
 import 'package:the_game/features/battles/games/vault/data/parsers/vault_module.dart';
+import 'package:the_game/features/battles/games/who_holds/data/parsers/who_holds_module.dart';
 
 const gameModules = <GameModule>[
   buzzerModule,
@@ -36,6 +37,7 @@ const gameModules = <GameModule>[
   highPressModule,
   radarModule,
   exclusiveModule,
+  whoHoldsModule,
 ];
 
 GameModule? findGameModuleForType(GameType gameType) =>

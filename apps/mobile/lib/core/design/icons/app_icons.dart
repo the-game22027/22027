@@ -38,6 +38,7 @@ enum AppIcons {
   gameOneTwo('game-one-two'),
   gameThread('game-thread'),
   gameVault('game-vault'),
+  gameWhoHolds('game-who-holds'),
   gameWhoIsPlayer('game-who-is-player'),
   heart('heart'),
   heartFilled('heart-filled'),

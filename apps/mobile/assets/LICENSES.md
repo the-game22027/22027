@@ -29,3 +29,4 @@ file in `icons/` that does not start with a `<!-- lucide` comment.
 | `circle-alert.svg` | `circle-alert` | `Icons.error` |
 | `circle-check.svg` | `circle-check` | `Icons.check_circle` |
 | `info.svg` | `info` | the info icon on a game card (not drawn on the canvas yet) |
+| `game-who-holds.svg` | `square-user` | the WHO_HOLDS (مين معاه؟) game icon in room setup and game guide |

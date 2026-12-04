@@ -15,6 +15,7 @@ class GameRoundLimits {
   const GameRoundLimits({
     required this.officialRounds,
     required this.secondsPerRound,
+    this.playsAlone = false,
   });
 
   /// The rounds a game plays when the host does not change them.
@@ -23,7 +24,10 @@ class GameRoundLimits {
   /// Rough, only for the "about N minutes" line.
   final int secondsPerRound;
 
-  int get maxRounds => officialRounds * maxRoundsMultiplier;
+  /// True for an open-ended room game that cannot share a room with other games (`08` §24).
+  final bool playsAlone;
+
+  int get maxRounds => playsAlone ? 1 : officialRounds * maxRoundsMultiplier;
 }
 
 GameRoundLimits findRoundLimits(GameType gameType) => switch (gameType) {
@@ -82,6 +86,11 @@ GameRoundLimits findRoundLimits(GameType gameType) => switch (gameType) {
   GameType.exclusive => const GameRoundLimits(
     officialRounds: 5,
     secondsPerRound: 45,
+  ),
+  GameType.whoHolds => const GameRoundLimits(
+    officialRounds: 1,
+    secondsPerRound: 600,
+    playsAlone: true,
   ),
   GameType.imposter => const GameRoundLimits(
     officialRounds: 6,

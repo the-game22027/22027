@@ -95,4 +95,23 @@ void main() {
       expect(draft.length, RoomLength.custom);
     },
   );
+
+  test('playsAlone game deselects others, and another game replaces it', () {
+    final full = RoomDraft.starter()
+        .withGameAdded(GameType.buzzer)
+        .withGameAdded(GameType.grid);
+    expect(full.isFull, isTrue);
+
+    final alone = full.withGameAdded(GameType.whoHolds);
+    expect(alone.segments, hasLength(1));
+    expect(alone.segments.single.gameType, GameType.whoHolds);
+    expect(alone.segments.single.roundCount, 1);
+    expect(alone.withLength(RoomLength.long).segments.single.roundCount, 1);
+    expect(alone.withRoundsChanged(0, 3).segments.single.roundCount, 1);
+
+    final replaced = alone.withGameAdded(GameType.vault);
+    expect(replaced.segments, hasLength(1));
+    expect(replaced.segments.single.gameType, GameType.vault);
+    expect(replaced.segments.single.roundCount, 5);
+  });
 }

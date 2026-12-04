@@ -35,11 +35,17 @@ class BattleHostScreen extends ConsumerWidget {
       child: switch (battle.phase) {
         BattlePhase.waitingReady => MatchFoundView(battle: battle),
         BattlePhase.pickingFirst => FirstMoverView(battle: battle),
+        BattlePhase.inProgress
+            when battle.roundsStartedInSegment == 0 &&
+                battle.gameType == GameType.whoHolds =>
+          buildGameScreen(battle),
         BattlePhase.inProgress when battle.roundsStartedInSegment == 0 =>
           SegmentIntroView(battle: battle),
         BattlePhase.inProgress => buildGameScreen(battle),
-        // انفرادة ends on its own screen (artboard `ExclusiveEnd`), which keeps the same two exits.
-        BattlePhase.completed when battle.gameType == GameType.exclusive =>
+        // انفرادة ومين معاه؟ end on their own screens, keeping the same exits.
+        BattlePhase.completed
+            when battle.gameType == GameType.exclusive ||
+                battle.gameType == GameType.whoHolds =>
           buildGameScreen(battle),
         BattlePhase.completed ||
         BattlePhase.cancelled ||

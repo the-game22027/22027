@@ -24,7 +24,7 @@ class GameGuideBadge extends StatelessWidget {
       shape: BoxShape.circle,
       border: Border.all(color: accent.withValues(alpha: 0.5)),
     ),
-    child: Icon(findGameIcon(gameType), color: accent, size: 22),
+    child: buildGameIcon(gameType, color: accent, size: 22),
   );
 }
 

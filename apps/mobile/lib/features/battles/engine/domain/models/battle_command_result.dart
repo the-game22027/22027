@@ -11,11 +11,14 @@ class BattleCommandAccepted extends BattleCommandResult {
 }
 
 class BattleCommandRejected extends BattleCommandResult {
-  const BattleCommandRejected(this.code);
+  const BattleCommandRejected(this.code, {this.data = const {}});
 
   /// The server's code (`BUZZ_TAKEN`, `PLAYER_BUSY`, …), or [notConnected] / [noAck] when the
   /// command did not get an answer.
   final String code;
+
+  /// Optional structured details returned with a rejection (`missing`, `lockedUntil`, …).
+  final Map<String, Object?> data;
 
   static const notConnected = 'NOT_CONNECTED';
   static const noAck = 'NO_ACK';

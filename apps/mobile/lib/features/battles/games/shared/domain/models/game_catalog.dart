@@ -9,7 +9,7 @@ enum GameSeats { duel, twoOrMore, threeOrMore, fourOrMore }
 
 GameSeats findGameSeats(GameType gameType) => switch (gameType) {
   GameType.vault || GameType.thread => GameSeats.twoOrMore,
-  GameType.exclusive => GameSeats.threeOrMore,
+  GameType.exclusive || GameType.whoHolds => GameSeats.threeOrMore,
   GameType.imposter => GameSeats.fourOrMore,
   _ => GameSeats.duel,
 };

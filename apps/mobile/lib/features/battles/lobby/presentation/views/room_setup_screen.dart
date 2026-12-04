@@ -113,6 +113,7 @@ class RoomSetupScreen extends ConsumerWidget {
   }
 
   String _errorText(AppLocalizations l10n, String code) => switch (code) {
+    'GAME_PLAYS_ALONE' => l10n.roomErrorGamePlaysAlone,
     'INVALID_SEGMENTS' || 'INVALID_TOPICS' => l10n.roomErrorInvalidSegments,
     'PLAYER_BUSY' => l10n.errorConflict,
     _ => l10n.errorUnexpected,

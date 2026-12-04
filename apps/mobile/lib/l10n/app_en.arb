@@ -414,6 +414,10 @@
   "@playCardHookVault": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
+  "playCardHookWhoHolds": "Hide your player, reveal your friends' cards",
+  "@playCardHookWhoHolds": {
+    "description": "Play home: short hook under Who Holds."
+  },
   "playCardHookWhoIsPlayer": "Facts one by one.. guess before your rival",
   "@playCardHookWhoIsPlayer": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
@@ -728,6 +732,26 @@
   "playVaultTagline": "4 questions with number answers = the code.. open it first",
   "@playVaultTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playWhoHoldsName": "Who Holds?",
+  "@playWhoHoldsName": {
+    "description": "Name of WHO_HOLDS."
+  },
+  "playWhoHoldsStep1": "Before the match: you get two conditions and type a player who fits both. That's the card you hide behind.",
+  "@playWhoHoldsStep1": {
+    "description": "Step 1 of WHO_HOLDS."
+  },
+  "playWhoHoldsStep2": "Only one condition shows to your friends, and you pick which. The other becomes a face-down tile on your card.",
+  "@playWhoHoldsStep2": {
+    "description": "Step 2 of WHO_HOLDS."
+  },
+  "playWhoHoldsStep3": "During the match: card tiles flip one by one. Tap a friend's card and guess who it is.",
+  "@playWhoHoldsStep3": {
+    "description": "Step 3 of WHO_HOLDS."
+  },
+  "playWhoHoldsTagline": "Hide your player and name your friends' cards",
+  "@playWhoHoldsTagline": {
+    "description": "Tagline of WHO_HOLDS."
   },
   "playWhoIsPlayerName": "Who is it?",
   "@playWhoIsPlayerName": {
@@ -2361,6 +2385,10 @@
   "@roomEndedRemoved": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
+  "roomErrorGamePlaysAlone": "This game plays alone in a room and cannot be mixed with other games.",
+  "@roomErrorGamePlaysAlone": {
+    "description": "Room setup refusal when mixing a playsAlone game."
+  },
   "roomErrorInvalidSegments": "These games are not accepted, try changing them.",
   "@roomErrorInvalidSegments": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
@@ -2775,6 +2803,10 @@
   "roomUnitVault": "A round = a vault (4 questions)",
   "@roomUnitVault": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitWhoHolds": "Open room · to 15 pts",
+  "@roomUnitWhoHolds": {
+    "description": "Room setup unit line for WHO_HOLDS."
   },
   "roomUnitWhoIsPlayer": "A round = one player",
   "@roomUnitWhoIsPlayer": {

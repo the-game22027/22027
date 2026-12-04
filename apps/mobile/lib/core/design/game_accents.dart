@@ -19,5 +19,6 @@ Color findGameAccentColor(GameType gameType) => switch (gameType) {
   GameType.highPress => const Color(0xFFFF5E3A),
   GameType.radar => const Color(0xFF3DDC97),
   GameType.exclusive => const Color(0xFFFFD23F),
+  GameType.whoHolds => NightMatchColors.accent,
   GameType.imposter || GameType.unknown => const Color(0xFFC9D1C6),
 };
