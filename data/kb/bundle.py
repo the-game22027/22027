@@ -820,7 +820,8 @@ def load_player_facts(connection: psycopg.Connection) -> list[PlayerFacts]:
         labels.setdefault(external_ref, {})[locale] = name
     spells: dict[str, list[Spell]] = {}
     for row in connection.execute(
-        "SELECT statement_id, player_ref, team_ref, from_year, to_year, loan FROM core.career_spell"
+        """SELECT statement_id, player_ref, team_ref, from_year, to_year, loan, league_goals, league_apps
+           FROM core.career_spell"""
     ):
         spells.setdefault(row[1], []).append(Spell(*row))
     countries: dict[str, list[str]] = {}
