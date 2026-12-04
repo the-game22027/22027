@@ -158,6 +158,39 @@ describe('WhoHoldsRules', () => {
     expect(flipped.state.nextFlipAt).toEqual(at(12_000));
   });
 
+  it('never re-deals a pair that a card on the table already holds', () => {
+    const rules = new WhoHoldsRules(defaultRulesConfig);
+    const pairKeyOf = (ids: string[]) => [...ids].sort().join('|');
+    for (let seed = 1; seed <= 60; seed += 1) {
+      const { state, random } = startAndReadyAll(rules, seed);
+      const p1Card = state.seats.P1.card!;
+      const caught = expectAccepted(
+        rules.handleCommand(
+          state,
+          'P2',
+          {
+            type: 'WHO_HOLDS_GUESS',
+            targetId: 'P1',
+            cardNo: p1Card.cardNo,
+            resolution: { status: 'KNOWN_PLAYER', entityId: p1Card.entityId, match: 'EXACT' },
+            text: p1Card.entityId,
+          },
+          catalog,
+          pool,
+          at(8_000),
+          random,
+        ),
+      );
+      const repick = caught.state.seats.P1.pendingConditions;
+      if (!repick) continue;
+      const tablePairs = ['P2', 'P3'].map((id) => {
+        const card = caught.state.seats[id].card!;
+        return pairKeyOf([card.shown.id, card.hidden.id]);
+      });
+      expect(tablePairs).not.toContain(pairKeyOf(repick.conditions.map((condition) => condition.id)));
+    }
+  });
+
   it('handles wrong guess lockout across every card, unknown guess without lockout, OWN_CARD and CARD_CHANGED', () => {
     const rules = new WhoHoldsRules(defaultRulesConfig);
     const { state, random } = startAndReadyAll(rules);

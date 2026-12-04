@@ -1051,6 +1051,10 @@ export class WhoHoldsRules {
       if (seat?.pendingPick) {
         keys.add(buildConditionPairKey(seat.pendingPick.conditions[0], seat.pendingPick.conditions[1]));
       }
+      // A card on the table (or ready for it) still holds its pair (08 §24.3).
+      if (seat?.card) {
+        keys.add(buildConditionPairKey(seat.card.shown, seat.card.hidden));
+      }
     }
     return keys;
   }
