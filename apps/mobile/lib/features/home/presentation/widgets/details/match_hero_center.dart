@@ -58,10 +58,11 @@ class MatchHeroKickoff extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final local = match.kickoffAt.toLocal();
+    // Same time as the match card in the list (formatMatchKickoffTime), so both screens agree.
+    final kickoff = match.kickoffAt;
     // "10:00" big, "م" / "PM" small on the line under it, as the artboard sets them.
     final (clock, period) = switch (formatMatchKickoffTime(
-      local,
+      kickoff,
       l10n,
     ).split(' ')) {
       [final time, final suffix] => (time, suffix),
@@ -76,7 +77,7 @@ class MatchHeroKickoff extends StatelessWidget {
         ),
         const SizedBox(height: MatchSpacing.tiny),
         Text(
-          '$period · ${formatMatchStripWeekday(local, l10n)} ${local.day}/${local.month}',
+          '$period · ${formatMatchStripWeekday(kickoff, l10n)} ${kickoff.day}/${kickoff.month}',
           style: context.matchText.caption.copyWith(fontSize: 12),
         ),
       ],

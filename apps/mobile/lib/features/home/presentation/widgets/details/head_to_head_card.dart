@@ -23,7 +23,7 @@ class HeadToHeadCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final last = headToHead.meetings.first;
-    final date = last.kickoffAt.toLocal();
+    final date = last.kickoffAt;
     return DetailsCard(
       title: l10n.matchDetailsHeadToHeadTitle,
       caption: '${date.day}/${date.month}/${date.year}',
