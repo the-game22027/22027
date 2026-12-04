@@ -31,4 +31,5 @@ const playableGameTypes = [
   GameType.highPress,
   GameType.radar,
   GameType.exclusive,
+  GameType.whoHolds,
 ];
