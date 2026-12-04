@@ -12,6 +12,9 @@ enum MatchCardState { open, predicted, live, finished, postponed, cancelled }
 
 /// Compact match card: kickoff + status pill, two sleek team rows with inline steppers or scores,
 /// and the prediction/status footer. Takes plain values and callbacks (ADR-0030).
+///
+/// Set [isEmbedded] when placing several matches inside a [MatchCardGroup] so the group owns the
+/// outer card border and background.
 class MatchCard extends StatelessWidget {
   const MatchCard({
     required this.state,
@@ -34,6 +37,7 @@ class MatchCard extends StatelessWidget {
     this.onIncrementAway,
     this.onDecrementAway,
     this.onTap,
+    this.isEmbedded = false,
     super.key,
   });
 
@@ -57,6 +61,7 @@ class MatchCard extends StatelessWidget {
   final VoidCallback? onIncrementAway;
   final VoidCallback? onDecrementAway;
   final VoidCallback? onTap;
+  final bool isEmbedded;
 
   @override
   Widget build(BuildContext context) {
@@ -75,11 +80,64 @@ class MatchCard extends StatelessWidget {
       MatchCardState.postponed => NightMatchColors.yellowCard,
       _ => NightMatchColors.muted,
     };
+    final content = Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  kickoffLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.matchText.caption.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              const SizedBox(width: MatchSpacing.small),
+              Pill(
+                label: pillLabel,
+                color: pillColor,
+                dotColor: hasDot ? pillColor : null,
+                compact: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: MatchSpacing.small),
+          MatchCardScoreBody(card: this),
+          const SizedBox(height: MatchSpacing.small),
+          Text(
+            footerText,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.matchText.caption.copyWith(
+              fontSize: 11.5,
+              height: 1.35,
+              color: footerColor,
+            ),
+          ),
+        ],
+      ),
+    );
+    final isCancelled = state == MatchCardState.cancelled;
+    if (isEmbedded) {
+      return PressableSurface(
+        onTap: onTap,
+        borderRadius: BorderRadius.zero,
+        child: isCancelled ? Opacity(opacity: 0.6, child: content) : content,
+      );
+    }
     final borderColor = state == MatchCardState.live
         ? NightMatchColors.wrong
         : NightMatchColors.line;
     return Opacity(
-      opacity: state == MatchCardState.cancelled ? 0.6 : 1,
+      opacity: isCancelled ? 0.6 : 1,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: NightMatchColors.card,
@@ -91,58 +149,7 @@ class MatchCard extends StatelessWidget {
           child: PressableSurface(
             onTap: onTap,
             borderRadius: BorderRadius.circular(MatchRadius.large),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 9),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          kickoffLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.matchText.caption.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: MatchSpacing.small),
-                      Pill(
-                        label: pillLabel,
-                        color: pillColor,
-                        dotColor: hasDot ? pillColor : null,
-                        compact: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: MatchSpacing.small),
-                  MatchCardScoreBody(card: this),
-                  const SizedBox(height: 8),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: NightMatchColors.faintLine,
-                    ),
-                    child: SizedBox(height: 1),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    footerText,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.matchText.caption.copyWith(
-                      fontSize: 11.5,
-                      height: 1.35,
-                      color: footerColor,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            child: content,
           ),
         ),
       ),
