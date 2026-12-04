@@ -38,7 +38,7 @@ Ack (always returned, also for duplicates):
 { "clientMsgId": "6f1c...", "accepted": true, "data": { } }   // a few commands return private data (mines:bury)
 ```
 
-Server → client: every battle event carries a per-battle monotonically increasing `seq` and the server time. Room events carry a per-room `version` (the room row version) instead of `seq`.
+Server → client: every battle event carries a monotonically increasing `seq` and the server time. `seq` is counted per player of the battle (ADR-0038): a broadcast moves every player's `seq` by one, a private event (for example `whoHolds:conditions`) moves only its receiver's, so no player sees a gap for an event that was not theirs. Two players may therefore see different `seq` numbers for the same broadcast; `battle:snapshot` returns the viewer's own. Room events carry a per-room `version` (the room row version) instead of `seq`.
 
 ```json
 { "battleId": "0193...", "seq": 7, "serverTime": "2026-11-07T19:00:03.120Z", "type": "round:start", "data": { } }
