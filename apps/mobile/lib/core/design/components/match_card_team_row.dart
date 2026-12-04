@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/network_crest.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -10,6 +11,7 @@ class MatchCardTeamRow extends StatelessWidget {
   const MatchCardTeamRow({
     required this.code,
     required this.name,
+    this.crestUrl,
     this.isMuted = false,
     this.trailing,
     super.key,
@@ -17,31 +19,14 @@ class MatchCardTeamRow extends StatelessWidget {
 
   final String code;
   final String name;
+  final String? crestUrl;
   final bool isMuted;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Container(
-        width: 26,
-        height: 26,
-        decoration: const BoxDecoration(
-          color: NightMatchColors.raisedHigh,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          code,
-          maxLines: 1,
-          overflow: TextOverflow.clip,
-          style: context.matchText.digits.copyWith(
-            fontSize: 9.5,
-            fontWeight: FontWeight.w600,
-            color: NightMatchColors.muted,
-          ),
-        ),
-      ),
+      NetworkCrest(code: code, imageUrl: crestUrl, size: 26),
       const SizedBox(width: MatchSpacing.small),
       Expanded(
         child: Text(

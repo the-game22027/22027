@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/core/routing/root_navigator_key.dart';
+import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/home_providers.dart';
 import 'package:the_game/features/home/home_routes.dart';
 import 'package:the_game/features/home/presentation/views/match_details_screen.dart';
@@ -107,7 +108,7 @@ void main() {
   );
 
   testWidgets(
-    'opens MatchDetailsScreen, ticks MOTM countdown, and submits MOTM vote',
+    'opens a finished match: result, the Man of the Match and your pick',
     (tester) async {
       final repo = buildSampleMatchesHub(isArabic: true);
       await _pumpHomeRouter(tester, repo);
@@ -120,28 +121,57 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 150));
       await tester.pumpAndSettle();
       await tester.tap(find.text('أتلتيكو مدريد'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
 
       expect(find.byType(MatchDetailsScreen), findsOneWidget);
-      expect(find.text('42:10'), findsOneWidget);
-
-      await tester.pump(const Duration(seconds: 5));
-      expect(find.text('42:05'), findsOneWidget);
-
-      await tester.ensureVisible(find.text('لاوتارو'));
-      await tester.pump();
-      await tester.tap(find.text('لاوتارو'));
-      await tester.pump();
-
-      expect(repo.submittedMotmVotes.single, (
-        matchId: 'm-atm',
-        playerId: 'p-3',
-      ));
-      expect(
-        find.text('صوّتّ لـلاوتارو · تقدر تغيّر صوتك لحد ما التصويت يقفل'),
-        findsOneWidget,
+      expect(find.text('النتيجة مظبوطة!'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('رجل الماتش'),
+        200,
+        scrollable: find.byType(Scrollable).last,
       );
+      expect(find.text('اختيارك: جريزمان · صح'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'picks the Man of the Match from the lineups and saves it with the score',
+    (tester) async {
+      final repo = buildSampleMatchesHub(isArabic: true);
+      final upcoming = repo.detailsBundle!.match.copyWith(
+        id: 'm-up',
+        status: HubMatchStatus.scheduled,
+        score: null,
+        isPredictable: true,
+        kickoffAt: DateTime.utc(2026, 11, 26, 20),
+      );
+      repo.detailsBundle = buildUpcomingDetailsBundle(
+        upcoming,
+        isArabic: true,
+        withLineups: true,
+      );
+      await _pumpHomeRouter(tester, repo);
+      GoRouter.of(
+        tester.element(find.byType(Scaffold).first),
+      ).go(HomePaths.matchDetails('m-up'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('مين رجل الماتش؟'), findsOneWidget);
+      await tester.tap(find.text('جريزمان'));
+      await tester.pump();
+      expect(find.text('اختيارك: جريزمان'), findsOneWidget);
+      await tester.ensureVisible(find.text('احفظ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('احفظ'));
+      await tester.pumpAndSettle();
+
+      expect(repo.submittedPredictions.last, (
+        matchId: 'm-up',
+        home: 2,
+        away: 1,
+      ));
+      expect(repo.ownPredictions['m-up']?.motmPlayerId, 'h-8');
+      expect(find.text('اتحفظ'), findsOneWidget);
     },
   );
 }

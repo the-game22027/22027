@@ -2,13 +2,14 @@ import 'package:api_client/api_client.dart';
 
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/features/home/data/mappers/matches_hub_mappers.dart';
+import 'package:the_game/features/home/data/repositories/api_match_details_loader.dart';
 import 'package:the_game/features/home/data/services/matches_hub_service.dart';
 import 'package:the_game/features/home/domain/models/hub_detail_models.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/domain/repositories/matches_hub_repository.dart';
 
 /// Live REST implementation of [MatchesHubRepository] over `FootballApi`, `PredictionsApi`,
-/// and `LeaderboardsApi`. MOTM endpoints (P9) return `null` until backend ships `/v1/matches/{id}/motm`.
+/// and `LeaderboardsApi`; the details screen is loaded by [ApiMatchDetailsLoader].
 class ApiMatchesHubRepository implements MatchesHubRepository {
   const ApiMatchesHubRepository(this._service);
 
@@ -56,6 +57,7 @@ class ApiMatchesHubRepository implements MatchesHubRepository {
     required String matchId,
     required int homeGoals,
     required int awayGoals,
+    String? motmPlayerId,
   }) async {
     final dto = await _service.submitPrediction(
       matchId: matchId,
@@ -66,6 +68,8 @@ class ApiMatchesHubRepository implements MatchesHubRepository {
             home: homeGoals,
             away: awayGoals,
           ),
+          if (motmPlayerId != null)
+            SubmittedPickDto(type: 'MOTM', playerId: motmPlayerId),
         ],
       ),
     );
@@ -78,36 +82,8 @@ class ApiMatchesHubRepository implements MatchesHubRepository {
   }
 
   @override
-  Future<HubMatchDetailsBundle> fetchMatchDetails(String matchId) async {
-    final detail = convertHubMatchDetail(
-      await _service.fetchMatchDetail(matchId),
-    );
-    final ownPrediction = await fetchOwnPrediction(matchId);
-    List<HubFriendPick> friends = const [];
-    if (detail.match.status != HubMatchStatus.scheduled ||
-        !detail.match.isPredictable) {
-      try {
-        final friendsPage = await _service.fetchFriendsPredictions(matchId);
-        friends = convertHubFriendPredictions(
-          friendsPage,
-          finalScore: detail.match.score,
-        );
-      } on ApiProblemError catch (error) {
-        if (error.problem.status != 403 && error.problem.status != 404) rethrow;
-      }
-    }
-    return HubMatchDetailsBundle(
-      match: detail.match,
-      endedAt: detail.endedAt,
-      serverTime: detail.serverTime,
-      ownPrediction: ownPrediction,
-      friendsPredictions: friends,
-    );
-  }
-
-  @override
-  Future<MotmPoll?> submitMotmVote({
-    required String matchId,
-    required String playerId,
-  }) async => null;
+  Future<HubMatchDetailsBundle> fetchMatchDetails(String matchId) =>
+      ApiMatchDetailsLoader(
+        _service,
+      ).loadMatchDetails(matchId, fetchOwnPrediction: fetchOwnPrediction);
 }

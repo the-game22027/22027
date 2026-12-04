@@ -281,541 +281,9 @@ as bool,
 }
 
 /// @nodoc
-mixin _$MotmCandidate {
-
- String get playerId; String get name;
-/// Create a copy of MotmCandidate
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$MotmCandidateCopyWith<MotmCandidate> get copyWith => _$MotmCandidateCopyWithImpl<MotmCandidate>(this as MotmCandidate, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MotmCandidate&&(identical(other.playerId, playerId) || other.playerId == playerId)&&(identical(other.name, name) || other.name == name));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,playerId,name);
-
-@override
-String toString() {
-  return 'MotmCandidate(playerId: $playerId, name: $name)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $MotmCandidateCopyWith<$Res>  {
-  factory $MotmCandidateCopyWith(MotmCandidate value, $Res Function(MotmCandidate) _then) = _$MotmCandidateCopyWithImpl;
-@useResult
-$Res call({
- String playerId, String name
-});
-
-
-
-
-}
-/// @nodoc
-class _$MotmCandidateCopyWithImpl<$Res>
-    implements $MotmCandidateCopyWith<$Res> {
-  _$MotmCandidateCopyWithImpl(this._self, this._then);
-
-  final MotmCandidate _self;
-  final $Res Function(MotmCandidate) _then;
-
-/// Create a copy of MotmCandidate
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? playerId = null,Object? name = null,}) {
-  return _then(_self.copyWith(
-playerId: null == playerId ? _self.playerId : playerId // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [MotmCandidate].
-extension MotmCandidatePatterns on MotmCandidate {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MotmCandidate value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _MotmCandidate() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MotmCandidate value)  $default,){
-final _that = this;
-switch (_that) {
-case _MotmCandidate():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MotmCandidate value)?  $default,){
-final _that = this;
-switch (_that) {
-case _MotmCandidate() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String playerId,  String name)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _MotmCandidate() when $default != null:
-return $default(_that.playerId,_that.name);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String playerId,  String name)  $default,) {final _that = this;
-switch (_that) {
-case _MotmCandidate():
-return $default(_that.playerId,_that.name);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String playerId,  String name)?  $default,) {final _that = this;
-switch (_that) {
-case _MotmCandidate() when $default != null:
-return $default(_that.playerId,_that.name);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-
-
-class _MotmCandidate implements MotmCandidate {
-  const _MotmCandidate({required this.playerId, required this.name});
-  
-
-@override final  String playerId;
-@override final  String name;
-
-/// Create a copy of MotmCandidate
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$MotmCandidateCopyWith<_MotmCandidate> get copyWith => __$MotmCandidateCopyWithImpl<_MotmCandidate>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MotmCandidate&&(identical(other.playerId, playerId) || other.playerId == playerId)&&(identical(other.name, name) || other.name == name));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,playerId,name);
-
-@override
-String toString() {
-  return 'MotmCandidate(playerId: $playerId, name: $name)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$MotmCandidateCopyWith<$Res> implements $MotmCandidateCopyWith<$Res> {
-  factory _$MotmCandidateCopyWith(_MotmCandidate value, $Res Function(_MotmCandidate) _then) = __$MotmCandidateCopyWithImpl;
-@override @useResult
-$Res call({
- String playerId, String name
-});
-
-
-
-
-}
-/// @nodoc
-class __$MotmCandidateCopyWithImpl<$Res>
-    implements _$MotmCandidateCopyWith<$Res> {
-  __$MotmCandidateCopyWithImpl(this._self, this._then);
-
-  final _MotmCandidate _self;
-  final $Res Function(_MotmCandidate) _then;
-
-/// Create a copy of MotmCandidate
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? playerId = null,Object? name = null,}) {
-  return _then(_MotmCandidate(
-playerId: null == playerId ? _self.playerId : playerId // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-mixin _$MotmPoll {
-
- DateTime get closesAt; DateTime get serverTime; List<MotmCandidate> get candidates; String? get selectedPlayerId;
-/// Create a copy of MotmPoll
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$MotmPollCopyWith<MotmPoll> get copyWith => _$MotmPollCopyWithImpl<MotmPoll>(this as MotmPoll, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MotmPoll&&(identical(other.closesAt, closesAt) || other.closesAt == closesAt)&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&const DeepCollectionEquality().equals(other.candidates, candidates)&&(identical(other.selectedPlayerId, selectedPlayerId) || other.selectedPlayerId == selectedPlayerId));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,closesAt,serverTime,const DeepCollectionEquality().hash(candidates),selectedPlayerId);
-
-@override
-String toString() {
-  return 'MotmPoll(closesAt: $closesAt, serverTime: $serverTime, candidates: $candidates, selectedPlayerId: $selectedPlayerId)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $MotmPollCopyWith<$Res>  {
-  factory $MotmPollCopyWith(MotmPoll value, $Res Function(MotmPoll) _then) = _$MotmPollCopyWithImpl;
-@useResult
-$Res call({
- DateTime closesAt, DateTime serverTime, List<MotmCandidate> candidates, String? selectedPlayerId
-});
-
-
-
-
-}
-/// @nodoc
-class _$MotmPollCopyWithImpl<$Res>
-    implements $MotmPollCopyWith<$Res> {
-  _$MotmPollCopyWithImpl(this._self, this._then);
-
-  final MotmPoll _self;
-  final $Res Function(MotmPoll) _then;
-
-/// Create a copy of MotmPoll
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? closesAt = null,Object? serverTime = null,Object? candidates = null,Object? selectedPlayerId = freezed,}) {
-  return _then(_self.copyWith(
-closesAt: null == closesAt ? _self.closesAt : closesAt // ignore: cast_nullable_to_non_nullable
-as DateTime,serverTime: null == serverTime ? _self.serverTime : serverTime // ignore: cast_nullable_to_non_nullable
-as DateTime,candidates: null == candidates ? _self.candidates : candidates // ignore: cast_nullable_to_non_nullable
-as List<MotmCandidate>,selectedPlayerId: freezed == selectedPlayerId ? _self.selectedPlayerId : selectedPlayerId // ignore: cast_nullable_to_non_nullable
-as String?,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [MotmPoll].
-extension MotmPollPatterns on MotmPoll {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MotmPoll value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _MotmPoll() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MotmPoll value)  $default,){
-final _that = this;
-switch (_that) {
-case _MotmPoll():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MotmPoll value)?  $default,){
-final _that = this;
-switch (_that) {
-case _MotmPoll() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime closesAt,  DateTime serverTime,  List<MotmCandidate> candidates,  String? selectedPlayerId)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _MotmPoll() when $default != null:
-return $default(_that.closesAt,_that.serverTime,_that.candidates,_that.selectedPlayerId);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime closesAt,  DateTime serverTime,  List<MotmCandidate> candidates,  String? selectedPlayerId)  $default,) {final _that = this;
-switch (_that) {
-case _MotmPoll():
-return $default(_that.closesAt,_that.serverTime,_that.candidates,_that.selectedPlayerId);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime closesAt,  DateTime serverTime,  List<MotmCandidate> candidates,  String? selectedPlayerId)?  $default,) {final _that = this;
-switch (_that) {
-case _MotmPoll() when $default != null:
-return $default(_that.closesAt,_that.serverTime,_that.candidates,_that.selectedPlayerId);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-
-
-class _MotmPoll extends MotmPoll {
-  const _MotmPoll({required this.closesAt, required this.serverTime, required final  List<MotmCandidate> candidates, this.selectedPlayerId}): _candidates = candidates,super._();
-  
-
-@override final  DateTime closesAt;
-@override final  DateTime serverTime;
- final  List<MotmCandidate> _candidates;
-@override List<MotmCandidate> get candidates {
-  if (_candidates is EqualUnmodifiableListView) return _candidates;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_candidates);
-}
-
-@override final  String? selectedPlayerId;
-
-/// Create a copy of MotmPoll
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$MotmPollCopyWith<_MotmPoll> get copyWith => __$MotmPollCopyWithImpl<_MotmPoll>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MotmPoll&&(identical(other.closesAt, closesAt) || other.closesAt == closesAt)&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&const DeepCollectionEquality().equals(other._candidates, _candidates)&&(identical(other.selectedPlayerId, selectedPlayerId) || other.selectedPlayerId == selectedPlayerId));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,closesAt,serverTime,const DeepCollectionEquality().hash(_candidates),selectedPlayerId);
-
-@override
-String toString() {
-  return 'MotmPoll(closesAt: $closesAt, serverTime: $serverTime, candidates: $candidates, selectedPlayerId: $selectedPlayerId)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$MotmPollCopyWith<$Res> implements $MotmPollCopyWith<$Res> {
-  factory _$MotmPollCopyWith(_MotmPoll value, $Res Function(_MotmPoll) _then) = __$MotmPollCopyWithImpl;
-@override @useResult
-$Res call({
- DateTime closesAt, DateTime serverTime, List<MotmCandidate> candidates, String? selectedPlayerId
-});
-
-
-
-
-}
-/// @nodoc
-class __$MotmPollCopyWithImpl<$Res>
-    implements _$MotmPollCopyWith<$Res> {
-  __$MotmPollCopyWithImpl(this._self, this._then);
-
-  final _MotmPoll _self;
-  final $Res Function(_MotmPoll) _then;
-
-/// Create a copy of MotmPoll
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? closesAt = null,Object? serverTime = null,Object? candidates = null,Object? selectedPlayerId = freezed,}) {
-  return _then(_MotmPoll(
-closesAt: null == closesAt ? _self.closesAt : closesAt // ignore: cast_nullable_to_non_nullable
-as DateTime,serverTime: null == serverTime ? _self.serverTime : serverTime // ignore: cast_nullable_to_non_nullable
-as DateTime,candidates: null == candidates ? _self._candidates : candidates // ignore: cast_nullable_to_non_nullable
-as List<MotmCandidate>,selectedPlayerId: freezed == selectedPlayerId ? _self.selectedPlayerId : selectedPlayerId // ignore: cast_nullable_to_non_nullable
-as String?,
-  ));
-}
-
-
-}
-
-/// @nodoc
 mixin _$HubMatchDetailsBundle {
 
- HubMatch get match; DateTime get serverTime; List<HubFriendPick> get friendsPredictions; DateTime? get endedAt; HubOwnPrediction? get ownPrediction; MotmPoll? get motmPoll;
+ HubMatch get match; DateTime get serverTime; List<HubFriendPick> get friendsPredictions; DateTime? get endedAt; HubOwnPrediction? get ownPrediction; String? get venue; int? get liveMinute; bool get hasLineups; List<HubMatchEvent> get events; List<HubTeamStat> get stats; List<HubLineup> get lineups; HubMatchPreview? get preview; HubMotmStanding? get motm;
 /// Create a copy of HubMatchDetailsBundle
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -826,16 +294,16 @@ $HubMatchDetailsBundleCopyWith<HubMatchDetailsBundle> get copyWith => _$HubMatch
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubMatchDetailsBundle&&(identical(other.match, match) || other.match == match)&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&const DeepCollectionEquality().equals(other.friendsPredictions, friendsPredictions)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.ownPrediction, ownPrediction) || other.ownPrediction == ownPrediction)&&(identical(other.motmPoll, motmPoll) || other.motmPoll == motmPoll));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HubMatchDetailsBundle&&(identical(other.match, match) || other.match == match)&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&const DeepCollectionEquality().equals(other.friendsPredictions, friendsPredictions)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.ownPrediction, ownPrediction) || other.ownPrediction == ownPrediction)&&(identical(other.venue, venue) || other.venue == venue)&&(identical(other.liveMinute, liveMinute) || other.liveMinute == liveMinute)&&(identical(other.hasLineups, hasLineups) || other.hasLineups == hasLineups)&&const DeepCollectionEquality().equals(other.events, events)&&const DeepCollectionEquality().equals(other.stats, stats)&&const DeepCollectionEquality().equals(other.lineups, lineups)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.motm, motm) || other.motm == motm));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,match,serverTime,const DeepCollectionEquality().hash(friendsPredictions),endedAt,ownPrediction,motmPoll);
+int get hashCode => Object.hash(runtimeType,match,serverTime,const DeepCollectionEquality().hash(friendsPredictions),endedAt,ownPrediction,venue,liveMinute,hasLineups,const DeepCollectionEquality().hash(events),const DeepCollectionEquality().hash(stats),const DeepCollectionEquality().hash(lineups),preview,motm);
 
 @override
 String toString() {
-  return 'HubMatchDetailsBundle(match: $match, serverTime: $serverTime, friendsPredictions: $friendsPredictions, endedAt: $endedAt, ownPrediction: $ownPrediction, motmPoll: $motmPoll)';
+  return 'HubMatchDetailsBundle(match: $match, serverTime: $serverTime, friendsPredictions: $friendsPredictions, endedAt: $endedAt, ownPrediction: $ownPrediction, venue: $venue, liveMinute: $liveMinute, hasLineups: $hasLineups, events: $events, stats: $stats, lineups: $lineups, preview: $preview, motm: $motm)';
 }
 
 
@@ -846,11 +314,11 @@ abstract mixin class $HubMatchDetailsBundleCopyWith<$Res>  {
   factory $HubMatchDetailsBundleCopyWith(HubMatchDetailsBundle value, $Res Function(HubMatchDetailsBundle) _then) = _$HubMatchDetailsBundleCopyWithImpl;
 @useResult
 $Res call({
- HubMatch match, DateTime serverTime, List<HubFriendPick> friendsPredictions, DateTime? endedAt, HubOwnPrediction? ownPrediction, MotmPoll? motmPoll
+ HubMatch match, DateTime serverTime, List<HubFriendPick> friendsPredictions, DateTime? endedAt, HubOwnPrediction? ownPrediction, String? venue, int? liveMinute, bool hasLineups, List<HubMatchEvent> events, List<HubTeamStat> stats, List<HubLineup> lineups, HubMatchPreview? preview, HubMotmStanding? motm
 });
 
 
-$HubMatchCopyWith<$Res> get match;$HubOwnPredictionCopyWith<$Res>? get ownPrediction;$MotmPollCopyWith<$Res>? get motmPoll;
+$HubMatchCopyWith<$Res> get match;$HubOwnPredictionCopyWith<$Res>? get ownPrediction;$HubMatchPreviewCopyWith<$Res>? get preview;$HubMotmStandingCopyWith<$Res>? get motm;
 
 }
 /// @nodoc
@@ -863,15 +331,22 @@ class _$HubMatchDetailsBundleCopyWithImpl<$Res>
 
 /// Create a copy of HubMatchDetailsBundle
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? match = null,Object? serverTime = null,Object? friendsPredictions = null,Object? endedAt = freezed,Object? ownPrediction = freezed,Object? motmPoll = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? match = null,Object? serverTime = null,Object? friendsPredictions = null,Object? endedAt = freezed,Object? ownPrediction = freezed,Object? venue = freezed,Object? liveMinute = freezed,Object? hasLineups = null,Object? events = null,Object? stats = null,Object? lineups = null,Object? preview = freezed,Object? motm = freezed,}) {
   return _then(_self.copyWith(
 match: null == match ? _self.match : match // ignore: cast_nullable_to_non_nullable
 as HubMatch,serverTime: null == serverTime ? _self.serverTime : serverTime // ignore: cast_nullable_to_non_nullable
 as DateTime,friendsPredictions: null == friendsPredictions ? _self.friendsPredictions : friendsPredictions // ignore: cast_nullable_to_non_nullable
 as List<HubFriendPick>,endedAt: freezed == endedAt ? _self.endedAt : endedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,ownPrediction: freezed == ownPrediction ? _self.ownPrediction : ownPrediction // ignore: cast_nullable_to_non_nullable
-as HubOwnPrediction?,motmPoll: freezed == motmPoll ? _self.motmPoll : motmPoll // ignore: cast_nullable_to_non_nullable
-as MotmPoll?,
+as HubOwnPrediction?,venue: freezed == venue ? _self.venue : venue // ignore: cast_nullable_to_non_nullable
+as String?,liveMinute: freezed == liveMinute ? _self.liveMinute : liveMinute // ignore: cast_nullable_to_non_nullable
+as int?,hasLineups: null == hasLineups ? _self.hasLineups : hasLineups // ignore: cast_nullable_to_non_nullable
+as bool,events: null == events ? _self.events : events // ignore: cast_nullable_to_non_nullable
+as List<HubMatchEvent>,stats: null == stats ? _self.stats : stats // ignore: cast_nullable_to_non_nullable
+as List<HubTeamStat>,lineups: null == lineups ? _self.lineups : lineups // ignore: cast_nullable_to_non_nullable
+as List<HubLineup>,preview: freezed == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
+as HubMatchPreview?,motm: freezed == motm ? _self.motm : motm // ignore: cast_nullable_to_non_nullable
+as HubMotmStanding?,
   ));
 }
 /// Create a copy of HubMatchDetailsBundle
@@ -899,13 +374,25 @@ $HubOwnPredictionCopyWith<$Res>? get ownPrediction {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$MotmPollCopyWith<$Res>? get motmPoll {
-    if (_self.motmPoll == null) {
+$HubMatchPreviewCopyWith<$Res>? get preview {
+    if (_self.preview == null) {
     return null;
   }
 
-  return $MotmPollCopyWith<$Res>(_self.motmPoll!, (value) {
-    return _then(_self.copyWith(motmPoll: value));
+  return $HubMatchPreviewCopyWith<$Res>(_self.preview!, (value) {
+    return _then(_self.copyWith(preview: value));
+  });
+}/// Create a copy of HubMatchDetailsBundle
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$HubMotmStandingCopyWith<$Res>? get motm {
+    if (_self.motm == null) {
+    return null;
+  }
+
+  return $HubMotmStandingCopyWith<$Res>(_self.motm!, (value) {
+    return _then(_self.copyWith(motm: value));
   });
 }
 }
@@ -989,10 +476,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( HubMatch match,  DateTime serverTime,  List<HubFriendPick> friendsPredictions,  DateTime? endedAt,  HubOwnPrediction? ownPrediction,  MotmPoll? motmPoll)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( HubMatch match,  DateTime serverTime,  List<HubFriendPick> friendsPredictions,  DateTime? endedAt,  HubOwnPrediction? ownPrediction,  String? venue,  int? liveMinute,  bool hasLineups,  List<HubMatchEvent> events,  List<HubTeamStat> stats,  List<HubLineup> lineups,  HubMatchPreview? preview,  HubMotmStanding? motm)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HubMatchDetailsBundle() when $default != null:
-return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.endedAt,_that.ownPrediction,_that.motmPoll);case _:
+return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.endedAt,_that.ownPrediction,_that.venue,_that.liveMinute,_that.hasLineups,_that.events,_that.stats,_that.lineups,_that.preview,_that.motm);case _:
   return orElse();
 
 }
@@ -1010,10 +497,10 @@ return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.ende
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( HubMatch match,  DateTime serverTime,  List<HubFriendPick> friendsPredictions,  DateTime? endedAt,  HubOwnPrediction? ownPrediction,  MotmPoll? motmPoll)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( HubMatch match,  DateTime serverTime,  List<HubFriendPick> friendsPredictions,  DateTime? endedAt,  HubOwnPrediction? ownPrediction,  String? venue,  int? liveMinute,  bool hasLineups,  List<HubMatchEvent> events,  List<HubTeamStat> stats,  List<HubLineup> lineups,  HubMatchPreview? preview,  HubMotmStanding? motm)  $default,) {final _that = this;
 switch (_that) {
 case _HubMatchDetailsBundle():
-return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.endedAt,_that.ownPrediction,_that.motmPoll);case _:
+return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.endedAt,_that.ownPrediction,_that.venue,_that.liveMinute,_that.hasLineups,_that.events,_that.stats,_that.lineups,_that.preview,_that.motm);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1030,10 +517,10 @@ return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.ende
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( HubMatch match,  DateTime serverTime,  List<HubFriendPick> friendsPredictions,  DateTime? endedAt,  HubOwnPrediction? ownPrediction,  MotmPoll? motmPoll)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( HubMatch match,  DateTime serverTime,  List<HubFriendPick> friendsPredictions,  DateTime? endedAt,  HubOwnPrediction? ownPrediction,  String? venue,  int? liveMinute,  bool hasLineups,  List<HubMatchEvent> events,  List<HubTeamStat> stats,  List<HubLineup> lineups,  HubMatchPreview? preview,  HubMotmStanding? motm)?  $default,) {final _that = this;
 switch (_that) {
 case _HubMatchDetailsBundle() when $default != null:
-return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.endedAt,_that.ownPrediction,_that.motmPoll);case _:
+return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.endedAt,_that.ownPrediction,_that.venue,_that.liveMinute,_that.hasLineups,_that.events,_that.stats,_that.lineups,_that.preview,_that.motm);case _:
   return null;
 
 }
@@ -1045,7 +532,7 @@ return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.ende
 
 
 class _HubMatchDetailsBundle implements HubMatchDetailsBundle {
-  const _HubMatchDetailsBundle({required this.match, required this.serverTime, required final  List<HubFriendPick> friendsPredictions, this.endedAt, this.ownPrediction, this.motmPoll}): _friendsPredictions = friendsPredictions;
+  const _HubMatchDetailsBundle({required this.match, required this.serverTime, required final  List<HubFriendPick> friendsPredictions, this.endedAt, this.ownPrediction, this.venue, this.liveMinute, this.hasLineups = false, final  List<HubMatchEvent> events = const <HubMatchEvent>[], final  List<HubTeamStat> stats = const <HubTeamStat>[], final  List<HubLineup> lineups = const <HubLineup>[], this.preview, this.motm}): _friendsPredictions = friendsPredictions,_events = events,_stats = stats,_lineups = lineups;
   
 
 @override final  HubMatch match;
@@ -1059,7 +546,32 @@ class _HubMatchDetailsBundle implements HubMatchDetailsBundle {
 
 @override final  DateTime? endedAt;
 @override final  HubOwnPrediction? ownPrediction;
-@override final  MotmPoll? motmPoll;
+@override final  String? venue;
+@override final  int? liveMinute;
+@override@JsonKey() final  bool hasLineups;
+ final  List<HubMatchEvent> _events;
+@override@JsonKey() List<HubMatchEvent> get events {
+  if (_events is EqualUnmodifiableListView) return _events;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_events);
+}
+
+ final  List<HubTeamStat> _stats;
+@override@JsonKey() List<HubTeamStat> get stats {
+  if (_stats is EqualUnmodifiableListView) return _stats;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_stats);
+}
+
+ final  List<HubLineup> _lineups;
+@override@JsonKey() List<HubLineup> get lineups {
+  if (_lineups is EqualUnmodifiableListView) return _lineups;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_lineups);
+}
+
+@override final  HubMatchPreview? preview;
+@override final  HubMotmStanding? motm;
 
 /// Create a copy of HubMatchDetailsBundle
 /// with the given fields replaced by the non-null parameter values.
@@ -1071,16 +583,16 @@ _$HubMatchDetailsBundleCopyWith<_HubMatchDetailsBundle> get copyWith => __$HubMa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubMatchDetailsBundle&&(identical(other.match, match) || other.match == match)&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&const DeepCollectionEquality().equals(other._friendsPredictions, _friendsPredictions)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.ownPrediction, ownPrediction) || other.ownPrediction == ownPrediction)&&(identical(other.motmPoll, motmPoll) || other.motmPoll == motmPoll));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HubMatchDetailsBundle&&(identical(other.match, match) || other.match == match)&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&const DeepCollectionEquality().equals(other._friendsPredictions, _friendsPredictions)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.ownPrediction, ownPrediction) || other.ownPrediction == ownPrediction)&&(identical(other.venue, venue) || other.venue == venue)&&(identical(other.liveMinute, liveMinute) || other.liveMinute == liveMinute)&&(identical(other.hasLineups, hasLineups) || other.hasLineups == hasLineups)&&const DeepCollectionEquality().equals(other._events, _events)&&const DeepCollectionEquality().equals(other._stats, _stats)&&const DeepCollectionEquality().equals(other._lineups, _lineups)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.motm, motm) || other.motm == motm));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,match,serverTime,const DeepCollectionEquality().hash(_friendsPredictions),endedAt,ownPrediction,motmPoll);
+int get hashCode => Object.hash(runtimeType,match,serverTime,const DeepCollectionEquality().hash(_friendsPredictions),endedAt,ownPrediction,venue,liveMinute,hasLineups,const DeepCollectionEquality().hash(_events),const DeepCollectionEquality().hash(_stats),const DeepCollectionEquality().hash(_lineups),preview,motm);
 
 @override
 String toString() {
-  return 'HubMatchDetailsBundle(match: $match, serverTime: $serverTime, friendsPredictions: $friendsPredictions, endedAt: $endedAt, ownPrediction: $ownPrediction, motmPoll: $motmPoll)';
+  return 'HubMatchDetailsBundle(match: $match, serverTime: $serverTime, friendsPredictions: $friendsPredictions, endedAt: $endedAt, ownPrediction: $ownPrediction, venue: $venue, liveMinute: $liveMinute, hasLineups: $hasLineups, events: $events, stats: $stats, lineups: $lineups, preview: $preview, motm: $motm)';
 }
 
 
@@ -1091,11 +603,11 @@ abstract mixin class _$HubMatchDetailsBundleCopyWith<$Res> implements $HubMatchD
   factory _$HubMatchDetailsBundleCopyWith(_HubMatchDetailsBundle value, $Res Function(_HubMatchDetailsBundle) _then) = __$HubMatchDetailsBundleCopyWithImpl;
 @override @useResult
 $Res call({
- HubMatch match, DateTime serverTime, List<HubFriendPick> friendsPredictions, DateTime? endedAt, HubOwnPrediction? ownPrediction, MotmPoll? motmPoll
+ HubMatch match, DateTime serverTime, List<HubFriendPick> friendsPredictions, DateTime? endedAt, HubOwnPrediction? ownPrediction, String? venue, int? liveMinute, bool hasLineups, List<HubMatchEvent> events, List<HubTeamStat> stats, List<HubLineup> lineups, HubMatchPreview? preview, HubMotmStanding? motm
 });
 
 
-@override $HubMatchCopyWith<$Res> get match;@override $HubOwnPredictionCopyWith<$Res>? get ownPrediction;@override $MotmPollCopyWith<$Res>? get motmPoll;
+@override $HubMatchCopyWith<$Res> get match;@override $HubOwnPredictionCopyWith<$Res>? get ownPrediction;@override $HubMatchPreviewCopyWith<$Res>? get preview;@override $HubMotmStandingCopyWith<$Res>? get motm;
 
 }
 /// @nodoc
@@ -1108,15 +620,22 @@ class __$HubMatchDetailsBundleCopyWithImpl<$Res>
 
 /// Create a copy of HubMatchDetailsBundle
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? match = null,Object? serverTime = null,Object? friendsPredictions = null,Object? endedAt = freezed,Object? ownPrediction = freezed,Object? motmPoll = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? match = null,Object? serverTime = null,Object? friendsPredictions = null,Object? endedAt = freezed,Object? ownPrediction = freezed,Object? venue = freezed,Object? liveMinute = freezed,Object? hasLineups = null,Object? events = null,Object? stats = null,Object? lineups = null,Object? preview = freezed,Object? motm = freezed,}) {
   return _then(_HubMatchDetailsBundle(
 match: null == match ? _self.match : match // ignore: cast_nullable_to_non_nullable
 as HubMatch,serverTime: null == serverTime ? _self.serverTime : serverTime // ignore: cast_nullable_to_non_nullable
 as DateTime,friendsPredictions: null == friendsPredictions ? _self._friendsPredictions : friendsPredictions // ignore: cast_nullable_to_non_nullable
 as List<HubFriendPick>,endedAt: freezed == endedAt ? _self.endedAt : endedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,ownPrediction: freezed == ownPrediction ? _self.ownPrediction : ownPrediction // ignore: cast_nullable_to_non_nullable
-as HubOwnPrediction?,motmPoll: freezed == motmPoll ? _self.motmPoll : motmPoll // ignore: cast_nullable_to_non_nullable
-as MotmPoll?,
+as HubOwnPrediction?,venue: freezed == venue ? _self.venue : venue // ignore: cast_nullable_to_non_nullable
+as String?,liveMinute: freezed == liveMinute ? _self.liveMinute : liveMinute // ignore: cast_nullable_to_non_nullable
+as int?,hasLineups: null == hasLineups ? _self.hasLineups : hasLineups // ignore: cast_nullable_to_non_nullable
+as bool,events: null == events ? _self._events : events // ignore: cast_nullable_to_non_nullable
+as List<HubMatchEvent>,stats: null == stats ? _self._stats : stats // ignore: cast_nullable_to_non_nullable
+as List<HubTeamStat>,lineups: null == lineups ? _self._lineups : lineups // ignore: cast_nullable_to_non_nullable
+as List<HubLineup>,preview: freezed == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
+as HubMatchPreview?,motm: freezed == motm ? _self.motm : motm // ignore: cast_nullable_to_non_nullable
+as HubMotmStanding?,
   ));
 }
 
@@ -1145,13 +664,25 @@ $HubOwnPredictionCopyWith<$Res>? get ownPrediction {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$MotmPollCopyWith<$Res>? get motmPoll {
-    if (_self.motmPoll == null) {
+$HubMatchPreviewCopyWith<$Res>? get preview {
+    if (_self.preview == null) {
     return null;
   }
 
-  return $MotmPollCopyWith<$Res>(_self.motmPoll!, (value) {
-    return _then(_self.copyWith(motmPoll: value));
+  return $HubMatchPreviewCopyWith<$Res>(_self.preview!, (value) {
+    return _then(_self.copyWith(preview: value));
+  });
+}/// Create a copy of HubMatchDetailsBundle
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$HubMotmStandingCopyWith<$Res>? get motm {
+    if (_self.motm == null) {
+    return null;
+  }
+
+  return $HubMotmStandingCopyWith<$Res>(_self.motm!, (value) {
+    return _then(_self.copyWith(motm: value));
   });
 }
 }

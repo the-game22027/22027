@@ -165,7 +165,7 @@ function resolveMatchDecidedBy(shortCode: string): DecidedBy {
   return 'REGULAR_TIME';
 }
 
-function estimateMatchEndTime(kickoffAt: Date, decidedBy: DecidedBy): Date {
+export function estimateMatchEndTime(kickoffAt: Date, decidedBy: DecidedBy): Date {
   const minutes =
     decidedBy === 'PENALTIES'
       ? ESTIMATED_MINUTES_PENALTIES

@@ -162,6 +162,7 @@ export function buildProviderCompetition(definition: ApiFootballCompetitionDefin
     type: definition.type,
     countryCode: definition.countryCode,
     isNationalTeams: definition.isNationalTeams,
+    emblemUrl: `https://media.api-sports.io/football/leagues/${definition.leagueId}.png`,
     season: buildSeasonWindowForDate(now),
   };
 }

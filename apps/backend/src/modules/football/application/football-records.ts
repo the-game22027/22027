@@ -1,4 +1,5 @@
 import type { LocalizedNames } from '../domain/localized-names';
+import type { StoredMeeting, TeamResult } from '../domain/match-preview';
 import type { MatchStatus } from '../domain/match-status';
 
 export interface CompetitionRecord {
@@ -8,6 +9,7 @@ export interface CompetitionRecord {
   readonly type: string;
   readonly countryCode: string | null;
   readonly isNationalTeams: boolean;
+  readonly emblemUrl: string | null;
 }
 
 export interface TeamRecord {
@@ -20,7 +22,7 @@ export interface TeamRecord {
 
 export interface MatchRecord {
   readonly id: string;
-  readonly competition: Pick<CompetitionRecord, 'id' | 'code' | 'names'>;
+  readonly competition: Pick<CompetitionRecord, 'id' | 'code' | 'names' | 'emblemUrl'>;
   readonly roundLabel: string | null;
   readonly homeTeam: TeamRecord;
   readonly awayTeam: TeamRecord;
@@ -45,6 +47,57 @@ export interface SquadPlayerRecord {
   readonly role: string;
   readonly shirtNumber: number | null;
 }
+
+/** Venue, live minute and whether lineups exist: what `MatchDetail` adds to a summary. */
+export interface MatchFactsSummary {
+  readonly venue: string | null;
+  readonly liveMinute: number | null;
+  readonly hasLineups: boolean;
+  readonly hasFinalFacts: boolean;
+}
+
+export interface MatchEventRecord {
+  readonly teamId: string;
+  readonly minute: number;
+  readonly extraMinute: number | null;
+  readonly type: string;
+  readonly playerName: string;
+  readonly relatedPlayerName: string | null;
+}
+
+export interface MatchTeamStatRecord {
+  readonly teamId: string;
+  readonly key: string;
+  readonly value: number;
+}
+
+export interface LineupPlayerRecord extends SquadPlayerRecord {
+  readonly position: string | null;
+  readonly gridRow: number | null;
+  readonly gridColumn: number | null;
+  readonly rating: number | null;
+}
+
+export interface LineupRecord {
+  readonly teamId: string;
+  readonly formation: string | null;
+  readonly players: readonly LineupPlayerRecord[];
+}
+
+export interface MatchPreviewFacts {
+  /** Null until the sync asked the provider. */
+  readonly meetings: readonly StoredMeeting[] | null;
+  readonly homeTeamRef: string | null;
+}
+
+export interface TeamStandingRecord {
+  readonly position: number;
+  readonly points: number;
+  readonly playedGames: number;
+  readonly competitionNames: LocalizedNames;
+}
+
+export type { TeamResult };
 
 export interface MatchFilter {
   readonly from?: Date;

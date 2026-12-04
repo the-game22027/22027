@@ -24,11 +24,13 @@ model Competition {
   type            String
   countryCode     String? @map("country_code") @db.Char(2)
   isNationalTeams Boolean @map("is_national_teams")
+  emblemUrl       String? @map("emblem_url")
   externalRefs    Json    @default("{}") @map("external_refs")
   isActive        Boolean @default(true) @map("is_active")
 
-  seasons Season[]
-  matches Match[]
+  seasons   Season[]
+  matches   Match[]
+  standings CompetitionStanding[]
 
   @@map("competitions")
 }
@@ -60,6 +62,10 @@ model Team {
   homeMatches  Match[]            @relation("HomeTeam")
   awayMatches  Match[]            @relation("AwayTeam")
   squadEntries MatchSquadPlayer[]
+  lineups      MatchLineup[]
+  events       MatchEvent[]
+  teamStats    MatchTeamStat[]
+  standings    CompetitionStanding[]
   // Prisma needs this for the FK from user_profiles; football never reads it.
   fans         UserProfile[]
 
@@ -101,6 +107,12 @@ model Match {
   provider          String
   providerMatchId   String          @map("provider_match_id")
   providerUpdatedAt DateTime?       @map("provider_updated_at") @db.Timestamptz(3)
+  venue             String?
+  liveMinute        Int?            @map("live_minute") @db.SmallInt
+  factsFinalAt      DateTime?       @map("facts_final_at") @db.Timestamptz(3)
+  /// Provider meetings of the two teams before this match, newest first (09-match-details.md §5).
+  headToHead          Json?     @map("head_to_head")
+  headToHeadFetchedAt DateTime? @map("head_to_head_fetched_at") @db.Timestamptz(3)
   version           Int             @default(0)
   createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -111,6 +123,9 @@ model Match {
   awayTeam    Team               @relation("AwayTeam", fields: [awayTeamId], references: [id])
   squad       MatchSquadPlayer[]
   predictions Prediction[]
+  lineups     MatchLineup[]
+  events      MatchEvent[]
+  teamStats   MatchTeamStat[]
 
   @@unique([provider, providerMatchId])
   @@index([kickoffAt])
@@ -125,6 +140,10 @@ model MatchSquadPlayer {
   teamId      String @map("team_id") @db.Uuid
   role        String
   shirtNumber Int?   @map("shirt_number") @db.SmallInt
+  position    String?
+  gridRow     Int?     @map("grid_row") @db.SmallInt
+  gridColumn  Int?     @map("grid_column") @db.SmallInt
+  rating      Decimal? @db.Decimal(3, 1)
 
   match  Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
   player Player @relation(fields: [playerId], references: [id])
@@ -132,6 +151,68 @@ model MatchSquadPlayer {
 
   @@id([matchId, playerId])
   @@map("match_squad_players")
+}
+
+/// One team's formation in a match (09-match-details.md §5).
+model MatchLineup {
+  matchId   String  @map("match_id") @db.Uuid
+  teamId    String  @map("team_id") @db.Uuid
+  formation String?
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team  Team  @relation(fields: [teamId], references: [id])
+
+  @@id([matchId, teamId])
+  @@map("match_lineups")
+}
+
+/// Goals, cards and substitutions as the provider lists them; replaced as a whole on every facts call.
+model MatchEvent {
+  id                String  @id @db.Uuid
+  matchId           String  @map("match_id") @db.Uuid
+  teamId            String  @map("team_id") @db.Uuid
+  sortOrder         Int     @map("sort_order") @db.SmallInt
+  minute            Int     @db.SmallInt
+  extraMinute       Int?    @map("extra_minute") @db.SmallInt
+  type              String
+  playerName        String  @map("player_name")
+  relatedPlayerName String? @map("related_player_name")
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team  Team  @relation(fields: [teamId], references: [id])
+
+  @@index([matchId, sortOrder])
+  @@map("match_events")
+}
+
+/// Possession, shots, shots on target, corners per team; replaced as a whole on every facts call.
+model MatchTeamStat {
+  matchId String  @map("match_id") @db.Uuid
+  teamId  String  @map("team_id") @db.Uuid
+  key     String
+  value   Decimal @db.Decimal(6, 1)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team  Team  @relation(fields: [teamId], references: [id])
+
+  @@id([matchId, teamId, key])
+  @@map("match_team_stats")
+}
+
+/// The league table as the provider gives it; replaced per competition on every fixture sync.
+model CompetitionStanding {
+  competitionId String   @map("competition_id") @db.Uuid
+  teamId        String   @map("team_id") @db.Uuid
+  position      Int      @db.SmallInt
+  points        Int      @db.SmallInt
+  playedGames   Int      @map("played_games") @db.SmallInt
+  updatedAt     DateTime @map("updated_at") @db.Timestamptz(3)
+
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  team        Team        @relation(fields: [teamId], references: [id])
+
+  @@id([competitionId, teamId])
+  @@map("competition_standings")
 }
 
 model ProviderSyncRun {

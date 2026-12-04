@@ -1,10 +1,17 @@
 import { UnrecoverableError } from 'bullmq';
 import type { FootballSyncService, SyncStats } from '../application/football-sync.service';
+import type { FactsSyncStats, MatchFactsSyncService } from '../application/match-facts-sync.service';
 import { NonRetryableFootballProviderError } from '../application/ports/football-data-provider';
-import { FootballSyncProcessor } from './football-sync.processor';
+import { FOOTBALL_FACTS_JOB, FootballSyncProcessor } from './football-sync.processor';
 
-function makeProcessorWhoseSyncDoes(run: () => Promise<SyncStats>): FootballSyncProcessor {
-  return new FootballSyncProcessor({ run } as unknown as FootballSyncService);
+function makeProcessorWhoseSyncDoes(
+  run: () => Promise<SyncStats>,
+  factsRun: () => Promise<FactsSyncStats> = () => Promise.resolve({ asked: 0, stored: 0, failed: 0 }),
+): FootballSyncProcessor {
+  return new FootballSyncProcessor(
+    { run } as unknown as FootballSyncService,
+    { run: factsRun } as unknown as MatchFactsSyncService,
+  );
 }
 
 describe('FootballSyncProcessor', () => {
@@ -30,5 +37,17 @@ describe('FootballSyncProcessor', () => {
     const processor = makeProcessorWhoseSyncDoes(() => Promise.resolve(stats));
 
     await expect(processor.process()).resolves.toBe(stats);
+  });
+
+  it('runs the facts sync for a facts job and the fixture sync for any other job', async () => {
+    const factsStats = { asked: 2, stored: 2, failed: 0 };
+    const fixtureStats = { upserted: 1 } as unknown as SyncStats;
+    const processor = makeProcessorWhoseSyncDoes(
+      () => Promise.resolve(fixtureStats),
+      () => Promise.resolve(factsStats),
+    );
+
+    await expect(processor.process({ name: FOOTBALL_FACTS_JOB })).resolves.toBe(factsStats);
+    await expect(processor.process({ name: 'sync' })).resolves.toBe(fixtureStats);
   });
 });

@@ -11,12 +11,14 @@ class MatchesCompetitionGroup {
     required this.competitionName,
     required this.competitionCode,
     required this.matches,
+    this.competitionEmblemUrl,
     this.roundLabel,
   });
 
   final String competitionId;
   final String competitionName;
   final String competitionCode;
+  final String? competitionEmblemUrl;
   final String? roundLabel;
   final List<HubMatch> matches;
 
@@ -55,13 +57,13 @@ abstract class MatchesHubState with _$MatchesHubState {
     final competitionOrder = <String, int>{
       for (var i = 0; i < competitions.length; i++) competitions[i].id: i,
     };
-    final competitionCodes = <String, String>{
-      for (final competition in competitions) competition.id: competition.code,
+    final competitionsById = <String, HubCompetition>{
+      for (final competition in competitions) competition.id: competition,
     };
 
     final groups = <MatchesCompetitionGroup>[
       for (final MapEntry(key: id, value: bucket) in grouped.entries)
-        _buildGroup(id, bucket, competitionCodes[id]),
+        _buildGroup(id, bucket, competitionsById[id]),
     ];
 
     groups.sort((a, b) {
@@ -83,8 +85,9 @@ abstract class MatchesHubState with _$MatchesHubState {
   MatchesCompetitionGroup _buildGroup(
     String competitionId,
     List<HubMatch> bucket,
-    String? knownCode,
+    HubCompetition? knownCompetition,
   ) {
+    final knownCode = knownCompetition?.code;
     final sorted = [...bucket]
       ..sort((a, b) {
         final byTime = a.kickoffAt.compareTo(b.kickoffAt);
@@ -107,6 +110,8 @@ abstract class MatchesHubState with _$MatchesHubState {
       competitionId: competitionId,
       competitionName: first.competitionName,
       competitionCode: code.isEmpty ? '—' : code,
+      competitionEmblemUrl:
+          knownCompetition?.emblemUrl ?? first.competitionEmblemUrl,
       roundLabel: rounds.length == 1 ? rounds.first : null,
       matches: sorted,
     );

@@ -11,6 +11,8 @@ abstract class _$SubmittedPickDtoCWProxy {
 
   SubmittedPickDto home(num? home);
 
+  SubmittedPickDto playerId(String? playerId);
+
   SubmittedPickDto type(String type);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `SubmittedPickDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
@@ -19,7 +21,7 @@ abstract class _$SubmittedPickDtoCWProxy {
   /// ```dart
   /// SubmittedPickDto(...).copyWith(id: 12, name: "My name")
   /// ````
-  SubmittedPickDto call({num? away, num? home, String type});
+  SubmittedPickDto call({num? away, num? home, String? playerId, String type});
 }
 
 /// Proxy class for `copyWith` functionality. This is a callable class and can be used as follows: `instanceOfSubmittedPickDto.copyWith(...)`. Additionally contains functions for specific fields e.g. `instanceOfSubmittedPickDto.copyWith.fieldName(...)`
@@ -35,6 +37,9 @@ class _$SubmittedPickDtoCWProxyImpl implements _$SubmittedPickDtoCWProxy {
   SubmittedPickDto home(num? home) => this(home: home);
 
   @override
+  SubmittedPickDto playerId(String? playerId) => this(playerId: playerId);
+
+  @override
   SubmittedPickDto type(String type) => this(type: type);
 
   @override
@@ -47,6 +52,7 @@ class _$SubmittedPickDtoCWProxyImpl implements _$SubmittedPickDtoCWProxy {
   SubmittedPickDto call({
     Object? away = const $CopyWithPlaceholder(),
     Object? home = const $CopyWithPlaceholder(),
+    Object? playerId = const $CopyWithPlaceholder(),
     Object? type = const $CopyWithPlaceholder(),
   }) {
     return SubmittedPickDto(
@@ -58,6 +64,10 @@ class _$SubmittedPickDtoCWProxyImpl implements _$SubmittedPickDtoCWProxy {
           ? _value.home
           // ignore: cast_nullable_to_non_nullable
           : home as num?,
+      playerId: playerId == const $CopyWithPlaceholder()
+          ? _value.playerId
+          // ignore: cast_nullable_to_non_nullable
+          : playerId as String?,
       type: type == const $CopyWithPlaceholder()
           ? _value.type
           // ignore: cast_nullable_to_non_nullable
@@ -82,6 +92,7 @@ SubmittedPickDto _$SubmittedPickDtoFromJson(Map<String, dynamic> json) =>
       final val = SubmittedPickDto(
         away: $checkedConvert('away', (v) => v as num?),
         home: $checkedConvert('home', (v) => v as num?),
+        playerId: $checkedConvert('playerId', (v) => v as String?),
         type: $checkedConvert('type', (v) => v as String),
       );
       return val;
@@ -91,5 +102,6 @@ Map<String, dynamic> _$SubmittedPickDtoToJson(SubmittedPickDto instance) =>
     <String, dynamic>{
       'away': ?instance.away,
       'home': ?instance.home,
+      'playerId': ?instance.playerId,
       'type': instance.type,
     };

@@ -23,6 +23,8 @@ class MatchCard extends StatelessWidget {
     required this.homeCode,
     required this.awayCode,
     required this.kickoffLabel,
+    this.homeCrestUrl,
+    this.awayCrestUrl,
     required this.pillLabel,
     required this.footerText,
     this.homeScoreText = '–',
@@ -46,6 +48,8 @@ class MatchCard extends StatelessWidget {
   final String awayName;
   final String homeCode;
   final String awayCode;
+  final String? homeCrestUrl;
+  final String? awayCrestUrl;
   final String kickoffLabel;
   final String pillLabel;
   final String footerText;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/network_crest.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -55,7 +56,11 @@ class CompetitionSheetRow extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  CompetitionCrest(code: competition.code, size: 28),
+                  CompetitionCrest(
+                    code: competition.code,
+                    emblemUrl: competition.emblemUrl,
+                    size: 28,
+                  ),
                   const SizedBox(width: MatchSpacing.small),
                   Expanded(
                     child: Text(
@@ -90,31 +95,27 @@ class CompetitionSheetRow extends StatelessWidget {
   }
 }
 
-/// The competition's code on a disc. The canvas colours each crest with its league's own colour;
-/// the app has no league colours, so every disc wears the same token.
+/// The league emblem from the server, or its code on a disc while there is none.
 class CompetitionCrest extends StatelessWidget {
-  const CompetitionCrest({required this.code, this.size = 32, super.key});
+  const CompetitionCrest({
+    required this.code,
+    this.emblemUrl,
+    this.size = 32,
+    super.key,
+  });
 
   final String code;
+  final String? emblemUrl;
   final double size;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: NightMatchColors.raisedHigh,
-      shape: BoxShape.circle,
-    ),
-    child: SizedBox.square(
-      dimension: size,
-      child: Center(
-        child: Text(
-          code.length > 3 ? code.substring(0, 3) : code,
-          style: context.matchText.digits.copyWith(
-            fontSize: size <= 26 ? 9.5 : 11,
-            color: NightMatchColors.accent,
-          ),
-        ),
-      ),
+  Widget build(BuildContext context) => NetworkCrest(
+    code: code,
+    imageUrl: emblemUrl,
+    size: size,
+    codeStyle: context.matchText.digits.copyWith(
+      fontSize: size <= 26 ? 9.5 : 11,
+      color: NightMatchColors.accent,
     ),
   );
 }

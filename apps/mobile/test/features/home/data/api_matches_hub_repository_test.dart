@@ -141,12 +141,50 @@ void main() {
           'nextCursor': null,
         });
       }
-      return problemResponse(500, 'UNEXPECTED');
+      if (request.path == '/v1/matches/m-1/timeline') {
+        return jsonResponse({
+          'items': [
+            {
+              'side': 'AWAY',
+              'minute': 41,
+              'extraMinute': null,
+              'type': 'GOAL',
+              'playerName': 'Lautaro',
+              'relatedPlayerName': null,
+            },
+          ],
+          'stats': [
+            {'key': 'POSSESSION', 'home': 54, 'away': 46},
+          ],
+        });
+      }
+      if (request.path == '/v1/matches/m-1/motm') {
+        return jsonResponse({
+          'status': 'DECIDED',
+          'leaders': <Object>[],
+          'winners': [
+            {
+              'playerId': 'p-1',
+              'name': 'Griezmann',
+              'side': 'HOME',
+              'rating': 8.7,
+            },
+          ],
+        });
+      }
+      // An older server has no preview or lineups: they are left out, not an error.
+      return problemResponse(404, 'NOT_FOUND');
     });
     final container = await createSignedInTestContainer(adapter);
     final bundle = await container
         .read(matchesHubRepositoryProvider)
         .fetchMatchDetails('m-1');
+
+    expect(bundle.events.single.playerName, 'Lautaro');
+    expect(bundle.stats.single.home, 54);
+    expect(bundle.motm?.winners.single.rating, 8.7);
+    expect(bundle.preview, isNull);
+    expect(bundle.lineups, isEmpty);
 
     expect(bundle.ownPrediction?.homeGoals, 2);
     expect(bundle.friendsPredictions.single.isExactHit, isTrue);
