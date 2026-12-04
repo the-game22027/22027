@@ -107,5 +107,6 @@ const _$RoomSegmentDtoGameTypeEnumEnumMap = {
   RoomSegmentDtoGameTypeEnum.HIGH_PRESS: 'HIGH_PRESS',
   RoomSegmentDtoGameTypeEnum.RADAR: 'RADAR',
   RoomSegmentDtoGameTypeEnum.EXCLUSIVE: 'EXCLUSIVE',
+  RoomSegmentDtoGameTypeEnum.WHO_HOLDS: 'WHO_HOLDS',
   RoomSegmentDtoGameTypeEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

@@ -332,6 +332,7 @@ const _$BattleRoomDtoGameTypeEnumEnumMap = {
   BattleRoomDtoGameTypeEnum.HIGH_PRESS: 'HIGH_PRESS',
   BattleRoomDtoGameTypeEnum.RADAR: 'RADAR',
   BattleRoomDtoGameTypeEnum.EXCLUSIVE: 'EXCLUSIVE',
+  BattleRoomDtoGameTypeEnum.WHO_HOLDS: 'WHO_HOLDS',
   BattleRoomDtoGameTypeEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };
 
