@@ -774,3 +774,46 @@ export const whoHoldsFixture = () => {
     line,
   };
 };
+
+/** A 3×3 SIEGE board with 9 distinct (club, kind) cells and 10 players (every cell accepts all 10, plus 1 decoy). */
+export const siegeFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const entity = (name: string, kind: string, popularity: number) => ({
+    externalRef: `test:siege-${name}-${id}`,
+    kind,
+    names: { en: `${name} ${id}`, ar: `${name} ${id}` },
+    aliases: { en: [], ar: [] },
+    popularity,
+    search: [`${name.toLowerCase()} ${id}`],
+    nameWords: [{ form: `${name.toLowerCase()}${id}`, sharedBy: 1 }],
+  });
+  const kinds = ['LEAGUE_GOALS', 'BALLON_DOR', 'UCL_WINNER', 'WORLD_CUP_WINNER'] as const;
+  const clubs = Array.from({ length: 9 }, (_, index) => entity(`club${String(index)}`, 'CLUB', 50 + index));
+  const players = Array.from({ length: 10 }, (_, index) => entity(`striker${String(index)}`, 'PLAYER', 100 - index));
+  const decoy = entity('decoy', 'PLAYER', 20);
+  const cells = clubs.map((club, index) => {
+    const kind = kinds[index % kinds.length];
+    return {
+      club: { id: club.externalRef, name: club.names },
+      kind,
+      title: { en: `Cell ${String(index)} (${kind})`, ar: `خانة ${String(index)} (${kind})` },
+      ...(kind === 'LEAGUE_GOALS' ? { threshold: 100 } : {}),
+    };
+  });
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'SIEGE',
+    content: { size: 3, cells },
+    answers: Array.from({ length: 9 }, (_, slot) => ({
+      slot,
+      entities: players.map((player) => player.externalRef),
+    })),
+  });
+  return {
+    entities: [...clubs, ...players, decoy],
+    clubs,
+    players,
+    decoy,
+    line,
+  };
+};
