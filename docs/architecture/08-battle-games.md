@@ -2040,8 +2040,8 @@ Generator (`kb bundle --forged-cards N`, 07 §5.8), from the D.3 match tables (`
 
 ### 25.7 Bot
 
-- **Forge:** a random legal lie: a starter 50%, an assist 25%, a scorer 15%, the captain 10% (falling back to any forgeable kind); the clean bluff once, in a random round, with 30% chance.
-- **Investigate:** it finds the forged slot with a chance per part (scorer 0.85, assist 0.45, starter 0.55, captain 0.6) times its profile's `knowsAnswerByDifficulty` at the card's difficulty, and then names the truth with the same chance; otherwise it accuses a random slot or calls the card clean (half each). It uses the lens once, when its chance is under one half. It answers after `typingDelayMs`.
+- **Forge:** a random legal lie, the part by weight (`bot.forgeWeights`: starter 0.5, goals 0.4, captain 0.1), then a slot and a lie at random; while it still has the bluff, it sends the card clean with `cleanBluffChance` (0.3) in a round.
+- **Investigate:** it plays from the truth with probabilities, as every bot here does: it finds the forged slot with `findChance[part]` (goals 0.65, starter 0.55, captain 0.6) times its profile's `knowsAnswerByDifficulty` at the line's difficulty, then names the truth with the same knowledge; otherwise it accuses a random slot or calls the card clean, half each. A clean card it calls clean with its knowledge. It does not use the lens. It answers after `typingDelayMs`.
 
 ### 25.8 Configuration (`gameTypes.FORGED`)
 
@@ -2052,6 +2052,7 @@ Generator (`kb bundle --forged-cards N`, 07 §5.8), from the D.3 match tables (`
 | `forgeMs`, `investigateMs` | 25000, 35000 | DEC-99 e |
 | `points.foundAndNamed`, `foundOnly`, `fooled`, `cleanCalled` | 3, 1, 2, 3 | DEC-99 d |
 | `tools.cleanBluff`, `tools.lens` (uses per battle) | 1, 1 | DEC-99 f |
+| `autoForgeWeights` (forge timeout) | goals 4, starter 5, captain 1 | DEC-99 c |
 | `bot.forgeWeights`, `bot.findChance`, `bot.cleanBluffChance` | as §25.7 | DEC-99 g |
 | Random segment pool | not in it | DEC-99 a |
 
