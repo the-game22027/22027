@@ -3,7 +3,8 @@ import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/domain/repositories/matches_hub_repository.dart';
 
 /// Nov 24, 2026 (Tuesday): 22=Sun (`الحد`), 23=Mon (`الإتنين`), 24=Today, 25=Wed (`الأربع`), 26=Thu.
-final sampleNowUtc = DateTime.utc(2026, 11, 24, 19, 46);
+/// Local DateTime keeps golden test wall-clock times identical across Egypt and UTC CI runners.
+final sampleNowUtc = DateTime(2026, 11, 24, 19, 46);
 
 class FakeMatchesHubRepository implements MatchesHubRepository {
   FakeMatchesHubRepository({
