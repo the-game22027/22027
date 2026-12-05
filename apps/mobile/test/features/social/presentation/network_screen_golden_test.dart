@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/design/components/app_top_bar.dart';
 import 'package:the_game/core/design/icons/world_art_cache.dart';
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/models/public_user.dart';
+import 'package:the_game/features/social/domain/models/connected_user.dart';
 import 'package:the_game/features/social/domain/models/friend_request.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
 import 'package:the_game/features/social/domain/models/social_page.dart';
@@ -19,28 +19,33 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../support/fake_social_repositories.dart';
 
-FriendRequest _incoming(String id, String fromId, String name, String? handle) {
+const _me = PublicUser(id: 'me', displayName: 'Me');
+
+FriendRequest _req(
+  String id,
+  String uid,
+  String name,
+  String handle, {
+  bool out = false,
+}) {
+  final other = PublicUser(id: uid, displayName: name, username: handle);
   return FriendRequest(
     id: id,
-    from: PublicUser(id: fromId, displayName: name, username: handle),
-    to: const PublicUser(id: 'me', displayName: 'Me'),
+    from: out ? _me : other,
+    to: out ? other : _me,
     status: FriendRequestStatus.pending,
     createdAt: DateTime.utc(2026, 11, 20),
   );
 }
 
-FriendRequest _outgoing(String id, String toId, String name, String? handle) {
-  return FriendRequest(
-    id: id,
-    from: const PublicUser(id: 'me', displayName: 'Me'),
-    to: PublicUser(id: toId, displayName: name, username: handle),
-    status: FriendRequestStatus.pending,
-    createdAt: DateTime.utc(2026, 11, 19),
-  );
-}
+ConnectedUser _friend(String id, String name) => ConnectedUser(
+  user: PublicUser(id: id, displayName: name),
+  since: DateTime.utc(2026, 11, 1),
+);
 
 class _ControllableFriendsRepository extends FakeFriendsRepository {
   _ControllableFriendsRepository({
+    super.friends,
     super.incoming,
     super.outgoing,
     this.stayLoading = false,
@@ -68,29 +73,35 @@ void main() {
     Locale locale, {
     bool loading = false,
   }) {
-    final isAr = locale.languageCode == 'ar';
+    final ar = locale.languageCode == 'ar';
     return _ControllableFriendsRepository(
       stayLoading: loading,
-      incoming: isAr
-          ? [
-              _incoming('in-1', 'u-1', 'كريم سامي', 'karim_10'),
-              _incoming('in-2', 'u-2', 'يوسف مجدي', 'youssef_m'),
-              _incoming('in-3', 'u-3', 'نور عاطف', 'nour_10'),
-            ]
-          : [
-              _incoming('in-1', 'u-1', 'Karim Samy', 'karim_10'),
-              _incoming('in-2', 'u-2', 'Youssef Magdy', 'youssef_m'),
-              _incoming('in-3', 'u-3', 'Nour Atef', 'nour_10'),
-            ],
-      outgoing: isAr
-          ? [
-              _outgoing('out-1', 'u-4', 'هشام رضا', 'hesham_r'),
-              _outgoing('out-2', 'u-5', 'سلمى فؤاد', 'salma_f'),
-            ]
-          : [
-              _outgoing('out-1', 'u-4', 'Hesham Reda', 'hesham_r'),
-              _outgoing('out-2', 'u-5', 'Salma Fouad', 'salma_f'),
-            ],
+      friends: [
+        _friend('f-1', ar ? 'كريم سامي' : 'Karim Samy'),
+        _friend('f-2', ar ? 'عمر حسام' : 'Omar Hossam'),
+        _friend('f-3', ar ? 'يوسف مجدي' : 'Youssef Magdy'),
+      ],
+      incoming: [
+        _req('in-1', 'u-1', ar ? 'كريم سامي' : 'Karim Samy', 'karim_10'),
+        _req('in-2', 'u-2', ar ? 'يوسف مجدي' : 'Youssef Magdy', 'youssef_m'),
+        _req('in-3', 'u-3', ar ? 'نور عاطف' : 'Nour Atef', 'nour_10'),
+      ],
+      outgoing: [
+        _req(
+          'out-1',
+          'u-4',
+          ar ? 'هشام رضا' : 'Hesham Reda',
+          'hesham_r',
+          out: true,
+        ),
+        _req(
+          'out-2',
+          'u-5',
+          ar ? 'سلمى فؤاد' : 'Salma Fouad',
+          'salma_f',
+          out: true,
+        ),
+      ],
     );
   }
 
@@ -118,21 +129,20 @@ void main() {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) {
-            final media = MediaQuery.of(context);
-            return MediaQuery(
-              data: media.copyWith(
-                padding: media.padding.copyWith(top: AppTopBar.barHeight),
-              ),
-              child: child!,
-            );
-          },
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              padding: MediaQuery.paddingOf(
+                context,
+              ).copyWith(top: AppTopBar.barHeight),
+            ),
+            child: child!,
+          ),
           home: const NetworkScreen(),
         ),
       ),
     );
-    final context = tester.element(find.byType(NetworkScreen));
-    await tester.runAsync(() => WorldArtCache.precacheAll(context));
+    final ctx = tester.element(find.byType(NetworkScreen));
+    await tester.runAsync(() => WorldArtCache.precacheAll(ctx));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
@@ -143,7 +153,6 @@ void main() {
 
   for (final locale in [const Locale('ar'), const Locale('en')]) {
     final tag = locale.languageCode;
-
     testWidgets('populated golden ($tag)', (tester) async {
       await pumpNetwork(tester, locale: locale, repo: makeRepo(locale));
       await expectLater(
@@ -151,7 +160,6 @@ void main() {
         matchesGoldenFile('goldens/network_populated_$tag.png'),
       );
     });
-
     testWidgets('empty golden ($tag)', (tester) async {
       await pumpNetwork(
         tester,
@@ -163,7 +171,6 @@ void main() {
         matchesGoldenFile('goldens/network_empty_$tag.png'),
       );
     });
-
     testWidgets('loading golden ($tag)', (tester) async {
       await pumpNetwork(
         tester,
@@ -175,7 +182,6 @@ void main() {
         matchesGoldenFile('goldens/network_loading_$tag.png'),
       );
     });
-
     testWidgets('offline golden ($tag)', (tester) async {
       final repo = makeRepo(locale);
       final container = await pumpNetwork(tester, locale: locale, repo: repo);

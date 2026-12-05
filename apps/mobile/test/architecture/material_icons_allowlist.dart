@@ -39,6 +39,5 @@ const materialIconAllowlist = <String, Set<String>>{
   'lib/features/social/presentation/widgets': {
     'friend_search_input.dart',
     'incoming_friend_request_row.dart',
-    'squad_room_invite_banner.dart',
   },
 };

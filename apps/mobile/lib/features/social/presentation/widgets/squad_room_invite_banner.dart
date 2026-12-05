@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
-import 'package:the_game/core/design/components/player_avatar.dart';
-import 'package:the_game/core/design/components/solid_card.dart';
+import 'package:the_game/core/design/components/pressable_surface.dart';
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/social/presentation/widgets/social_initials.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Display data for a pending room invite shown on `SquadScreen` (`Squad.dc.html`).
+/// Display data for a pending room invite shown on `SquadScreen` (`SquadNext.dc.html`).
 /// Passed in from outside until room invites are promoted to `core/`.
 class SquadRoomInvite {
   const SquadRoomInvite({required this.hostDisplayName, required this.summary});
@@ -17,12 +18,12 @@ class SquadRoomInvite {
   final String summary;
 }
 
-/// Pending room invite banner (`Squad.dc.html`: "عزومة مستنياك").
+/// Pending room invite banner (`SquadNext.dc.html`: "فاتح أوضة · ادخل").
 class SquadRoomInviteBanner extends StatelessWidget {
   const SquadRoomInviteBanner({
     required this.invite,
     required this.onJoin,
-    required this.onDismiss,
+    this.onDismiss,
     super.key,
   });
 
@@ -35,19 +36,41 @@ class SquadRoomInviteBanner extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-    return SolidCard(
-      isHighlighted: true,
-      radius: MatchRadius.large,
+    return Container(
+      key: const Key('squad-room-invite-banner'),
       padding: const EdgeInsetsDirectional.all(MatchSpacing.medium),
+      decoration: BoxDecoration(
+        color: NightMatchColors.card,
+        borderRadius: BorderRadius.circular(MatchRadius.large),
+        border: Border.all(color: NightMatchColors.accent, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: NightMatchColors.accent.withValues(alpha: 0.14),
+            blurRadius: 24,
+          ),
+        ],
+      ),
       child: Row(
         children: [
-          PlayerAvatar(
-            initials: initialsForDisplayName(
-              invite.hostDisplayName,
-              isRtl: isRtl,
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: NightMatchColors.raisedHigh,
+              shape: BoxShape.circle,
+              border: Border.all(color: NightMatchColors.accent, width: 2),
             ),
-            size: 40,
-            isMe: true,
+            padding: const EdgeInsets.all(4),
+            alignment: Alignment.center,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                initialsForDisplayName(invite.hostDisplayName, isRtl: isRtl),
+                style: context.matchText.label.copyWith(
+                  color: NightMatchColors.accent,
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: MatchSpacing.medium),
           Expanded(
@@ -74,7 +97,7 @@ class SquadRoomInviteBanner extends StatelessWidget {
           Material(
             color: NightMatchColors.accent,
             borderRadius: BorderRadius.circular(MatchRadius.medium - 2),
-            child: InkWell(
+            child: PressableSurface(
               key: const Key('squad-invite-join'),
               onTap: onJoin,
               borderRadius: BorderRadius.circular(MatchRadius.medium - 2),
@@ -82,7 +105,7 @@ class SquadRoomInviteBanner extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 40),
                 child: Padding(
                   padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: MatchSpacing.medium + 2,
+                    horizontal: MatchSpacing.large,
                   ),
                   child: Center(
                     child: Text(
@@ -96,23 +119,31 @@ class SquadRoomInviteBanner extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: MatchSpacing.small),
-          Material(
-            color: NightMatchColors.raised,
-            borderRadius: BorderRadius.circular(MatchRadius.medium - 2),
-            child: IconButton(
-              key: const Key('squad-invite-dismiss'),
-              tooltip: l10n.squadInviteDismissTooltip,
-              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-              padding: EdgeInsets.zero,
-              icon: const Icon(
-                Icons.close,
-                size: 18,
-                color: NightMatchColors.muted,
+          if (onDismiss != null) ...[
+            const SizedBox(width: MatchSpacing.small),
+            Material(
+              color: NightMatchColors.raised,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(MatchRadius.medium - 2),
+                side: const BorderSide(color: NightMatchColors.line),
               ),
-              onPressed: onDismiss,
+              child: IconButton(
+                key: const Key('squad-invite-dismiss'),
+                tooltip: l10n.squadInviteDismissTooltip,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
+                padding: EdgeInsets.zero,
+                icon: const AppIcon(
+                  AppIcons.close,
+                  size: 16,
+                  color: NightMatchColors.muted,
+                ),
+                onPressed: onDismiss,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

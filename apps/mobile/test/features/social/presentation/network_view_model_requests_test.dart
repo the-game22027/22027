@@ -103,6 +103,8 @@ void main() {
 
       expect(friendsRepo.acceptedIds, ['req-in-1']);
       expect(state.incomingRequests.value, isEmpty);
+      expect(state.acceptedIncoming.map((r) => r.id), ['req-in-1']);
+      expect(state.pendingIncomingCount, 0);
       expect(squadFriends.items.map((friend) => friend.user.id), ['u-1']);
       expect(state.friendIds, contains('u-1'));
       expect(state.isActionInProgress, isFalse);

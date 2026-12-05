@@ -272,7 +272,7 @@
   },
   "squadInviteDismissTooltip": "Not now",
   "squadInviteJoinButton": "Join",
-  "squadInviteTitle": "{name} invites you to a room",
+  "squadInviteTitle": "{name} opened a room",
   "@squadInviteTitle": {
     "placeholders": {
       "name": {
@@ -2006,7 +2006,7 @@
   "@networkSearchPlaceholder": {
     "description": "Placeholder text inside the Discover tab search field."
   },
-  "networkSubtitle": "Friend requests and people to play with",
+  "networkSubtitle": "New people to play with.. accept them and they join your Squad",
   "@networkSubtitle": {
     "description": "Subtitle under the Discover tab headline."
   },
@@ -7218,5 +7218,228 @@
   "matchDetailsPredictionNone": "You didn't predict this match",
   "@matchDetailsPredictionNone": {
     "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "squadSubtitle": "Your friends, and the games made for a group",
+  "@squadSubtitle": {
+    "description": "Subtitle under the Squad tab headline (SquadNext)."
+  },
+  "squadAddFromDiscoverTooltip": "Add friends from Discover",
+  "@squadAddFromDiscoverTooltip": {
+    "description": "Tooltip on the header action button that opens Discover from Squad."
+  },
+  "squadBenchTitle": "On the bench now",
+  "@squadBenchTitle": {
+    "description": "Section title for the friends bench on Squad."
+  },
+  "squadBenchEmptyNote": "No one yet",
+  "@squadBenchEmptyNote": {
+    "description": "Trailing note on the bench header when the squad has no friends yet."
+  },
+  "squadBenchPickHint": "Pick who plays",
+  "@squadBenchPickHint": {
+    "description": "Trailing hint on the bench header when friends can be selected."
+  },
+  "squadBenchPickedNote": "{count} picked · pick who plays",
+  "@squadBenchPickedNote": {
+    "description": "Trailing note on the bench header when friends are picked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadBenchOnlineNote": "{count} free · pick who plays",
+  "@squadBenchOnlineNote": {
+    "description": "Trailing note on the bench header when friend presence is known.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadBenchMeInitials": "Me",
+  "@squadBenchMeInitials": {
+    "description": "Text inside the signed-in player's seat circle on the Squad bench."
+  },
+  "squadBenchMeLabel": "You",
+  "@squadBenchMeLabel": {
+    "description": "Caption under the signed-in player's seat on the Squad bench."
+  },
+  "squadBenchAddLabel": "Add",
+  "@squadBenchAddLabel": {
+    "description": "Caption under the dashed add-friend circle on the Squad bench."
+  },
+  "squadBenchStatusFree": "Free",
+  "@squadBenchStatusFree": {
+    "description": "Bench seat status for an online friend."
+  },
+  "squadBenchStatusInRoom": "In room",
+  "@squadBenchStatusInRoom": {
+    "description": "Bench seat status for a friend currently in a room."
+  },
+  "squadBenchStatusPicked": "Picked",
+  "@squadBenchStatusPicked": {
+    "description": "Bench seat status when a friend is picked for the next room."
+  },
+  "squadBenchPickSemantic": "Pick {name}",
+  "@squadBenchPickSemantic": {
+    "description": "Screen reader label to pick a friend from the Squad bench.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "squadBenchUnpickSemantic": "Remove {name}",
+  "@squadBenchUnpickSemantic": {
+    "description": "Screen reader label to unpick a friend on the Squad bench.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "squadBenchInRoomSemantic": "{name}, in a room",
+  "@squadBenchInRoomSemantic": {
+    "description": "Screen reader label for a friend currently in a room.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "squadBenchOfflineSemantic": "{name}, offline",
+  "@squadBenchOfflineSemantic": {
+    "description": "Screen reader label for an offline friend on the bench.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "squadBenchEmptyBanner": "The bench is empty for now. Find your friends in Discover, or share a room link with anyone.",
+  "@squadBenchEmptyBanner": {
+    "description": "Empty bench banner message on Squad."
+  },
+  "squadBenchDiscoverButton": "Discover",
+  "@squadBenchDiscoverButton": {
+    "description": "CTA inside the empty bench banner that opens Discover."
+  },
+  "squadGroupGamesTitle": "Party games",
+  "@squadGroupGamesTitle": {
+    "description": "Section heading for rooms-only 3+ player games on Squad."
+  },
+  "squadGroupGamesSubtitle": "Rooms only · 3+ players",
+  "@squadGroupGamesSubtitle": {
+    "description": "Trailing note on the Party games section heading."
+  },
+  "squadAlsoGroupTitle": "Also great in a group",
+  "@squadAlsoGroupTitle": {
+    "description": "Section heading for 2+ games on Squad."
+  },
+  "squadAlsoGroupSubtitle": "From 2 to 8 players",
+  "@squadAlsoGroupSubtitle": {
+    "description": "Trailing note on the 2+ group games section heading."
+  },
+  "squadGameReadyChip": "Ready for {count}",
+  "@squadGameReadyChip": {
+    "description": "Status chip when the picked group size fits the game.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadGameNeedMoreChip": "Need {count} more",
+  "@squadGameNeedMoreChip": {
+    "description": "Status chip when more players are needed for the game.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadGameTooManyChip": "Over {max}",
+  "@squadGameTooManyChip": {
+    "description": "Status chip when the picked group exceeds the game's max players.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "squadGameUndercoverSubtitle": "Undercover · Who Holds?",
+  "@squadGameUndercoverSubtitle": {
+    "description": "Subtitle on the Undercover card in Squad."
+  },
+  "squadGameUndercoverHook": "Everyone hides behind a player card.. uncover your friends before they get you",
+  "@squadGameUndercoverHook": {
+    "description": "Short pitch on the Undercover card in Squad."
+  },
+  "squadGameSusSubtitle": "Sus · The Imposter",
+  "@squadGameSusSubtitle": {
+    "description": "Subtitle on the Sus card in Squad."
+  },
+  "squadGameSusHook": "Everyone knows the player except one.. clue after clue, then vote",
+  "@squadGameSusHook": {
+    "description": "Short pitch on the Sus card in Squad."
+  },
+  "squadGameSoloSubtitle": "Solo · Exclusive",
+  "@squadGameSoloSubtitle": {
+    "description": "Subtitle on the Solo card in Squad."
+  },
+  "squadGameSoloHook": "Write the name nobody else in the squad will pick",
+  "@squadGameSoloHook": {
+    "description": "Short pitch on the Solo card in Squad."
+  },
+  "squadGameVaultSubtitle": "Vault · The Vault",
+  "@squadGameVaultSubtitle": {
+    "description": "Subtitle on the Vault mini card in Squad."
+  },
+  "squadGameThreadSubtitle": "Thread · The Thread",
+  "@squadGameThreadSubtitle": {
+    "description": "Subtitle on the Thread mini card in Squad."
+  },
+  "squadCreateRoomButton": "Create room",
+  "@squadCreateRoomButton": {
+    "description": "Primary room CTA on Squad when no friends are picked."
+  },
+  "squadCreateRoomForCountButton": "Create room for {count}",
+  "@squadCreateRoomForCountButton": {
+    "description": "Primary room CTA on Squad when friends are picked on the bench.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadRoomInviteHelper": "The room invites whoever you picked from the bench, and you can mix more than one game.",
+  "@squadRoomInviteHelper": {
+    "description": "Helper caption under the Squad room action buttons."
+  },
+  "squadLeaguesSectionTitle": "Squad leagues",
+  "@squadLeaguesSectionTitle": {
+    "description": "Section title for private leagues on Squad."
+  },
+  "networkAcceptedNote": "Joined Squad ✓",
+  "@networkAcceptedNote": {
+    "description": "Status line under an accepted incoming request on Discover."
+  },
+  "networkPlayWithAcceptedButton": "Play with",
+  "@networkPlayWithAcceptedButton": {
+    "description": "Action button on an accepted incoming request row on Discover."
+  },
+  "networkSquadSummaryTitle": "Squad: {count} friends",
+  "@networkSquadSummaryTitle": {
+    "description": "Title on the bottom Squad summary link card on Discover.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "networkSquadSummarySubtitle": "On the bench · open Squad",
+  "@networkSquadSummarySubtitle": {
+    "description": "Subtitle on the bottom Squad summary link card on Discover."
   }
 }
