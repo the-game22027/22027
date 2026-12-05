@@ -24,8 +24,8 @@ void paintSoloScene(ArtPen pen, double t, Color accent) {
     NightMatchColors.wrong.withValues(alpha: 0.7),
     2.5,
   );
-  for (final x in const [40.0, 98.0, 242.0, 300.0]) {
-    final card = Rect.fromLTWH(x, 96, 50, 66);
+  for (final x in const [54.0, 108.0, 236.0, 290.0]) {
+    final card = Rect.fromLTWH(x, 96, 46, 66);
     pen
       ..roundRect(card, 8, ArtPen.fill(NightMatchColors.raised))
       ..roundRect(card, 8, ArtPen.stroke(NightMatchColors.faintLine, 1));

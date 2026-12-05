@@ -31,10 +31,10 @@ void paintImposterScene(ArtPen pen, double t, Color accent) {
       ArtPen.fill(NightMatchColors.chalk.withValues(alpha: 0.05)),
     );
   const others = [
-    (Offset(51, 123), 62.0, 0.0, '7'),
-    (Offset(123, 119), 66.0, 0.12, '10'),
-    (Offset(267, 119), 66.0, 0.34, '9'),
-    (Offset(339, 123), 62.0, 0.0, '4'),
+    (Offset(74, 123), 52.0, 0.0, '7'),
+    (Offset(129, 119), 60.0, 0.12, '10'),
+    (Offset(261, 119), 60.0, 0.34, '9'),
+    (Offset(316, 123), 52.0, 0.0, '4'),
   ];
   for (final (center, size, delay, number) in others) {
     final lift = delay == 0

@@ -6,7 +6,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 /// VAULT (artboard `GameArt`, game vault): the safe door's dial turns while the code fills in.
 void paintVaultScene(ArtPen pen, double t, Color accent) {
   final canvas = pen.canvas;
-  const door = Offset(250, 100);
+  const door = Offset(262, 100);
   canvas
     ..drawCircle(door, 76, ArtPen.fill(NightMatchColors.raised))
     ..drawCircle(door, 76, ArtPen.stroke(accent.withValues(alpha: 0.35), 3))
@@ -29,7 +29,7 @@ void paintVaultScene(ArtPen pen, double t, Color accent) {
     ..restore();
   const digits = ['7', '3', '1'];
   for (var box = 0; box < 4; box++) {
-    final rect = Rect.fromLTWH(42 + box * 36.0, 74, 30, 44);
+    final rect = Rect.fromLTWH(50 + box * 34.0, 74, 30, 44);
     pen
       ..roundRect(rect, 6, ArtPen.fill(NightMatchColors.card))
       ..roundRect(

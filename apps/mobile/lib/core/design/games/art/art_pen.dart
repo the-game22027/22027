@@ -13,6 +13,12 @@ class ArtPen {
   static const stageWidth = 390.0;
   static const stageHeight = 200.0;
 
+  /// Where a scene's parts (shirts, cards, chips, digits) must stay. A card is about 173 × 112, so
+  /// the `slice` scaling shows only x 40 to 349 of the stage; a part inside this zone is never cut.
+  /// Light (anything painted with a gradient) and faint texture (alpha under 0.1) may run to the
+  /// stage's edges: they are meant to fade out there.
+  static const safeZone = Rect.fromLTRB(45, 0, 345, stageHeight);
+
   static Paint fill(Color color) => Paint()..color = color;
 
   static Paint stroke(Color color, [double width = 2]) => Paint()

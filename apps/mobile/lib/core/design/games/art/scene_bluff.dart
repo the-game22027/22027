@@ -9,13 +9,13 @@ void paintBluffScene(ArtPen pen, double t, Color accent) {
   pen.glowCircle(const Offset(195, 60), 230, accent, 0.22);
   pen
     ..turnedRect(
-      const Rect.fromLTWH(40, 44, 70, 96),
+      const Rect.fromLTWH(52, 44, 70, 96),
       8,
       8,
       ArtPen.fill(NightMatchColors.card),
     )
     ..turnedRect(
-      const Rect.fromLTWH(282, 50, 70, 96),
+      const Rect.fromLTWH(266, 50, 70, 96),
       8,
       -10,
       ArtPen.fill(NightMatchColors.card),

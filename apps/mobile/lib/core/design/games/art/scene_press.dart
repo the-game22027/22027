@@ -8,13 +8,13 @@ void paintPressScene(ArtPen pen, double t, Color accent) {
   final canvas = pen.canvas;
   pen
     ..turnedRect(
-      const Rect.fromLTWH(120, 96, 120, 70),
+      const Rect.fromLTWH(106, 96, 120, 70),
       10,
       -6,
       ArtPen.fill(NightMatchColors.raised),
     )
     ..turnedRect(
-      const Rect.fromLTWH(124, 88, 120, 70),
+      const Rect.fromLTWH(110, 88, 120, 70),
       10,
       4,
       ArtPen.fill(NightMatchColors.raisedHigh),
@@ -32,7 +32,7 @@ void paintPressScene(ArtPen pen, double t, Color accent) {
       : beat < 0.85
       ? 1.0
       : 1 - (beat - 0.85) / 0.15;
-  final card = Rect.fromLTWH(122, 78 + drop, 120, 70);
+  final card = Rect.fromLTWH(108, 78 + drop, 120, 70);
   pen
     ..roundRect(
       card,
@@ -41,21 +41,21 @@ void paintPressScene(ArtPen pen, double t, Color accent) {
     )
     ..roundRect(card, 10, ArtPen.stroke(accent.withValues(alpha: shown), 2))
     ..roundRect(
-      Rect.fromLTWH(134, card.top + 14, 64, 10),
+      Rect.fromLTWH(120, card.top + 14, 64, 10),
       5,
       ArtPen.fill(accent.withValues(alpha: shown)),
     )
     ..roundRect(
-      Rect.fromLTWH(134, card.top + 32, 92, 8),
+      Rect.fromLTWH(120, card.top + 32, 92, 8),
       4,
       ArtPen.fill(NightMatchColors.chalk.withValues(alpha: 0.25 * shown)),
     )
     ..roundRect(
-      Rect.fromLTWH(134, card.top + 46, 70, 8),
+      Rect.fromLTWH(120, card.top + 46, 70, 8),
       4,
       ArtPen.fill(NightMatchColors.chalk.withValues(alpha: 0.25 * shown)),
     );
-  final dial = Rect.fromCircle(center: const Offset(316, 140), radius: 44);
+  final dial = Rect.fromCircle(center: const Offset(296, 140), radius: 44);
   canvas
     ..drawArc(
       dial,
@@ -77,13 +77,13 @@ void paintPressScene(ArtPen pen, double t, Color accent) {
       ? 55 - 10 * easeBetween(beat, 0.45, 0.6)
       : 45 - 85 * easeBetween(beat, 0.6, 1);
   final needle =
-      const Offset(316, 140) +
+      const Offset(296, 140) +
       Offset.fromDirection((degrees - 90) * math.pi / 180, 36);
   canvas
     ..drawLine(
-      const Offset(316, 140),
+      const Offset(296, 140),
       needle,
       ArtPen.stroke(NightMatchColors.ink, 3),
     )
-    ..drawCircle(const Offset(316, 140), 5, ArtPen.fill(NightMatchColors.ink));
+    ..drawCircle(const Offset(296, 140), 5, ArtPen.fill(NightMatchColors.ink));
 }

@@ -80,9 +80,9 @@ void paintBuzzScene(ArtPen pen, double t, Color accent) {
   _paintBolt(pen, const Offset(84, 52), accent, _flicker(t, 0));
   _paintBolt(pen, const Offset(306, 46), accent, _flicker(t, 0.3));
   const chips = [
-    Rect.fromLTWH(22, 132, 78, 24),
-    Rect.fromLTWH(290, 128, 80, 24),
-    Rect.fromLTWH(296, 164, 72, 24),
+    Rect.fromLTWH(48, 132, 64, 24),
+    Rect.fromLTWH(278, 128, 64, 24),
+    Rect.fromLTWH(282, 164, 58, 24),
   ];
   for (var index = 0; index < chips.length; index++) {
     final shown = clueOpacityAt(shiftLoopTime(t, index * 0.25));
