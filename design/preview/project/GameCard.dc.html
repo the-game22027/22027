@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&amp;family=Bungee&amp;family=Bungee+Outline&amp;family=Oswald:wght@600&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&amp;family=Alfa+Slab+One&amp;family=Anton&amp;family=Archivo+Black&amp;family=Bebas+Neue&amp;family=Black+Ops+One&amp;family=Bungee&amp;family=Bungee+Outline&amp;family=Lalezar&amp;family=Monoton&amp;family=Orbitron:wght@800&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;family=Righteous&amp;family=Rubik+Mono+One&amp;family=Russo+One&amp;family=Saira+Stencil+One&amp;family=VT323&amp;display=swap">
 <style>
 body{margin:0}
 </style>
@@ -20,10 +20,10 @@ body{margin:0}
       <dc-import name="GameArt" game="{{ game }}" hint-size="173px,112px" style="position: absolute; inset: 0"></dc-import>
     </div>
     <div style="padding: 10px 12px 0; display: flex; flex-direction: column; gap: 4px">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px">
+      <div style="display: flex; align-items: center; min-height: 34px; overflow: hidden">
         <span dir="ltr" style="{{ wordmarkStyle }}">{{ wordmark }}</span>
-        <span style="font-size: 12px; font-weight: 500; color: #8F9AB6; white-space: nowrap">{{ name }}</span>
       </div>
+      <span style="font-size: 13px; font-weight: 600; color: #F2F5FB">{{ name }}</span>
       <span style="font-size: 11.5px; line-height: 1.45; color: #C7D0E6; height: 34px; overflow: hidden">{{ hook }}</span>
     </div>
   </a>
@@ -40,34 +40,290 @@ body{margin:0}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"game":{"editor":"enum","options":["buzz","bluff","imposter"],"default":"bluff"},"$preview":{"width":173,"height":236}}'>
+<script type="text/x-dc" data-dc-script data-props='{"game":{"editor":"enum","options":["buzz","grid","vault","mines","auction","hex","lineup","oneTwo","thread","imposter","highPress","radar","exclusive","whoHolds","bluff"],"default":"bluff"},"$preview":{"width":173,"height":252}}'>
 class Component extends DCLogic {
   renderVals() {
-    // GameCard (rebrand, 2026-12-05): art on top, then the logo and the Arabic name on one line,
-    // the one-line hook, and a footer with the seats and the (i). Nothing overlaps the art.
+    // GameCard (rebrand, 2026-12-05): the art alone on top; then the logo on its own line, the Arabic
+    // name, the hook in two lines at most, and a footer with the seats and the (i). Nothing overlaps
+    // the art. Copy and numbers are the app's (ARB, room limits).
     const game = this.props.game ?? 'bluff';
     const games = {
-      buzz: {
-        wordmark: 'BUZZ', name: 'باز', seats: '2+', accent: '#4ADE80',
-        hook: 'التلميحات بتظهر واحدة واحدة.. دوس الأول',
-        style: "font-family: Bungee, sans-serif; font-size: 24px; line-height: 1; color: #4ADE80; transform: skewX(-10deg); text-shadow: 4px 0 rgba(74,222,128,0.2)",
+      "buzz": {
+        "wordmark": "BUZZ",
+        "style": "font-family: Bungee, sans-serif; color: #4ADE80; transform: skewX(-10deg); text-shadow: 4px 0 rgba(74,222,128,0.2)",
+        "card": 26,
+        "setup": 46,
+        "rgb": "74,222,128",
+        "name": "باز",
+        "hook": "التلميحات بتظهر واحدة واحدة.. دوس الأول",
+        "tagline": "التلميحات بتظهر واحدة واحدة.. دوس الأول واكتب اللاعب",
+        "steps": [
+          "التلميحات عن لاعب بتظهر واحدة ورا التانية، لحد ما حد يدوس البازر.",
+          "دوست الأول؟ اكتب الاسم. صح تاخد الجولة، غلط تتقفل والتلميحات تكمّل لخصمك.",
+          "كل ما تجاوب بدري، نقطك أكتر."
+        ],
+        "seats": "1v1",
+        "official": 5,
+        "match": "~3 د"
       },
-      bluff: {
-        wordmark: 'BLUFF', name: 'بلَف', seats: '1v1', accent: '#FF4D6A',
-        hook: 'زوّر كارت ماتش لخصمك، واكشف اللي اتزوّرلك',
-        style: "font-family: 'Black Ops One', sans-serif; font-size: 21px; line-height: 1; color: #FF4D6A; padding: 3px 6px 2px; border: 2px solid #FF4D6A; border-radius: 4px; transform: rotate(-3deg)",
+      "grid": {
+        "wordmark": "GRID",
+        "style": "font-family: 'Rubik Mono One', sans-serif; color: #F2F5FB",
+        "card": 24,
+        "setup": 42,
+        "rgb": "226,233,250",
+        "name": "جريد",
+        "hook": "كل خانة ناديين.. لاعب لعب للاتنين",
+        "tagline": "كل خانة ناديين.. اكتب لاعب لعب للاتنين",
+        "steps": [
+          "حجرة ورقة مقص بتحدد مين يبدأ.",
+          "كل خانة عايزة لاعب ينفع للصف والعمود مع بعض. صح تاخد الخانة.",
+          "تلاتة في صف واحد وتكسب الجولة."
+        ],
+        "seats": "1v1",
+        "official": 3,
+        "match": "~6 د"
       },
-      imposter: {
-        wordmark: 'IMPOSTER', name: 'إمبوستر', seats: '4+', accent: '#B18CFF',
-        hook: 'كله عارف اللاعب إلا واحد',
-        style: "font-family: 'Bungee Outline', sans-serif; font-size: 19px; line-height: 1; color: #B18CFF",
+      "vault": {
+        "wordmark": "VAULT",
+        "style": "font-family: VT323, monospace; color: #2EF2A6; text-shadow: 0 0 14px rgba(46,242,166,0.4)",
+        "card": 34,
+        "setup": 62,
+        "rgb": "201,214,227",
+        "name": "ڤولت",
+        "hook": "4 أرقام = الكود.. افتحها الأول",
+        "tagline": "4 أسئلة إجاباتها أرقام = الكود.. افتحها الأول",
+        "steps": [
+          "4 أسئلة، وإجابة كل واحد رقم. الأرقام دي هي كود الخزنة.",
+          "اكتب الكود كله. غلط؟ تتقفل ثواني، وكل شوية رقم بيتكشف للكل.",
+          "أول واحد يفتح الخزنة ياخد الجولة."
+        ],
+        "seats": "2+",
+        "official": 5,
+        "match": "~5 د"
       },
+      "mines": {
+        "wordmark": "TRAP",
+        "style": "font-family: 'Saira Stencil One', sans-serif; color: #F2F5FB",
+        "card": 28,
+        "setup": 50,
+        "rgb": "255,77,106",
+        "name": "تراب",
+        "hook": "ادفن ألغام في القايمة",
+        "tagline": "ادفن ألغام في القايمة.. وقولوا إجابات بالدور",
+        "steps": [
+          "قايمة لاعيبة، وكل واحد بيدفن ألغام في السر من أساميها.",
+          "بالدور، قول اسم من القايمة. اسم سليم نقطة، ولغم خصمك بيفجّر قلب من قلوبك.",
+          "عندك كاشف ألغام مرة واحدة. اللي قلوبه تخلص يخسر."
+        ],
+        "seats": "1v1",
+        "official": 1,
+        "match": "~3 د"
+      },
+      "auction": {
+        "wordmark": "ALL IN",
+        "style": "font-family: 'Abril Fatface', serif; color: #E8C15A; text-shadow: 0 2px 0 #6E5310",
+        "card": 26,
+        "setup": 48,
+        "rgb": "232,193,90",
+        "name": "أول إن",
+        "hook": "زايد على كام اسم.. وأثبت",
+        "tagline": "زايد على كام اسم تعرفهم.. وبعدين أثبت",
+        "steps": [
+          "قايمة لاعيبة، وبالدور بتزايدوا: أنا أعرف 4.. 5..",
+          "اللي يكسب المزايدة يقول العدد ده من القايمة. 3 غلطات ويقع.",
+          "وقع؟ خصمك عنده فرصة يسرق الجولة باسم واحد صح."
+        ],
+        "seats": "1v1",
+        "official": 7,
+        "match": "~7 د"
+      },
+      "hex": {
+        "wordmark": "HEX",
+        "style": "font-family: 'Russo One', sans-serif; color: #FFA24C; transform: skewX(-8deg)",
+        "card": 28,
+        "setup": 50,
+        "rgb": "255,162,76",
+        "name": "هيكس",
+        "hook": "خلية بحرف.. وصّل للناحية التانية",
+        "tagline": "خلية بحرف.. جاوب وخدها ووصّل للناحية التانية",
+        "steps": [
+          "إنت بتوصّل يمين وشمال، وخصمك فوق وتحت.",
+          "اللي عليه الدور يختار خلية، والسؤال يظهر للاتنين. أول إجابة صح تبدأ بحرف الخلية تاخدها.",
+          "إجابة غلط تقفلك ثواني. أول واحد يوصّل هجمته يكسب."
+        ],
+        "seats": "1v1",
+        "official": 1,
+        "match": "~4 د"
+      },
+      "lineup": {
+        "wordmark": "FAKE XI",
+        "style": "font-family: Anton, sans-serif; color: #F2F5FB",
+        "card": 28,
+        "setup": 50,
+        "rgb": "46,242,166",
+        "name": "فيك إليڤن",
+        "hook": "تشكيلة ماتش مشهور.. وفيها مضروب",
+        "tagline": "تشكيلة ماتش مشهور.. وفيها لاعب مضروب",
+        "steps": [
+          "ماتش كبير و11 مكان فاضي. انتو الاتنين بتكتبوا في نفس الوقت.",
+          "اللي يكتب اسم أساسي الأول ياخد مكانه. اسم غلط يقفلك ثانيتين.",
+          "فيه اسم مندس وسط الظاهرين. اكشفه وخد نقط زيادة، بس الاتهام الغلط بيخصم."
+        ],
+        "seats": "1v1",
+        "official": 3,
+        "match": "~3 د"
+      },
+      "oneTwo": {
+        "wordmark": "ONE-TWO",
+        "style": "font-family: Righteous, sans-serif; color: #F2F5FB",
+        "card": 22,
+        "setup": 42,
+        "rgb": "63,208,201",
+        "name": "وان تو",
+        "hook": "كل اسم مرتبط باللي قبله",
+        "tagline": "إجابتك هي سؤال خصمك",
+        "steps": [
+          "الكورة اسم لاعب. اللي معاه الكورة يختار نوع التمريرة: «واجهه في نهائي»، «جاب جول في نفس الماتش».",
+          "خصمك عنده 10 ثواني ومحاولة واحدة. الاسم الصح يبقى الكورة الجاية.",
+          "غلط، الوقت خلص، أو اسم اتقال قبل كده؟ الرالي يروح للي باصى."
+        ],
+        "seats": "1v1",
+        "official": 7,
+        "match": "~7 د"
+      },
+      "thread": {
+        "wordmark": "THREAD",
+        "style": "font-family: 'Archivo Black', sans-serif; color: #F2F5FB",
+        "card": 21,
+        "setup": 40,
+        "rgb": "255,122,182",
+        "name": "ثريد",
+        "hook": "5 أوض، كل إجابة بتفتح اللي بعدها",
+        "tagline": "5 أوض، كل إجابة بتفتح اللي بعدها",
+        "steps": [
+          "كل سؤال بيشاور على إجابة اللي قبله. مش عارف الحلقة؟ مش هتعدّي.",
+          "إجابة غلط تقفلك 3، 6، 9 ثواني. وعندك قفزة واحدة بسؤال أصعب بيعدّيك أوضتين.",
+          "أول واحد يوصل للآخر ياخد الخيط."
+        ],
+        "seats": "2+",
+        "official": 3,
+        "match": "~8 د"
+      },
+      "imposter": {
+        "wordmark": "IMPOSTER",
+        "style": "font-family: 'Bungee Outline', sans-serif; color: #B18CFF",
+        "card": 19,
+        "setup": 36,
+        "rgb": "177,140,255",
+        "name": "إمبوستر",
+        "hook": "كله عارف اللاعب إلا واحد",
+        "tagline": "كله عارف اللاعب إلا واحد.. لمّحوا وصوّتوا",
+        "steps": [
+          "كلكم شايفين اسم لاعب واحد، إلا المندس: هو بس عارف إنه المندس.",
+          "كل واحد يقول تلميح بالدور، جولتين، من غير أسامي، 40 حرف بالكتير.",
+          "صوّتوا على المندس. اتمسك؟ عنده تخمين أخير للاسم يرجّعله الجولة."
+        ],
+        "seats": "4+",
+        "official": 6,
+        "match": "~12 د"
+      },
+      "highPress": {
+        "wordmark": "PRESS",
+        "style": "font-family: 'Bebas Neue', sans-serif; color: #F2F5FB; text-shadow: 3px 3px 0 #FF4D6A, 6px 6px 0 rgba(255,77,106,0.45)",
+        "card": 32,
+        "setup": 58,
+        "rgb": "255,94,58",
+        "name": "بريس",
+        "hook": "كروت شروط بتتراكم.. زوّد ولا اتحدى",
+        "tagline": "كروت شروط بتتراكم.. زوّد ولا اتحدى",
+        "steps": [
+          "في دورك حط كارت شرط: «أفريقي»، «لعب في تشيلسي».. والجايزة تكبر.",
+          "مش مصدّق إن فيه لاعب ينطبق عليه كله؟ اتحدى خصمك يكتب اسم. غلط؟ الجايزة ليك.",
+          "عارف الاسم؟ قول «أنا عارف» من الكارت التالت وخد الجايزة."
+        ],
+        "seats": "1v1",
+        "official": 3,
+        "match": "~4 د"
+      },
+      "radar": {
+        "wordmark": "RADAR",
+        "style": "font-family: Orbitron, sans-serif; font-weight: 800; color: #F2F5FB",
+        "card": 20,
+        "setup": 40,
+        "rgb": "61,220,151",
+        "name": "رادار",
+        "hook": "خبّي لاعب لخصمك ودوّر على لاعبك",
+        "tagline": "خبّي لاعب، ودوّر على لاعبك",
+        "steps": [
+          "اختار لاعب من 3 كروت وخبّيه لخصمك.",
+          "دوّر على اللاعب اللي خبّاهولك: كل اسم بتكتبه بيرجّعلك 6 خانات.",
+          "الأخضر مظبوط والأصفر قريب. أول واحد يلاقي لاعبه ياخد الجولة."
+        ],
+        "seats": "1v1",
+        "official": 3,
+        "match": "~4 د"
+      },
+      "exclusive": {
+        "wordmark": "SOLO",
+        "style": "font-family: Monoton, sans-serif; color: #F2F5FB",
+        "card": 24,
+        "setup": 44,
+        "rgb": "255,210,63",
+        "name": "سولو",
+        "hook": "اكتب الاسم اللي محدش من الشلة هيقوله",
+        "tagline": "اكتب الاسم اللي محدش هيفكر فيه",
+        "steps": [
+          "الكابتن بيختار قائمة، وكل واحد بيكتب 3 أسماء في السر.",
+          "الاسم الصح بيكسب بس لو محدش غيرك كتبه. لو اتنين كتبوه، اتصادموا.",
+          "«قريتك»: خمّن اسم كتبه صاحبك، واحرق عليه انفرادته."
+        ],
+        "seats": "3+",
+        "official": 5,
+        "match": "~4 د"
+      },
+      "whoHolds": {
+        "wordmark": "UNDERCOVER",
+        "style": "font-family: 'Alfa Slab One', serif; color: #F2F5FB",
+        "card": 15,
+        "setup": 30,
+        "rgb": "74,222,128",
+        "name": "أندركڤر",
+        "hook": "خبّي لاعبك، واكشف لاعيبة صحابك",
+        "tagline": "خبّي لاعبك، واكشف لاعيبة صحابك",
+        "steps": [
+          "قبل الماتش: بيظهرلك شرطين، وتكتب لاعب بيحققهم. ده كارتك اللي هتستخبى وراه.",
+          "شرط واحد بس يبان لصحابك وإنت اللي بتختاره. التاني بيبقى معلومة مقلوبة على كارتك.",
+          "في الماتش: معلومات الكروت بتتقلب واحدة واحدة. اضغط على كارت حد وخمّن هو مين."
+        ],
+        "seats": "3+",
+        "official": 1,
+        "match": "~10 د"
+      },
+      "bluff": {
+        "wordmark": "BLUFF",
+        "style": "font-family: 'Black Ops One', sans-serif; color: #FF4D6A; padding: 3px 6px 2px; border: 2px solid #FF4D6A; border-radius: 4px; transform: rotate(-3deg)",
+        "card": 20,
+        "setup": 40,
+        "rgb": "255,77,106",
+        "name": "بلَف",
+        "hook": "زوّر كارت ماتش لخصمك، واكشف اللي اتزوّرلك",
+        "tagline": "زوّر كارت واكشف التاني",
+        "steps": [
+          "كل واحد بيستلم كارت ماتش حقيقي. البطولة والنتيجة ودقايق الأهداف مقفولة.",
+          "زوّر اسم واحد في كارت خصمك: صاحب جول، صانعه، لاعب أساسي، أو الكابتن. لازم يكون من نفس الفريق في الماتش ده.",
+          "في الكارت اللي اتزوّرلك: دوس على المضروب واكتب الصح، أو قول «نضيف». محاولة واحدة."
+        ],
+        "seats": "1v1",
+        "official": 3,
+        "match": "~4 د"
+      }
     };
     const g = games[game] || games.bluff;
     return {
       game,
       wordmark: g.wordmark,
-      wordmarkStyle: g.style,
+      wordmarkStyle: g.style + '; font-size: ' + g.card + 'px; line-height: 1.1; white-space: nowrap',
       name: g.name,
       hook: g.hook,
       seats: g.seats,
