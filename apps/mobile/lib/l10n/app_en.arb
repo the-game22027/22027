@@ -7218,5 +7218,49 @@
   "matchDetailsPredictionNone": "You didn't predict this match",
   "@matchDetailsPredictionNone": {
     "description": "Match details screen (09-match-details.md, M2)."
+  },
+  "playCardHookSiege": "Trap your rival on a 5×5 board",
+  "@playCardHookSiege": {
+    "description": "Short hook for SIEGE game card (08 §25)."
+  },
+  "playSiegeName": "Siege",
+  "@playSiegeName": {
+    "description": "Display name of the SIEGE game (08 §25)."
+  },
+  "playSiegeTagline": "A 5×5 board shrinking every turn — trap your rival first",
+  "@playSiegeTagline": {
+    "description": "One-line tagline for SIEGE guide (08 §25)."
+  },
+  "playSiegeStep1": "Pick an open adjacent cell (up, down, left, right) and name a player who fits it.",
+  "@playSiegeStep1": {
+    "description": "Step 1 of SIEGE rules in guide."
+  },
+  "playSiegeStep2": "Right: you move there and the cell you left closes in your colour. Wrong or timeout: you stay and the cell burns.",
+  "@playSiegeStep2": {
+    "description": "Step 2 of SIEGE rules in guide."
+  },
+  "playSiegeStep3": "Every turn closes a cell — whoever starts a turn with no open neighbour loses.",
+  "@playSiegeStep3": {
+    "description": "Step 3 of SIEGE rules in guide."
+  },
+  "roomUnitSiege": "Round = 5×5 board",
+  "@roomUnitSiege": {
+    "description": "Round unit label for SIEGE in room setup."
+  },
+  "siegeCellNotReachable": "That cell is not reachable on your turn",
+  "@siegeCellNotReachable": {
+    "description": "Error shown when a SIEGE move targets an unreachable cell."
+  },
+  "siegeReasonWrong": "Wrong answer",
+  "@siegeReasonWrong": {
+    "description": "Miss reason label for a wrong answer in SIEGE."
+  },
+  "siegeReasonUsed": "Already used",
+  "@siegeReasonUsed": {
+    "description": "Miss reason label when a player was already used in the battle."
+  },
+  "siegeReasonTimeout": "Time up",
+  "@siegeReasonTimeout": {
+    "description": "Miss reason label when a SIEGE turn times out."
   }
 }

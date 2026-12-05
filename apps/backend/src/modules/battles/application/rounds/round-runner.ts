@@ -56,7 +56,8 @@ export type PlayerCommand =
   | { type: 'WHO_HOLDS_PICK'; text: string }
   | { type: 'WHO_HOLDS_SHOW'; condition: number }
   | { type: 'WHO_HOLDS_GUESS'; targetId: ParticipantId; cardNo: number; text: string }
-  | { type: 'WHO_HOLDS_END' };
+  | { type: 'WHO_HOLDS_END' }
+  | { type: 'SIEGE_MOVE'; cell: { row: number; col: number }; answer: { text: string } | BotAnswer };
 
 /** null when accepted, a string for an error code, or an explicit accepted/rejected ack with data. */
 export type RoundCommandOutcome =

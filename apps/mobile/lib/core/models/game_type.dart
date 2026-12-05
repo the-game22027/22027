@@ -18,6 +18,7 @@ enum GameType {
   radar,
   exclusive,
   whoHolds,
+  siege,
   unknown,
 }
 
@@ -39,6 +40,7 @@ GameType findGameTypeByCode(String code) => switch (code) {
   'RADAR' => GameType.radar,
   'EXCLUSIVE' => GameType.exclusive,
   'WHO_HOLDS' => GameType.whoHolds,
+  'SIEGE' => GameType.siege,
   _ => GameType.unknown,
 };
 
@@ -60,5 +62,6 @@ String convertGameTypeToCode(GameType gameType) => switch (gameType) {
   GameType.radar => 'RADAR',
   GameType.exclusive => 'EXCLUSIVE',
   GameType.whoHolds => 'WHO_HOLDS',
+  GameType.siege => 'SIEGE',
   GameType.unknown => throw ArgumentError('unknown game type has no code'),
 };

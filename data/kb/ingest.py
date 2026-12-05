@@ -72,6 +72,8 @@ def collect_snapshot(client: WikidataClient, scope: Scope, log: Callable[[str], 
             spell.from_year,
             spell.to_year,
             spell.loan,
+            spell.league_goals,
+            spell.league_apps,
         )
         for spell in raw_spells
         if spell.team_ref in senior_clubs
@@ -125,13 +127,15 @@ def _players_of_club_query(club_qid: str) -> str:
 
 def _fetch_raw_spells(client: WikidataClient, player_qids: list[str]) -> Iterable[Spell]:
     for batch in split_into_batches(player_qids):
-        query = f"""SELECT ?player ?statement ?team ?start ?end ?acquisition WHERE {{
+        query = f"""SELECT ?player ?statement ?team ?start ?end ?acquisition ?goals ?apps WHERE {{
           {values_block("player", batch)}
           ?player p:P54 ?statement . ?statement ps:P54 ?team .
           FILTER NOT EXISTS {{ ?statement wikibase:rank wikibase:DeprecatedRank }}
           OPTIONAL {{ ?statement pq:P580 ?start }}
           OPTIONAL {{ ?statement pq:P582 ?end }}
           OPTIONAL {{ ?statement pq:P1642 ?acquisition }}
+          OPTIONAL {{ ?statement pq:P1351 ?goals }}
+          OPTIONAL {{ ?statement pq:P1350 ?apps }}
         }}"""
         yield from spells_from_rows(client.select_rows(query))
 
@@ -149,17 +153,50 @@ def spells_from_rows(rows: Iterable[Row]) -> list[Spell]:
                 "start": None,
                 "end": None,
                 "loan": False,
+                "goals": None,
+                "apps": None,
             },
         )
         entry["start"] = entry["start"] or year_of_wikidata_date(row.get("start"))
         entry["end"] = entry["end"] or year_of_wikidata_date(row.get("end"))
         if row.get("acquisition") and qid_from_uri(row["acquisition"]) == LOAN:
             entry["loan"] = True
+        if entry["goals"] is None:
+            entry["goals"] = integer_of_wikidata_quantity(row.get("goals"))
+        if entry["apps"] is None:
+            entry["apps"] = integer_of_wikidata_quantity(row.get("apps"))
     return [
-        Spell(statement_id, entry["player"], entry["team"], entry["start"], entry["end"], entry["loan"])
+        Spell(
+            statement_id,
+            entry["player"],
+            entry["team"],
+            entry["start"],
+            entry["end"],
+            entry["loan"],
+            entry["goals"],
+            entry["apps"],
+        )
         for statement_id, entry in by_statement.items()
         if entry["team"].startswith("Q")  # "unknown value" statements point at blank nodes
     ]
+
+
+def integer_of_wikidata_quantity(value: str | None) -> int | None:
+    """'+84' -> 84, '0' -> 0. Blank-node unknown values ('t1234'), negatives and non-integers give None."""
+    if value is None:
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    if text.startswith("+"):
+        text = text[1:]
+    if text.isdigit():
+        return int(text)
+    if "." in text:
+        whole, fraction = text.split(".", 1)
+        if whole.isdigit() and fraction and set(fraction) == {"0"}:
+            return int(whole)
+    return None
 
 
 def year_of_wikidata_date(value: str | None) -> int | None:

@@ -236,6 +236,61 @@ describe('game content shape', () => {
     );
   });
 
+  it('accepts a siege board of size² club-condition cells with one answer slot each', () => {
+    const cell = (
+      index: number,
+      kind: 'UCL_WINNER' | 'BALLON_DOR' | 'WORLD_CUP_WINNER' | 'LEAGUE_GOALS' = 'UCL_WINNER',
+      threshold: number | null = kind === 'LEAGUE_GOALS' ? 100 : null,
+      title: Record<string, string> = { en: `Cell ${String(index)}`, ar: `خانة ${String(index)}` },
+    ) => ({
+      club: { id: `wd:club${String(index)}`, name: { en: `Club ${String(index)}`, ar: `نادي ${String(index)}` } },
+      kind,
+      title,
+      threshold,
+    });
+    const siege = (
+      size = 3,
+      cells = Array.from({ length: size * size }, (_, index) =>
+        cell(index, index === 0 ? 'LEAGUE_GOALS' : 'UCL_WINNER'),
+      ),
+      slots = size * size,
+    ) =>
+      question({
+        body: { gameType: 'SIEGE', size, cells },
+        answers: Array.from({ length: slots }, (_, slot) => ({ slot, entities: ['wd:ronaldo'] })),
+      });
+    expect(problemsOf(siege())).toBe('');
+    expect(localesOfQuestion(siege().content)).toEqual(['ar', 'en']);
+    expect(problemsOf(siege(2))).toContain('a siege board is 3 to 7 cells wide');
+    expect(
+      problemsOf(
+        siege(
+          3,
+          Array.from({ length: 8 }, (_, index) => cell(index)),
+          8,
+        ),
+      ),
+    ).toContain('a siege board of size 3 has 9 cells');
+    expect(problemsOf(siege(3, undefined, 8))).toContain('siege cell 8 has no valid player');
+    expect(
+      problemsOf(
+        siege(3, [cell(0, 'LEAGUE_GOALS', null), ...Array.from({ length: 8 }, (_, index) => cell(index + 1))]),
+      ),
+    ).toContain('LEAGUE_GOALS needs a positive integer threshold');
+    expect(
+      problemsOf(siege(3, [cell(0, 'UCL_WINNER', 100), ...Array.from({ length: 8 }, (_, index) => cell(index + 1))])),
+    ).toContain('threshold is only for LEAGUE_GOALS');
+    expect(
+      problemsOf(
+        siege(3, [
+          cell(0, 'UCL_WINNER', null),
+          cell(0, 'UCL_WINNER', null),
+          ...Array.from({ length: 7 }, (_, index) => cell(index + 2)),
+        ]),
+      ),
+    ).toContain('siege cell wd:club0:UCL_WINNER appears twice on the board');
+  });
+
   it('accepts a valid buzzer, career and grid', () => {
     expect([buzzer(), career(), grid()].map((q) => findQuestionProblems(q, CATEGORIES))).toEqual([[], [], []]);
   });
@@ -326,6 +381,27 @@ describe('catalog references', () => {
     expect(problems).toContain('board club 2 wd:united is a PLAYER, expected CLUB');
     expect(problems).toContain('board club 3 wd:nowhere is not in the answer catalog');
     expect(problems).not.toContain('board club 1');
+  });
+
+  it('requires every siege cell club to be a catalog club and answers to be players', () => {
+    const cells = ['wd:sporting', 'wd:united', 'wd:nowhere'].map((id, index) => ({
+      club: { id, name: { en: `Club ${String(index)}`, ar: `نادي ${String(index)}` } },
+      kind: 'UCL_WINNER' as const,
+      title: { en: `Title ${String(index)}`, ar: `عنوان ${String(index)}` },
+      threshold: null,
+    }));
+    const board = question({
+      body: { gameType: 'SIEGE', size: 3, cells },
+      answers: [
+        { slot: 0, entities: ['wd:ronaldo'] },
+        { slot: 1, entities: ['wd:sporting'] },
+      ],
+    });
+    const problems = findCatalogReferenceProblems(board.content, find).join('\n');
+    expect(problems).toContain('siege cell 2 club wd:united is a PLAYER, expected CLUB');
+    expect(problems).toContain('siege cell 3 club wd:nowhere is not in the answer catalog');
+    expect(problems).toContain('answer (slot 1) wd:sporting is a CLUB, expected PLAYER');
+    expect(problems).not.toContain('siege cell 1');
   });
 
   it('reports a buzzer whose text contains the answer name, in any locale', () => {

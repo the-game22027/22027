@@ -28,6 +28,7 @@ enum BattleGameType {
   RADAR
   EXCLUSIVE
   WHO_HOLDS
+  SIEGE
 
   @@map("battle_game_type")
 }
