@@ -197,6 +197,13 @@ python3 -m venv .venv && .venv/bin/pip install 'psycopg[binary]>=3.2' pytest ruf
 FOOTBALL_KB_TEST_URL=postgresql://game:game@localhost:5440/football_kb_test .venv/bin/python -m pytest   # needs CREATE DATABASE football_kb_test once
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
+
+FORGED (مضروبة) cards (from `data/`, 08 §25.6):
+
+```bash
+.venv/bin/python -m kb forged:measure                            # read-only: complete match cards per competition and stage, and why the rest fail
+.venv/bin/python -m kb bundle --version dev-0019 --out bundles/dev-0019 --careers 60 --buzzers 20 --who 120 --grids 30 --mines 40 --auctions 120 --vaults 300 --hexes 60 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --radar-min-pool 60 --exclusives 120 --exclusive-min-answers 8 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40 --forged-cards 0   # dev-0018 plus every FORGED card (--forged-competitions, --forged-min-famous-share)
+```
 Update this section when commands change. Do not document commands that do not exist yet as if they work.
 
 ## 7. Working agreement with the user (mentorship mode)
