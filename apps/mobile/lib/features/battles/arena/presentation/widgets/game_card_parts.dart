@@ -5,31 +5,6 @@ import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-class GameCardWorldFade extends StatelessWidget {
-  const GameCardWorldFade({required this.height, super.key});
-
-  final double height;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: height,
-    width: double.infinity,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            NightMatchColors.card.withValues(alpha: 0),
-            NightMatchColors.card,
-          ],
-          stops: const [0.4, 1],
-        ),
-      ),
-    ),
-  );
-}
-
 class GameCardSeatsPill extends StatelessWidget {
   const GameCardSeatsPill({required this.label, super.key});
 
@@ -48,22 +23,6 @@ class GameCardSeatsPill extends StatelessWidget {
         style: context.matchText.digits.copyWith(fontSize: 12),
       ),
     ),
-  );
-}
-
-class GameCardAccentDot extends StatelessWidget {
-  const GameCardAccentDot({required this.color, super.key});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: color,
-      shape: BoxShape.circle,
-      boxShadow: [BoxShadow(color: color, blurRadius: 8)],
-    ),
-    child: const SizedBox.square(dimension: 8),
   );
 }
 

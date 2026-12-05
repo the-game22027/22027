@@ -1,6 +1,7 @@
 # Licences of the art in `assets/`
 
-Fonts keep their own OFL licence files in `fonts/`. Everything else is listed here.
+Fonts keep their own OFL licence files in `fonts/` (the games' wordmark fonts in
+`fonts/wordmarks/`: Latin-capital subsets served by the Google Fonts CSS API, all SIL OFL 1.1). Everything else is listed here.
 Rule for any file added later (UI overhaul TEAM-RULES §5): CC0, MIT, ISC or Apache-2.0 only, with
 the source URL, the author and the licence recorded below. Anything else is refused in review.
 

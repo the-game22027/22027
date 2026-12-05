@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:the_game/core/design/icons/world_art.dart';
-import 'package:the_game/core/design/icons/world_arts.dart';
+import 'package:the_game/core/design/games/game_backdrop.dart';
+import 'package:the_game/core/design/games/game_brand.dart';
+import 'package:the_game/core/design/games/game_wordmark.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/social/presentation/widgets/squad_game_card_parts.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -11,30 +13,26 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 class SquadGameHeroCard extends StatelessWidget {
   const SquadGameHeroCard({
     required this.cardKey,
-    required this.wordmark,
-    required this.subtitle,
+    required this.gameType,
+    required this.name,
     required this.hook,
-    required this.worldArt,
     required this.minPlayers,
     required this.maxPlayers,
     required this.playerCount,
     required this.onOpen,
     required this.onShowHowToPlay,
-    this.wordmarkSize = 28,
     super.key,
   });
 
   final Key cardKey;
-  final String wordmark;
-  final String subtitle;
+  final GameType gameType;
+  final String name;
   final String hook;
-  final WorldArts worldArt;
   final int minPlayers;
   final int maxPlayers;
   final int playerCount;
   final VoidCallback onOpen;
   final VoidCallback onShowHowToPlay;
-  final double wordmarkSize;
 
   @override
   Widget build(BuildContext context) {
@@ -58,43 +56,15 @@ class SquadGameHeroCard extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            Positioned.fill(
-              child: ExcludeSemantics(
-                child: Opacity(
-                  opacity: 0.72,
-                  child: LayoutBuilder(
-                    builder: (context, box) => OverflowBox(
-                      alignment: Alignment.topCenter,
-                      minHeight: 0,
-                      maxHeight: double.infinity,
-                      child: Transform.translate(
-                        offset: const Offset(0, -140),
-                        child: SizedBox(
-                          width: box.maxWidth,
-                          height: box.maxWidth * 844 / 390,
-                          child: WorldArt(worldArt),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned.fill(
+            PositionedDirectional(
+              top: 0,
+              bottom: 0,
+              end: 0,
+              width: 210,
               child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentDirectional.centerStart,
-                      end: AlignmentDirectional.centerEnd,
-                      colors: [
-                        NightMatchColors.card,
-                        NightMatchColors.card.withValues(alpha: 0.62),
-                        NightMatchColors.card.withValues(alpha: 0.14),
-                      ],
-                      stops: const [0.36, 0.72, 1.0],
-                    ),
-                  ),
+                child: Opacity(
+                  opacity: 0.7,
+                  child: GameBackdrop(gameType: gameType),
                 ),
               ),
             ),
@@ -114,27 +84,18 @@ class SquadGameHeroCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Text(
-                            wordmark,
-                            style: context.matchText.digits.copyWith(
-                              fontSize: wordmarkSize,
-                              height: 1.05,
-                              letterSpacing: 1.2,
-                              shadows: [
-                                Shadow(
-                                  blurRadius: 14,
-                                  color: NightMatchColors.pitchNight.withValues(
-                                    alpha: 0.75,
-                                  ),
-                                ),
-                              ],
+                        SizedBox(
+                          height: 44,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: GameWordmark(
+                              gameType: gameType,
+                              scale: 0.62,
                             ),
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(subtitle, style: context.matchText.caption),
+                        Text(name, style: context.matchText.label),
                         const SizedBox(height: 4),
                         Text(
                           hook,
@@ -164,8 +125,10 @@ class SquadGameHeroCard extends StatelessWidget {
               top: 6,
               end: 6,
               child: SquadGameGuideButton(
-                buttonKey: Key('squad-guide-$wordmark'),
-                semanticLabel: l10n.playCardHowToPlayLabel(subtitle),
+                buttonKey: Key(
+                  'squad-guide-${findGameBrand(gameType).wordmark}',
+                ),
+                semanticLabel: l10n.playCardHowToPlayLabel(name),
                 onPressed: onShowHowToPlay,
               ),
             ),
