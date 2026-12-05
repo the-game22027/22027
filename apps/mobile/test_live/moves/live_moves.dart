@@ -9,6 +9,7 @@ import 'live_game_moves.dart';
 import 'mines_moves.dart';
 import 'radar_moves.dart';
 import 'reveal_moves.dart';
+import 'siege_moves.dart';
 import 'thread_moves.dart';
 import 'vault_moves.dart';
 
@@ -26,7 +27,8 @@ class LiveMoves {
       bridge = BridgeMoves(context),
       thread = ThreadMoves(context),
       highPress = HighPressMoves(context),
-      radar = RadarMoves(context);
+      radar = RadarMoves(context),
+      siege = SiegeMoves(context);
 
   final FirstMoverMoves firstMover;
   final RevealMoves reveal;
@@ -39,6 +41,7 @@ class LiveMoves {
   final ThreadMoves thread;
   final HighPressMoves highPress;
   final RadarMoves radar;
+  final SiegeMoves siege;
 
   late final _games = <LiveGameMoves>[
     reveal,
@@ -51,6 +54,7 @@ class LiveMoves {
     thread,
     highPress,
     radar,
+    siege,
   ];
 
   /// Rock-paper-scissors before the first round, then the move of whichever game is playing.
