@@ -361,6 +361,7 @@ Test vectors (both implementations must pass them):
 | `BRIDGE` | the 16 clubs of the board | a league when at least `--topic-board-share` of the clubs are in it |
 | `HIGH_PRESS` | the base card | the club's league for a club card, the league for a league card, the competition for an honour card |
 | `RADAR` | the pool | the pool's own topic (a `RADAR` line exists per topic, `08` §22.4) |
+| `FORGED` | the match | its competition (`08` §25.6) |
 | `EXCLUSIVE` | the three lists | as `AUCTION`, for each list; the line gets the tags its lists share |
 
 - **Counted, not guessed:** `kb bundle` prints rounds per topic × game type × difficulty. A topic with fewer rounds than a battle needs is still written; the app hides it (08 §8, `GET /v1/battle-topics` counts).
@@ -521,6 +522,8 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 - **Honours:** Champions League titles from finals with lineups, World Cup status from the Fjelstul squads and appearances, and the Ballon d'Or from a hand-curated table (`data/kb_overrides/ballon_dor.csv`, reviewed by the product owner).
 - **No API-Football data** (product owner, 2026-11-30; ADR-0034 on hold): Champions League titles come from finals with lineups and the curated winners table crossed with dated spells (`data/kb_overrides/ucl_winners.csv`), with a reviewed per-player override file for what stays uncertain.
 - **`kb bundle --radar-min-pool 60 --exclusives N --exclusive-min-answers 8`** writes the profiles, the `RADAR` pool lines and the `EXCLUSIVE` lines, and prints the `08` §22.4 measurement. The `EXCLUSIVE` list kind `COMPETITION_COACHES` waits until coaches are in the knowledge base (§5.10 N7 note); the other kinds use our own sources.
+
+**N15 slice: forged match cards (designed 2026-12-05).** For `FORGED` (`08` §25.6): `kb bundle --forged-cards N` (0 = every qualifying match) writes one line per complete match card from `core.match`, `core.goal` and `core.lineup_slot`, with the qualification checks and the competition list of `08` §25.6 (`--forged-competitions`, `--forged-min-famous-share`). `kb forged:measure` prints the qualifying matches per competition and stage, read-only. No new source and no KB schema change.
 
 **D.3d: typed match tables (resolved).**
 - `core.competition` (ref, kind `LEAGUE` | `CUP` | `INTERNATIONAL`, tier, country) and `core.edition` (competition, season label, final year, winner, runner-up, host).

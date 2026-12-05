@@ -26,6 +26,7 @@ Every number in this file is configuration (per game type), never a constant. Na
 | `RADAR` (الرادار) | Hide and hunt at the same time, readings computed from player facts (N12, §22; designed) | Each player's dealt cards; a six-tile reading per guess | The player the opponent hid | 2 |
 | `EXCLUSIVE` (انفرادة) | Secret entries, scored only when nobody else in the room wrote them (N13, §23; designed) | A list title and its answer count | Names of the list nobody else wrote; «قريتك» reads a friend | 3..`maxPlayers`, rooms only |
 | `WHO_HOLDS` (مين معاه؟) | Open-ended card table with timed tile flips and live guessing (N14, §24; ADR-0038) | Each card's chosen shown condition, then one face-down tile every `flipMs` | The famous player behind a rival's card | 3..`maxPlayers`, rooms only, plays alone |
+| `FORGED` (مضروبة) | Forge one name on a real match card, check the card forged for you, both at once (N15, §25) | A real match card: score, goals, lineups, captains, bench | The forged name and the truth, or "clean" | 2 |
 
 The new game types (DEC-68, plus `ONE_TWO` chosen on 2026-11-20) are designed one by one in track N; §9 holds what they share. A battle has **one** game type, chosen when it is created: by the queue the player joined (DEC-59), or by the host in a room. A battle is `roundCount` rounds of that game (DEC-31, per game type).
 
@@ -348,6 +349,7 @@ Implementation notes (N0, built 2026-11-19):
 | `GRID`, `MINES`, `HEX`, `TIME_MACHINE`, `AUCTION`, `ONE_TWO`, `BRIDGE` | `RPS` | One player moves, picks, bids or passes first |
 | `VAULT`, `THREAD`, `LINEUP`, `RADAR` | `NONE` | Both players race on the same content at the same time (`RADAR`: each on the other's hidden player) |
 | `EXCLUSIVE` | `NONE` | Everyone writes at the same time; the captain order is part of the battle |
+| `FORGED` | `NONE` | Both players forge and check at the same time (§25.3) |
 | Reveal and buzz | `NONE` | The first buzz decides, not a turn order |
 
 ### 9.2 Shared rule helpers
@@ -1257,6 +1259,7 @@ Rules chosen by the product owner on 2026-11-21 (DEC-58): everyone but the impos
 | `IMPOSTER` | 4 to `maxPlayers` (owner, 2026-11-21) | With 3, two clues give the imposter away too easily |
 | `GRID`, `MINES`, `AUCTION`, `HEX`, `LINEUP`, `ONE_TWO`, `BRIDGE` | exactly 2 | Turn-based duels |
 | `RADAR` | exactly 2 (rooms of 3+ are DEC-93 e) | Each player hides for the other |
+| `FORGED` | exactly 2 (rooms of 3+ not designed) | Each player forges for the other (§25.1) |
 | `EXCLUSIVE` | 3 to `maxPlayers`, rooms only (DEC-94 d) | With two players clashes are too rare |
 | `WHO_HOLDS` | 3 to `maxPlayers`, rooms only, plays alone (DEC-97, ADR-0038) | One open round ended by the host; 3+ cards keep the table tense |
 
@@ -1966,3 +1969,93 @@ Per-seat states:
 5. **REST contract:** OpenAPI snapshot + regenerated Dart API client.
 6. **Mobile data layer:** `GameType.whoHolds`, freezed state, events, reducer, parsers, snapshot reader, actions, registry, `playsAlone` room setup, reducer tests.
 7. **Mobile screens & live test:** `MeenWorld`, `MeenCard` (with 3D flip), `MeenIntro`, `MeenPick` (all states), `MeenPlay` (all states + star dialog), `MeenEnd`, goldens (ar/en), `test_live/who_holds_room_live_test.dart`, learn cards.
+
+## 25. `FORGED` (مضروبة, N15)
+
+Chosen by the product owner on 2026-12-05 (DEC-99; artboards `Forged*.dc.html`, canvas page `forged`). Each player gets a **real match card** and forges one name on the card the opponent will check; at the same time each checks the card the opponent forged for them. Both play at once, so there is no first mover.
+
+### 25.1 Where it plays
+
+- **Exactly 2 players** (§18.1): random matchmaking (single-game queue), the Play tab and GameSetup, and rooms of exactly 2. Rooms of 3 or more are not designed.
+- **Not in the random segment pool** by default (DEC-99 a). Matchmaking falls back to a bot (§25.7).
+- `roundCount` rounds (default 3, DEC-99 b). The battle is won on total points (the engine's scores, §6).
+
+### 25.2 The card
+
+One real match: a title (competition, stage and season, in each locale), the date, the home and away team, the score (with extra time and the shootout when there was one), the goals in minute order (`minute`, `team`, `scorer`, `assist` or none, `penalty`, `ownGoal`), and per team the 11 starters (shirt number, line, exactly one `captain`) and the bench.
+
+Every forgeable name is a **card slot** with a stable id, computed the same way by the server and the app from the card:
+- `G<i>S` the scorer of goal `i`, `G<i>A` its assister (only when the goal has one); own goals have no forgeable slot;
+- `H<j>` / `A<j>` the home / away starter `j` (0..10);
+- `HC` / `AC` the home / away captain.
+
+### 25.3 A round
+
+```mermaid
+stateDiagram-v2
+  [*] --> FORGE: round:start, then forged:forge to each (the true card going to the opponent)
+  FORGE --> INVESTIGATE: both forged (or forgeDeadlineAt: the server forges a random legal lie)
+  INVESTIGATE --> [*]: both gave a verdict (or investigateDeadlineAt), round:result
+```
+
+1. **Deal:** two different cards, one per player; a card is dealt once per battle.
+2. **Forge (`forgeMs`, 25 s):** each player sees the **true** card the opponent will check, and changes one name, or sends it clean with the bluff tool (§25.5). Legal lies, judged by the answer checker against the card's squads (§25.6):
+   - a scorer or assister slot: any other player of **that goal's team in that match** (starters or bench);
+   - a starter slot: a **bench** player of the same team; the captain's starter slot cannot be swapped (`CAPTAIN_CANNOT_BE_SWAPPED`);
+   - a captain slot: another **starter** of the same team, who then wears the armband.
+   Refusals keep the window open: `NOT_FORGEABLE`, `CAPTAIN_CANNOT_BE_SWAPPED`, `LIE_NOT_IN_MATCH`, `LIE_IS_THE_TRUTH`, `ALREADY_FORGED`, `NOT_FORGING`, `EMPTY_ANSWER`. At the deadline the server forges a random legal lie for whoever has not (DEC-99 c), preferring a starter slot.
+3. **Investigate (`investigateMs`, 35 s):** when both forges are in (or at the deadline), each player gets the card the opponent forged for them. The lie looks exactly like a true name. One verdict: accuse a slot and type the real name, or call the card clean. The lens tool may come first (§25.5). Refusals: `ALREADY_ANSWERED`, `UNKNOWN_SLOT`, `NOT_INVESTIGATING`, `EMPTY_ANSWER`. No verdict by the deadline counts as fooled.
+4. **Reveal:** both cards flip; the forged name gets the stamp with the truth beside it.
+
+### 25.4 Points per round (all Pending in DEC-99 d)
+
+| The investigator's verdict | Forged card | Clean card |
+|---|---|---|
+| Accused the forged slot and named the truth | investigator `foundAndNamed` (3) | — |
+| Accused the forged slot, wrong name | investigator `foundOnly` (1) | — |
+| Accused another slot | forger `fooled` (2) | forger `fooled` (2) |
+| Called it clean | forger `fooled` (2) | investigator `cleanCalled` (3) |
+| No verdict | forger `fooled` (2) | forger `fooled` (2) |
+
+Both directions are scored each round. `winnerParticipantIds` of `round:result` holds the player with more points in that round (empty on a tie).
+
+### 25.5 Tools (once per battle each, DEC-99 f)
+
+- **«سيبه نضيف» (`CLEAN_BLUFF`):** as forger, send the card unchanged; it is your forge for the round.
+- **«العدسة» (`LENS`):** as investigator, before your verdict, learn the forged part of your card: `GOALS`, `LINEUP`, `CAPTAIN` or `CLEAN`. Never the slot. Only you learn it.
+
+### 25.6 Content and generator
+
+| `gameType` | Content | Accepted answers |
+|---|---|---|
+| `FORGED` | `{ title: { en, ar }, date, home, away, score: { home, away, extraTime, shootout: { home, away } \| null }, goals: [{ minute, team: HOME \| AWAY, scorer, assist \| null, penalty, ownGoal }], lineups: { home: { starters: [{ player, shirtNumber, line, captain } ×11], bench: [player] }, away: … } }` | Slot 0: home squad (starters and bench); 1: away squad; 2: home bench; 3: away bench; 4: home starters; 5: away starters |
+
+The squads in slots 0..5 are what judges every typed name: a lie is judged against the slot its rule allows (§25.3 step 2), and a typed truth against the squad of the forged slot's team, then compared with the true player.
+
+Generator (`kb bundle --forged-cards N`, 07 §5.8), from the D.3 match tables (`core.match`, `core.goal`, `core.lineup_slot`). A match qualifies only when it is usable; each team has 11 linked starters, at least one linked bench player and exactly one captain among its starters; the goal rows equal the score; every scorer and assister is linked and in his team's squad (an own goal's scorer in the other team's squad). Default competitions: the knockout stages (`ROUND_OF_16` to `FINAL`) of the Champions League, Europa League, UEFA Super Cup, Supercopa de España, Copa del Rey and FA Cup (`--forged-competitions`), with at least `--forged-min-famous-share` (0.6) of the 22 starters eligible under the fame gate (`config/fame.toml`). Difficulty 1–5 from that famous share and the stage (finals easiest). Topics: the competition. Keys: `forged:` plus the match id.
+
+**Measured on 2026-12-05 (dev knowledge base):** 496 matches qualify, seasons 2013–2026 (Champions League 11 finals, 48 semi-finals, 85 quarter-finals, 146 round of 16; Supercopa 26; Europa League 86; FA Cup 33; Copa del Rey 48; Super Cup 11). World Cup lineups have no bench or captain in our data, and there is no lineup data before 2013.
+
+### 25.7 Bot
+
+- **Forge:** a random legal lie: a starter 50%, an assist 25%, a scorer 15%, the captain 10% (falling back to any forgeable kind); the clean bluff once, in a random round, with 30% chance.
+- **Investigate:** it finds the forged slot with a chance per part (scorer 0.85, assist 0.45, starter 0.55, captain 0.6) times its profile's `knowsAnswerByDifficulty` at the card's difficulty, and then names the truth with the same chance; otherwise it accuses a random slot or calls the card clean (half each). It uses the lens once, when its chance is under one half. It answers after `typingDelayMs`.
+
+### 25.8 Configuration (`gameTypes.FORGED`)
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `roundCount` | 3 | DEC-99 b |
+| `firstMover` | `NONE` | decided: simultaneous |
+| `forgeMs`, `investigateMs` | 25000, 35000 | DEC-99 e |
+| `points.foundAndNamed`, `foundOnly`, `fooled`, `cleanCalled` | 3, 1, 2, 3 | DEC-99 d |
+| `tools.cleanBluff`, `tools.lens` (uses per battle) | 1, 1 | DEC-99 f |
+| `bot.forgeWeights`, `bot.findChance`, `bot.cleanBluffChance` | as §25.7 | DEC-99 g |
+| Random segment pool | not in it | DEC-99 a |
+
+### 25.9 Build order (N15)
+
+1. **Design and contract:** this section, `WEBSOCKET.md` rows and §8e, DEC-99, ROADMAP N15, GLOSSARY, 07 §5.8.
+2. **Data:** the generator, `kb forged:measure`, the bundle.
+3. **Backend:** content, rules, runner, bot, gateway, config, e2e (with a leak test: the investigator receives nothing about the forge before `round:result`, except their own lens answer).
+4. **Mobile:** data layer, then the screens from the artboards, then the Play tab.

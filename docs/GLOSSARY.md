@@ -19,13 +19,15 @@
 | **Ended at** | Authoritative match end time from the provider; basis for the MOTM window |
 | **Quiz battle / Battle** | One real-time trivia game between 2..N participants, run by one server-side engine. The only quiz mode (ADR-0010). There is no Daily Quiz and no solo mode |
 | **Battle mode** | How participants were brought together: `MATCHMAKING` (random 1v1, maybe with a bot) or `ROOM` |
-| **Game type** | Which game a battle plays: `BUZZER`, `CAREER`, `WHO_IS_PLAYER`, `GRID`, `IMPOSTER` and the track N games (`MINES` … `HIGH_PRESS`, `RADAR`, `EXCLUSIVE`, `WHO_HOLDS`; 08 §1) (ADR-0015). Independent of the battle mode |
+| **Game type** | Which game a battle plays: `BUZZER`, `CAREER`, `WHO_IS_PLAYER`, `GRID`, `IMPOSTER` and the track N games (`MINES` … `HIGH_PRESS`, `RADAR`, `EXCLUSIVE`, `WHO_HOLDS`, `FORGED`; 08 §1) (ADR-0015). Independent of the battle mode |
 | **مين معاه؟ (`WHO_HOLDS`)** | Rooms-only open-ended card game (N14, 08 §24, ADR-0038): players hide famous footballers behind 2 conditions, tiles flip on a live server ticker, players guess rivals' cards to earn stars, and the room host ends the match |
 | **Card (كارت)** | In `WHO_HOLDS`, a player's active secret footballer on the table, with a battle-unique `cardNo`, one shown condition, and 7 tiles (the 6 radar facts plus the hidden condition) |
 | **Shown condition (الشرط الظاهر)** | In `WHO_HOLDS`, the one condition out of the seat's pair that the owner chose to display face-up on their card; the other becomes the 7th face-down tile |
 | **Flip (قلبة معلومة)** | In `WHO_HOLDS`, the server ticker revealing one uniformly chosen face-down tile on one uniformly chosen table card every `flipMs` |
 | **Survival (صمود الكارت)** | In `WHO_HOLDS`, when a card's 7th tile opens and nobody names the player during `survivalGraceMs`: the owner scores `points.survived` (+2), the card reveals, and the owner re-picks |
 | **Star (نجمة ★)** | In `WHO_HOLDS`, awarded when a player's counter reaches `starAt` (15), resetting every player's counter to 0; final room placements are decided by stars only |
+| **Forge, investigate (مضروبة)** | The two phases of a `FORGED` round: each player changes one name on the real match card going to the opponent (forge), then checks the card forged for them and accuses a name or calls it clean (investigate) (08 §25.3) |
+| **Lens (العدسة)** | A `FORGED` tool, once per battle: tells the investigator which part of the card was forged (goals, lineup, captain) or that it is clean, never the name (08 §25.5) |
 | **Reading (الرادار)** | `RADAR`'s answer to a guess: six tiles comparing the guessed player with the hidden one, each `HIT`, `NEAR` or `MISS`, with an arrow on the number tiles (08 §22.2). The opponent sees only the colours |
 | **Radar profile** | The six facts `RADAR` compares for one player (nation and continent, line, birth year, Champions League titles, World Cup status, Ballon d'Or), carried on the player facts; a player with a null field is never dealt (07 §5.4) |
 | **Exclusive / clash (انفرادة / تصادم)** | In `EXCLUSIVE`, a right name that nobody else in the room wrote (it scores) / a right name that two or more players wrote (it scores nothing) (08 §23.1) |
