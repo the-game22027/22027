@@ -225,6 +225,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/clamp-for-display-never-for-rules](mobile/clamp-for-display-never-for-rules.md) | N2 | A control may keep a number sensible to show; the server still judges it |
 | [mobile/show-each-player-their-own-truth](mobile/show-each-player-their-own-truth.md) | P8b | Hidden roles: show what this player was sent, never fill the gap |
 | [mobile/show-server-utc-in-local-time](mobile/show-server-utc-in-local-time.md) | M2 | UTC in models and comparisons, local time only in text; pin goldens to local times |
+| [mobile/subset-display-fonts](mobile/subset-display-fonts.md) | M2 | Ship only the letters a logo font will ever draw |
 | [mobile/retheme-with-one-mapping](mobile/retheme-with-one-mapping.md) | M2 | Change a whole palette: tokens by job, one old→new mapping for every generated asset |
 | [mobile/wireless-debugging-and-adb-reverse](mobile/wireless-debugging-and-adb-reverse.md) | M0 | The phone calls the laptop's backend at `localhost` through the ADB link |
 | [mobile/a-ripple-needs-a-material-above-the-fill](mobile/a-ripple-needs-a-material-above-the-fill.md) | M2 | A press ripple hidden by a card's fill: where the Material must sit |
