@@ -2092,6 +2092,14 @@
    "y": 1360,
    "title": "GameArt",
    "page": "rebrand"
+  },
+  "SquadGamesNext.dc.html": {
+   "w": 390,
+   "h": 1180,
+   "x": 2320,
+   "y": 0,
+   "title": "الشلة · ألعاب اللمّة الجديدة",
+   "page": "rebrand"
   }
  },
  "createdOnFiles": {
@@ -3209,7 +3217,8 @@
   "GameSetupNextBuzz.dc.html",
   "GameSetupNextImposter.dc.html",
   "GameCard.dc.html",
-  "GameArt.dc.html"
+  "GameArt.dc.html",
+  "SquadGamesNext.dc.html"
  ],
  "pages": [
   {
