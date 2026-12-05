@@ -38,6 +38,7 @@ const ANSWERING_ACTIONS = new Set([
   'EXCLUSIVE_WRITE',
   'WHO_HOLDS_GUESS',
   'FORGED_ACCUSE',
+  'SIEGE_MOVE',
 ]);
 
 // HIGH_PRESS: a pot won because the other side's proof failed, or its turn ran out, proves nothing (08 §20.6).

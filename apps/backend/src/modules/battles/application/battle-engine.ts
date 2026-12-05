@@ -550,7 +550,7 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
-  /** `forged:forge`, `lens`, `accuse` and `clean` (08 §25, WEBSOCKET.md §3). */
+  /** `forged:forge`, `lens`, `accuse` and `clean` (08 §26, WEBSOCKET.md §3). */
   sendForgedCommand(
     battleId: string,
     userId: string,
@@ -602,6 +602,21 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
   ): Promise<Ack> {
     return this.withBattle(battleId, clientMsgId, (battle) =>
       battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
+  /** `siege:move` (08 §25.5, WEBSOCKET.md §3). */
+  sendSiegeMove(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    cell: { row: number; col: number },
+    text: string,
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, { type: 'SIEGE_MOVE', cell, answer: { text } }, clientMsgId),
     );
   }
 

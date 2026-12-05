@@ -68,3 +68,54 @@ flutter:
           weight: 600
         - asset: assets/fonts/Oswald-700.ttf
           weight: 700
+    # The games' wordmarks (assets/LICENSES.md): Latin capitals only.
+    - family: Bungee
+      fonts:
+        - asset: assets/fonts/wordmarks/Bungee.ttf
+    - family: BlackOpsOne
+      fonts:
+        - asset: assets/fonts/wordmarks/BlackOpsOne.ttf
+    - family: RubikMonoOne
+      fonts:
+        - asset: assets/fonts/wordmarks/RubikMonoOne.ttf
+    - family: SairaStencilOne
+      fonts:
+        - asset: assets/fonts/wordmarks/SairaStencilOne.ttf
+    - family: AbrilFatface
+      fonts:
+        - asset: assets/fonts/wordmarks/AbrilFatface.ttf
+    - family: VT323
+      fonts:
+        - asset: assets/fonts/wordmarks/VT323.ttf
+    - family: RussoOne
+      fonts:
+        - asset: assets/fonts/wordmarks/RussoOne.ttf
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/wordmarks/Anton.ttf
+    - family: Righteous
+      fonts:
+        - asset: assets/fonts/wordmarks/Righteous.ttf
+    - family: ArchivoBlack
+      fonts:
+        - asset: assets/fonts/wordmarks/ArchivoBlack.ttf
+    - family: BungeeOutline
+      fonts:
+        - asset: assets/fonts/wordmarks/BungeeOutline.ttf
+    - family: BebasNeue
+      fonts:
+        - asset: assets/fonts/wordmarks/BebasNeue.ttf
+    - family: Orbitron
+      fonts:
+        - asset: assets/fonts/wordmarks/Orbitron.ttf
+          weight: 800
+    - family: Monoton
+      fonts:
+        - asset: assets/fonts/wordmarks/Monoton.ttf
+    - family: AlfaSlabOne
+      fonts:
+        - asset: assets/fonts/wordmarks/AlfaSlabOne.ttf
+    - family: Cinzel
+      fonts:
+        - asset: assets/fonts/wordmarks/Cinzel.ttf
+          weight: 900

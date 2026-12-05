@@ -45,6 +45,10 @@ export const MAX_BRIDGE_SIZE = 5;
 export const MIN_THREAD_ROOMS = 3;
 export const MAX_THREAD_ROOMS = 7;
 export const MAX_THREAD_TEXT_LENGTH = 300;
+export const MIN_SIEGE_SIZE = 3;
+export const MAX_SIEGE_SIZE = 7;
+export const MAX_SIEGE_TITLE_LENGTH = 200;
+export const MAX_SIEGE_CLUB_NAME_LENGTH = 100;
 
 /**
  * The two clubs of every line of a bridge board, numbered as the battle numbers them (08 §16.1): horizontal lines
@@ -405,6 +409,50 @@ function findGameShapeProblems(content: GameContent): string[] {
       problems.push(...findSingleSlotProblems(answers));
       break;
     }
+    case 'SIEGE': {
+      if (!Number.isInteger(body.size) || body.size < MIN_SIEGE_SIZE || body.size > MAX_SIEGE_SIZE) {
+        problems.push(`a siege board is ${MIN_SIEGE_SIZE} to ${MAX_SIEGE_SIZE} cells wide`);
+        break;
+      }
+      const cellCount = body.size * body.size;
+      if (body.cells.length !== cellCount) {
+        problems.push(`a siege board of size ${body.size} has ${cellCount} cells`);
+      }
+      const locales = Object.keys(body.cells[0]?.title ?? {})
+        .sort()
+        .join();
+      body.cells.forEach((cell, index) => {
+        if (Object.keys(cell.title).sort().join() !== locales) {
+          problems.push(`siege cell ${index + 1} must have a title in exactly the locales of cell 1`);
+        }
+        if (Object.keys(cell.club.name).sort().join() !== locales) {
+          problems.push(`siege cell ${index + 1} must have a club name in exactly the locales of cell 1`);
+        }
+        for (const [locale, title] of Object.entries(cell.title)) {
+          checkText(problems, `siege cell ${index + 1} ${locale} title`, title, MAX_SIEGE_TITLE_LENGTH);
+        }
+        for (const [locale, name] of Object.entries(cell.club.name)) {
+          checkText(problems, `siege cell ${index + 1} ${locale} club name`, name, MAX_SIEGE_CLUB_NAME_LENGTH);
+        }
+        if (cell.kind === 'LEAGUE_GOALS') {
+          if (cell.threshold === null || !Number.isInteger(cell.threshold) || cell.threshold <= 0) {
+            problems.push(`siege cell ${index + 1} LEAGUE_GOALS needs a positive integer threshold`);
+          }
+        } else if (cell.threshold !== null) {
+          problems.push(`siege cell ${index + 1} threshold is only for LEAGUE_GOALS`);
+        }
+        const answer = answers.find((slot) => slot.slot === index);
+        if (!answer || answer.entities.length === 0) problems.push(`siege cell ${index} has no valid player`);
+      });
+      const pairs = body.cells.map((cell) => `${cell.club.id}:${cell.kind}`);
+      for (const repeated of findRepeatedValues(pairs)) {
+        problems.push(`siege cell ${repeated} appears twice on the board`);
+      }
+      if (answers.some((answer) => answer.slot < 0 || answer.slot >= cellCount)) {
+        problems.push(`siege answer slots must be 0 to ${cellCount - 1}`);
+      }
+      break;
+    }
   }
   return problems;
 }
@@ -498,6 +546,9 @@ export function findCatalogReferenceProblems(
     case 'BRIDGE':
       body.clubs.forEach((club, index) => expect(club, 'CLUB', `board club ${index + 1}`));
       break;
+    case 'SIEGE':
+      body.cells.forEach((cell, index) => expect(cell.club.id, 'CLUB', `siege cell ${index + 1} club`));
+      break;
   }
   return problems;
 }
@@ -513,7 +564,7 @@ export function findRepeatedValues(values: readonly string[]): string[] {
   return [...repeated];
 }
 
-/** A FORGED line holds two cards; card k owns slots 6k..6k+5 (08 §25.6). */
+/** A FORGED line holds two cards; card k owns slots 6k..6k+5 (08 §26.6). */
 export const FORGED_CARDS_PER_LINE = 2;
 export const FORGED_SLOTS_PER_CARD = 6;
 

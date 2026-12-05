@@ -1,6 +1,6 @@
 import 'package:the_game/core/models/entity_ref.dart';
 
-/// The part of a card a lie was put in (`08` §25.5); [clean] only as a lens answer.
+/// The part of a card a lie was put in (`08` §26.5); [clean] only as a lens answer.
 enum ForgedPart { goals, lineup, captain, clean, unknown }
 
 ForgedPart findForgedPartByCode(String? code) => switch (code) {
@@ -14,7 +14,7 @@ ForgedPart findForgedPartByCode(String? code) => switch (code) {
 enum ForgedTeam { home, away }
 
 /// One goal on a card. Its scorer's slot is `G<index>S`, its assister's `G<index>A`
-/// (`08` §25.2); an own goal is shown but never forged.
+/// (`08` §26.2); an own goal is shown but never forged.
 class ForgedGoal {
   const ForgedGoal({
     required this.index,

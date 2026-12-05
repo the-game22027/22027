@@ -20,6 +20,7 @@ export const GAME_TYPES = [
   'EXCLUSIVE',
   'WHO_HOLDS',
   'FORGED',
+  'SIEGE',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -95,6 +96,17 @@ export interface HexCell {
 export const LINEUP_LINES = ['GK', 'DEF', 'MID', 'FWD'] as const;
 export type LineupLine = (typeof LINEUP_LINES)[number];
 
+export const SIEGE_CELL_KINDS = ['UCL_WINNER', 'BALLON_DOR', 'WORLD_CUP_WINNER', 'LEAGUE_GOALS'] as const;
+export type SiegeCellKind = (typeof SIEGE_CELL_KINDS)[number];
+
+/** One cell of a SIEGE board (08 §25.4): a club plus a career condition, answered by a player. */
+export interface SiegeCell {
+  club: { id: string; name: LocalizedText };
+  kind: SiegeCellKind;
+  title: LocalizedText;
+  threshold: number | null;
+}
+
 /** One slot of a LINEUP formation (08 §14.4): where it is drawn and who started there. */
 export interface LineupSlot {
   line: LineupLine;
@@ -107,7 +119,7 @@ export interface LineupSlot {
 
 export type ForgedSide = 'HOME' | 'AWAY';
 
-/** One starter on a FORGED card (08 §25.2), in drawing order. */
+/** One starter on a FORGED card (08 §26.2), in drawing order. */
 export interface ForgedStarter {
   player: string;
   shirtNumber: number | null;
@@ -125,7 +137,7 @@ export interface ForgedGoal {
   ownGoal: boolean;
 }
 
-/** One real match as a FORGED card shows it (08 §25.2). */
+/** One real match as a FORGED card shows it (08 §26.2). */
 export interface ForgedCardContent {
   title: LocalizedText;
   date: string | null;
@@ -171,8 +183,10 @@ export type GameBody =
   | { gameType: 'RADAR'; pool: { topic: string | null } }
   /** Secret entries scored when nobody else wrote them (08 §23.4): the same three lists as AUCTION. */
   | { gameType: 'EXCLUSIVE'; lists: AuctionList[] }
-  /** Two real match cards, one per player (08 §25.6): card k's squads, benches and starters are slots 6k..6k+5. */
-  | { gameType: 'FORGED'; cards: ForgedCardContent[] };
+  /** Two real match cards, one per player (08 §26.6): card k's squads, benches and starters are slots 6k..6k+5. */
+  | { gameType: 'FORGED'; cards: ForgedCardContent[] }
+  /** A club × condition grid of size² cells (08 §25.4): slot `row * size + col` holds that cell's players. */
+  | { gameType: 'SIEGE'; size: number; cells: SiegeCell[] };
 
 /** Accepted answers of one slot: slot 0 for reveal games, 0..8 for grid cells (row * 3 + col). */
 export interface AnswerSlot {
@@ -247,6 +261,10 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
             cell.questions.every((question) => question.title[locale] !== undefined),
         ),
       ).sort();
+    case 'SIEGE':
+      return LOCALES.filter((locale) =>
+        body.cells.every((cell) => cell.title[locale] !== undefined && cell.club.name[locale] !== undefined),
+      ).sort();
     case 'CAREER':
     case 'GRID':
     case 'MINES':
@@ -284,6 +302,8 @@ export function summaryTextOfQuestion(content: QuestionContent, locale: Locale):
       return body.cards.map((card) => card.title[locale] ?? '').join(' · ');
     case 'THREAD':
       return body.rooms.map((room) => room.text[locale] ?? '').join(' · ');
+    case 'SIEGE':
+      return body.cells.map((cell) => cell.title[locale] ?? '').join(' · ');
     case 'CAREER':
     case 'GRID':
     case 'MINES':

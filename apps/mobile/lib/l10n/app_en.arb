@@ -272,7 +272,7 @@
   },
   "squadInviteDismissTooltip": "Not now",
   "squadInviteJoinButton": "Join",
-  "squadInviteTitle": "{name} invites you to a room",
+  "squadInviteTitle": "{name} opened a room",
   "@squadInviteTitle": {
     "placeholders": {
       "name": {
@@ -290,7 +290,7 @@
   "squadTabFriends": "Friends",
   "squadTabLeagues": "Leagues",
   "squadTitle": "Squad",
-  "playAuctionName": "The auction",
+  "playAuctionName": "All In",
   "@playAuctionName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -318,7 +318,7 @@
   "@playBackToGamesButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playBridgeName": "The bridge",
+  "playBridgeName": "Bridge",
   "@playBridgeName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -338,7 +338,7 @@
   "@playBridgeTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playBuzzerName": "Buzzer",
+  "playBuzzerName": "Buzz",
   "@playBuzzerName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -373,10 +373,6 @@
   "playCardHookExclusive": "Write the name nobody else in the room will",
   "@playCardHookExclusive": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
-  },
-  "playCardHookForged": "Forge a match card for your rival, catch the one forged for you",
-  "@playCardHookForged": {
-    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
   },
   "playCardHookGrid": "Each cell is two clubs.. a player for both",
   "@playCardHookGrid": {
@@ -444,7 +440,7 @@
       }
     }
   },
-  "playExclusiveName": "Exclusive",
+  "playExclusiveName": "Solo",
   "@playExclusiveName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -468,26 +464,6 @@
   "@playExit": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playForgedName": "Forged",
-  "@playForgedName": {
-    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
-  },
-  "playForgedStep1": "Each of you gets a real match card. The competition, the score and the goal minutes are locked.",
-  "@playForgedStep1": {
-    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
-  },
-  "playForgedStep2": "Forge one name on your rival's card: a scorer, an assist, a starter or the captain, from the same team in that match.",
-  "@playForgedStep2": {
-    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
-  },
-  "playForgedStep3": "On the card forged for you: tap the fake name and type the real one, or call it clean. One try.",
-  "@playForgedStep3": {
-    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
-  },
-  "playForgedTagline": "Forge a card, catch theirs",
-  "@playForgedTagline": {
-    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
-  },
   "playFriendsRoomButton": "Friends room",
   "@playFriendsRoomButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
@@ -500,7 +476,7 @@
   "@playGamesTitle": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playGridName": "Tic-tac-toe",
+  "playGridName": "Grid",
   "@playGridName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -524,7 +500,7 @@
   "@playHaveCodeButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playHexName": "The attack",
+  "playHexName": "Hex",
   "@playHexName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -544,7 +520,7 @@
   "@playHexTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playHighPressName": "High press",
+  "playHighPressName": "Press",
   "@playHighPressName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -564,11 +540,11 @@
   "@playHighPressTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playImposterName": "The imposter",
+  "playImposterName": "Imposter",
   "@playImposterName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playImposterRoomsOnly": "The imposter is played in rooms only, with 4 players or more.",
+  "playImposterRoomsOnly": "Imposter is played in rooms only, with 4 players or more.",
   "@playImposterRoomsOnly": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -588,7 +564,7 @@
   "@playImposterTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playLineupName": "The lineup",
+  "playLineupName": "Fake XI",
   "@playLineupName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -608,7 +584,7 @@
   "@playLineupTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playMinesName": "Mines",
+  "playMinesName": "Trap",
   "@playMinesName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -632,7 +608,7 @@
   "@playNowButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playOneTwoName": "One-two",
+  "playOneTwoName": "One-Two",
   "@playOneTwoName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -713,7 +689,7 @@
   "@playSeatsTwoOrMoreLong": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playThreadName": "The thread",
+  "playThreadName": "Thread",
   "@playThreadName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -737,7 +713,7 @@
   "@playTitle": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playVaultName": "The vault",
+  "playVaultName": "Vault",
   "@playVaultName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -757,7 +733,7 @@
   "@playVaultTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playWhoHoldsName": "Who Holds?",
+  "playWhoHoldsName": "Undercover",
   "@playWhoHoldsName": {
     "description": "Name of WHO_HOLDS."
   },
@@ -777,7 +753,7 @@
   "@playWhoHoldsTagline": {
     "description": "Tagline of WHO_HOLDS."
   },
-  "playWhoIsPlayerName": "Who is it?",
+  "playWhoIsPlayerName": "Mystery",
   "@playWhoIsPlayerName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -2030,7 +2006,7 @@
   "@networkSearchPlaceholder": {
     "description": "Placeholder text inside the Discover tab search field."
   },
-  "networkSubtitle": "Friend requests and people to play with",
+  "networkSubtitle": "New people to play with.. accept them and they join your Squad",
   "@networkSubtitle": {
     "description": "Subtitle under the Discover tab headline."
   },
@@ -2062,23 +2038,23 @@
   "@onboardingBattleDefaultAnswer": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameAuction": "The auction",
+  "onboardingBattleGameAuction": "All In",
   "@onboardingBattleGameAuction": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameBuzzer": "Buzzer",
+  "onboardingBattleGameBuzzer": "Buzz",
   "@onboardingBattleGameBuzzer": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameGrid": "Tiki Taka Toe",
+  "onboardingBattleGameGrid": "Grid",
   "@onboardingBattleGameGrid": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameLineup": "The lineup",
+  "onboardingBattleGameLineup": "Fake XI",
   "@onboardingBattleGameLineup": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameMines": "Mines",
+  "onboardingBattleGameMines": "Trap",
   "@onboardingBattleGameMines": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
@@ -2086,7 +2062,7 @@
   "@onboardingBattleGameMore": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameVault": "The vault",
+  "onboardingBattleGameVault": "Vault",
   "@onboardingBattleGameVault": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
@@ -2098,7 +2074,7 @@
   "@onboardingBattleRivalName": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleRoundLabel": "Buzzer · Round 2",
+  "onboardingBattleRoundLabel": "Buzz · Round 2",
   "@onboardingBattleRoundLabel": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
@@ -2787,10 +2763,6 @@
   "roomUnitExclusive": "A round = a list",
   "@roomUnitExclusive": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
-  },
-  "roomUnitForged": "A round = a card each",
-  "@roomUnitForged": {
-    "description": "Arena (orchestrator's room block, screens-plan \u00a74)."
   },
   "roomUnitGrid": "A round = a 3×3 board",
   "@roomUnitGrid": {
@@ -7247,609 +7219,441 @@
   "@matchDetailsPredictionNone": {
     "description": "Match details screen (09-match-details.md, M2)."
   },
+  "squadSubtitle": "Your friends, and the games made for a group",
+  "@squadSubtitle": {
+    "description": "Subtitle under the Squad tab headline (SquadNext)."
+  },
+  "squadAddFromDiscoverTooltip": "Add friends from Discover",
+  "@squadAddFromDiscoverTooltip": {
+    "description": "Tooltip on the header action button that opens Discover from Squad."
+  },
+  "squadBenchTitle": "On the bench now",
+  "@squadBenchTitle": {
+    "description": "Section title for the friends bench on Squad."
+  },
+  "squadBenchEmptyNote": "No one yet",
+  "@squadBenchEmptyNote": {
+    "description": "Trailing note on the bench header when the squad has no friends yet."
+  },
+  "squadBenchPickHint": "Pick who plays",
+  "@squadBenchPickHint": {
+    "description": "Trailing hint on the bench header when friends can be selected."
+  },
+  "squadBenchPickedNote": "{count} picked · pick who plays",
+  "@squadBenchPickedNote": {
+    "description": "Trailing note on the bench header when friends are picked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadBenchOnlineNote": "{count} free · pick who plays",
+  "@squadBenchOnlineNote": {
+    "description": "Trailing note on the bench header when friend presence is known.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadBenchMeInitials": "Me",
+  "@squadBenchMeInitials": {
+    "description": "Text inside the signed-in player's seat circle on the Squad bench."
+  },
+  "squadBenchMeLabel": "You",
+  "@squadBenchMeLabel": {
+    "description": "Caption under the signed-in player's seat on the Squad bench."
+  },
+  "squadBenchAddLabel": "Add",
+  "@squadBenchAddLabel": {
+    "description": "Caption under the dashed add-friend circle on the Squad bench."
+  },
+  "squadBenchStatusFree": "Free",
+  "@squadBenchStatusFree": {
+    "description": "Bench seat status for an online friend."
+  },
+  "squadBenchStatusInRoom": "In room",
+  "@squadBenchStatusInRoom": {
+    "description": "Bench seat status for a friend currently in a room."
+  },
+  "squadBenchStatusPicked": "Picked",
+  "@squadBenchStatusPicked": {
+    "description": "Bench seat status when a friend is picked for the next room."
+  },
+  "squadBenchPickSemantic": "Pick {name}",
+  "@squadBenchPickSemantic": {
+    "description": "Screen reader label to pick a friend from the Squad bench.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "squadBenchUnpickSemantic": "Remove {name}",
+  "@squadBenchUnpickSemantic": {
+    "description": "Screen reader label to unpick a friend on the Squad bench.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "squadBenchInRoomSemantic": "{name}, in a room",
+  "@squadBenchInRoomSemantic": {
+    "description": "Screen reader label for a friend currently in a room.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "squadBenchOfflineSemantic": "{name}, offline",
+  "@squadBenchOfflineSemantic": {
+    "description": "Screen reader label for an offline friend on the bench.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "squadBenchEmptyBanner": "The bench is empty for now. Find your friends in Discover, or share a room link with anyone.",
+  "@squadBenchEmptyBanner": {
+    "description": "Empty bench banner message on Squad."
+  },
+  "squadBenchDiscoverButton": "Discover",
+  "@squadBenchDiscoverButton": {
+    "description": "CTA inside the empty bench banner that opens Discover."
+  },
+  "squadGroupGamesTitle": "Party games",
+  "@squadGroupGamesTitle": {
+    "description": "Section heading for rooms-only 3+ player games on Squad."
+  },
+  "squadGroupGamesSubtitle": "Rooms only · 3+ players",
+  "@squadGroupGamesSubtitle": {
+    "description": "Trailing note on the Party games section heading."
+  },
+  "squadAlsoGroupTitle": "Also great in a group",
+  "@squadAlsoGroupTitle": {
+    "description": "Section heading for 2+ games on Squad."
+  },
+  "squadAlsoGroupSubtitle": "From 2 to 8 players",
+  "@squadAlsoGroupSubtitle": {
+    "description": "Trailing note on the 2+ group games section heading."
+  },
+  "squadGameReadyChip": "Ready for {count}",
+  "@squadGameReadyChip": {
+    "description": "Status chip when the picked group size fits the game.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadGameNeedMoreChip": "Need {count} more",
+  "@squadGameNeedMoreChip": {
+    "description": "Status chip when more players are needed for the game.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadGameTooManyChip": "Over {max}",
+  "@squadGameTooManyChip": {
+    "description": "Status chip when the picked group exceeds the game's max players.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "squadGameUndercoverHook": "Everyone hides behind a player card.. uncover your friends before they get you",
+  "@squadGameUndercoverHook": {
+    "description": "Short pitch on the Undercover card in Squad."
+  },
+  "squadGameSusHook": "Everyone knows the player except one.. clue after clue, then vote",
+  "@squadGameSusHook": {
+    "description": "Short pitch on the Imposter card in Squad."
+  },
+  "squadGameSoloHook": "Write the name nobody else in the squad will pick",
+  "@squadGameSoloHook": {
+    "description": "Short pitch on the Solo card in Squad."
+  },
+  "squadCreateRoomButton": "Create room",
+  "@squadCreateRoomButton": {
+    "description": "Primary room CTA on Squad when no friends are picked."
+  },
+  "squadCreateRoomForCountButton": "Create room for {count}",
+  "@squadCreateRoomForCountButton": {
+    "description": "Primary room CTA on Squad when friends are picked on the bench.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "squadRoomInviteHelper": "The room invites whoever you picked from the bench, and you can mix more than one game.",
+  "@squadRoomInviteHelper": {
+    "description": "Helper caption under the Squad room action buttons."
+  },
+  "squadLeaguesSectionTitle": "Squad leagues",
+  "@squadLeaguesSectionTitle": {
+    "description": "Section title for private leagues on Squad."
+  },
+  "networkAcceptedNote": "Joined Squad ✓",
+  "@networkAcceptedNote": {
+    "description": "Status line under an accepted incoming request on Discover."
+  },
+  "networkPlayWithAcceptedButton": "Play with",
+  "@networkPlayWithAcceptedButton": {
+    "description": "Action button on an accepted incoming request row on Discover."
+  },
+  "networkSquadSummaryTitle": "Squad: {count} friends",
+  "@networkSquadSummaryTitle": {
+    "description": "Title on the bottom Squad summary link card on Discover.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "networkSquadSummarySubtitle": "On the bench · open Squad",
+  "@networkSquadSummarySubtitle": {
+    "description": "Subtitle on the bottom Squad summary link card on Discover."
+  },
+  "playCardHookSiege": "Trap your rival on a 5×5 board",
+  "@playCardHookSiege": {
+    "description": "Short hook for SIEGE game card (08 §25)."
+  },
+  "playSiegeName": "Siege",
+  "@playSiegeName": {
+    "description": "Display name of the SIEGE game (08 §25)."
+  },
+  "playSiegeTagline": "A 5×5 board shrinking every turn — trap your rival first",
+  "@playSiegeTagline": {
+    "description": "One-line tagline for SIEGE guide (08 §25)."
+  },
+  "playSiegeStep1": "Pick an open adjacent cell (up, down, left, right) and name a player who fits it.",
+  "@playSiegeStep1": {
+    "description": "Step 1 of SIEGE rules in guide."
+  },
+  "playSiegeStep2": "Right: you move there and the cell you left closes in your colour. Wrong or timeout: you stay and the cell burns.",
+  "@playSiegeStep2": {
+    "description": "Step 2 of SIEGE rules in guide."
+  },
+  "playSiegeStep3": "Every turn closes a cell — whoever starts a turn with no open neighbour loses.",
+  "@playSiegeStep3": {
+    "description": "Step 3 of SIEGE rules in guide."
+  },
+  "roomUnitSiege": "Round = 5×5 board",
+  "@roomUnitSiege": {
+    "description": "Round unit label for SIEGE in room setup."
+  },
+  "siegeCellNotReachable": "That cell is not reachable on your turn",
+  "@siegeCellNotReachable": {
+    "description": "Error shown when a SIEGE move targets an unreachable cell."
+  },
+  "siegeReasonWrong": "Wrong answer",
+  "@siegeReasonWrong": {
+    "description": "Miss reason label for a wrong answer in SIEGE."
+  },
+  "siegeReasonUsed": "Already used",
+  "@siegeReasonUsed": {
+    "description": "Miss reason label when a player was already used in the battle."
+  },
+  "siegeReasonTimeout": "Time up",
+  "@siegeReasonTimeout": {
+    "description": "Miss reason label when a SIEGE turn times out."
+  },
+  "playCardHookForged": "Forge a match card for your rival, catch the one forged for you",
+  "@playCardHookForged": {"description": "Arena (orchestrator's play block, screens-plan §4)."},
+  "playForgedName": "Bluff",
+  "@playForgedName": {"description": "Arena (orchestrator's play block, screens-plan §4)."},
+  "playForgedStep1": "Each of you gets a real match card. The competition, the score and the goal minutes are locked.",
+  "@playForgedStep1": {"description": "Arena (orchestrator's play block, screens-plan §4)."},
+  "playForgedStep2": "Forge one name on your rival's card: a scorer, an assist, a starter or the captain, from the same team in that match.",
+  "@playForgedStep2": {"description": "Arena (orchestrator's play block, screens-plan §4)."},
+  "playForgedStep3": "On the card forged for you: tap the fake name and type the real one, or call it clean. One try.",
+  "@playForgedStep3": {"description": "Arena (orchestrator's play block, screens-plan §4)."},
+  "playForgedTagline": "Forge a card, catch theirs",
+  "@playForgedTagline": {"description": "Arena (orchestrator's play block, screens-plan §4)."},
+  "roomUnitForged": "A round = a card each",
+  "@roomUnitForged": {"description": "Arena (orchestrator's room block, screens-plan §4)."},
   "forgedPhaseForge": "Forge for {rival}",
-  "@forgedPhaseForge": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedPhaseForge": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedPhaseInvestigate": "Investigate",
-  "@forgedPhaseInvestigate": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedPhaseInvestigate": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedRivalForging": "{rival} is forging your card…",
-  "@forgedRivalForging": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedRivalForging": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedRivalForged": "{rival} has forged",
-  "@forgedRivalForged": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedRivalForged": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedRivalChecking": "{rival} is checking your card…",
-  "@forgedRivalChecking": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedRivalChecking": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedRivalChecked": "{rival} has handed in",
-  "@forgedRivalChecked": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedRivalChecked": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedCardLabelForge": "The match card going to {rival}",
-  "@forgedCardLabelForge": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedCardLabelForge": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedCardLabelInvestigate": "The match card {rival} forged for you",
-  "@forgedCardLabelInvestigate": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedCardLabelInvestigate": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedGoals": "Goals",
-  "@forgedGoals": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedGoals": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedMinutesLocked": "Minutes are locked",
-  "@forgedMinutesLocked": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedMinutesLocked": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedAssist": "assist",
-  "@forgedAssist": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedAssist": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedPenalty": "(pen.)",
-  "@forgedPenalty": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedPenalty": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedOwnGoal": "(o.g.)",
-  "@forgedOwnGoal": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedOwnGoal": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedStarters": "Starting XI",
-  "@forgedStarters": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedStarters": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedCaptain": "Captain",
-  "@forgedCaptain": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedCaptain": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedFullTime": "Normal time",
-  "@forgedFullTime": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedFullTime": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedExtraTime": "After extra time",
-  "@forgedExtraTime": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedExtraTime": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedShootout": "Penalties {home}-{away}",
-  "@forgedShootout": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "home": {
-        "type": "int"
-      },
-      "away": {
-        "type": "int"
-      }
-    }
-  },
+  "@forgedShootout": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"home": {"type": "int"}, "away": {"type": "int"}}},
   "forgedKindScorer": "Scorer",
-  "@forgedKindScorer": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedKindScorer": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedKindAssist": "Assist",
-  "@forgedKindAssist": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedKindAssist": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedKindStarter": "Starter",
-  "@forgedKindStarter": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedKindStarter": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedKindCaptain": "Captain",
-  "@forgedKindCaptain": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedKindCaptain": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedChipLabel": "{kind}: {name}",
-  "@forgedChipLabel": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedChipLabel": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"kind": {"type": "String"}, "name": {"type": "String"}}},
   "forgedForgeIntro": "This is the real card going to {rival}.",
-  "@forgedForgeIntro": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedForgeIntro": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedForgeIntroHint": "Tap a name and change it.",
-  "@forgedForgeIntroHint": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedForgeIntroHint": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedLeaveClean": "Leave it clean · once a match",
-  "@forgedLeaveClean": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedLeaveClean": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedLeaveCleanUsed": "Leave it clean · used",
-  "@forgedLeaveCleanUsed": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedLeaveCleanUsed": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedForgeSend": "Forge",
-  "@forgedForgeSend": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedForgeSend": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedForgePlaceholder": "The fake name",
-  "@forgedForgePlaceholder": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedForgePlaceholder": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedPickAnother": "Pick another name",
-  "@forgedPickAnother": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedPickAnother": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedForgePromptBench": "Instead of “{truth}” · someone from {team}'s bench",
-  "@forgedForgePromptBench": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "truth": {
-        "type": "String"
-      },
-      "team": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedForgePromptBench": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"truth": {"type": "String"}, "team": {"type": "String"}}},
   "forgedForgePromptCaptain": "Instead of “{truth}” · another {team} starter",
-  "@forgedForgePromptCaptain": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "truth": {
-        "type": "String"
-      },
-      "team": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedForgePromptCaptain": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"truth": {"type": "String"}, "team": {"type": "String"}}},
   "forgedForgePromptGoal": "Instead of “{truth}” · another {team} player",
-  "@forgedForgePromptGoal": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "truth": {
-        "type": "String"
-      },
-      "team": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedForgePromptGoal": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"truth": {"type": "String"}, "team": {"type": "String"}}},
   "forgedForgeSent": "The card went to {rival}.",
-  "@forgedForgeSent": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedForgeSent": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedErrorCaptainSlot": "That's the captain. To forge the armband, change it on the captain line.",
-  "@forgedErrorCaptainSlot": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedErrorCaptainSlot": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedErrorNotInMatch": "It has to be a {team} player in this match.",
-  "@forgedErrorNotInMatch": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedErrorNotInMatch": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"team": {"type": "String"}}},
   "forgedErrorNotOnBench": "It has to be someone from {team}'s bench in this match.",
-  "@forgedErrorNotOnBench": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedErrorNotOnBench": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"team": {"type": "String"}}},
   "forgedErrorCaptainNotStarter": "The captain has to be one of the starters.",
-  "@forgedErrorCaptainNotStarter": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedErrorCaptainNotStarter": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedErrorIsTruth": "That's the real name. Pick someone else.",
-  "@forgedErrorIsTruth": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedErrorIsTruth": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedErrorNotForgeable": "This name can't be forged. Pick another one.",
-  "@forgedErrorNotForgeable": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedErrorNotForgeable": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedErrorNoTool": "Already used.",
-  "@forgedErrorNoTool": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedErrorNoTool": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedErrorRefused": "That didn't go through. Try again.",
-  "@forgedErrorRefused": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedErrorRefused": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedInvestigateIntro": "This is the card {rival} forged for you.",
-  "@forgedInvestigateIntro": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedInvestigateIntro": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedInvestigateIntroHint": "Find the fake name.",
-  "@forgedInvestigateIntroHint": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedInvestigateIntroHint": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedCallClean": "The card is clean",
-  "@forgedCallClean": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedCallClean": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedLens": "Lens · once",
-  "@forgedLens": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedLens": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedLensUsed": "Lens · used",
-  "@forgedLensUsed": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedLensUsed": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedLensClean": "Lens: this card is clean.",
-  "@forgedLensClean": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedLensClean": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedLensPart": "Lens: the forgery is in {part}.",
-  "@forgedLensPart": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "part": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedLensPart": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"part": {"type": "String"}}},
   "forgedAccuseSend": "Forged!",
-  "@forgedAccuseSend": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedAccuseSend": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedAccusePrompt": "Doubt “{name}”? Type the real one",
-  "@forgedAccusePrompt": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedAccusePrompt": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"name": {"type": "String"}}},
   "forgedAccusePlaceholderStarter": "Who really started?",
-  "@forgedAccusePlaceholderStarter": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedAccusePlaceholderStarter": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedAccusePlaceholder": "The real name",
-  "@forgedAccusePlaceholder": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedAccusePlaceholder": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedVerdictSent": "You handed in.",
-  "@forgedVerdictSent": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedVerdictSent": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedVerdictSentHint": "The reveal comes when {rival} hands in.",
-  "@forgedVerdictSentHint": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedVerdictSentHint": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedVerdictFound": "Caught it!",
-  "@forgedVerdictFound": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedVerdictFound": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedVerdictSniffed": "Sniffed it out!",
-  "@forgedVerdictSniffed": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedVerdictSniffed": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedVerdictMissed": "It fooled you",
-  "@forgedVerdictMissed": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedVerdictMissed": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedVerdictCleanRight": "It really was clean",
-  "@forgedVerdictCleanRight": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedVerdictCleanRight": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedVerdictCleanWrong": "It was forged",
-  "@forgedVerdictCleanWrong": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedVerdictCleanWrong": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedVerdictBluffed": "{rival} bluffed you",
-  "@forgedVerdictBluffed": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedVerdictBluffed": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedVerdictTimeout": "Time's up",
-  "@forgedVerdictTimeout": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedVerdictTimeout": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedPointsMe": "+{points} for you",
-  "@forgedPointsMe": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
+  "@forgedPointsMe": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"points": {"type": "int"}}},
   "forgedPointsRival": "+{points} for {rival}",
-  "@forgedPointsRival": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "points": {
-        "type": "int"
-      },
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedPointsRival": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"points": {"type": "int"}, "rival": {"type": "String"}}},
   "forgedLineFoundStarter": "{rival} put “{lie}” in the XI instead of “{truth}”",
-  "@forgedLineFoundStarter": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      },
-      "lie": {
-        "type": "String"
-      },
-      "truth": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedLineFoundStarter": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}, "lie": {"type": "String"}, "truth": {"type": "String"}}},
   "forgedLineFound": "{rival} changed the {kind} to “{lie}”",
-  "@forgedLineFound": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      },
-      "kind": {
-        "type": "String"
-      },
-      "lie": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedLineFound": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}, "kind": {"type": "String"}, "lie": {"type": "String"}}},
   "forgedLineSniffed": "You found the fake, but the real one was “{truth}”",
-  "@forgedLineSniffed": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "truth": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedLineSniffed": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"truth": {"type": "String"}}},
   "forgedLineMissedStarter": "{rival} took “{truth}” out of the XI and put in “{lie}”",
-  "@forgedLineMissedStarter": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      },
-      "truth": {
-        "type": "String"
-      },
-      "lie": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedLineMissedStarter": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}, "truth": {"type": "String"}, "lie": {"type": "String"}}},
   "forgedLineMissed": "{rival} changed the {kind} from “{truth}” to “{lie}”",
-  "@forgedLineMissed": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      },
-      "kind": {
-        "type": "String"
-      },
-      "truth": {
-        "type": "String"
-      },
-      "lie": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedLineMissed": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}, "kind": {"type": "String"}, "truth": {"type": "String"}, "lie": {"type": "String"}}},
   "forgedLineBluffed": "{rival} left the card clean and you hunted a lie that wasn't there",
-  "@forgedLineBluffed": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedLineBluffed": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedLineCleanRight": "{rival} spent “leave it clean” and it didn't fool you",
-  "@forgedLineCleanRight": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedLineCleanRight": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedStampForged": "Forged",
-  "@forgedStampForged": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedStampForged": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedStampClean": "Clean",
-  "@forgedStampClean": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedStampClean": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedStampFound": "Caught",
-  "@forgedStampFound": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedStampFound": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedStampUnknown": "?",
-  "@forgedStampUnknown": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedStampUnknown": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedOtherTitle": "Your card at {rival} · {title}",
-  "@forgedOtherTitle": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      },
-      "title": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedOtherTitle": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}, "title": {"type": "String"}}},
   "forgedOtherYou": "You:",
-  "@forgedOtherYou": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedOtherYou": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedOtherAuto": "Time ran out and the server forged for you:",
-  "@forgedOtherAuto": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedOtherAuto": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedOtherRivalLabel": "{rival}:",
-  "@forgedOtherRivalLabel": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedOtherRivalLabel": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}}},
   "forgedDescribeClean": "left it clean",
-  "@forgedDescribeClean": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedDescribeClean": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedDescribeStarter": "took “{truth}” out of the XI and put in “{lie}”",
-  "@forgedDescribeStarter": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "truth": {
-        "type": "String"
-      },
-      "lie": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedDescribeStarter": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"truth": {"type": "String"}, "lie": {"type": "String"}}},
   "forgedDescribeSwap": "{kind}: “{truth}” became “{lie}”",
-  "@forgedDescribeSwap": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "truth": {
-        "type": "String"
-      },
-      "lie": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedDescribeSwap": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"kind": {"type": "String"}, "truth": {"type": "String"}, "lie": {"type": "String"}}},
   "forgedRivalSaidClean": "said the card was clean",
-  "@forgedRivalSaidClean": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedRivalSaidClean": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedRivalTimedOut": "ran out of time",
-  "@forgedRivalTimedOut": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay."
-  },
+  "@forgedRivalTimedOut": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay."},
   "forgedRivalAccused": "doubted “{name}”",
-  "@forgedRivalAccused": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedRivalAccused": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"name": {"type": "String"}}},
   "forgedRivalAccusedTyped": "doubted “{name}” and wrote “{truth}”",
-  "@forgedRivalAccusedTyped": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "truth": {
-        "type": "String"
-      }
-    }
-  },
+  "@forgedRivalAccusedTyped": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"name": {"type": "String"}, "truth": {"type": "String"}}},
   "forgedOtherCaught": "{rival} caught it · +{points} for {rival}",
-  "@forgedOtherCaught": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "rival": {
-        "type": "String"
-      },
-      "points": {
-        "type": "int"
-      }
-    }
-  },
+  "@forgedOtherCaught": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}, "points": {"type": "int"}}},
   "forgedOtherFooled": "It fooled them · +{points} for you",
-  "@forgedOtherFooled": {
-    "description": "N15 FORGED (مضروبة, 08 §25), artboard ForgedPlay.",
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  }
+  "@forgedOtherFooled": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"points": {"type": "int"}}}
 }

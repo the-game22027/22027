@@ -299,6 +299,7 @@ A bundle is a directory `data/bundles/<bundleVersion>/` with two files:
 
   `nation` is a `COUNTRY` entity of the catalog; `continent` is a slug (`africa`, `asia`, `europe`, `north-america`, `oceania`, `south-america`); `line` is `GK`, `DEF`, `MID` or `FWD`; `worldCupStatus` is `CHAMPION`, `PLAYED` or `NEVER`. `topics` are the topic slugs (§5.9) a `RADAR` pool line of that topic deals from: the leagues of the player's senior clubs and `national-teams` when he played for one (the `CAREER` rule). A `RADAR` round line has `content: { "pool": { "topic": null } }` (or a topic slug) and `answers: []`. Import checks: a known `continent`, `line` and `worldCupStatus`; `uclTitles` and `ballonDor` whole numbers ≥ 0; `bornYear` between 1900 and the bundle year; the `nation` in the catalog; a round's topic has at least one radar-eligible player.
 - **`EXCLUSIVE` lists (N13, `08` §23.4):** a round line has the `AUCTION` shape, `content: { "lists": [{ "kind", "title": { "en", "ar" } } ×3] }` with `answers` slots 0..2, each list 8 to 30 names. New `kind`s: `TOURNAMENT_SQUAD`, `HONOUR_WINNERS`, `COMPETITION_COACHES`, next to the `AUCTION` kinds.
+- **`SIEGE` boards (N16, `08` §25.6):** a round line has `content: { "size": 5, "cells": [{ "club": { "id": "wikidata:Q8682", "name": { "en", "ar" } }, "kind": "UCL_WINNER" | "BALLON_DOR" | "WORLD_CUP_WINNER" | "LEAGUE_GOALS", "threshold"?: 100, "title": { "en", "ar" } } × size²] }` with `answers` slot `row × size + col` listing every eligible pool player who satisfies that cell's rule.
   `GRID` content holds `rows` and `cols` criteria (`{ "kind": "CLUB", "entity": "wikidata:Q8682" }`) and `answers` has one slot per cell (0..8) with every valid player. `WHO_IS_PLAYER` content holds ordered `clues` with `kind` and `text {en, ar}`.
 
 ### 5.5 Import and publish (app side, `question-bank`)
@@ -361,8 +362,9 @@ Test vectors (both implementations must pass them):
 | `BRIDGE` | the 16 clubs of the board | a league when at least `--topic-board-share` of the clubs are in it |
 | `HIGH_PRESS` | the base card | the club's league for a club card, the league for a league card, the competition for an honour card |
 | `RADAR` | the pool | the pool's own topic (a `RADAR` line exists per topic, `08` §22.4) |
-| `FORGED` | the match | its competition (`08` §25.6) |
+| `FORGED` | the match | its competition (`08` §26.6) |
 | `EXCLUSIVE` | the three lists | as `AUCTION`, for each list; the line gets the tags its lists share |
+| `SIEGE` | the clubs of the board | a league when at least `--topic-board-share` of the board's clubs are in it |
 
 - **Counted, not guessed:** `kb bundle` prints rounds per topic × game type × difficulty. A topic with fewer rounds than a battle needs is still written; the app hides it (08 §8, `GET /v1/battle-topics` counts).
 - **Not in v1:** league-only boards generated on purpose (a Premier League grid), historic leagues (a club's league in a given season), cups as topics (`fa-cup`, `copa-del-rey`). Each needs only a `topics.toml` entry or a generator option later.
@@ -523,7 +525,12 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 - **No API-Football data** (product owner, 2026-11-30; ADR-0034 on hold): Champions League titles come from finals with lineups and the curated winners table crossed with dated spells (`data/kb_overrides/ucl_winners.csv`), with a reviewed per-player override file for what stays uncertain.
 - **`kb bundle --radar-min-pool 60 --exclusives N --exclusive-min-answers 8`** writes the profiles, the `RADAR` pool lines and the `EXCLUSIVE` lines, and prints the `08` §22.4 measurement. The `EXCLUSIVE` list kind `COMPETITION_COACHES` waits until coaches are in the knowledge base (§5.10 N7 note); the other kinds use our own sources.
 
-**N15 slice: forged match cards (designed 2026-12-05).** For `FORGED` (`08` §25.6): `kb bundle --forged-cards N` (0 = every qualifying match) writes one line per pair of complete match cards (neighbours in difficulty, one card per player) from `core.match`, `core.goal` and `core.lineup_slot`, with the qualification checks and the competition list of `08` §25.6 (`--forged-competitions`, `--forged-min-famous-share`). `kb forged:measure` prints the qualifying matches per competition and stage, read-only. No new source and no KB schema change.
+**N15 slice: forged match cards (designed 2026-12-05).** For `FORGED` (`08` §26.6): `kb bundle --forged-cards N` (0 = every qualifying match) writes one line per pair of complete match cards (neighbours in difficulty, one card per player) from `core.match`, `core.goal` and `core.lineup_slot`, with the qualification checks and the competition list of `08` §26.6 (`--forged-competitions`, `--forged-min-famous-share`). `kb forged:measure` prints the qualifying matches per competition and stage, read-only. No new source and no KB schema change.
+**N16 slice: club league goals from Wikidata (2026-12-05).** For `SIEGE` (`08` §25.4, §25.6), bundle `dev-0019`:
+- **Qualifiers on `P54`:** `kb ingest` reads `pq:P1351` (goals scored) and `pq:P1350` (matches played) on each senior club spell statement (`core.career_spell.league_goals`, `league_apps`, nullable integers; `NULL` = unknown, never 0; non-numeric blank nodes stored as `NULL`). These are Wikidata's league totals (Wikipedia infobox numbers). Changing the SPARQL query invalidates the spell query cache once on the next `kb ingest`.
+- **Quality filters** (applied when summing a player's league goals across all spells at one club): any spell carrying goals without apps makes the club total unknown; any spell with `league_goals > 1.5 × league_apps` makes it unknown; goalkeepers (`pos:GK`) never qualify for `LEAGUE_GOALS`; multiple spells at the same club add up (e.g. Cristiano Ronaldo at Manchester United: 84 + 19 = 103).
+- **Overrides & review:** `data/kb_overrides/club_league_goals.csv` (`player_ref,club_ref,league_goals,league_apps,source,reviewed_by`) replaces the Wikidata sum for a pair when present. `kb bundle --sieges N` writes `.out/siege-league-goals-review.csv` listing every player-club pair at or above `--siege-goals-min` with raw spell counts for owner review.
+- **Measurement:** `kb siege:measure` (read-only) prints, per qualifying club, how many eligible answers each of the four `SIEGE` kinds has and how many boards can be built.
 
 **D.3d: typed match tables (resolved).**
 - `core.competition` (ref, kind `LEAGUE` | `CUP` | `INTERNATIONAL`, tier, country) and `core.edition` (competition, season label, final year, winner, runner-up, host).
@@ -635,6 +642,8 @@ The same career rules as `CAREER` apply (dated spells, at most one open spell). 
 **`AUCTION` lots (N2):** 3 lists per round (a club's scorers or assist providers in one competition season, 6 to 30 names, every name in the catalog); `--auctions N`, rules in `08` §11.4.
 
 **`MINES` categories (N1):** a club plus a citizenship or a decade, with 20 to 40 players, from the 100 most popular clubs (`--mines N`, `--mines-min-answers`, `--mines-max-answers`, `--mines-clubs`); rules, keys and difficulty in `08` §10.4.
+
+**`SIEGE` boards (N16, `kb/sieges.py`):** 5×5 boards of clubs, each cell assigned one of `UCL_WINNER`, `BALLON_DOR`, `WORLD_CUP_WINNER`, or `LEAGUE_GOALS` (`--sieges N`, `--siege-goals-min` 100, `--siege-min-answers` 3, `--siege-min-club-players` 150, `--siege-max-club-repeats` 3, `--siege-max-kind-share` 0.4). Slot `row × size + col` lists every eligible pool player matching the cell's rule (press cards `club:<qid>` + radar profiles + Wikidata club league goals). Writes `.out/siege-league-goals-review.csv`; rules, keys, topics and difficulty in `08` §25.6.
 
 **Difficulty:** a first guess from popularity (Wikipedia sitelinks). Answer statistics recalibrate it later (`calibrated_difficulty`).
 

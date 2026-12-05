@@ -1,10 +1,10 @@
 {
   "bundleVersion": "dev-0019",
   "kbVersion": "wikidata-2026-12-05",
-  "generatorVersion": "kb-generate-6",
-  "questionCount": 1976,
-  "checksum": "sha256:8dc45b1e42068f88d662d13f0de1bd8c20246d4c3572691de9536e09710d1f79",
-  "catalogChecksum": "sha256:1aadb5f7cc48aac21a8a04f4a9a71d0ce726b504ecace1b14d580a6a4b4f30f4",
+  "generatorVersion": "kb-generate-5",
+  "questionCount": 2000,
+  "checksum": "sha256:8c35d03147c5f1479631a5f2ab13f68a30c3231db981949d3dc931dbcfe0cecf",
+  "catalogChecksum": "sha256:24b6cfbee29a694d11bd6687f2d877c82e582e3ad8bc14f06e1256c8d723307d",
   "categories": [
     {
       "slug": "careers",
@@ -116,6 +116,13 @@
       "names": {
         "en": "Exclusives",
         "ar": "انفرادة"
+      }
+    },
+    {
+      "slug": "sieges",
+      "names": {
+        "en": "Siege",
+        "ar": "الحصار"
       }
     },
     {
@@ -252,6 +259,6 @@
   "linkMatchesChecksum": "sha256:124fc9b76fedbf5e844f76b33fdb6548f011fc6ddfa4a8643141130892cb8a59",
   "pressCardCount": 302,
   "pressCardsChecksum": "sha256:78f0c1db869f39db87eafa1a6623c604037c1eaf0c39a5d048c301e72258e337",
-  "playerFactCount": 6722,
-  "playerFactsChecksum": "sha256:5e8dc623184f9005f94a9d7af2478a1b88a909f739e8fc4311540e737cd9cdc8"
+  "playerFactCount": 6702,
+  "playerFactsChecksum": "sha256:d3ad67fae225438d996d08e33d86119cdc86ab47afc57da89795340eed08fcac"
 }

@@ -35,10 +35,20 @@ def replace_knowledge_base_contents(connection: psycopg.Connection, snapshot: Sn
                 [name for name in snapshot.names if name[0] in snapshot.entities],
             )
             cursor.executemany(
-                """INSERT INTO core.career_spell (statement_id, player_ref, team_ref, from_year, to_year, loan)
-                   VALUES (%s, %s, %s, %s, %s, %s)""",
+                """INSERT INTO core.career_spell
+                     (statement_id, player_ref, team_ref, from_year, to_year, loan, league_goals, league_apps)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
                 [
-                    (s.statement_id, s.player_ref, s.team_ref, s.from_year, s.to_year, s.loan)
+                    (
+                        s.statement_id,
+                        s.player_ref,
+                        s.team_ref,
+                        s.from_year,
+                        s.to_year,
+                        s.loan,
+                        s.league_goals,
+                        s.league_apps,
+                    )
                     for s in snapshot.spells
                 ],
             )

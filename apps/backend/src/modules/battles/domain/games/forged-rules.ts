@@ -18,7 +18,7 @@ import {
   type RulesStep,
 } from './game-rules';
 
-/** `FORGED` values of the battle config (08 §25.8). Every number is configuration (DEC-99). */
+/** `FORGED` values of the battle config (08 §26.8). Every number is configuration (DEC-99). */
 export interface ForgedConfig {
   forgeMs: number;
   investigateMs: number;
@@ -111,7 +111,7 @@ export function listAccusableSlotIds(card: MatchCard): string[] {
   return [...ids, 'HC', 'AC'];
 }
 
-/** مضروبة: each player forges one name on the card going to the other, then checks theirs (08 §25). Pure: no I/O. */
+/** مضروبة: each player forges one name on the card going to the other, then checks theirs (08 §26). Pure: no I/O. */
 export class ForgedRules {
   constructor(private readonly config: ForgedConfig) {}
 
@@ -188,7 +188,7 @@ export class ForgedRules {
     return { state, effects: [] };
   }
 
-  /** A duel (08 §25.1): a leaver gives the round to the other one, without points. */
+  /** A duel (08 §26.1): a leaver gives the round to the other one, without points. */
   participantLeft(state: ForgedRoundState, who: ParticipantId): Step {
     if (state.phase === 'CLOSED' || !state.participants.includes(who)) return { state, effects: [] };
     const remaining = findOpponentOf(state, who) ?? null;
@@ -372,7 +372,7 @@ export class ForgedRules {
     };
   }
 
-  /** Scores both directions (08 §25.4) and ends the round. */
+  /** Scores both directions (08 §26.4) and ends the round. */
   private closeRound(state: ForgedRoundState): Step {
     const points: Record<ParticipantId, number> = Object.fromEntries(state.participants.map((id) => [id, 0]));
     const outcomes: Record<ParticipantId, ForgedOutcome> = {};
@@ -407,7 +407,7 @@ export class ForgedRules {
     };
   }
 
-  /** What `investigator`'s verdict earned (08 §25.4). A forged captain is found on the captain slot or on the fake. */
+  /** What `investigator`'s verdict earned (08 §26.4). A forged captain is found on the captain slot or on the fake. */
   judgeVerdict(state: ForgedRoundState, investigator: ParticipantId, forger: ParticipantId): ForgedOutcome {
     const forge = state.forges[forger];
     const verdict = state.verdicts[investigator] ?? { kind: 'NONE' };

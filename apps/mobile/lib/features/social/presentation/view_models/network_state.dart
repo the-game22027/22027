@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/models/public_user.dart';
+import 'package:the_game/features/social/domain/models/connected_user.dart';
 import 'package:the_game/features/social/domain/models/friend_request.dart';
 
-/// Combined state for the Network / Discover tab: incoming and outgoing friend requests,
-/// live player search results, and the status of in-flight social actions.
+/// Combined state for the Network / Discover tab (`NetworkNext.dc.html`): incoming and
+/// outgoing friend requests, accepted-in-session requests, live player search, Squad summary,
+/// and the status of in-flight social actions.
 @immutable
 class NetworkState {
   const NetworkState({
@@ -17,6 +19,8 @@ class NetworkState {
     required this.searchQuery,
     required this.searchResults,
     required this.isActionInProgress,
+    this.friends = const [],
+    this.acceptedIncoming = const [],
     this.cachedIncoming,
     this.cachedOutgoing,
     this.lastActionError,
@@ -34,8 +38,14 @@ class NetworkState {
   /// Last successfully loaded outgoing requests, kept visible while offline.
   final List<FriendRequest>? cachedOutgoing;
 
+  /// Current Squad friends, used for search relationship badges and the Squad summary card.
+  final List<ConnectedUser> friends;
+
   /// IDs of current friends, so search rows know who is already in Squad.
   final Set<String> friendIds;
+
+  /// Requests accepted during this session, kept visible in their "نزل الشلة ✓" state.
+  final List<FriendRequest> acceptedIncoming;
 
   /// User IDs requested in this session before the outgoing query finishes refreshing.
   final Set<String> sentUserIds;
@@ -78,6 +88,24 @@ class NetworkState {
   List<FriendRequest> get displayedOutgoing =>
       outgoingRequests.value ?? cachedOutgoing ?? const <FriendRequest>[];
 
+  /// IDs of the requests accepted during this session.
+  Set<String> get acceptedRequestIds => {
+    for (final request in acceptedIncoming) request.id,
+  };
+
+  /// Still-pending incoming requests count shown beside "طلبات جاتلك".
+  int get pendingIncomingCount => displayedIncoming
+      .where((request) => !acceptedRequestIds.contains(request.id))
+      .length;
+
+  /// Incoming list including requests accepted during this session so their rows stay
+  /// visible in the "نزل الشلة ✓ · العب معاه" state (`NetworkNext.dc.html`).
+  List<FriendRequest> get displayedIncomingWithAccepted => [
+    ...acceptedIncoming,
+    for (final request in displayedIncoming)
+      if (!acceptedRequestIds.contains(request.id)) request,
+  ];
+
   /// User IDs that already have a pending outgoing request from the signed-in player.
   Set<String> get outgoingUserIds => {
     for (final request in displayedOutgoing) request.to.id,
@@ -96,11 +124,13 @@ class NetworkDraftState {
   const NetworkDraftState({
     this.searchQuery = '',
     this.sentUserIds = const {},
+    this.acceptedIncoming = const [],
     this.lastActionError,
   });
 
   final String searchQuery;
   final Set<String> sentUserIds;
+  final List<FriendRequest> acceptedIncoming;
   final Object? lastActionError;
 }
 
@@ -112,6 +142,7 @@ class NetworkDraftNotifier extends Notifier<NetworkDraftState> {
     state = NetworkDraftState(
       searchQuery: query,
       sentUserIds: state.sentUserIds,
+      acceptedIncoming: state.acceptedIncoming,
     );
   }
 
@@ -119,6 +150,7 @@ class NetworkDraftNotifier extends Notifier<NetworkDraftState> {
     state = NetworkDraftState(
       searchQuery: state.searchQuery,
       sentUserIds: {...state.sentUserIds, userId},
+      acceptedIncoming: state.acceptedIncoming,
     );
   }
 
@@ -127,6 +159,25 @@ class NetworkDraftNotifier extends Notifier<NetworkDraftState> {
     state = NetworkDraftState(
       searchQuery: state.searchQuery,
       sentUserIds: updated,
+      acceptedIncoming: state.acceptedIncoming,
+    );
+  }
+
+  void recordAcceptedRequest(FriendRequest request) {
+    if (state.acceptedIncoming.any((item) => item.id == request.id)) return;
+    state = NetworkDraftState(
+      searchQuery: state.searchQuery,
+      sentUserIds: state.sentUserIds,
+      acceptedIncoming: [...state.acceptedIncoming, request],
+    );
+  }
+
+  void clearAcceptedRequests() {
+    if (state.acceptedIncoming.isEmpty) return;
+    state = NetworkDraftState(
+      searchQuery: state.searchQuery,
+      sentUserIds: state.sentUserIds,
+      lastActionError: state.lastActionError,
     );
   }
 
@@ -134,6 +185,7 @@ class NetworkDraftNotifier extends Notifier<NetworkDraftState> {
     state = NetworkDraftState(
       searchQuery: state.searchQuery,
       sentUserIds: state.sentUserIds,
+      acceptedIncoming: state.acceptedIncoming,
       lastActionError: error,
     );
   }

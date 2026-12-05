@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/core/routing/root_navigator_key.dart';
@@ -22,14 +23,41 @@ String networkPlayerRoute(String userId) =>
 typedef PlayWithFriendAction =
     Future<void> Function(BuildContext context, PublicUser friend);
 
+/// Opens game setup with the friends picked on the Squad bench.
+typedef OpenSquadGameAction =
+    void Function(
+      BuildContext context,
+      GameType gameType,
+      List<String> inviteUserIds,
+    );
+
+/// Shows a game's how-to-play guide without importing the battles feature.
+typedef ShowSquadGameGuideAction =
+    void Function(BuildContext context, GameType gameType);
+
+/// Opens room setup with the friends picked on the Squad bench.
+typedef CreateSquadRoomAction =
+    void Function(BuildContext context, List<String> inviteUserIds);
+
+/// Opens the join-by-code screen without importing the battles feature.
+typedef JoinRoomByCodeAction = void Function(BuildContext context);
+
 /// The squad tab (Neon's track, screens-plan §3.3): its root and every screen pushed in it.
 List<RouteBase> buildSquadTabRoutes({
   required PlayWithFriendAction playWithFriend,
+  required OpenSquadGameAction openSquadGame,
+  required ShowSquadGameGuideAction showSquadGameGuide,
+  required CreateSquadRoomAction createSquadRoom,
+  required JoinRoomByCodeAction joinRoomByCode,
 }) => [
   GoRoute(
     path: AppRoutes.squad,
     builder: (context, state) => SquadScreen(
-      onPlayWithFriend: (friend) => playWithFriend(context, friend),
+      onOpenGame: (gameType, inviteUserIds) =>
+          openSquadGame(context, gameType, inviteUserIds),
+      onShowGameGuide: (gameType) => showSquadGameGuide(context, gameType),
+      onCreateRoom: (inviteUserIds) => createSquadRoom(context, inviteUserIds),
+      onJoinWithCode: () => joinRoomByCode(context),
     ),
     routes: [
       GoRoute(

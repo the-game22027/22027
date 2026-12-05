@@ -23,7 +23,7 @@ enum ForgedForgeOutcome {
   refused,
 }
 
-/// The `FORGED` commands (`08` §25.3, `WEBSOCKET.md` §3). Accepted commands show at once on the
+/// The `FORGED` commands (`08` §26.3, `WEBSOCKET.md` §3). Accepted commands show at once on the
 /// round: the server sends your own forge, lens and verdict back only in the ack.
 class ForgedActions {
   const ForgedActions(this._sender);

@@ -29,7 +29,7 @@ interface CardView {
   lineups: Record<'home' | 'away', { starters: { slotId: string; player: { name: string }; captain: boolean }[] }>;
 }
 
-describe('FORGED against the bot (e2e, 08 §25)', () => {
+describe('FORGED against the bot (e2e, 08 §26)', () => {
   let app: NestExpressApplication;
   let url: string;
   const sockets: Socket[] = [];
@@ -167,7 +167,7 @@ describe('FORGED against the bot (e2e, 08 §25)', () => {
     });
 
     const result = await player.waitFor('round:result');
-    // Nothing before the reveal tells the investigator what was forged (08 §25.5 hidden information).
+    // Nothing before the reveal tells the investigator what was forged (08 §26.5 hidden information).
     const before = player.events.slice(0, player.events.indexOf(result));
     for (const event of before) {
       expect(JSON.stringify(event.data)).not.toMatch(/"forged"|"outcome"|"truth"/);

@@ -5,6 +5,7 @@ import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/components/world_icon_button.dart';
+import 'package:the_game/core/design/games/game_stage.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
@@ -27,9 +28,14 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 /// What a game card opens (artboard `GameSetup`): the game's own world, its name, and the rounds,
 /// topics and level to customize before a room with just this game is made.
 class GameSetupScreen extends ConsumerWidget {
-  const GameSetupScreen({required this.gameType, super.key});
+  const GameSetupScreen({
+    required this.gameType,
+    this.initialInviteUserIds = const [],
+    super.key,
+  });
 
   final GameType gameType;
+  final List<String> initialInviteUserIds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,21 +68,11 @@ class GameSetupScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Back, the game's name in the middle, how to play (artboard `GameSetup`).
+                // Back and how to play, then the game's wordmark and name (artboard `GameSetup`).
                 Row(
                   children: [
                     BackIconButton(onPressed: () => context.pop()),
-                    Expanded(
-                      child: Text(
-                        guide.name,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.matchText.headline.copyWith(
-                          fontSize: 22,
-                        ),
-                      ),
-                    ),
+                    const Spacer(),
                     WorldIconButton(
                       icon: AppIcons.info,
                       tooltip: l10n.gameSetupHowToPlayButton,
@@ -84,7 +80,15 @@ class GameSetupScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 150),
+                SizedBox(
+                  height: 150,
+                  child: Semantics(
+                    header: true,
+                    label: guide.name,
+                    excludeSemantics: true,
+                    child: GameStage(gameType: gameType, name: guide.name),
+                  ),
+                ),
                 Text(
                   '${guide.tagline} · ${describeGameSeats(findGameSeats(gameType), l10n, isLong: true)}',
                   style: context.matchText.body.copyWith(
@@ -124,7 +128,9 @@ class GameSetupScreen extends ConsumerWidget {
                 AccentButton(
                   label: l10n.gameSetupCreateButton,
                   isBusy: setup.isSaving,
-                  onPressed: viewModel.createRoomWithThisGame,
+                  onPressed: () => viewModel.createRoomWithThisGame(
+                    inviteUserIds: initialInviteUserIds,
+                  ),
                 ),
                 const SizedBox(height: MatchSpacing.medium),
                 Text(

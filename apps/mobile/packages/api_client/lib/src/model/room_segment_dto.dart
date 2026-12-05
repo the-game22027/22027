@@ -86,6 +86,8 @@ enum RoomSegmentDtoGameTypeEnum {
   EXCLUSIVE(r'EXCLUSIVE'),
   @JsonValue(r'WHO_HOLDS')
   WHO_HOLDS(r'WHO_HOLDS'),
+  @JsonValue(r'SIEGE')
+  SIEGE(r'SIEGE'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 

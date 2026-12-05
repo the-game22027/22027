@@ -60,7 +60,8 @@ export type PlayerCommand =
   | { type: 'FORGED_FORGE'; slotId: string; clean: boolean; lie: { text: string } | BotAnswer }
   | { type: 'FORGED_LENS' }
   | { type: 'FORGED_ACCUSE'; slotId: string; truth: { text: string } | BotAnswer }
-  | { type: 'FORGED_CLEAN' };
+  | { type: 'FORGED_CLEAN' }
+  | { type: 'SIEGE_MOVE'; cell: { row: number; col: number }; answer: { text: string } | BotAnswer };
 
 /** null when accepted, a string for an error code, or an explicit accepted/rejected ack with data. */
 export type RoundCommandOutcome =

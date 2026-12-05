@@ -224,6 +224,8 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/keep-what-the-next-event-clears](mobile/keep-what-the-next-event-clears.md) | N4 | Two events in one frame: read the first from the stream when the second clears the state |
 | [mobile/clamp-for-display-never-for-rules](mobile/clamp-for-display-never-for-rules.md) | N2 | A control may keep a number sensible to show; the server still judges it |
 | [mobile/show-each-player-their-own-truth](mobile/show-each-player-their-own-truth.md) | P8b | Hidden roles: show what this player was sent, never fill the gap |
+| [mobile/show-server-utc-in-local-time](mobile/show-server-utc-in-local-time.md) | M2 | UTC in models and comparisons, local time only in text; pin goldens to local times |
+| [mobile/subset-display-fonts](mobile/subset-display-fonts.md) | M2 | Ship only the letters a logo font will ever draw |
 | [mobile/retheme-with-one-mapping](mobile/retheme-with-one-mapping.md) | M2 | Change a whole palette: tokens by job, one old→new mapping for every generated asset |
 | [mobile/wireless-debugging-and-adb-reverse](mobile/wireless-debugging-and-adb-reverse.md) | M0 | The phone calls the laptop's backend at `localhost` through the ADB link |
 | [mobile/a-ripple-needs-a-material-above-the-fill](mobile/a-ripple-needs-a-material-above-the-fill.md) | M2 | A press ripple hidden by a card's fill: where the Material must sit |
@@ -235,3 +237,5 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/server-ticker-and-seat-deadlines](backend/server-ticker-and-seat-deadlines.md) | N14 | Pure rules reschedule one flip ticker and scoped per-seat timers via `SCHEDULE` / `CANCEL` effects |
 | [mobile/3d-flip-and-reduced-motion](mobile/3d-flip-and-reduced-motion.md) | N14 | `Transform` perspective `rotateY` swaps faces at 90°, counter-mirrors the front, and cross-fades under reduced motion |
 | [mobile/test-commands-on-a-live-session](mobile/test-commands-on-a-live-session.md) | N15 | A frozen `BattleState` draws a screen but its taps never reach the fake socket: test commands on a live session |
+| [backend/turn-based-board-game](backend/turn-based-board-game.md) | N16 | A pure rules class owns the board, legal moves and the trapped check; the runner only judges text, runs timers and builds snapshots |
+| [database/wikidata-qualifiers](database/wikidata-qualifiers.md) | N16 | Qualifiers (`pq:P1351`, `pq:P1350`) hang league goals and appearances on one club spell; filter missing or impossible values before summing |

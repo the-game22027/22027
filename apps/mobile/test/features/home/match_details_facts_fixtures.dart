@@ -103,7 +103,7 @@ HubMatchPreview buildSamplePreview({required bool isArabic}) => HubMatchPreview(
     awayWins: 1,
     meetings: [
       HubMeeting(
-        kickoffAt: DateTime.utc(2024, 3, 13, 20),
+        kickoffAt: DateTime(2024, 3, 13, 20),
         homeTeamName: isArabic ? 'أتلتيكو مدريد' : 'Atletico Madrid',
         awayTeamName: isArabic ? 'إنتر' : 'Inter',
         homeScore: 2,

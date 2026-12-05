@@ -93,7 +93,7 @@ export const radarGuessCommand = z.object({
 });
 /** `radar:scout` carries nothing but the round. */
 export const radarScoutCommand = pressCallCommand;
-/** FORGED (08 §25.3): a lie for one slot, or the card sent clean; slot ids are checked by the rules. */
+/** FORGED (08 §26.3): a lie for one slot, or the card sent clean; slot ids are checked by the rules. */
 const forgedSlotId = z.string().regex(/^(G\d{1,2}[SA]|[HA]\d{1,2}|[HA]C)$/);
 export const forgedForgeCommand = z.union([
   z.object({ clientMsgId, battleId, roundNo, slotId: forgedSlotId, lie: z.strictObject({ text: answerText }) }),
@@ -150,6 +150,14 @@ export const whoHoldsGuessCommand = z.object({
   answer: z.strictObject({ text: answerText }),
 });
 export const whoHoldsEndCommand = pressCallCommand;
+/** SIEGE (08 §25): out-of-bounds ints reach the rules so they refuse with `CELL_NOT_REACHABLE`. */
+export const siegeMoveCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  cell: z.object({ row: z.number().int(), col: z.number().int() }),
+  answer: z.strictObject({ text: answerText }),
+});
 export const bridgePickCommand = z.object({ clientMsgId, battleId, roundNo, line: z.number().int().min(0) });
 export const minesTextCommand = z.object({
   clientMsgId,

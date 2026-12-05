@@ -20,6 +20,7 @@ import 'package:the_game/features/battles/games/mines/presentation/views/mines_s
 import 'package:the_game/features/battles/games/one_two/presentation/views/one_two_screen.dart';
 import 'package:the_game/features/battles/games/radar/presentation/views/radar_screen.dart';
 import 'package:the_game/features/battles/games/reveal/presentation/views/reveal_screen.dart';
+import 'package:the_game/features/battles/games/siege/presentation/views/siege_screen.dart';
 import 'package:the_game/features/battles/games/thread/presentation/views/thread_screen.dart';
 import 'package:the_game/features/battles/games/vault/presentation/views/vault_screen.dart';
 import 'package:the_game/features/battles/games/who_holds/presentation/views/who_holds_screen.dart';
@@ -43,5 +44,6 @@ Widget buildGameScreen(BattleState battle) => switch (battle.gameType) {
   GameType.exclusive => ExclusiveScreen(battle: battle),
   GameType.whoHolds => WhoHoldsScreen(battle: battle),
   GameType.forged => ForgedScreen(battle: battle),
+  GameType.siege => SiegeScreen(battle: battle),
   GameType.unknown => GameScreenComingSoon(battle: battle),
 };

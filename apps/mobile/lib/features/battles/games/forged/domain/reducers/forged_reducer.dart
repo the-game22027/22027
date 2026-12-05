@@ -3,7 +3,7 @@ import 'package:the_game/features/battles/engine/domain/models/round_context.dar
 import 'package:the_game/features/battles/games/forged/domain/events/forged_events.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_round.dart';
 
-/// The `FORGED` round after [event] (`08` §25): pure, from server events only.
+/// The `FORGED` round after [event] (`08` §26): pure, from server events only.
 CurrentRound? applyForgedEvent(
   CurrentRound? round,
   ForgedEvent event,

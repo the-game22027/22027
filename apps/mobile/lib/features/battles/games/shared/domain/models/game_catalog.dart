@@ -15,8 +15,8 @@ GameSeats findGameSeats(GameType gameType) => switch (gameType) {
 };
 
 /// The games on the play home and in the room setup: only games whose screens are built, so no
-/// player lands in a match they cannot see (PO, 2026-11-30). `CAREER` is switched off (DEC-88).
-/// Still missing their screens: WHO_IS_PLAYER and BRIDGE (`game_screens.dart`).
+/// player lands in a match they cannot see (PO, 2026-11-30). `CAREER` (DEC-88) and `WHO_IS_PLAYER`
+/// (DEC-98) are switched off. Still missing their screens: BRIDGE and SIEGE (`game_screens.dart`).
 const playableGameTypes = [
   GameType.buzzer,
   GameType.grid,

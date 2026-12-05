@@ -21,6 +21,7 @@ String describeGameCardHook(GameType gameType, AppLocalizations l10n) =>
       GameType.exclusive => l10n.playCardHookExclusive,
       GameType.whoHolds => l10n.playCardHookWhoHolds,
       GameType.forged => l10n.playCardHookForged,
+      GameType.siege => l10n.playCardHookSiege,
       GameType.imposter ||
       GameType.career ||
       GameType.unknown => l10n.playCardHookImposter,

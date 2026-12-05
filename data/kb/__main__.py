@@ -19,6 +19,14 @@ from kb.linking import link_transfermarkt
 from kb.matches import ingest_matches
 from kb.press import PRESS_CONFIG_FILE
 from kb.radar_measure import report_radar_pool_from_database
+from kb.sieges import (
+    DEFAULT_GOALS_MIN,
+    DEFAULT_MAX_CLUB_REPEATS,
+    DEFAULT_MAX_KIND_SHARE,
+    DEFAULT_MIN_ANSWERS,
+    DEFAULT_MIN_CLUB_PLAYERS,
+    report_siege_pool_from_database,
+)
 from kb.sources import download_source_file, load_file_into_raw, load_source_registry
 from kb.store import replace_knowledge_base_contents
 from kb.wikidata import WikidataClient
@@ -32,7 +40,7 @@ LINKERS = {
 
 
 def _add_forged_arguments(command: argparse.ArgumentParser) -> None:
-    """The FORGED card filters shared by `kb bundle` and `kb forged:measure` (08 §25.6)."""
+    """The FORGED card filters shared by `kb bundle` and `kb forged:measure` (08 §26.6)."""
     command.add_argument(
         "--forged-competitions",
         default=",".join(FORGED_COMPETITIONS),
@@ -102,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         "--forged-cards",
         type=int,
         default=None,
-        help="FORGED (مضروبة) match cards, 08 §25.6: 0 writes every qualifying match, N picks N",
+        help="FORGED (مضروبة) match cards, 08 §26.6: 0 writes every qualifying match, N picks N",
     )
     bundle.add_argument(
         "--lineup-min-known",
@@ -178,6 +186,37 @@ def main(argv: list[str] | None = None) -> int:
     bundle.add_argument(
         "--exclusive-max-answers", type=int, default=30, help="most names in an EXCLUSIVE list"
     )
+    bundle.add_argument("--sieges", type=int, default=0, help="SIEGE (الحصار) 5x5 club boards (08 §25.6)")
+    bundle.add_argument(
+        "--siege-goals-min",
+        type=int,
+        default=DEFAULT_GOALS_MIN,
+        help="fewest league goals at a club for a SIEGE LEAGUE_GOALS cell (DEC-100 e)",
+    )
+    bundle.add_argument(
+        "--siege-min-answers",
+        type=int,
+        default=DEFAULT_MIN_ANSWERS,
+        help="fewest eligible answers for a SIEGE cell (DEC-100 f)",
+    )
+    bundle.add_argument(
+        "--siege-min-club-players",
+        type=int,
+        default=DEFAULT_MIN_CLUB_PLAYERS,
+        help="fewest pool players a club needs to appear on a SIEGE board",
+    )
+    bundle.add_argument(
+        "--siege-max-club-repeats",
+        type=int,
+        default=DEFAULT_MAX_CLUB_REPEATS,
+        help="most cells one club may hold on a SIEGE board",
+    )
+    bundle.add_argument(
+        "--siege-max-kind-share",
+        type=float,
+        default=DEFAULT_MAX_KIND_SHARE,
+        help="largest share of a SIEGE board one question kind may hold",
+    )
     bundle.add_argument(
         "--press-config",
         type=Path,
@@ -225,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
         help="rebuild match claims, competitions, editions and matches from raw.* and links, offline (07 §5.10)",
     )
     forged_measure = commands.add_parser(
-        "forged:measure", help="count the matches that make a complete FORGED card (08 §25.6), read-only"
+        "forged:measure", help="count the matches that make a complete FORGED card (08 §26.6), read-only"
     )
     _add_forged_arguments(forged_measure)
     measure = commands.add_parser(
@@ -237,6 +276,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="DEC-93 (d): a World Cup squad member counts as PLAYED only with a match record",
     )
+    siege_measure = commands.add_parser(
+        "siege:measure",
+        help="report per-club, per-kind SIEGE answer counts and buildable boards (07 §5.10), read-only",
+    )
+    siege_measure.add_argument("--siege-goals-min", type=int, default=DEFAULT_GOALS_MIN)
+    siege_measure.add_argument("--siege-min-answers", type=int, default=DEFAULT_MIN_ANSWERS)
+    siege_measure.add_argument("--siege-min-club-players", type=int, default=DEFAULT_MIN_CLUB_PLAYERS)
+    siege_measure.add_argument("--siege-max-club-repeats", type=int, default=DEFAULT_MAX_CLUB_REPEATS)
+    siege_measure.add_argument("--siege-max-kind-share", type=float, default=DEFAULT_MAX_KIND_SHARE)
+    siege_measure.add_argument("--press-min-player-sitelinks", type=int, default=40)
+    siege_measure.add_argument("--press-config", type=Path, default=PRESS_CONFIG_FILE)
+    siege_measure.add_argument("--fame", type=Path, default=FAME_FILE)
     args = parser.parse_args(argv)
 
     if args.command == "sources:fetch":
@@ -316,6 +367,12 @@ def main(argv: list[str] | None = None) -> int:
                 forged_card_count=args.forged_cards,
                 forged_competitions=tuple(args.forged_competitions.split(",")),
                 forged_min_famous_share=args.forged_min_famous_share,
+                siege_count=args.sieges,
+                siege_goals_min=args.siege_goals_min,
+                siege_min_answers=args.siege_min_answers,
+                siege_min_club_players=args.siege_min_club_players,
+                siege_max_club_repeats=args.siege_max_club_repeats,
+                siege_max_kind_share=args.siege_max_kind_share,
                 topic_board_share=args.topic_board_share,
                 fame_path=args.fame,
             )
@@ -378,6 +435,20 @@ def main(argv: list[str] | None = None) -> int:
                     connection,
                     min_player_sitelinks=args.min_player_sitelinks,
                     played_needs_match_record=args.played_needs_match_record,
+                )
+            )
+        elif args.command == "siege:measure":
+            print(
+                report_siege_pool_from_database(
+                    connection,
+                    goals_min=args.siege_goals_min,
+                    min_answers=args.siege_min_answers,
+                    min_club_players=args.siege_min_club_players,
+                    max_club_repeats=args.siege_max_club_repeats,
+                    max_kind_share=args.siege_max_kind_share,
+                    press_min_player_sitelinks=args.press_min_player_sitelinks,
+                    press_config_path=args.press_config,
+                    fame_path=args.fame,
                 )
             )
         elif args.command == "ingest:matches":

@@ -35,7 +35,7 @@ function investigating(): ForgedRoundState {
   return two.state;
 }
 
-describe('the FORGED bot (08 §25.7)', () => {
+describe('the FORGED bot (08 §26.7)', () => {
   it('finds the forged slot and names the truth when it knows the match', () => {
     const verdict = chooseForgedBotVerdict(investigating(), 'BOT', settings, 1, new SeededRandom(3));
     expect(verdict).toEqual({ type: 'ACCUSE', slotId: 'H4', truthId: 'h4' });

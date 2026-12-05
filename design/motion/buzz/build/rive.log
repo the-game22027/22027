@@ -1,0 +1,15 @@
+[05:45:31.564] rive  verified (0 bytes, 7ms, 0 errors, 0 warnings)
+[05:45:39.137] rive  built (399773 bytes, 8ms, 0 errors, 0 warnings)
+[05:45:39.154] rive  showing Buzz Intro [1/1]
+[05:45:39.185] rive  viewport 640x452 @1x
+[05:45:39.209] rive  viewport 390x844 @1x
+[05:46:20.747] rive  opening https://rive.app/docs/cli/reference/status-bar#fps
+[05:47:09.694] error   scene.rml:87:1  [rml] targetId="0:50" matches no id in this file
+[05:47:09.694] rive  build failed (0 bytes, 5ms, 1 errors, 0 warnings)
+[05:47:10.453] rive  built (399903 bytes, 13ms, 0 errors, 0 warnings)
+[05:47:10.456] rive  showing Buzz Intro [1/1]
+[05:47:10.456] rive  viewport 390x844 @1x
+[05:47:30.270] rive  verified (0 bytes, 8ms, 0 errors, 0 warnings)
+[05:47:30.422] rive  built (399917 bytes, 7ms, 0 errors, 0 warnings)
+[05:47:30.432] rive  showing Buzz Intro [1/1]
+[05:47:30.432] rive  viewport 390x844 @1x

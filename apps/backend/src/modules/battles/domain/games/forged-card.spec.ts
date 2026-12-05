@@ -8,7 +8,7 @@ import {
 } from './forged-card';
 import { finalCard } from './forged-card.fixtures';
 
-describe('the forgeable slots of a card (08 §25.2)', () => {
+describe('the forgeable slots of a card (08 §26.2)', () => {
   it('lists each goal, each non-captain starter and both captains, never an own goal', () => {
     const ids = listForgeableSlots(finalCard()).map((slot) => slot.slotId);
     expect(ids).toEqual(expect.arrayContaining(['G0S', 'G1S', 'G1A', 'H1', 'A10', 'HC', 'AC']));
@@ -23,7 +23,7 @@ describe('the forgeable slots of a card (08 §25.2)', () => {
   });
 });
 
-describe('legal lies (08 §25.3 step 2)', () => {
+describe('legal lies (08 §26.3 step 2)', () => {
   const slot = (id: string) => {
     const found = findForgeableSlot(finalCard(), id);
     if (!found) throw new Error(`no slot ${id}`);

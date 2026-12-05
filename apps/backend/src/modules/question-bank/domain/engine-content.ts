@@ -10,6 +10,7 @@ import type {
   LineupLine,
   LocalizedText,
   MinesCriterion,
+  SiegeCellKind,
 } from './question-content';
 
 export interface EngineGridCriterion {
@@ -20,13 +21,13 @@ export interface EngineGridCriterion {
 export type EngineMinesCriterion =
   { kind: 'CLUB' | 'NATIONALITY'; entityId: string } | { kind: 'DECADE'; fromYear: number };
 
-/** One side of a FORGED card with entity ids (08 §25.2). */
+/** One side of a FORGED card with entity ids (08 §26.2). */
 export interface EngineForgedLineup {
   starters: { playerEntityId: string; shirtNumber: number | null; line: LineupLine; captain: boolean }[];
   benchEntityIds: string[];
 }
 
-/** A FORGED card as the engine reads it (08 §25.2). */
+/** A FORGED card as the engine reads it (08 §26.2). */
 export interface EngineForgedCard {
   title: LocalizedText;
   date: string | null;
@@ -91,6 +92,17 @@ export type EngineGameBody =
   | {
       gameType: 'THREAD';
       rooms: { hop: string; answerKind: EntityKind; text: LocalizedText; jumpText: LocalizedText | null }[];
+    }
+  | {
+      gameType: 'SIEGE';
+      size: number;
+      cells: {
+        clubEntityId: string;
+        clubName: LocalizedText;
+        kind: SiegeCellKind;
+        title: LocalizedText;
+        threshold: number | null;
+      }[];
     };
 
 /** Everything the engine needs to play one round. Server side only: never sent to a client as is. */
@@ -143,6 +155,8 @@ export function listEntityReferencesOfBody(body: GameBody): string[] {
         ]),
         ...card.goals.flatMap((goal) => (goal.assist ? [goal.scorer, goal.assist] : [goal.scorer])),
       ]);
+    case 'SIEGE':
+      return body.cells.map((cell) => cell.club.id);
   }
 }
 
@@ -259,6 +273,18 @@ export function toEngineBody(
         criterion.kind === 'DECADE' ? criterion : { kind: criterion.kind, entityId: idOf(criterion.entity) };
       return { gameType: 'MINES', criteria: body.criteria.map(criterionOf) };
     }
+    case 'SIEGE':
+      return {
+        gameType: 'SIEGE',
+        size: body.size,
+        cells: body.cells.map((cell) => ({
+          clubEntityId: idOf(cell.club.id),
+          clubName: keepLocales(cell.club.name, locales),
+          kind: cell.kind,
+          title: keepLocales(cell.title, locales),
+          threshold: cell.threshold,
+        })),
+      };
   }
 }
 

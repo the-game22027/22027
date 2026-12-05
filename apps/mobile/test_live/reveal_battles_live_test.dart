@@ -17,8 +17,9 @@ import 'support/battle_session_waits.dart';
 void main() {
   setUpAll(stopUnlessLiveBackendIsReachable);
 
-  // CAREER is switched off in the backend's dev config (DEC-88), so it is not played here.
-  for (final gameType in [GameType.buzzer, GameType.whoIsPlayer]) {
+  // CAREER (DEC-88) and WHO_IS_PLAYER (DEC-98) are switched off in the backend's dev config, so they are not
+  // played here.
+  for (final gameType in [GameType.buzzer]) {
     final code = convertGameTypeToCode(gameType);
     test(
       'a $code battle against the bot, start to finish',

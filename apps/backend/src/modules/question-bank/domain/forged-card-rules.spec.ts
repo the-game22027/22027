@@ -71,7 +71,7 @@ const questionOf = (change: (content: ForgedCardContent) => void = () => {}): Ga
 
 const problemsOf = (question: GameQuestion) => findQuestionProblems(question, new Set(['lineups'])).join('\n');
 
-describe('FORGED card rules (08 §25.6)', () => {
+describe('FORGED card rules (08 §26.6)', () => {
   it('accepts a complete card', () => {
     expect(problemsOf(questionOf())).toBe('');
   });

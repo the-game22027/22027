@@ -2,7 +2,7 @@ import type { RandomSource } from '../random-source';
 import { findForgeableSlot, type ForgedPart } from '../games/forged-card';
 import { findOpponentOf, type ForgedCommand, type ForgedRoundState, listAccusableSlotIds } from '../games/forged-rules';
 
-/** How the bot plays مضروبة (08 §25.7); every number is configuration (DEC-99 g). */
+/** How the bot plays مضروبة (08 §26.7); every number is configuration (DEC-99 g). */
 export interface ForgedBotSettings {
   /** Which part the bot forges, by weight. */
   forgeWeights: Record<ForgedPart, number>;

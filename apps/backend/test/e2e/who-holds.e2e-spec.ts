@@ -217,10 +217,20 @@ describe('WHO_HOLDS private room (e2e)', () => {
     const playResync = await host.send('battle:resync', { battleId, lastSeq: 0 });
     expect(playResync.accepted).toBe(true);
     const roundSnap = playResync.snapshot?.['currentRound'] as {
+      seats: { participantId: string; state: string }[];
       cards: { participantId: string; cardNo: number }[];
       myCard: { entity: { name: string } } | null;
+      pendingConditions: { repick: boolean } | null;
     };
-    expect(roundSnap.myCard).not.toBeNull();
+    // The first survival may be the host's own card: then the host is re-picking, holds no card and
+    // gets new conditions instead (08 §24.3). Either way the resync carries the host's private state.
+    const hostSeatState = roundSnap.seats.find((seat) => seat.participantId === idOf(host))?.state;
+    if (hostSeatState === 'PICKING') {
+      expect(roundSnap.myCard).toBeNull();
+      expect(roundSnap.pendingConditions).toMatchObject({ repick: true });
+    } else {
+      expect(roundSnap.myCard).not.toBeNull();
+    }
 
     // Find a rival card currently on the table from that owner's latest whoHolds:card event
     const pickRivalCard = async (target: typeof host) => {

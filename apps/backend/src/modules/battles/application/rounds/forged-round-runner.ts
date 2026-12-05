@@ -33,7 +33,7 @@ import {
   type RoundRunner,
 } from './round-runner';
 
-/** What a round hands the next one (08 §25.5): the tools left, which last the whole battle. */
+/** What a round hands the next one (08 §26.5): the tools left, which last the whole battle. */
 interface ForgedCarryOver {
   toolsLeft: Record<ParticipantId, ToolsLeft>;
 }
@@ -72,7 +72,7 @@ function findSideOfSlotId(card: MatchCard, slotId: string): CardSide | null {
   return null;
 }
 
-/** A مضروبة round (08 §25): the rules decide; this shell deals the cards, judges typed names, names things and plays the bot. */
+/** A مضروبة round (08 §26): the rules decide; this shell deals the cards, judges typed names, names things and plays the bot. */
 export class ForgedRoundRunner implements RoundRunner {
   private readonly rules: ForgedRules;
   private state: ForgedRoundState | null = null;
@@ -204,7 +204,7 @@ export class ForgedRoundRunner implements RoundRunner {
     };
   }
 
-  // ---- judging typed names (08 §25.6) ----
+  // ---- judging typed names (08 §26.6) ----
 
   private answerSlotOf(cardIndex: number, squad: 'SQUAD' | 'BENCH' | 'STARTERS', side: CardSide): number {
     const within =
@@ -362,7 +362,7 @@ export class ForgedRoundRunner implements RoundRunner {
     }
   }
 
-  // ---- what each viewer may see (08 §25.2) ----
+  // ---- what each viewer may see (08 §26.2) ----
 
   /** A card as the app draws it: the stored card's details with the names of `card` (which may carry a lie). */
   private cardView(cardIndex: number, card: MatchCard, viewer: LiveParticipant) {
@@ -443,7 +443,7 @@ export class ForgedRoundRunner implements RoundRunner {
     };
   }
 
-  // ---- bot (08 §25.7) ----
+  // ---- bot (08 §26.7) ----
 
   private botParticipants(): LiveParticipant[] {
     return this.host.participants().filter((participant) => participant.bot && !participant.forfeited);

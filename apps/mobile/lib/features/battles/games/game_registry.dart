@@ -17,6 +17,7 @@ import 'package:the_game/features/battles/games/mines/data/parsers/mines_module.
 import 'package:the_game/features/battles/games/one_two/data/parsers/one_two_module.dart';
 import 'package:the_game/features/battles/games/radar/data/parsers/radar_module.dart';
 import 'package:the_game/features/battles/games/reveal/data/parsers/reveal_module.dart';
+import 'package:the_game/features/battles/games/siege/data/parsers/siege_module.dart';
 import 'package:the_game/features/battles/games/thread/data/parsers/thread_module.dart';
 import 'package:the_game/features/battles/games/vault/data/parsers/vault_module.dart';
 import 'package:the_game/features/battles/games/who_holds/data/parsers/who_holds_module.dart';
@@ -40,6 +41,7 @@ const gameModules = <GameModule>[
   exclusiveModule,
   whoHoldsModule,
   forgedModule,
+  siegeModule,
 ];
 
 GameModule? findGameModuleForType(GameType gameType) =>

@@ -43,7 +43,7 @@ class ForgedMyForge {
 
 enum ForgedVerdictKind { accuse, clean }
 
-/// A `FORGED` round (`08` §25): you forge one name on the card going to your rival, then check
+/// A `FORGED` round (`08` §26): you forge one name on the card going to your rival, then check
 /// the one forged for you. Every card, lie and judgement is the server's; the app keeps only what
 /// it sent.
 @freezed

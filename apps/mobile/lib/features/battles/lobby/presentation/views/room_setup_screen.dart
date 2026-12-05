@@ -21,9 +21,14 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 /// The host chooses the length, the games, the topics and the level (artboard `RoomSetup`).
 /// Before the room exists the save creates it; in the lobby it updates the room.
 class RoomSetupScreen extends ConsumerWidget {
-  const RoomSetupScreen({required this.isEditing, super.key});
+  const RoomSetupScreen({
+    required this.isEditing,
+    this.initialInviteUserIds = const [],
+    super.key,
+  });
 
   final bool isEditing;
+  final List<String> initialInviteUserIds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -100,7 +105,8 @@ class RoomSetupScreen extends ConsumerWidget {
                       isSaving: setup.isSaving,
                       onPickLength: viewModel.pickLength,
                       onPickLevel: viewModel.pickLevel,
-                      onSave: viewModel.save,
+                      onSave: () =>
+                          viewModel.save(inviteUserIds: initialInviteUserIds),
                     ),
                   ],
                 ),

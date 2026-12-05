@@ -14,7 +14,7 @@ sealed class ForgedEvent extends GameRoundEvent {
       applyForgedEvent(round, this, context);
 }
 
-/// `round:start` (`08` §25.3): your tools and what each verdict is worth. Both play at once.
+/// `round:start` (`08` §26.3): your tools and what each verdict is worth. Both play at once.
 class ForgedRoundStarted extends ForgedEvent implements GameRoundStarted {
   const ForgedRoundStarted({
     required super.serverTime,

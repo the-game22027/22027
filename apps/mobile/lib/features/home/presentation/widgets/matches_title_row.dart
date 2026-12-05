@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:the_game/core/design/components/pressable_surface.dart';
+import 'package:the_game/core/design/components/tab_title.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -29,53 +30,42 @@ class MatchesTitleRow extends StatelessWidget {
         ? l10n.matchesFilterPillMany(chosenCount)
         : l10n.matchesFilterPillAll;
     final color = isActive ? NightMatchColors.accent : NightMatchColors.ink;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-          child: Text(
-            l10n.matchesHeaderTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.matchText.pageTitle,
-          ),
-        ),
-        const SizedBox(width: MatchSpacing.small),
-        Semantics(
-          button: true,
-          label: l10n.matchesFilterPillLabel,
-          excludeSemantics: true,
-          // A light text control, no card: the filter icon, what is shown, a down chevron.
-          child: PressableSurface(
-            borderRadius: BorderRadius.circular(MatchRadius.small),
-            onTap: onOpenFilter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: MatchSizes.touchTarget,
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppIcon(AppIcons.filter, size: 16, color: color),
-                    const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: context.matchText.label.copyWith(
-                        fontSize: 13,
-                        color: color,
-                      ),
+    return TabTitle(
+      title: l10n.matchesHeaderTitle,
+      trailing: Semantics(
+        button: true,
+        label: l10n.matchesFilterPillLabel,
+        excludeSemantics: true,
+        // A light text control, no card: the filter icon, what is shown, a down chevron.
+        child: PressableSurface(
+          borderRadius: BorderRadius.circular(MatchRadius.small),
+          onTap: onOpenFilter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: MatchSizes.touchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppIcon(AppIcons.filter, size: 16, color: color),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: context.matchText.label.copyWith(
+                      fontSize: 13,
+                      color: color,
                     ),
-                    const SizedBox(width: 4),
-                    AppIcon(AppIcons.chevronDown, size: 14, color: color),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 4),
+                  AppIcon(AppIcons.chevronDown, size: 14, color: color),
+                ],
               ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

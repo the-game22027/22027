@@ -84,7 +84,8 @@ export interface RoundAction {
     | 'FORGED_FORGE'
     | 'FORGED_LENS'
     | 'FORGED_ACCUSE'
-    | 'FORGED_CLEAN';
+    | 'FORGED_CLEAN'
+    | 'SIEGE_MOVE';
   answer?: JudgedAnswer;
   /** Grid: row * 3 + col; bridge: the line; thread: the answer slot (room); imposter: the clue round of a clue, the
    * clue-order position of whom a vote is for. */
@@ -141,6 +142,7 @@ export interface RoundResult {
     | 'REVEALED'
     | 'HOST_ENDED'
     | 'TOO_FEW_PLAYERS'
+    | 'TRAPPED'
     | 'FORFEIT';
   /** Points earned in this round, by participant; missing means 0. */
   points: Record<ParticipantId, number>;

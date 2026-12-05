@@ -1,4 +1,4 @@
-/// `FORGED` payloads as the server sends them (`08` §25, `WEBSOCKET.md` §8e).
+/// `FORGED` payloads as the server sends them (`08` §26, `WEBSOCKET.md` §8f).
 library;
 
 Map<String, Object?> forgedRef(String id, String name) => {

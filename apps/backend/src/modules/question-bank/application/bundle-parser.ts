@@ -12,6 +12,7 @@ import {
   ENTITY_KINDS,
   type GameBody,
   LINEUP_LINES,
+  SIEGE_CELL_KINDS,
 } from '../domain/question-content';
 import { findQuestionProblems, findRepeatedValues } from '../domain/question-rules';
 
@@ -114,6 +115,7 @@ const BUNDLE_GAME_TYPES = [
   'RADAR',
   'EXCLUSIVE',
   'FORGED',
+  'SIEGE',
 ] as const;
 
 const gameLineSchema = z.strictObject({
@@ -227,6 +229,17 @@ const gameBodySchemas = {
   }),
   VAULT: z.strictObject({
     questions: z.array(z.strictObject({ template: nonEmpty, text: localizedText, answerNumber: z.number().int() })),
+  }),
+  SIEGE: z.strictObject({
+    size: z.number().int(),
+    cells: z.array(
+      z.strictObject({
+        club: z.strictObject({ id: externalRef, name: localizedText }),
+        kind: z.enum(SIEGE_CELL_KINDS),
+        title: localizedText,
+        threshold: z.number().int().nullish(),
+      }),
+    ),
   }),
 } as const;
 
@@ -432,6 +445,17 @@ const toGameBody = (gameType: GameBody['gameType'], content: unknown): { body: G
     case 'FORGED': {
       const result = gameBodySchemas.FORGED.safeParse(content);
       return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
+    }
+    case 'SIEGE': {
+      const result = gameBodySchemas.SIEGE.safeParse(content);
+      if (!result.success) return { issues: describeIssues(result.error) };
+      return {
+        body: {
+          gameType,
+          size: result.data.size,
+          cells: result.data.cells.map(({ threshold, ...cell }) => ({ ...cell, threshold: threshold ?? null })),
+        },
+      };
     }
   }
 };

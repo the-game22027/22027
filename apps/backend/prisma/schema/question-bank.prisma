@@ -29,6 +29,7 @@ enum BattleGameType {
   EXCLUSIVE
   WHO_HOLDS
   FORGED
+  SIEGE
 
   @@map("battle_game_type")
 }

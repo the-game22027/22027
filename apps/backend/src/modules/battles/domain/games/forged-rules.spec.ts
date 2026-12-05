@@ -45,7 +45,7 @@ function bothForged(rules = new ForgedRules(config)) {
   return accepted(send(rules, one.state, 'P2', { type: 'FORGE_LIE', slotId: 'H4', lieId: 'hBench' }, 2000));
 }
 
-describe('ForgedRules: forge (08 §25.3 step 2)', () => {
+describe('ForgedRules: forge (08 §26.3 step 2)', () => {
   it('starts with the forge window and both tools', () => {
     const { rules } = started();
     const step = rules.startRound(
@@ -120,7 +120,7 @@ describe('ForgedRules: forge (08 §25.3 step 2)', () => {
   });
 });
 
-describe('ForgedRules: investigate and score (08 §25.3, §25.4)', () => {
+describe('ForgedRules: investigate and score (08 §26.3, §26.4)', () => {
   const close = (state: ForgedRoundState, rules: ForgedRules, p1: ForgedCommand, p2: ForgedCommand) => {
     const one = accepted(rules.handleCommand(state, 'P1', p1, at(3000)));
     return accepted(rules.handleCommand(one.state, 'P2', p2, at(4000)));

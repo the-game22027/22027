@@ -67,6 +67,10 @@ The game worlds of the preview (`design/preview/project/`: Pitch, Studio, Vault,
 
 ADR-0030 and `docs/design/screens-plan.md`: tokens in `lib/core/design/` (`NightMatchColors`, `MatchSpacing`, `MatchRadius`, `MatchSizes`, `context.matchText`), one widget per component artboard in `lib/core/design/components/`, the four tabs in one shell with the center العب button opening `/play`. A test refuses raw colours and fonts outside `lib/core/design/`. Fonts are bundled.
 
+## Game logos (DEC-101)
+
+Each game has a face: a backdrop drawn from its world, an English wordmark in a typeface of its own, and its Arabic name underneath. In code: `GameStage`, `GameWordmark`, `GameBackdrop` and `findGameBrand` in `lib/core/design/games/`; the fonts are Latin-capital subsets in `assets/fonts/wordmarks/`. Use these widgets wherever a game is shown as a card or a title. The source is the "أسامي الألعاب" sheet; the `PlayHome` and `Squad` artboards on the canvas still draw the older cards.
+
 ## Open
 
 - The app name: `Brand / Wordmark` is a placeholder ("ذا جيم", from `appTitle`).

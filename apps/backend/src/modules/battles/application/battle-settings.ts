@@ -11,6 +11,7 @@ import type { ForgedBotSettings } from '../domain/bots/forged-bot';
 import type { ForgedConfig } from '../domain/games/forged-rules';
 import type { RadarConfig } from '../domain/games/radar-rules';
 import type { RevealAndBuzzConfig } from '../domain/games/reveal-and-buzz-rules';
+import type { SiegeConfig } from '../domain/games/siege-rules';
 import type { ThreadTimeUp } from '../domain/games/thread-rules';
 import type { WhoHoldsConditionConfig } from '../domain/games/who-holds-conditions';
 
@@ -73,6 +74,12 @@ export interface GridGameSettings extends CommonGameSettings, Omit<GridConfig, '
   minAnswersPerCell: number;
   /** Show one valid player per empty cell when the round ends. */
   revealAnswersAtEnd: boolean;
+}
+
+/** The `SIEGE` section of the battle config (08 §25.8, DEC-100). Exactly 2 players. */
+export interface SiegeGameSettings extends CommonGameSettings, Omit<SiegeConfig, 'latencyGraceMs'> {
+  revealAnswersAtEnd: boolean;
+  revealAnswersPerCell: number;
 }
 
 /** The `MINES` section of the battle config (08 §10.6). */
@@ -247,7 +254,7 @@ export interface RadarGameSettings extends CommonGameSettings, Omit<RadarConfig,
   };
 }
 
-/** The `FORGED` section of the battle config (08 §25.8). The cards come with the content, two per line. */
+/** The `FORGED` section of the battle config (08 §26.8). The cards come with the content, two per line. */
 export interface ForgedGameSettings extends CommonGameSettings, Omit<ForgedConfig, 'latencyGraceMs'> {
   /** Uses of each tool per battle (DEC-99 f). */
   tools: { cleanBluff: number; lens: number };
@@ -332,6 +339,7 @@ export interface BattleSettings {
     EXCLUSIVE?: ExclusiveGameSettings;
     WHO_HOLDS?: WhoHoldsGameSettings;
     FORGED?: ForgedGameSettings;
+    SIEGE?: SiegeGameSettings;
   };
 }
 
@@ -351,7 +359,8 @@ export type GameSettings =
   | RadarGameSettings
   | ExclusiveGameSettings
   | WhoHoldsGameSettings
-  | ForgedGameSettings;
+  | ForgedGameSettings
+  | SiegeGameSettings;
 
 /** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */
 export function findPlayerCount(game: GameSettings): PlayerCount {

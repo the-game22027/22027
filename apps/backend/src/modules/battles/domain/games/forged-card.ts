@@ -1,5 +1,5 @@
 /**
- * A مضروبة match card and its slots (08 §25.2). Pure: the runner turns the stored card into this shape and judges
+ * A مضروبة match card and its slots (08 §26.2). Pure: the runner turns the stored card into this shape and judges
  * typed names; these functions say which names may be forged, against which squad a lie is judged, and what the
  * investigator's card looks like once the lie is in place.
  */
@@ -27,7 +27,7 @@ export interface MatchCard {
 
 /**
  * A forgeable name. Ids: `G<i>S` the scorer of goal i, `G<i>A` its assister, `H<j>` / `A<j>` the home / away starter
- * j, `HC` / `AC` the home / away captain (08 §25.2).
+ * j, `HC` / `AC` the home / away captain (08 §26.2).
  */
 export interface CardSlot {
   slotId: string;
@@ -37,7 +37,7 @@ export interface CardSlot {
   truthId: string;
 }
 
-/** The squad a lie is judged against (08 §25.3 step 2), and the players it may not be. */
+/** The squad a lie is judged against (08 §26.3 step 2), and the players it may not be. */
 export interface LieRule {
   squad: 'SQUAD' | 'BENCH' | 'STARTERS';
   side: CardSide;
@@ -81,7 +81,7 @@ export function findForgeableSlot(card: MatchCard, slotId: string): CardSlot | u
   return listForgeableSlots(card).find((slot) => slot.slotId === slotId);
 }
 
-/** True when `slotId` names the captain's own starter slot, which can never be swapped (08 §25.3). */
+/** True when `slotId` names the captain's own starter slot, which can never be swapped (08 §26.3). */
 export function isCaptainStarterSlot(card: MatchCard, slotId: string): boolean {
   for (const side of ['HOME', 'AWAY'] as const) {
     const index = card.lineups[side].starters.findIndex((starter) => starter.captain);
@@ -90,7 +90,7 @@ export function isCaptainStarterSlot(card: MatchCard, slotId: string): boolean {
   return false;
 }
 
-/** Where a lie for this slot must come from (08 §25.3 step 2). */
+/** Where a lie for this slot must come from (08 §26.3 step 2). */
 export function findLieRule(slot: CardSlot): LieRule {
   switch (slot.part) {
     case 'GOALS':

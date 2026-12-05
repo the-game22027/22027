@@ -1,4 +1,4 @@
-"""FORGED (مضروبة) match cards: two complete real matches per line, one for each player (08 §25.6). Pure.
+"""FORGED (مضروبة) match cards: two complete real matches per line, one for each player (08 §26.6). Pure.
 
 A match qualifies only when every name on its card can be judged: 11 catalog starters with a known position and
 exactly one captain per team, at least one catalog bench player per team, goal rows that add up to the score, and
@@ -122,7 +122,7 @@ def forged_card_lines(
 
 
 def _pair_line(first: dict, second: dict, kb_version: str) -> dict:
-    """Two cards as one line: card `k` owns answer slots `6k .. 6k + 5` (08 §25.6)."""
+    """Two cards as one line: card `k` owns answer slots `6k .. 6k + 5` (08 §26.6)."""
     answers = [
         {"slot": index * SLOTS_PER_CARD + answer["slot"], "entities": answer["entities"]}
         for index, card in enumerate((first, second))
@@ -209,7 +209,7 @@ def _card(
             "goals": card_goals,
             "lineups": {"home": home_side, "away": away_side},
         },
-        # 08 §25.6: the squads judge every typed name.
+        # 08 §26.6: the squads judge every typed name.
         "answers": [
             {"slot": 0, "entities": squads["home"]},
             {"slot": 1, "entities": squads["away"]},

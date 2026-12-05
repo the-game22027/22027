@@ -1,17 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:the_game/core/design/game_accents.dart';
-import 'package:the_game/core/design/icons/world_art.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/worlds/living_game_world.dart';
 import 'package:the_game/core/models/game_type.dart';
 
-/// The world each game plays on (artboard `PlayHomeNext`): the card shows the same art as the game.
+/// The world each game plays on.
 /// The imposter-less stand-ins are the canvas's: who-is-the-player uses the stadium and the bridge
 /// the pitch, until they get a world of their own.
 WorldArts findWorldOfGame(GameType gameType) => switch (gameType) {
   GameType.buzzer => WorldArts.studio,
   GameType.whoIsPlayer => WorldArts.stadium,
-  GameType.grid => WorldArts.tacticsBoard,
+  GameType.grid || GameType.siege => WorldArts.tacticsBoard,
   GameType.vault => WorldArts.vault,
   GameType.mines => WorldArts.minefield,
   GameType.auction => WorldArts.auctionHall,
@@ -40,50 +39,4 @@ Widget buildLivingWorldOfGame(GameType gameType) {
     accent: findGameAccentColor(gameType),
     artLift: world == WorldArts.tacticsBoard ? 4 : 1.8,
   );
-}
-
-/// A window on a game's world: the world is drawn at the card's width and shifted up so the card
-/// shows its middle, where the props are (the artboard scales the world and moves it up 120).
-class GameCardWorld extends StatelessWidget {
-  const GameCardWorld({
-    required this.gameType,
-    required this.height,
-    super.key,
-  });
-
-  final GameType gameType;
-  final double height;
-
-  static const _shiftUp = 120.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final world = findWorldOfGame(gameType);
-    return ExcludeSemantics(
-      child: ClipRect(
-        child: SizedBox(
-          height: height,
-          width: double.infinity,
-          child: ColoredBox(
-            color: world.baseColor,
-            child: LayoutBuilder(
-              builder: (context, box) => OverflowBox(
-                alignment: Alignment.topCenter,
-                minHeight: 0,
-                maxHeight: double.infinity,
-                child: Transform.translate(
-                  offset: const Offset(0, -_shiftUp),
-                  child: SizedBox(
-                    width: box.maxWidth,
-                    height: box.maxWidth * 844 / 390,
-                    child: WorldArt(world),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

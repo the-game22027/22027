@@ -157,7 +157,7 @@
     },
     "WHO_IS_PLAYER": {
       "firstMover": "NONE",
-      "enabled": true,
+      "enabled": false,
       "roundCount": 5,
       "revealIntervalMs": 3500,
       "resumeDelayMs": 1500,
@@ -608,6 +608,35 @@
         "cleanBluffChance": 0.3
       },
       "selection": { "difficulties": null }
+    },
+    "SIEGE": {
+      "enabled": true,
+      "roundCount": 1,
+      "targetScore": null,
+      "players": { "min": 2, "max": 2 },
+      "firstMover": "RPS",
+      "firstMoverAfterRound1": "ALTERNATE",
+      "rps": {
+        "pickMs": 5000,
+        "maxReplays": 2,
+        "revealMs": 2000,
+        "botPickDelayMs": {
+          "min": 800,
+          "max": 2500
+        }
+      },
+      "turnMs": 20000,
+      "maxTurns": 25,
+      "showWrongAnswers": true,
+      "revealAnswersAtEnd": true,
+      "revealAnswersPerCell": 2,
+      "points": {
+        "roundWin": 10,
+        "roundDraw": 3
+      },
+      "selection": {
+        "difficulties": null
+      }
     }
   }
 }

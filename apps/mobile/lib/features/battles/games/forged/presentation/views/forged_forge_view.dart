@@ -21,7 +21,7 @@ import 'package:the_game/features/battles/games/forged/presentation/widgets/forg
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// `ForgedForge` and `ForgedRejected`: the true card going to your rival. Tap a name and type
-/// the lie, or send it clean once a match. The server judges the lie (`08` §25.3).
+/// the lie, or send it clean once a match. The server judges the lie (`08` §26.3).
 class ForgedForgeView extends StatefulWidget {
   const ForgedForgeView({
     required this.battle,

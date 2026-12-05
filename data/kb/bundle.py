@@ -52,7 +52,7 @@ from kb.vault_more import more_vault_facts
 from kb.vaults import KNOCKOUT_STAGES, VaultMatch, vault_facts, vault_rounds
 from kb.who_clues import extra_clues_by_player, load_player_profiles, merge_clues
 
-GENERATOR_VERSION = "kb-generate-6"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027); 5: RADAR, EXCLUSIVE; 6: FORGED cards
+GENERATOR_VERSION = "kb-generate-6"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027); 5: RADAR, EXCLUSIVE; 6: FORGED cards, SIEGE boards
 CATEGORIES = [
     {"slug": "careers", "names": {"en": "Careers", "ar": "المسيرة"}},
     {"slug": "transfers", "names": {"en": "Transfers", "ar": "الانتقالات"}},
@@ -70,6 +70,7 @@ CATEGORIES = [
     {"slug": "high-press", "names": {"en": "High press", "ar": "الضغط العالي"}},
     {"slug": "radar", "names": {"en": "Radar", "ar": "الرادار"}},
     {"slug": "exclusives", "names": {"en": "Exclusives", "ar": "انفرادة"}},
+    {"slug": "sieges", "names": {"en": "Siege", "ar": "الحصار"}},
     {"slug": "finals", "names": {"en": "Finals", "ar": "النهائيات"}},
     {"slug": "seasons", "names": {"en": "Seasons", "ar": "المواسم"}},
     {"slug": "honours", "names": {"en": "Honours", "ar": "الجوائز"}},
@@ -145,9 +146,15 @@ def build_bundle(
     forged_card_count: int | None = None,
     forged_competitions: tuple[str, ...] = FORGED_COMPETITIONS,
     forged_min_famous_share: float = FORGED_MIN_FAMOUS_SHARE,
+    siege_count: int = 0,
+    siege_goals_min: int = 100,
+    siege_min_answers: int = 3,
+    siege_min_club_players: int = 150,
+    siege_max_club_repeats: int = 3,
+    siege_max_kind_share: float = 0.4,
     fame_path: Path = FAME_FILE,
 ) -> BundleSummary:
-    """`forged_card_count`: None writes no FORGED card, 0 every qualifying one (08 §25.6)."""
+    """`forged_card_count`: None writes no FORGED card, 0 every qualifying one (08 §26.6)."""
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
     kb_version = _kb_version(connection)
     players = [
@@ -428,6 +435,42 @@ def build_bundle(
         )
         press_dataset = replace(press_dataset, player_facts=rows)
         lines = sorted(lines + radar.rounds, key=lambda line: line["externalKey"])
+    if siege_count:
+        if press_dataset is None or radar is None:
+            raise ValueError("--sieges needs --press-rounds and --radar-min-pool")
+        from kb.club_goals import load_club_league_goals_overrides
+        from kb.sieges import (
+            build_siege_cell_candidates,
+            build_siege_pool_players,
+            siege_rounds,
+            write_siege_league_goals_review,
+        )
+
+        by_ref = {player.external_ref: player for player in players}
+        siege_pool = build_siege_pool_players(
+            press_dataset.player_facts,
+            by_ref,
+            None,
+            context.fame,
+            load_club_league_goals_overrides(),
+        )
+        written_refs = {entry["externalRef"] for entry in entries}
+        candidates, _, review_rows = build_siege_cell_candidates(
+            siege_pool,
+            lambda ref: club_names_of(ref) if ref in written_refs else None,
+            goals_min=siege_goals_min,
+            min_answers=siege_min_answers,
+            min_club_players=siege_min_club_players,
+        )
+        write_siege_league_goals_review(review_rows)
+        sieges = siege_rounds(
+            candidates,
+            kb_version,
+            count=siege_count,
+            max_club_repeats=siege_max_club_repeats,
+            max_kind_share=siege_max_kind_share,
+        )
+        lines = sorted(lines + sieges, key=lambda line: line["externalKey"])
     graph = None
     if links or one_two_count or bridge_count:
         # The graph only joins entities the written catalog keeps, so every link can be imported (08 §15.4).
@@ -763,7 +806,7 @@ def forged_cards_from_database(
     competitions: tuple[str, ...] = FORGED_COMPETITIONS,
     min_famous_share: float = FORGED_MIN_FAMOUS_SHARE,
 ):
-    """The FORGED cards and their measurement (08 §25.6), from the match tables and the fame gate."""
+    """The FORGED cards and their measurement (08 §26.6), from the match tables and the fame gate."""
     sitelinks = {player.external_ref: player.sitelinks for player in players}
     return forged_card_lines(
         load_vault_matches(connection),
@@ -785,7 +828,7 @@ def report_forged_cards_from_database(
     min_famous_share: float = FORGED_MIN_FAMOUS_SHARE,
     fame_path: Path = FAME_FILE,
 ) -> str:
-    """`kb forged:measure`: the qualifying FORGED cards per competition and stage, read-only (08 §25.6)."""
+    """`kb forged:measure`: the qualifying FORGED cards per competition and stage, read-only (08 §26.6)."""
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
     players = [
         player
@@ -802,7 +845,7 @@ def report_forged_cards_from_database(
 
 
 def load_card_goals(connection: psycopg.Connection) -> list[CardGoal]:
-    """Every goal row of a usable knockout match or final, for FORGED cards (08 §25.6)."""
+    """Every goal row of a usable knockout match or final, for FORGED cards (08 §26.6)."""
     rows = connection.execute(
         """SELECT g.match_id, g.team_ref, g.scorer_ref, g.assist_ref, g.minute, g.penalty, g.own_goal
            FROM core.goal g JOIN core.match m ON m.id = g.match_id
@@ -902,7 +945,8 @@ def load_player_facts(connection: psycopg.Connection) -> list[PlayerFacts]:
         labels.setdefault(external_ref, {})[locale] = name
     spells: dict[str, list[Spell]] = {}
     for row in connection.execute(
-        "SELECT statement_id, player_ref, team_ref, from_year, to_year, loan FROM core.career_spell"
+        """SELECT statement_id, player_ref, team_ref, from_year, to_year, loan, league_goals, league_apps
+           FROM core.career_spell"""
     ):
         spells.setdefault(row[1], []).append(Spell(*row))
     countries: dict[str, list[str]] = {}
@@ -980,6 +1024,8 @@ def _references_of_line(line: dict) -> set[str]:
         for card in content["cards"]:
             refs.update((card["home"], card["away"]))
             refs.update(goal["scorer"] for goal in card["goals"])
+    if line["gameType"] == "SIEGE":
+        refs.update(cell["club"]["id"] for cell in content["cells"])
     return refs
 
 

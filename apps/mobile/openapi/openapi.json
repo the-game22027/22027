@@ -75,7 +75,8 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "SIEGE"
             ],
             "type": "string"
           },
@@ -337,7 +338,8 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "SIEGE"
             ],
             "type": "string"
           }
@@ -657,7 +659,8 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "SIEGE"
             ],
             "type": "string"
           }
@@ -1210,7 +1213,8 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "SIEGE"
             ],
             "nullable": true,
             "type": "string"
@@ -1714,7 +1718,8 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "SIEGE"
             ],
             "type": "string"
           },
@@ -1748,7 +1753,8 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "SIEGE"
             ],
             "type": "string"
           },
@@ -2071,7 +2077,8 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "SIEGE"
             ],
             "type": "string"
           },
@@ -2907,7 +2914,8 @@
                 "HIGH_PRESS",
                 "RADAR",
                 "EXCLUSIVE",
-                "WHO_HOLDS"
+                "WHO_HOLDS",
+                "SIEGE"
               ],
               "type": "string"
             }

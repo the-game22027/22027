@@ -1,6 +1,6 @@
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 
-/// What a slot of a card holds (`08` §25.2): `G<i>S`, `G<i>A`, `H<j>` / `A<j>`, `HC` / `AC`.
+/// What a slot of a card holds (`08` §26.2): `G<i>S`, `G<i>A`, `H<j>` / `A<j>`, `HC` / `AC`.
 enum ForgedSlotKind { scorer, assist, starter, captain }
 
 final _goalSlot = RegExp(r'^G(\d+)([SA])$');

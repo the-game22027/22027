@@ -52,7 +52,7 @@ HubMatch _match({required bool isArabic, required HubMatchStatus status}) {
     score: status == HubMatchStatus.live
         ? const HubMatchScore(home: 1, away: 1)
         : null,
-    kickoffAt: DateTime.utc(2026, 11, 26, 20),
+    kickoffAt: DateTime(2026, 11, 26, 20),
   );
 }
 

@@ -15,7 +15,7 @@ import 'package:the_game/features/battles/games/forged/presentation/views/forged
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_world.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Live screen of `FORGED` (مضروبة, `08` §25): forge the card going to your rival, investigate
+/// Live screen of `FORGED` (مضروبة, `08` §26): forge the card going to your rival, investigate
 /// the one forged for you, then the reveal (artboards `ForgedForge`, `ForgedRejected`,
 /// `ForgedInvestigate`, `ForgedLens`, `ForgedCaught`, `ForgedFooled`). It shows what the server
 /// sent; until a phase's card arrives, the last reveal stays.
