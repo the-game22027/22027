@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
+import 'package:the_game/core/design/components/tab_title.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -44,10 +45,7 @@ class HomeScreen extends ConsumerWidget {
     final groups =
         hub.value?.competitionGroupsFor(chosen) ??
         const <MatchesCompetitionGroup>[];
-    final top = math.max(
-      MediaQuery.paddingOf(context).top + MatchSpacing.tiny,
-      56.0,
-    );
+    final top = TabTitle.topPaddingOf(context);
     final navBottom = MediaQuery.paddingOf(context).bottom;
     final bottomPadding = math.max(navBottom + 14, 132.0);
     final hubState = hub.value;
@@ -95,7 +93,6 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   sliver: SliverList.list(
                     children: [
-                      const SizedBox(height: MatchSpacing.medium),
                       MatchesTitleRow(
                         chosenCount: chosen.length,
                         onOpenFilter: hubState == null

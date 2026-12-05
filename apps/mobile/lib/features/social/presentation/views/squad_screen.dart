@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/components/tab_title.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/worlds/art_world.dart';
@@ -113,8 +114,8 @@ class SquadScreen extends ConsumerWidget {
                 padding: EdgeInsetsDirectional.fromSTEB(
                   MatchSpacing.screenGutter,
                   showOfflineBanner
-                      ? MatchSpacing.large
-                      : padding.top + MatchSpacing.tiny,
+                      ? TabTitle.gapUnderTopBar
+                      : TabTitle.topPaddingOf(context),
                   MatchSpacing.screenGutter,
                   math.max(padding.bottom + MatchSpacing.extraLarge, 128),
                 ),

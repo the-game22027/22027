@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/tab_title.dart';
 import 'package:the_game/core/design/components/world_icon_button.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
-import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -15,28 +15,21 @@ class SquadHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.squadTitle, style: context.matchText.pageTitle),
-              const SizedBox(height: 2),
-              Text(
-                l10n.squadSubtitle,
-                style: context.matchText.caption.copyWith(fontSize: 14),
-              ),
-            ],
+        TabTitle(
+          title: l10n.squadTitle,
+          trailing: WorldIconButton(
+            key: const Key('squad-open-discover'),
+            icon: AppIcons.userPlus,
+            tooltip: l10n.squadAddFromDiscoverTooltip,
+            onPressed: onOpenDiscover,
           ),
         ),
-        const SizedBox(width: MatchSpacing.small),
-        WorldIconButton(
-          key: const Key('squad-open-discover'),
-          icon: AppIcons.userPlus,
-          tooltip: l10n.squadAddFromDiscoverTooltip,
-          onPressed: onOpenDiscover,
+        Text(
+          l10n.squadSubtitle,
+          style: context.matchText.caption.copyWith(fontSize: 14),
         ),
       ],
     );
