@@ -1998,7 +1998,7 @@ stateDiagram-v2
   INVESTIGATE --> [*]: both gave a verdict (or investigateDeadlineAt), round:result
 ```
 
-1. **Deal:** two different cards, one per player; a card is dealt once per battle.
+1. **Deal:** the round's line holds two cards (§25.6); the server gives one to each player at random, so the two never check the same match.
 2. **Forge (`forgeMs`, 25 s):** each player sees the **true** card the opponent will check, and changes one name, or sends it clean with the bluff tool (§25.5). Legal lies, judged by the answer checker against the card's squads (§25.6):
    - a scorer or assister slot: any other player of **that goal's team in that match** (starters or bench);
    - a starter slot: a **bench** player of the same team; the captain's starter slot cannot be swapped (`CAPTAIN_CANNOT_BE_SWAPPED`);
@@ -2028,13 +2028,15 @@ Both directions are scored each round. `winnerParticipantIds` of `round:result` 
 
 | `gameType` | Content | Accepted answers |
 |---|---|---|
-| `FORGED` | `{ title: { en, ar }, date, home, away, score: { home, away, extraTime, shootout: { home, away } \| null }, goals: [{ minute, team: HOME \| AWAY, scorer, assist \| null, penalty, ownGoal }], lineups: { home: { starters: [{ player, shirtNumber, line, captain } ×11], bench: [player] }, away: … } }` | Slot 0: home squad (starters and bench); 1: away squad; 2: home bench; 3: away bench; 4: home starters; 5: away starters |
+| `FORGED` | `{ cards: [Card ×2] }`, a `Card` being `{ title: { en, ar }, date, home, away, score: { home, away, extraTime, shootout: { home, away } \| null }, goals: [{ minute, team: HOME \| AWAY, scorer, assist \| null, penalty, ownGoal }], lineups: { home: { starters: [{ player, shirtNumber, line, captain } ×11], bench: [player] }, away: … } }` | Card `k` owns slots `6k + 0` home squad (starters and bench), `+1` away squad, `+2` home bench, `+3` away bench, `+4` home starters, `+5` away starters |
 
-The squads in slots 0..5 are what judges every typed name: a lie is judged against the slot its rule allows (§25.3 step 2), and a typed truth against the squad of the forged slot's team, then compared with the true player.
+Why two cards in one line: the engine serves one line per round, and each player needs a different match. The generator pairs neighbours in difficulty, so the round is fair, and the line takes the harder card's difficulty.
 
-Generator (`kb bundle --forged-cards N`, 07 §5.8), from the D.3 match tables (`core.match`, `core.goal`, `core.lineup_slot`). A match qualifies only when it is usable; each team has 11 linked starters, at least one linked bench player and exactly one captain among its starters; the goal rows equal the score; every scorer and assister is linked and in his team's squad (an own goal's scorer in the other team's squad). Default competitions: the knockout stages (`ROUND_OF_16` to `FINAL`) of the Champions League, Europa League, UEFA Super Cup, Supercopa de España, Copa del Rey and FA Cup (`--forged-competitions`), with at least `--forged-min-famous-share` (0.6) of the 22 starters eligible under the fame gate (`config/fame.toml`). Difficulty 1–5 from that famous share and the stage (finals easiest). Topics: the competition. Keys: `forged:` plus the match id.
+The squads in a card's six slots are what judges every typed name: a lie is judged against the slot its rule allows (§25.3 step 2), and a typed truth against the squad of the forged slot's team, then compared with the true player.
 
-**Measured on 2026-12-05 (dev knowledge base):** 496 matches qualify, seasons 2013–2026 (Champions League 11 finals, 48 semi-finals, 85 quarter-finals, 146 round of 16; Supercopa 26; Europa League 86; FA Cup 33; Copa del Rey 48; Super Cup 11). World Cup lineups have no bench or captain in our data, and there is no lineup data before 2013.
+Generator (`kb bundle --forged-cards N`, 07 §5.8), from the D.3 match tables (`core.match`, `core.goal`, `core.lineup_slot`). A match qualifies only when it is usable; each team has 11 linked starters, at least one linked bench player and exactly one captain among its starters; the goal rows equal the score; every scorer and assister is linked and in his team's squad (an own goal's scorer in the other team's squad). Default competitions: the knockout stages (`ROUND_OF_16` to `FINAL`) of the Champions League, Europa League, UEFA Super Cup, Supercopa de España, Copa del Rey and FA Cup (`--forged-competitions`), with at least `--forged-min-famous-share` (0.6) of the 22 starters eligible under the fame gate (`config/fame.toml`). Difficulty 1–5 from that famous share and the stage (finals easiest). Topics: both competitions. Keys: the two cards' keys (competition, season, stage, leg, teams) joined by `+`.
+
+**Measured on 2026-12-05 (`kb forged:measure`, dev knowledge base): 72 cards qualify, so 36 lines** (Champions League 6 finals, 17 semi-finals, 18 quarter-finals, 20 round of 16; FA Cup 4; Supercopa 2; Super Cup 2; Copa del Rey 3), seasons 2013–2026. The first check that fails for the others: a starter outside the catalog (699 matches: players added by linking, `origin LINKED`, stay out of the catalog by DEC-55 / ADR-0021), too few famous starters (306), no stored lineup (124), not one captain (15). A looser count that ignored the catalog gave 496: the catalog rule is the lever for more cards. World Cup lineups have no bench or captain in our data, and there is no lineup data before 2013.
 
 ### 25.7 Bot
 

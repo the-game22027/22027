@@ -4,12 +4,14 @@ import argparse
 import sys
 from pathlib import Path
 
-from kb.bundle import build_bundle
+from kb.bundle import build_bundle, report_forged_cards_from_database
 from kb.catalog import load_catalog_entries, write_catalog_file, write_entities_missing_a_name
 from kb.config import load_scope
 from kb.db import apply_pending_migrations, connect_to_knowledge_base
 from kb.fame import FAME_FILE
 from kb.fjelstul_links import OLD_SQUADS_SOURCE, link_fjelstul, link_old_world_cup_squads
+from kb.forged_cards import DEFAULT_COMPETITIONS as FORGED_COMPETITIONS
+from kb.forged_cards import DEFAULT_MIN_FAMOUS_SHARE as FORGED_MIN_FAMOUS_SHARE
 from kb.goals import ingest_goals
 from kb.ingest import collect_snapshot
 from kb.lineups import ingest_lineups
@@ -27,6 +29,21 @@ LINKERS = {
     "fjelstul": link_fjelstul,
     OLD_SQUADS_SOURCE: link_old_world_cup_squads,
 }
+
+
+def _add_forged_arguments(command: argparse.ArgumentParser) -> None:
+    """The FORGED card filters shared by `kb bundle` and `kb forged:measure` (08 §25.6)."""
+    command.add_argument(
+        "--forged-competitions",
+        default=",".join(FORGED_COMPETITIONS),
+        help="competition keys whose knockout matches make FORGED cards, comma separated",
+    )
+    command.add_argument(
+        "--forged-min-famous-share",
+        type=float,
+        default=FORGED_MIN_FAMOUS_SHARE,
+        help="smallest share of the 22 starters that pass the fame gate",
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -80,6 +97,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     bundle.add_argument("--hexes", type=int, default=0, help="HEX (الهجمة) boards")
     bundle.add_argument("--lineups", type=int, default=0, help="LINEUP (التشكيلة) rounds: one team's XI each")
+    _add_forged_arguments(bundle)
+    bundle.add_argument(
+        "--forged-cards",
+        type=int,
+        default=None,
+        help="FORGED (مضروبة) match cards, 08 §25.6: 0 writes every qualifying match, N picks N",
+    )
     bundle.add_argument(
         "--lineup-min-known",
         type=int,
@@ -200,6 +224,10 @@ def main(argv: list[str] | None = None) -> int:
         "ingest:matches",
         help="rebuild match claims, competitions, editions and matches from raw.* and links, offline (07 §5.10)",
     )
+    forged_measure = commands.add_parser(
+        "forged:measure", help="count the matches that make a complete FORGED card (08 §25.6), read-only"
+    )
+    _add_forged_arguments(forged_measure)
     measure = commands.add_parser(
         "radar:measure", help="count the catalog players that have all six RADAR facts (08 §22.4), read-only"
     )
@@ -285,6 +313,9 @@ def main(argv: list[str] | None = None) -> int:
                 exclusive_count=args.exclusives,
                 exclusive_min_answers=args.exclusive_min_answers,
                 exclusive_max_answers=args.exclusive_max_answers,
+                forged_card_count=args.forged_cards,
+                forged_competitions=tuple(args.forged_competitions.split(",")),
+                forged_min_famous_share=args.forged_min_famous_share,
                 topic_board_share=args.topic_board_share,
                 fame_path=args.fame,
             )
@@ -333,6 +364,14 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"== {source}")
                 report = LINKERS[source](connection, client)
                 print("\n".join(report.lines()))
+        elif args.command == "forged:measure":
+            print(
+                report_forged_cards_from_database(
+                    connection,
+                    tuple(args.forged_competitions.split(",")),
+                    args.forged_min_famous_share,
+                )
+            )
         elif args.command == "radar:measure":
             print(
                 report_radar_pool_from_database(

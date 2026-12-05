@@ -15,6 +15,9 @@ from kb.buzzer import pick_buzzer_rounds
 from kb.careers import Spell
 from kb.catalog import load_catalog_entries, write_catalog_file
 from kb.fame import FAME_FILE, load_fame_rules
+from kb.forged_cards import DEFAULT_COMPETITIONS as FORGED_COMPETITIONS
+from kb.forged_cards import DEFAULT_MIN_FAMOUS_SHARE as FORGED_MIN_FAMOUS_SHARE
+from kb.forged_cards import CardGoal, forged_card_lines
 from kb.generate import (
     PlayerFacts,
     career_round,
@@ -49,7 +52,7 @@ from kb.vault_more import more_vault_facts
 from kb.vaults import KNOCKOUT_STAGES, VaultMatch, vault_facts, vault_rounds
 from kb.who_clues import extra_clues_by_player, load_player_profiles, merge_clues
 
-GENERATOR_VERSION = "kb-generate-5"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027); 5: RADAR, EXCLUSIVE
+GENERATOR_VERSION = "kb-generate-6"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027); 5: RADAR, EXCLUSIVE; 6: FORGED cards
 CATEGORIES = [
     {"slug": "careers", "names": {"en": "Careers", "ar": "المسيرة"}},
     {"slug": "transfers", "names": {"en": "Transfers", "ar": "الانتقالات"}},
@@ -139,8 +142,12 @@ def build_bundle(
     exclusive_count: int = 0,
     exclusive_min_answers: int = 8,
     exclusive_max_answers: int = 30,
+    forged_card_count: int | None = None,
+    forged_competitions: tuple[str, ...] = FORGED_COMPETITIONS,
+    forged_min_famous_share: float = FORGED_MIN_FAMOUS_SHARE,
     fame_path: Path = FAME_FILE,
 ) -> BundleSummary:
+    """`forged_card_count`: None writes no FORGED card, 0 every qualifying one (08 §25.6)."""
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
     kb_version = _kb_version(connection)
     players = [
@@ -375,6 +382,13 @@ def build_bundle(
             ),
             key=lambda line: line["externalKey"],
         )
+
+    if forged_card_count is not None:
+        cards = forged_cards_from_database(
+            connection, catalog, context, players, kb_version, forged_competitions, forged_min_famous_share
+        )[0]
+        picked = cards if forged_card_count == 0 else pick_spread_over_difficulties(cards, forged_card_count)
+        lines = sorted(lines + without_sort_fields(picked), key=lambda line: line["externalKey"])
 
     entries = list(catalog.values())
     if catalog_min_player_sitelinks is not None:
@@ -740,6 +754,74 @@ def load_vault_matches(connection: psycopg.Connection) -> list[VaultMatch]:
     return [VaultMatch(row[0], row[1], {"en": row[2], "ar": row[3]}, *row[4:]) for row in rows]
 
 
+def forged_cards_from_database(
+    connection: psycopg.Connection,
+    catalog: dict[str, dict],
+    context,
+    players: list[PlayerFacts],
+    kb_version: str,
+    competitions: tuple[str, ...] = FORGED_COMPETITIONS,
+    min_famous_share: float = FORGED_MIN_FAMOUS_SHARE,
+):
+    """The FORGED cards and their measurement (08 §25.6), from the match tables and the fame gate."""
+    sitelinks = {player.external_ref: player.sitelinks for player in players}
+    return forged_card_lines(
+        load_vault_matches(connection),
+        load_lineups(connection),
+        load_card_goals(connection),
+        load_label_lookup(connection),
+        _names_lookup(catalog, "PLAYER"),
+        lambda ref: ref in sitelinks and context.fame.is_famous_player(ref, sitelinks[ref]),
+        load_match_extras(connection),
+        kb_version,
+        competitions=competitions,
+        min_famous_share=min_famous_share,
+    )
+
+
+def report_forged_cards_from_database(
+    connection: psycopg.Connection,
+    competitions: tuple[str, ...] = FORGED_COMPETITIONS,
+    min_famous_share: float = FORGED_MIN_FAMOUS_SHARE,
+    fame_path: Path = FAME_FILE,
+) -> str:
+    """`kb forged:measure`: the qualifying FORGED cards per competition and stage, read-only (08 §25.6)."""
+    catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
+    players = [
+        player
+        for player in load_player_facts(connection)
+        if catalog.get(player.external_ref, {}).get("kind") == "PLAYER"
+    ]
+    context = build_question_context(
+        connection, catalog, load_fame_rules(fame_path), load_label_lookup(connection)
+    )
+    _, report = forged_cards_from_database(
+        connection, catalog, context, players, _kb_version(connection), competitions, min_famous_share
+    )
+    return "\n".join(report.lines())
+
+
+def load_card_goals(connection: psycopg.Connection) -> list[CardGoal]:
+    """Every goal row of a usable knockout match or final, for FORGED cards (08 §25.6)."""
+    rows = connection.execute(
+        """SELECT g.match_id, g.team_ref, g.scorer_ref, g.assist_ref, g.minute, g.penalty, g.own_goal
+           FROM core.goal g JOIN core.match m ON m.id = g.match_id
+           WHERE m.usable AND m.stage = ANY (%s) ORDER BY g.match_id, g.id""",
+        (list(KNOCKOUT_STAGES),),
+    ).fetchall()
+    return [CardGoal(row[0], row[1], row[2], row[3], row[4], bool(row[5]), bool(row[6])) for row in rows]
+
+
+def load_match_extras(connection: psycopg.Connection) -> dict[int, tuple[str | None, bool]]:
+    """Each usable knockout match's date (ISO) and whether it went to extra time."""
+    rows = connection.execute(
+        """SELECT id, match_date, coalesce(extra_time, false) FROM core.match
+           WHERE usable AND stage = ANY (%s)""",
+        (list(KNOCKOUT_STAGES),),
+    ).fetchall()
+    return {row[0]: (row[1].isoformat() if row[1] else None, bool(row[2])) for row in rows}
+
+
 def load_lineups(connection: psycopg.Connection) -> list[SourcedLineup]:
     """Every stored team lineup of a usable knockout match or final, one per match and team (07 §5.10)."""
     lineups: dict[tuple[int, str], dict] = {}
@@ -894,6 +976,10 @@ def _references_of_line(line: dict) -> set[str]:
         refs.add(content["seed"])
     if line["gameType"] == "BRIDGE":
         refs.update(content["clubs"])
+    if line["gameType"] == "FORGED":
+        for card in content["cards"]:
+            refs.update((card["home"], card["away"]))
+            refs.update(goal["scorer"] for goal in card["goals"])
     return refs
 
 
