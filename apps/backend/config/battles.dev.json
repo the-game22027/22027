@@ -157,7 +157,7 @@
     },
     "WHO_IS_PLAYER": {
       "firstMover": "NONE",
-      "enabled": true,
+      "enabled": false,
       "roundCount": 5,
       "revealIntervalMs": 3500,
       "resumeDelayMs": 1500,
