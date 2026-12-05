@@ -24,5 +24,12 @@ export type {
 export type { EngineContent, EngineGameBody } from './domain/engine-content';
 export type { TextMatch, TypedAnswerRules, TypedTextJudgement } from './domain/typed-text-judgement';
 export { convertToMatchingForm } from './domain/name-normalizer';
-export { GAME_TYPES, type AnswerKind, type EntityKind, type GameType } from './domain/question-content';
+export {
+  GAME_TYPES,
+  SIEGE_CELL_KINDS,
+  type AnswerKind,
+  type EntityKind,
+  type GameType,
+  type SiegeCellKind,
+} from './domain/question-content';
 export { MAX_VAULT_ANSWER, MAX_VAULT_QUESTIONS } from './domain/question-rules';

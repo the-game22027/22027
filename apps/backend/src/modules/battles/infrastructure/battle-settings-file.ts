@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { GAME_TYPES } from '@modules/question-bank';
-import { type BattleSettings, findPlayerCount } from '../application/battle-settings';
+import { GAME_TYPES, type GameType } from '@modules/question-bank';
+import { type BattleSettings, type GameSettings, findPlayerCount } from '../application/battle-settings';
 import { ONE_TWO_PASS_TYPES } from '../domain/games/one-two-rules';
 
 const positiveMs = z.number().int().positive();
@@ -459,7 +459,7 @@ const settingsSchema = z
       context.addIssue({ code: 'custom', path: ['matchmaking', 'segments', 'count'], message: 'more than the pool' });
     }
     for (const [index, { gameType }] of pool.entries()) {
-      const game = settings.gameTypes[gameType];
+      const game = (settings.gameTypes as Partial<Record<GameType, GameSettings>>)[gameType];
       const problem =
         pool.findIndex((entry) => entry.gameType === gameType) !== index
           ? 'listed twice'

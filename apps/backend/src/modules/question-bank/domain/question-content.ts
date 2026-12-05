@@ -19,6 +19,7 @@ export const GAME_TYPES = [
   'RADAR',
   'EXCLUSIVE',
   'WHO_HOLDS',
+  'SIEGE',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -94,6 +95,17 @@ export interface HexCell {
 export const LINEUP_LINES = ['GK', 'DEF', 'MID', 'FWD'] as const;
 export type LineupLine = (typeof LINEUP_LINES)[number];
 
+export const SIEGE_CELL_KINDS = ['UCL_WINNER', 'BALLON_DOR', 'WORLD_CUP_WINNER', 'LEAGUE_GOALS'] as const;
+export type SiegeCellKind = (typeof SIEGE_CELL_KINDS)[number];
+
+/** One cell of a SIEGE board (08 §25.4): a club plus a career condition, answered by a player. */
+export interface SiegeCell {
+  club: { id: string; name: LocalizedText };
+  kind: SiegeCellKind;
+  title: LocalizedText;
+  threshold: number | null;
+}
+
 /** One slot of a LINEUP formation (08 §14.4): where it is drawn and who started there. */
 export interface LineupSlot {
   line: LineupLine;
@@ -138,7 +150,9 @@ export type GameBody =
   /** Hide and hunt (08 §22.4): the round is its pool of players; the readings come from the radar profiles. */
   | { gameType: 'RADAR'; pool: { topic: string | null } }
   /** Secret entries scored when nobody else wrote them (08 §23.4): the same three lists as AUCTION. */
-  | { gameType: 'EXCLUSIVE'; lists: AuctionList[] };
+  | { gameType: 'EXCLUSIVE'; lists: AuctionList[] }
+  /** A club × condition grid of size² cells (08 §25.4): slot `row * size + col` holds that cell's players. */
+  | { gameType: 'SIEGE'; size: number; cells: SiegeCell[] };
 
 /** Accepted answers of one slot: slot 0 for reveal games, 0..8 for grid cells (row * 3 + col). */
 export interface AnswerSlot {
@@ -211,6 +225,10 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
             cell.questions.every((question) => question.title[locale] !== undefined),
         ),
       ).sort();
+    case 'SIEGE':
+      return LOCALES.filter((locale) =>
+        body.cells.every((cell) => cell.title[locale] !== undefined && cell.club.name[locale] !== undefined),
+      ).sort();
     case 'CAREER':
     case 'GRID':
     case 'MINES':
@@ -246,6 +264,8 @@ export function summaryTextOfQuestion(content: QuestionContent, locale: Locale):
       return body.title[locale] ?? '';
     case 'THREAD':
       return body.rooms.map((room) => room.text[locale] ?? '').join(' · ');
+    case 'SIEGE':
+      return body.cells.map((cell) => cell.title[locale] ?? '').join(' · ');
     case 'CAREER':
     case 'GRID':
     case 'MINES':
