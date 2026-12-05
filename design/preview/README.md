@@ -6,7 +6,7 @@
 
 The Figma file (`design/figma-plugin/`) is an older copy. When it disagrees with the canvas, the canvas wins.
 
-Published version `1796495045-9c51` (version 207) on 2026-12-05 holds the page ريبراندينج الألعاب (`rebrand`): `GameArt` (a scene for each of the 15 games), `GameCard`, `GameSetupNext` (+ `Buzz`, `Imposter`) and `PlayGamesNext`. `project/canvas.json` here is the live index of version 207, but the artboards other sessions published between versions 153 and 205 (the `Acc*`, `Mid*`, `Compare*`, `DetailsNext*`, `Meen*`, `Who*` boards, `SquadNext`, `NetworkNext` and others) are not copied into this folder yet: read them from the canvas, and copy them here in a sync commit.
+Published version `1796500765-5d55` (version 208) on 2026-12-05 (`GameArt` parts moved inside the safe zone x 45 to 345) holds the page ريبراندينج الألعاب (`rebrand`): `GameArt` (a scene for each of the 15 games), `GameCard`, `GameSetupNext` (+ `Buzz`, `Imposter`) and `PlayGamesNext`. `project/canvas.json` here is the live index of version 208, but the artboards other sessions published between versions 153 and 205 (the `Acc*`, `Mid*`, `Compare*`, `DetailsNext*`, `Meen*`, `Who*` boards, `SquadNext`, `NetworkNext` and others) are not copied into this folder yet: read them from the canvas, and copy them here in a sync commit.
 
 ## What is here
 
