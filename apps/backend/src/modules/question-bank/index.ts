@@ -25,4 +25,5 @@ export type { EngineContent, EngineGameBody } from './domain/engine-content';
 export type { TextMatch, TypedAnswerRules, TypedTextJudgement } from './domain/typed-text-judgement';
 export { convertToMatchingForm } from './domain/name-normalizer';
 export { GAME_TYPES, type AnswerKind, type EntityKind, type GameType } from './domain/question-content';
-export { MAX_VAULT_ANSWER, MAX_VAULT_QUESTIONS } from './domain/question-rules';
+export { FORGED_SLOTS, FORGED_SLOTS_PER_CARD, MAX_VAULT_ANSWER, MAX_VAULT_QUESTIONS } from './domain/question-rules';
+export type { EngineForgedCard } from './domain/engine-content';

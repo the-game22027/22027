@@ -54,6 +54,7 @@ export function revealStepsForLocale(
     case 'HIGH_PRESS':
     case 'RADAR':
     case 'EXCLUSIVE':
+    case 'FORGED':
       throw new Error(`A ${body.gameType} round has no reveal steps`);
   }
 }

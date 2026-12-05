@@ -93,6 +93,22 @@ export const radarGuessCommand = z.object({
 });
 /** `radar:scout` carries nothing but the round. */
 export const radarScoutCommand = pressCallCommand;
+/** FORGED (08 §25.3): a lie for one slot, or the card sent clean; slot ids are checked by the rules. */
+const forgedSlotId = z.string().regex(/^(G\d{1,2}[SA]|[HA]\d{1,2}|[HA]C)$/);
+export const forgedForgeCommand = z.union([
+  z.object({ clientMsgId, battleId, roundNo, slotId: forgedSlotId, lie: z.strictObject({ text: answerText }) }),
+  z.object({ clientMsgId, battleId, roundNo, clean: z.literal(true) }),
+]);
+/** `forged:lens` and `forged:clean` carry nothing but the round. */
+export const forgedLensCommand = pressCallCommand;
+export const forgedCleanCommand = pressCallCommand;
+export const forgedAccuseCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  slotId: forgedSlotId,
+  truth: z.strictObject({ text: answerText }),
+});
 /** EXCLUSIVE (08 §23.3): the slot is checked by the rules (`INVALID_SLOT`); texts are judged only at the reveal. */
 export const exclusivePickCommand = z.object({ clientMsgId, battleId, roundNo, list: z.number().int().min(0).max(2) });
 export const exclusiveWriteCommand = z.object({

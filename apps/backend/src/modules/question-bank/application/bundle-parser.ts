@@ -113,6 +113,7 @@ const BUNDLE_GAME_TYPES = [
   'HIGH_PRESS',
   'RADAR',
   'EXCLUSIVE',
+  'FORGED',
 ] as const;
 
 const gameLineSchema = z.strictObject({
@@ -121,6 +122,42 @@ const gameLineSchema = z.strictObject({
   gameType: z.enum(BUNDLE_GAME_TYPES),
   content: z.record(z.string(), z.unknown()),
   answers: z.array(z.strictObject({ slot: z.number().int(), entities: z.array(externalRef) })).default([]),
+});
+
+const forgedLineup = z.strictObject({
+  starters: z.array(
+    z.strictObject({
+      player: externalRef,
+      shirtNumber: z.number().int().nullable(),
+      line: z.enum(LINEUP_LINES),
+      captain: z.boolean(),
+    }),
+  ),
+  bench: z.array(externalRef),
+});
+
+const forgedCard = z.strictObject({
+  title: localizedText,
+  date: z.iso.date().nullable(),
+  home: externalRef,
+  away: externalRef,
+  score: z.strictObject({
+    home: z.number().int().nonnegative(),
+    away: z.number().int().nonnegative(),
+    extraTime: z.boolean(),
+    shootout: z.strictObject({ home: z.number().int(), away: z.number().int() }).nullable(),
+  }),
+  goals: z.array(
+    z.strictObject({
+      minute: z.number().int().nonnegative(),
+      team: z.enum(['HOME', 'AWAY']),
+      scorer: externalRef,
+      assist: externalRef.nullable(),
+      penalty: z.boolean(),
+      ownGoal: z.boolean(),
+    }),
+  ),
+  lineups: z.strictObject({ home: forgedLineup, away: forgedLineup }),
 });
 
 const gameBodySchemas = {
@@ -177,6 +214,7 @@ const gameBodySchemas = {
   HIGH_PRESS: z.strictObject({ baseCardId: nonEmpty }),
   EXCLUSIVE: z.strictObject({ lists: z.array(z.strictObject({ kind: nonEmpty, title: localizedText })) }),
   RADAR: z.strictObject({ pool: z.strictObject({ topic: nonEmpty.nullable() }) }),
+  FORGED: z.strictObject({ cards: z.array(forgedCard) }),
   THREAD: z.strictObject({
     rooms: z.array(
       z.strictObject({
@@ -389,6 +427,10 @@ const toGameBody = (gameType: GameBody['gameType'], content: unknown): { body: G
     }
     case 'RADAR': {
       const result = gameBodySchemas.RADAR.safeParse(content);
+      return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
+    }
+    case 'FORGED': {
+      const result = gameBodySchemas.FORGED.safeParse(content);
       return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
     }
   }
