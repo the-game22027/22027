@@ -134,6 +134,14 @@ export const whoHoldsGuessCommand = z.object({
   answer: z.strictObject({ text: answerText }),
 });
 export const whoHoldsEndCommand = pressCallCommand;
+/** SIEGE (08 §25): out-of-bounds ints reach the rules so they refuse with `CELL_NOT_REACHABLE`. */
+export const siegeMoveCommand = z.object({
+  clientMsgId,
+  battleId,
+  roundNo,
+  cell: z.object({ row: z.number().int(), col: z.number().int() }),
+  answer: z.strictObject({ text: answerText }),
+});
 export const bridgePickCommand = z.object({ clientMsgId, battleId, roundNo, line: z.number().int().min(0) });
 export const minesTextCommand = z.object({
   clientMsgId,

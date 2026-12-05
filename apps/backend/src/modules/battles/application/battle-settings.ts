@@ -9,6 +9,7 @@ import type { OneTwoPassType } from '../domain/games/one-two-rules';
 import type { ExclusivePoints } from '../domain/games/exclusive-score';
 import type { RadarConfig } from '../domain/games/radar-rules';
 import type { RevealAndBuzzConfig } from '../domain/games/reveal-and-buzz-rules';
+import type { SiegeConfig } from '../domain/games/siege-rules';
 import type { ThreadTimeUp } from '../domain/games/thread-rules';
 import type { WhoHoldsConditionConfig } from '../domain/games/who-holds-conditions';
 
@@ -71,6 +72,12 @@ export interface GridGameSettings extends CommonGameSettings, Omit<GridConfig, '
   minAnswersPerCell: number;
   /** Show one valid player per empty cell when the round ends. */
   revealAnswersAtEnd: boolean;
+}
+
+/** The `SIEGE` section of the battle config (08 §25.8, DEC-100). Exactly 2 players. */
+export interface SiegeGameSettings extends CommonGameSettings, Omit<SiegeConfig, 'latencyGraceMs'> {
+  revealAnswersAtEnd: boolean;
+  revealAnswersPerCell: number;
 }
 
 /** The `MINES` section of the battle config (08 §10.6). */
@@ -322,6 +329,7 @@ export interface BattleSettings {
     RADAR?: RadarGameSettings;
     EXCLUSIVE?: ExclusiveGameSettings;
     WHO_HOLDS?: WhoHoldsGameSettings;
+    SIEGE?: SiegeGameSettings;
   };
 }
 
@@ -340,7 +348,8 @@ export type GameSettings =
   | HighPressGameSettings
   | RadarGameSettings
   | ExclusiveGameSettings
-  | WhoHoldsGameSettings;
+  | WhoHoldsGameSettings
+  | SiegeGameSettings;
 
 /** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */
 export function findPlayerCount(game: GameSettings): PlayerCount {

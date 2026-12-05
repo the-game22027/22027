@@ -1935,5 +1935,16 @@
   "networkPlayWithAcceptedButton": "العب معاه",
   "networkSquadSummaryTitle": "الشلة: {count} صحاب",
   "@networkSquadSummaryTitle": {"placeholders": {"count": {"type": "int"}}},
-  "networkSquadSummarySubtitle": "على الدكة · افتح الشلة"
+  "networkSquadSummarySubtitle": "على الدكة · افتح الشلة",
+  "playCardHookSiege": "حاصر خصمك على لوحة 5×5",
+  "playSiegeName": "الحصار",
+  "playSiegeTagline": "لوحة 5×5 بتضيق كل دور.. حاصر خصمك الأول",
+  "playSiegeStep1": "اختار خانة فاضية جنبك (فوق، تحت، يمين، شمال) واكتب لاعب بيحقق شرطها.",
+  "playSiegeStep2": "إجابة صح: تتحرك للخانة دي والخانة اللي سبتها تتقفل بلونك. غلط أو وقت خلص: تفضل مكانك والخانة تتحرق.",
+  "playSiegeStep3": "كل دور بيقفل خانة.. اللي يبدأ دوره ومالوش أي خانة فاضية جنبه يخسر.",
+  "roomUnitSiege": "الجولة = لوحة 5×5",
+  "siegeCellNotReachable": "الخانة دي مش متاحة في دورك",
+  "siegeReasonWrong": "إجابة غلط",
+  "siegeReasonUsed": "اتقال قبل كده",
+  "siegeReasonTimeout": "الوقت خلص"
 }

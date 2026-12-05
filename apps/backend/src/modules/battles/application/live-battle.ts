@@ -36,6 +36,7 @@ import type {
   RadarGameSettings,
   ExclusiveGameSettings,
   WhoHoldsGameSettings,
+  SiegeGameSettings,
   BattleConfigSnapshot,
   BattleSegmentSnapshot,
   GameSettings,
@@ -60,6 +61,7 @@ import { HighPressRoundRunner } from './rounds/high-press-round-runner';
 import { RadarRoundRunner } from './rounds/radar-round-runner';
 import { ExclusiveRoundRunner } from './rounds/exclusive-round-runner';
 import { WhoHoldsRoundRunner } from './rounds/who-holds-round-runner';
+import { SiegeRoundRunner } from './rounds/siege-round-runner';
 import { MinesRoundRunner } from './rounds/mines-round-runner';
 import { RevealRoundRunner } from './rounds/reveal-round-runner';
 import type {
@@ -695,6 +697,9 @@ export class LiveBattle {
           latencyGraceMs,
           host,
         );
+        break;
+      case 'SIEGE':
+        this.runner = new SiegeRoundRunner(roundNo, content, this.game as SiegeGameSettings, latencyGraceMs, host);
         break;
       default:
         this.runner = new RevealRoundRunner(roundNo, content, this.game as RevealGameSettings, latencyGraceMs, host);

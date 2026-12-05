@@ -16,7 +16,7 @@ from pathlib import Path
 
 TOPICS_FILE = Path(__file__).parent.parent / "config" / "topics.toml"
 TOPIC_PIECES_KEY = "_topicPieces"
-BOARD_GAME_TYPES = frozenset({"GRID", "HEX", "BRIDGE"})
+BOARD_GAME_TYPES = frozenset({"GRID", "HEX", "BRIDGE", "SIEGE"})
 NATIONAL_KINDS = frozenset({"COUNTRY", "NATIONAL_TEAM"})
 # A WHO_IS_PLAYER clue that names the player's nation: the round touches national teams without naming one.
 NATIONALITY_CLUE = "nationality-clue"
@@ -121,6 +121,8 @@ def pieces_of_line(line: dict, kind_of: Callable[[str], str | None]) -> list[Top
             ]
         case "BRIDGE":
             return [_piece_of_entity(club, kind_of) for club in content["clubs"]]
+        case "SIEGE":
+            return [_piece_of_entity(cell["club"]["id"], kind_of) for cell in content["cells"]]
         case _:
             return [
                 _piece_of_entity(ref, kind_of) for answer in line["answers"] for ref in answer["entities"]

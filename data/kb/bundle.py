@@ -67,6 +67,7 @@ CATEGORIES = [
     {"slug": "high-press", "names": {"en": "High press", "ar": "الضغط العالي"}},
     {"slug": "radar", "names": {"en": "Radar", "ar": "الرادار"}},
     {"slug": "exclusives", "names": {"en": "Exclusives", "ar": "انفرادة"}},
+    {"slug": "sieges", "names": {"en": "Siege", "ar": "الحصار"}},
     {"slug": "finals", "names": {"en": "Finals", "ar": "النهائيات"}},
     {"slug": "seasons", "names": {"en": "Seasons", "ar": "المواسم"}},
     {"slug": "honours", "names": {"en": "Honours", "ar": "الجوائز"}},
@@ -139,6 +140,12 @@ def build_bundle(
     exclusive_count: int = 0,
     exclusive_min_answers: int = 8,
     exclusive_max_answers: int = 30,
+    siege_count: int = 0,
+    siege_goals_min: int = 100,
+    siege_min_answers: int = 3,
+    siege_min_club_players: int = 150,
+    siege_max_club_repeats: int = 3,
+    siege_max_kind_share: float = 0.4,
     fame_path: Path = FAME_FILE,
 ) -> BundleSummary:
     catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
@@ -414,6 +421,42 @@ def build_bundle(
         )
         press_dataset = replace(press_dataset, player_facts=rows)
         lines = sorted(lines + radar.rounds, key=lambda line: line["externalKey"])
+    if siege_count:
+        if press_dataset is None or radar is None:
+            raise ValueError("--sieges needs --press-rounds and --radar-min-pool")
+        from kb.club_goals import load_club_league_goals_overrides
+        from kb.sieges import (
+            build_siege_cell_candidates,
+            build_siege_pool_players,
+            siege_rounds,
+            write_siege_league_goals_review,
+        )
+
+        by_ref = {player.external_ref: player for player in players}
+        siege_pool = build_siege_pool_players(
+            press_dataset.player_facts,
+            by_ref,
+            None,
+            context.fame,
+            load_club_league_goals_overrides(),
+        )
+        written_refs = {entry["externalRef"] for entry in entries}
+        candidates, _, review_rows = build_siege_cell_candidates(
+            siege_pool,
+            lambda ref: club_names_of(ref) if ref in written_refs else None,
+            goals_min=siege_goals_min,
+            min_answers=siege_min_answers,
+            min_club_players=siege_min_club_players,
+        )
+        write_siege_league_goals_review(review_rows)
+        sieges = siege_rounds(
+            candidates,
+            kb_version,
+            count=siege_count,
+            max_club_repeats=siege_max_club_repeats,
+            max_kind_share=siege_max_kind_share,
+        )
+        lines = sorted(lines + sieges, key=lambda line: line["externalKey"])
     graph = None
     if links or one_two_count or bridge_count:
         # The graph only joins entities the written catalog keeps, so every link can be imported (08 §15.4).
@@ -820,7 +863,8 @@ def load_player_facts(connection: psycopg.Connection) -> list[PlayerFacts]:
         labels.setdefault(external_ref, {})[locale] = name
     spells: dict[str, list[Spell]] = {}
     for row in connection.execute(
-        "SELECT statement_id, player_ref, team_ref, from_year, to_year, loan FROM core.career_spell"
+        """SELECT statement_id, player_ref, team_ref, from_year, to_year, loan, league_goals, league_apps
+           FROM core.career_spell"""
     ):
         spells.setdefault(row[1], []).append(Spell(*row))
     countries: dict[str, list[str]] = {}
@@ -894,6 +938,8 @@ def _references_of_line(line: dict) -> set[str]:
         refs.add(content["seed"])
     if line["gameType"] == "BRIDGE":
         refs.update(content["clubs"])
+    if line["gameType"] == "SIEGE":
+        refs.update(cell["club"]["id"] for cell in content["cells"])
     return refs
 
 
