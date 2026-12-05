@@ -2036,5 +2036,10 @@
   "forgedRivalAccused": "شك في «{name}»",
   "forgedRivalAccusedTyped": "شك في «{name}» وكتب «{truth}»",
   "forgedOtherCaught": "{rival} كشفها · ‎+{points} لـ{rival}",
-  "forgedOtherFooled": "عدّت عليه · ‎+{points} ليك"
+  "forgedOtherFooled": "عدّت عليه · ‎+{points} ليك",
+  "gameSetupFactPlayers": "لاعيبة",
+  "gameSetupFactRounds": "جولات",
+  "gameSetupFactMatch": "الماتش",
+  "gameSetupMatchMinutes": "~{minutes} د",
+  "@gameSetupMatchMinutes": {"placeholders": {"minutes": {"type": "int"}}}
 }

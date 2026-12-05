@@ -7655,5 +7655,13 @@
   "forgedOtherCaught": "{rival} caught it · +{points} for {rival}",
   "@forgedOtherCaught": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"rival": {"type": "String"}, "points": {"type": "int"}}},
   "forgedOtherFooled": "It fooled them · +{points} for you",
-  "@forgedOtherFooled": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"points": {"type": "int"}}}
+  "@forgedOtherFooled": {"description": "N15 FORGED (مضروبة, 08 §26), artboard ForgedPlay.", "placeholders": {"points": {"type": "int"}}},
+  "gameSetupFactPlayers": "Players",
+  "@gameSetupFactPlayers": {"description": "Fact tile on GameSetup (artboard GameSetupNext): how many play."},
+  "gameSetupFactRounds": "Rounds",
+  "@gameSetupFactRounds": {"description": "Fact tile on GameSetup: the official round count."},
+  "gameSetupFactMatch": "Match",
+  "@gameSetupFactMatch": {"description": "Fact tile on GameSetup: roughly how long a match lasts."},
+  "gameSetupMatchMinutes": "~{minutes} min",
+  "@gameSetupMatchMinutes": {"description": "Rough match length on GameSetup, from the room limits.", "placeholders": {"minutes": {"type": "int"}}}
 }
