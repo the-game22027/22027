@@ -32,4 +32,5 @@ const playableGameTypes = [
   GameType.radar,
   GameType.exclusive,
   GameType.whoHolds,
+  GameType.forged,
 ];
