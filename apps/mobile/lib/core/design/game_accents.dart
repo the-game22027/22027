@@ -22,5 +22,7 @@ Color findGameAccentColor(GameType gameType) => switch (gameType) {
   GameType.whoHolds => NightMatchColors.accent,
   GameType.forged => NightMatchColors.wrong,
   GameType.siege => const Color(0xFFFF8C42),
-  GameType.imposter || GameType.unknown => const Color(0xFFC9D1C6),
+  // Violet since the rebrand (artboard `GameArt`, 2026-12-05).
+  GameType.imposter => const Color(0xFFB18CFF),
+  GameType.unknown => const Color(0xFFC9D1C6),
 };
