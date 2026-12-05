@@ -540,11 +540,11 @@
   "@playHighPressTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playImposterName": "Sus",
+  "playImposterName": "Imposter",
   "@playImposterName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playImposterRoomsOnly": "Sus is played in rooms only, with 4 players or more.",
+  "playImposterRoomsOnly": "Imposter is played in rooms only, with 4 players or more.",
   "@playImposterRoomsOnly": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -7374,7 +7374,7 @@
   },
   "squadGameSusHook": "Everyone knows the player except one.. clue after clue, then vote",
   "@squadGameSusHook": {
-    "description": "Short pitch on the Sus card in Squad."
+    "description": "Short pitch on the Imposter card in Squad."
   },
   "squadGameSoloHook": "Write the name nobody else in the squad will pick",
   "@squadGameSoloHook": {

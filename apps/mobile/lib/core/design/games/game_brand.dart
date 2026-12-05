@@ -87,7 +87,7 @@ GameBrand findGameBrand(GameType gameType) {
     GameType.lineup => const GameBrand('FAKE XI', 'Anton', size: 64),
     GameType.oneTwo => const GameBrand('ONE-TWO', 'Righteous', size: 54),
     GameType.thread => const GameBrand('THREAD', 'ArchivoBlack'),
-    GameType.imposter => const GameBrand('SUS', 'BungeeOutline'),
+    GameType.imposter => const GameBrand('IMPOSTER', 'BungeeOutline', size: 50),
     GameType.highPress => const GameBrand(
       'PRESS',
       'BebasNeue',
