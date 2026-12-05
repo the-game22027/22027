@@ -3,6 +3,7 @@ import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
 import 'package:the_game/features/battles/engine/domain/models/round_context.dart';
 import 'package:the_game/features/battles/games/siege/data/parsers/siege_readers.dart';
+import 'package:the_game/features/battles/games/siege/domain/models/siege_cell.dart';
 import 'package:the_game/features/battles/games/siege/domain/models/siege_round.dart';
 
 SiegeRound readSiegeSnapshotRound(
@@ -33,7 +34,13 @@ SiegeRound readSiegeSnapshotRound(
   return SiegeRound(
     roundNo: roundNo,
     board: board,
-    firstMoverId: prior?.firstMoverId ?? turnOf ?? '',
+    // The first mover starts on the bottom-right corner (08 §25.2), so the paths name them
+    // even after a cold reconnect; whose turn it is says nothing on even turns.
+    firstMoverId:
+        prior?.firstMoverId ??
+        findSiegeFirstMoverByStartCell(paths, board.size) ??
+        turnOf ??
+        '',
     phase: phase,
     closedBy: closedBy,
     positions: positions,
@@ -54,4 +61,19 @@ SiegeRound readSiegeSnapshotRound(
     lastMove: prior?.lastMove,
     lastMiss: prior?.lastMiss,
   );
+}
+
+/// The participant whose path starts on the bottom-right corner, where the first mover begins.
+String? findSiegeFirstMoverByStartCell(
+  Map<String, List<SiegeCoord>> paths,
+  int size,
+) {
+  for (final MapEntry(key: participantId, value: path) in paths.entries) {
+    if (path.isNotEmpty &&
+        path.first.row == size - 1 &&
+        path.first.col == size - 1) {
+      return participantId;
+    }
+  }
+  return null;
 }
