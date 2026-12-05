@@ -76,6 +76,26 @@ const gridGame = z.strictObject({
   }),
 });
 
+const siegeGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roundCount: z.number().int().positive(),
+  targetScore: z.number().int().positive().nullable().optional(),
+  players: z
+    .strictObject({ min: z.number().int().min(2), max: z.number().int().min(2).nullable() })
+    .refine((count) => count.max === null || count.min <= count.max, 'min > max')
+    .optional(),
+  turnMs: positiveMs,
+  maxTurns: z.number().int().positive(),
+  showWrongAnswers: z.boolean(),
+  revealAnswersAtEnd: z.boolean(),
+  revealAnswersPerCell: z.number().int().nonnegative(),
+  points: z.strictObject({ roundWin: z.number().int(), roundDraw: z.number().int() }),
+  selection: z.strictObject({
+    difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+  }),
+});
+
 const minesGame = z.strictObject({
   ...firstMoverFields,
   enabled: z.boolean(),
@@ -451,6 +471,7 @@ const settingsSchema = z
       RADAR: radarGame.optional(),
       EXCLUSIVE: exclusiveGame.optional(),
       WHO_HOLDS: whoHoldsGame.optional(),
+      SIEGE: siegeGame.optional(),
     }),
   })
   .superRefine((settings, context) => {
