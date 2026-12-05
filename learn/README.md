@@ -234,3 +234,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [data/a-question-needs-a-reason-to-be-true](data/a-question-needs-a-reason-to-be-true.md) | data | Fame floor, complete data, no giveaway, rotate the templates: the filters in front of a generated question |
 | [backend/server-ticker-and-seat-deadlines](backend/server-ticker-and-seat-deadlines.md) | N14 | Pure rules reschedule one flip ticker and scoped per-seat timers via `SCHEDULE` / `CANCEL` effects |
 | [mobile/3d-flip-and-reduced-motion](mobile/3d-flip-and-reduced-motion.md) | N14 | `Transform` perspective `rotateY` swaps faces at 90°, counter-mirrors the front, and cross-fades under reduced motion |
+| [mobile/test-commands-on-a-live-session](mobile/test-commands-on-a-live-session.md) | N15 | A frozen `BattleState` draws a screen but its taps never reach the fake socket: test commands on a live session |

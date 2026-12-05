@@ -2062,3 +2062,5 @@ Generator (`kb bundle --forged-cards N`, 07 §5.8), from the D.3 match tables (`
 2. **Data:** the generator, `kb forged:measure`, the bundle.
 3. **Backend:** content, rules, runner, bot, gateway, config, e2e (with a leak test: the investigator receives nothing about the forge before `round:result`, except their own lens answer).
 4. **Mobile:** data layer, then the screens from the artboards, then the Play tab.
+
+**As built (2026-12-05):** all four steps. Mobile: `games/forged/` (screens from `ForgedPlay` and `ForgedDesk`, goldens in Arabic and English, a live flow test), on the Play tab. Not built: the segment summary `ForgedResult` (no game has a per-segment summary yet; the battle end screen covers it), the «الجولة الجاية» button (the server starts the next round itself, as in every game), and `test_live/forged_battle_live_test.dart`. Two screens the artboards do not draw: after you forge, and after your verdict, the bottom panel says what you sent and that the rival is still going.
