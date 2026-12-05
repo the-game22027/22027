@@ -374,6 +374,10 @@
   "@playCardHookExclusive": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
+  "playCardHookForged": "Forge a match card for your rival, catch the one forged for you",
+  "@playCardHookForged": {
+    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
+  },
   "playCardHookGrid": "Each cell is two clubs.. a player for both",
   "@playCardHookGrid": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
@@ -463,6 +467,26 @@
   "playExit": "Exit",
   "@playExit": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
+  },
+  "playForgedName": "Forged",
+  "@playForgedName": {
+    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
+  },
+  "playForgedStep1": "Each of you gets a real match card. The competition, the score and the goal minutes are locked.",
+  "@playForgedStep1": {
+    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
+  },
+  "playForgedStep2": "Forge one name on your rival's card: a scorer, an assist, a starter or the captain, from the same team in that match.",
+  "@playForgedStep2": {
+    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
+  },
+  "playForgedStep3": "On the card forged for you: tap the fake name and type the real one, or call it clean. One try.",
+  "@playForgedStep3": {
+    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
+  },
+  "playForgedTagline": "Forge a card, catch theirs",
+  "@playForgedTagline": {
+    "description": "Arena (orchestrator's play block, screens-plan \u00a74)."
   },
   "playFriendsRoomButton": "Friends room",
   "@playFriendsRoomButton": {
@@ -2763,6 +2787,10 @@
   "roomUnitExclusive": "A round = a list",
   "@roomUnitExclusive": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
+  },
+  "roomUnitForged": "A round = a card each",
+  "@roomUnitForged": {
+    "description": "Arena (orchestrator's room block, screens-plan \u00a74)."
   },
   "roomUnitGrid": "A round = a 3×3 board",
   "@roomUnitGrid": {

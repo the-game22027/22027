@@ -92,6 +92,10 @@ GameRoundLimits findRoundLimits(GameType gameType) => switch (gameType) {
     secondsPerRound: 600,
     playsAlone: true,
   ),
+  GameType.forged => const GameRoundLimits(
+    officialRounds: 3,
+    secondsPerRound: 70,
+  ),
   GameType.imposter => const GameRoundLimits(
     officialRounds: 6,
     secondsPerRound: 120,

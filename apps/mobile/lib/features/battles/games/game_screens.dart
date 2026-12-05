@@ -10,6 +10,7 @@ import 'package:the_game/features/battles/engine/presentation/widgets/game_scree
 import 'package:the_game/features/battles/games/auction/presentation/views/auction_screen.dart';
 import 'package:the_game/features/battles/games/bridge/presentation/views/bridge_screen.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/views/exclusive_screen.dart';
+import 'package:the_game/features/battles/games/forged/presentation/views/forged_screen.dart';
 import 'package:the_game/features/battles/games/grid/presentation/views/grid_screen.dart';
 import 'package:the_game/features/battles/games/hex/presentation/views/hex_screen.dart';
 import 'package:the_game/features/battles/games/high_press/presentation/views/high_press_screen.dart';
@@ -41,5 +42,6 @@ Widget buildGameScreen(BattleState battle) => switch (battle.gameType) {
   GameType.radar => RadarScreen(battle: battle),
   GameType.exclusive => ExclusiveScreen(battle: battle),
   GameType.whoHolds => WhoHoldsScreen(battle: battle),
+  GameType.forged => ForgedScreen(battle: battle),
   GameType.unknown => GameScreenComingSoon(battle: battle),
 };
