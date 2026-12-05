@@ -18,6 +18,8 @@ class TheGameApp extends ConsumerWidget {
       ..watch(foregroundBattleSocketProvider);
     final language = ref.watch(appLanguageControllerProvider);
     return MaterialApp.router(
+      // No red "DEBUG" ribbon in debug builds (PO, 2026-12-06).
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       // Setting the locale also sets the text direction: Arabic → right-to-left.
       locale: language.locale,

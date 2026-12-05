@@ -290,7 +290,7 @@
   "squadTabFriends": "Friends",
   "squadTabLeagues": "Leagues",
   "squadTitle": "Squad",
-  "playAuctionName": "The auction",
+  "playAuctionName": "All In",
   "@playAuctionName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -318,7 +318,7 @@
   "@playBackToGamesButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playBridgeName": "The bridge",
+  "playBridgeName": "Bridge",
   "@playBridgeName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -338,7 +338,7 @@
   "@playBridgeTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playBuzzerName": "Buzzer",
+  "playBuzzerName": "Buzz",
   "@playBuzzerName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -440,7 +440,7 @@
       }
     }
   },
-  "playExclusiveName": "Exclusive",
+  "playExclusiveName": "Solo",
   "@playExclusiveName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -476,7 +476,7 @@
   "@playGamesTitle": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playGridName": "Tic-tac-toe",
+  "playGridName": "Grid",
   "@playGridName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -500,7 +500,7 @@
   "@playHaveCodeButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playHexName": "The attack",
+  "playHexName": "Hex",
   "@playHexName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -520,7 +520,7 @@
   "@playHexTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playHighPressName": "High press",
+  "playHighPressName": "Press",
   "@playHighPressName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -540,11 +540,11 @@
   "@playHighPressTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playImposterName": "The imposter",
+  "playImposterName": "Sus",
   "@playImposterName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playImposterRoomsOnly": "The imposter is played in rooms only, with 4 players or more.",
+  "playImposterRoomsOnly": "Sus is played in rooms only, with 4 players or more.",
   "@playImposterRoomsOnly": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -564,7 +564,7 @@
   "@playImposterTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playLineupName": "The lineup",
+  "playLineupName": "Fake XI",
   "@playLineupName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -584,7 +584,7 @@
   "@playLineupTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playMinesName": "Mines",
+  "playMinesName": "Trap",
   "@playMinesName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -608,7 +608,7 @@
   "@playNowButton": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playOneTwoName": "One-two",
+  "playOneTwoName": "One-Two",
   "@playOneTwoName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -689,7 +689,7 @@
   "@playSeatsTwoOrMoreLong": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playThreadName": "The thread",
+  "playThreadName": "Thread",
   "@playThreadName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -713,7 +713,7 @@
   "@playTitle": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playVaultName": "The vault",
+  "playVaultName": "Vault",
   "@playVaultName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -733,7 +733,7 @@
   "@playVaultTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playWhoHoldsName": "Who Holds?",
+  "playWhoHoldsName": "Undercover",
   "@playWhoHoldsName": {
     "description": "Name of WHO_HOLDS."
   },
@@ -753,7 +753,7 @@
   "@playWhoHoldsTagline": {
     "description": "Tagline of WHO_HOLDS."
   },
-  "playWhoIsPlayerName": "Who is it?",
+  "playWhoIsPlayerName": "Mystery",
   "@playWhoIsPlayerName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -2038,23 +2038,23 @@
   "@onboardingBattleDefaultAnswer": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameAuction": "The auction",
+  "onboardingBattleGameAuction": "All In",
   "@onboardingBattleGameAuction": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameBuzzer": "Buzzer",
+  "onboardingBattleGameBuzzer": "Buzz",
   "@onboardingBattleGameBuzzer": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameGrid": "Tiki Taka Toe",
+  "onboardingBattleGameGrid": "Grid",
   "@onboardingBattleGameGrid": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameLineup": "The lineup",
+  "onboardingBattleGameLineup": "Fake XI",
   "@onboardingBattleGameLineup": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameMines": "Mines",
+  "onboardingBattleGameMines": "Trap",
   "@onboardingBattleGameMines": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
@@ -2062,7 +2062,7 @@
   "@onboardingBattleGameMore": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleGameVault": "The vault",
+  "onboardingBattleGameVault": "Vault",
   "@onboardingBattleGameVault": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
@@ -2074,7 +2074,7 @@
   "@onboardingBattleRivalName": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleRoundLabel": "Buzzer · Round 2",
+  "onboardingBattleRoundLabel": "Buzz · Round 2",
   "@onboardingBattleRoundLabel": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
@@ -7368,37 +7368,17 @@
       }
     }
   },
-  "squadGameUndercoverSubtitle": "Undercover · Who Holds?",
-  "@squadGameUndercoverSubtitle": {
-    "description": "Subtitle on the Undercover card in Squad."
-  },
   "squadGameUndercoverHook": "Everyone hides behind a player card.. uncover your friends before they get you",
   "@squadGameUndercoverHook": {
     "description": "Short pitch on the Undercover card in Squad."
-  },
-  "squadGameSusSubtitle": "Sus · The Imposter",
-  "@squadGameSusSubtitle": {
-    "description": "Subtitle on the Sus card in Squad."
   },
   "squadGameSusHook": "Everyone knows the player except one.. clue after clue, then vote",
   "@squadGameSusHook": {
     "description": "Short pitch on the Sus card in Squad."
   },
-  "squadGameSoloSubtitle": "Solo · Exclusive",
-  "@squadGameSoloSubtitle": {
-    "description": "Subtitle on the Solo card in Squad."
-  },
   "squadGameSoloHook": "Write the name nobody else in the squad will pick",
   "@squadGameSoloHook": {
     "description": "Short pitch on the Solo card in Squad."
-  },
-  "squadGameVaultSubtitle": "Vault · The Vault",
-  "@squadGameVaultSubtitle": {
-    "description": "Subtitle on the Vault mini card in Squad."
-  },
-  "squadGameThreadSubtitle": "Thread · The Thread",
-  "@squadGameThreadSubtitle": {
-    "description": "Subtitle on the Thread mini card in Squad."
   },
   "squadCreateRoomButton": "Create room",
   "@squadCreateRoomButton": {

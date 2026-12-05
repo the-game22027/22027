@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
+import 'package:the_game/core/design/components/tab_title.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -123,13 +124,12 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsetsDirectional.fromSTEB(
             MatchSpacing.screenGutter,
-            padding.top + MatchSpacing.tiny,
+            TabTitle.topPaddingOf(context),
             MatchSpacing.screenGutter,
             math.max(padding.bottom + MatchSpacing.extraLarge, 128),
           ),
           children: [
-            Text(l10n.networkTitle, style: context.matchText.pageTitle),
-            const SizedBox(height: 2),
+            TabTitle(title: l10n.networkTitle),
             Text(
               l10n.networkSubtitle,
               style: context.matchText.caption.copyWith(fontSize: 14),

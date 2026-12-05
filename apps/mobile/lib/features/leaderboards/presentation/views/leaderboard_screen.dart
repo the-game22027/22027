@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +6,7 @@ import 'package:the_game/core/design/components/match_nav_bar.dart';
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/status_views.dart';
+import 'package:the_game/core/design/components/tab_title.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/worlds/simple_worlds.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
@@ -36,10 +36,7 @@ class LeaderboardScreen extends ConsumerWidget {
     final selection = ref.watch(leaderboardFilterProvider);
     final filterNotifier = ref.read(leaderboardFilterProvider.notifier);
     final boardAsync = ref.watch(leaderboardBoardProvider(selection));
-    final topInset = math.max(
-      MediaQuery.paddingOf(context).top + MatchSpacing.medium,
-      60.0,
-    );
+    final topInset = TabTitle.topPaddingOf(context);
     // The shell's bottom padding is what the nav bar covers; the rank card sits right on the bar.
     final covered = MediaQuery.paddingOf(context).bottom;
     final rankBarBottom = covered + MatchNavBar.playButtonRise + _gapOverNavBar;

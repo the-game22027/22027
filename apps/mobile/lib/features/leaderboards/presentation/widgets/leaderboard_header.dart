@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-
 import 'package:the_game/core/design/components/sliding_segments.dart';
+import 'package:the_game/core/design/components/tab_title.dart';
 import 'package:the_game/core/design/match_spacing.dart';
-import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/features/leaderboards/domain/models/leaderboard_codes.dart';
 import 'package:the_game/features/leaderboards/presentation/view_models/leaderboard_selection.dart';
 import 'package:the_game/features/leaderboards/presentation/widgets/leaderboard_period_menu.dart';
@@ -28,23 +27,12 @@ class LeaderboardHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Text(
-                l10n.rankingTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.matchText.pageTitle,
-              ),
-            ),
-            const SizedBox(width: MatchSpacing.small),
-            LeaderboardPeriodMenu(
-              selected: selection.kind,
-              onSelected: onKindSelected,
-            ),
-          ],
+        TabTitle(
+          title: l10n.rankingTitle,
+          trailing: LeaderboardPeriodMenu(
+            selected: selection.kind,
+            onSelected: onKindSelected,
+          ),
         ),
         const SizedBox(height: MatchSpacing.large),
         SlidingSegments<LeaderboardCategory>(

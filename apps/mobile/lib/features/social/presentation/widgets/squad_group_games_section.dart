@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
-import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/social/presentation/widgets/squad_game_hero_card.dart';
 import 'package:the_game/features/social/presentation/widgets/squad_game_mini_card.dart';
@@ -41,10 +39,9 @@ class SquadGroupGamesSection extends StatelessWidget {
         const SizedBox(height: 10),
         SquadGameHeroCard(
           cardKey: const Key('squad-game-who-holds'),
-          wordmark: 'UNDERCOVER',
-          subtitle: l10n.squadGameUndercoverSubtitle,
+          gameType: GameType.whoHolds,
+          name: l10n.playWhoHoldsName,
           hook: l10n.squadGameUndercoverHook,
-          worldArt: WorldArts.spotlight,
           minPlayers: 3,
           maxPlayers: 8,
           playerCount: playerCount,
@@ -54,11 +51,9 @@ class SquadGroupGamesSection extends StatelessWidget {
         const SizedBox(height: 10),
         SquadGameHeroCard(
           cardKey: const Key('squad-game-imposter'),
-          wordmark: 'SUS',
-          wordmarkSize: 34,
-          subtitle: l10n.squadGameSusSubtitle,
+          gameType: GameType.imposter,
+          name: l10n.playImposterName,
           hook: l10n.squadGameSusHook,
-          worldArt: WorldArts.spotlight,
           minPlayers: 4,
           maxPlayers: 8,
           playerCount: playerCount,
@@ -68,11 +63,9 @@ class SquadGroupGamesSection extends StatelessWidget {
         const SizedBox(height: 10),
         SquadGameHeroCard(
           cardKey: const Key('squad-game-exclusive'),
-          wordmark: 'SOLO',
-          wordmarkSize: 32,
-          subtitle: l10n.squadGameSoloSubtitle,
+          gameType: GameType.exclusive,
+          name: l10n.playExclusiveName,
           hook: l10n.squadGameSoloHook,
-          worldArt: WorldArts.studio,
           minPlayers: 3,
           maxPlayers: 8,
           playerCount: playerCount,
@@ -91,10 +84,8 @@ class SquadGroupGamesSection extends StatelessWidget {
             Expanded(
               child: SquadGameMiniCard(
                 cardKey: const Key('squad-game-vault'),
-                wordmark: 'VAULT',
-                subtitle: l10n.squadGameVaultSubtitle,
-                wordmarkColor: NightMatchColors.right,
-                glowColor: NightMatchColors.right,
+                gameType: GameType.vault,
+                name: l10n.playVaultName,
                 onTap: () => onOpenGame(GameType.vault),
               ),
             ),
@@ -102,9 +93,8 @@ class SquadGroupGamesSection extends StatelessWidget {
             Expanded(
               child: SquadGameMiniCard(
                 cardKey: const Key('squad-game-thread'),
-                wordmark: 'THREAD',
-                subtitle: l10n.squadGameThreadSubtitle,
-                underlineColor: NightMatchColors.accent.withValues(alpha: 0.55),
+                gameType: GameType.thread,
+                name: l10n.playThreadName,
                 onTap: () => onOpenGame(GameType.thread),
               ),
             ),
