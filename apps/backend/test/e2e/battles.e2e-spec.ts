@@ -102,8 +102,10 @@ function writeBattleConfig(
       THREAD: thread,
       HIGH_PRESS: highPress,
       RADAR: radar,
+      SIEGE: siege,
       ...revealGames
     } = config.gameTypes;
+    void siege;
     if (grid) {
       Object.assign(grid, {
         roundCount: 1,

@@ -1,0 +1,264 @@
+{
+  "bundleVersion": "dev-0019",
+  "kbVersion": "wikidata-2026-12-05",
+  "generatorVersion": "kb-generate-5",
+  "questionCount": 2000,
+  "checksum": "sha256:8c35d03147c5f1479631a5f2ab13f68a30c3231db981949d3dc931dbcfe0cecf",
+  "catalogChecksum": "sha256:24b6cfbee29a694d11bd6687f2d877c82e582e3ad8bc14f06e1256c8d723307d",
+  "categories": [
+    {
+      "slug": "careers",
+      "names": {
+        "en": "Careers",
+        "ar": "المسيرة"
+      }
+    },
+    {
+      "slug": "transfers",
+      "names": {
+        "en": "Transfers",
+        "ar": "الانتقالات"
+      }
+    },
+    {
+      "slug": "nationalities",
+      "names": {
+        "en": "Nationalities",
+        "ar": "الجنسيات"
+      }
+    },
+    {
+      "slug": "players",
+      "names": {
+        "en": "Players",
+        "ar": "اللاعبون"
+      }
+    },
+    {
+      "slug": "grids",
+      "names": {
+        "en": "Grids",
+        "ar": "الشبكات"
+      }
+    },
+    {
+      "slug": "mines",
+      "names": {
+        "en": "Mines",
+        "ar": "لغم"
+      }
+    },
+    {
+      "slug": "auctions",
+      "names": {
+        "en": "Auctions",
+        "ar": "المزاد"
+      }
+    },
+    {
+      "slug": "vaults",
+      "names": {
+        "en": "Vaults",
+        "ar": "الخزنة"
+      }
+    },
+    {
+      "slug": "hexes",
+      "names": {
+        "en": "Hex boards",
+        "ar": "الهجمة"
+      }
+    },
+    {
+      "slug": "lineups",
+      "names": {
+        "en": "Lineups",
+        "ar": "التشكيلة"
+      }
+    },
+    {
+      "slug": "one-twos",
+      "names": {
+        "en": "One-twos",
+        "ar": "وان تو"
+      }
+    },
+    {
+      "slug": "bridges",
+      "names": {
+        "en": "Bridges",
+        "ar": "الكوبري"
+      }
+    },
+    {
+      "slug": "threads",
+      "names": {
+        "en": "Threads",
+        "ar": "الخيط"
+      }
+    },
+    {
+      "slug": "high-press",
+      "names": {
+        "en": "High press",
+        "ar": "الضغط العالي"
+      }
+    },
+    {
+      "slug": "radar",
+      "names": {
+        "en": "Radar",
+        "ar": "الرادار"
+      }
+    },
+    {
+      "slug": "exclusives",
+      "names": {
+        "en": "Exclusives",
+        "ar": "انفرادة"
+      }
+    },
+    {
+      "slug": "sieges",
+      "names": {
+        "en": "Siege",
+        "ar": "الحصار"
+      }
+    },
+    {
+      "slug": "finals",
+      "names": {
+        "en": "Finals",
+        "ar": "النهائيات"
+      }
+    },
+    {
+      "slug": "seasons",
+      "names": {
+        "en": "Seasons",
+        "ar": "المواسم"
+      }
+    },
+    {
+      "slug": "honours",
+      "names": {
+        "en": "Honours",
+        "ar": "الجوائز"
+      }
+    }
+  ],
+  "topics": [
+    {
+      "slug": "premier-league",
+      "names": {
+        "en": "Premier League",
+        "ar": "الدوري الإنجليزي الممتاز"
+      }
+    },
+    {
+      "slug": "la-liga",
+      "names": {
+        "en": "La Liga",
+        "ar": "الدوري الإسباني"
+      }
+    },
+    {
+      "slug": "serie-a",
+      "names": {
+        "en": "Serie A",
+        "ar": "الدوري الإيطالي"
+      }
+    },
+    {
+      "slug": "bundesliga",
+      "names": {
+        "en": "Bundesliga",
+        "ar": "الدوري الألماني"
+      }
+    },
+    {
+      "slug": "ligue-1",
+      "names": {
+        "en": "Ligue 1",
+        "ar": "الدوري الفرنسي"
+      }
+    },
+    {
+      "slug": "primeira-liga",
+      "names": {
+        "en": "Primeira Liga",
+        "ar": "الدوري البرتغالي"
+      }
+    },
+    {
+      "slug": "eredivisie",
+      "names": {
+        "en": "Eredivisie",
+        "ar": "الدوري الهولندي"
+      }
+    },
+    {
+      "slug": "saudi-pro-league",
+      "names": {
+        "en": "Saudi Pro League",
+        "ar": "دوري روشن السعودي"
+      }
+    },
+    {
+      "slug": "egyptian-premier-league",
+      "names": {
+        "en": "Egyptian Premier League",
+        "ar": "الدوري المصري الممتاز"
+      }
+    },
+    {
+      "slug": "champions-league",
+      "names": {
+        "en": "Champions League",
+        "ar": "دوري أبطال أوروبا"
+      }
+    },
+    {
+      "slug": "world-cup",
+      "names": {
+        "en": "World Cup",
+        "ar": "كأس العالم"
+      }
+    },
+    {
+      "slug": "euro",
+      "names": {
+        "en": "Euro",
+        "ar": "كأس الأمم الأوروبية"
+      }
+    },
+    {
+      "slug": "afcon",
+      "names": {
+        "en": "Africa Cup of Nations",
+        "ar": "كأس الأمم الإفريقية"
+      }
+    },
+    {
+      "slug": "copa-america",
+      "names": {
+        "en": "Copa América",
+        "ar": "كوبا أمريكا"
+      }
+    },
+    {
+      "slug": "national-teams",
+      "names": {
+        "en": "National teams",
+        "ar": "المنتخبات"
+      }
+    }
+  ],
+  "linkCount": 22886,
+  "linksChecksum": "sha256:3106d08cd058970014fa1461ad41c4f0a7a2921805d078624ed2b63d8610d757",
+  "linkMatchesChecksum": "sha256:124fc9b76fedbf5e844f76b33fdb6548f011fc6ddfa4a8643141130892cb8a59",
+  "pressCardCount": 302,
+  "pressCardsChecksum": "sha256:78f0c1db869f39db87eafa1a6623c604037c1eaf0c39a5d048c301e72258e337",
+  "playerFactCount": 6702,
+  "playerFactsChecksum": "sha256:d3ad67fae225438d996d08e33d86119cdc86ab47afc57da89795340eed08fcac"
+}

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { GAME_TYPES } from '@modules/question-bank';
-import { type BattleSettings, findPlayerCount } from '../application/battle-settings';
+import { GAME_TYPES, type GameType } from '@modules/question-bank';
+import { type BattleSettings, type GameSettings, findPlayerCount } from '../application/battle-settings';
 import { ONE_TWO_PASS_TYPES } from '../domain/games/one-two-rules';
 
 const positiveMs = z.number().int().positive();
@@ -71,6 +71,26 @@ const gridGame = z.strictObject({
   revealAnswersAtEnd: z.boolean(),
   showWrongAnswers: z.boolean(),
   points: z.strictObject({ roundWin: z.number().int(), roundDraw: z.number().int(), perCell: z.number().int() }),
+  selection: z.strictObject({
+    difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+  }),
+});
+
+const siegeGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roundCount: z.number().int().positive(),
+  targetScore: z.number().int().positive().nullable().optional(),
+  players: z
+    .strictObject({ min: z.number().int().min(2), max: z.number().int().min(2).nullable() })
+    .refine((count) => count.max === null || count.min <= count.max, 'min > max')
+    .optional(),
+  turnMs: positiveMs,
+  maxTurns: z.number().int().positive(),
+  showWrongAnswers: z.boolean(),
+  revealAnswersAtEnd: z.boolean(),
+  revealAnswersPerCell: z.number().int().nonnegative(),
+  points: z.strictObject({ roundWin: z.number().int(), roundDraw: z.number().int() }),
   selection: z.strictObject({
     difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
   }),
@@ -451,6 +471,7 @@ const settingsSchema = z
       RADAR: radarGame.optional(),
       EXCLUSIVE: exclusiveGame.optional(),
       WHO_HOLDS: whoHoldsGame.optional(),
+      SIEGE: siegeGame.optional(),
     }),
   })
   .superRefine((settings, context) => {
@@ -459,7 +480,7 @@ const settingsSchema = z
       context.addIssue({ code: 'custom', path: ['matchmaking', 'segments', 'count'], message: 'more than the pool' });
     }
     for (const [index, { gameType }] of pool.entries()) {
-      const game = settings.gameTypes[gameType];
+      const game = (settings.gameTypes as Partial<Record<GameType, GameSettings>>)[gameType];
       const problem =
         pool.findIndex((entry) => entry.gameType === gameType) !== index
           ? 'listed twice'

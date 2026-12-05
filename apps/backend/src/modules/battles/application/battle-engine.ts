@@ -587,6 +587,21 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `siege:move` (08 §25.5, WEBSOCKET.md §3). */
+  sendSiegeMove(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    cell: { row: number; col: number },
+    text: string,
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, { type: 'SIEGE_MOVE', cell, answer: { text } }, clientMsgId),
+    );
+  }
+
   /** `thread:answer` and `thread:jump` (08 §17.3). */
   sendThreadCommand(
     battleId: string,

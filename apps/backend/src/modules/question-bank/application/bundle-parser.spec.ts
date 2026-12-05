@@ -223,6 +223,33 @@ describe('parseBundle with a ONE_TWO link graph', () => {
     expect(problemsOf(files([boardLine({ size: 3, clubs, seed: 'wikidata:Q1' })]))).toContain('seed');
   });
 
+  it('reads a SIEGE board line, normalizes missing threshold to null, and refuses unknown kinds', () => {
+    const cells = Array.from({ length: 9 }, (_, index) => ({
+      club: { id: `wikidata:Q${100 + index}`, name: { en: `Club ${String(index)}`, ar: `نادي ${String(index)}` } },
+      kind: index === 0 ? 'LEAGUE_GOALS' : 'UCL_WINNER',
+      title: { en: `Cell ${String(index)}`, ar: `خانة ${String(index)}` },
+      ...(index === 0 ? { threshold: 100 } : {}),
+    }));
+    const answers = Array.from({ length: 9 }, (_, slot) => ({ slot, entities: ['wikidata:Q10'] }));
+    const siegeLine = (content: Record<string, unknown>) =>
+      JSON.stringify({ ...JSON.parse(seedLine()), externalKey: 'siege:1', gameType: 'SIEGE', content, answers });
+    const parsed = parseBundle(files([siegeLine({ size: 3, cells })])).questions[0].content;
+    expect(parsed).toMatchObject({
+      body: {
+        gameType: 'SIEGE',
+        size: 3,
+        cells: [
+          expect.objectContaining({ kind: 'LEAGUE_GOALS', threshold: 100 }),
+          expect.objectContaining({ threshold: null }),
+          ...Array(7).fill(expect.anything()),
+        ],
+      },
+    });
+    expect(
+      problemsOf(files([siegeLine({ size: 3, cells: [{ ...cells[0], kind: 'UNKNOWN_KIND' }, ...cells.slice(1)] })])),
+    ).toContain('content.cells.0.kind');
+  });
+
   it('reads an IMPOSTER line with its secret and refuses round text', () => {
     const imposterLine = (content: Record<string, unknown>) =>
       JSON.stringify({

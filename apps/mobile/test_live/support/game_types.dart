@@ -88,6 +88,14 @@ export 'package:the_game/features/battles/games/reveal/domain/events/reveal_even
 export 'package:the_game/features/battles/games/reveal/domain/models/reveal_round.dart';
 export 'package:the_game/features/battles/games/reveal/domain/reducers/reveal_reducer.dart';
 export 'package:the_game/features/battles/games/reveal/presentation/actions/reveal_actions.dart';
+export 'package:the_game/features/battles/games/siege/data/parsers/siege_parser.dart';
+export 'package:the_game/features/battles/games/siege/domain/events/siege_events.dart';
+export 'package:the_game/features/battles/games/siege/domain/models/siege_cell.dart';
+export 'package:the_game/features/battles/games/siege/domain/models/siege_reveal.dart';
+export 'package:the_game/features/battles/games/siege/domain/models/siege_reveal_reader.dart';
+export 'package:the_game/features/battles/games/siege/domain/models/siege_round.dart';
+export 'package:the_game/features/battles/games/siege/domain/reducers/siege_reducer.dart';
+export 'package:the_game/features/battles/games/siege/presentation/actions/siege_actions.dart';
 export 'package:the_game/features/battles/games/thread/data/parsers/thread_parser.dart';
 export 'package:the_game/features/battles/games/thread/domain/events/thread_events.dart';
 export 'package:the_game/features/battles/games/thread/domain/models/thread_round.dart';

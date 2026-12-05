@@ -181,4 +181,46 @@ describe('the engine view of stored content', () => {
     expect(listEntityReferencesOfBody(career)).toEqual(['wd:ronaldo', 'wd:sporting', 'wd:united']);
     expect(listEntityReferencesOfBody(buzzer)).toEqual([]);
   });
+
+  it('turns SIEGE cell clubs into entity ids and keeps only the battle locales', () => {
+    const siege: GameBody = {
+      gameType: 'SIEGE',
+      size: 3,
+      cells: [
+        {
+          club: { id: 'wd:sporting', name: { en: 'Sporting CP', ar: 'سبورتنج' } },
+          kind: 'UCL_WINNER',
+          title: { en: 'Played for Sporting CP and won the UCL', ar: 'لعب في سبورتنج وفاز بدوري الأبطال' },
+          threshold: null,
+        },
+        {
+          club: { id: 'wd:united', name: { en: 'Man Utd', ar: 'مان يونايتد' } },
+          kind: 'LEAGUE_GOALS',
+          title: { en: 'Scored 100+ league goals for Man Utd', ar: 'سجل 100+ هدف في الدوري مع مان يونايتد' },
+          threshold: 100,
+        },
+      ],
+    };
+    expect(toEngineBody(siege, idOf, ['ar'])).toEqual({
+      gameType: 'SIEGE',
+      size: 3,
+      cells: [
+        {
+          clubEntityId: 'id-sporting',
+          clubName: { ar: 'سبورتنج' },
+          kind: 'UCL_WINNER',
+          title: { ar: 'لعب في سبورتنج وفاز بدوري الأبطال' },
+          threshold: null,
+        },
+        {
+          clubEntityId: 'id-united',
+          clubName: { ar: 'مان يونايتد' },
+          kind: 'LEAGUE_GOALS',
+          title: { ar: 'سجل 100+ هدف في الدوري مع مان يونايتد' },
+          threshold: 100,
+        },
+      ],
+    });
+    expect(listEntityReferencesOfBody(siege)).toEqual(['wd:sporting', 'wd:united']);
+  });
 });

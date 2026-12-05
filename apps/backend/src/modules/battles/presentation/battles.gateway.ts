@@ -43,6 +43,7 @@ import {
   exclusiveClearCommand,
   exclusiveLockCommand,
   exclusivePickCommand,
+  siegeMoveCommand,
   exclusiveReadCommand,
   exclusiveWriteCommand,
   whoHoldsEndCommand,
@@ -578,6 +579,21 @@ export class BattlesGateway
         socket.id,
         command.roundNo,
         { type: 'WHO_HOLDS_END' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('siege:move')
+  moveInSiege(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(siegeMoveCommand, body, (command) =>
+      this.engine.sendSiegeMove(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        command.cell,
+        command.answer.text,
         command.clientMsgId,
       ),
     );

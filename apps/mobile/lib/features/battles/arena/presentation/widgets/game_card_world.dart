@@ -11,7 +11,7 @@ import 'package:the_game/core/models/game_type.dart';
 WorldArts findWorldOfGame(GameType gameType) => switch (gameType) {
   GameType.buzzer => WorldArts.studio,
   GameType.whoIsPlayer => WorldArts.stadium,
-  GameType.grid => WorldArts.tacticsBoard,
+  GameType.grid || GameType.siege => WorldArts.tacticsBoard,
   GameType.vault => WorldArts.vault,
   GameType.mines => WorldArts.minefield,
   GameType.auction => WorldArts.auctionHall,
