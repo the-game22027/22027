@@ -22,7 +22,7 @@ export type SiegeMissReason = 'WRONG' | 'PLAYER_ALREADY_USED' | 'TIMEOUT';
 
 export type SiegeOutcome = 'TRAPPED' | 'MAX_TURNS' | 'FORFEIT';
 
-/** Pure rules config for `SIEGE` (08 §25.8, DEC-98). Every number comes from battle config. */
+/** Pure rules config for `SIEGE` (08 §25.8, DEC-100). Every number comes from battle config. */
 export interface SiegeConfig {
   turnMs: number;
   maxTurns: number;

@@ -74,7 +74,7 @@ export interface GridGameSettings extends CommonGameSettings, Omit<GridConfig, '
   revealAnswersAtEnd: boolean;
 }
 
-/** The `SIEGE` section of the battle config (08 §25.8, DEC-98). Exactly 2 players. */
+/** The `SIEGE` section of the battle config (08 §25.8, DEC-100). Exactly 2 players. */
 export interface SiegeGameSettings extends CommonGameSettings, Omit<SiegeConfig, 'latencyGraceMs'> {
   revealAnswersAtEnd: boolean;
   revealAnswersPerCell: number;

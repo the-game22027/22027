@@ -26,7 +26,7 @@ Every number in this file is configuration (per game type), never a constant. Na
 | `RADAR` (الرادار) | Hide and hunt at the same time, readings computed from player facts (N12, §22; designed) | Each player's dealt cards; a six-tile reading per guess | The player the opponent hid | 2 |
 | `EXCLUSIVE` (انفرادة) | Secret entries, scored only when nobody else in the room wrote them (N13, §23; designed) | A list title and its answer count | Names of the list nobody else wrote; «قريتك» reads a friend | 3..`maxPlayers`, rooms only |
 | `WHO_HOLDS` (مين معاه؟) | Open-ended card table with timed tile flips and live guessing (N14, §24; ADR-0038) | Each card's chosen shown condition, then one face-down tile every `flipMs` | The famous player behind a rival's card | 3..`maxPlayers`, rooms only, plays alone |
-| `SIEGE` (الحصار) | Turn-based 5×5 club board; every turn closes one cell until a player is trapped (N15, §25) | Nothing: the whole 5×5 board of clubs and question kinds is shown | A player who fits the chosen adjacent cell's club + kind, no repeats per battle | exactly 2 |
+| `SIEGE` (الحصار) | Turn-based 5×5 club board; every turn closes one cell until a player is trapped (N16, §25) | Nothing: the whole 5×5 board of clubs and question kinds is shown | A player who fits the chosen adjacent cell's club + kind, no repeats per battle | exactly 2 |
 
 The new game types (DEC-68, plus `ONE_TWO` chosen on 2026-11-20) are designed one by one in track N; §9 holds what they share. A battle has **one** game type, chosen when it is created: by the queue the player joined (DEC-59), or by the host in a room. A battle is `roundCount` rounds of that game (DEC-31, per game type).
 
@@ -1968,17 +1968,17 @@ Per-seat states:
 6. **Mobile data layer:** `GameType.whoHolds`, freezed state, events, reducer, parsers, snapshot reader, actions, registry, `playsAlone` room setup, reducer tests.
 7. **Mobile screens & live test:** `MeenWorld`, `MeenCard` (with 3D flip), `MeenIntro`, `MeenPick` (all states), `MeenPlay` (all states + star dialog), `MeenEnd`, goldens (ar/en), `test_live/who_holds_room_live_test.dart`, learn cards.
 
-## 25. `SIEGE` (الحصار, N15)
+## 25. `SIEGE` (الحصار, N16)
 
 Chosen and approved by the product owner on 2026-12-05 (playable demo: https://claude.ai/artifact/Nz98sTvP8gywa15uREf4nx, version 7). A 1v1 turn-based board game on a 5×5 board of clubs. Each cell carries one club and one question kind: «أبطال» (Champions League winner), «ذهبية» (Ballon d'Or winner), «مونديال» (World Cup winner), or «100+» (100+ league goals for that club). Both players start on opposite corners. On your turn you pick an open orthogonal neighbour and type a player who fits that cell's rule. Right: you move there and the cell you left closes in your colour. Wrong, already used in this battle, or time up: you stay and the target (or a random reachable cell on timeout) closes (burnt). Every turn closes **exact one cell**, so the board shrinks until a player starts a turn with no reachable cell and is trapped. No draw is possible.
 
 ### 25.1 Where it plays
 
 - **Exactly 2 players** (as `GRID`, DEC-61): random matchmaking through its single-game queue (`singleGameQueues`), the Play tab's game card and GameSetup, and private rooms of exactly 2 (`players: { min: 2, max: 2 }`). Rooms with 3+ members cannot select `SIEGE` (`GAME_TYPE_PLAYER_COUNT`).
-- **Not in the random segment pool by default** (`matchmaking.segments.pool` unchanged): a board takes about 5 minutes (Pending in DEC-98 b).
+- **Not in the random segment pool by default** (`matchmaking.segments.pool` unchanged): a board takes about 5 minutes (Pending in DEC-100 b).
 - **Bots:** yes, falls back to a bot in matchmaking like every 1v1 game (§3.3).
 - **Who starts:** rock-paper-scissors (`firstMover: "RPS"`, §9.1). The winner moves first.
-- **Battle length:** `roundCount` boards (default `1`, `targetScore: 1`, DEC-98 a); with several boards, `firstMoverAfterRound1: "ALTERNATE"`.
+- **Battle length:** `roundCount` boards (default `1`, `targetScore: 1`, DEC-100 a); with several boards, `firstMoverAfterRound1: "ALTERNATE"`.
 
 ### 25.2 A round (one board)
 
@@ -1994,7 +1994,7 @@ stateDiagram-v2
 
 1. **The board:** `size × size` cells (5, from the content). Each cell carries a club (`id`, localized name, optional colour if in the catalog) and one question kind: `UCL_WINNER`, `BALLON_DOR`, `WORLD_CUP_WINNER`, or `LEAGUE_GOALS`.
 2. **Start positions:** the first mover stands on `(size - 1, size - 1)` (bottom right), the other on `(0, 0)` (top left). Start cells are ordinary cells holding a piece; their questions are never asked. Coordinates are `{ row, col }` with row 0 at the top; the app renders the board **left to right even in Arabic** so both players see the same geometry.
-3. **A turn (`turnMs`, default 20000, DEC-98 c):**
+3. **A turn (`turnMs`, default 20000, DEC-100 c):**
    - At turn start the server computes the mover's **reachable cells**: open cells directly above, below, left, or right (never diagonal), excluding closed cells and the cell holding the opponent's piece.
    - If the mover has **0 reachable cells**, they are **trapped**: the board ends immediately and the other player wins (`reveal.outcome: "TRAPPED"`, `points.roundWin`).
    - Otherwise the server emits `siege:turn` with `turnNo`, `participantId`, `turnDeadlineAt`, and `reachable`.
@@ -2013,7 +2013,7 @@ stateDiagram-v2
 4. **The used set** is **per battle** (carried across boards via `carryOver`), keyed by catalog entity id, never by typed text. Typing «رونالدو» on Inter's «ذهبية» cell resolves to Ronaldo Nazário and marks only him used, not Cristiano Ronaldo.
 5. **End and result:**
    - Every turn closes exactly one cell, so a board finishes within `size² − 2` turns (`23` on a 5×5 board).
-   - Safety stop `maxTurns` (default `size²` = 25, DEC-98 d) should never fire; if it ever does, the runner logs a warning and ends the board as `MAX_TURNS`: the player with more reachable cells wins, equal is a draw (`points.roundDraw`).
+   - Safety stop `maxTurns` (default `size²` = 25, DEC-100 d) should never fire; if it ever does, the runner logs a warning and ends the board as `MAX_TURNS`: the player with more reachable cells wins, equal is a draw (`points.roundDraw`).
    - Leaving mid-board awards the board to the opponent (`FORFEIT`, no points), as `GRID`.
    - **Reveal (`round:result`):** final closed-cell ownership (`closedBy`: `participantId`, `null` for burnt, or `"OPEN"`), both paths (cells stood on, in order), `trappedId` (when `TRAPPED`), and up to `revealAnswersPerCell` (default `2`) right names per burnt cell when `revealAnswersAtEnd` is true.
 
@@ -2030,7 +2030,7 @@ Nothing is secret between the players except the right answers (§7): the board,
 | `UCL_WINNER` | «لاعب لعب في {club} وكسب دوري الأبطال (مع أي نادي)» | "Played for {club} and won the Champions League (with any club)" | Played for `{club}` and radar profile `uclTitles ≥ 1` |
 | `BALLON_DOR` | «لاعب لعب في {club} وكسب الكرة الذهبية» | "Played for {club} and won the Ballon d'Or" | Played for `{club}` and `ballonDor ≥ 1` |
 | `WORLD_CUP_WINNER` | «لاعب لعب في {club} وكسب كأس العالم» | "Played for {club} and won the World Cup" | Played for `{club}` and `worldCupStatus = CHAMPION` |
-| `LEAGUE_GOALS` | «لاعب جاب {n} جول أو أكتر في الدوري مع {club}» | "Scored {n}+ league goals for {club}" | Sum of league goals over all spells at `{club}` ≥ `n` (default 100, DEC-98 e) after quality filters (07 §5.10) |
+| `LEAGUE_GOALS` | «لاعب جاب {n} جول أو أكتر في الدوري مع {club}» | "Scored {n}+ league goals for {club}" | Sum of league goals over all spells at `{club}` ≥ `n` (default 100, DEC-100 e) after quality filters (07 §5.10) |
 
 ### 25.5 Protocol (contract: `api/WEBSOCKET.md` §3, §4.3, §8e)
 
@@ -2053,7 +2053,7 @@ Refusals: `NOT_YOUR_TURN`, `CELL_NOT_REACHABLE`, `EMPTY_ANSWER`, `ANSWER_WINDOW_
 
 - **One board = one question line** (as `HEX`). Key: `siege:` + hash of the ordered cell definitions.
 - **Clubs:** drawn from clubs with at least `--siege-min-club-players` (default `150`) eligible pool players; a club repeats at most `--siege-max-club-repeats` (default `3`) times on a board.
-- **Kinds:** a cell gets a kind only when its slot has at least `--siege-min-answers` (default `3`, DEC-98 f) eligible right players; no kind covers more than `--siege-max-kind-share` (default `0.4`) of a board.
+- **Kinds:** a cell gets a kind only when its slot has at least `--siege-min-answers` (default `3`, DEC-100 f) eligible right players; no kind covers more than `--siege-max-kind-share` (default `0.4`) of a board.
 - **Answers:** eligible pool players only (`config/fame.toml` / `kb_overrides/famous_players.csv`), ordered most popular first. Slot lists combine press cards (`club:<qid>`), radar profiles (`uclTitles`, `ballonDor`, `worldCupStatus`), and Wikidata club league goals (`core.career_spell.league_goals` + `kb_overrides/club_league_goals.csv`, 07 §5.10).
 - **Difficulty** (1–5): from the share of famous players across cell answer lists, averaged over the board (as `HEX`).
 - **Topics** (07 §5.9): a league when at least `--topic-board-share` of the board's clubs belong to it.
@@ -2064,23 +2064,23 @@ Refusals: `NOT_YOUR_TURN`, `CELL_NOT_REACHABLE`, `EMPTY_ANSWER`, `ANSWER_WINDOW_
 - **Move choice:** among its reachable cells, prefers a cell whose slot still has an unused right answer, then maximises `(bot reachable cells after move − 0.8 × opponent reachable cells after move)` (0.8 is a runner constant, not config; ties broken deterministically with the battle's seeded random source).
 - **Answer:** knows an unused right name with its profile's `knowsAnswerByDifficulty` at the board's difficulty and sends it after `typingDelayMs`; otherwise sends a plausible wrong name (or times out, per `guessChance`) so the cell closes.
 
-### 25.8 Configuration (`gameTypes.SIEGE`, Pending items in DEC-98)
+### 25.8 Configuration (`gameTypes.SIEGE`, Pending items in DEC-100)
 
 | Key | Default (dev) | Decision |
 |---|---|---|
 | `enabled` | `true` | — |
 | `players` | `{ min: 2, max: 2 }` | DEC-61 (exactly 2) |
-| `roundCount`, `targetScore` | `1`, `1` | DEC-98 (a) |
+| `roundCount`, `targetScore` | `1`, `1` | DEC-100 (a) |
 | `firstMover`, `firstMoverAfterRound1`, `rps.*` | `RPS`, `ALTERNATE`, as `GRID` | §9.1 |
-| `turnMs` | `20000` | DEC-98 (c) |
-| `maxTurns` | `25` (`size²`) | DEC-98 (d) |
+| `turnMs` | `20000` | DEC-100 (c) |
+| `maxTurns` | `25` (`size²`) | DEC-100 (d) |
 | `showWrongAnswers` | `true` | DEC-60 |
 | `revealAnswersAtEnd`, `revealAnswersPerCell` | `true`, `2` | owner, 2026-12-05 |
 | `points.roundWin`, `points.roundDraw` | `10`, `3` | DEC-33 |
 | `selection.difficulties` | `null` | DEC-64 |
-| Generator: `--siege-goals-min` | `100` | DEC-98 (e) |
-| Generator: `--siege-min-answers` | `3` | DEC-98 (f) |
-| In the random segment pool | `no` | DEC-98 (b) |
+| Generator: `--siege-goals-min` | `100` | DEC-100 (e) |
+| Generator: `--siege-min-answers` | `3` | DEC-100 (f) |
+| In the random segment pool | `no` | DEC-100 (b) |
 
 ### 25.9 How it fits the engine
 
@@ -2091,9 +2091,9 @@ Refusals: `NOT_YOUR_TURN`, `CELL_NOT_REACHABLE`, `EMPTY_ANSWER`, `ANSWER_WINDOW_
 - **End reasons:** `TRAPPED`, `MAX_TURNS`, `FORFEIT`.
 - **Snapshot `currentRound`:** `{ roundNo, phase, board, closedBy, positions, paths, usedNames, turnOf, turnNo, turnDeadlineAt, reachable }`.
 
-### 25.10 Build order (N15)
+### 25.10 Build order (N16)
 
-1. **Docs:** this section, 07 §5.8/§5.10, `WEBSOCKET.md` §3/§4/§8e, DEC-98, ROADMAP N15, GLOSSARY.
+1. **Docs:** this section, 07 §5.8/§5.10, `WEBSOCKET.md` §3/§4/§8e, DEC-100, ROADMAP N16, GLOSSARY.
 2. **Data (league goals):** `0011_spell_goals.sql`, Wikidata `P1351`/`P1350` ingest, quality filters, `kb_overrides/club_league_goals.csv`, tests.
 3. **Data (generator):** `kb/sieges.py`, `kb siege:measure`, `.out/siege-league-goals-review.csv`, `bundles/dev-0019`, tests.
 4. **Backend (content):** Prisma enum migration for `SIEGE`, `bundle-parser.ts` validation, import of `dev-0019`.
@@ -2105,5 +2105,5 @@ Refusals: `NOT_YOUR_TURN`, `CELL_NOT_REACHABLE`, `EMPTY_ANSWER`, `ANSWER_WINDOW_
 ### 25.11 As built (2026-12-05)
 
 - **Data (`data/`):** migration `0011_spell_goals.sql` adds `league_goals` and `league_apps` to `core.career_spell`; `kb/ingest.py` reads `pq:P1351` and `pq:P1350`; `kb/club_goals.py` filters missing apps, implausible goal rates (`2 * goals > 3 * apps`), and goalkeepers (`pos:GK`), sums repeated spells, and merges `kb_overrides/club_league_goals.csv`; `kb/sieges.py` builds 5×5 boards, `kb siege:measure` reports pool coverage, and `bundles/dev-0019` ships 60 boards (2,000 total rounds). Note: `--siege-min-club-players` (default 150) counts total career players holding `club:<qid>` in `player_facts` so 147 clubs qualify, while cell answer slots restrict strictly to `eligible` famous players (`config/fame.toml`).
-- **Backend (`apps/backend/`):** migration `20261205030000_siege_game_type` adds `'SIEGE'` to `battle_game_type`; `bundle-parser.ts`, `question-rules.ts`, and `engine-content.ts` validate and map boards; `SiegeRules` (`domain/games/siege-rules.ts`), `chooseSiegeCell` (`domain/bots/siege-bot.ts`), and `SiegeRoundRunner` (`application/rounds/siege-round-runner.ts`) run boards with zero engine changes; `battles.gateway.ts` handles `siege:move`. In `config/battles.dev.json`, `targetScore` is set to `null` (with `roundCount: 1`, `points: { roundWin: 10, roundDraw: 3 }`) so a 2-round private room plays both boards instead of ending at 10 ≥ 1, while the schema still accepts any positive `targetScore` for DEC-98 (a).
+- **Backend (`apps/backend/`):** migration `20261205030000_siege_game_type` adds `'SIEGE'` to `battle_game_type`; `bundle-parser.ts`, `question-rules.ts`, and `engine-content.ts` validate and map boards; `SiegeRules` (`domain/games/siege-rules.ts`), `chooseSiegeCell` (`domain/bots/siege-bot.ts`), and `SiegeRoundRunner` (`application/rounds/siege-round-runner.ts`) run boards with zero engine changes; `battles.gateway.ts` handles `siege:move`. In `config/battles.dev.json`, `targetScore` is set to `null` (with `roundCount: 1`, `points: { roundWin: 10, roundDraw: 3 }`) so a 2-round private room plays both boards instead of ending at 10 ≥ 1, while the schema still accepts any positive `targetScore` for DEC-100 (a).
 - **Mobile (`apps/mobile/`):** `openapi/openapi.json` and `packages/api_client` regenerated with `SIEGE`; `GameType.siege` and `features/battles/games/siege/` (freezed models, reveal reader, events, parser, snapshot reader, reducer, `SiegeActions`, `SiegeScreen` placeholder) wired into registry and `test_live/siege_battle_live_test.dart`. `GameType.siege` is kept out of `playableGameTypes` until `design/preview/project/Siege*.dc.html` artboards exist and screens are built.

@@ -167,13 +167,13 @@ def main(argv: list[str] | None = None) -> int:
         "--siege-goals-min",
         type=int,
         default=DEFAULT_GOALS_MIN,
-        help="fewest league goals at a club for a SIEGE LEAGUE_GOALS cell (DEC-98 e)",
+        help="fewest league goals at a club for a SIEGE LEAGUE_GOALS cell (DEC-100 e)",
     )
     bundle.add_argument(
         "--siege-min-answers",
         type=int,
         default=DEFAULT_MIN_ANSWERS,
-        help="fewest eligible answers for a SIEGE cell (DEC-98 f)",
+        help="fewest eligible answers for a SIEGE cell (DEC-100 f)",
     )
     bundle.add_argument(
         "--siege-min-club-players",
