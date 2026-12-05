@@ -40,6 +40,7 @@ final List<RouteBase> battlesRoutes = [
         path: 'games/:gameType',
         builder: (context, state) => GameSetupScreen(
           gameType: findGameTypeByCode(state.pathParameters['gameType'] ?? ''),
+          initialInviteUserIds: _extractInviteUserIds(state.extra),
         ),
       ),
       GoRoute(
@@ -68,7 +69,10 @@ final List<RouteBase> battlesRoutes = [
       ),
       GoRoute(
         path: 'rooms/new',
-        builder: (context, state) => const RoomSetupScreen(isEditing: false),
+        builder: (context, state) => RoomSetupScreen(
+          isEditing: false,
+          initialInviteUserIds: _extractInviteUserIds(state.extra),
+        ),
       ),
       GoRoute(
         path: 'room/edit',
@@ -82,3 +86,6 @@ final List<RouteBase> battlesRoutes = [
     redirect: (context, state) => AppRoutes.home,
   ),
 ];
+
+List<String> _extractInviteUserIds(Object? extra) =>
+    extra is List<String> ? extra : const [];

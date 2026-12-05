@@ -85,7 +85,8 @@ class RoomSetupViewModel extends Notifier<RoomSetupState> {
   }
 
   /// Creates the room (or updates the one the host is in) with the draft.
-  Future<void> save() async {
+  /// When creating a new room, any [inviteUserIds] picked from the Squad bench are invited.
+  Future<void> save({List<String> inviteUserIds = const []}) async {
     if (state.isSaving) return;
     state = state.copyWith(isSaving: true, errorCode: () => null);
     final draft = state.draft;
@@ -97,6 +98,13 @@ class RoomSetupViewModel extends Notifier<RoomSetupState> {
         topics: draft.topics,
         difficultyLevel: draft.level,
       );
+      if (!isEditing && inviteUserIds.isNotEmpty) {
+        try {
+          await session.inviteFriends(inviteUserIds);
+        } on AppError {
+          // The room is open; the host can still invite friends from the lobby.
+        }
+      }
       if (ref.mounted) state = state.copyWith(isSaving: false, isSaved: true);
     } on AppError catch (error) {
       if (!ref.mounted) return;

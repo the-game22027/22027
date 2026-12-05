@@ -119,8 +119,11 @@ class GameSetupViewModel extends Notifier<GameSetupState> {
     }
   }
 
-  /// Makes the room with this one game, the topics and the level.
-  Future<void> createRoomWithThisGame() async {
+  /// Makes the room with this one game, the topics and the level, then invites any
+  /// [inviteUserIds] picked from the Squad bench.
+  Future<void> createRoomWithThisGame({
+    List<String> inviteUserIds = const [],
+  }) async {
     if (state.isSaving) return;
     state = state.copyWith(isSaving: true, errorCode: () => null);
     try {
@@ -133,6 +136,13 @@ class GameSetupViewModel extends Notifier<GameSetupState> {
         topics: state.pickedTopicSlugs,
         difficultyLevel: state.level,
       );
+      if (inviteUserIds.isNotEmpty) {
+        try {
+          await session.inviteFriends(inviteUserIds);
+        } on AppError {
+          // The room is open; the host can still invite friends from the lobby.
+        }
+      }
       if (ref.mounted) state = state.copyWith(isSaving: false, isCreated: true);
     } on AppError catch (error) {
       if (!ref.mounted) return;
