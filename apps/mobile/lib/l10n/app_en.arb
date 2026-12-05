@@ -7372,8 +7372,8 @@
   "@squadGameUndercoverHook": {
     "description": "Short pitch on the Undercover card in Squad."
   },
-  "squadGameSusHook": "Everyone knows the player except one.. clue after clue, then vote",
-  "@squadGameSusHook": {
+  "squadGameImposterHook": "Everyone knows the player except one.. clue after clue, then vote",
+  "@squadGameImposterHook": {
     "description": "Short pitch on the Imposter card in Squad."
   },
   "squadGameSoloHook": "Write the name nobody else in the squad will pick",

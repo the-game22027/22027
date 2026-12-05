@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:the_game/core/design/games/game_card.dart';
+import 'package:the_game/core/design/games/game_card_parts.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/routing/app_routes.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/game_card.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/game_card_parts.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/games/shared/domain/models/game_catalog.dart';
 import 'package:the_game/features/battles/lobby/presentation/views/game_setup_screen.dart';

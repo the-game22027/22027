@@ -1919,7 +1919,7 @@
   "squadGameTooManyChip": "أكتر من {max}",
   "@squadGameTooManyChip": {"placeholders": {"max": {"type": "int"}}},
   "squadGameUndercoverHook": "كل واحد مستخبي ورا كارت لاعب.. اكشف كروت صحابك قبل ما يكشفوك",
-  "squadGameSusHook": "كله عارف اللاعب إلا واحد.. تلميح ورا تلميح، وبعدين التصويت",
+  "squadGameImposterHook": "كله عارف اللاعب إلا واحد.. تلميح ورا تلميح، وبعدين التصويت",
   "squadGameSoloHook": "اكتب الاسم اللي محدش من الشلة هيقوله",
   "squadCreateRoomButton": "اعمل أوضة",
   "squadCreateRoomForCountButton": "اعمل أوضة لـ {count}",

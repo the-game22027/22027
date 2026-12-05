@@ -14,6 +14,7 @@ import 'package:the_game/features/social/social_providers.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../support/fake_social_repositories.dart';
+import '../support/motion_off.dart';
 
 ConnectedUser _friend(String id, String name, String username) => ConnectedUser(
   user: PublicUser(id: id, displayName: name, username: username),
@@ -64,6 +65,7 @@ void main() {
       ..physicalSize = physicalSize
       ..devicePixelRatio = 2;
     addTearDown(tester.view.reset);
+    turnMotionOff(tester);
 
     final container = ProviderContainer(
       retry: (_, _) => null,

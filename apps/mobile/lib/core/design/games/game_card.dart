@@ -1,27 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:the_game/core/design/games/art/game_art.dart';
+import 'package:the_game/core/design/games/game_card_hook.dart';
+import 'package:the_game/core/design/games/game_card_parts.dart';
 import 'package:the_game/core/design/games/game_wordmark.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/game_type.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/game_card_hook.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/game_card_parts.dart';
-import 'package:the_game/features/battles/games/shared/domain/models/game_catalog.dart';
-import 'package:the_game/features/battles/games/shared/presentation/widgets/game_guide.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// One game on the play home (artboard `GameCard`): its animated scene alone on top, then its logo
-/// on its own line, its name and one line about it, and a footer with the seats and the (i).
-/// Nothing is laid over the scene. The card opens the game's setup; the (i) shows how it plays.
+/// One game as a card (artboard `GameCard`, on the play home and in the Squad): its animated scene
+/// alone on top, then its logo on its own line, its name and one line about it, and a footer with
+/// the seats and the (i). Nothing is laid over the scene. The card opens the game; the (i) shows
+/// how it plays.
 class GameCard extends StatelessWidget {
   const GameCard({
     required this.gameType,
+    required this.name,
+    required this.seatsLabel,
     required this.onOpen,
     required this.onShowHowToPlay,
     super.key,
   });
 
   final GameType gameType;
+  final String name;
+  final String seatsLabel;
   final VoidCallback onOpen;
   final VoidCallback onShowHowToPlay;
 
@@ -31,7 +34,6 @@ class GameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final guide = describeGameGuide(gameType, l10n);
     return SizedBox(
       height: height,
       child: Material(
@@ -47,7 +49,7 @@ class GameCard extends StatelessWidget {
             Expanded(
               child: Semantics(
                 button: true,
-                label: l10n.playCardOpenLabel(guide.name),
+                label: l10n.playCardOpenLabel(name),
                 excludeSemantics: true,
                 child: InkWell(
                   onTap: onOpen,
@@ -69,10 +71,7 @@ class GameCard extends StatelessWidget {
                           12,
                           0,
                         ),
-                        child: GameCardTitle(
-                          gameType: gameType,
-                          name: guide.name,
-                        ),
+                        child: GameCardTitle(gameType: gameType, name: name),
                       ),
                       Flexible(
                         child: Padding(
@@ -97,12 +96,10 @@ class GameCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 2),
               child: Row(
                 children: [
-                  GameCardSeatsPill(
-                    label: describeGameSeats(findGameSeats(gameType), l10n),
-                  ),
+                  GameCardSeatsPill(label: seatsLabel),
                   const Spacer(),
                   GameCardHowToPlayButton(
-                    label: l10n.playCardHowToPlayLabel(guide.name),
+                    label: l10n.playCardHowToPlayLabel(name),
                     onPressed: onShowHowToPlay,
                   ),
                 ],
@@ -115,22 +112,31 @@ class GameCard extends StatelessWidget {
   }
 }
 
-/// The logo on its own line (shrunk to fit, never cut) and the game's name under it.
+/// The logo on its own line (shrunk to fit, never cut) and the game's name under it. A wide card
+/// gives the logo a bigger [logoScale] and [logoHeight].
 class GameCardTitle extends StatelessWidget {
-  const GameCardTitle({required this.gameType, required this.name, super.key});
+  const GameCardTitle({
+    required this.gameType,
+    required this.name,
+    this.logoScale = 0.46,
+    this.logoHeight = 34,
+    super.key,
+  });
 
   final GameType gameType;
   final String name;
+  final double logoScale;
+  final double logoHeight;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       SizedBox(
-        height: 34,
+        height: logoHeight,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: GameWordmark(gameType: gameType, scale: 0.46),
+          child: GameWordmark(gameType: gameType, scale: logoScale),
         ),
       ),
       Text(

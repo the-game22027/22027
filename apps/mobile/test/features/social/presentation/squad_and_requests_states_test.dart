@@ -19,6 +19,7 @@ import 'package:the_game/features/social/social_providers.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../support/fake_social_repositories.dart';
+import '../support/motion_off.dart';
 
 class _ControllableFriendsRepo extends FakeFriendsRepository {
   Completer<SocialPage<ConnectedUser>>? friendsCompleter;
@@ -66,6 +67,7 @@ void main() {
     final repo = _ControllableFriendsRepo()
       ..friendsCompleter = Completer<SocialPage<ConnectedUser>>();
 
+    turnMotionOff(tester);
     await tester.pumpWidget(
       _wrap(const SquadScreen(), [
         friendsRepositoryProvider.overrideWithValue(repo),
