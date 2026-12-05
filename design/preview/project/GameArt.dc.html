@@ -59,15 +59,15 @@ body{margin:0}
       <g font-family="Readex Pro, sans-serif" font-size="11" font-weight="600">
         <g style="animation: artClue 4.8s ease-out infinite">
           <rect x="22" y="132" width="78" height="24" rx="12" fill="#161E36" stroke="rgba(226,233,250,0.16)"></rect>
-          <text x="61" y="148" text-anchor="middle" fill="#F2F5FB">مصري</text>
+          <rect x="39" y="141" width="44" height="6" rx="3" fill="rgba(242,245,251,0.8)"></rect>
         </g>
         <g style="animation: artClue 4.8s ease-out 1.2s infinite">
           <rect x="290" y="128" width="80" height="24" rx="12" fill="#161E36" stroke="rgba(226,233,250,0.16)"></rect>
-          <text x="330" y="144" text-anchor="middle" fill="#F2F5FB">جناح</text>
+          <rect x="307" y="137" width="46" height="6" rx="3" fill="rgba(242,245,251,0.8)"></rect>
         </g>
         <g style="animation: artClue 4.8s ease-out 2.4s infinite">
           <rect x="296" y="164" width="72" height="24" rx="12" fill="#161E36" stroke="#4ADE80"></rect>
-          <text x="332" y="180" text-anchor="middle" fill="#4ADE80">ليفربول</text>
+          <rect x="313" y="173" width="38" height="6" rx="3" fill="rgba(74,222,128,0.8)"></rect>
         </g>
       </g>
     </svg>
@@ -153,7 +153,7 @@ body{margin:0}
         <path d="M223 128 L247 152 M247 128 L223 152" style="animation: artClue 4.8s ease-out 1.2s infinite"></path>
         <line x1="140" y1="45" x2="250" y2="155" stroke="#4ADE80" stroke-width="4" stroke-dasharray="160" style="animation: artDraw 4.8s ease-in-out 1.8s infinite"></line>
       </g>
-      <g fill="rgba(226,233,250,0.35)" font-family="Readex Pro, sans-serif" font-size="11" font-weight="600" text-anchor="middle"><text x="155" y="30">ريال</text><text x="195" y="30">برشلونة</text><text x="235" y="30">ليفربول</text></g>
+      <g fill="rgba(226,233,250,0.3)"><rect x="140" y="23" width="30" height="6" rx="3"></rect><rect x="180" y="23" width="30" height="6" rx="3"></rect><rect x="220" y="23" width="30" height="6" rx="3"></rect></g>
     </svg>
   </sc-if>
 
@@ -204,7 +204,7 @@ body{margin:0}
         <rect x="236" y="68" width="18" height="96" rx="4" fill="#8A6A22" transform="rotate(-60 245 116)"></rect>
         <rect x="236" y="104" width="48" height="26" rx="6" fill="#E8C15A" stroke="#6E5310" stroke-width="2"></rect>
       </g>
-      <g style="animation: artClue 2.4s ease-out infinite" font-family="Oswald, sans-serif" font-weight="700"><text x="135" y="88" text-anchor="middle" font-size="34" fill="#E8C15A">7</text><text x="135" y="104" text-anchor="middle" font-size="11" fill="#C7D0E6" font-family="Readex Pro, sans-serif">أسامي</text></g>
+      <g style="animation: artClue 2.4s ease-out infinite" font-family="Oswald, sans-serif" font-weight="700"><text x="135" y="88" text-anchor="middle" font-size="34" fill="#E8C15A">7</text><rect x="117" y="97" width="36" height="6" rx="3" fill="rgba(143,154,182,0.7)"></rect></g>
     </svg>
   </sc-if>
 
@@ -224,7 +224,7 @@ body{margin:0}
         <use href="#artHex" x="195" y="75" width="50" height="50" style="animation: artGlow 3s ease-in-out 1.2s infinite"></use>
         <use href="#artHex" x="275" y="75" width="50" height="50" style="animation: artGlow 3s ease-in-out 1.6s infinite"></use>
       </g>
-      <g font-family="Lalezar, sans-serif" font-size="20" fill="#F2F5FB" text-anchor="middle"><text x="90" y="107">م</text><text x="170" y="107">ص</text><text x="195" y="72">ر</text><text x="220" y="107">ي</text><text x="300" y="107">ك</text></g>
+      <g fill="#F2F5FB"><circle cx="90" cy="100" r="4"></circle><circle cx="170" cy="100" r="4"></circle><circle cx="195" cy="65" r="4"></circle><circle cx="220" cy="100" r="4"></circle><circle cx="300" cy="100" r="4"></circle></g>
     </svg>
   </sc-if>
 
@@ -250,7 +250,7 @@ body{margin:0}
       <use href="#artShirtA" x="66" y="112" width="68" height="68" fill="#3FD0C9"></use>
       <use href="#artShirtA" x="256" y="112" width="68" height="68" fill="#283350" stroke="#3FD0C9" stroke-width="1.5"></use>
       <circle r="10" fill="#F2F5FB" stroke="#080D1C" stroke-width="2"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 120 Q195 30 290 120" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1"></animateMotion></circle>
-      <g font-family="Readex Pro, sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#C7D0E6"><text x="100" y="196">صلاح</text><text x="290" y="196">ماني</text></g>
+      <g fill="rgba(143,154,182,0.6)"><rect x="83" y="189" width="34" height="6" rx="3"></rect><rect x="273" y="189" width="34" height="6" rx="3"></rect></g>
     </svg>
   </sc-if>
 
@@ -330,7 +330,7 @@ class Component extends DCLogic {
   renderVals() {
     // One animated scene per game (rebrand, 2026-12-05), drawn on a 390 x 200 stage that covers its
     // frame (the card crops the sides, so every scene keeps its story in the middle 300 px).
-    // Nothing is ever drawn on top of it. Motion stops under "reduce motion".
+    // Nothing is ever drawn on top of it, and it holds no words (bars stand for names), so it needs no translation. Motion stops under "reduce motion".
     const game = this.props.game ?? 'bluff';
     const accents = {
       buzz: '74,222,128', grid: '226,233,250', vault: '201,214,227', mines: '255,77,106', auction: '232,193,90',

@@ -226,6 +226,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/show-each-player-their-own-truth](mobile/show-each-player-their-own-truth.md) | P8b | Hidden roles: show what this player was sent, never fill the gap |
 | [mobile/show-server-utc-in-local-time](mobile/show-server-utc-in-local-time.md) | M2 | UTC in models and comparisons, local time only in text; pin goldens to local times |
 | [mobile/subset-display-fonts](mobile/subset-display-fonts.md) | M2 | Ship only the letters a logo font will ever draw |
+| [mobile/animated-scene-painter](mobile/animated-scene-painter.md) | Rebrand | One loop value 0 → 1 drives a whole animated scene; draw on a fixed stage and scale it like SVG `slice` |
 | [mobile/retheme-with-one-mapping](mobile/retheme-with-one-mapping.md) | M2 | Change a whole palette: tokens by job, one old→new mapping for every generated asset |
 | [mobile/wireless-debugging-and-adb-reverse](mobile/wireless-debugging-and-adb-reverse.md) | M0 | The phone calls the laptop's backend at `localhost` through the ADB link |
 | [mobile/a-ripple-needs-a-material-above-the-fill](mobile/a-ripple-needs-a-material-above-the-fill.md) | M2 | A press ripple hidden by a card's fill: where the Material must sit |
