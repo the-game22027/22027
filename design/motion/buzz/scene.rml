@@ -1,0 +1,282 @@
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="0:7" styleId="0:5" width="390" height="844" name="Buzz Intro" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <Fill name="Ground">
+            <SolidColor colorValue="FF07110C" name="Color"/>
+        </Fill>
+
+        <!-- The whole screen as a tap target for replay. Nearly transparent: an empty fill is not hit. -->
+        <Shape x="195" y="422" name="Tap Area" id="0:50">
+            <Rectangle width="390" height="844" originX="0.5" originY="0.5" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="0107110C" name="Color"/>
+            </Fill>
+        </Shape>
+
+        <!-- The word. Its letters are separate so each can land on its own. -->
+        <Node x="195" y="400" name="Word" id="0:20">
+            <Node x="-105" y="0" scaleX="1.8" scaleY="1.8" opacity="0" name="B" id="0:21">
+                <Text sizingValue="autoWidth" originX="0.5" originY="0.5" name="B Text">
+                    <TextStylePaint fontSize="96" fontAssetId="0:30" name="Letter" id="0:31">
+                        <Fill name="Fill"><SolidColor colorValue="FFFFB21A" name="Color"/></Fill>
+                    </TextStylePaint>
+                    <TextValueRun styleId="0:31" text="B" name="Run"/>
+                </Text>
+            </Node>
+            <Node x="-35" y="0" scaleX="1.8" scaleY="1.8" opacity="0" name="U" id="0:22">
+                <Text sizingValue="autoWidth" originX="0.5" originY="0.5" name="U Text">
+                    <TextStylePaint fontSize="96" fontAssetId="0:30" name="Letter" id="0:32">
+                        <Fill name="Fill"><SolidColor colorValue="FFFFB21A" name="Color"/></Fill>
+                    </TextStylePaint>
+                    <TextValueRun styleId="0:32" text="U" name="Run"/>
+                </Text>
+            </Node>
+            <Node x="35" y="0" scaleX="1.8" scaleY="1.8" opacity="0" name="Z1" id="0:23">
+                <Text sizingValue="autoWidth" originX="0.5" originY="0.5" name="Z1 Text">
+                    <TextStylePaint fontSize="96" fontAssetId="0:30" name="Letter" id="0:33">
+                        <Fill name="Fill"><SolidColor colorValue="FFFFB21A" name="Color"/></Fill>
+                    </TextStylePaint>
+                    <TextValueRun styleId="0:33" text="Z" name="Run"/>
+                </Text>
+            </Node>
+            <Node x="105" y="0" scaleX="1.8" scaleY="1.8" opacity="0" name="Z2" id="0:24">
+                <Text sizingValue="autoWidth" originX="0.5" originY="0.5" name="Z2 Text">
+                    <TextStylePaint fontSize="96" fontAssetId="0:30" name="Letter" id="0:34">
+                        <Fill name="Fill"><SolidColor colorValue="FFFFB21A" name="Color"/></Fill>
+                    </TextStylePaint>
+                    <TextValueRun styleId="0:34" text="Z" name="Run"/>
+                </Text>
+            </Node>
+        </Node>
+
+        <!-- Beat 4: the hook line under the name. -->
+        <Node x="195" y="520" opacity="0" name="Hook" id="0:25">
+            <Text sizingValue="autoWidth" originX="0.5" originY="0.5" name="Hook Text">
+                <TextStylePaint fontSize="18" fontAssetId="0:35" name="Hook Style" id="0:36">
+                    <Fill name="Fill"><SolidColor colorValue="FF93A89A" name="Color"/></Fill>
+                    <TextStyleAxis tag="2003265652" axisValue="500" name="Weight"/>
+                </TextStylePaint>
+                <TextValueRun styleId="0:36" text="اللي يدوس الأول ياخدها" name="Run"/>
+            </Text>
+        </Node>
+
+        <!-- Beat 3 peak: the flash behind the word. -->
+        <Shape x="195" y="400" opacity="0" name="Flash" id="0:40">
+            <Ellipse width="520" height="520" originX="0.5" originY="0.5" name="Path"/>
+            <Fill name="Fill">
+                <RadialGradient name="Glow">
+                    <GradientStop colorValue="FFFFB21A" position="0" name="Core"/>
+                    <GradientStop colorValue="00FFB21A" position="1" name="Edge"/>
+                </RadialGradient>
+            </Fill>
+        </Shape>
+
+        <!-- Beat 3 peak: the one ring the buzz fires. -->
+        <Shape x="195" y="400" scaleX="0.3" scaleY="0.3" opacity="0" name="Ring" id="0:41">
+            <Ellipse width="220" height="220" originX="0.5" originY="0.5" name="Path"/>
+            <Stroke thickness="5" name="Stroke">
+                <SolidColor colorValue="FFFFB21A" name="Color"/>
+            </Stroke>
+        </Shape>
+
+        <!-- Beat 1: the buzzer light, a small amber dot that blinks twice. -->
+        <Shape x="195" y="400" opacity="0" name="Signal" id="0:42">
+            <Ellipse width="14" height="14" originX="0.5" originY="0.5" name="Path"/>
+            <Fill name="Fill">
+                <SolidColor colorValue="FFFFB21A" name="Color"/>
+            </Fill>
+        </Shape>
+
+        <StateMachine name="Intro" id="0:7">
+            <StateMachineTrigger name="skip" id="0:9"/>
+            <StateMachineTrigger name="replay" id="0:10"/>
+            <!-- A tap anywhere plays the sting again (for review; the app never sends it). -->
+            <StateMachineListenerSingle targetId="0:50" listenerTypeValue="click" name="Tap to replay">
+                <ListenerTriggerChange inputId="0:10"/>
+            </StateMachineListenerSingle>
+            <StateMachineLayer name="Layer 1" id="0:8">
+                <AnyState x="200" y="-120">
+                    <StateTransition stateToId="0:14">
+                        <TransitionTriggerCondition inputId="0:10"/>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="400" y="-120"/>
+                <EntryState>
+                    <StateTransition stateToId="0:12"/>
+                </EntryState>
+                <AnimationState x="200" animationId="0:6" id="0:12">
+                    <StateTransition stateToId="0:13">
+                        <TransitionTriggerCondition inputId="0:9"/>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="400" animationId="0:16" id="0:13"/>
+                <AnimationState x="200" y="120" animationId="0:17" id="0:14">
+                    <StateTransition stateToId="0:12"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- The whole sting, 2.0 s. Beats: dark 0-10, arrival 10-32, signature 32-90, hand-off 90-120. -->
+        <LinearAnimation duration="120" name="Sting" id="0:6">
+            <!-- Beat 1: the signal blinks twice, then hides under the first letter. -->
+            <KeyedObject objectId="0:42">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="2" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="5" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="7" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="11" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- Beat 2: each letter lands, 4 frames apart, from big and invisible. -->
+            <KeyedObject objectId="0:21">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1.8" frame="10" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="18"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1.8" frame="10" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="18"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="10" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="14"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:22">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1.8" frame="14" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="22"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1.8" frame="14" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="22"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="14" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="18"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:23">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1.8" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="26"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1.8" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="26"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="18" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="22"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:24">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1.8" frame="22" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="30"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1.8" frame="22" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="30"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="22" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="26"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- Beat 3: the word buzzes in place, winds up, fires, settles; beat 4: it rises to the battle bar. -->
+            <KeyedObject objectId="0:20">
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="195" frame="34" interpolationType="linear"/>
+                    <KeyFrameDouble value="191" frame="37" interpolationType="linear"/>
+                    <KeyFrameDouble value="199" frame="41" interpolationType="linear"/>
+                    <KeyFrameDouble value="192" frame="45" interpolationType="linear"/>
+                    <KeyFrameDouble value="198" frame="49" interpolationType="linear"/>
+                    <KeyFrameDouble value="193" frame="53" interpolationType="linear"/>
+                    <KeyFrameDouble value="197" frame="56" interpolationType="linear"/>
+                    <KeyFrameDouble value="195" frame="58"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1" frame="58" interpolationType="cubic"><CubicEaseInterpolator x1="0.6" y1="0" x2="0.9" y2="0.4"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.88" frame="66" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.14" frame="72" interpolationType="elastic"><ElasticInterpolator easingValue="1" amplitude="1" period="0.35"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="92" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.32" frame="120"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="58" interpolationType="cubic"><CubicEaseInterpolator x1="0.6" y1="0" x2="0.9" y2="0.4"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.88" frame="66" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.14" frame="72" interpolationType="elastic"><ElasticInterpolator easingValue="1" amplitude="1" period="0.35"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="92" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.32" frame="120"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="400" frame="100" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="96" frame="120"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- The one peak: a ring and a flash at the moment the word fires. -->
+            <KeyedObject objectId="0:41">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="0.3" frame="66" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="3.2" frame="96"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="0.3" frame="66" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="3.2" frame="96"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="65" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="66" interpolationType="linear"/>
+                    <KeyFrameDouble value="0" frame="96"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:40">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="65" interpolationType="hold"/>
+                    <KeyFrameDouble value="0.45" frame="66" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.08" frame="104" interpolationType="linear"/>
+                    <KeyFrameDouble value="0" frame="120"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- Beat 4: the hook line comes in, then leaves with the name. -->
+            <KeyedObject objectId="0:25">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="80" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="92" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="102" interpolationType="linear"/>
+                    <KeyFrameDouble value="0" frame="112"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="540" frame="80" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="520" frame="92"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- An empty beat the replay passes through. -->
+        <LinearAnimation duration="1" name="Reset" id="0:17"/>
+
+        <!-- The skip target: the last frame of the sting, held. -->
+        <LinearAnimation duration="1" name="End" id="0:16">
+            <KeyedObject objectId="0:20">
+                <KeyedProperty property="y"><KeyFrameDouble value="96" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="0.32" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="0.32" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:21"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:22"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:23"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:24"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <FontAsset file="Bungee-Regular.ttf" name="Bungee" id="0:30"/>
+    <FontAsset file="ReadexPro.ttf" name="Readex Pro" id="0:35"/>
+</Rive>
