@@ -31,12 +31,16 @@ Future<GoRouter> _pumpArena(
   return router;
 }
 
+/// Found by its game: rows far below the screen are not built yet, so an index would not reach it.
+Finder _cardOf(GameType gameType) => find.byWidgetPredicate(
+  (widget) => widget is GameCard && widget.gameType == gameType,
+);
+
 void main() {
   testWidgets('the play home matches its artboard, in Arabic and English', (
     tester,
   ) async {
     await _pumpArena(tester, height: 1700);
-    expect(find.byType(GameCard), findsNWidgets(playableGameTypes.length));
     expect(find.text('باز'), findsOneWidget);
     expect(find.text('إمبوستر'), findsOneWidget);
     await expectLater(
@@ -50,12 +54,23 @@ void main() {
     );
   });
 
+  testWidgets('every playable game has its card, down to the last row', (
+    tester,
+  ) async {
+    await _pumpArena(tester);
+    for (final gameType in playableGameTypes) {
+      await tester.scrollUntilVisible(_cardOf(gameType), 200);
+    }
+  });
+
   testWidgets(
     'the (i) of a card opens its steps in the middle, and dismisses',
     (tester) async {
       final router = await _pumpArena(tester);
-      final vaultCard = find.byType(GameCard).at(2);
+      final vaultCard = _cardOf(GameType.vault);
       await tester.scrollUntilVisible(vaultCard, 200);
+      await tester.ensureVisible(vaultCard);
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
           of: vaultCard,
@@ -82,8 +97,10 @@ void main() {
 
   testWidgets('a card opens the setup of that game', (tester) async {
     final router = await _pumpArena(tester);
-    final vaultCard = find.byType(GameCard).at(2);
+    final vaultCard = _cardOf(GameType.vault);
     await tester.scrollUntilVisible(vaultCard, 200);
+    await tester.ensureVisible(vaultCard);
+    await tester.pumpAndSettle();
     await tester.tap(vaultCard);
     await tester.pumpAndSettle();
     expect(router.state.uri.path, PlayPaths.gameSetup(GameType.vault));
