@@ -82,8 +82,10 @@ function writeBattleConfig(
         typingDelayMs: { min: 20, max: 20 },
       },
     };
-    // CAREER is off in the dev config (DEC-88) but its code stays, so these tests switch it back on.
+    // CAREER (DEC-88) and WHO_IS_PLAYER (DEC-98) are off in the dev config but their code stays, so these tests
+    // switch them back on.
     if (config.gameTypes['CAREER']) config.gameTypes['CAREER']['enabled'] = true;
+    if (config.gameTypes['WHO_IS_PLAYER']) config.gameTypes['WHO_IS_PLAYER']['enabled'] = true;
     // Rooms only (08 §18.1), tested in rooms.e2e-spec.ts; left out so the reveal overrides below skip it.
     delete config.gameTypes['IMPOSTER'];
     // Rooms only too (08 §23), tested in rooms.e2e-spec.ts.
