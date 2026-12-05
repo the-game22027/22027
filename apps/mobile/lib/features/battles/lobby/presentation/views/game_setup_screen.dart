@@ -27,9 +27,14 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 /// What a game card opens (artboard `GameSetup`): the game's own world, its name, and the rounds,
 /// topics and level to customize before a room with just this game is made.
 class GameSetupScreen extends ConsumerWidget {
-  const GameSetupScreen({required this.gameType, super.key});
+  const GameSetupScreen({
+    required this.gameType,
+    this.initialInviteUserIds = const [],
+    super.key,
+  });
 
   final GameType gameType;
+  final List<String> initialInviteUserIds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -124,7 +129,9 @@ class GameSetupScreen extends ConsumerWidget {
                 AccentButton(
                   label: l10n.gameSetupCreateButton,
                   isBusy: setup.isSaving,
-                  onPressed: viewModel.createRoomWithThisGame,
+                  onPressed: () => viewModel.createRoomWithThisGame(
+                    inviteUserIds: initialInviteUserIds,
+                  ),
                 ),
                 const SizedBox(height: MatchSpacing.medium),
                 Text(

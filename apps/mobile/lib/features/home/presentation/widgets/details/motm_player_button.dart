@@ -78,11 +78,11 @@ class MotmPlayerButton extends StatelessWidget {
                 const SizedBox(height: MatchSpacing.tiny),
                 Text(
                   player.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: context.matchText.label.copyWith(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
+                    height: 1.2,
                   ),
                 ),
               ],

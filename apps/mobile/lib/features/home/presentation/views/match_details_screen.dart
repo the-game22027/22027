@@ -14,7 +14,6 @@ import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/presentation/view_models/match_details_view_model.dart';
 import 'package:the_game/features/home/presentation/view_models/match_prediction_draft.dart';
-import 'package:the_game/features/home/presentation/widgets/details/details_formatters.dart';
 import 'package:the_game/features/home/presentation/widgets/details/match_details_sections_list.dart';
 import 'package:the_game/features/home/presentation/widgets/details/match_details_top_bar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -79,16 +78,16 @@ class MatchDetailsScreen extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsetsDirectional.fromSTEB(
                 MatchSpacing.large,
-                math.max(padding.top + MatchSpacing.small, 56),
+                math.max(padding.top + MatchSpacing.small, 44),
                 MatchSpacing.large,
                 math.max(padding.bottom + 14, 132),
               ),
               children: [
-                MatchDetailsTopBar(match: match),
-                const SizedBox(height: MatchSpacing.large),
+                const MatchDetailsTopBar(),
+                const SizedBox(height: MatchSpacing.huge),
                 switch (detailsAsync) {
                   AsyncData(:final value) => MatchDetailsSectionsList(
-                    details: shortenTeamNames(value),
+                    details: value,
                     draft: draft,
                     onChangeGoals: draftNotifier.changeGoals,
                     onPickManOfTheMatch: draftNotifier.pickManOfTheMatch,

@@ -22,7 +22,7 @@ class MatchHeroScore extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = context.matchText.digits.copyWith(fontSize: 56, height: 1);
+    final style = context.matchText.digits.copyWith(fontSize: 48, height: 1);
     final loser = style.copyWith(color: NightMatchColors.muted);
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -32,12 +32,12 @@ class MatchHeroScore extends StatelessWidget {
           Text('$home', style: isFinished && home < away ? loser : style),
           Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: MatchSpacing.medium,
+              horizontal: MatchSpacing.small + 2,
             ),
             child: Text(
               '-',
               style: style.copyWith(
-                fontSize: 32,
+                fontSize: 28,
                 color: NightMatchColors.disabled,
               ),
             ),
@@ -49,7 +49,7 @@ class MatchHeroScore extends StatelessWidget {
   }
 }
 
-/// Kickoff time and day in the middle of the hero before the match.
+/// Kickoff time (in the user's local timezone, with period attached) and clean date underneath.
 class MatchHeroKickoff extends StatelessWidget {
   const MatchHeroKickoff({required this.match, required this.l10n, super.key});
 
@@ -58,27 +58,50 @@ class MatchHeroKickoff extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Same time as the match card in the list (formatMatchKickoffTime), so both screens agree.
-    final kickoff = match.kickoffAt;
-    // "10:00" big, "م" / "PM" small on the line under it, as the artboard sets them.
+    final localKickoff = match.kickoffAt.toLocal();
     final (clock, period) = switch (formatMatchKickoffTime(
-      kickoff,
+      localKickoff,
       l10n,
     ).split(' ')) {
       [final time, final suffix] => (time, suffix),
       final parts => (parts.join(' '), ''),
     };
+    final dateText =
+        '${formatMatchStripWeekday(localKickoff, l10n)} · \u2066${localKickoff.day}/${localKickoff.month}\u2069';
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          clock,
-          textDirection: TextDirection.ltr,
-          style: context.matchText.digits.copyWith(fontSize: 36, height: 1),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              clock,
+              textDirection: TextDirection.ltr,
+              style: context.matchText.digits.copyWith(fontSize: 34, height: 1),
+            ),
+            if (period.isNotEmpty) ...[
+              const SizedBox(width: MatchSpacing.tiny + 2),
+              Text(
+                period,
+                style: context.matchText.label.copyWith(
+                  fontSize: 15,
+                  height: 1,
+                  fontWeight: FontWeight.w600,
+                  color: NightMatchColors.muted,
+                ),
+              ),
+            ],
+          ],
         ),
-        const SizedBox(height: MatchSpacing.tiny),
+        const SizedBox(height: 6),
         Text(
-          '$period · ${formatMatchStripWeekday(kickoff, l10n)} ${kickoff.day}/${kickoff.month}',
-          style: context.matchText.caption.copyWith(fontSize: 12),
+          dateText,
+          textAlign: TextAlign.center,
+          style: context.matchText.caption.copyWith(
+            fontSize: 12.5,
+            color: NightMatchColors.muted,
+          ),
         ),
       ],
     );

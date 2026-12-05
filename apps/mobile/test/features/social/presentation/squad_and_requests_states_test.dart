@@ -71,13 +71,13 @@ void main() {
         friendsRepositoryProvider.overrideWithValue(repo),
       ]),
     );
-    expect(find.byType(LoadingCards), findsOneWidget);
+    expect(find.byKey(const Key('squad-bench-loading')), findsOneWidget);
 
     repo.friendsCompleter!.complete(
       const SocialPage(items: [], nextCursor: null),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(EmptyState), findsOneWidget);
+    expect(find.byKey(const Key('squad-bench-empty-banner')), findsOneWidget);
 
     repo
       ..friendsCompleter = null

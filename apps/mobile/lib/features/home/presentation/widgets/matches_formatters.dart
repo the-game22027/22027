@@ -1,13 +1,15 @@
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Formats a UTC/local timestamp as `7:45 م` (Arabic) or `7:45 PM` (English) with Western digits.
+/// Formats a timestamp in the device's local timezone as `2:30 م` (Arabic) or `2:30 PM` (English)
+/// with Western digits. Server timestamps arrive in UTC and are converted to the user's region.
 String formatMatchKickoffTime(DateTime kickoffAt, AppLocalizations l10n) {
+  final local = kickoffAt.toLocal();
   final isArabic = l10n.localeName.startsWith('ar');
-  final hour24 = kickoffAt.hour;
+  final hour24 = local.hour;
   final isPm = hour24 >= 12;
   final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
-  final minute = kickoffAt.minute.toString().padLeft(2, '0');
+  final minute = local.minute.toString().padLeft(2, '0');
   final suffix = isArabic ? (isPm ? 'م' : 'ص') : (isPm ? 'PM' : 'AM');
   return '$hour12:$minute $suffix';
 }

@@ -39,7 +39,9 @@ class NetworkViewModel extends Notifier<NetworkState> {
       outgoingRequests: outgoingPage.whenData((page) => page.items),
       cachedIncoming: _lastIncoming,
       cachedOutgoing: _lastOutgoing,
+      friends: friends,
       friendIds: {for (final friend in friends) friend.user.id},
+      acceptedIncoming: draft.acceptedIncoming,
       sentUserIds: draft.sentUserIds,
       searchQuery: draft.searchQuery,
       searchResults: searchPage?.whenData((page) => page.items),
@@ -69,18 +71,29 @@ class NetworkViewModel extends Notifier<NetworkState> {
 
   /// Reloads incoming requests, outgoing requests, and the friends list.
   void refreshRequests() {
+    ref.read(networkDraftProvider.notifier).clearAcceptedRequests();
     ref
       ..invalidate(friendRequestsProvider(FriendRequestDirection.incoming))
       ..invalidate(friendRequestsProvider(FriendRequestDirection.outgoing))
       ..invalidate(friendsProvider);
   }
 
-  /// Accepts an incoming request; invalidates incoming requests and Squad's friends list.
-  Future<FriendRequest> acceptFriendRequest(String requestId) => _runAction(
-    () => ref
-        .read(socialActionsViewModelProvider.notifier)
-        .acceptFriendRequest(requestId),
-  );
+  /// Accepts an incoming request; keeps the row in its accepted state during this session
+  /// and refreshes Squad's friends list.
+  Future<FriendRequest> acceptFriendRequest(String requestId) {
+    final matching = state.displayedIncoming
+        .where((request) => request.id == requestId)
+        .firstOrNull;
+    return _runAction(() async {
+      final result = await ref
+          .read(socialActionsViewModelProvider.notifier)
+          .acceptFriendRequest(requestId);
+      if (ref.mounted && matching != null) {
+        ref.read(networkDraftProvider.notifier).recordAcceptedRequest(matching);
+      }
+      return result;
+    });
+  }
 
   /// Declines an incoming request and refreshes the incoming list.
   Future<FriendRequest> declineFriendRequest(String requestId) => _runAction(
