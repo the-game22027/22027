@@ -104,6 +104,36 @@ No transaction spans modules except through the outbox. Scoring 50k predictions 
 | Delayed result | Nothing to do: scoring is triggered by `MatchFinished`, whenever it arrives. Leaderboard finalization waits a grace window (DEC-28) |
 | Which score counts in knockout games (90' vs extra time vs penalties) | Configured in the prediction rule set (`resultBasis`) | **Decided (DEC-02):** regular time + extra time, penalty shootouts excluded |
 
+### 1.6 The prediction week, offered matches and the weekly double (design 2026-12-06, ADR-0039)
+
+The player does not predict every match. The server offers a few big matches and shows them in a fixed week.
+
+**The week (DEC-103, DEC-15).** Saturday 00:00 to Friday 24:00 in `Africa/Cairo`, the same week as the weekly leaderboard; the leaderboards period calendar computes it (the only place with timezone logic). The **window** the player sees runs from the start of the week that holds today to the end of tomorrow:
+
+| Today (Cairo) | Window |
+|---|---|
+| Saturday | Saturday, Sunday (last week is gone) |
+| Wednesday | Saturday … Thursday |
+| Friday | Saturday … Friday, and next week's Saturday |
+
+Past days of the window show results and the player's own predictions; today and tomorrow are open until each kickoff. Matches after tomorrow are neither listed nor predictable.
+
+**Offered matches (DEC-102).** Rules in `config/predictions/offered-matches.json`:
+- A competition entry says how it offers: `KNOCKOUT_OR_BIG_TEAMS` (Champions League: every knockout match, a league-phase match when a big team plays) or `BIG_TEAMS` (domestic leagues), with an optional `topOfTable` N (England: 6).
+- A **big team** is on the fixed list (identified by provider refs, `Team.externalRefs`) or sits in the top N of its league table now (`competition_standings`). Big status is global: a top-6 Premier League team makes its Champions League league-phase matches offered too.
+- A match is **knockout** when its round is not a league phase or matchday (football decides this from `round_label`).
+- Once offered, a match stays offered (`prediction_offered_matches`, one row per match with the reason: `KNOCKOUT`, `BIG_TEAM`, or `MANUAL` for a match offered by hand, which only the development showcase seeder does today). The table changing later never removes a match someone may have predicted.
+- Offering is evaluated lazily: listing the week and submitting a prediction both run the rules over the window's matches that are still `SCHEDULED` and insert the new rows (`ON CONFLICT DO NOTHING`). No job is needed, and the same answer comes out whichever request runs first.
+
+**Submit guard.** `PUT /prediction` also refuses a match that is not offered or not in the window: `409 MATCH_NOT_OFFERED`. The kickoff lock (§1.1) is unchanged.
+
+**Weekly double (DEC-104).** One prediction per week counts double. `PUT /prediction` takes an optional `isDouble`:
+- `true`: this match becomes the double of the week of its kickoff. A double already set on another match of that week moves here, unless that match has kicked off (`409 DOUBLE_ALREADY_USED`).
+- `false`: removes the double if it is on this match. Omitted: no change.
+- One row per (user, week) in `prediction_doubles`, written in the submit transaction; the old doubled match is checked with the database clock, like the kickoff lock. A later kickoff change does not move the double to another week.
+
+**Scoring (DEC-01, DEC-95, P3.2).** The highest tier counts: exact score 10, right winner and goal difference 4, right winner 2, otherwise 0 (a draw is a winner). The double multiplies these points by `doubleMultiplier` (2). A right MOTM pick adds 5, not doubled. All values live in the `PREDICTION` rule set, so a second config can prove nothing is hard-coded.
+
 ---
 
 ## 2. MOTM workflow

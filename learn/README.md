@@ -241,4 +241,6 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/3d-flip-and-reduced-motion](mobile/3d-flip-and-reduced-motion.md) | N14 | `Transform` perspective `rotateY` swaps faces at 90°, counter-mirrors the front, and cross-fades under reduced motion |
 | [mobile/test-commands-on-a-live-session](mobile/test-commands-on-a-live-session.md) | N15 | A frozen `BattleState` draws a screen but its taps never reach the fake socket: test commands on a live session |
 | [backend/turn-based-board-game](backend/turn-based-board-game.md) | N16 | A pure rules class owns the board, legal moves and the trapped check; the runner only judges text, runs timers and builds snapshots |
+| [backend/lazy-offering-rows-only-grow](backend/lazy-offering-rows-only-grow.md) | P3.1b | Offer matches on first read with idempotent inserts; rows only grow, so the first request does not matter |
+| [backend/move-a-single-slot-under-lock](backend/move-a-single-slot-under-lock.md) | P3.1b | One weekly double: a primary key per week, `FOR UPDATE`, insert-or-relock, and the database clock for the old match |
 | [database/wikidata-qualifiers](database/wikidata-qualifiers.md) | N16 | Qualifiers (`pq:P1351`, `pq:P1350`) hang league goals and appearances on one club spell; filter missing or impossible values before summing |

@@ -52,6 +52,9 @@ import 'package:api_client/src/model/play_state_dto.dart';
 import 'package:api_client/src/model/prediction_dto.dart';
 import 'package:api_client/src/model/prediction_pick_dto.dart';
 import 'package:api_client/src/model/prediction_score_dto.dart';
+import 'package:api_client/src/model/prediction_week_day_dto.dart';
+import 'package:api_client/src/model/prediction_week_dto.dart';
+import 'package:api_client/src/model/prediction_week_match_dto.dart';
 import 'package:api_client/src/model/privacy_dto.dart';
 import 'package:api_client/src/model/public_user_dto.dart';
 import 'package:api_client/src/model/refresh_dto.dart';
@@ -253,6 +256,15 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'PredictionScoreDto':
       return PredictionScoreDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PredictionWeekDayDto':
+      return PredictionWeekDayDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PredictionWeekDto':
+      return PredictionWeekDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PredictionWeekMatchDto':
+      return PredictionWeekMatchDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'PrivacyDto':
       return PrivacyDto.fromJson(value as Map<String, dynamic>) as ReturnType;

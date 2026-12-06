@@ -9,6 +9,7 @@ import 'package:api_client/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **String** |  | 
+**isDouble** | **bool** | The week's double sits on this prediction (DEC-104). | 
 **locked** | **bool** |  | 
 **matchId** | **String** |  | 
 **picks** | [**List&lt;PredictionPickDto&gt;**](PredictionPickDto.md) |  | 

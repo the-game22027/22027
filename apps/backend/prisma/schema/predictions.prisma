@@ -34,6 +34,7 @@ model Prediction {
   match     Match                @relation(fields: [matchId], references: [id])
   picks     PredictionPick[]
   revisions PredictionRevision[]
+  doubles   PredictionDouble[]
 
   @@unique([userId, matchId])
   @@index([matchId])
@@ -68,4 +69,38 @@ model PredictionRevision {
 
   @@unique([predictionId, revision])
   @@map("prediction_revisions")
+}
+
+enum OfferReason {
+  KNOCKOUT
+  BIG_TEAM
+  /// Offered by hand: the showcase seeder now, a pin command later.
+  MANUAL
+
+  @@map("offer_reason")
+}
+
+/// A match offered for prediction (03 §1.6, DEC-102). Rows are only ever added: an offered match stays offered.
+model PredictionOfferedMatch {
+  matchId   String      @id @map("match_id") @db.Uuid
+  reason    OfferReason
+  offeredAt DateTime    @default(now()) @map("offered_at") @db.Timestamptz(3)
+
+  match Match @relation(fields: [matchId], references: [id])
+
+  @@map("prediction_offered_matches")
+}
+
+/// The one prediction of a week that counts double (DEC-104); the week is the one of the match's kickoff.
+model PredictionDouble {
+  userId       String   @map("user_id") @db.Uuid
+  weekStartsAt DateTime @map("week_starts_at") @db.Timestamptz(3)
+  matchId      String   @map("match_id") @db.Uuid
+  setAt        DateTime @default(now()) @map("set_at") @db.Timestamptz(3)
+
+  prediction Prediction @relation(fields: [userId, matchId], references: [userId, matchId], onDelete: Cascade)
+
+  @@id([userId, weekStartsAt])
+  @@index([userId, matchId])
+  @@map("prediction_doubles")
 }

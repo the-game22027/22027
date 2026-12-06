@@ -21,6 +21,8 @@ class PredictionDto {
   PredictionDto({
     required this.id,
 
+    required this.isDouble,
+
     required this.locked,
 
     required this.matchId,
@@ -36,6 +38,10 @@ class PredictionDto {
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
   final String id;
+
+  /// The week's double sits on this prediction (DEC-104).
+  @JsonKey(name: r'isDouble', required: true, includeIfNull: false)
+  final bool isDouble;
 
   @JsonKey(name: r'locked', required: true, includeIfNull: false)
   final bool locked;
@@ -65,6 +71,7 @@ class PredictionDto {
       identical(this, other) ||
       other is PredictionDto &&
           other.id == id &&
+          other.isDouble == isDouble &&
           other.locked == locked &&
           other.matchId == matchId &&
           other.picks == picks &&
@@ -75,6 +82,7 @@ class PredictionDto {
   @override
   int get hashCode =>
       id.hashCode +
+      isDouble.hashCode +
       locked.hashCode +
       matchId.hashCode +
       picks.hashCode +

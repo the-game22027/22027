@@ -13,6 +13,7 @@ import type {
   MatchPosition,
   MatchRecord,
   MatchTeamStatRecord,
+  ProviderTeamRef,
   SquadPlayerRecord,
   TeamResult,
   TeamStandingRecord,
@@ -246,5 +247,23 @@ export class PrismaFootballReadRepository implements FootballReadRepository {
       select: { playerId: true },
     });
     return row !== null;
+  }
+
+  async findTeamIdsByProviderRefs(refs: readonly ProviderTeamRef[]): Promise<string[]> {
+    if (refs.length === 0) return [];
+    const rows = await this.txHost.tx.$queryRaw<{ id: string }[]>`
+      SELECT DISTINCT t.id::text
+      FROM teams t
+      JOIN unnest(${refs.map((team) => team.provider)}::text[], ${refs.map((team) => team.ref)}::text[])
+        AS wanted(provider, ref) ON t.external_refs ->> wanted.provider = wanted.ref`;
+    return rows.map((row) => row.id);
+  }
+
+  async findTeamIdsInTopOfTable(competitionCode: string, positions: number): Promise<string[]> {
+    const rows = await this.txHost.tx.competitionStanding.findMany({
+      where: { competition: { code: competitionCode }, position: { lte: positions } },
+      select: { teamId: true },
+    });
+    return rows.map((row) => row.teamId);
   }
 }

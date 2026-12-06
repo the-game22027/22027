@@ -7,6 +7,8 @@ part of 'submit_prediction_dto.dart';
 // **************************************************************************
 
 abstract class _$SubmitPredictionDtoCWProxy {
+  SubmitPredictionDto isDouble(bool? isDouble);
+
   SubmitPredictionDto picks(List<SubmittedPickDto> picks);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `SubmitPredictionDto(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
@@ -15,7 +17,7 @@ abstract class _$SubmitPredictionDtoCWProxy {
   /// ```dart
   /// SubmitPredictionDto(...).copyWith(id: 12, name: "My name")
   /// ````
-  SubmitPredictionDto call({List<SubmittedPickDto> picks});
+  SubmitPredictionDto call({bool? isDouble, List<SubmittedPickDto> picks});
 }
 
 /// Proxy class for `copyWith` functionality. This is a callable class and can be used as follows: `instanceOfSubmitPredictionDto.copyWith(...)`. Additionally contains functions for specific fields e.g. `instanceOfSubmitPredictionDto.copyWith.fieldName(...)`
@@ -23,6 +25,9 @@ class _$SubmitPredictionDtoCWProxyImpl implements _$SubmitPredictionDtoCWProxy {
   const _$SubmitPredictionDtoCWProxyImpl(this._value);
 
   final SubmitPredictionDto _value;
+
+  @override
+  SubmitPredictionDto isDouble(bool? isDouble) => this(isDouble: isDouble);
 
   @override
   SubmitPredictionDto picks(List<SubmittedPickDto> picks) => this(picks: picks);
@@ -34,8 +39,15 @@ class _$SubmitPredictionDtoCWProxyImpl implements _$SubmitPredictionDtoCWProxy {
   /// ```dart
   /// SubmitPredictionDto(...).copyWith(id: 12, name: "My name")
   /// ````
-  SubmitPredictionDto call({Object? picks = const $CopyWithPlaceholder()}) {
+  SubmitPredictionDto call({
+    Object? isDouble = const $CopyWithPlaceholder(),
+    Object? picks = const $CopyWithPlaceholder(),
+  }) {
     return SubmitPredictionDto(
+      isDouble: isDouble == const $CopyWithPlaceholder()
+          ? _value.isDouble
+          // ignore: cast_nullable_to_non_nullable
+          : isDouble as bool?,
       picks: picks == const $CopyWithPlaceholder()
           ? _value.picks
           // ignore: cast_nullable_to_non_nullable
@@ -59,6 +71,7 @@ SubmitPredictionDto _$SubmitPredictionDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('SubmitPredictionDto', json, ($checkedConvert) {
       $checkKeys(json, requiredKeys: const ['picks']);
       final val = SubmitPredictionDto(
+        isDouble: $checkedConvert('isDouble', (v) => v as bool?),
         picks: $checkedConvert(
           'picks',
           (v) => (v as List<dynamic>)
@@ -71,4 +84,7 @@ SubmitPredictionDto _$SubmitPredictionDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$SubmitPredictionDtoToJson(
   SubmitPredictionDto instance,
-) => <String, dynamic>{'picks': instance.picks.map((e) => e.toJson()).toList()};
+) => <String, dynamic>{
+  'isDouble': ?instance.isDouble,
+  'picks': instance.picks.map((e) => e.toJson()).toList(),
+};

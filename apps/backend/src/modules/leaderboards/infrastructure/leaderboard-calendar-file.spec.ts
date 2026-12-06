@@ -18,10 +18,10 @@ const valid = {
 };
 
 describe('loadLeaderboardCalendarFile', () => {
-  it('reads the dev calendar in Africa/Cairo (DEC-15/16)', () => {
+  it('reads the dev calendar in Africa/Cairo (DEC-15/16; Saturday weeks, DEC-15)', () => {
     expect(loadLeaderboardCalendarFile(DEV_FILE, false)).toMatchObject({
       timezone: 'Africa/Cairo',
-      weekStartsOn: 'MONDAY',
+      weekStartsOn: 'SATURDAY',
     });
   });
 

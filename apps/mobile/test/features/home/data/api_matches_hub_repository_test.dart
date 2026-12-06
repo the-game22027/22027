@@ -44,6 +44,7 @@ Map<String, Object?> _predictionJson(int home, int away) => {
   'status': 'ACTIVE',
   'updatedAt': '2026-11-24T18:00:00Z',
   'locked': false,
+  'isDouble': false,
 };
 
 void main() {

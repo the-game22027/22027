@@ -64,6 +64,9 @@ doc/PlayStateDto.md
 doc/PredictionDto.md
 doc/PredictionPickDto.md
 doc/PredictionScoreDto.md
+doc/PredictionWeekDayDto.md
+doc/PredictionWeekDto.md
+doc/PredictionWeekMatchDto.md
 doc/PredictionsApi.md
 doc/PrivacyDto.md
 doc/PublicUserDto.md
@@ -168,6 +171,9 @@ lib/src/model/play_state_dto.dart
 lib/src/model/prediction_dto.dart
 lib/src/model/prediction_pick_dto.dart
 lib/src/model/prediction_score_dto.dart
+lib/src/model/prediction_week_day_dto.dart
+lib/src/model/prediction_week_dto.dart
+lib/src/model/prediction_week_match_dto.dart
 lib/src/model/privacy_dto.dart
 lib/src/model/public_user_dto.dart
 lib/src/model/refresh_dto.dart

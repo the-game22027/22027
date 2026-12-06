@@ -36,6 +36,12 @@ export interface MatchRecord {
   readonly awayPenalties: number | null;
 }
 
+/** A team as one provider names it, e.g. `{ provider: 'football-data-org', ref: '64' }`. */
+export interface ProviderTeamRef {
+  readonly provider: string;
+  readonly ref: string;
+}
+
 export interface MatchView extends MatchRecord {
   readonly predictable: boolean;
 }

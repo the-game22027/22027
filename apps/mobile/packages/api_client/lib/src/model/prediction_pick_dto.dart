@@ -84,12 +84,12 @@ class PredictionPickDto {
 }
 
 enum PredictionPickDtoOutcomeEnum {
-  @JsonValue(r'DRAW')
-  DRAW(r'DRAW'),
   @JsonValue(r'HOME')
   HOME(r'HOME'),
   @JsonValue(r'AWAY')
   AWAY(r'AWAY'),
+  @JsonValue(r'DRAW')
+  DRAW(r'DRAW'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 

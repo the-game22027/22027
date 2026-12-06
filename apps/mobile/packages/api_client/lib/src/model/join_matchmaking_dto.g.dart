@@ -94,6 +94,7 @@ const _$JoinMatchmakingDtoGameTypeEnumEnumMap = {
   JoinMatchmakingDtoGameTypeEnum.RADAR: 'RADAR',
   JoinMatchmakingDtoGameTypeEnum.EXCLUSIVE: 'EXCLUSIVE',
   JoinMatchmakingDtoGameTypeEnum.WHO_HOLDS: 'WHO_HOLDS',
+  JoinMatchmakingDtoGameTypeEnum.FORGED: 'FORGED',
   JoinMatchmakingDtoGameTypeEnum.SIEGE: 'SIEGE',
   JoinMatchmakingDtoGameTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',

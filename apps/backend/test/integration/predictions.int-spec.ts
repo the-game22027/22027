@@ -9,10 +9,10 @@ import {
 import { PredictionsModule } from '../../src/modules/predictions/predictions.module';
 import { CoreModule } from '../../src/shared/infrastructure/core.module';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
-import { createFixtureWorld } from '../support/football';
+import { createFixtureWorld, soon } from '../support/football';
 import { testConfig } from '../support/test-app';
 
-const FUTURE = '2040-01-01T20:00:00Z';
+const FUTURE = soon();
 const score = (home: number, away: number) => [{ type: 'EXACT_SCORE', home, away }];
 
 describe('submitting predictions', () => {

@@ -172,6 +172,7 @@ const _$UpdateBattleRoomDtoGameTypeEnumEnumMap = {
   UpdateBattleRoomDtoGameTypeEnum.RADAR: 'RADAR',
   UpdateBattleRoomDtoGameTypeEnum.EXCLUSIVE: 'EXCLUSIVE',
   UpdateBattleRoomDtoGameTypeEnum.WHO_HOLDS: 'WHO_HOLDS',
+  UpdateBattleRoomDtoGameTypeEnum.FORGED: 'FORGED',
   UpdateBattleRoomDtoGameTypeEnum.SIEGE: 'SIEGE',
   UpdateBattleRoomDtoGameTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
