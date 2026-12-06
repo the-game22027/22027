@@ -9,11 +9,49 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**predictionWeekControllerGetWeekV1**](PredictionsApi.md#predictionweekcontrollergetweekv1) | **GET** /v1/prediction-week | 
 [**predictionsControllerGetOwnV1**](PredictionsApi.md#predictionscontrollergetownv1) | **GET** /v1/matches/{matchId}/prediction | 
 [**predictionsControllerSubmitV1**](PredictionsApi.md#predictionscontrollersubmitv1) | **PUT** /v1/matches/{matchId}/prediction | 
 [**visiblePredictionsControllerFriendsForMatchV1**](PredictionsApi.md#visiblepredictionscontrollerfriendsformatchv1) | **GET** /v1/matches/{matchId}/predictions/friends | 
 [**visiblePredictionsControllerOfUserV1**](PredictionsApi.md#visiblepredictionscontrollerofuserv1) | **GET** /v1/users/{userId}/predictions | A page can hold fewer than &#x60;limit&#x60;: predictions before kickoff are skipped, the cursor stays exact.
 
+
+# **predictionWeekControllerGetWeekV1**
+> PredictionWeekDto predictionWeekControllerGetWeekV1()
+
+
+
+### Example
+```dart
+import 'package:api_client/api.dart';
+
+final api = ApiClient().getPredictionsApi();
+
+try {
+    final response = api.predictionWeekControllerGetWeekV1();
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling PredictionsApi->predictionWeekControllerGetWeekV1: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**PredictionWeekDto**](PredictionWeekDto.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **predictionsControllerGetOwnV1**
 > PredictionDto predictionsControllerGetOwnV1(matchId)

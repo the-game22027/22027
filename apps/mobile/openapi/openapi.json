@@ -76,6 +76,7 @@
               "RADAR",
               "EXCLUSIVE",
               "WHO_HOLDS",
+              "FORGED",
               "SIEGE"
             ],
             "type": "string"
@@ -339,6 +340,7 @@
               "RADAR",
               "EXCLUSIVE",
               "WHO_HOLDS",
+              "FORGED",
               "SIEGE"
             ],
             "type": "string"
@@ -660,6 +662,7 @@
               "RADAR",
               "EXCLUSIVE",
               "WHO_HOLDS",
+              "FORGED",
               "SIEGE"
             ],
             "type": "string"
@@ -1214,6 +1217,7 @@
               "RADAR",
               "EXCLUSIVE",
               "WHO_HOLDS",
+              "FORGED",
               "SIEGE"
             ],
             "nullable": true,
@@ -1460,6 +1464,10 @@
           "id": {
             "type": "string"
           },
+          "isDouble": {
+            "description": "The week's double sits on this prediction (DEC-104).",
+            "type": "boolean"
+          },
           "locked": {
             "type": "boolean"
           },
@@ -1493,7 +1501,8 @@
           "revision",
           "status",
           "updatedAt",
-          "locked"
+          "locked",
+          "isDouble"
         ],
         "type": "object"
       },
@@ -1507,9 +1516,9 @@
           },
           "outcome": {
             "enum": [
-              "DRAW",
               "HOME",
-              "AWAY"
+              "AWAY",
+              "DRAW"
             ],
             "type": "string"
           },
@@ -1538,6 +1547,88 @@
         },
         "required": [
           "points"
+        ],
+        "type": "object"
+      },
+      "PredictionWeekDayDto": {
+        "properties": {
+          "date": {
+            "description": "Local date in the week's time zone, e.g. `2026-12-09`.",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionWeekMatchDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "matches"
+        ],
+        "type": "object"
+      },
+      "PredictionWeekDto": {
+        "properties": {
+          "days": {
+            "description": "Every day from `weekStartsOn` to `lastDay`, empty days included; matches in kickoff order.",
+            "items": {
+              "$ref": "#/components/schemas/PredictionWeekDayDto"
+            },
+            "type": "array"
+          },
+          "doubleMatchId": {
+            "description": "The match holding the double of the week that holds today.",
+            "nullable": true,
+            "type": "string"
+          },
+          "lastDay": {
+            "description": "Tomorrow: nothing after it is shown or predictable.",
+            "type": "string"
+          },
+          "serverTime": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string"
+          },
+          "weekStartsOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "weekStartsOn",
+          "today",
+          "lastDay",
+          "timezone",
+          "serverTime",
+          "doubleMatchId",
+          "days"
+        ],
+        "type": "object"
+      },
+      "PredictionWeekMatchDto": {
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/MatchSummaryDto"
+          },
+          "prediction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PredictionDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "match",
+          "prediction"
         ],
         "type": "object"
       },
@@ -1719,6 +1810,7 @@
               "RADAR",
               "EXCLUSIVE",
               "WHO_HOLDS",
+              "FORGED",
               "SIEGE"
             ],
             "type": "string"
@@ -1754,6 +1846,7 @@
               "RADAR",
               "EXCLUSIVE",
               "WHO_HOLDS",
+              "FORGED",
               "SIEGE"
             ],
             "type": "string"
@@ -1874,6 +1967,10 @@
       },
       "SubmitPredictionDto": {
         "properties": {
+          "isDouble": {
+            "description": "true: this match is the week's double; false: take the double off it; omitted: no change (DEC-104).",
+            "type": "boolean"
+          },
           "picks": {
             "items": {
               "$ref": "#/components/schemas/SubmittedPickDto"
@@ -2078,6 +2175,7 @@
               "RADAR",
               "EXCLUSIVE",
               "WHO_HOLDS",
+              "FORGED",
               "SIEGE"
             ],
             "type": "string"
@@ -2915,6 +3013,7 @@
                 "RADAR",
                 "EXCLUSIVE",
                 "WHO_HOLDS",
+                "FORGED",
                 "SIEGE"
               ],
               "type": "string"
@@ -4191,6 +4290,32 @@
         "summary": "204 also for a repeat or someone else's invite; the inviter is not told (DEC-90).",
         "tags": [
           "battle-rooms"
+        ]
+      }
+    },
+    "/v1/prediction-week": {
+      "get": {
+        "operationId": "PredictionWeekController_getWeek_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionWeekDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "predictions"
         ]
       }
     },

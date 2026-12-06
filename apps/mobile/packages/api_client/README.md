@@ -107,6 +107,7 @@ Class | Method | HTTP request | Description
 [*MeApi*](doc/MeApi.md) | [**meControllerUpdateMeV1**](doc/MeApi.md#mecontrollerupdatemev1) | **PATCH** /v1/me | 
 [*OpsApi*](doc/OpsApi.md) | [**healthControllerLive**](doc/OpsApi.md#healthcontrollerlive) | **GET** /health/live | 
 [*OpsApi*](doc/OpsApi.md) | [**healthControllerReady**](doc/OpsApi.md#healthcontrollerready) | **GET** /health/ready | 
+[*PredictionsApi*](doc/PredictionsApi.md) | [**predictionWeekControllerGetWeekV1**](doc/PredictionsApi.md#predictionweekcontrollergetweekv1) | **GET** /v1/prediction-week | 
 [*PredictionsApi*](doc/PredictionsApi.md) | [**predictionsControllerGetOwnV1**](doc/PredictionsApi.md#predictionscontrollergetownv1) | **GET** /v1/matches/{matchId}/prediction | 
 [*PredictionsApi*](doc/PredictionsApi.md) | [**predictionsControllerSubmitV1**](doc/PredictionsApi.md#predictionscontrollersubmitv1) | **PUT** /v1/matches/{matchId}/prediction | 
 [*PredictionsApi*](doc/PredictionsApi.md) | [**visiblePredictionsControllerFriendsForMatchV1**](doc/PredictionsApi.md#visiblepredictionscontrollerfriendsformatchv1) | **GET** /v1/matches/{matchId}/predictions/friends | 
@@ -182,6 +183,9 @@ Class | Method | HTTP request | Description
  - [PredictionDto](doc/PredictionDto.md)
  - [PredictionPickDto](doc/PredictionPickDto.md)
  - [PredictionScoreDto](doc/PredictionScoreDto.md)
+ - [PredictionWeekDayDto](doc/PredictionWeekDayDto.md)
+ - [PredictionWeekDto](doc/PredictionWeekDto.md)
+ - [PredictionWeekMatchDto](doc/PredictionWeekMatchDto.md)
  - [PrivacyDto](doc/PrivacyDto.md)
  - [PublicUserDto](doc/PublicUserDto.md)
  - [RefreshDto](doc/RefreshDto.md)
