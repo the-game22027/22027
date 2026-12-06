@@ -2069,5 +2069,7 @@
   "matchDetailsKickedOffPill": "بدأ · مستنيين التحديث",
   "matchDetailsFriendsTitle": "صحابك توقعوا",
   "matchDetailsMotmWinnerYourPick": "اختيارك: {name}",
-  "@matchDetailsMotmWinnerYourPick": {"placeholders": {"name": {"type": "String"}}}
+  "@matchDetailsMotmWinnerYourPick": {"placeholders": {"name": {"type": "String"}}},
+  "errorMatchNotOffered": "الماتش ده مش من ماتشات التوقع الأسبوع ده",
+  "errorDoubleAlreadyUsed": "دابل الأسبوع على ماتش بدأ خلاص.. مينفعش يتنقل"
 }

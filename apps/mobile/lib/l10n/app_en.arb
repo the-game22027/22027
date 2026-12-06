@@ -7725,5 +7725,9 @@
   "matchDetailsFriendsTitle": "Friends' picks",
   "@matchDetailsFriendsTitle": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
   "matchDetailsMotmWinnerYourPick": "Your pick: {name}",
-  "@matchDetailsMotmWinnerYourPick": {"description": "Prediction states on the matches tab and match details (03 §1.6).", "placeholders": {"name": {"type": "String"}}}
+  "@matchDetailsMotmWinnerYourPick": {"description": "Prediction states on the matches tab and match details (03 §1.6).", "placeholders": {"name": {"type": "String"}}},
+  "errorMatchNotOffered": "This match isn't one of this week's matches to predict",
+  "@errorMatchNotOffered": {"description": "Problem code from PUT /prediction (API.md §4, 03 §1.6)."},
+  "errorDoubleAlreadyUsed": "This week's double is on a match that has kicked off, so it can't move",
+  "@errorDoubleAlreadyUsed": {"description": "Problem code from PUT /prediction (API.md §4, 03 §1.6)."}
 }
