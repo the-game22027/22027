@@ -85,5 +85,8 @@ abstract class HubOwnPrediction with _$HubOwnPrediction {
 
     /// The Man of the Match pick (ADR-0037), or none.
     String? motmPlayerId,
+
+    /// The week's double sits on this prediction (DEC-104).
+    @Default(false) bool isDouble,
   }) = _HubOwnPrediction;
 }

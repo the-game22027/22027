@@ -35,13 +35,15 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final nowUtc = ref.watch(homeClockProvider)();
-    final todayUtc = DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day);
     final dayOffset = ref.watch(matchesDayOffsetProvider);
     final hub = ref.watch(matchesHubViewModelProvider);
     final chosen = ref.watch(matchesCompetitionFilterProvider);
     final overview =
         ref.watch(matchesWeekOverviewProvider).value ??
         MatchesWeekOverview.empty;
+    // The server's today (Cairo, 03 §1.6); the phone's date only until the week arrives.
+    final todayUtc =
+        overview.today ?? DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day);
     final groups =
         hub.value?.competitionGroupsFor(chosen) ??
         const <MatchesCompetitionGroup>[];
@@ -77,8 +79,8 @@ class HomeScreen extends ConsumerWidget {
                 ..read(
                   playerProfileReloadRequestProvider.notifier,
                 ).requestReload()
-                ..invalidate(matchesHubViewModelProvider)
-                ..invalidate(matchesWeekOverviewProvider);
+                ..invalidate(predictionWeekProvider)
+                ..invalidate(matchesHubViewModelProvider);
               await ref.read(matchesHubViewModelProvider.future);
             },
             child: CustomScrollView(

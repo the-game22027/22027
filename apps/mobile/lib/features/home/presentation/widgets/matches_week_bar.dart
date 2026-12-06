@@ -6,8 +6,8 @@ import 'package:the_game/features/home/presentation/view_models/matches_week_ove
 import 'package:the_game/features/home/presentation/widgets/matches_formatters.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The week as seven small tiles around today (`MainNextB`): a dot under a day with matches,
-/// red when one is live. The chosen day has no fill: its name and number turn accent over a short
+/// The prediction week as small tiles (`MainNextB`), from Saturday up to tomorrow as the server
+/// sends it (03 §1.6): a dot under a day with matches, red when one is live. The chosen day has no fill: its name and number turn accent over a short
 /// accent line (PO, 2026-11-30). A tile is 44 points wide, the touch target.
 class MatchesWeekBar extends StatelessWidget {
   const MatchesWeekBar({
@@ -37,20 +37,21 @@ class MatchesWeekBar extends StatelessWidget {
             vertical: 8,
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              for (final offset in weekBarDayOffsets)
-                _DayTile(
-                  label: offset == 0
-                      ? l10n.matchesDateToday
-                      : formatMatchStripWeekday(
-                          todayUtc.add(Duration(days: offset)),
-                          l10n,
-                        ),
-                  dayOfMonth: todayUtc.add(Duration(days: offset)).day,
-                  dot: overview.days[offset],
-                  isSelected: offset == selectedDayOffset,
-                  onTap: () => onSelectDayOffset(offset),
+              for (final offset in overview.dayOffsets)
+                Expanded(
+                  child: _DayTile(
+                    label: offset == 0
+                        ? l10n.matchesDateToday
+                        : formatMatchStripWeekday(
+                            todayUtc.add(Duration(days: offset)),
+                            l10n,
+                          ),
+                    dayOfMonth: todayUtc.add(Duration(days: offset)).day,
+                    dot: overview.days[offset],
+                    isSelected: offset == selectedDayOffset,
+                    onTap: () => onSelectDayOffset(offset),
+                  ),
                 ),
             ],
           ),
@@ -89,20 +90,20 @@ class _DayTile extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 44,
           height: 58,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.matchText.caption.copyWith(
-                  fontSize: 10.5,
-                  color: isSelected
-                      ? NightMatchColors.accent
-                      : NightMatchColors.muted,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: context.matchText.caption.copyWith(
+                    fontSize: 10.5,
+                    color: isSelected
+                        ? NightMatchColors.accent
+                        : NightMatchColors.muted,
+                  ),
                 ),
               ),
               Text(

@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MatchesHubState {
 
- int get selectedDayOffset; int get totalPoints; List<HubCompetition> get competitions; List<HubMatch> get dayMatches; Map<String, HubOwnPrediction> get ownPredictions; bool get isShowingSavedToast;
+ int get selectedDayOffset; int get totalPoints; List<HubCompetition> get competitions; List<HubMatch> get dayMatches; Map<String, HubOwnPrediction> get ownPredictions;/// When the server sent the week; locks and countdowns are read against it.
+ DateTime get serverTime; bool get isShowingSavedToast;
 /// Create a copy of MatchesHubState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +26,16 @@ $MatchesHubStateCopyWith<MatchesHubState> get copyWith => _$MatchesHubStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MatchesHubState&&(identical(other.selectedDayOffset, selectedDayOffset) || other.selectedDayOffset == selectedDayOffset)&&(identical(other.totalPoints, totalPoints) || other.totalPoints == totalPoints)&&const DeepCollectionEquality().equals(other.competitions, competitions)&&const DeepCollectionEquality().equals(other.dayMatches, dayMatches)&&const DeepCollectionEquality().equals(other.ownPredictions, ownPredictions)&&(identical(other.isShowingSavedToast, isShowingSavedToast) || other.isShowingSavedToast == isShowingSavedToast));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MatchesHubState&&(identical(other.selectedDayOffset, selectedDayOffset) || other.selectedDayOffset == selectedDayOffset)&&(identical(other.totalPoints, totalPoints) || other.totalPoints == totalPoints)&&const DeepCollectionEquality().equals(other.competitions, competitions)&&const DeepCollectionEquality().equals(other.dayMatches, dayMatches)&&const DeepCollectionEquality().equals(other.ownPredictions, ownPredictions)&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&(identical(other.isShowingSavedToast, isShowingSavedToast) || other.isShowingSavedToast == isShowingSavedToast));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,selectedDayOffset,totalPoints,const DeepCollectionEquality().hash(competitions),const DeepCollectionEquality().hash(dayMatches),const DeepCollectionEquality().hash(ownPredictions),isShowingSavedToast);
+int get hashCode => Object.hash(runtimeType,selectedDayOffset,totalPoints,const DeepCollectionEquality().hash(competitions),const DeepCollectionEquality().hash(dayMatches),const DeepCollectionEquality().hash(ownPredictions),serverTime,isShowingSavedToast);
 
 @override
 String toString() {
-  return 'MatchesHubState(selectedDayOffset: $selectedDayOffset, totalPoints: $totalPoints, competitions: $competitions, dayMatches: $dayMatches, ownPredictions: $ownPredictions, isShowingSavedToast: $isShowingSavedToast)';
+  return 'MatchesHubState(selectedDayOffset: $selectedDayOffset, totalPoints: $totalPoints, competitions: $competitions, dayMatches: $dayMatches, ownPredictions: $ownPredictions, serverTime: $serverTime, isShowingSavedToast: $isShowingSavedToast)';
 }
 
 
@@ -45,7 +46,7 @@ abstract mixin class $MatchesHubStateCopyWith<$Res>  {
   factory $MatchesHubStateCopyWith(MatchesHubState value, $Res Function(MatchesHubState) _then) = _$MatchesHubStateCopyWithImpl;
 @useResult
 $Res call({
- int selectedDayOffset, int totalPoints, List<HubCompetition> competitions, List<HubMatch> dayMatches, Map<String, HubOwnPrediction> ownPredictions, bool isShowingSavedToast
+ int selectedDayOffset, int totalPoints, List<HubCompetition> competitions, List<HubMatch> dayMatches, Map<String, HubOwnPrediction> ownPredictions, DateTime serverTime, bool isShowingSavedToast
 });
 
 
@@ -62,14 +63,15 @@ class _$MatchesHubStateCopyWithImpl<$Res>
 
 /// Create a copy of MatchesHubState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? selectedDayOffset = null,Object? totalPoints = null,Object? competitions = null,Object? dayMatches = null,Object? ownPredictions = null,Object? isShowingSavedToast = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? selectedDayOffset = null,Object? totalPoints = null,Object? competitions = null,Object? dayMatches = null,Object? ownPredictions = null,Object? serverTime = null,Object? isShowingSavedToast = null,}) {
   return _then(_self.copyWith(
 selectedDayOffset: null == selectedDayOffset ? _self.selectedDayOffset : selectedDayOffset // ignore: cast_nullable_to_non_nullable
 as int,totalPoints: null == totalPoints ? _self.totalPoints : totalPoints // ignore: cast_nullable_to_non_nullable
 as int,competitions: null == competitions ? _self.competitions : competitions // ignore: cast_nullable_to_non_nullable
 as List<HubCompetition>,dayMatches: null == dayMatches ? _self.dayMatches : dayMatches // ignore: cast_nullable_to_non_nullable
 as List<HubMatch>,ownPredictions: null == ownPredictions ? _self.ownPredictions : ownPredictions // ignore: cast_nullable_to_non_nullable
-as Map<String, HubOwnPrediction>,isShowingSavedToast: null == isShowingSavedToast ? _self.isShowingSavedToast : isShowingSavedToast // ignore: cast_nullable_to_non_nullable
+as Map<String, HubOwnPrediction>,serverTime: null == serverTime ? _self.serverTime : serverTime // ignore: cast_nullable_to_non_nullable
+as DateTime,isShowingSavedToast: null == isShowingSavedToast ? _self.isShowingSavedToast : isShowingSavedToast // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -155,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int selectedDayOffset,  int totalPoints,  List<HubCompetition> competitions,  List<HubMatch> dayMatches,  Map<String, HubOwnPrediction> ownPredictions,  bool isShowingSavedToast)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int selectedDayOffset,  int totalPoints,  List<HubCompetition> competitions,  List<HubMatch> dayMatches,  Map<String, HubOwnPrediction> ownPredictions,  DateTime serverTime,  bool isShowingSavedToast)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MatchesHubState() when $default != null:
-return $default(_that.selectedDayOffset,_that.totalPoints,_that.competitions,_that.dayMatches,_that.ownPredictions,_that.isShowingSavedToast);case _:
+return $default(_that.selectedDayOffset,_that.totalPoints,_that.competitions,_that.dayMatches,_that.ownPredictions,_that.serverTime,_that.isShowingSavedToast);case _:
   return orElse();
 
 }
@@ -176,10 +178,10 @@ return $default(_that.selectedDayOffset,_that.totalPoints,_that.competitions,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int selectedDayOffset,  int totalPoints,  List<HubCompetition> competitions,  List<HubMatch> dayMatches,  Map<String, HubOwnPrediction> ownPredictions,  bool isShowingSavedToast)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int selectedDayOffset,  int totalPoints,  List<HubCompetition> competitions,  List<HubMatch> dayMatches,  Map<String, HubOwnPrediction> ownPredictions,  DateTime serverTime,  bool isShowingSavedToast)  $default,) {final _that = this;
 switch (_that) {
 case _MatchesHubState():
-return $default(_that.selectedDayOffset,_that.totalPoints,_that.competitions,_that.dayMatches,_that.ownPredictions,_that.isShowingSavedToast);case _:
+return $default(_that.selectedDayOffset,_that.totalPoints,_that.competitions,_that.dayMatches,_that.ownPredictions,_that.serverTime,_that.isShowingSavedToast);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +198,10 @@ return $default(_that.selectedDayOffset,_that.totalPoints,_that.competitions,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int selectedDayOffset,  int totalPoints,  List<HubCompetition> competitions,  List<HubMatch> dayMatches,  Map<String, HubOwnPrediction> ownPredictions,  bool isShowingSavedToast)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int selectedDayOffset,  int totalPoints,  List<HubCompetition> competitions,  List<HubMatch> dayMatches,  Map<String, HubOwnPrediction> ownPredictions,  DateTime serverTime,  bool isShowingSavedToast)?  $default,) {final _that = this;
 switch (_that) {
 case _MatchesHubState() when $default != null:
-return $default(_that.selectedDayOffset,_that.totalPoints,_that.competitions,_that.dayMatches,_that.ownPredictions,_that.isShowingSavedToast);case _:
+return $default(_that.selectedDayOffset,_that.totalPoints,_that.competitions,_that.dayMatches,_that.ownPredictions,_that.serverTime,_that.isShowingSavedToast);case _:
   return null;
 
 }
@@ -211,7 +213,7 @@ return $default(_that.selectedDayOffset,_that.totalPoints,_that.competitions,_th
 
 
 class _MatchesHubState extends MatchesHubState {
-  const _MatchesHubState({required this.selectedDayOffset, required this.totalPoints, required final  List<HubCompetition> competitions, required final  List<HubMatch> dayMatches, required final  Map<String, HubOwnPrediction> ownPredictions, this.isShowingSavedToast = false}): _competitions = competitions,_dayMatches = dayMatches,_ownPredictions = ownPredictions,super._();
+  const _MatchesHubState({required this.selectedDayOffset, required this.totalPoints, required final  List<HubCompetition> competitions, required final  List<HubMatch> dayMatches, required final  Map<String, HubOwnPrediction> ownPredictions, required this.serverTime, this.isShowingSavedToast = false}): _competitions = competitions,_dayMatches = dayMatches,_ownPredictions = ownPredictions,super._();
   
 
 @override final  int selectedDayOffset;
@@ -237,6 +239,8 @@ class _MatchesHubState extends MatchesHubState {
   return EqualUnmodifiableMapView(_ownPredictions);
 }
 
+/// When the server sent the week; locks and countdowns are read against it.
+@override final  DateTime serverTime;
 @override@JsonKey() final  bool isShowingSavedToast;
 
 /// Create a copy of MatchesHubState
@@ -249,16 +253,16 @@ _$MatchesHubStateCopyWith<_MatchesHubState> get copyWith => __$MatchesHubStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MatchesHubState&&(identical(other.selectedDayOffset, selectedDayOffset) || other.selectedDayOffset == selectedDayOffset)&&(identical(other.totalPoints, totalPoints) || other.totalPoints == totalPoints)&&const DeepCollectionEquality().equals(other._competitions, _competitions)&&const DeepCollectionEquality().equals(other._dayMatches, _dayMatches)&&const DeepCollectionEquality().equals(other._ownPredictions, _ownPredictions)&&(identical(other.isShowingSavedToast, isShowingSavedToast) || other.isShowingSavedToast == isShowingSavedToast));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MatchesHubState&&(identical(other.selectedDayOffset, selectedDayOffset) || other.selectedDayOffset == selectedDayOffset)&&(identical(other.totalPoints, totalPoints) || other.totalPoints == totalPoints)&&const DeepCollectionEquality().equals(other._competitions, _competitions)&&const DeepCollectionEquality().equals(other._dayMatches, _dayMatches)&&const DeepCollectionEquality().equals(other._ownPredictions, _ownPredictions)&&(identical(other.serverTime, serverTime) || other.serverTime == serverTime)&&(identical(other.isShowingSavedToast, isShowingSavedToast) || other.isShowingSavedToast == isShowingSavedToast));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,selectedDayOffset,totalPoints,const DeepCollectionEquality().hash(_competitions),const DeepCollectionEquality().hash(_dayMatches),const DeepCollectionEquality().hash(_ownPredictions),isShowingSavedToast);
+int get hashCode => Object.hash(runtimeType,selectedDayOffset,totalPoints,const DeepCollectionEquality().hash(_competitions),const DeepCollectionEquality().hash(_dayMatches),const DeepCollectionEquality().hash(_ownPredictions),serverTime,isShowingSavedToast);
 
 @override
 String toString() {
-  return 'MatchesHubState(selectedDayOffset: $selectedDayOffset, totalPoints: $totalPoints, competitions: $competitions, dayMatches: $dayMatches, ownPredictions: $ownPredictions, isShowingSavedToast: $isShowingSavedToast)';
+  return 'MatchesHubState(selectedDayOffset: $selectedDayOffset, totalPoints: $totalPoints, competitions: $competitions, dayMatches: $dayMatches, ownPredictions: $ownPredictions, serverTime: $serverTime, isShowingSavedToast: $isShowingSavedToast)';
 }
 
 
@@ -269,7 +273,7 @@ abstract mixin class _$MatchesHubStateCopyWith<$Res> implements $MatchesHubState
   factory _$MatchesHubStateCopyWith(_MatchesHubState value, $Res Function(_MatchesHubState) _then) = __$MatchesHubStateCopyWithImpl;
 @override @useResult
 $Res call({
- int selectedDayOffset, int totalPoints, List<HubCompetition> competitions, List<HubMatch> dayMatches, Map<String, HubOwnPrediction> ownPredictions, bool isShowingSavedToast
+ int selectedDayOffset, int totalPoints, List<HubCompetition> competitions, List<HubMatch> dayMatches, Map<String, HubOwnPrediction> ownPredictions, DateTime serverTime, bool isShowingSavedToast
 });
 
 
@@ -286,14 +290,15 @@ class __$MatchesHubStateCopyWithImpl<$Res>
 
 /// Create a copy of MatchesHubState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? selectedDayOffset = null,Object? totalPoints = null,Object? competitions = null,Object? dayMatches = null,Object? ownPredictions = null,Object? isShowingSavedToast = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? selectedDayOffset = null,Object? totalPoints = null,Object? competitions = null,Object? dayMatches = null,Object? ownPredictions = null,Object? serverTime = null,Object? isShowingSavedToast = null,}) {
   return _then(_MatchesHubState(
 selectedDayOffset: null == selectedDayOffset ? _self.selectedDayOffset : selectedDayOffset // ignore: cast_nullable_to_non_nullable
 as int,totalPoints: null == totalPoints ? _self.totalPoints : totalPoints // ignore: cast_nullable_to_non_nullable
 as int,competitions: null == competitions ? _self._competitions : competitions // ignore: cast_nullable_to_non_nullable
 as List<HubCompetition>,dayMatches: null == dayMatches ? _self._dayMatches : dayMatches // ignore: cast_nullable_to_non_nullable
 as List<HubMatch>,ownPredictions: null == ownPredictions ? _self._ownPredictions : ownPredictions // ignore: cast_nullable_to_non_nullable
-as Map<String, HubOwnPrediction>,isShowingSavedToast: null == isShowingSavedToast ? _self.isShowingSavedToast : isShowingSavedToast // ignore: cast_nullable_to_non_nullable
+as Map<String, HubOwnPrediction>,serverTime: null == serverTime ? _self.serverTime : serverTime // ignore: cast_nullable_to_non_nullable
+as DateTime,isShowingSavedToast: null == isShowingSavedToast ? _self.isShowingSavedToast : isShowingSavedToast // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
