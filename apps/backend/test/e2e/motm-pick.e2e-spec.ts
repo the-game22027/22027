@@ -2,11 +2,11 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
-import { createFixtureWorld } from '../support/football';
+import { createFixtureWorld, soon } from '../support/football';
 import { bearer, devSignIn, type SignedIn } from '../support/sign-in';
 import { createApiTestApp } from '../support/test-app';
 
-const FUTURE = '2041-01-01T20:00:00Z';
+const FUTURE = soon();
 
 describe('Man of the Match pick (e2e, ADR-0037)', () => {
   let app: NestExpressApplication;

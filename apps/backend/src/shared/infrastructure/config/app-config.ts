@@ -127,6 +127,7 @@ const configSchema = z
     FOOTBALL_DATA_ORG_MIN_REQUEST_INTERVAL_MS: z.coerce.number().int().min(0).max(60_000).default(6_500),
     BATTLE_CONFIG_PATH: z.string().min(1).default('config/battles.dev.json'),
     LEADERBOARD_CONFIG_PATH: z.string().min(1).default('config/leaderboards.dev.json'),
+    PREDICTION_OFFER_RULES_PATH: z.string().min(1).default('config/predictions/offered-matches.json'),
 
     RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(20),
     RATE_LIMIT_USER_SEARCH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
@@ -281,7 +282,8 @@ export class AppConfig {
     };
   };
   readonly accountDeletion: { readonly recentSignInSeconds: number };
-  readonly predictions: { readonly maxGoals: number };
+  /** `offerRulesPath`: which matches are offered for prediction (03 §1.6, DEC-102). */
+  readonly predictions: { readonly maxGoals: number; readonly offerRulesPath: string };
   /** Where room links point (03 §3.6, ADR-0029). */
   readonly roomLinks: { readonly baseUrl: string };
   /** The battle config file (ADR-0018); its contents are validated by the battles module. */
@@ -380,7 +382,7 @@ export class AppConfig {
       },
     };
     this.accountDeletion = { recentSignInSeconds: env.ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS };
-    this.predictions = { maxGoals: env.PREDICTION_MAX_GOALS };
+    this.predictions = { maxGoals: env.PREDICTION_MAX_GOALS, offerRulesPath: env.PREDICTION_OFFER_RULES_PATH };
     this.roomLinks = { baseUrl: env.ROOM_LINK_BASE_URL };
     this.battleConfigPath = env.BATTLE_CONFIG_PATH;
     this.leaderboardConfigPath = env.LEADERBOARD_CONFIG_PATH;

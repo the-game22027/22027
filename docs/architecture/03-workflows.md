@@ -122,7 +122,7 @@ Past days of the window show results and the player's own predictions; today and
 - A competition entry says how it offers: `KNOCKOUT_OR_BIG_TEAMS` (Champions League: every knockout match, a league-phase match when a big team plays) or `BIG_TEAMS` (domestic leagues), with an optional `topOfTable` N (England: 6).
 - A **big team** is on the fixed list (identified by provider refs, `Team.externalRefs`) or sits in the top N of its league table now (`competition_standings`). Big status is global: a top-6 Premier League team makes its Champions League league-phase matches offered too.
 - A match is **knockout** when its round is not a league phase or matchday (football decides this from `round_label`).
-- Once offered, a match stays offered (`prediction_offered_matches`, one row per match with the reason). The table changing later never removes a match someone may have predicted.
+- Once offered, a match stays offered (`prediction_offered_matches`, one row per match with the reason: `KNOCKOUT`, `BIG_TEAM`, or `MANUAL` for a match offered by hand, which only the development showcase seeder does today). The table changing later never removes a match someone may have predicted.
 - Offering is evaluated lazily: listing the week and submitting a prediction both run the rules over the window's matches that are still `SCHEDULED` and insert the new rows (`ON CONFLICT DO NOTHING`). No job is needed, and the same answer comes out whichever request runs first.
 
 **Submit guard.** `PUT /prediction` also refuses a match that is not offered or not in the window: `409 MATCH_NOT_OFFERED`. The kickoff lock (§1.1) is unchanged.

@@ -9,6 +9,7 @@ import type {
   PredictionRevisionWrite,
   PredictionStatus,
   StoredPrediction,
+  WeekDoubleKey,
 } from '../application/ports/prediction-repository';
 
 interface PredictionRow {
@@ -20,6 +21,7 @@ interface PredictionRow {
   home: number;
   away: number;
   motmPlayerId: string | null;
+  isDouble: boolean;
 }
 
 const toPrediction = ({ home, away, ...prediction }: PredictionRow): StoredPrediction => ({
@@ -38,10 +40,18 @@ const toOwnedPrediction = ({ userId, createdAt, ...row }: OwnedPredictionRow): O
   createdAt,
 });
 
+const IS_DOUBLE = Prisma.sql`EXISTS (
+    SELECT 1 FROM prediction_doubles d WHERE d.user_id = p.user_id AND d.match_id = p.match_id
+  ) AS "isDouble"`;
+
+const PREDICTION_COLUMNS = Prisma.sql`
+  p.id::text, p.match_id::text AS "matchId", p.status::text, p.revision, p.updated_at AS "updatedAt",
+  pick.home_score AS home, pick.away_score AS away, motm.player_id::text AS "motmPlayerId", ${IS_DOUBLE}`;
+
 const OWNED_PREDICTION_COLUMNS = Prisma.sql`
   p.id::text, p.user_id::text AS "userId", p.match_id::text AS "matchId", p.status::text, p.revision,
   p.created_at AS "createdAt", p.updated_at AS "updatedAt", pick.home_score AS home, pick.away_score AS away,
-  motm.player_id::text AS "motmPlayerId"`;
+  motm.player_id::text AS "motmPlayerId", ${IS_DOUBLE}`;
 
 /** Every prediction has its score pick; the MOTM pick is optional (ADR-0037). */
 const PICK_JOINS = Prisma.sql`
@@ -52,18 +62,23 @@ const PICK_JOINS = Prisma.sql`
 export class PrismaPredictionRepository implements PredictionRepository {
   constructor(private readonly txHost: TransactionHost<TransactionalAdapterPrisma<PrismaService>>) {}
 
-  async lockMatchIfPredictable(matchId: string): Promise<boolean> {
-    const rows = await this.txHost.tx.$queryRaw<{ id: string }[]>`
-      SELECT id::text FROM matches
+  async lockMatchIfPredictable(matchId: string): Promise<{ kickoffAt: Date } | null> {
+    const rows = await this.txHost.tx.$queryRaw<{ kickoffAt: Date }[]>`
+      SELECT kickoff_at AS "kickoffAt" FROM matches
       WHERE id = ${matchId}::uuid AND status = 'SCHEDULED' AND kickoff_at > now()
       FOR SHARE`;
-    return rows.length === 1;
+    return rows[0] ?? null;
+  }
+
+  async hasMatchKickedOff(matchId: string): Promise<boolean> {
+    const rows = await this.txHost.tx.$queryRaw<{ kickedOff: boolean }[]>`
+      SELECT kickoff_at <= now() AS "kickedOff" FROM matches WHERE id = ${matchId}::uuid FOR SHARE`;
+    return rows[0]?.kickedOff ?? false;
   }
 
   async findForUpdate({ userId, matchId }: PredictionKey): Promise<StoredPrediction | null> {
     const rows = await this.txHost.tx.$queryRaw<PredictionRow[]>`
-      SELECT p.id::text, p.match_id::text AS "matchId", p.status::text, p.revision, p.updated_at AS "updatedAt",
-             pick.home_score AS home, pick.away_score AS away, motm.player_id::text AS "motmPlayerId"
+      SELECT ${PREDICTION_COLUMNS}
       FROM predictions p
       ${PICK_JOINS}
       WHERE p.user_id = ${userId}::uuid AND p.match_id = ${matchId}::uuid
@@ -115,12 +130,48 @@ export class PrismaPredictionRepository implements PredictionRepository {
 
   async findOwn({ userId, matchId }: PredictionKey): Promise<StoredPrediction | null> {
     const rows = await this.txHost.tx.$queryRaw<PredictionRow[]>`
-      SELECT p.id::text, p.match_id::text AS "matchId", p.status::text, p.revision, p.updated_at AS "updatedAt",
-             pick.home_score AS home, pick.away_score AS away, motm.player_id::text AS "motmPlayerId"
+      SELECT ${PREDICTION_COLUMNS}
       FROM predictions p
       ${PICK_JOINS}
       WHERE p.user_id = ${userId}::uuid AND p.match_id = ${matchId}::uuid`;
     return rows.length === 1 ? toPrediction(rows[0]) : null;
+  }
+
+  async listOwnPredictionsForMatches(userId: string, matchIds: readonly string[]): Promise<StoredPrediction[]> {
+    if (matchIds.length === 0) return [];
+    const rows = await this.txHost.tx.$queryRaw<PredictionRow[]>`
+      SELECT ${PREDICTION_COLUMNS}
+      FROM predictions p
+      ${PICK_JOINS}
+      WHERE p.user_id = ${userId}::uuid AND p.match_id = ANY(${[...matchIds]}::uuid[])`;
+    return rows.map(toPrediction);
+  }
+
+  async findDoubleMatchForUpdate({ userId, weekStartsAt }: WeekDoubleKey): Promise<string | null> {
+    const rows = await this.txHost.tx.$queryRaw<{ matchId: string }[]>`
+      SELECT match_id::text AS "matchId" FROM prediction_doubles
+      WHERE user_id = ${userId}::uuid AND week_starts_at = ${weekStartsAt}
+      FOR UPDATE`;
+    return rows[0]?.matchId ?? null;
+  }
+
+  async insertDoubleIfAbsent({ userId, weekStartsAt }: WeekDoubleKey, matchId: string): Promise<boolean> {
+    const inserted = await this.txHost.tx.$executeRaw`
+      INSERT INTO prediction_doubles (user_id, week_starts_at, match_id, set_at)
+      VALUES (${userId}::uuid, ${weekStartsAt}, ${matchId}::uuid, now())
+      ON CONFLICT (user_id, week_starts_at) DO NOTHING`;
+    return inserted === 1;
+  }
+
+  async moveDouble({ userId, weekStartsAt }: WeekDoubleKey, matchId: string): Promise<void> {
+    await this.txHost.tx.$executeRaw`
+      UPDATE prediction_doubles SET match_id = ${matchId}::uuid, set_at = now()
+      WHERE user_id = ${userId}::uuid AND week_starts_at = ${weekStartsAt}`;
+  }
+
+  async removeDouble({ userId, matchId }: PredictionKey): Promise<void> {
+    await this.txHost.tx.$executeRaw`
+      DELETE FROM prediction_doubles WHERE user_id = ${userId}::uuid AND match_id = ${matchId}::uuid`;
   }
 
   async listPredictionsOfUsersForMatch(

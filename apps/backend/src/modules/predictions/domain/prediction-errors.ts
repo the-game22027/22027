@@ -64,3 +64,23 @@ export class PredictionOwnerNotFoundError extends DomainError {
     super('There is no such player.');
   }
 }
+
+/** 03 §1.6: only offered matches, this week up to tomorrow, can be predicted. */
+export class MatchNotOfferedError extends DomainError {
+  readonly code = 'MATCH_NOT_OFFERED';
+  readonly kind = 'CONFLICT';
+
+  constructor() {
+    super('This match is not one of the matches to predict this week.');
+  }
+}
+
+/** DEC-104: the week's double cannot leave a match that has kicked off. */
+export class DoubleAlreadyUsedError extends DomainError {
+  readonly code = 'DOUBLE_ALREADY_USED';
+  readonly kind = 'CONFLICT';
+
+  constructor() {
+    super("This week's double is on a match that has already kicked off.");
+  }
+}

@@ -2,11 +2,11 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
-import { createFixtureWorld } from '../support/football';
+import { createFixtureWorld, soon } from '../support/football';
 import { bearer, devSignIn, type SignedIn } from '../support/sign-in';
 import { createApiTestApp } from '../support/test-app';
 
-const FUTURE = '2040-01-01T20:00:00Z';
+const FUTURE = soon();
 const PAST = '2020-01-01T20:00:00Z';
 const exact = (home: unknown, away: unknown) => ({ picks: [{ type: 'EXACT_SCORE', home, away }] });
 
@@ -169,5 +169,37 @@ describe('predictions API (e2e)', () => {
       .set(...bearer(stranger))
       .expect(404);
     expect(codeOf(refused)).toBe('USER_NOT_FOUND');
+  });
+
+  it('lists the prediction week with my prediction and the double (03 §1.6)', async () => {
+    const matchId = await futureMatch();
+    const saved = await put(matchId, { ...exact(1, 1), isDouble: true }).expect(200);
+    expect(saved.body).toMatchObject({ isDouble: true });
+
+    const res = await request(app.getHttpServer())
+      .get('/v1/prediction-week')
+      .set(...bearer(session))
+      .expect(200);
+    const body = res.body as {
+      weekStartsOn: string;
+      today: string;
+      lastDay: string;
+      timezone: string;
+      days: { date: string; matches: { match: { id: string }; prediction: { isDouble: boolean } | null }[] }[];
+    };
+    expect(body.timezone).toBe('Africa/Cairo');
+    expect(body.days[0]?.date).toBe(body.weekStartsOn);
+    expect(body.days.at(-1)?.date).toBe(body.lastDay);
+    expect(body.days.at(-2)?.date).toBe(body.today);
+    const entry = body.days.flatMap((day) => day.matches).find((item) => item.match.id === matchId);
+    expect(entry?.prediction).toMatchObject({
+      isDouble: true,
+      picks: [{ type: 'EXACT_SCORE', home: 1, away: 1 }, expect.anything()],
+    });
+  });
+
+  it('refuses a match that is not offered (MATCH_NOT_OFFERED)', async () => {
+    const match = await world.createMatch(FUTURE, { offered: false });
+    expect(codeOf(await put(match.id, exact(1, 0)).expect(409))).toBe('MATCH_NOT_OFFERED');
   });
 });
