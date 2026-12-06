@@ -2,15 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/game_accents.dart';
 import 'package:the_game/core/design/games/art/game_art.dart';
 import 'package:the_game/core/design/games/game_wordmark.dart';
+import 'package:the_game/core/design/games/kinetic/kinetic_scripts.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/game_type.dart';
 
-/// Behind the setup (artboard `GameSetupNext`): the night with the game's colour glowing at the top.
+/// Behind the setup: the night with the game's colour glowing at the top, and the game's scene
+/// (its word playing the game) in that glow, part of the world, not a card (PO, 2026-12-06). The
+/// world never moves: the page scrolls over it.
 class GameSetupBackdrop extends StatelessWidget {
   const GameSetupBackdrop({required this.gameType, super.key});
 
   final GameType gameType;
+
+  /// How tall the scene stands under the back button; the page leaves this much room for it.
+  static const sceneHeight = 210.0;
+
+  /// The back button's row above the scene.
+  static const sceneTop = 56.0;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
@@ -27,38 +36,34 @@ class GameSetupBackdrop extends StatelessWidget {
           stops: const [0, 0.55],
         ),
       ),
-    ),
-  );
-}
-
-/// The game's animated scene in its own frame; nothing is laid over it.
-class GameSetupHero extends StatelessWidget {
-  const GameSetupHero({required this.gameType, super.key});
-
-  final GameType gameType;
-
-  static const height = 196.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = findGameAccentColor(gameType);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: accent.withValues(alpha: 0.45)),
-        boxShadow: [
-          BoxShadow(color: accent.withValues(alpha: 0.08), spreadRadius: 4),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(23),
-        child: SizedBox(
-          height: height,
-          child: GameArt(gameType: gameType),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + sceneTop,
+          ),
+          child: SizedBox(
+            height: sceneHeight,
+            // The scene melts into the night at its foot instead of ending on a line.
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              // Only the mask's opacity counts, not its colour.
+              shaderCallback: (bounds) => LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  NightMatchColors.ink,
+                  NightMatchColors.ink.withValues(alpha: 0),
+                ],
+                stops: const [0.6, 1],
+              ).createShader(bounds),
+              child: GameArt(gameType: gameType, hasGround: false),
+            ),
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Who the game is: its logo, its name and one line.
@@ -83,16 +88,21 @@ class GameSetupIdentity extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(
-              child: SizedBox(
-                height: 56,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: GameWordmark(gameType: gameType, scale: 0.82),
+            // A game whose scene is its moving word does not write its logo again.
+            if (hasMovingWord(gameType))
+              const Spacer()
+            else ...[
+              Expanded(
+                child: SizedBox(
+                  height: 56,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: GameWordmark(gameType: gameType, scale: 0.82),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
+              const SizedBox(width: 12),
+            ],
             ExcludeSemantics(
               child: Text(
                 name,

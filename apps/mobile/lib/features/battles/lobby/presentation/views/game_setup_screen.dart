@@ -21,7 +21,7 @@ import 'package:the_game/features/battles/lobby/presentation/widgets/game_setup_
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_topic_row.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// What a game card opens (artboard `GameSetupNext`): the game's scene, logo and name, three facts,
+/// What a game card opens (artboard `GameSetupNext`): the game's scene in the background, its name, three facts,
 /// how it plays, then the rounds, topics and level to customize before a room with just this game
 /// is made.
 class GameSetupScreen extends ConsumerWidget {
@@ -64,15 +64,13 @@ class GameSetupScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Back · scene · logo and name · facts · how it plays · the choices (artboard
-            // `GameSetupNext`); every block in its own place, nothing over the scene.
+            // Back · the scene in the world behind · name · facts · how it plays · the choices.
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: BackIconButton(onPressed: () => context.pop()),
             ),
-            const SizedBox(height: MatchSpacing.large),
-            GameSetupHero(gameType: gameType),
-            const SizedBox(height: MatchSpacing.large),
+            // The scene is in the world behind; the page leaves it room.
+            const SizedBox(height: GameSetupBackdrop.sceneHeight - 8),
             GameSetupIdentity(
               gameType: gameType,
               name: guide.name,
