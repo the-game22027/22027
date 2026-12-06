@@ -3,6 +3,7 @@ import 'package:the_game/core/design/games/art/game_art.dart';
 import 'package:the_game/core/design/games/game_card_hook.dart';
 import 'package:the_game/core/design/games/game_card_parts.dart';
 import 'package:the_game/core/design/games/game_wordmark.dart';
+import 'package:the_game/core/design/games/kinetic/kinetic_scripts.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/game_type.dart';
@@ -30,6 +31,7 @@ class GameCard extends StatelessWidget {
 
   static const height = 252.0;
   static const _artHeight = 112.0;
+  static const _logoLineHeight = 34.0;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +59,10 @@ class GameCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SizedBox(
-                        height: _artHeight,
+                        // The word in the scene is the logo: the scene takes the logo's line.
+                        height: hasMovingWord(gameType)
+                            ? _artHeight + _logoLineHeight
+                            : _artHeight,
                         child: GameArt(gameType: gameType),
                       ),
                       const Divider(
@@ -113,7 +118,8 @@ class GameCard extends StatelessWidget {
 }
 
 /// The logo on its own line (shrunk to fit, never cut) and the game's name under it. A wide card
-/// gives the logo a bigger [logoScale] and [logoHeight].
+/// gives the logo a bigger [logoScale] and [logoHeight]. A game whose scene is its moving word
+/// shows the name alone.
 class GameCardTitle extends StatelessWidget {
   const GameCardTitle({
     required this.gameType,
@@ -132,13 +138,14 @@ class GameCardTitle extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      SizedBox(
-        height: logoHeight,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: GameWordmark(gameType: gameType, scale: logoScale),
+      if (!hasMovingWord(gameType))
+        SizedBox(
+          height: logoHeight,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: GameWordmark(gameType: gameType, scale: logoScale),
+          ),
         ),
-      ),
       Text(
         name,
         maxLines: 1,
