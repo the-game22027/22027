@@ -116,8 +116,11 @@ describe('FORGED against the bot (e2e, 08 §26)', () => {
     const roundNo = start.data['roundNo'] as number;
     const forgeEvent = await player.waitFor('forged:forge');
     const forgeCard = forgeEvent.data['card'] as CardView;
-    const cardIndex = forgeCard.title.startsWith('Final 0') ? 0 : 1;
-    const truth = fixture.cards[cardIndex];
+    // The card is found by a player on it, not by its title: the title comes in the player's
+    // language, and the runner hands out the two cards in a random order.
+    const truth = fixture.cards.find(
+      (card) => card.away.starters[1]?.names.en === forgeCard.lineups.away.starters[1]?.player.name,
+    );
     if (!truth) throw new Error('a card');
     expect(forgeEvent.data['forgeableSlotIds']).not.toContain('H0');
     expect(forgeEvent.data['forgeableSlotIds']).toEqual(expect.arrayContaining(['G1S', 'G1A', 'H3', 'HC', 'AC']));
