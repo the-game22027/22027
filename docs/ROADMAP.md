@@ -87,6 +87,7 @@ Changes vs the original proposed order, and why:
 | PR | Scope | Learning cards |
 |---|---|---|
 | P3.1 Submit | `predictions`, `prediction_picks`, `prediction_revisions`; `PUT` and `GET /v1/matches/{id}/prediction`; database-clock lock; kickoff concurrency tests | Database clock for deadlines, shared vs exclusive locks |
+| P3.1b Prediction week | Offered matches by config rules (`prediction_offered_matches`), the week window (Saturday, Cairo; up to tomorrow), `GET /v1/prediction-week`, `MATCH_NOT_OFFERED`, the weekly double (`prediction_doubles`, `isDouble`); 03 §1.6, ADR-0039 | Lazy materialization, idempotent inserts |
 | P3.2 Scoring | `scoring_rule_sets`, `PredictionScorer`, scoring job on `MatchFinished` and `MatchResultCorrected`, `prediction_scores`, `GET /v1/me/predictions` | To be named with the PR |
 | P3.3 Ledger + voiding | `points` module, recording and superseding, void and carry-over policies, P3 exit e2e | To be named with the PR |
 
