@@ -2,12 +2,16 @@ import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
 import 'package:the_game/features/battles/games/reveal/domain/events/reveal_events.dart';
 
-/// An answer as shown back by the server: an entity, or a number for `NUMBER` rounds.
+/// An answer as shown back by the server: a localized entity, a number for `NUMBER` rounds,
+/// or the player's typed text when a wrong guess did not match a catalog entity.
 class ShownAnswer {
-  const ShownAnswer({this.entity, this.number});
+  const ShownAnswer({this.entity, this.number, this.text});
 
   final EntityRef? entity;
   final num? number;
+  final String? text;
+
+  String? get displayLabel => entity?.name ?? number?.toString() ?? text;
 }
 
 /// What the round expects: a name of one kind (`PLAYER`, `CLUB`, …), typed as text, or a

@@ -1,40 +1,149 @@
 import 'package:flutter/material.dart';
 
-import 'package:the_game/core/design/components/pill.dart';
 import 'package:the_game/core/design/match_spacing.dart';
-import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/reveal/domain/models/reveal_round.dart';
-import 'package:the_game/l10n/generated/app_localizations.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_question_text.dart';
 
 /// Whether the reveal is running, stopped by a buzz, or going on after a wrong answer.
 enum BuzzerRevealFlow { running, paused, goingOn }
 
-/// The question as far as it is revealed, the rest as grey bars (artboards `BuzzerReveal`,
-/// `BuzzerAnswering`, `BuzzerRivalWrong`). Accent edge while I hold the buzz.
-class BuzzerQuestionCard extends StatelessWidget {
+/// The question streaming smoothly character by character as each server clue arrives,
+/// with grey bars for the remaining steps. Pauses in place when someone buzzes.
+class BuzzerQuestionCard extends StatefulWidget {
   const BuzzerQuestionCard({
     required this.round,
     this.flow = BuzzerRevealFlow.running,
     this.isHighlighted = false,
+    this.revealIntervalMs,
     super.key,
   });
 
   final RevealRound round;
   final BuzzerRevealFlow flow;
   final bool isHighlighted;
+  final int? revealIntervalMs;
 
-  /// Widths of the hidden steps, so the bar line looks like words of different lengths.
-  static const _hiddenWidths = [96.0, 80.0, 64.0, 72.0, 88.0, 84.0];
+  @override
+  State<BuzzerQuestionCard> createState() => _BuzzerQuestionCardState();
+}
+
+class _BuzzerQuestionCardState extends State<BuzzerQuestionCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late int _fromChars;
+  late int _targetChars;
+
+  String get _fullText => widget.round.revealedClues.join(' ');
+  int get _fullCharCount => _fullText.characters.length;
+
+  int get _visibleCharCount {
+    if (_fromChars >= _targetChars) return _targetChars;
+    return (_fromChars + ((_targetChars - _fromChars) * _controller.value))
+        .floor()
+        .clamp(0, _targetChars);
+  }
+
+  bool get _animationsOff => WidgetsBinding
+      .instance
+      .platformDispatcher
+      .accessibilityFeatures
+      .disableAnimations;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this);
+    final total = _fullCharCount;
+    // Animate clue 1 from zero on live start; static/resync mounts with 2+ clues show at once.
+    final shouldAnimateFirst =
+        widget.round.revealedClues.length == 1 &&
+        widget.flow != BuzzerRevealFlow.paused &&
+        !_animationsOff;
+    if (shouldAnimateFirst) {
+      _fromChars = 0;
+      _targetChars = total;
+      _startTyping(total);
+    } else {
+      _fromChars = total;
+      _targetChars = total;
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant BuzzerQuestionCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final newTotal = _fullCharCount;
+    if (widget.round.roundNo != oldWidget.round.roundNo) {
+      _controller.stop();
+      _fromChars = 0;
+      _targetChars = newTotal;
+      if (newTotal > 0 &&
+          widget.flow != BuzzerRevealFlow.paused &&
+          !_animationsOff) {
+        _startTyping(newTotal);
+      } else {
+        _fromChars = newTotal;
+        _controller.value = 1;
+      }
+      return;
+    }
+
+    if (widget.round.revealedClues.length >
+        oldWidget.round.revealedClues.length) {
+      final current = _visibleCharCount;
+      _fromChars = current;
+      _targetChars = newTotal;
+      if (_animationsOff) {
+        _fromChars = newTotal;
+        _controller.value = 1;
+      } else if (widget.flow != BuzzerRevealFlow.paused) {
+        _startTyping(newTotal - current);
+      }
+      return;
+    }
+
+    if (widget.flow == BuzzerRevealFlow.paused &&
+        oldWidget.flow != BuzzerRevealFlow.paused) {
+      _fromChars = _visibleCharCount;
+      _controller
+        ..stop()
+        ..value = 0;
+    } else if (widget.flow != BuzzerRevealFlow.paused &&
+        oldWidget.flow == BuzzerRevealFlow.paused &&
+        _fromChars < _targetChars) {
+      _startTyping(_targetChars - _fromChars);
+    }
+  }
+
+  void _startTyping(int charsToReveal) {
+    if (charsToReveal <= 0) {
+      _fromChars = _targetChars;
+      _controller.value = 1;
+      return;
+    }
+    final intervalMs = widget.revealIntervalMs;
+    final targetMs = intervalMs != null
+        ? (intervalMs * 0.88).round().clamp(
+            charsToReveal * 28,
+            charsToReveal * 75,
+          )
+        : charsToReveal * 45;
+    _controller
+      ..duration = Duration(milliseconds: targetMs.clamp(220, 2200))
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final shown = round.revealedClues.length;
-    final counter = Text(
-      l10n.battleBuzzerRevealed(shown, round.stepCount),
-      style: context.matchText.caption.copyWith(color: NightMatchColors.muted),
-    );
+    final shown = widget.round.revealedClues.length;
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -44,86 +153,36 @@ class BuzzerQuestionCard extends StatelessWidget {
           color: NightMatchColors.card,
           borderRadius: BorderRadius.circular(MatchRadius.card),
           border: Border.all(
-            color: isHighlighted
+            color: widget.isHighlighted
                 ? NightMatchColors.accent
                 : NightMatchColors.line,
-            width: isHighlighted ? 1.5 : 1,
+            width: widget.isHighlighted ? 1.5 : 1,
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: switch (flow) {
-                BuzzerRevealFlow.running => [
-                  counter,
-                  _StepDots(shown, round.stepCount),
-                ],
-                BuzzerRevealFlow.paused => [
-                  Pill(label: l10n.battleBuzzerPaused),
-                  counter,
-                ],
-                BuzzerRevealFlow.goingOn => [
-                  Pill(
-                    label: l10n.battleBuzzerGoingOn,
-                    color: NightMatchColors.right,
-                    dotColor: NightMatchColors.right,
-                  ),
-                  counter,
-                ],
-              },
+            BuzzerQuestionHeader(
+              flow: widget.flow,
+              shownSteps: shown,
+              totalSteps: widget.round.stepCount,
             ),
             const SizedBox(height: MatchSpacing.large),
-            Wrap(
-              spacing: 10,
-              runSpacing: MatchSpacing.small,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (final clue in round.revealedClues)
-                  Text(
-                    clue,
-                    style: context.matchText.title.copyWith(fontSize: 24),
-                  ),
-                for (var step = shown; step < round.stepCount; step++)
-                  Container(
-                    width: _hiddenWidths[step % _hiddenWidths.length],
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: NightMatchColors.raised,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ),
-              ],
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) => BuzzerStreamingText(
+                visibleText: _fullText.characters
+                    .take(_visibleCharCount)
+                    .toString(),
+                isTyping:
+                    _controller.isAnimating && _visibleCharCount < _targetChars,
+                shownSteps: shown,
+                totalSteps: widget.round.stepCount,
+              ),
             ),
           ],
         ),
       ),
     );
   }
-}
-
-class _StepDots extends StatelessWidget {
-  const _StepDots(this.shown, this.total);
-
-  final int shown;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (var step = 0; step < total; step++)
-        Container(
-          width: 14,
-          height: 4,
-          margin: const EdgeInsetsDirectional.only(start: MatchSpacing.tiny),
-          decoration: BoxDecoration(
-            color: step < shown
-                ? NightMatchColors.accent
-                : NightMatchColors.line,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-    ],
-  );
 }

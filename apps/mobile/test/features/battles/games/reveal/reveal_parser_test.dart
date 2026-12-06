@@ -31,6 +31,12 @@ void main() {
       }).answer?.number,
       2010,
     );
+    expect(
+      parse({
+        'answer': {'text': 'ابو تريكة'},
+      }).answer?.displayLabel,
+      'ابو تريكة',
+    );
     expect(parse({}).answer, isNull);
   });
 }

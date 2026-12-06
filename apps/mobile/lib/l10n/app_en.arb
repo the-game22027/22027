@@ -3057,6 +3057,28 @@
   "@battleLostTitle": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."
   },
+  "battleBuzzerPlayerSaid": "Said: {answer}",
+  "@battleBuzzerPlayerSaid": {
+    "description": "What another player answered on the buzzer round result.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "battleBuzzerYouSaid": "You said: {answer}",
+  "@battleBuzzerYouSaid": {
+    "description": "What the signed-in player answered on the buzzer round result.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "battleRoomReadyTitle": "Room ready!",
+  "@battleRoomReadyTitle": {
+    "description": "Heading on the ready screen before a private room battle starts."
+  },
   "battleMatchFoundTitle": "Opponent found!",
   "@battleMatchFoundTitle": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."

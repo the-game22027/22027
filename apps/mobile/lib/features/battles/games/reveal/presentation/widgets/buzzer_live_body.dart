@@ -93,6 +93,7 @@ class BuzzerLiveBody extends ConsumerWidget {
       ),
       BuzzerRoundOver() || BuzzerWaiting() => throw StateError('not live'),
     };
+    final intervalMs = battle.publicConfig['revealIntervalMs'];
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 24),
       children: [
@@ -100,6 +101,7 @@ class BuzzerLiveBody extends ConsumerWidget {
           round: round,
           flow: flow,
           isHighlighted: moment is BuzzerAnswering,
+          revealIntervalMs: intervalMs is num ? intervalMs.toInt() : null,
         ),
         if (notice != null) ...[
           const SizedBox(height: MatchSpacing.extraLarge),
@@ -119,7 +121,7 @@ String _describeRivalWrong(
 ) {
   final name = nameOf(wrong.participantId);
   if (wrong.hasTimedOut) return l10n.battleBuzzerRivalTimedOut(name);
-  final said = wrong.answer?.entity?.name ?? wrong.answer?.number?.toString();
+  final said = wrong.answer?.displayLabel;
   return said == null
       ? l10n.battleBuzzerRivalWrongNoAnswer(name)
       : l10n.battleBuzzerRivalWrong(name, said);
@@ -128,7 +130,7 @@ String _describeRivalWrong(
 String _describeMyWrong(AppLocalizations l10n, WrongAnswerGiven? wrong) {
   if (wrong == null) return l10n.battleBuzzerMyWrongNoAnswer;
   if (wrong.hasTimedOut) return l10n.battleBuzzerMyTimedOut;
-  final said = wrong.answer?.entity?.name ?? wrong.answer?.number?.toString();
+  final said = wrong.answer?.displayLabel;
   return said == null
       ? l10n.battleBuzzerMyWrongNoAnswer
       : l10n.battleBuzzerMyWrong(said);
