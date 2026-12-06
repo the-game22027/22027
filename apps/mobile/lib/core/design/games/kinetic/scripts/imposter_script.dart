@@ -5,10 +5,11 @@ import 'package:flutter/painting.dart';
 
 import 'package:the_game/core/design/games/kinetic/kinetic_motion.dart';
 import 'package:the_game/core/design/games/kinetic/kinetic_script.dart';
+import 'package:the_game/core/design/games/kinetic/props/football_props.dart';
 import 'package:the_game/core/design/games/kinetic/word_layout.dart';
 
-/// IMPOSTER: one letter starts to shake, every other letter leans away from it, and a light falls
-/// on it: everyone knows the player but one, and the room finds who.
+/// IMPOSTER: one letter starts to shake, every other letter leans away from it, it fills in, and
+/// the referee shows it the red card: everyone knows the player but one, and the room finds who.
 class ImposterScript extends KineticScript {
   const ImposterScript();
 
@@ -89,6 +90,35 @@ class ImposterScript extends KineticScript {
     canvas
       ..restore()
       ..restore();
+  }
+
+  /// The peak: the referee's red card goes up over the S, held there, then down.
+  @override
+  void paintOver(Canvas canvas, WordLayout word, double t, Color accent) {
+    if (t < _caught - 0.02 || t >= _released) return;
+    final suspect = word.letters[_suspect];
+    final up = KineticMotion.snap.transform(
+      findProgressBetween(t, _caught - 0.02, _caught + 0.04),
+    );
+    final down = KineticMotion.windUp.transform(
+      findProgressBetween(t, _releaseStart, _released),
+    );
+    final swing = KineticMotion.settle.transform(
+      findProgressBetween(t, _caught - 0.02, _caught + 0.12),
+    );
+    final width = suspect.size.width * 0.85;
+    final raised = suspect.bounds.top - width * 0.45;
+    final lowered = suspect.bounds.top + width * 1.2;
+    paintRefereeCard(
+      canvas,
+      Offset(
+        suspect.center.dx + suspect.size.width * 0.5,
+        lowered + (raised - lowered) * up + 30 * down,
+      ),
+      width,
+      -0.45 + 0.6 * swing,
+      opacity: up * (1 - down),
+    );
   }
 }
 

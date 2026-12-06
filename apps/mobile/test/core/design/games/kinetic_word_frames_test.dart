@@ -8,7 +8,7 @@ const _games = [GameType.buzzer, GameType.vault, GameType.imposter];
 
 /// The moments of the loop on the sheet: rest (what reduced motion shows), the build-up, the
 /// peak and the settle.
-const _moments = [0.3, 0.46, 0.56, 0.62, 0.7, 0.8];
+const _moments = [0.3, 0.46, 0.53, 0.58, 0.66, 0.76];
 
 void main() {
   testWidgets('every word plays its game: six moments of each loop', (
