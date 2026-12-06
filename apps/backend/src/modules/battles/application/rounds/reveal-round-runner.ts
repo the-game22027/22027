@@ -31,12 +31,18 @@ interface BotRound {
   status: 'WAITING' | 'SCHEDULED' | 'DONE';
 }
 
+interface SubmittedRoundAnswer {
+  answer: JudgedAnswer;
+  isCorrect: boolean;
+}
+
 /** A reveal-and-buzz round: BUZZER, CAREER, WHO_IS_PLAYER (08 §3.1). */
 export class RevealRoundRunner implements RoundRunner {
   private readonly rules: RevealAndBuzzRules;
   private state: RevealRoundState | null = null;
   private stepsByLocale: Partial<Record<Locale, string[]>> = {};
   private names: EntityNames = new Map();
+  private readonly submittedAnswers = new Map<ParticipantId, SubmittedRoundAnswer>();
   private readonly bots = new Map<ParticipantId, BotRound>();
 
   constructor(
@@ -117,7 +123,11 @@ export class RevealRoundRunner implements RoundRunner {
     if (rejection) return rejection.code;
     const judged = await this.judgeAnswer(answer);
     if (typeof judged === 'string') return judged;
-    return this.applyRevealCommand(from, { type: 'ANSWER', ...judged });
+    await this.ensureEntityNameLoaded(judged.answer);
+    this.submittedAnswers.set(from, { answer: judged.answer, isCorrect: judged.verdict === 'CORRECT' });
+    const commandError = await this.applyRevealCommand(from, { type: 'ANSWER', ...judged });
+    if (commandError !== null) this.submittedAnswers.delete(from);
+    return commandError;
   }
 
   /** The judged answer and its verdict, or the ack's error code. */
@@ -176,6 +186,12 @@ export class RevealRoundRunner implements RoundRunner {
   private revealFor(viewer: Parameters<RoundRunner['snapshotFor']>[0]): Record<string, unknown> {
     const { body } = this.content;
     const answerId = this.content.acceptedAnswers[0]?.entityIds[0];
+    const playerAnswers: Record<string, unknown> = {};
+    for (const [participantId, submitted] of this.submittedAnswers) {
+      if (!submitted.isCorrect && !this.settings.showWrongAnswers) continue;
+      const shown = this.formatShownAnswer(submitted.answer, viewer);
+      if (shown !== null) playerAnswers[participantId] = shown;
+    }
     return {
       steps: this.stepsByLocale[viewer.locale] ?? [],
       answer:
@@ -184,10 +200,28 @@ export class RevealRoundRunner implements RoundRunner {
           : answerId
             ? entityRef(this.names, answerId, viewer)
             : null,
+      ...(Object.keys(playerAnswers).length > 0 ? { playerAnswers } : {}),
       ...(body.gameType === 'BUZZER' && body.explanation?.[viewer.locale]
         ? { explanation: body.explanation[viewer.locale] }
         : {}),
     };
+  }
+
+  private async ensureEntityNameLoaded(answer: JudgedAnswer | null): Promise<void> {
+    const entityId = answer && 'entityId' in answer ? answer.entityId : null;
+    if (!entityId || this.names.has(entityId)) return;
+    const extra = await loadEntityNames(this.host.catalog, [entityId]);
+    for (const [id, localized] of extra) this.names.set(id, localized);
+  }
+
+  private formatShownAnswer(
+    answer: JudgedAnswer,
+    viewer: Parameters<RoundRunner['snapshotFor']>[0],
+  ): Record<string, unknown> | null {
+    if ('number' in answer) return { number: answer.number };
+    if (answer.entityId) return entityRef(this.names, answer.entityId, viewer);
+    const typedText = answer.text?.trim();
+    return typedText ? { text: typedText } : null;
   }
 
   private async emitEvent(event: RevealEvent): Promise<void> {
@@ -215,19 +249,19 @@ export class RevealRoundRunner implements RoundRunner {
           answerDeadlineAt: event.answerDeadlineAt.toISOString(),
         }));
       case 'WRONG_ANSWER': {
-        // Only a named entity or a number is shown: the typed text never reaches other players (ADR-0021).
+        // Known entities show their localized name; unmatched typed text is shown as `{ text }` so opponents see
+        // what was guessed when `showWrongAnswers` is on (DEC-60, PO 2026-12-05).
         const answer = event.answer;
-        const shownEntityId = answer && 'entityId' in answer ? answer.entityId : null;
-        const names = shownEntityId
-          ? await loadEntityNames(this.host.catalog, [shownEntityId])
-          : (new Map() as EntityNames);
-        return this.host.emit('round:wrong', (viewer) => ({
-          roundNo: event.roundNo,
-          participantId: event.participantId,
-          ...(shownEntityId ? { answer: entityRef(names, shownEntityId, viewer) } : {}),
-          ...(answer && 'number' in answer ? { answer: { number: answer.number } } : {}),
-          timedOut: event.timedOut,
-        }));
+        await this.ensureEntityNameLoaded(answer);
+        return this.host.emit('round:wrong', (viewer) => {
+          const shown = answer ? this.formatShownAnswer(answer, viewer) : null;
+          return {
+            roundNo: event.roundNo,
+            participantId: event.participantId,
+            ...(shown ? { answer: shown } : {}),
+            timedOut: event.timedOut,
+          };
+        });
       }
       case 'RESUMED':
         return this.host.emit('round:resumed', () => ({

@@ -112,7 +112,7 @@
       "firstMover": "NONE",
       "enabled": true,
       "roundCount": 5,
-      "revealIntervalMs": 2500,
+      "revealIntervalMs": 1800,
       "resumeDelayMs": 1500,
       "answerWindowMs": 8000,
       "finalWindowMs": 5000,
