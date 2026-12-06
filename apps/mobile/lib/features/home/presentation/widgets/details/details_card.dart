@@ -4,8 +4,9 @@ import 'package:the_game/core/design/components/solid_card.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 
-/// A details section: a solid card with its title, an optional trailing badge, and an optional
-/// full-width inline subtitle directly below the title (never squeezed into a narrow column).
+/// Every section of the details screen: one solid card, the title on the first line with an
+/// optional badge at its end, the caption under it at full width, then the content. Nothing is
+/// ever cut: long text wraps.
 class DetailsCard extends StatelessWidget {
   const DetailsCard({
     required this.title,
@@ -48,7 +49,7 @@ class DetailsCard extends StatelessWidget {
             ],
           ],
         ),
-        if (trailing == null && caption != null) ...[
+        if (caption != null) ...[
           const SizedBox(height: MatchSpacing.tiny),
           Text(
             caption!,

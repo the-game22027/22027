@@ -11,8 +11,9 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../matches_hub_fixtures.dart';
 
-/// The match details screen in the states the canvas draws (`DetailsNextUpcoming`,
-/// `DetailsNextLineups`, `DetailsNextLive`); the finished state is in `home_screens_golden_test`.
+/// The match details screen in every prediction phase: before kickoff (with and without lineups),
+/// locked with no update yet, live, postponed and called off; finished is in
+/// `home_screens_golden_test`.
 Future<void> _pumpDetails(
   WidgetTester tester,
   HubMatchDetailsBundle bundle, {
@@ -30,7 +31,10 @@ Future<void> _pumpDetails(
     ProviderScope(
       key: UniqueKey(),
       retry: (_, _) => null,
-      overrides: [matchesHubRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        matchesHubRepositoryProvider.overrideWithValue(repository),
+        homeClockProvider.overrideWithValue(() => sampleNowUtc),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildNightMatchTheme(),
@@ -114,5 +118,57 @@ void main() {
         matchesGoldenFile('goldens/match_details_live_$suffix.png'),
       );
     });
+
+    testWidgets('kicked off, no update yet: locked with the double ($suffix)', (
+      tester,
+    ) async {
+      final match = _match(
+        isArabic: isArabic,
+        status: HubMatchStatus.scheduled,
+      ).copyWith(isPredictable: false, kickoffAt: DateTime(2026, 11, 24, 19));
+      final bundle = buildUpcomingDetailsBundle(match, isArabic: isArabic);
+      await _pumpDetails(
+        tester,
+        bundle.copyWith(
+          ownPrediction: const HubOwnPrediction(
+            homeGoals: 2,
+            awayGoals: 1,
+            isLocked: true,
+            isDouble: true,
+          ),
+        ),
+        locale: locale,
+        height: 1300,
+      );
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/match_details_locked_$suffix.png'),
+      );
+    });
+
+    for (final (status, name) in [
+      (HubMatchStatus.postponed, 'postponed'),
+      (HubMatchStatus.cancelled, 'called_off'),
+    ]) {
+      testWidgets('$name ($suffix)', (tester) async {
+        final match = _match(isArabic: isArabic, status: status);
+        await _pumpDetails(
+          tester,
+          buildUpcomingDetailsBundle(match, isArabic: isArabic).copyWith(
+            ownPrediction: const HubOwnPrediction(
+              homeGoals: 1,
+              awayGoals: 1,
+              isLocked: true,
+            ),
+          ),
+          locale: locale,
+          height: 1300,
+        );
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/match_details_${name}_$suffix.png'),
+        );
+      });
+    }
   }
 }

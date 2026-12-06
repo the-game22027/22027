@@ -23,7 +23,9 @@ class MatchCardScoreBody extends StatelessWidget {
             : dashColor,
       ),
       MatchCardState.live || MatchCardState.finished => _buildScoreboard(),
-      MatchCardState.postponed || MatchCardState.cancelled => Row(
+      MatchCardState.locked ||
+      MatchCardState.postponed ||
+      MatchCardState.cancelled => Row(
         children: [
           Expanded(
             child: Column(

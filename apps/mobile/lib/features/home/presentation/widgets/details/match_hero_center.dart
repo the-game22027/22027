@@ -51,13 +51,13 @@ class MatchHeroScore extends StatelessWidget {
 
 /// Kickoff time (in the user's local timezone, with period attached) and clean date underneath.
 class MatchHeroKickoff extends StatelessWidget {
-  const MatchHeroKickoff({required this.match, required this.l10n, super.key});
+  const MatchHeroKickoff({required this.match, super.key});
 
   final HubMatch match;
-  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final localKickoff = match.kickoffAt.toLocal();
     final (clock, period) = switch (formatMatchKickoffTime(
       localKickoff,

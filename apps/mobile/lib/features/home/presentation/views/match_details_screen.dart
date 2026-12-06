@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:the_game/core/design/components/message_cards.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/status_views.dart';
@@ -12,14 +11,16 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/worlds/match_details_world.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
+import 'package:the_game/features/home/home_providers.dart';
 import 'package:the_game/features/home/presentation/view_models/match_details_view_model.dart';
 import 'package:the_game/features/home/presentation/view_models/match_prediction_draft.dart';
+import 'package:the_game/features/home/presentation/view_models/prediction_phase.dart';
+import 'package:the_game/features/home/presentation/widgets/details/match_details_header.dart';
 import 'package:the_game/features/home/presentation/widgets/details/match_details_sections_list.dart';
-import 'package:the_game/features/home/presentation/widgets/details/match_details_top_bar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Match details (`DetailsNext*` artboards, `/home/matches/:matchId`): one screen in four states,
-/// over the stadium world lit in the teams' colours.
+/// Match details (`DetailsNext*` artboards, `/home/matches/:matchId`): one layout for every
+/// [PredictionPhase], over the stadium world lit in the teams' colours.
 class MatchDetailsScreen extends ConsumerWidget {
   const MatchDetailsScreen({required this.matchId, super.key});
 
@@ -83,13 +84,19 @@ class MatchDetailsScreen extends ConsumerWidget {
                 math.max(padding.bottom + 14, 132),
               ),
               children: [
-                const MatchDetailsTopBar(),
-                const SizedBox(height: MatchSpacing.huge),
+                MatchDetailsHeader(match: match),
+                // The hero starts under the floodlight lamps; nothing covers a lamp (PO, 2026-11-29).
+                const SizedBox(height: MatchSpacing.huge + MatchSpacing.medium),
                 switch (detailsAsync) {
                   AsyncData(:final value) => MatchDetailsSectionsList(
                     details: value,
+                    phase: findPredictionPhase(
+                      value.match,
+                      ref.watch(homeClockProvider)(),
+                    ),
                     draft: draft,
                     onChangeGoals: draftNotifier.changeGoals,
+                    onToggleDouble: draftNotifier.toggleDouble,
                     onPickManOfTheMatch: draftNotifier.pickManOfTheMatch,
                     onSave: () => unawaited(save()),
                   ),

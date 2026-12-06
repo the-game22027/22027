@@ -15,6 +15,9 @@ abstract class MatchPredictionDraft with _$MatchPredictionDraft {
     required int awayGoals,
     String? motmPlayerId,
 
+    /// This prediction should hold the week's double (DEC-104).
+    @Default(false) bool isDouble,
+
     /// The draft equals what the server last confirmed.
     @Default(false) bool isSaved,
     @Default(false) bool isSaving,
@@ -28,6 +31,7 @@ abstract class MatchPredictionDraft with _$MatchPredictionDraft {
           homeGoals: saved.homeGoals,
           awayGoals: saved.awayGoals,
           motmPlayerId: saved.motmPlayerId,
+          isDouble: saved.isDouble,
           isSaved: true,
         );
 }
@@ -63,6 +67,12 @@ class MatchPredictionDraftNotifier extends Notifier<MatchPredictionDraft?> {
     final draft = state;
     if (draft == null) return;
     state = draft.copyWith(motmPlayerId: playerId, isSaved: false);
+  }
+
+  void toggleDouble() {
+    final draft = state;
+    if (draft == null) return;
+    state = draft.copyWith(isDouble: !draft.isDouble, isSaved: false);
   }
 
   void markSaving({required bool isSaving}) {

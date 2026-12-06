@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_game/features/home/domain/models/hub_detail_models.dart';
 import 'package:the_game/features/home/home_providers.dart';
 import 'package:the_game/features/home/presentation/view_models/match_prediction_draft.dart';
+import 'package:the_game/features/home/presentation/view_models/matches_week_overview.dart';
 
 /// Loads the match details screen (`DetailsNext*` artboards) and saves the prediction draft:
 /// the score and, once the lineups are out, the Man of the Match pick (ADR-0037).
@@ -26,8 +27,11 @@ class MatchDetailsViewModel extends AsyncNotifier<HubMatchDetailsBundle> {
           homeGoals: draft.homeGoals,
           awayGoals: draft.awayGoals,
           motmPlayerId: draft.motmPlayerId,
+          isDouble: draft.isDouble,
         );
     if (!ref.mounted) return false;
+    // The week list shows the pick and where the double sits.
+    ref.invalidate(predictionWeekProvider);
     if (state.value case final latest?) {
       state = AsyncData(latest.copyWith(ownPrediction: saved));
     }
