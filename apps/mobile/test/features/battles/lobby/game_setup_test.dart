@@ -94,20 +94,21 @@ void main() {
 
   testWidgets('no count of questions is shown anywhere', (tester) async {
     await openSetup(tester);
-    // The topics hold 6 and 12 rounds, the levels 3, 2, 1: none of them is on the screen.
-    for (final count in ['6', '12', '7', '3']) {
+    // The topics hold 6 and 12 rounds, the levels 7, 3, 2, 1: none of them is on the screen
+    // (the steps are numbered 1 to 3, so those digits are not checked).
+    for (final count in ['6', '12', '7']) {
       expect(find.text(count), findsNothing);
     }
   });
 
-  testWidgets('back and how to play are icons, their names are tooltips', (
+  testWidgets('back is an icon with a tooltip; how to play is on the page', (
     tester,
   ) async {
     await openSetup(tester);
     expect(find.text('رجوع'), findsNothing);
-    expect(find.text('إزاي تتلعب'), findsNothing);
     expect(find.byTooltip('رجوع'), findsOneWidget);
-    expect(find.byTooltip('إزاي تتلعب'), findsOneWidget);
+    expect(find.byTooltip('إزاي تتلعب'), findsNothing);
+    expect(find.text('إزاي تتلعب'), findsOneWidget);
   });
 
   testWidgets('more rounds grey a level that cannot fill them', (tester) async {
@@ -122,11 +123,13 @@ void main() {
     expect(hard.opacity, 0.4);
   });
 
-  testWidgets('the info button opens how the game plays', (tester) async {
+  testWidgets('the steps of the game and its facts are on the page', (
+    tester,
+  ) async {
     await openSetup(tester);
-    await tester.tap(find.byTooltip('إزاي تتلعب'));
-    await tester.pumpAndSettle();
     expect(find.textContaining('4 أسئلة، وإجابة كل واحد رقم'), findsOneWidget);
+    expect(find.text('لاعيبة'), findsOneWidget);
+    expect(find.text('~5 د'), findsOneWidget);
   });
 
   testWidgets(

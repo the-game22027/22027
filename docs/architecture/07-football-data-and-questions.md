@@ -362,6 +362,7 @@ Test vectors (both implementations must pass them):
 | `BRIDGE` | the 16 clubs of the board | a league when at least `--topic-board-share` of the clubs are in it |
 | `HIGH_PRESS` | the base card | the club's league for a club card, the league for a league card, the competition for an honour card |
 | `RADAR` | the pool | the pool's own topic (a `RADAR` line exists per topic, `08` §22.4) |
+| `FORGED` | the match | its competition (`08` §26.6) |
 | `EXCLUSIVE` | the three lists | as `AUCTION`, for each list; the line gets the tags its lists share |
 | `SIEGE` | the clubs of the board | a league when at least `--topic-board-share` of the board's clubs are in it |
 
@@ -524,6 +525,7 @@ Not used: StatsBomb open data (non-commercial), FBref and SofaScore (scraping fo
 - **No API-Football data** (product owner, 2026-11-30; ADR-0034 on hold): Champions League titles come from finals with lineups and the curated winners table crossed with dated spells (`data/kb_overrides/ucl_winners.csv`), with a reviewed per-player override file for what stays uncertain.
 - **`kb bundle --radar-min-pool 60 --exclusives N --exclusive-min-answers 8`** writes the profiles, the `RADAR` pool lines and the `EXCLUSIVE` lines, and prints the `08` §22.4 measurement. The `EXCLUSIVE` list kind `COMPETITION_COACHES` waits until coaches are in the knowledge base (§5.10 N7 note); the other kinds use our own sources.
 
+**N15 slice: forged match cards (designed 2026-12-05).** For `FORGED` (`08` §26.6): `kb bundle --forged-cards N` (0 = every qualifying match) writes one line per pair of complete match cards (neighbours in difficulty, one card per player) from `core.match`, `core.goal` and `core.lineup_slot`, with the qualification checks and the competition list of `08` §26.6 (`--forged-competitions`, `--forged-min-famous-share`). `kb forged:measure` prints the qualifying matches per competition and stage, read-only. No new source and no KB schema change.
 **N16 slice: club league goals from Wikidata (2026-12-05).** For `SIEGE` (`08` §25.4, §25.6), bundle `dev-0019`:
 - **Qualifiers on `P54`:** `kb ingest` reads `pq:P1351` (goals scored) and `pq:P1350` (matches played) on each senior club spell statement (`core.career_spell.league_goals`, `league_apps`, nullable integers; `NULL` = unknown, never 0; non-numeric blank nodes stored as `NULL`). These are Wikidata's league totals (Wikipedia infobox numbers). Changing the SPARQL query invalidates the spell query cache once on the next `kb ingest`.
 - **Quality filters** (applied when summing a player's league goals across all spells at one club): any spell carrying goals without apps makes the club total unknown; any spell with `league_goals > 1.5 × league_apps` makes it unknown; goalkeepers (`pos:GK`) never qualify for `LEAGUE_GOALS`; multiple spells at the same club add up (e.g. Cristiano Ronaldo at Manchester United: 84 + 19 = 103).

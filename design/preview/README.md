@@ -6,7 +6,7 @@
 
 The Figma file (`design/figma-plugin/`) is an older copy. When it disagrees with the canvas, the canvas wins.
 
-Synced with published version `1796052515-a44a` (version 153) on 2026-11-30: this folder and the canvas match. Version 153 added the pages الرادار (`radar`) and انفرادة (`exclusive`). The page التجديد ١ holds the UI overhaul batch 1, waiting for the product owner's comments.
+Published version `1796501066-5974` (version 209) on 2026-12-05 (`GameArt` parts inside the safe zone x 45 to 345; `SquadGamesNext` draft) holds the page ريبراندينج الألعاب (`rebrand`): `GameArt` (a scene for each of the 15 games), `GameCard`, `GameSetupNext` (+ `Buzz`, `Imposter`) and `PlayGamesNext`. `project/canvas.json` here is the live index of version 209, but the artboards other sessions published between versions 153 and 205 (the `Acc*`, `Mid*`, `Compare*`, `DetailsNext*`, `Meen*`, `Who*` boards, `SquadNext`, `NetworkNext` and others) are not copied into this folder yet: read them from the canvas, and copy them here in a sync commit.
 
 ## What is here
 

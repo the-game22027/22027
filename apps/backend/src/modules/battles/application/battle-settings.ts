@@ -7,6 +7,8 @@ import type { BridgeWrongLine } from '../domain/games/bridge-rules';
 import type { GridConfig } from '../domain/games/grid-rules';
 import type { OneTwoPassType } from '../domain/games/one-two-rules';
 import type { ExclusivePoints } from '../domain/games/exclusive-score';
+import type { ForgedBotSettings } from '../domain/bots/forged-bot';
+import type { ForgedConfig } from '../domain/games/forged-rules';
 import type { RadarConfig } from '../domain/games/radar-rules';
 import type { RevealAndBuzzConfig } from '../domain/games/reveal-and-buzz-rules';
 import type { SiegeConfig } from '../domain/games/siege-rules';
@@ -252,6 +254,13 @@ export interface RadarGameSettings extends CommonGameSettings, Omit<RadarConfig,
   };
 }
 
+/** The `FORGED` section of the battle config (08 §26.8). The cards come with the content, two per line. */
+export interface ForgedGameSettings extends CommonGameSettings, Omit<ForgedConfig, 'latencyGraceMs'> {
+  /** Uses of each tool per battle (DEC-99 f). */
+  tools: { cleanBluff: number; lens: number };
+  bot: ForgedBotSettings;
+}
+
 /** The `THREAD` section of the battle config (08 §17.6). The rooms come with the content. */
 export interface ThreadGameSettings extends CommonGameSettings {
   /** DEC-86. */
@@ -329,6 +338,7 @@ export interface BattleSettings {
     RADAR?: RadarGameSettings;
     EXCLUSIVE?: ExclusiveGameSettings;
     WHO_HOLDS?: WhoHoldsGameSettings;
+    FORGED?: ForgedGameSettings;
     SIEGE?: SiegeGameSettings;
   };
 }
@@ -349,6 +359,7 @@ export type GameSettings =
   | RadarGameSettings
   | ExclusiveGameSettings
   | WhoHoldsGameSettings
+  | ForgedGameSettings
   | SiegeGameSettings;
 
 /** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */

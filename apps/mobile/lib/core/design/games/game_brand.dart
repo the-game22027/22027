@@ -87,7 +87,12 @@ GameBrand findGameBrand(GameType gameType) {
     GameType.lineup => const GameBrand('FAKE XI', 'Anton', size: 64),
     GameType.oneTwo => const GameBrand('ONE-TWO', 'Righteous', size: 54),
     GameType.thread => const GameBrand('THREAD', 'ArchivoBlack'),
-    GameType.imposter => const GameBrand('SUS', 'BungeeOutline'),
+    GameType.imposter => GameBrand(
+      'IMPOSTER',
+      'BungeeOutline',
+      color: accent,
+      size: 50,
+    ),
     GameType.highPress => const GameBrand(
       'PRESS',
       'BebasNeue',
@@ -112,6 +117,14 @@ GameBrand findGameBrand(GameType gameType) {
       'Cinzel',
       color: accent,
       fontWeight: FontWeight.w900,
+    ),
+    GameType.forged => const GameBrand(
+      'BLUFF',
+      'BlackOpsOne',
+      color: NightMatchColors.wrong,
+      size: 54,
+      tilt: 0.07,
+      isStamped: true,
     ),
     GameType.career => const GameBrand('CAREER', 'ArchivoBlack'),
     GameType.unknown => const GameBrand('GAME', 'ArchivoBlack'),

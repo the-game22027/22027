@@ -81,6 +81,10 @@ export interface RoundAction {
     | 'WHO_HOLDS_PICK'
     | 'WHO_HOLDS_SHOW'
     | 'WHO_HOLDS_GUESS'
+    | 'FORGED_FORGE'
+    | 'FORGED_LENS'
+    | 'FORGED_ACCUSE'
+    | 'FORGED_CLEAN'
     | 'SIEGE_MOVE';
   answer?: JudgedAnswer;
   /** Grid: row * 3 + col; bridge: the line; thread: the answer slot (room); imposter: the clue round of a clue, the

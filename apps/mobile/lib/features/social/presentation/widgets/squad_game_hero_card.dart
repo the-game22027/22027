@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:the_game/core/design/games/game_backdrop.dart';
+import 'package:the_game/core/design/games/art/game_art.dart';
 import 'package:the_game/core/design/games/game_brand.dart';
-import 'package:the_game/core/design/games/game_wordmark.dart';
-import 'package:the_game/core/design/match_spacing.dart';
+import 'package:the_game/core/design/games/game_card.dart';
+import 'package:the_game/core/design/games/game_card_parts.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/social/presentation/widgets/squad_game_card_parts.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Full-width party game hero card (`SquadNext.dc.html`: UNDERCOVER, SUS, SOLO).
+/// A party game as a wide card (artboard `SquadGamesNext`: UNDERCOVER, IMPOSTER, SOLO): its scene
+/// alone on top, as on the play home, then the logo, name and hook, and a footer with the seats,
+/// whether the picked group fits, and the (i). Nothing is laid over the scene.
 class SquadGameHeroCard extends StatelessWidget {
   const SquadGameHeroCard({
-    required this.cardKey,
     required this.gameType,
     required this.name,
     required this.hook,
@@ -24,7 +25,6 @@ class SquadGameHeroCard extends StatelessWidget {
     super.key,
   });
 
-  final Key cardKey;
   final GameType gameType;
   final String name;
   final String hook;
@@ -33,6 +33,8 @@ class SquadGameHeroCard extends StatelessWidget {
   final int playerCount;
   final VoidCallback onOpen;
   final VoidCallback onShowHowToPlay;
+
+  static const _artHeight = 128.0;
 
   @override
   Widget build(BuildContext context) {
@@ -43,97 +45,80 @@ class SquadGameHeroCard extends StatelessWidget {
       maxPlayers: maxPlayers,
       l10n: l10n,
     );
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(MatchRadius.card),
-      child: Container(
-        key: cardKey,
-        constraints: const BoxConstraints(minHeight: 168),
-        decoration: BoxDecoration(
-          color: NightMatchColors.card,
-          borderRadius: BorderRadius.circular(MatchRadius.card),
-          border: Border.all(color: fit.borderColor),
-        ),
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              top: 0,
-              bottom: 0,
-              end: 0,
-              width: 210,
-              child: IgnorePointer(
-                child: Opacity(
-                  opacity: 0.7,
-                  child: GameBackdrop(gameType: gameType),
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(onTap: onOpen),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 56, 14),
-              child: IgnorePointer(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: NightMatchColors.card,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: fit.borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            label: l10n.playCardOpenLabel(name),
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onOpen,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: _artHeight,
+                    child: GameArt(gameType: gameType),
+                  ),
+                  const Divider(height: 1, color: NightMatchColors.faintLine),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      14,
+                      10,
+                      14,
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SizedBox(
-                          height: 44,
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: GameWordmark(
-                              gameType: gameType,
-                              scale: 0.62,
-                            ),
-                          ),
+                        GameCardTitle(
+                          gameType: gameType,
+                          name: name,
+                          logoScale: 0.52,
+                          logoHeight: 38,
                         ),
-                        const SizedBox(height: 2),
-                        Text(name, style: context.matchText.label),
                         const SizedBox(height: 4),
                         Text(
                           hook,
-                          style: context.matchText.body.copyWith(
-                            fontSize: 13,
-                            height: 1.45,
-                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
+                          style: context.matchText.body.copyWith(
+                            fontSize: 12.5,
+                            height: 1.5,
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        SquadGameSeatsPill(label: '$minPlayers–$maxPlayers'),
-                        SquadGameFitChip(fit: fit),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            PositionedDirectional(
-              top: 6,
-              end: 6,
-              child: SquadGameGuideButton(
-                buttonKey: Key(
-                  'squad-guide-${findGameBrand(gameType).wordmark}',
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 4, 4),
+            child: Row(
+              children: [
+                GameCardSeatsPill(label: '$minPlayers–$maxPlayers'),
+                const SizedBox(width: 6),
+                SquadGameFitChip(fit: fit),
+                const Spacer(),
+                GameCardHowToPlayButton(
+                  key: Key('squad-guide-${findGameBrand(gameType).wordmark}'),
+                  label: l10n.playCardHowToPlayLabel(name),
+                  onPressed: onShowHowToPlay,
                 ),
-                semanticLabel: l10n.playCardHowToPlayLabel(name),
-                onPressed: onShowHowToPlay,
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

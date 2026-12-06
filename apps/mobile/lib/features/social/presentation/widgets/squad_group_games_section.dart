@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/games/game_card.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/social/presentation/widgets/squad_game_hero_card.dart';
-import 'package:the_game/features/social/presentation/widgets/squad_game_mini_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Party games sections on `SquadScreen` (`SquadNext.dc.html`):
+/// Party games sections on `SquadScreen` (artboard `SquadGamesNext`):
 /// "ألعاب اللمّة" (rooms-only 3+ games) and "وتنفع للمّة كمان" (2+ games).
 /// Only games that are built and playable appear here (JINX and BLUFF stay hidden until built).
 ///
@@ -38,7 +38,7 @@ class SquadGroupGamesSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         SquadGameHeroCard(
-          cardKey: const Key('squad-game-who-holds'),
+          key: const Key('squad-game-who-holds'),
           gameType: GameType.whoHolds,
           name: l10n.playWhoHoldsName,
           hook: l10n.squadGameUndercoverHook,
@@ -50,10 +50,10 @@ class SquadGroupGamesSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         SquadGameHeroCard(
-          cardKey: const Key('squad-game-imposter'),
+          key: const Key('squad-game-imposter'),
           gameType: GameType.imposter,
           name: l10n.playImposterName,
-          hook: l10n.squadGameSusHook,
+          hook: l10n.squadGameImposterHook,
           minPlayers: 4,
           maxPlayers: 8,
           playerCount: playerCount,
@@ -62,7 +62,7 @@ class SquadGroupGamesSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         SquadGameHeroCard(
-          cardKey: const Key('squad-game-exclusive'),
+          key: const Key('squad-game-exclusive'),
           gameType: GameType.exclusive,
           name: l10n.playExclusiveName,
           hook: l10n.squadGameSoloHook,
@@ -82,20 +82,18 @@ class SquadGroupGamesSection extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: SquadGameMiniCard(
-                cardKey: const Key('squad-game-vault'),
-                gameType: GameType.vault,
-                name: l10n.playVaultName,
-                onTap: () => onOpenGame(GameType.vault),
+              child: _buildTwoOrMoreCard(
+                l10n,
+                GameType.vault,
+                l10n.playVaultName,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
-              child: SquadGameMiniCard(
-                cardKey: const Key('squad-game-thread'),
-                gameType: GameType.thread,
-                name: l10n.playThreadName,
-                onTap: () => onOpenGame(GameType.thread),
+              child: _buildTwoOrMoreCard(
+                l10n,
+                GameType.thread,
+                l10n.playThreadName,
               ),
             ),
           ],
@@ -103,6 +101,20 @@ class SquadGroupGamesSection extends StatelessWidget {
       ],
     );
   }
+
+  /// The same card as on the play home: one card for a game everywhere.
+  Widget _buildTwoOrMoreCard(
+    AppLocalizations l10n,
+    GameType gameType,
+    String name,
+  ) => GameCard(
+    key: Key('squad-game-${gameType.name}'),
+    gameType: gameType,
+    name: name,
+    seatsLabel: l10n.playSeatsTwoOrMore,
+    onOpen: () => onOpenGame(gameType),
+    onShowHowToPlay: () => onShowGameGuide(gameType),
+  );
 }
 
 class _SectionHeading extends StatelessWidget {

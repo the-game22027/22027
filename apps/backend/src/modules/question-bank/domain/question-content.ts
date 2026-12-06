@@ -19,6 +19,7 @@ export const GAME_TYPES = [
   'RADAR',
   'EXCLUSIVE',
   'WHO_HOLDS',
+  'FORGED',
   'SIEGE',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
@@ -116,6 +117,37 @@ export interface LineupSlot {
   player: string;
 }
 
+export type ForgedSide = 'HOME' | 'AWAY';
+
+/** One starter on a FORGED card (08 §26.2), in drawing order. */
+export interface ForgedStarter {
+  player: string;
+  shirtNumber: number | null;
+  line: LineupLine;
+  captain: boolean;
+}
+
+/** One goal on a FORGED card: `team` is the side it counts for; an own goal's scorer is from the other side. */
+export interface ForgedGoal {
+  minute: number;
+  team: ForgedSide;
+  scorer: string;
+  assist: string | null;
+  penalty: boolean;
+  ownGoal: boolean;
+}
+
+/** One real match as a FORGED card shows it (08 §26.2). */
+export interface ForgedCardContent {
+  title: LocalizedText;
+  date: string | null;
+  home: string;
+  away: string;
+  score: { home: number; away: number; extraTime: boolean; shootout: { home: number; away: number } | null };
+  goals: ForgedGoal[];
+  lineups: Record<'home' | 'away', { starters: ForgedStarter[]; bench: string[] }>;
+}
+
 /** The game-specific part of a round (08 §4). Entities are referenced by catalog `externalRef`. */
 export type GameBody =
   | {
@@ -151,6 +183,8 @@ export type GameBody =
   | { gameType: 'RADAR'; pool: { topic: string | null } }
   /** Secret entries scored when nobody else wrote them (08 §23.4): the same three lists as AUCTION. */
   | { gameType: 'EXCLUSIVE'; lists: AuctionList[] }
+  /** Two real match cards, one per player (08 §26.6): card k's squads, benches and starters are slots 6k..6k+5. */
+  | { gameType: 'FORGED'; cards: ForgedCardContent[] }
   /** A club × condition grid of size² cells (08 §25.4): slot `row * size + col` holds that cell's players. */
   | { gameType: 'SIEGE'; size: number; cells: SiegeCell[] };
 
@@ -211,6 +245,8 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
       return LOCALES.filter((locale) => body.questions.every((question) => question.text[locale] !== undefined)).sort();
     case 'LINEUP':
       return LOCALES.filter((locale) => body.title[locale] !== undefined).sort();
+    case 'FORGED':
+      return LOCALES.filter((locale) => body.cards.every((card) => card.title[locale] !== undefined)).sort();
     case 'THREAD':
       return LOCALES.filter((locale) =>
         body.rooms.every(
@@ -262,6 +298,8 @@ export function summaryTextOfQuestion(content: QuestionContent, locale: Locale):
       return body.cells.map((cell) => cell.letter[locale] ?? '').join(' ');
     case 'LINEUP':
       return body.title[locale] ?? '';
+    case 'FORGED':
+      return body.cards.map((card) => card.title[locale] ?? '').join(' · ');
     case 'THREAD':
       return body.rooms.map((room) => room.text[locale] ?? '').join(' · ');
     case 'SIEGE':

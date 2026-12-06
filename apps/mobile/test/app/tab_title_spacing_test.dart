@@ -17,6 +17,10 @@ void main() {
       ..physicalSize = const Size(780, 1688)
       ..devicePixelRatio = 2;
     addTearDown(tester.view.reset);
+    // The Squad's game scenes loop for ever; with motion off the test can settle.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
       ProviderScope(
         overrides: await createTestOverrides(

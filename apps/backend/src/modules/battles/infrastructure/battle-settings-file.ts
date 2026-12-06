@@ -357,6 +357,33 @@ const radarGame = z.strictObject({
   }),
 });
 
+const forgedParts = <T extends z.ZodType>(value: T) => z.strictObject({ GOALS: value, LINEUP: value, CAPTAIN: value });
+
+const forgedGame = z.strictObject({
+  ...firstMoverFields,
+  enabled: z.boolean(),
+  roundCount: z.number().int().positive(),
+  targetScore: z.number().int().positive().nullable().optional(),
+  forgeMs: positiveMs,
+  investigateMs: positiveMs,
+  points: z.strictObject({
+    foundAndNamed: z.number().int(),
+    foundOnly: z.number().int(),
+    fooled: z.number().int(),
+    cleanCalled: z.number().int(),
+  }),
+  autoForgeWeights: forgedParts(z.number().nonnegative()),
+  tools: z.strictObject({ cleanBluff: z.number().int().nonnegative(), lens: z.number().int().nonnegative() }),
+  bot: z.strictObject({
+    forgeWeights: forgedParts(z.number().nonnegative()),
+    findChance: forgedParts(share),
+    cleanBluffChance: share,
+  }),
+  selection: z.strictObject({
+    difficulties: z.array(z.number().int().min(1).max(5)).min(1).nullable(),
+  }),
+});
+
 const localizedLabel = z.strictObject({ ar: z.string().min(1), en: z.string().min(1) });
 
 const whoHoldsGame = z.strictObject({
@@ -471,6 +498,7 @@ const settingsSchema = z
       RADAR: radarGame.optional(),
       EXCLUSIVE: exclusiveGame.optional(),
       WHO_HOLDS: whoHoldsGame.optional(),
+      FORGED: forgedGame.optional(),
       SIEGE: siegeGame.optional(),
     }),
   })

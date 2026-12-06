@@ -26,6 +26,7 @@ Every number in this file is configuration (per game type), never a constant. Na
 | `RADAR` (الرادار) | Hide and hunt at the same time, readings computed from player facts (N12, §22; designed) | Each player's dealt cards; a six-tile reading per guess | The player the opponent hid | 2 |
 | `EXCLUSIVE` (انفرادة) | Secret entries, scored only when nobody else in the room wrote them (N13, §23; designed) | A list title and its answer count | Names of the list nobody else wrote; «قريتك» reads a friend | 3..`maxPlayers`, rooms only |
 | `WHO_HOLDS` (مين معاه؟) | Open-ended card table with timed tile flips and live guessing (N14, §24; ADR-0038) | Each card's chosen shown condition, then one face-down tile every `flipMs` | The famous player behind a rival's card | 3..`maxPlayers`, rooms only, plays alone |
+| `FORGED` (مضروبة) | Forge one name on a real match card, check the card forged for you, both at once (N15, §26) | A real match card: score, goals, lineups, captains, bench | The forged name and the truth, or "clean" | 2 |
 | `SIEGE` (الحصار) | Turn-based 5×5 club board; every turn closes one cell until a player is trapped (N16, §25) | Nothing: the whole 5×5 board of clubs and question kinds is shown | A player who fits the chosen adjacent cell's club + kind, no repeats per battle | exactly 2 |
 
 The new game types (DEC-68, plus `ONE_TWO` chosen on 2026-11-20) are designed one by one in track N; §9 holds what they share. A battle has **one** game type, chosen when it is created: by the queue the player joined (DEC-59), or by the host in a room. A battle is `roundCount` rounds of that game (DEC-31, per game type).
@@ -349,6 +350,7 @@ Implementation notes (N0, built 2026-11-19):
 | `GRID`, `MINES`, `HEX`, `TIME_MACHINE`, `AUCTION`, `ONE_TWO`, `BRIDGE`, `SIEGE` | `RPS` | One player moves, picks, bids or passes first |
 | `VAULT`, `THREAD`, `LINEUP`, `RADAR` | `NONE` | Both players race on the same content at the same time (`RADAR`: each on the other's hidden player) |
 | `EXCLUSIVE` | `NONE` | Everyone writes at the same time; the captain order is part of the battle |
+| `FORGED` | `NONE` | Both players forge and check at the same time (§26.3) |
 | Reveal and buzz | `NONE` | The first buzz decides, not a turn order |
 
 ### 9.2 Shared rule helpers
@@ -1258,6 +1260,7 @@ Rules chosen by the product owner on 2026-11-21 (DEC-58): everyone but the impos
 | `IMPOSTER` | 4 to `maxPlayers` (owner, 2026-11-21) | With 3, two clues give the imposter away too easily |
 | `GRID`, `MINES`, `AUCTION`, `HEX`, `LINEUP`, `ONE_TWO`, `BRIDGE`, `SIEGE` | exactly 2 | Turn-based duels |
 | `RADAR` | exactly 2 (rooms of 3+ are DEC-93 e) | Each player hides for the other |
+| `FORGED` | exactly 2 (rooms of 3+ not designed) | Each player forges for the other (§26.1) |
 | `EXCLUSIVE` | 3 to `maxPlayers`, rooms only (DEC-94 d) | With two players clashes are too rare |
 | `WHO_HOLDS` | 3 to `maxPlayers`, rooms only, plays alone (DEC-97, ADR-0038) | One open round ended by the host; 3+ cards keep the table tense |
 
@@ -2107,3 +2110,98 @@ Refusals: `NOT_YOUR_TURN`, `CELL_NOT_REACHABLE`, `EMPTY_ANSWER`, `ANSWER_WINDOW_
 - **Data (`data/`):** migration `0011_spell_goals.sql` adds `league_goals` and `league_apps` to `core.career_spell`; `kb/ingest.py` reads `pq:P1351` and `pq:P1350`; `kb/club_goals.py` filters missing apps, implausible goal rates (`2 * goals > 3 * apps`), and goalkeepers (`pos:GK`), sums repeated spells, and merges `kb_overrides/club_league_goals.csv`; `kb/sieges.py` builds 5×5 boards, `kb siege:measure` reports pool coverage, and `bundles/dev-0019` ships 60 boards (2,000 total rounds). Note: `--siege-min-club-players` (default 150) counts total career players holding `club:<qid>` in `player_facts` so 147 clubs qualify, while cell answer slots restrict strictly to `eligible` famous players (`config/fame.toml`).
 - **Backend (`apps/backend/`):** migration `20261205030000_siege_game_type` adds `'SIEGE'` to `battle_game_type`; `bundle-parser.ts`, `question-rules.ts`, and `engine-content.ts` validate and map boards; `SiegeRules` (`domain/games/siege-rules.ts`), `chooseSiegeCell` (`domain/bots/siege-bot.ts`), and `SiegeRoundRunner` (`application/rounds/siege-round-runner.ts`) run boards with zero engine changes; `battles.gateway.ts` handles `siege:move`. In `config/battles.dev.json`, `targetScore` is set to `null` (with `roundCount: 1`, `points: { roundWin: 10, roundDraw: 3 }`) so a 2-round private room plays both boards instead of ending at 10 ≥ 1, while the schema still accepts any positive `targetScore` for DEC-100 (a).
 - **Mobile (`apps/mobile/`):** `openapi/openapi.json` and `packages/api_client` regenerated with `SIEGE`; `GameType.siege` and `features/battles/games/siege/` (freezed models, reveal reader, events, parser, snapshot reader, reducer, `SiegeActions`, `SiegeScreen` placeholder) wired into registry and `test_live/siege_battle_live_test.dart`. `GameType.siege` is kept out of `playableGameTypes` until `design/preview/project/Siege*.dc.html` artboards exist and screens are built.
+
+## 26. `FORGED` (مضروبة, N15)
+
+Chosen by the product owner on 2026-12-05 (DEC-99; artboards `Forged*.dc.html`, canvas page `forged`). Each player gets a **real match card** and forges one name on the card the opponent will check; at the same time each checks the card the opponent forged for them. Both play at once, so there is no first mover.
+
+### 26.1 Where it plays
+
+- **Exactly 2 players** (§18.1): random matchmaking (single-game queue), the Play tab and GameSetup, and rooms of exactly 2. Rooms of 3 or more are not designed.
+- **Not in the random segment pool** by default (DEC-99 a). Matchmaking falls back to a bot (§26.7).
+- `roundCount` rounds (default 3, DEC-99 b). The battle is won on total points (the engine's scores, §6).
+
+### 26.2 The card
+
+One real match: a title (competition, stage and season, in each locale), the date, the home and away team, the score (with extra time and the shootout when there was one), the goals in minute order (`minute`, `team`, `scorer`, `assist` or none, `penalty`, `ownGoal`), and per team the 11 starters (shirt number, line, exactly one `captain`) and the bench.
+
+Every forgeable name is a **card slot** with a stable id, computed the same way by the server and the app from the card:
+- `G<i>S` the scorer of goal `i`, `G<i>A` its assister (only when the goal has one); own goals have no forgeable slot;
+- `H<j>` / `A<j>` the home / away starter `j` (0..10);
+- `HC` / `AC` the home / away captain.
+
+### 26.3 A round
+
+```mermaid
+stateDiagram-v2
+  [*] --> FORGE: round:start, then forged:forge to each (the true card going to the opponent)
+  FORGE --> INVESTIGATE: both forged (or forgeDeadlineAt: the server forges a random legal lie)
+  INVESTIGATE --> [*]: both gave a verdict (or investigateDeadlineAt), round:result
+```
+
+1. **Deal:** the round's line holds two cards (§26.6); the server gives one to each player at random, so the two never check the same match.
+2. **Forge (`forgeMs`, 25 s):** each player sees the **true** card the opponent will check, and changes one name, or sends it clean with the bluff tool (§26.5). Legal lies, judged by the answer checker against the card's squads (§26.6):
+   - a scorer or assister slot: any other player of **that goal's team in that match** (starters or bench);
+   - a starter slot: a **bench** player of the same team; the captain's starter slot cannot be swapped (`CAPTAIN_CANNOT_BE_SWAPPED`);
+   - a captain slot: another **starter** of the same team, who then wears the armband.
+   Refusals keep the window open: `NOT_FORGEABLE`, `CAPTAIN_CANNOT_BE_SWAPPED`, `LIE_NOT_IN_MATCH`, `LIE_IS_THE_TRUTH`, `ALREADY_FORGED`, `NOT_FORGING`, `EMPTY_ANSWER`. At the deadline the server forges a random legal lie for whoever has not (DEC-99 c), preferring a starter slot.
+3. **Investigate (`investigateMs`, 35 s):** when both forges are in (or at the deadline), each player gets the card the opponent forged for them. The lie looks exactly like a true name. One verdict: accuse a slot and type the real name, or call the card clean. The lens tool may come first (§26.5). Refusals: `ALREADY_ANSWERED`, `UNKNOWN_SLOT`, `NOT_INVESTIGATING`, `EMPTY_ANSWER`. No verdict by the deadline counts as fooled.
+4. **Reveal:** both cards flip; the forged name gets the stamp with the truth beside it.
+
+### 26.4 Points per round (all Pending in DEC-99 d)
+
+| The investigator's verdict | Forged card | Clean card |
+|---|---|---|
+| Accused the forged slot and named the truth | investigator `foundAndNamed` (3) | — |
+| Accused the forged slot, wrong name | investigator `foundOnly` (1) | — |
+| Accused another slot | forger `fooled` (2) | forger `fooled` (2) |
+| Called it clean | forger `fooled` (2) | investigator `cleanCalled` (3) |
+| No verdict | forger `fooled` (2) | forger `fooled` (2) |
+
+Both directions are scored each round. `winnerParticipantIds` of `round:result` holds the player with more points in that round (empty on a tie).
+
+### 26.5 Tools (once per battle each, DEC-99 f)
+
+- **«سيبه نضيف» (`CLEAN_BLUFF`):** as forger, send the card unchanged; it is your forge for the round.
+- **«العدسة» (`LENS`):** as investigator, before your verdict, learn the forged part of your card: `GOALS`, `LINEUP`, `CAPTAIN` or `CLEAN`. Never the slot. Only you learn it.
+
+### 26.6 Content and generator
+
+| `gameType` | Content | Accepted answers |
+|---|---|---|
+| `FORGED` | `{ cards: [Card ×2] }`, a `Card` being `{ title: { en, ar }, date, home, away, score: { home, away, extraTime, shootout: { home, away } \| null }, goals: [{ minute, team: HOME \| AWAY, scorer, assist \| null, penalty, ownGoal }], lineups: { home: { starters: [{ player, shirtNumber, line, captain } ×11], bench: [player] }, away: … } }` | Card `k` owns slots `6k + 0` home squad (starters and bench), `+1` away squad, `+2` home bench, `+3` away bench, `+4` home starters, `+5` away starters |
+
+Why two cards in one line: the engine serves one line per round, and each player needs a different match. The generator pairs neighbours in difficulty, so the round is fair, and the line takes the harder card's difficulty.
+
+The squads in a card's six slots are what judges every typed name: a lie is judged against the slot its rule allows (§26.3 step 2), and a typed truth against the squad of the forged slot's team, then compared with the true player.
+
+Generator (`kb bundle --forged-cards N`, 07 §5.8), from the D.3 match tables (`core.match`, `core.goal`, `core.lineup_slot`). A match qualifies only when it is usable; each team has 11 linked starters, at least one linked bench player and exactly one captain among its starters; the goal rows equal the score; every scorer and assister is linked and in his team's squad (an own goal's scorer in the other team's squad). Default competitions: the knockout stages (`ROUND_OF_16` to `FINAL`) of the Champions League, Europa League, UEFA Super Cup, Supercopa de España, Copa del Rey and FA Cup (`--forged-competitions`), with at least `--forged-min-famous-share` (0.6) of the 22 starters eligible under the fame gate (`config/fame.toml`). Difficulty 1–5 from that famous share and the stage (finals easiest). Topics: both competitions. Keys: the two cards' keys (competition, season, stage, leg, teams) joined by `+`.
+
+**Measured on 2026-12-05 (`kb forged:measure`, dev knowledge base): 72 cards qualify, so 36 lines** (Champions League 6 finals, 17 semi-finals, 18 quarter-finals, 20 round of 16; FA Cup 4; Supercopa 2; Super Cup 2; Copa del Rey 3), seasons 2013–2026. The first check that fails for the others: a starter outside the catalog (699 matches: players added by linking, `origin LINKED`, stay out of the catalog by DEC-55 / ADR-0021), too few famous starters (306), no stored lineup (124), not one captain (15). A looser count that ignored the catalog gave 496: the catalog rule is the lever for more cards. World Cup lineups have no bench or captain in our data, and there is no lineup data before 2013.
+
+### 26.7 Bot
+
+- **Forge:** a random legal lie, the part by weight (`bot.forgeWeights`: starter 0.5, goals 0.4, captain 0.1), then a slot and a lie at random; while it still has the bluff, it sends the card clean with `cleanBluffChance` (0.3) in a round.
+- **Investigate:** it plays from the truth with probabilities, as every bot here does: it finds the forged slot with `findChance[part]` (goals 0.65, starter 0.55, captain 0.6) times its profile's `knowsAnswerByDifficulty` at the line's difficulty, then names the truth with the same knowledge; otherwise it accuses a random slot or calls the card clean, half each. A clean card it calls clean with its knowledge. It does not use the lens. It answers after `typingDelayMs`.
+
+### 26.8 Configuration (`gameTypes.FORGED`)
+
+| Key | Default (dev) | Decision |
+|---|---|---|
+| `roundCount` | 3 | DEC-99 b |
+| `firstMover` | `NONE` | decided: simultaneous |
+| `forgeMs`, `investigateMs` | 25000, 35000 | DEC-99 e |
+| `points.foundAndNamed`, `foundOnly`, `fooled`, `cleanCalled` | 3, 1, 2, 3 | DEC-99 d |
+| `tools.cleanBluff`, `tools.lens` (uses per battle) | 1, 1 | DEC-99 f |
+| `autoForgeWeights` (forge timeout) | goals 4, starter 5, captain 1 | DEC-99 c |
+| `bot.forgeWeights`, `bot.findChance`, `bot.cleanBluffChance` | as §26.7 | DEC-99 g |
+| Random segment pool | not in it | DEC-99 a |
+
+### 26.9 Build order (N15)
+
+1. **Design and contract:** this section, `WEBSOCKET.md` rows and §8f, DEC-99, ROADMAP N15, GLOSSARY, 07 §5.8.
+2. **Data:** the generator, `kb forged:measure`, the bundle.
+3. **Backend:** content, rules, runner, bot, gateway, config, e2e (with a leak test: the investigator receives nothing about the forge before `round:result`, except their own lens answer).
+4. **Mobile:** data layer, then the screens from the artboards, then the Play tab.
+
+**As built (2026-12-05):** all four steps. Mobile: `games/forged/` (screens from `ForgedPlay` and `ForgedDesk`, goldens in Arabic and English, a live flow test), on the Play tab. Not built: the segment summary `ForgedResult` (no game has a per-segment summary yet; the battle end screen covers it), the «الجولة الجاية» button (the server starts the next round itself, as in every game), and `test_live/forged_battle_live_test.dart`. Two screens the artboards do not draw: after you forge, and after your verdict, the bottom panel says what you sent and that the rival is still going.

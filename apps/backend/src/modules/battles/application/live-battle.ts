@@ -33,6 +33,7 @@ import type {
   ThreadGameSettings,
   ImposterGameSettings,
   HighPressGameSettings,
+  ForgedGameSettings,
   RadarGameSettings,
   ExclusiveGameSettings,
   WhoHoldsGameSettings,
@@ -58,6 +59,7 @@ import { BridgeRoundRunner } from './rounds/bridge-round-runner';
 import { ThreadRoundRunner } from './rounds/thread-round-runner';
 import { ImposterRoundRunner } from './rounds/imposter-round-runner';
 import { HighPressRoundRunner } from './rounds/high-press-round-runner';
+import { ForgedRoundRunner } from './rounds/forged-round-runner';
 import { RadarRoundRunner } from './rounds/radar-round-runner';
 import { ExclusiveRoundRunner } from './rounds/exclusive-round-runner';
 import { WhoHoldsRoundRunner } from './rounds/who-holds-round-runner';
@@ -688,6 +690,9 @@ export class LiveBattle {
         break;
       case 'RADAR':
         this.runner = new RadarRoundRunner(roundNo, content, this.game as RadarGameSettings, latencyGraceMs, host);
+        break;
+      case 'FORGED':
+        this.runner = new ForgedRoundRunner(roundNo, content, this.game as ForgedGameSettings, latencyGraceMs, host);
         break;
       case 'WHO_HOLDS':
         this.runner = new WhoHoldsRoundRunner(

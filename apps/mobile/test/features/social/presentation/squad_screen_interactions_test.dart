@@ -11,6 +11,7 @@ import 'package:the_game/features/social/social_providers.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../support/fake_social_repositories.dart';
+import '../support/motion_off.dart';
 
 ConnectedUser _friend(String id, String name) => ConnectedUser(
   user: PublicUser(id: id, displayName: name),
@@ -37,6 +38,7 @@ void main() {
       List<String> createdRoomInvites = const [];
       var joinedByCode = false;
 
+      turnMotionOff(tester);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [friendsRepositoryProvider.overrideWithValue(repo)],
@@ -48,7 +50,7 @@ void main() {
             home: SquadScreen(
               roomInvite: const SquadRoomInvite(
                 hostDisplayName: 'محمد عادل',
-                summary: 'SUS · 3 من 8',
+                summary: 'IMPOSTER · 3 من 8',
               ),
               onJoinRoomInvite: () => joined = true,
               onDismissRoomInvite: () => dismissed = true,
@@ -74,7 +76,7 @@ void main() {
       await tester.tap(find.byKey(const Key('squad-bench-seat-u-2')));
       await tester.pumpAndSettle();
 
-      // Count = 3: UNDERCOVER and SOLO are ready, SUS needs 1 more.
+      // Count = 3: UNDERCOVER and SOLO are ready, IMPOSTER needs 1 more.
       expect(find.text('جاهزة لـ 3'), findsNWidgets(2));
       expect(find.text('ناقص 1'), findsOneWidget);
 
@@ -85,6 +87,8 @@ void main() {
       await tester.tap(find.byKey(const Key('squad-invite-join')));
       await tester.tap(find.byKey(const Key('squad-invite-dismiss')));
       await tester.tap(find.byKey(const Key('squad-open-discover')));
+      await tester.ensureVisible(find.byKey(const Key('squad-game-who-holds')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('squad-guide-UNDERCOVER')));
       await tester.tap(find.byKey(const Key('squad-game-who-holds')));
 
@@ -93,6 +97,9 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      // Built in the cache area is not yet on screen: bring it in before tapping.
+      await tester.ensureVisible(find.byKey(const Key('squad-join-code')));
+      await tester.pumpAndSettle();
       expect(find.text('اعمل أوضة لـ 4'), findsOneWidget);
       await tester.tap(find.byKey(const Key('squad-create-room')));
       await tester.tap(find.byKey(const Key('squad-join-code')));

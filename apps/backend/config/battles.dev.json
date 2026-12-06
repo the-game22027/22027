@@ -593,6 +593,22 @@
       },
       "selection": { "difficulties": null, "followsRoomLevel": false }
     },
+    "FORGED": {
+      "enabled": true,
+      "firstMover": "NONE",
+      "roundCount": 3,
+      "forgeMs": 25000,
+      "investigateMs": 35000,
+      "points": { "foundAndNamed": 3, "foundOnly": 1, "fooled": 2, "cleanCalled": 3 },
+      "autoForgeWeights": { "GOALS": 4, "LINEUP": 5, "CAPTAIN": 1 },
+      "tools": { "cleanBluff": 1, "lens": 1 },
+      "bot": {
+        "forgeWeights": { "GOALS": 0.4, "LINEUP": 0.5, "CAPTAIN": 0.1 },
+        "findChance": { "GOALS": 0.65, "LINEUP": 0.55, "CAPTAIN": 0.6 },
+        "cleanBluffChance": 0.3
+      },
+      "selection": { "difficulties": null }
+    },
     "SIEGE": {
       "enabled": true,
       "roundCount": 1,

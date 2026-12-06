@@ -92,6 +92,8 @@ function writeBattleConfig(
     delete config.gameTypes['EXCLUSIVE'];
     // Rooms only too (08 §24), tested in who-holds.e2e-spec.ts.
     delete config.gameTypes['WHO_HOLDS'];
+    // Tested in forged.e2e-spec.ts (08 §26); left out so the reveal overrides below skip it.
+    delete config.gameTypes['FORGED'];
     const {
       GRID: grid,
       MINES: mines,

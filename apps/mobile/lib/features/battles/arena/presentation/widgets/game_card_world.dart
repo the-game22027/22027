@@ -24,6 +24,7 @@ WorldArts findWorldOfGame(GameType gameType) => switch (gameType) {
   GameType.radar ||
   GameType.exclusive ||
   GameType.whoHolds ||
+  GameType.forged ||
   GameType.career ||
   GameType.unknown => WorldArts.spotlight,
 };

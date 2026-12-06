@@ -32,4 +32,5 @@ export {
   type GameType,
   type SiegeCellKind,
 } from './domain/question-content';
-export { MAX_VAULT_ANSWER, MAX_VAULT_QUESTIONS } from './domain/question-rules';
+export { FORGED_SLOTS, FORGED_SLOTS_PER_CARD, MAX_VAULT_ANSWER, MAX_VAULT_QUESTIONS } from './domain/question-rules';
+export type { EngineForgedCard } from './domain/engine-content';

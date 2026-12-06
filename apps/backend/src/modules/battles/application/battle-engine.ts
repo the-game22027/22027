@@ -550,6 +550,24 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `forged:forge`, `lens`, `accuse` and `clean` (08 §26, WEBSOCKET.md §3). */
+  sendForgedCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command:
+      | { type: 'FORGED_FORGE'; slotId: string; clean: boolean; lie: { text: string } }
+      | { type: 'FORGED_LENS' }
+      | { type: 'FORGED_ACCUSE'; slotId: string; truth: { text: string } }
+      | { type: 'FORGED_CLEAN' },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
   /** `exclusive:pick`, `write`, `clear`, `read` and `lock` (08 §23.3, WEBSOCKET.md §3). */
   sendExclusiveCommand(
     battleId: string,
