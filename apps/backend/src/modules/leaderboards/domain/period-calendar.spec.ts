@@ -3,6 +3,7 @@ import {
   findPeriodContaining,
   findPeriodStatus,
   type LeaderboardCalendar,
+  listDaysOfWeekSoFarAndTomorrow,
   listPeriodsBetween,
   listRecentPeriods,
   type Weekday,
@@ -120,5 +121,42 @@ describe('period lists', () => {
     if (!week) throw new Error('week missing');
     expect(findPeriodStatus(week, at('2026-11-15T21:59:59Z'))).toBe('OPEN');
     expect(findPeriodStatus(week, at('2026-11-15T22:00:00Z'))).toBe('CLOSED');
+  });
+});
+
+describe('the prediction window: the week so far and tomorrow (03 §1.6)', () => {
+  const datesOf = (now: string) => listDaysOfWeekSoFarAndTomorrow(at(now), cairo('SATURDAY')).map((day) => day.date);
+
+  it('on Saturday shows Saturday and Sunday only: last week is gone', () => {
+    expect(datesOf('2026-12-05T10:00:00Z')).toEqual(['2026-12-05', '2026-12-06']);
+  });
+
+  it('on Wednesday shows Saturday to Thursday', () => {
+    expect(datesOf('2026-12-09T10:00:00Z')).toEqual([
+      '2026-12-05',
+      '2026-12-06',
+      '2026-12-07',
+      '2026-12-08',
+      '2026-12-09',
+      '2026-12-10',
+    ]);
+  });
+
+  it("on Friday adds next week's Saturday", () => {
+    expect(datesOf('2026-12-11T10:00:00Z')).toHaveLength(8);
+    expect(datesOf('2026-12-11T10:00:00Z').at(-1)).toBe('2026-12-12');
+  });
+
+  it('uses the Cairo day, not the UTC one: Friday 23:30 UTC is already Saturday in Cairo', () => {
+    expect(datesOf('2026-12-11T23:30:00Z')).toEqual(['2026-12-12', '2026-12-13']);
+  });
+
+  it('starts and ends each day at local midnight', () => {
+    const [saturday] = listDaysOfWeekSoFarAndTomorrow(at('2026-12-05T10:00:00Z'), cairo('SATURDAY'));
+    expect(saturday).toEqual({
+      date: '2026-12-05',
+      startsAt: at('2026-12-04T22:00:00Z'),
+      endsAt: at('2026-12-05T22:00:00Z'),
+    });
   });
 });
