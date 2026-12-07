@@ -139,16 +139,19 @@ class _ShownNameChip extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // A long name shrinks to fit the chip; it is never cut.
           Flexible(
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.matchText.label.copyWith(
-                fontSize: 12.5,
-                color: isFake ? NightMatchColors.wrong : NightMatchColors.ink,
-                decoration: isFake ? TextDecoration.lineThrough : null,
-                decorationColor: NightMatchColors.wrong,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                name,
+                maxLines: 1,
+                style: context.matchText.label.copyWith(
+                  fontSize: 12.5,
+                  color: isFake ? NightMatchColors.wrong : NightMatchColors.ink,
+                  decoration: isFake ? TextDecoration.lineThrough : null,
+                  decorationColor: NightMatchColors.wrong,
+                ),
               ),
             ),
           ),

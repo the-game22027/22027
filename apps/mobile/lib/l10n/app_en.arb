@@ -1080,6 +1080,13 @@
   "@lineupTeamHeading": {
     "placeholders": { "team": { "type": "String" } }
   },
+  "lineupYouWriteFor": "Write its XI",
+  "@lineupYouWriteFor": {"description": "Lineup game: the tag under the team whose starting eleven you write."},
+  "lineupVersusTeam": "vs {team}",
+  "@lineupVersusTeam": {
+    "description": "Lineup game: the opponent in a one-line match subtitle.",
+    "placeholders": { "team": { "type": "String" } }
+  },
   "lineupTimeUpReason": "Time up",
   "lineupUnmaskedByMe": "Unmasked by you +{points}",
   "@lineupUnmaskedByMe": {
