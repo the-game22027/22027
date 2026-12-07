@@ -143,15 +143,17 @@ export interface ForgedGoal {
   ownGoal: boolean;
 }
 
-/** One real match as a FORGED card shows it (08 §26.2). */
+/** One real match as a FORGED card shows it (08 §26.2): 4 starters (1 per line) + unshown starters + bench. */
 export interface ForgedCardContent {
   title: LocalizedText;
   date: string | null;
   home: string;
   away: string;
+  homeLogoUrl?: string | null;
+  awayLogoUrl?: string | null;
   score: { home: number; away: number; extraTime: boolean; shootout: { home: number; away: number } | null };
   goals: ForgedGoal[];
-  lineups: Record<'home' | 'away', { starters: ForgedStarter[]; bench: string[] }>;
+  lineups: Record<'home' | 'away', { starters: ForgedStarter[]; otherStarters?: string[]; bench: string[] }>;
 }
 
 /** The game-specific part of a round (08 §4). Entities are referenced by catalog `externalRef`. */

@@ -54,10 +54,12 @@ const toMatchCard = (card: EngineForgedCard): MatchCard => ({
   lineups: {
     HOME: {
       starters: card.lineups.home.starters.map((s) => ({ playerId: s.playerEntityId, captain: s.captain })),
+      otherStarterIds: [...card.lineups.home.otherStarterEntityIds],
       benchIds: [...card.lineups.home.benchEntityIds],
     },
     AWAY: {
       starters: card.lineups.away.starters.map((s) => ({ playerId: s.playerEntityId, captain: s.captain })),
+      otherStarterIds: [...card.lineups.away.otherStarterEntityIds],
       benchIds: [...card.lineups.away.benchEntityIds],
     },
   },
@@ -117,6 +119,7 @@ export class ForgedRoundRunner implements RoundRunner {
       ...card.goals.flatMap((goal) => [goal.scorerEntityId, ...(goal.assistEntityId ? [goal.assistEntityId] : [])]),
       ...(['home', 'away'] as const).flatMap((side) => [
         ...card.lineups[side].starters.map((starter) => starter.playerEntityId),
+        ...card.lineups[side].otherStarterEntityIds,
         ...card.lineups[side].benchEntityIds,
       ]),
     ]);
@@ -384,6 +387,8 @@ export class ForgedRoundRunner implements RoundRunner {
       date: stored.date,
       home: ref(stored.homeEntityId),
       away: ref(stored.awayEntityId),
+      homeLogoUrl: stored.homeLogoUrl,
+      awayLogoUrl: stored.awayLogoUrl,
       score: stored.score,
       goals: stored.goals.map((goal, index) => ({
         minute: goal.minute,

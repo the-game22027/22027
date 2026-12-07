@@ -567,8 +567,11 @@ export function findRepeatedValues(values: readonly string[]): string[] {
 /** A FORGED line holds two cards; card k owns slots 6k..6k+5 (08 §26.6). */
 export const FORGED_CARDS_PER_LINE = 2;
 export const FORGED_SLOTS_PER_CARD = 6;
+/** One starter per line (GK, DEF, MID, FWD) per side on a FORGED card (08 §26.2). */
+export const FORGED_LINES = ['GK', 'DEF', 'MID', 'FWD'] as const;
+export const FORGED_STARTERS_PER_SIDE = FORGED_LINES.length;
 
-/** The answer slots inside one FORGED card (add 6k for card k): squads, benches, starters, home then away. */
+/** The answer slots inside one FORGED card (add 6k for card k): squads, benches, shown starters, home then away. */
 export const FORGED_SLOTS = {
   squad: { HOME: 0, AWAY: 1 },
   bench: { HOME: 2, AWAY: 3 },
@@ -602,14 +605,19 @@ function findOneForgedCardProblems(body: ForgedCardContent, answers: AnswerSlot[
     ['AWAY', 'away'],
   ] as const) {
     const { starters, bench } = body.lineups[key];
+    const otherStarters = body.lineups[key].otherStarters ?? [];
     const starterRefs = starters.map((starter) => starter.player);
-    if (starters.length !== LINEUP_STARTERS) problems.push(`the ${key} side has ${LINEUP_STARTERS} starters`);
+    if (starters.length !== FORGED_STARTERS_PER_SIDE) {
+      problems.push(`the ${key} side has ${FORGED_STARTERS_PER_SIDE} starters`);
+    } else if (FORGED_LINES.some((line, index) => starters[index]?.line !== line)) {
+      problems.push(`the ${key} side has one starter per line (${FORGED_LINES.join(', ')})`);
+    }
     if (starters.filter((starter) => starter.captain).length !== 1) problems.push(`the ${key} side has one captain`);
     if (bench.length === 0) problems.push(`the ${key} side has a bench`);
-    for (const repeated of findRepeatedValues([...starterRefs, ...bench])) {
+    for (const repeated of findRepeatedValues([...starterRefs, ...otherStarters, ...bench])) {
       problems.push(`${repeated} is twice in the ${key} squad`);
     }
-    squads[side] = [...starterRefs, ...bench];
+    squads[side] = [...starterRefs, ...otherStarters, ...bench];
     const expected: [string, number, string[]][] = [
       ['squad', FORGED_SLOTS.squad[side], squads[side]],
       ['bench', FORGED_SLOTS.bench[side], bench],

@@ -38,11 +38,11 @@ function send(rules: ForgedRules, state: ForgedRoundState, from: string, command
   return rules.handleCommand(state, from, command, at(ms));
 }
 
-/** Both forged: P1 lies on P2's card (Origi's assist → a7), P2 swaps P1's home starter h4 for hBench. */
+/** Both forged: P1 lies on P2's card (Origi's assist → aOther), P2 swaps P1's home starter h2 for hBench. */
 function bothForged(rules = new ForgedRules(config)) {
   const { state } = started(rules);
-  const one = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'G1A', lieId: 'a7' }));
-  return accepted(send(rules, one.state, 'P2', { type: 'FORGE_LIE', slotId: 'H4', lieId: 'hBench' }, 2000));
+  const one = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'G1A', lieId: 'aOther' }));
+  return accepted(send(rules, one.state, 'P2', { type: 'FORGE_LIE', slotId: 'H2', lieId: 'hBench' }, 2000));
 }
 
 describe('ForgedRules: forge (08 §26.3 step 2)', () => {
@@ -63,17 +63,17 @@ describe('ForgedRules: forge (08 §26.3 step 2)', () => {
     const { rules, state } = started();
     const lie = (slotId: string, lieId: string) => code(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId, lieId }));
     expect(lie('H0', 'hBench')).toBe('CAPTAIN_CANNOT_BE_SWAPPED');
-    expect(lie('G2S', 'a5')).toBe('NOT_FORGEABLE');
-    expect(lie('H4', 'h5')).toBe('LIE_NOT_IN_MATCH');
-    expect(lie('G1A', 'h5')).toBe('LIE_NOT_IN_MATCH');
+    expect(lie('G2S', 'a2')).toBe('NOT_FORGEABLE');
+    expect(lie('H2', 'hOther')).toBe('LIE_NOT_IN_MATCH');
+    expect(lie('G1A', 'h2')).toBe('LIE_NOT_IN_MATCH');
     expect(lie('G1A', 'a1')).toBe('LIE_IS_THE_TRUTH');
     expect(lie('HC', 'h0')).toBe('LIE_IS_THE_TRUTH');
-    expect(lie('G1A', 'a7')).toBe('ACCEPTED');
+    expect(lie('G1A', 'aOther')).toBe('ACCEPTED');
   });
 
   it('takes one forge per player and starts the investigation when both are in', () => {
     const { rules, state } = started();
-    const one = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'G1A', lieId: 'a7' }));
+    const one = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'G1A', lieId: 'aOther' }));
     expect(code(send(rules, one.state, 'P1', { type: 'FORGE_CLEAN' }))).toBe('ALREADY_FORGED');
     expect(one.state.phase).toBe('FORGE');
     const two = accepted(send(rules, one.state, 'P2', { type: 'FORGE_CLEAN' }, 2000));
@@ -84,10 +84,10 @@ describe('ForgedRules: forge (08 §26.3 step 2)', () => {
   it('shows each investigator the card with the lie in place, and only that one change', () => {
     const { state } = bothForged();
     const seenByP2 = findCardSeenBy(state, 'P2');
-    expect(seenByP2?.goals[1]?.assistId).toBe('a7');
+    expect(seenByP2?.goals[1]?.assistId).toBe('aOther');
     expect(seenByP2?.lineups).toEqual(finalCard().lineups);
     const seenByP1 = findCardSeenBy(state, 'P1');
-    expect(seenByP1?.lineups.HOME.starters[4]?.playerId).toBe('hBench');
+    expect(seenByP1?.lineups.HOME.starters[2]?.playerId).toBe('hBench');
     expect(seenByP1?.goals).toEqual(finalCard().goals);
   });
 
@@ -110,7 +110,7 @@ describe('ForgedRules: forge (08 §26.3 step 2)', () => {
 
   it('forges a random legal lie for whoever has not forged at the deadline', () => {
     const { rules, state } = started();
-    const one = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'G1A', lieId: 'a7' }));
+    const one = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'G1A', lieId: 'aOther' }));
     const timed = rules.handleTimer(one.state, FORGE_TIMER, new SeededRandom(7), at(25_500));
     const forge = timed.state.forges.P2;
     expect(timed.state.phase).toBe('INVESTIGATE');
@@ -133,13 +133,13 @@ describe('ForgedRules: investigate and score (08 §26.3, §26.4)', () => {
     const closed = close(
       forged,
       rules,
-      { type: 'ACCUSE', slotId: 'H4', truthId: 'h4' },
-      { type: 'ACCUSE', slotId: 'G0S', truthId: 'a10' },
+      { type: 'ACCUSE', slotId: 'H2', truthId: 'h2' },
+      { type: 'ACCUSE', slotId: 'G0S', truthId: 'a3' },
     );
     expect(closed.state.outcomes).toEqual({ P1: 'FOUND_AND_NAMED', P2: 'FOOLED' });
     expect(closed.state.points).toEqual({ P1: 3 + 2, P2: 0 });
     // A wrong name on the right slot, and "clean" on a forged card.
-    const second = close(forged, rules, { type: 'ACCUSE', slotId: 'H4', truthId: 'h9' }, { type: 'CALL_CLEAN' });
+    const second = close(forged, rules, { type: 'ACCUSE', slotId: 'H2', truthId: 'h3' }, { type: 'CALL_CLEAN' });
     expect(second.state.outcomes).toEqual({ P1: 'FOUND_ONLY', P2: 'FOOLED' });
     expect(second.state.points).toEqual({ P1: 1 + 2, P2: 0 });
   });
@@ -157,9 +157,9 @@ describe('ForgedRules: investigate and score (08 §26.3, §26.4)', () => {
   it('finds a forged captain on the captain slot or on the fake captain', () => {
     const rules = new ForgedRules(config);
     const { state } = started(rules);
-    const one = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'HC', lieId: 'h6' }));
+    const one = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'HC', lieId: 'h2' }));
     const both = accepted(send(rules, one.state, 'P2', { type: 'FORGE_CLEAN' }, 2000));
-    const byFake = close(both.state, rules, { type: 'CALL_CLEAN' }, { type: 'ACCUSE', slotId: 'H6', truthId: 'h0' });
+    const byFake = close(both.state, rules, { type: 'CALL_CLEAN' }, { type: 'ACCUSE', slotId: 'H2', truthId: 'h0' });
     expect(byFake.state.outcomes.P2).toBe('FOUND_AND_NAMED');
     const bySlot = close(both.state, rules, { type: 'CALL_CLEAN' }, { type: 'ACCUSE', slotId: 'HC', truthId: 'h0' });
     expect(bySlot.state.outcomes.P2).toBe('FOUND_AND_NAMED');

@@ -21,9 +21,10 @@ export interface EngineGridCriterion {
 export type EngineMinesCriterion =
   { kind: 'CLUB' | 'NATIONALITY'; entityId: string } | { kind: 'DECADE'; fromYear: number };
 
-/** One side of a FORGED card with entity ids (08 §26.2). */
+/** One side of a FORGED card with entity ids (08 §26.2): 4 shown starters, unshown starters, and bench. */
 export interface EngineForgedLineup {
   starters: { playerEntityId: string; shirtNumber: number | null; line: LineupLine; captain: boolean }[];
+  otherStarterEntityIds: string[];
   benchEntityIds: string[];
 }
 
@@ -33,6 +34,8 @@ export interface EngineForgedCard {
   date: string | null;
   homeEntityId: string;
   awayEntityId: string;
+  homeLogoUrl: string | null;
+  awayLogoUrl: string | null;
   score: { home: number; away: number; extraTime: boolean; shootout: { home: number; away: number } | null };
   goals: {
     minute: number;
@@ -155,6 +158,7 @@ export function listEntityReferencesOfBody(body: GameBody): string[] {
         card.away,
         ...(['home', 'away'] as const).flatMap((side) => [
           ...card.lineups[side].starters.map((starter) => starter.player),
+          ...(card.lineups[side].otherStarters ?? []),
           ...card.lineups[side].bench,
         ]),
         ...card.goals.flatMap((goal) => (goal.assist ? [goal.scorer, goal.assist] : [goal.scorer])),
@@ -307,6 +311,7 @@ function toEngineForgedCard(
       ...starter,
       playerEntityId: idOf(player),
     })),
+    otherStarterEntityIds: (card.lineups[side].otherStarters ?? []).map(idOf),
     benchEntityIds: card.lineups[side].bench.map(idOf),
   });
   return {
@@ -314,6 +319,8 @@ function toEngineForgedCard(
     date: card.date,
     homeEntityId: idOf(card.home),
     awayEntityId: idOf(card.away),
+    homeLogoUrl: card.homeLogoUrl ?? null,
+    awayLogoUrl: card.awayLogoUrl ?? null,
     score: card.score,
     goals: card.goals.map(({ scorer, assist, ...goal }) => ({
       ...goal,

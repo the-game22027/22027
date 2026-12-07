@@ -22,12 +22,10 @@ const checksum = z.string().regex(/^sha256:[0-9a-f]{64}$/, 'expected sha256:<64 
 const externalRef = z.string().regex(/^[a-z]+:[A-Za-z0-9_-]+$/, 'expected <source>:<id>, e.g. wikidata:Q11571');
 const localizedText = z.partialRecord(locale, z.string());
 // 08 §14.4: a team's logo is an https image (a Commons thumbnail or a hand-kept override), or null.
+const logoUrl = z.string().regex(/^https:\/\//);
 const lineupTeam = z.strictObject({
   names: localizedText,
-  logoUrl: z
-    .string()
-    .regex(/^https:\/\//)
-    .nullable(),
+  logoUrl: logoUrl.nullable(),
 });
 
 const manifestSchema = z.strictObject({
@@ -143,6 +141,7 @@ const forgedLineup = z.strictObject({
       captain: z.boolean(),
     }),
   ),
+  otherStarters: z.array(externalRef).default([]),
   bench: z.array(externalRef),
 });
 
@@ -151,6 +150,9 @@ const forgedCard = z.strictObject({
   date: z.iso.date().nullable(),
   home: externalRef,
   away: externalRef,
+  // The two clubs' logos (08 §26.2); optional so a bundle without them still imports.
+  homeLogoUrl: logoUrl.nullable().optional(),
+  awayLogoUrl: logoUrl.nullable().optional(),
   score: z.strictObject({
     home: z.number().int().nonnegative(),
     away: z.number().int().nonnegative(),
