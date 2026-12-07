@@ -56,3 +56,12 @@ export class FriendRequestNotPendingError extends DomainError {
     super('This friend request was already answered or cancelled.');
   }
 }
+
+export class UserHasNoAvatarError extends DomainError {
+  readonly code = 'USER_HAS_NO_AVATAR';
+  readonly kind = 'CONFLICT';
+
+  constructor() {
+    super('This player has no profile photo to report.');
+  }
+}
