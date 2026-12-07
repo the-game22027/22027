@@ -8,6 +8,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/worlds/pitch_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/arena/presentation/view_models/search_view_model.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/leave_search_sheet.dart';
@@ -19,7 +20,10 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 /// Waiting for an opponent (artboard `ArenaSearching`). The server pairs players or brings in a
 /// bot at `botFallbackAt`; `battle:found` then opens the battle.
 class SearchingScreen extends ConsumerStatefulWidget {
-  const SearchingScreen({super.key});
+  const SearchingScreen({this.gameType, super.key});
+
+  /// Null: the random match. A game: that game's queue (development demo).
+  final GameType? gameType;
 
   @override
   ConsumerState<SearchingScreen> createState() => _SearchingScreenState();
@@ -30,20 +34,24 @@ class _SearchingScreenState extends ConsumerState<SearchingScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => ref.read(searchViewModelProvider.notifier).startSearching(),
+      (_) => ref
+          .read(searchViewModelProvider(widget.gameType).notifier)
+          .startSearching(),
     );
   }
 
   Future<void> _leave() async {
     if (!await askToLeaveSearch(context) || !mounted) return;
-    await ref.read(searchViewModelProvider.notifier).stopSearching();
+    await ref
+        .read(searchViewModelProvider(widget.gameType).notifier)
+        .stopSearching();
     if (mounted) context.go(AppRoutes.play);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final search = ref.watch(searchViewModelProvider);
+    final search = ref.watch(searchViewModelProvider(widget.gameType));
     final ticket = ref.watch(
       battleSessionProvider.select((session) => session.queuedTicket),
     );

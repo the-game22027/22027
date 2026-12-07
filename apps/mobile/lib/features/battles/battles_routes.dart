@@ -18,6 +18,10 @@ abstract final class PlayPaths {
       '${AppRoutes.play}/games/${convertGameTypeToCode(gameType)}';
   static const searching = '${AppRoutes.play}/searching';
 
+  /// One game's own queue, with a bot after a few seconds: the development demo of a game.
+  static String searchingFor(GameType gameType) =>
+      '$searching?game=${convertGameTypeToCode(gameType)}';
+
   /// The live battle: match found, segment intros, the game, the end (one host screen).
   static const battle = '${AppRoutes.play}/battle';
   static const newRoom = '${AppRoutes.play}/rooms/new';
@@ -45,7 +49,12 @@ final List<RouteBase> battlesRoutes = [
       ),
       GoRoute(
         path: 'searching',
-        builder: (context, state) => const SearchingScreen(),
+        builder: (context, state) {
+          final code = state.uri.queryParameters['game'];
+          return SearchingScreen(
+            gameType: code == null ? null : findGameTypeByCode(code),
+          );
+        },
       ),
       GoRoute(
         path: 'battle',

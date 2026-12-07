@@ -1,25 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:the_game/core/design/game_accents.dart';
 import 'package:the_game/core/design/games/art/game_art.dart';
-import 'package:the_game/core/design/games/game_wordmark.dart';
-import 'package:the_game/core/design/games/kinetic/kinetic_scripts.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/game_type.dart';
 
-/// Behind the setup: the night with the game's colour glowing at the top, and the game's scene
-/// (its word playing the game) in that glow, part of the world, not a card (PO, 2026-12-06). The
-/// world never moves: the page scrolls over it.
+/// Behind the setup: the night with the game's colour glowing at the top. The world never moves:
+/// the page scrolls over it. The game's scene is not here; it is the first thing of the page
+/// ([GameSetupScene]) and scrolls with it.
 class GameSetupBackdrop extends StatelessWidget {
   const GameSetupBackdrop({required this.gameType, super.key});
 
   final GameType gameType;
-
-  /// How tall the scene stands under the back button; the page leaves this much room for it.
-  static const sceneHeight = 210.0;
-
-  /// The back button's row above the scene.
-  static const sceneTop = 56.0;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
@@ -36,37 +28,41 @@ class GameSetupBackdrop extends StatelessWidget {
           stops: const [0, 0.55],
         ),
       ),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: Padding(
-          padding: EdgeInsets.only(
-            top: MediaQuery.paddingOf(context).top + sceneTop,
-          ),
-          child: SizedBox(
-            height: sceneHeight,
-            // The scene melts into the night at its foot instead of ending on a line.
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              // Only the mask's opacity counts, not its colour.
-              shaderCallback: (bounds) => LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  NightMatchColors.ink,
-                  NightMatchColors.ink.withValues(alpha: 0),
-                ],
-                stops: const [0.6, 1],
-              ).createShader(bounds),
-              child: GameArt(gameType: gameType, hasGround: false),
-            ),
-          ),
-        ),
-      ),
+      child: const SizedBox.expand(),
     ),
   );
 }
 
-/// Who the game is: its logo, its name and one line.
+/// The game's scene (its word playing the game) at the top of the page, with no card around it:
+/// it scrolls with the page and melts into the night at its foot instead of ending on a line.
+class GameSetupScene extends StatelessWidget {
+  const GameSetupScene({required this.gameType, super.key});
+
+  final GameType gameType;
+
+  static const height = 202.0;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: height,
+    child: ShaderMask(
+      blendMode: BlendMode.dstIn,
+      // Only the mask's opacity counts, not its colour.
+      shaderCallback: (bounds) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          NightMatchColors.ink,
+          NightMatchColors.ink.withValues(alpha: 0),
+        ],
+        stops: const [0.6, 1],
+      ).createShader(bounds),
+      child: GameArt(gameType: gameType, hasGround: false),
+    ),
+  );
+}
+
+/// Who the game is: its name in the app's language, then one line, both on the start side.
 class GameSetupIdentity extends StatelessWidget {
   const GameSetupIdentity({
     required this.gameType,
@@ -86,34 +82,17 @@ class GameSetupIdentity extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            // A game whose scene is its moving word does not write its logo again.
-            if (hasMovingWord(gameType))
-              const Spacer()
-            else ...[
-              Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: GameWordmark(gameType: gameType, scale: 0.82),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-            ],
-            ExcludeSemantics(
-              child: Text(
-                name,
-                style: context.matchText.title.copyWith(fontSize: 26),
-              ),
-            ),
-          ],
+        ExcludeSemantics(
+          child: Text(
+            name,
+            textAlign: TextAlign.start,
+            style: context.matchText.title.copyWith(fontSize: 26),
+          ),
         ),
         const SizedBox(height: 8),
         Text(
           tagline,
+          textAlign: TextAlign.start,
           style: context.matchText.body.copyWith(
             fontSize: 15,
             height: 1.6,

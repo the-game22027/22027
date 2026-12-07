@@ -107,66 +107,70 @@ class _TopNoticeCardState extends State<_TopNoticeCard>
             child: child,
           ),
         ),
-        child: GestureDetector(
-          // A flick up, left or right sends it away.
-          onVerticalDragEnd: (details) {
-            if ((details.primaryVelocity ?? 0) < 0) _close();
-          },
-          onHorizontalDragEnd: (_) => _close(),
-          child: Semantics(
-            liveRegion: true,
-            child: Material(
-              key: TopNotice.cardKey,
-              color: NightMatchColors.raisedHigh,
-              elevation: 8,
-              shadowColor: NightMatchColors.studioNight,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(MatchRadius.medium),
-                side: const BorderSide(color: NightMatchColors.line),
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  MatchSpacing.large,
-                  MatchSpacing.small,
-                  MatchSpacing.small,
-                  MatchSpacing.small,
+        child: Dismissible(
+          // A swipe to the left or the right sends it away; so does a flick up.
+          key: const ValueKey('top-notice-dismissible'),
+          direction: DismissDirection.horizontal,
+          onDismissed: (_) => widget.onDone(),
+          child: GestureDetector(
+            onVerticalDragEnd: (details) {
+              if ((details.primaryVelocity ?? 0) < 0) _close();
+            },
+            child: Semantics(
+              liveRegion: true,
+              child: Material(
+                key: TopNotice.cardKey,
+                color: NightMatchColors.raisedHigh,
+                elevation: 8,
+                shadowColor: NightMatchColors.studioNight,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(MatchRadius.medium),
+                  side: const BorderSide(color: NightMatchColors.line),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            widget.message,
-                            style: context.matchText.body.copyWith(
-                              fontSize: 15,
-                            ),
-                          ),
-                          if (widget.detail case final detail?)
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    MatchSpacing.large,
+                    MatchSpacing.small,
+                    MatchSpacing.small,
+                    MatchSpacing.small,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Text(
-                              detail,
-                              style: context.matchText.caption.copyWith(
-                                fontSize: 11.5,
+                              widget.message,
+                              style: context.matchText.body.copyWith(
+                                fontSize: 15,
                               ),
                             ),
-                        ],
+                            if (widget.detail case final detail?)
+                              Text(
+                                detail,
+                                style: context.matchText.caption.copyWith(
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      onPressed: _close,
-                      constraints: const BoxConstraints.tightFor(
-                        width: MatchSizes.touchTarget,
-                        height: MatchSizes.touchTarget,
+                      IconButton(
+                        onPressed: _close,
+                        constraints: const BoxConstraints.tightFor(
+                          width: MatchSizes.touchTarget,
+                          height: MatchSizes.touchTarget,
+                        ),
+                        icon: const AppIcon(
+                          AppIcons.close,
+                          size: 18,
+                          color: NightMatchColors.muted,
+                        ),
                       ),
-                      icon: const AppIcon(
-                        AppIcons.close,
-                        size: 18,
-                        color: NightMatchColors.muted,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

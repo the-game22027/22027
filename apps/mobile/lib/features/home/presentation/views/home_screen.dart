@@ -38,10 +38,12 @@ class HomeScreen extends ConsumerWidget {
     final dayOffset = ref.watch(matchesDayOffsetProvider);
     final hub = ref.watch(matchesHubViewModelProvider);
     final chosen = ref.watch(matchesCompetitionFilterProvider);
+    // The server's today (Cairo, 03 §1.6); the phone's date only until the week arrives.
     final overview =
         ref.watch(matchesWeekOverviewProvider).value ??
-        MatchesWeekOverview.empty;
-    // The server's today (Cairo, 03 §1.6); the phone's date only until the week arrives.
+        MatchesWeekOverview.placeholderFor(
+          DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day),
+        );
     final todayUtc =
         overview.today ?? DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day);
     final groups =

@@ -24,27 +24,26 @@ class MatchHeroScore extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = context.matchText.digits.copyWith(fontSize: 48, height: 1);
     final loser = style.copyWith(color: NightMatchColors.muted);
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$home', style: isFinished && home < away ? loser : style),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: MatchSpacing.small + 2,
-            ),
-            child: Text(
-              '-',
-              style: style.copyWith(
-                fontSize: 28,
-                color: NightMatchColors.disabled,
-              ),
+    // Follows the reading direction, like the team columns: the home team's goals sit on the
+    // home team's side in Arabic and in English.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('$home', style: isFinished && home < away ? loser : style),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: MatchSpacing.small + 2,
+          ),
+          child: Text(
+            '-',
+            style: style.copyWith(
+              fontSize: 28,
+              color: NightMatchColors.disabled,
             ),
           ),
-          Text('$away', style: isFinished && away < home ? loser : style),
-        ],
-      ),
+        ),
+        Text('$away', style: isFinished && away < home ? loser : style),
+      ],
     );
   }
 }
