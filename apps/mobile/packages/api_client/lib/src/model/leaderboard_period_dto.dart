@@ -104,10 +104,10 @@ enum LeaderboardPeriodDtoKindEnum {
 }
 
 enum LeaderboardPeriodDtoStatusEnum {
-  @JsonValue(r'CLOSED')
-  CLOSED(r'CLOSED'),
   @JsonValue(r'OPEN')
   OPEN(r'OPEN'),
+  @JsonValue(r'CLOSED')
+  CLOSED(r'CLOSED'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 

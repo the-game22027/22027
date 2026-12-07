@@ -21,6 +21,7 @@ export 'package:api_client/src/api/questions_api.dart';
 export 'package:api_client/src/api/social_api.dart';
 
 export 'package:api_client/src/model/auth_tokens_dto.dart';
+export 'package:api_client/src/model/avatar_report_created_dto.dart';
 export 'package:api_client/src/model/battle_room_dto.dart';
 export 'package:api_client/src/model/battle_room_member_dto.dart';
 export 'package:api_client/src/model/battle_topic_counts_dto.dart';
@@ -81,6 +82,7 @@ export 'package:api_client/src/model/privacy_dto.dart';
 export 'package:api_client/src/model/public_user_dto.dart';
 export 'package:api_client/src/model/refresh_dto.dart';
 export 'package:api_client/src/model/register_dto.dart';
+export 'package:api_client/src/model/report_avatar_dto.dart';
 export 'package:api_client/src/model/report_question_dto.dart';
 export 'package:api_client/src/model/room_battle_started_dto.dart';
 export 'package:api_client/src/model/room_invite_dto.dart';
