@@ -71,8 +71,7 @@ class ForgedRevealView extends StatelessWidget {
               : NightMatchColors.rival,
           line: texts.line(mine),
         ),
-        cardBuilder: (viewportHeight) => ForgedCardView(
-          viewportHeight: viewportHeight,
+        card: ForgedCardView(
           card: mine.card,
           marks: marks,
           initialTeam:

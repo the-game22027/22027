@@ -6,21 +6,17 @@ Map<String, Object?> forgedRef(String id, String name) => {
   'name': name,
 };
 
+const _forgedLines = ['GK', 'DEF', 'MID', 'FWD'];
+
 Map<String, Object?> forgedSide(String prefix, String team) => {
   'starters': [
-    for (var index = 0; index < 11; index++)
+    for (var index = 0; index < _forgedLines.length; index++)
       {
         'slotId': '$prefix$index',
         'player': forgedRef('$team-$index', '$team $index'),
         'shirtNumber': index + 1,
-        'line': index == 0
-            ? 'GK'
-            : index < 5
-            ? 'DEF'
-            : index < 8
-            ? 'MID'
-            : 'FWD',
-        'captain': index == 4,
+        'line': _forgedLines[index],
+        'captain': index == 2,
       },
   ],
   'bench': [forgedRef('$team-bench', '$team bench')],

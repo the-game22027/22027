@@ -16,7 +16,7 @@ Map<String, Object?> _side(ForgedLineup lineup) => {
       {
         'slotId': starter.slotId,
         'player': _ref(starter.player),
-        'shirtNumber': null,
+        'shirtNumber': starter.shirtNumber,
         'line': starter.line,
         'captain': starter.isCaptain,
       },
@@ -50,17 +50,18 @@ Map<String, Object?> forgedCardJson(ForgedCard card) => {
   'lineups': {'home': _side(card.homeLineup), 'away': _side(card.awayLineup)},
 };
 
-/// A round's reveal. Karim put Isco in the XI instead of Khedira on your card; you forged Di
-/// María's assist to Isco on his. [found]: you accused Khedira's slot and named him (+3);
+/// A round's reveal. Karim put Isco in the line-up instead of Modrić on your card; you forged Di
+/// María's assist to Isco on his. [found]: you accused Modrić's slot and named him (+3);
 /// otherwise you accused Modrić's assist and Karim's lie got through (+2 for him). Karim
-/// accused Benzema, so your lie got through too (+2 for you).
+/// accused Ronaldo, so your lie got through too (+2 for you).
 RoundEnded buildForgedRevealEnded({
   required bool isArabic,
   required bool found,
 }) {
   final card = forgedSampleCard(isArabic);
   final isco = forgedName('H-bench-1', isArabic, const ('إيسكو', 'Isco'));
-  final khedira = card.homeLineup.starters[5].player;
+  final modric = card.homeLineup.starters[2].player;
+  final diMaria = card.goals[2].assist!;
   return RoundEnded(
     serverTime: DateTime.utc(2026, 11, 12, 10, 1),
     battleId: 'b-forged',
@@ -75,14 +76,14 @@ RoundEnded buildForgedRevealEnded({
           'forgerId': 'p-bot',
           'card': forgedCardJson(card),
           'forged': {
-            'slotId': 'H5',
+            'slotId': 'H2',
             'part': 'LINEUP',
             'lie': _ref(isco),
             'auto': false,
-            'truth': _ref(khedira),
+            'truth': _ref(modric),
           },
           'verdict': found
-              ? {'kind': 'ACCUSE', 'slotId': 'H5', 'truth': _ref(khedira)}
+              ? {'kind': 'ACCUSE', 'slotId': 'H2', 'truth': _ref(modric)}
               : {'kind': 'ACCUSE', 'slotId': 'G1A', 'truth': null},
           'outcome': found ? 'FOUND_AND_NAMED' : 'FOOLED',
           'points': found
@@ -98,9 +99,9 @@ RoundEnded buildForgedRevealEnded({
             'part': 'GOALS',
             'lie': _ref(isco),
             'auto': false,
-            'truth': _ref(card.homeLineup.starters[7].player),
+            'truth': _ref(diMaria),
           },
-          'verdict': {'kind': 'ACCUSE', 'slotId': 'H9', 'truth': null},
+          'verdict': {'kind': 'ACCUSE', 'slotId': 'H3', 'truth': null},
           'outcome': 'FOOLED',
           'points': {'p-bot': 0, 'p-human': 2},
         },

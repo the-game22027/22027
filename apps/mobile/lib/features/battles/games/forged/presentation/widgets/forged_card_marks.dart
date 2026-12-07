@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
@@ -68,8 +69,10 @@ class ForgedCardMarks {
     ForgedCard card,
     String slotId, {
     required String Function(ForgedSlotKind kind, String name) describe,
-    double fontSize = 13,
+    double fontSize = 15,
     bool isCompact = false,
+    bool isPlain = false,
+    Color plainColor = NightMatchColors.ink,
   }) {
     final name = nameOn(card, slotId)?.name;
     if (name == null) return null;
@@ -81,6 +84,8 @@ class ForgedCardMarks {
       hasRing: slotId == ringSlotId,
       fontSize: fontSize,
       isCompact: isCompact,
+      isPlain: isPlain,
+      plainColor: plainColor,
       onTap: tapOf(slotId),
     );
   }

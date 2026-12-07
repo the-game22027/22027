@@ -7,15 +7,11 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
-import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_captain_section.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_header.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_goals_section.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_lineup_section.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_texts.dart';
-
-/// The smallest pitch: below it the card scrolls instead of squeezing the names.
-const _minPitchHeight = 210.0;
 
 /// A match card (artboard `ForgedPlay`, the card in the middle): the header, the goals, the
 /// line-ups and the captains, framed in the phase's colour, with the reveal's stamp on top.
@@ -25,7 +21,6 @@ class ForgedCardView extends StatefulWidget {
     required this.marks,
     required this.edge,
     required this.semanticLabel,
-    required this.viewportHeight,
     super.key,
     this.initialTeam = ForgedTeam.home,
     this.stamp,
@@ -35,9 +30,6 @@ class ForgedCardView extends StatefulWidget {
   final ForgedCardMarks marks;
   final Color edge;
   final String semanticLabel;
-
-  /// The room the screen gives the card: the pitch takes what the other parts leave.
-  final double viewportHeight;
 
   /// The line-up tab shown first (the forged side at the reveal).
   final ForgedTeam initialTeam;
@@ -52,15 +44,6 @@ class ForgedCardView extends StatefulWidget {
 class _ForgedCardViewState extends State<ForgedCardView> {
   late ForgedTeam _shownTeam = widget.initialTeam;
 
-  /// The room left for the pitch once the header, goals, tabs and captain have theirs.
-  double _pitchHeight() {
-    const header = 66.0;
-    const goalRow = 33.0;
-    const tabsAndCaptain = 96.0;
-    final others = header + widget.card.goals.length * goalRow + tabsAndCaptain;
-    return math.max(_minPitchHeight, widget.viewportHeight - others);
-  }
-
   @override
   Widget build(BuildContext context) {
     final texts = ForgedTexts.of(context);
@@ -68,18 +51,25 @@ class _ForgedCardViewState extends State<ForgedCardView> {
     final marks = widget.marks;
     String describe(ForgedSlotKind kind, String name) =>
         texts.describeChip(kind, name);
-    Widget part(ForgedPart of, EdgeInsetsGeometry padding, Widget child) =>
-        Opacity(
-          opacity: marks.opacityOf(of),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              border: Border(
-                top: BorderSide(color: NightMatchColors.faintLine),
-              ),
-            ),
-            child: Padding(padding: padding, child: child),
-          ),
-        );
+    Widget part(
+      ForgedPart of,
+      EdgeInsetsGeometry padding,
+      Widget child,
+    ) => Opacity(
+      // The armband sits in the line-up, so the line-up stays lit for the captain too.
+      opacity: of == ForgedPart.lineup
+          ? math.max(
+              marks.opacityOf(ForgedPart.lineup),
+              marks.opacityOf(ForgedPart.captain),
+            )
+          : marks.opacityOf(of),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: NightMatchColors.faintLine)),
+        ),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
     return Semantics(
       container: true,
       label: widget.semanticLabel,
@@ -125,17 +115,6 @@ class _ForgedCardViewState extends State<ForgedCardView> {
                         describe: describe,
                         shownTeam: _shownTeam,
                         onShowTeam: (team) => setState(() => _shownTeam = team),
-                        pitchHeight: _pitchHeight(),
-                      ),
-                    ),
-                    part(
-                      ForgedPart.captain,
-                      const EdgeInsetsDirectional.fromSTEB(12, 2, 12, 6),
-                      ForgedCaptainSection(
-                        card: card,
-                        marks: marks,
-                        describe: describe,
-                        team: _shownTeam,
                       ),
                     ),
                   ],
