@@ -379,8 +379,8 @@
           "max": 2500
         }
       },
-      "pickMs": 5000,
-      "answerMs": 10000,
+      "pickMs": 10000,
+      "answerMs": 20000,
       "offerCount": 3,
       "minAnswers": 3,
       "maxPasses": 20,
