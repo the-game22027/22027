@@ -5,8 +5,10 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { createBullBoard } from '@bull-board/api';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { ExpressAdapter } from '@bull-board/express';
+import express from 'express';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
+import { resolve } from 'node:path';
 import { AppConfig } from '@shared/infrastructure/config';
 import { httpMetricsMiddleware } from '@shared/infrastructure/metrics/http-metrics.middleware';
 import { MetricsService } from '@shared/infrastructure/metrics/metrics.service';
@@ -35,6 +37,22 @@ export function configureHttpApp(app: NestExpressApplication, options: HttpAppOp
   app.enableVersioning({ type: VersioningType.URI });
 
   if (!options.api) return;
+
+  if (config.storage.driver === 'local') {
+    app.use(
+      '/media',
+      express.static(resolve(config.storage.localDir), {
+        dotfiles: 'deny',
+        index: false,
+        immutable: true,
+        maxAge: '365d',
+        setHeaders: (res) => {
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        },
+      }),
+    );
+  }
 
   app.useWebSocketAdapter(new IoAdapter(app));
   if (config.devToolsEnabled) {

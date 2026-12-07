@@ -1,5 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomBytes, randomUUID } from 'node:crypto';
+import sharp from 'sharp';
 import request from 'supertest';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
 import { createFixtureWorld } from '../support/football';
@@ -135,6 +136,77 @@ describe('/v1/me (e2e)', () => {
     ])('rejects %j at the edge', async (body) => {
       const res = await patch(await devSignIn(app), body).expect(400);
       expect(res.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    });
+  });
+
+  describe('PUT & DELETE /v1/me/avatar', () => {
+    const samplePng = () =>
+      sharp({ create: { width: 320, height: 180, channels: 3, background: { r: 255, g: 178, b: 26 } } })
+        .png()
+        .toBuffer();
+
+    it('uploads a photo, serves it as WebP, cleans up on replace, and removes on DELETE', async () => {
+      const session = await devSignIn(app);
+      const png = await samplePng();
+
+      const first = await request(app.getHttpServer())
+        .put('/v1/me/avatar')
+        .set(...bearer(session))
+        .attach('file', png, { filename: 'me.png', contentType: 'image/png' })
+        .expect(200);
+      const firstUrl: string = first.body.avatarUrl;
+      expect(firstUrl).toMatch(/^http:\/\/localhost:3000\/media\/avatars\/.+\.webp$/);
+
+      const firstPath = new URL(firstUrl).pathname;
+      const served = await request(app.getHttpServer()).get(firstPath).expect(200);
+      expect(served.headers['content-type']).toMatch(/image\/webp/);
+      expect(served.headers['cache-control']).toMatch(/immutable/);
+
+      const second = await request(app.getHttpServer())
+        .put('/v1/me/avatar')
+        .set(...bearer(session))
+        .attach('file', png, { filename: 'me2.png', contentType: 'image/png' })
+        .expect(200);
+      const secondUrl: string = second.body.avatarUrl;
+      expect(secondUrl).not.toBe(firstUrl);
+      await request(app.getHttpServer()).get(firstPath).expect(404);
+
+      const deleted = await request(app.getHttpServer())
+        .delete('/v1/me/avatar')
+        .set(...bearer(session))
+        .expect(200);
+      expect(deleted.body).toMatchObject({ avatarUrl: null });
+      await request(app.getHttpServer()).get(new URL(secondUrl).pathname).expect(404);
+    });
+
+    it('rejects non-image and SVG uploads', async () => {
+      const session = await devSignIn(app);
+      const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+      const svgRes = await request(app.getHttpServer())
+        .put('/v1/me/avatar')
+        .set(...bearer(session))
+        .attach('file', svg, { filename: 'bad.svg', contentType: 'image/svg+xml' })
+        .expect(400);
+      expect(svgRes.body).toMatchObject({ code: 'AVATAR_IMAGE_INVALID' });
+
+      const missingRes = await request(app.getHttpServer())
+        .put('/v1/me/avatar')
+        .set(...bearer(session))
+        .expect(400);
+      expect(missingRes.body).toMatchObject({ code: 'AVATAR_IMAGE_INVALID' });
+    });
+
+    it('refuses a file over the configured size while reading it', async () => {
+      const session = await devSignIn(app);
+      const tooBig = Buffer.alloc(5_242_880 + 1, 1);
+
+      const res = await request(app.getHttpServer())
+        .put('/v1/me/avatar')
+        .set(...bearer(session))
+        .attach('file', tooBig, { filename: 'big.png', contentType: 'image/png' })
+        .expect(413);
+      expect(res.body).toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
     });
   });
 

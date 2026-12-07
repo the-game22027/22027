@@ -1,9 +1,24 @@
-import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Patch,
+  Post,
+  Put,
+  Req,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { AllowWithoutProfile } from '@shared/infrastructure/http/allow-without-profile.decorator';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { UsersFacade } from '@modules/users';
+import { InvalidAvatarImageError, UsersFacade } from '@modules/users';
 import { AuthRateLimitGuard } from '@shared/infrastructure/rate-limit/auth-rate-limit.guard';
+import { PerUserRateLimitGuard, RateLimitPerUser } from '@shared/infrastructure/rate-limit/per-user-rate-limit.guard';
 import { AccountDeletionService } from '../application/account-deletion.service';
 import { MeQuery } from '../application/me.query';
 import { PasswordChangeService } from '../application/password-change.service';
@@ -34,6 +49,32 @@ export class MeController {
   @Patch()
   async updateMe(@CurrentUser() auth: AuthContext, @Body() body: UpdateMeDto): Promise<MeDto> {
     await this.users.updateProfile(auth.userId, body);
+    return this.view(auth.userId);
+  }
+
+  /** Uploads a new profile photo (ADR-0041): validated, EXIF-stripped, and cropped to 256×256 WebP. */
+  @Put('avatar')
+  @UseGuards(PerUserRateLimitGuard)
+  @RateLimitPerUser('avatarUpload')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadAvatar(@CurrentUser() auth: AuthContext, @UploadedFile() file?: Express.Multer.File): Promise<MeDto> {
+    if (!file?.buffer) throw new InvalidAvatarImageError();
+    await this.users.uploadAvatar(auth.userId, file.buffer);
+    return this.view(auth.userId);
+  }
+
+  /** Clears the profile photo and deletes any managed storage object (ADR-0041). */
+  @Delete('avatar')
+  async deleteAvatar(@CurrentUser() auth: AuthContext): Promise<MeDto> {
+    await this.users.clearAvatar(auth.userId);
     return this.view(auth.userId);
   }
 
