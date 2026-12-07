@@ -11,6 +11,15 @@ String describePassChip(String passType, AppLocalizations l10n) =>
       'ASSIST_RECEIVED' => l10n.oneTwoPassChipAssistReceived,
       'SCORED_AGAINST' => l10n.oneTwoPassChipScoredAgainst,
       'CONCEDED_TO' => l10n.oneTwoPassChipConcededTo,
+      'WON_FINAL_WITH' => l10n.oneTwoPassChipWonFinalWith,
+      'BEAT_IN_FINAL' => l10n.oneTwoPassChipBeatInFinal,
+      'LOST_FINAL_TO' => l10n.oneTwoPassChipLostFinalTo,
+      'BEAT_CLUB_IN_FINAL' => l10n.oneTwoPassChipBeatClubInFinal,
+      'LOST_FINAL_TO_CLUB' => l10n.oneTwoPassChipLostFinalToClub,
+      'SCORED_FOR_IN_FINAL' => l10n.oneTwoPassChipScoredForInFinal,
+      'FINAL_SCORER_FOR' => l10n.oneTwoPassChipFinalScorerFor,
+      'SCORED_AGAINST_IN_FINAL' => l10n.oneTwoPassChipScoredAgainstInFinal,
+      'CONCEDED_IN_FINAL_TO' => l10n.oneTwoPassChipConcededInFinalTo,
       _ => passType,
     };
 
@@ -42,6 +51,34 @@ String describePassQuestion(
     'SCORED_AGAINST' => l10n.oneTwoAskScoredAgainst(ball),
     'CONCEDED_TO' when isAlternate => l10n.oneTwoAskConcededToAlt(ball),
     'CONCEDED_TO' => l10n.oneTwoAskConcededTo(ball),
+    'WON_FINAL_WITH' when isAlternate => l10n.oneTwoAskWonFinalWithAlt(ball),
+    'WON_FINAL_WITH' => l10n.oneTwoAskWonFinalWith(ball),
+    'BEAT_IN_FINAL' when isAlternate => l10n.oneTwoAskBeatInFinalAlt(ball),
+    'BEAT_IN_FINAL' => l10n.oneTwoAskBeatInFinal(ball),
+    'LOST_FINAL_TO' when isAlternate => l10n.oneTwoAskLostFinalToAlt(ball),
+    'LOST_FINAL_TO' => l10n.oneTwoAskLostFinalTo(ball),
+    'BEAT_CLUB_IN_FINAL' when isAlternate => l10n.oneTwoAskBeatClubInFinalAlt(
+      ball,
+    ),
+    'BEAT_CLUB_IN_FINAL' => l10n.oneTwoAskBeatClubInFinal(ball),
+    'LOST_FINAL_TO_CLUB' when isAlternate => l10n.oneTwoAskLostFinalToClubAlt(
+      ball,
+    ),
+    'LOST_FINAL_TO_CLUB' => l10n.oneTwoAskLostFinalToClub(ball),
+    'SCORED_FOR_IN_FINAL' when isAlternate => l10n.oneTwoAskScoredForInFinalAlt(
+      ball,
+    ),
+    'SCORED_FOR_IN_FINAL' => l10n.oneTwoAskScoredForInFinal(ball),
+    'FINAL_SCORER_FOR' when isAlternate => l10n.oneTwoAskFinalScorerForAlt(
+      ball,
+    ),
+    'FINAL_SCORER_FOR' => l10n.oneTwoAskFinalScorerFor(ball),
+    'SCORED_AGAINST_IN_FINAL' when isAlternate =>
+      l10n.oneTwoAskScoredAgainstInFinalAlt(ball),
+    'SCORED_AGAINST_IN_FINAL' => l10n.oneTwoAskScoredAgainstInFinal(ball),
+    'CONCEDED_IN_FINAL_TO' when isAlternate =>
+      l10n.oneTwoAskConcededInFinalToAlt(ball),
+    'CONCEDED_IN_FINAL_TO' => l10n.oneTwoAskConcededInFinalTo(ball),
     _ => passType,
   };
 }

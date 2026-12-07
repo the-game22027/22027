@@ -4675,6 +4675,114 @@
     "description": "ONE_TWO: a second wording of the same question, so the questions do not read the same every pass.",
     "placeholders": { "ball": { "type": "String" } }
   },
+  "oneTwoPassChipWonFinalWith": "Won a final with",
+  "@oneTwoPassChipWonFinalWith": {"description": "ONE_TWO: the WON_FINAL_WITH pass type on its chip (08 §15.4)."},
+  "oneTwoAskWonFinalWith": "A player who won a final with {ball}",
+  "@oneTwoAskWonFinalWith": {
+    "description": "ONE_TWO: the question of the WON_FINAL_WITH pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoAskWonFinalWithAlt": "Who lifted a final's trophy with {ball}?",
+  "@oneTwoAskWonFinalWithAlt": {
+    "description": "ONE_TWO: a second wording of the WON_FINAL_WITH question.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipBeatInFinal": "Beat in a final",
+  "@oneTwoPassChipBeatInFinal": {"description": "ONE_TWO: the BEAT_IN_FINAL pass type on its chip (08 §15.4)."},
+  "oneTwoAskBeatInFinal": "A player {ball} beat in a final",
+  "@oneTwoAskBeatInFinal": {
+    "description": "ONE_TWO: the question of the BEAT_IN_FINAL pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoAskBeatInFinalAlt": "Who lost a final to {ball}?",
+  "@oneTwoAskBeatInFinalAlt": {
+    "description": "ONE_TWO: a second wording of the BEAT_IN_FINAL question.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipLostFinalTo": "Beat him in a final",
+  "@oneTwoPassChipLostFinalTo": {"description": "ONE_TWO: the LOST_FINAL_TO pass type on its chip (08 §15.4)."},
+  "oneTwoAskLostFinalTo": "A player who beat {ball} in a final",
+  "@oneTwoAskLostFinalTo": {
+    "description": "ONE_TWO: the question of the LOST_FINAL_TO pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoAskLostFinalToAlt": "Who beat {ball} in a final?",
+  "@oneTwoAskLostFinalToAlt": {
+    "description": "ONE_TWO: a second wording of the LOST_FINAL_TO question.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipBeatClubInFinal": "Club it beat in a final",
+  "@oneTwoPassChipBeatClubInFinal": {"description": "ONE_TWO: the BEAT_CLUB_IN_FINAL pass type on its chip (08 §15.4)."},
+  "oneTwoAskBeatClubInFinal": "A club {ball} beat in a final",
+  "@oneTwoAskBeatClubInFinal": {
+    "description": "ONE_TWO: the question of the BEAT_CLUB_IN_FINAL pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoAskBeatClubInFinalAlt": "Which club lost a final to {ball}?",
+  "@oneTwoAskBeatClubInFinalAlt": {
+    "description": "ONE_TWO: a second wording of the BEAT_CLUB_IN_FINAL question.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipLostFinalToClub": "Club that beat it in a final",
+  "@oneTwoPassChipLostFinalToClub": {"description": "ONE_TWO: the LOST_FINAL_TO_CLUB pass type on its chip (08 §15.4)."},
+  "oneTwoAskLostFinalToClub": "A club that beat {ball} in a final",
+  "@oneTwoAskLostFinalToClub": {
+    "description": "ONE_TWO: the question of the LOST_FINAL_TO_CLUB pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoAskLostFinalToClubAlt": "Which club beat {ball} in a final?",
+  "@oneTwoAskLostFinalToClubAlt": {
+    "description": "ONE_TWO: a second wording of the LOST_FINAL_TO_CLUB question.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipScoredForInFinal": "Scored for in a final",
+  "@oneTwoPassChipScoredForInFinal": {"description": "ONE_TWO: the SCORED_FOR_IN_FINAL pass type on its chip (08 §15.4)."},
+  "oneTwoAskScoredForInFinal": "A club {ball} scored for in a final",
+  "@oneTwoAskScoredForInFinal": {
+    "description": "ONE_TWO: the question of the SCORED_FOR_IN_FINAL pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoAskScoredForInFinalAlt": "Which club did {ball} score for in a final?",
+  "@oneTwoAskScoredForInFinalAlt": {
+    "description": "ONE_TWO: a second wording of the SCORED_FOR_IN_FINAL question.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipFinalScorerFor": "Scored for them in a final",
+  "@oneTwoPassChipFinalScorerFor": {"description": "ONE_TWO: the FINAL_SCORER_FOR pass type on its chip (08 §15.4)."},
+  "oneTwoAskFinalScorerFor": "A player who scored for {ball} in a final",
+  "@oneTwoAskFinalScorerFor": {
+    "description": "ONE_TWO: the question of the FINAL_SCORER_FOR pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoAskFinalScorerForAlt": "Who scored for {ball} in a final?",
+  "@oneTwoAskFinalScorerForAlt": {
+    "description": "ONE_TWO: a second wording of the FINAL_SCORER_FOR question.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipScoredAgainstInFinal": "Scored against in a final",
+  "@oneTwoPassChipScoredAgainstInFinal": {"description": "ONE_TWO: the SCORED_AGAINST_IN_FINAL pass type on its chip (08 §15.4)."},
+  "oneTwoAskScoredAgainstInFinal": "A club {ball} scored against in a final",
+  "@oneTwoAskScoredAgainstInFinal": {
+    "description": "ONE_TWO: the question of the SCORED_AGAINST_IN_FINAL pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoAskScoredAgainstInFinalAlt": "Which club did {ball} score against in a final?",
+  "@oneTwoAskScoredAgainstInFinalAlt": {
+    "description": "ONE_TWO: a second wording of the SCORED_AGAINST_IN_FINAL question.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipConcededInFinalTo": "Scored against them in a final",
+  "@oneTwoPassChipConcededInFinalTo": {"description": "ONE_TWO: the CONCEDED_IN_FINAL_TO pass type on its chip (08 §15.4)."},
+  "oneTwoAskConcededInFinalTo": "A player who scored against {ball} in a final",
+  "@oneTwoAskConcededInFinalTo": {
+    "description": "ONE_TWO: the question of the CONCEDED_IN_FINAL_TO pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoAskConcededInFinalToAlt": "Who scored against {ball} in a final?",
+  "@oneTwoAskConcededInFinalToAlt": {
+    "description": "ONE_TWO: a second wording of the CONCEDED_IN_FINAL_TO question.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
   "oneTwoRivalMissed": "{name} dropped it.. the rally is yours!",
   "@oneTwoRivalMissed": {
     "description": "N8 ONE_TWO screens (orchestrator).",
