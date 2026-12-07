@@ -8,6 +8,8 @@ import {
   listForgeableSlots,
   listLegalLies,
   type MatchCard,
+  parseScore,
+  SCORE_SLOT_ID,
 } from './forged-card';
 import {
   type Effect,
@@ -75,6 +77,12 @@ type Step = RulesStep<ForgedRoundState, ForgedEvent>;
 export const FORGE_TIMER = 'forge';
 export const INVESTIGATE_TIMER = 'investigate';
 
+/** What an action records for a typed name; the score is a `home-away` text, never an entity id. */
+function answerOf(slotId: string, id: string | null, text?: string) {
+  if (slotId === SCORE_SLOT_ID) return { entityId: null, text: id ?? '' };
+  return { entityId: id, ...(text === undefined ? {} : { text }) };
+}
+
 /** The other player of a duel: the one who forges the card `who` checks, or checks the card `who` forges. */
 export function findOpponentOf(state: ForgedRoundState, who: ParticipantId): ParticipantId | undefined {
   return state.participants.find((id) => id !== who);
@@ -108,7 +116,7 @@ export function listAccusableSlotIds(card: MatchCard): string[] {
   ] as const) {
     card.lineups[side].starters.forEach((_, index) => ids.push(`${prefix}${String(index)}`));
   }
-  return [...ids, 'HC', 'AC'];
+  return [SCORE_SLOT_ID, ...ids, 'HC', 'AC'];
 }
 
 /** مضروبة: each player forges one name on the card going to the other, then checks theirs (08 §26). Pure: no I/O. */
@@ -298,7 +306,7 @@ export class ForgedRules {
         participantId: from,
         kind: verdict.kind === 'ACCUSE' ? 'FORGED_ACCUSE' : 'FORGED_CLEAN',
         ...(verdict.kind === 'ACCUSE'
-          ? { answer: { entityId: verdict.truthId, ...(text === undefined ? {} : { text }) } }
+          ? { answer: answerOf(verdict.slotId, verdict.truthId, text) }
           : {}),
         points: 0,
         at: now,
@@ -322,6 +330,7 @@ export class ForgedRules {
 
   private findLieRefusal(card: MatchCard, slot: CardSlot, lieId: string): Rejection | null {
     if (lieId === slot.truthId) return reject('LIE_IS_THE_TRUTH');
+    if (slot.slotId === SCORE_SLOT_ID) return parseScore(lieId) ? null : reject('LIE_NOT_IN_MATCH');
     return listLegalLies(card, slot).includes(lieId) ? null : reject('LIE_NOT_IN_MATCH');
   }
 
@@ -338,7 +347,7 @@ export class ForgedRules {
             participantId: forger,
             kind: forge.kind === 'LIE' && forge.auto ? 'TURN_TIMEOUT' : 'FORGED_FORGE',
             ...(forge.kind === 'LIE'
-              ? { answer: { entityId: forge.lieId, ...(text === undefined ? {} : { text }) } }
+              ? { answer: answerOf(forge.slotId, forge.lieId, text) }
               : {}),
             points: 0,
             at: now,

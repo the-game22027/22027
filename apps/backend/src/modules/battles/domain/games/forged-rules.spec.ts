@@ -45,6 +45,27 @@ function bothForged(rules = new ForgedRules(config)) {
   return accepted(send(rules, one.state, 'P2', { type: 'FORGE_LIE', slotId: 'H2', lieId: 'hBench' }, 2000));
 }
 
+describe('ForgedRules: the score (08 §26.3)', () => {
+  it('takes a home-away score that is not the real one, and shows it to the investigator', () => {
+    const { rules, state } = started();
+    const lie = (lieId: string) => code(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'SC', lieId }));
+    expect(lie('0-2')).toBe('LIE_IS_THE_TRUTH');
+    expect(lie('two-one')).toBe('LIE_NOT_IN_MATCH');
+    expect(lie('123-1')).toBe('LIE_NOT_IN_MATCH');
+    expect(lie('1-2')).toBe('ACCEPTED');
+    const one = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'SC', lieId: '1-2' }));
+    expect(findCardSeenBy(one.state, 'P2')?.score).toEqual({ home: 1, away: 2 });
+  });
+
+  it('finds a forged score when the investigator accuses it, and names it with the real one', () => {
+    const { rules, state } = started();
+    const forged = accepted(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId: 'SC', lieId: '1-2' }));
+    const both = accepted(send(rules, forged.state, 'P2', { type: 'FORGE_CLEAN' }, 2000));
+    const named = accepted(send(rules, both.state, 'P2', { type: 'ACCUSE', slotId: 'SC', truthId: '0-2' }, 3000));
+    expect(named.state.verdicts['P2']).toMatchObject({ kind: 'ACCUSE', slotId: 'SC', truthId: '0-2' });
+  });
+});
+
 describe('ForgedRules: forge (08 §26.3 step 2)', () => {
   it('starts with the forge window and both tools', () => {
     const { rules } = started();

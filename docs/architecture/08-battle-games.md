@@ -2132,7 +2132,8 @@ Why 4 starters per team instead of all 11 (product owner, 2026-12-07): asking pl
 Every forgeable name is a **card slot** with a stable id, computed the same way by the server and the app from the card:
 - `G<i>S` the scorer of goal `i`; own goals have no forgeable slot. The assister is not shown on the card and is never forged (product owner, 2026-12-07: a goal and its assist on one line made the card unreadable); the data still carries `assist` for judging, and the server sends `assist: null`;
 - `H<j>` / `A<j>` the home / away starter `j` (`0..3`, in `GK`, `DEF`, `MID`, `FWD` order);
-- `HC` / `AC` the home / away captain.
+- `HC` / `AC` the home / away captain;
+- `SC` the final score (product owner, 2026-12-07). It is forged with two whole numbers, one per team (`lie: { score: { home, away } }`, 0..99, digits only), never with text; a lie equal to the real score is refused `LIE_IS_THE_TRUTH`. The investigator accuses it by typing the real score the same way (`truth: { score }`); it counts as the real score when both numbers match (`FOUND_AND_NAMED`), else `FOUND_ONLY`. The goals on the card stay as they are, so a careful investigator can count them (the forger takes that risk). It belongs to the `GOALS` part for the lens. A forge timeout never forges the score (it has no list of legal lies). In payloads its lie and truth are `{ entityId: "SC", name: "2-1" }`.
 
 ### 26.3 A round
 

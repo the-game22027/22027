@@ -37,7 +37,7 @@ import { ACTIVITY_GUARD, type Activity, type ActivityGuard } from './ports/activ
 import { BATTLE_NOTIFIER, type BattleNotifier } from './ports/battle-notifier';
 import { BATTLE_REPOSITORY, type BattleRepository } from './ports/battle-repository';
 import { TIMER_SCHEDULER, type TimerScheduler } from './ports/timer-scheduler';
-import type { PlayerAnswer, PlayerCommand } from './rounds/round-runner';
+import type { ForgedScore, PlayerAnswer, PlayerCommand } from './rounds/round-runner';
 
 export class NoPlayableContentError extends Error {
   /** `gameType` null: no game of the random pool had content left (08 §19.3). */
@@ -557,9 +557,9 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     socketId: string,
     roundNo: number,
     command:
-      | { type: 'FORGED_FORGE'; slotId: string; clean: boolean; lie: { text: string } }
+      | { type: 'FORGED_FORGE'; slotId: string; clean: boolean; lie: { text: string } | ForgedScore }
       | { type: 'FORGED_LENS' }
-      | { type: 'FORGED_ACCUSE'; slotId: string; truth: { text: string } }
+      | { type: 'FORGED_ACCUSE'; slotId: string; truth: { text: string } | ForgedScore }
       | { type: 'FORGED_CLEAN' },
     clientMsgId: string,
   ): Promise<Ack> {

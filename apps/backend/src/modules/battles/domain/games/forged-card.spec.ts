@@ -11,10 +11,19 @@ import { finalCard } from './forged-card.fixtures';
 describe('the forgeable slots of a card (08 §26.2)', () => {
   it('lists each goal, each non-captain starter and both captains, never an own goal', () => {
     const ids = listForgeableSlots(finalCard()).map((slot) => slot.slotId);
-    expect(ids).toEqual(expect.arrayContaining(['G0S', 'G1S', 'G1S', 'H1', 'A3', 'HC', 'AC']));
+    expect(ids).toEqual(expect.arrayContaining(['SC', 'G0S', 'G1S', 'H1', 'A3', 'HC', 'AC']));
     expect(ids).not.toContain('G1A');
     expect(ids).not.toContain('G2S');
     expect(ids).not.toContain('H0');
+  });
+
+  it('forges the score through its own slot: a home-away text, no list of legal lies', () => {
+    const slot = findForgeableSlot(finalCard(), 'SC');
+    expect(slot).toMatchObject({ part: 'GOALS', truthId: '0-2' });
+    if (!slot) throw new Error('no score slot');
+    expect(listLegalLies(finalCard(), slot)).toEqual([]);
+    expect(applyLieToCard(finalCard(), slot, '3-2').score).toEqual({ home: 3, away: 2 });
+    expect(finalCard().score).toEqual({ home: 0, away: 2 });
   });
 
   it('knows the captain starter slot cannot be swapped', () => {
