@@ -13,7 +13,13 @@ Map<String, Object?> forgedSide(String prefix, String team) => {
         'slotId': '$prefix$index',
         'player': forgedRef('$team-$index', '$team $index'),
         'shirtNumber': index + 1,
-        'line': index == 0 ? 'GK' : 'MID',
+        'line': index == 0
+            ? 'GK'
+            : index < 5
+            ? 'DEF'
+            : index < 8
+            ? 'MID'
+            : 'FWD',
         'captain': index == 4,
       },
   ],

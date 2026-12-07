@@ -71,12 +71,14 @@ class ForgedRevealView extends StatelessWidget {
               : NightMatchColors.rival,
           line: texts.line(mine),
         ),
-        card: ForgedCardView(
+        cardBuilder: (viewportHeight) => ForgedCardView(
+          viewportHeight: viewportHeight,
           card: mine.card,
           marks: marks,
           initialTeam:
               lie != null &&
-                  findForgedSlotKind(lie.slotId) == ForgedSlotKind.starter
+                  findForgedSlotKind(lie.slotId) != ForgedSlotKind.scorer &&
+                  findForgedSlotKind(lie.slotId) != ForgedSlotKind.assist
               ? liedTeam ?? ForgedTeam.home
               : ForgedTeam.home,
           edge: (lie == null ? NightMatchColors.right : NightMatchColors.wrong)

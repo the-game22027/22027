@@ -69,6 +69,7 @@ class ForgedCardMarks {
     String slotId, {
     required String Function(ForgedSlotKind kind, String name) describe,
     double fontSize = 13,
+    bool isCompact = false,
   }) {
     final name = nameOn(card, slotId)?.name;
     if (name == null) return null;
@@ -79,6 +80,7 @@ class ForgedCardMarks {
       truth: slotId == forgedSlotId ? forgedTruth?.name : null,
       hasRing: slotId == ringSlotId,
       fontSize: fontSize,
+      isCompact: isCompact,
       onTap: tapOf(slotId),
     );
   }
