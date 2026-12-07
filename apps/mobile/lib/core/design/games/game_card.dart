@@ -10,10 +10,11 @@ import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// One game as a card (artboard `GameCard`, on the play home and in the Squad): its animated scene
-/// alone on top, then its logo on its own line, its name and one line about it, and a footer with
-/// the seats and the (i). Nothing is laid over the scene. The card opens the game; the (i) shows
-/// how it plays.
-class GameCard extends StatelessWidget {
+/// alone on the top half, then its name and one line about it, and a footer with the seats and the
+/// (i). Nothing is laid over the scene, and the game's English name is only ever inside the scene
+/// (its moving word). The whole card is one button: pressing it sinks the card, scene included.
+/// The (i) shows how it plays.
+class GameCard extends StatefulWidget {
   const GameCard({
     required this.gameType,
     required this.name,
@@ -30,95 +31,117 @@ class GameCard extends StatelessWidget {
   final VoidCallback onShowHowToPlay;
 
   static const height = 252.0;
-  static const _artHeight = 112.0;
-  static const _logoLineHeight = 34.0;
+  static const _artHeight = 140.0;
+
+  @override
+  State<GameCard> createState() => _GameCardState();
+}
+
+class _GameCardState extends State<GameCard> {
+  bool _isPressed = false;
+
+  void _setPressed({required bool isPressed}) {
+    if (_isPressed != isPressed) setState(() => _isPressed = isPressed);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SizedBox(
-      height: height,
-      child: Material(
-        color: NightMatchColors.card,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: NightMatchColors.faintLine),
-        ),
-        child: Semantics(
-          button: true,
-          label: l10n.playCardOpenLabel(name),
-          // The (i) keeps its own semantics; the card is one button around it.
-          child: InkWell(
-            onTap: onOpen,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Every scene has the same height, so the cards of a row line up: the game's English
-                // name is part of the art block (the moving word, or the logo on the strip under the scene),
-                // and the text
-                // under it is the Arabic name only.
-                SizedBox(
-                  height: _artHeight + _logoLineHeight,
-                  child: hasMovingWord(gameType)
-                      ? GameArt(gameType: gameType)
-                      : Column(
+    return AnimatedScale(
+      scale: _isPressed ? 0.96 : 1,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOut,
+      child: SizedBox(
+        height: GameCard.height,
+        child: Material(
+          color: NightMatchColors.card,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: NightMatchColors.faintLine),
+          ),
+          child: Semantics(
+            button: true,
+            label: l10n.playCardOpenLabel(widget.name),
+            // The (i) keeps its own semantics; the card is one button around it.
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onOpen,
+              onTapDown: (_) => _setPressed(isPressed: true),
+              onTapUp: (_) => _setPressed(isPressed: false),
+              onTapCancel: () => _setPressed(isPressed: false),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: GameCard._artHeight,
+                        child: GameArt(gameType: widget.gameType),
+                      ),
+                      const Divider(
+                        height: 1,
+                        color: NightMatchColors.faintLine,
+                      ),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          12,
+                          8,
+                          12,
+                          0,
+                        ),
+                        child: GameCardTitle(
+                          gameType: widget.gameType,
+                          name: widget.name,
+                          showsLogo: false,
+                        ),
+                      ),
+                      Flexible(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            describeGameCardHook(widget.gameType, l10n),
+                            style: context.matchText.caption.copyWith(
+                              fontSize: 11.5,
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          12,
+                          0,
+                          4,
+                          2,
+                        ),
+                        child: Row(
                           children: [
-                            Expanded(child: GameArt(gameType: gameType)),
-                            SizedBox(
-                              height: _logoLineHeight,
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    start: 12,
-                                  ),
-                                  child: GameWordmark(
-                                    gameType: gameType,
-                                    scale: 0.46,
-                                  ),
-                                ),
-                              ),
+                            GameCardSeatsPill(label: widget.seatsLabel),
+                            const Spacer(),
+                            GameCardHowToPlayButton(
+                              label: l10n.playCardHowToPlayLabel(widget.name),
+                              onPressed: widget.onShowHowToPlay,
                             ),
                           ],
                         ),
-                ),
-                const Divider(height: 1, color: NightMatchColors.faintLine),
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 0),
-                  child: GameCardTitle(
-                    gameType: gameType,
-                    name: name,
-                    showsLogo: false,
-                  ),
-                ),
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      describeGameCardHook(gameType, l10n),
-                      style: context.matchText.caption.copyWith(
-                        fontSize: 11.5,
-                        height: 1.45,
-                      ),
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 2),
-                  child: Row(
-                    children: [
-                      GameCardSeatsPill(label: seatsLabel),
-                      const Spacer(),
-                      GameCardHowToPlayButton(
-                        label: l10n.playCardHowToPlayLabel(name),
-                        onPressed: onShowHowToPlay,
                       ),
                     ],
                   ),
-                ),
-              ],
+                  // A light over the whole card while it is pressed, the scene too.
+                  IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: _isPressed ? 1 : 0,
+                      duration: const Duration(milliseconds: 110),
+                      child: ColoredBox(
+                        color: NightMatchColors.ink.withValues(alpha: 0.08),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

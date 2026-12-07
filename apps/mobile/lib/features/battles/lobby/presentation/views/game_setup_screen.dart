@@ -65,13 +65,13 @@ class GameSetupScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Back · the scene in the world behind · name · facts · how it plays · the choices.
+            // Back · the scene · name · facts · how it plays · the choices.
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: BackIconButton(onPressed: () => context.pop()),
             ),
-            // The scene is in the world behind; the page leaves it room.
-            const SizedBox(height: GameSetupBackdrop.sceneHeight - 8),
+            // The scene is the first thing of the page, so it scrolls with it.
+            GameSetupScene(gameType: gameType),
             GameSetupIdentity(
               gameType: gameType,
               name: guide.name,

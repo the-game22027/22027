@@ -48,4 +48,44 @@ void main() {
       expect(opened, 2);
     },
   );
+
+  testWidgets('pressing the card sinks the whole card, the scene included', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildNightMatchTheme(),
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 180,
+              child: GameCard(
+                gameType: GameType.grid,
+                name: 'جريد',
+                seatsLabel: '1v1',
+                onOpen: () {},
+                onShowHowToPlay: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final card = tester.getRect(find.byType(GameCard));
+    final gesture = await tester.startGesture(
+      Offset(card.center.dx, card.top + 40),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale,
+      0.96,
+    );
+
+    await gesture.up();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1);
+  });
 }
