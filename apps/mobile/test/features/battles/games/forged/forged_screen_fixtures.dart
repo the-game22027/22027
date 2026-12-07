@@ -19,6 +19,8 @@ import '../../support/battle_session_harness.dart';
 EntityRef forgedName(String id, bool isAr, (String, String) name) =>
     EntityRef(entityId: id, name: isAr ? name.$1 : name.$2);
 
+final _lines = 'GK DEF DEF DEF DEF MID MID MID FWD FWD FWD'.split(' ');
+
 ForgedLineup _lineup(
   String prefix,
   bool isAr,
@@ -31,7 +33,8 @@ ForgedLineup _lineup(
       ForgedStarter(
         slotId: '$prefix$index',
         player: forgedName('$prefix-$index', isAr, name),
-        line: index == 0 ? 'GK' : 'MID',
+        line: _lines[index],
+        shirtNumber: index + 1,
         isCaptain: index == captain,
       ),
   ],

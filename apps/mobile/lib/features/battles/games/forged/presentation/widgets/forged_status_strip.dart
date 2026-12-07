@@ -37,27 +37,37 @@ class ForgedStatusStrip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: 10,
-              vertical: 4,
-            ),
-            decoration: BoxDecoration(
-              color: isForging ? NightMatchColors.accent : NightMatchColors.ink,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              phaseLabel,
-              style: caption.copyWith(
-                fontWeight: FontWeight.w600,
+          Flexible(
+            flex: 2,
+            child: Container(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 10,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
                 color: isForging
-                    ? NightMatchColors.onAccent
-                    : NightMatchColors.pitchNight,
+                    ? NightMatchColors.accent
+                    : NightMatchColors.ink,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  phaseLabel,
+                  maxLines: 1,
+                  style: caption.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: isForging
+                        ? NightMatchColors.onAccent
+                        : NightMatchColors.pitchNight,
+                  ),
+                ),
               ),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
+            flex: 3,
             child: Semantics(
               liveRegion: true,
               child: Row(
@@ -74,11 +84,9 @@ class ForgedStatusStrip extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Flexible(
-                    child: Text(
-                      rivalLine,
-                      style: caption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(rivalLine, style: caption, maxLines: 1),
                     ),
                   ),
                 ],

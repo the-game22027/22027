@@ -6,9 +6,10 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
-import 'package:the_game/l10n/generated/app_localizations.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_pitch_view.dart';
 
-/// «التشكيلة الأساسية»: a tab per team and its eleven starters as names you can tap.
+/// The line-ups: a tab per team and the shown team's eleven on a pitch with their numbers, then
+/// its captain. The pitch is as tall as the card's room allows.
 class ForgedLineupSection extends StatelessWidget {
   const ForgedLineupSection({
     required this.card,
@@ -16,6 +17,7 @@ class ForgedLineupSection extends StatelessWidget {
     required this.describe,
     required this.shownTeam,
     required this.onShowTeam,
+    required this.pitchHeight,
     super.key,
   });
 
@@ -24,46 +26,38 @@ class ForgedLineupSection extends StatelessWidget {
   final String Function(ForgedSlotKind kind, String name) describe;
   final ForgedTeam shownTeam;
   final ValueChanged<ForgedTeam> onShowTeam;
+  final double pitchHeight;
 
   @override
-  Widget build(BuildContext context) {
-    final heading = context.matchText.caption.copyWith(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(AppLocalizations.of(context).forgedStarters, style: heading),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            for (final team in ForgedTeam.values) ...[
-              if (team == ForgedTeam.away) const SizedBox(width: 6),
-              Expanded(
-                child: _TeamTab(
-                  name: team == ForgedTeam.home
-                      ? card.home.name
-                      : card.away.name,
-                  isSelected: team == shownTeam,
-                  onTap: () => onShowTeam(team),
-                ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          for (final team in ForgedTeam.values) ...[
+            if (team == ForgedTeam.away) const SizedBox(width: 6),
+            Expanded(
+              child: _TeamTab(
+                name: team == ForgedTeam.home ? card.home.name : card.away.name,
+                isSelected: team == shownTeam,
+                onTap: () => onShowTeam(team),
               ),
-            ],
+            ),
           ],
+        ],
+      ),
+      const SizedBox(height: 6),
+      SizedBox(
+        height: pitchHeight,
+        child: ForgedPitchView(
+          card: card,
+          marks: marks,
+          describe: describe,
+          team: shownTeam,
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final starter in card.lineupOf(shownTeam).starters)
-              ?marks.chipOf(card, starter.slotId, describe: describe),
-          ],
-        ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }
 
 class _TeamTab extends StatelessWidget {
@@ -94,17 +88,21 @@ class _TeamTab extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 38),
           alignment: Alignment.center,
           padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
-          child: Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.matchText.label.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: isSelected ? NightMatchColors.ink : NightMatchColors.muted,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              name,
+              maxLines: 1,
+              style: context.matchText.label.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: isSelected
+                    ? NightMatchColors.ink
+                    : NightMatchColors.muted,
+              ),
             ),
           ),
         ),
