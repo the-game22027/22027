@@ -36,6 +36,18 @@ describe('the ONE_TWO link graph', () => {
     ]);
   });
 
+  it('reads the links from finals under their own pass types (08 §15.4)', () => {
+    const passTypesOf = (change: Partial<BundleLink>) => readLinkFromBothEnds(link(change)).map((r) => r.passType);
+    expect(passTypesOf({ type: 'WON_FINAL_TOGETHER' })).toEqual(['WON_FINAL_WITH', 'WON_FINAL_WITH']);
+    expect(passTypesOf({ type: 'BEAT_IN_FINAL' })).toEqual(['BEAT_IN_FINAL', 'LOST_FINAL_TO']);
+    expect(passTypesOf({ type: 'CLUB_BEAT_IN_FINAL' })).toEqual(['BEAT_CLUB_IN_FINAL', 'LOST_FINAL_TO_CLUB']);
+    expect(passTypesOf({ type: 'SCORED_FOR_IN_FINAL' })).toEqual(['SCORED_FOR_IN_FINAL', 'FINAL_SCORER_FOR']);
+    expect(passTypesOf({ type: 'SCORED_AGAINST_IN_FINAL' })).toEqual([
+      'SCORED_AGAINST_IN_FINAL',
+      'CONCEDED_IN_FINAL_TO',
+    ]);
+  });
+
   it('accepts a graph whose ends are catalog entities of the right kinds', () => {
     expect(problemsOf([link(), link({ from: 'wd:ramos', type: 'SCORED_AGAINST', to: 'wd:atletico' })])).toBe('');
   });
