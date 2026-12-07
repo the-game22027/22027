@@ -7006,17 +7006,18 @@
   "@matchDetailsHeadToHeadTitle": {
     "description": "Match details screen (09-match-details.md, M2)."
   },
-  "matchDetailsHeadToHeadSummary": "Draws {draws} · {count} played",
-  "@matchDetailsHeadToHeadSummary": {
-    "description": "Match details screen (09-match-details.md, M2).",
+  "matchDetailsHeadToHeadCaption": "{count, plural, =1{Last meeting} other{Last {count} meetings}}",
+  "@matchDetailsHeadToHeadCaption": {
+    "description": "Match details screen (09-match-details.md, M2): caption of the head-to-head card.",
     "placeholders": {
-      "draws": {
-        "type": "int"
-      },
       "count": {
         "type": "int"
       }
     }
+  },
+  "matchDetailsHeadToHeadDraws": "Draws",
+  "@matchDetailsHeadToHeadDraws": {
+    "description": "Match details screen (09-match-details.md, M2): label under the number of draws."
   },
   "matchDetailsFormTitle": "Form",
   "@matchDetailsFormTitle": {
@@ -7686,9 +7687,9 @@
   "@gameSetupFactMatch": {"description": "Fact tile on GameSetup: roughly how long a match lasts."},
   "gameSetupMatchMinutes": "~{minutes} min",
   "@gameSetupMatchMinutes": {"description": "Rough match length on GameSetup, from the room limits.", "placeholders": {"minutes": {"type": "int"}}},
-  "matchesCardLockedPill": "Locked",
+  "matchesCardLockedPill": "Kicked off",
   "@matchesCardLockedPill": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
-  "matchesFooterWaitingResult": "{ownPick} · waiting for the result",
+  "matchesFooterWaitingResult": "{ownPick} · locked at kickoff",
   "@matchesFooterWaitingResult": {"description": "Prediction states on the matches tab and match details (03 §1.6).", "placeholders": {"ownPick": {"type": "String"}}},
   "matchesFooterPointsPending": "{ownPick} · points on the way",
   "@matchesFooterPointsPending": {"description": "Prediction states on the matches tab and match details (03 §1.6).", "placeholders": {"ownPick": {"type": "String"}}},
@@ -7698,7 +7699,7 @@
   "@matchesCardCancelledNoPickFooter": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
   "predictionsDoubleTag": "Double ⁦×2⁩",
   "@predictionsDoubleTag": {"description": "Prediction states on the matches tab and match details (03 §1.6). The weekly double (DEC-104)."},
-  "matchDetailsCaptionLocked": "Locked at kickoff · waiting for the result",
+  "matchDetailsCaptionLocked": "Locked at kickoff",
   "@matchDetailsCaptionLocked": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
   "matchDetailsCaptionLive": "Match on · your pick is locked",
   "@matchDetailsCaptionLive": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
@@ -7720,7 +7721,7 @@
   "@matchDetailsDoubleOn": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
   "matchDetailsDoubleOnLocked": "Your double this week · scores ⁦×2⁩",
   "@matchDetailsDoubleOnLocked": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
-  "matchDetailsKickedOffPill": "Kicked off · awaiting an update",
+  "matchDetailsKickedOffPill": "Kicked off",
   "@matchDetailsKickedOffPill": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
   "matchDetailsFriendsTitle": "Friends' picks",
   "@matchDetailsFriendsTitle": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
