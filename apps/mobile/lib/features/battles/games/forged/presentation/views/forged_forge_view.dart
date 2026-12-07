@@ -13,6 +13,7 @@ import 'package:the_game/features/battles/games/forged/presentation/widgets/forg
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_view.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_play_body.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_score_bar.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_status_strip.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_texts.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_tool_button.dart';
@@ -46,15 +47,29 @@ class _ForgedForgeViewState extends State<ForgedForgeView> {
   String? _selectedSlotId;
   String? _error;
 
-  void _pick(String slotId) {
-    final isCaptainStarter = ForgedTeam.values.any(
-      (team) => findCaptainStarterSlotId(widget.card, team) == slotId,
-    );
+  /// Tapping the captain's name forges his armband: the armband is the slot, not the starter.
+  void _pick(String tapped) {
+    final captainTeam = ForgedTeam.values
+        .where((team) => findCaptainStarterSlotId(widget.card, team) == tapped)
+        .firstOrNull;
+    final slotId = captainTeam == null
+        ? tapped
+        : ForgedCard.captainSlotIdOf(captainTeam);
     setState(() {
       _selectedSlotId = _selectedSlotId == slotId ? null : slotId;
-      _error = isCaptainStarter && _selectedSlotId != null
-          ? ForgedTexts.of(context).l10n.forgedErrorCaptainSlot
-          : null;
+      _error = null;
+    });
+  }
+
+  Future<void> _forgeScore(int home, int away) async {
+    final outcome = await widget.actions.forgeScore(home, away);
+    if (!mounted) return;
+    final error = ForgedTexts.of(
+      context,
+    ).forgeError(outcome, widget.card, forgedScoreSlotId);
+    setState(() {
+      _error = error;
+      if (error == null) _selectedSlotId = null;
     });
   }
 
@@ -129,6 +144,22 @@ class _ForgedForgeViewState extends State<ForgedForgeView> {
           deadline: round.forgeDeadlineAt,
           totalTime: totalTime,
           children: const [],
+        ),
+        (null, forgedScoreSlotId) => ForgedScoreBar(
+          key: const ValueKey('forge-score'),
+          prompt: ForgedTexts.of(context).forgePrompt(card, forgedScoreSlotId),
+          homeName: card.home.name,
+          awayName: card.away.name,
+          sendLabel: l10n.forgedForgeSend,
+          skipLabel: l10n.forgedPickAnother,
+          deadline: round.forgeDeadlineAt,
+          totalTime: totalTime,
+          error: _error,
+          onSubmitted: _forgeScore,
+          onSkip: () => setState(() {
+            _selectedSlotId = null;
+            _error = null;
+          }),
         ),
         (null, final String slotId) => ForgedTypingBar(
           key: ValueKey('forge-$slotId'),

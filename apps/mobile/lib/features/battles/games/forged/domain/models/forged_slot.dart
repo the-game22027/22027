@@ -1,11 +1,15 @@
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 
 /// What a slot of a card holds (`08` §26.2): `G<i>S`, `G<i>A`, `H<j>` / `A<j>`, `HC` / `AC`.
-enum ForgedSlotKind { scorer, assist, starter, captain }
+enum ForgedSlotKind { scorer, assist, starter, captain, score }
+
+/// The slot of the final score: it is forged with two numbers, not a name.
+const forgedScoreSlotId = 'SC';
 
 final _goalSlot = RegExp(r'^G(\d+)([SA])$');
 
 ForgedSlotKind findForgedSlotKind(String slotId) {
+  if (slotId == forgedScoreSlotId) return ForgedSlotKind.score;
   final goal = _goalSlot.firstMatch(slotId);
   if (goal != null) {
     return goal.group(2) == 'S' ? ForgedSlotKind.scorer : ForgedSlotKind.assist;
@@ -37,7 +41,9 @@ String? findCaptainStarterSlotId(ForgedCard card, ForgedTeam team) => card
 /// The part of the card a slot sits in, as the lens names it.
 ForgedPart findPartOfSlot(String slotId) =>
     switch (findForgedSlotKind(slotId)) {
-      ForgedSlotKind.scorer || ForgedSlotKind.assist => ForgedPart.goals,
+      ForgedSlotKind.scorer ||
+      ForgedSlotKind.assist ||
+      ForgedSlotKind.score => ForgedPart.goals,
       ForgedSlotKind.starter => ForgedPart.lineup,
       ForgedSlotKind.captain => ForgedPart.captain,
     };

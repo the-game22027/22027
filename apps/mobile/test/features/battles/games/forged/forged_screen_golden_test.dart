@@ -89,6 +89,18 @@ void main() {
       await matches('forge_rejected');
     });
 
+    testWidgets('ForgedScore: the score picked to be forged ($lang)', (
+      tester,
+    ) async {
+      final harness = await pumpLiveForgedScreen(tester, locale: locale);
+      await startForgedSampleRound(tester, harness, isArabic: isAr);
+      await tester.tap(
+        find.bySemanticsLabel(isAr ? 'النتيجة: 4-1' : 'Score: 4-1'),
+      );
+      await tester.pump();
+      await matches('forge_score');
+    });
+
     testWidgets('ForgedForge after you forged ($lang)', (tester) async {
       await pump(
         tester,

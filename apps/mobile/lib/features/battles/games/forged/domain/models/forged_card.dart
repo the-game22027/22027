@@ -113,6 +113,9 @@ class ForgedCard {
 
   /// The name a slot shows on this card, or null for an unknown slot.
   EntityRef? findNameOfSlot(String slotId) {
+    if (slotId == 'SC') {
+      return EntityRef(entityId: 'SC', name: '$homeGoals-$awayGoals');
+    }
     for (final goal in goals) {
       if (slotId == goal.scorerSlotId) return goal.scorer;
       if (slotId == goal.assistSlotId) return goal.assist;

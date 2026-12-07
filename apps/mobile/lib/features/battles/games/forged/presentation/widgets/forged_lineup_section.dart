@@ -6,6 +6,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_bench_row.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_captain_badge.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_lineup_row.dart';
@@ -122,6 +123,7 @@ class ForgedLineupSection extends StatelessWidget {
               semanticLabel: describe(ForgedSlotKind.captain, captainName),
             ),
           ),
+        ForgedBenchRow(bench: card.lineupOf(shownTeam).bench),
       ],
     );
   }

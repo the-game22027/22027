@@ -44,6 +44,37 @@ void main() {
   });
 
   test(
+    'the score is forged and accused with two numbers, never text',
+    () async {
+      final actions = await startRound();
+      harness.socket.answerCommand = (_, _) => const BattleCommandAccepted({
+        'accepted': true,
+        'data': {
+          'slotId': 'SC',
+          'part': 'GOALS',
+          'lie': {'entityId': 'SC', 'name': '3-2'},
+        },
+      });
+
+      expect(await actions.forgeScore(3, 2), ForgedForgeOutcome.accepted);
+      final (event, payload) = harness.socket.sentCommands.last;
+      expect(event, 'forged:forge');
+      expect(payload['slotId'], 'SC');
+      expect(payload['lie'], {
+        'score': {'home': 3, 'away': 2},
+      });
+      expect(round().myForge?.lie?.name, '3-2');
+
+      await actions.accuseScore(0, 2);
+      final (accuseEvent, accuse) = harness.socket.sentCommands.last;
+      expect(accuseEvent, 'forged:accuse');
+      expect(accuse['truth'], {
+        'score': {'home': 0, 'away': 2},
+      });
+    },
+  );
+
+  test(
     'a forge sends the slot and the lie, and shows as yours once accepted',
     () async {
       final actions = await startRound();

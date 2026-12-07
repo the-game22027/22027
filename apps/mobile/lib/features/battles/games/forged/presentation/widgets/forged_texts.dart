@@ -20,6 +20,7 @@ class ForgedTexts {
     ForgedSlotKind.assist => l10n.forgedKindAssist,
     ForgedSlotKind.starter => l10n.forgedKindStarter,
     ForgedSlotKind.captain => l10n.forgedKindCaptain,
+    ForgedSlotKind.score => l10n.forgedKindScore,
   };
 
   String partLabel(ForgedPart part) => switch (part) {
@@ -46,6 +47,7 @@ class ForgedTexts {
     return switch (findForgedSlotKind(slotId)) {
       ForgedSlotKind.starter => l10n.forgedForgePromptBench(truth, team),
       ForgedSlotKind.captain => l10n.forgedForgePromptCaptain(truth, team),
+      ForgedSlotKind.score => l10n.forgedForgePromptScore(truth),
       _ => l10n.forgedForgePromptGoal(truth, team),
     };
   }
@@ -64,6 +66,7 @@ class ForgedTexts {
       ForgedForgeOutcome.lieNotInMatch => switch (kind) {
         ForgedSlotKind.starter => l10n.forgedErrorNotOnBench(team),
         ForgedSlotKind.captain => l10n.forgedErrorCaptainNotStarter,
+        ForgedSlotKind.score => l10n.forgedErrorScoreInvalid,
         _ => l10n.forgedErrorNotInMatch(team),
       },
       ForgedForgeOutcome.lieIsTheTruth => l10n.forgedErrorIsTruth,

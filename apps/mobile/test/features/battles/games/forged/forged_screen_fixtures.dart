@@ -113,7 +113,7 @@ ForgedCard forgedSampleCard(bool isAr) {
 
 /// The slots the server lets you forge on [forgedSampleCard]: all but the captains' own slots.
 const forgedSampleForgeableSlotIds = [
-  'G0S', 'G1S', 'G1A', 'G2S', 'G2A', 'G3S', 'G4S', //
+  'SC', 'G0S', 'G1S', 'G1A', 'G2S', 'G2A', 'G3S', 'G4S', //
   'H1', 'H2', 'H3', 'A0', 'A1', 'A3', 'HC', 'AC',
 ];
 
