@@ -10,9 +10,11 @@ import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/core/network/api_client_provider.dart';
 import 'package:the_game/core/session/access_token_refresher.dart';
 import 'package:the_game/core/session/session_controller.dart';
+import 'package:the_game/core/storage/clear_player_photos_on_sign_out.dart';
 import 'package:the_game/core/storage/token_storage.dart';
 import 'package:the_game/features/account/account_providers.dart';
 
+import 'fake_image_cache.dart';
 import 'in_memory_token_storage.dart';
 
 const devConfig = AppConfig(
@@ -42,6 +44,7 @@ Future<List<Override>> createTestOverrides({
     tokenStorageProvider.overrideWithValue(
       tokenStorage ?? InMemoryTokenStorage(),
     ),
+    playerPhotoCacheProvider.overrideWithValue(FakeImageCache()),
     if (httpClientAdapter != null)
       httpClientAdapterProvider.overrideWithValue(httpClientAdapter),
   ];
