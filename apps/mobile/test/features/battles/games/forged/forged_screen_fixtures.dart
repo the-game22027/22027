@@ -19,22 +19,22 @@ import '../../support/battle_session_harness.dart';
 EntityRef forgedName(String id, bool isAr, (String, String) name) =>
     EntityRef(entityId: id, name: isAr ? name.$1 : name.$2);
 
-final _lines = 'GK DEF DEF DEF DEF MID MID MID FWD FWD FWD'.split(' ');
+const _lines = ['GK', 'DEF', 'MID', 'FWD'];
 
 ForgedLineup _lineup(
   String prefix,
   bool isAr,
-  List<(String, String)> starters,
+  List<(String, String, int)> starters,
   int captain,
   List<(String, String)> bench,
 ) => ForgedLineup(
   starters: [
-    for (final (index, name) in starters.indexed)
+    for (final (index, entry) in starters.indexed)
       ForgedStarter(
         slotId: '$prefix$index',
-        player: forgedName('$prefix-$index', isAr, name),
+        player: forgedName('$prefix-$index', isAr, (entry.$1, entry.$2)),
         line: _lines[index],
-        shirtNumber: index + 1,
+        shirtNumber: entry.$3,
         isCaptain: index == captain,
       ),
   ],
@@ -44,23 +44,16 @@ ForgedLineup _lineup(
   ],
 );
 
-/// The artboard's 2014 final: Real Madrid 4-1 Atlético after extra time.
+/// The artboard's 2014 final: Real Madrid 4-1 Atlético after extra time (1 starter per line).
 ForgedCard forgedSampleCard(bool isAr) {
   final home = _lineup(
     'H',
     isAr,
     const [
-      ('كاسياس', 'Casillas'),
-      ('كارفاخال', 'Carvajal'),
-      ('فاران', 'Varane'),
-      ('راموس', 'Ramos'),
-      ('كوينتراو', 'Coentrão'),
-      ('خضيرة', 'Khedira'),
-      ('مودريتش', 'Modrić'),
-      ('دي ماريا', 'Di María'),
-      ('بيل', 'Bale'),
-      ('بنزيما', 'Benzema'),
-      ('رونالدو', 'Ronaldo'),
+      ('كاسياس', 'Casillas', 1),
+      ('راموس', 'Ramos', 4),
+      ('مودريتش', 'Modrić', 19),
+      ('رونالدو', 'Ronaldo', 7),
     ],
     0,
     const [('مارسيلو', 'Marcelo'), ('إيسكو', 'Isco'), ('موراتا', 'Morata')],
@@ -69,19 +62,12 @@ ForgedCard forgedSampleCard(bool isAr) {
     'A',
     isAr,
     const [
-      ('كورتوا', 'Courtois'),
-      ('خوانفران', 'Juanfran'),
-      ('ميراندا', 'Miranda'),
-      ('جودين', 'Godín'),
-      ('فيليبي لويس', 'Filipe Luís'),
-      ('تياجو', 'Tiago'),
-      ('جابي', 'Gabi'),
-      ('كوكي', 'Koke'),
-      ('راؤول جارسيا', 'Raúl García'),
-      ('فيا', 'Villa'),
-      ('دييجو كوستا', 'Diego Costa'),
+      ('كورتوا', 'Courtois', 13),
+      ('جودين', 'Godín', 2),
+      ('جابي', 'Gabi', 14),
+      ('دييجو كوستا', 'Diego Costa', 19),
     ],
-    6,
+    2,
     const [('أدريان', 'Adrián'), ('سوسا', 'Sosa')],
   );
   EntityRef starter(ForgedLineup side, int index) =>
@@ -102,6 +88,8 @@ ForgedCard forgedSampleCard(bool isAr) {
     isPenalty: isPenalty,
     isOwnGoal: false,
   );
+  final bale = forgedName('H-other-0', isAr, const ('بيل', 'Bale'));
+  final diMaria = forgedName('H-other-1', isAr, const ('دي ماريا', 'Di María'));
   return ForgedCard(
     title: isAr
         ? 'نهائي دوري أبطال أوروبا 2013-14'
@@ -112,11 +100,11 @@ ForgedCard forgedSampleCard(bool isAr) {
     awayGoals: 1,
     isExtraTime: true,
     goals: [
-      goal(0, 36, ForgedTeam.away, starter(away, 3)),
-      goal(1, 90, ForgedTeam.home, starter(home, 3), starter(home, 6)),
-      goal(2, 110, ForgedTeam.home, starter(home, 8), starter(home, 7)),
+      goal(0, 36, ForgedTeam.away, starter(away, 1)),
+      goal(1, 90, ForgedTeam.home, starter(home, 1), starter(home, 2)),
+      goal(2, 110, ForgedTeam.home, bale, diMaria),
       goal(3, 118, ForgedTeam.home, home.bench[0]),
-      goal(4, 120, ForgedTeam.home, starter(home, 10), null, true),
+      goal(4, 120, ForgedTeam.home, starter(home, 3), null, true),
     ],
     homeLineup: home,
     awayLineup: away,
@@ -126,8 +114,7 @@ ForgedCard forgedSampleCard(bool isAr) {
 /// The slots the server lets you forge on [forgedSampleCard]: all but the captains' own slots.
 const forgedSampleForgeableSlotIds = [
   'G0S', 'G1S', 'G1A', 'G2S', 'G2A', 'G3S', 'G4S', //
-  'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', //
-  'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A7', 'A8', 'A9', 'A10', 'HC', 'AC',
+  'H1', 'H2', 'H3', 'A0', 'A1', 'A3', 'HC', 'AC',
 ];
 
 BattleState buildForgedBattleState({

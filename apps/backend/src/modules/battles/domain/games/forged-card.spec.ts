@@ -11,7 +11,7 @@ import { finalCard } from './forged-card.fixtures';
 describe('the forgeable slots of a card (08 §26.2)', () => {
   it('lists each goal, each non-captain starter and both captains, never an own goal', () => {
     const ids = listForgeableSlots(finalCard()).map((slot) => slot.slotId);
-    expect(ids).toEqual(expect.arrayContaining(['G0S', 'G1S', 'G1A', 'H1', 'A10', 'HC', 'AC']));
+    expect(ids).toEqual(expect.arrayContaining(['G0S', 'G1S', 'G1A', 'H1', 'A3', 'HC', 'AC']));
     expect(ids).not.toContain('G0A');
     expect(ids).not.toContain('G2S');
     expect(ids).not.toContain('H0');
@@ -30,22 +30,24 @@ describe('legal lies (08 §26.3 step 2)', () => {
     return found;
   };
 
-  it('takes a goal lie from the goal team squad, never the truth', () => {
+  it('takes a goal lie from the goal team squad (including unshown starters), never the truth', () => {
     expect(findLieRule(slot('G1A'))).toEqual({ squad: 'SQUAD', side: 'AWAY', notIds: ['a1'] });
     const lies = listLegalLies(finalCard(), slot('G1A'));
     expect(lies).toContain('aBench');
+    expect(lies).toContain('aOther');
     expect(lies).not.toContain('a1');
-    expect(lies).not.toContain('h5');
+    expect(lies).not.toContain('h2');
   });
 
-  it('takes a starter lie from the bench of that team only', () => {
-    expect(listLegalLies(finalCard(), slot('H4'))).toEqual(['hBench', 'hBench2']);
+  it('takes a starter lie from the bench of that team only (never an unshown starter)', () => {
+    expect(listLegalLies(finalCard(), slot('H2'))).toEqual(['hBench', 'hBench2']);
   });
 
-  it('takes a captain lie from the other starters of that team', () => {
+  it('takes a captain lie from the other shown starters of that team', () => {
     const lies = listLegalLies(finalCard(), slot('HC'));
-    expect(lies).toHaveLength(10);
+    expect(lies).toHaveLength(3);
     expect(lies).not.toContain('h0');
+    expect(lies).not.toContain('hOther');
   });
 });
 
@@ -57,21 +59,21 @@ describe('the card the investigator sees', () => {
   };
 
   it('changes exactly one goal name', () => {
-    const forged = lieOn('G1A', 'a7');
-    expect(forged.goals[1]?.assistId).toBe('a7');
+    const forged = lieOn('G1A', 'aOther');
+    expect(forged.goals[1]?.assistId).toBe('aOther');
     expect(forged.goals[0]).toEqual(finalCard().goals[0]);
     expect(forged.lineups).toEqual(finalCard().lineups);
   });
 
   it('swaps a starter with the bench player, so the lie is never in two places', () => {
-    const forged = lieOn('H4', 'hBench');
-    expect(forged.lineups.HOME.starters[4]?.playerId).toBe('hBench');
-    expect(forged.lineups.HOME.benchIds).toEqual(['h4', 'hBench2']);
+    const forged = lieOn('H2', 'hBench');
+    expect(forged.lineups.HOME.starters[2]?.playerId).toBe('hBench');
+    expect(forged.lineups.HOME.benchIds).toEqual(['h2', 'hBench2']);
   });
 
   it('moves the armband for a captain lie', () => {
-    const forged = lieOn('HC', 'h6');
-    expect(forged.lineups.HOME.starters.filter((s) => s.captain).map((s) => s.playerId)).toEqual(['h6']);
+    const forged = lieOn('HC', 'h2');
+    expect(forged.lineups.HOME.starters.filter((s) => s.captain).map((s) => s.playerId)).toEqual(['h2']);
   });
 
   it('never changes the true card', () => {

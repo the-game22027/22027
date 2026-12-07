@@ -161,6 +161,8 @@ Question bank (from `apps/backend`; available in every environment, not only dev
 
 ```bash
 npm run cli -- questions:import ../../data/bundles/dev-0001   # validate + import a bundle; re-import is a no-op
+npm run cli -- questions:import ../../data/bundles/dev-0022   # dev-0021 plus 4-starter (1 per line) FORGED match cards (118 lines, 08 §26.2); then questions:publish dev-0022 --include-drafts
+# dev-0020 and dev-0021 hold 11-starter FORGED cards, which the 4-starter rule (dev-0022) refuses on import: use dev-0022 from now on
 npm run cli -- questions:import ../../data/bundles/dev-0021   # dev-0020 plus both teams and their logos on every LINEUP round (08 §14.4, 07 §5.11); then questions:publish dev-0021 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0020   # dev-0019 plus FORGED match cards (08 §26.6); then questions:publish dev-0020 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0019   # dev-0018 plus SIEGE boards (08 §25.6); then questions:publish dev-0019 --include-drafts
@@ -210,6 +212,7 @@ FORGED (مضروبة) cards (from `data/`, 08 §26.6):
 .venv/bin/python -m kb forged:measure                            # read-only: complete match cards per competition and stage, and why the rest fail
 .venv/bin/python -m kb bundle --version dev-0020 --out bundles/dev-0020 --careers 60 --buzzers 20 --who 120 --grids 30 --mines 40 --auctions 120 --vaults 300 --hexes 60 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --radar-min-pool 60 --exclusives 120 --exclusive-min-answers 8 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40 --sieges 60 --forged-cards 0   # dev-0019 plus every FORGED card (08 §26.6; --forged-competitions, --forged-min-famous-share)
 # dev-0021: the same command with --version dev-0021 --out bundles/dev-0021, after `kb logos:fetch`: LINEUP rounds carry team, opponent and matchLine (07 §5.11)
+# dev-0022: the same command with --version dev-0022 --out bundles/dev-0022: FORGED cards carry 4 starters per side (1 per line: GK, DEF, MID, FWD) + otherStarters (08 §26.2, 236 cards / 118 lines)
 ```
 Update this section when commands change. Do not document commands that do not exist yet as if they work.
 

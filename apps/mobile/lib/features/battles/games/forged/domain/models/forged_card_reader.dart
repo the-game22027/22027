@@ -2,7 +2,7 @@ import 'package:the_game/core/json/entity_ref_reader.dart';
 import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 
-/// `ForgedCard` of `WEBSOCKET.md` §4.3: `{ title, date, home, away, score, goals, lineups }`.
+/// `ForgedCard` of `WEBSOCKET.md` §4.3: `{ title, date, home, away, homeLogoUrl?, awayLogoUrl?, score, goals, lineups }`.
 ForgedCard readForgedCard(JsonObjectReader card) {
   final score = card.readObject('score');
   final shootout = score.readOptionalObject('shootout');
@@ -13,6 +13,8 @@ ForgedCard readForgedCard(JsonObjectReader card) {
     date: card.readOptionalString('date'),
     home: readEntityRef(card.readObject('home')),
     away: readEntityRef(card.readObject('away')),
+    homeLogoUrl: card.readOptionalString('homeLogoUrl'),
+    awayLogoUrl: card.readOptionalString('awayLogoUrl'),
     homeGoals: score.readInt('home'),
     awayGoals: score.readInt('away'),
     isExtraTime: score.readOptionalBool('extraTime') ?? false,

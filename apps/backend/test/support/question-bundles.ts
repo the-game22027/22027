@@ -791,11 +791,12 @@ export const forgedFixture = () => {
   });
   const side = (card: number, team: string) => ({
     club: entity(`club${String(card)}${team}`, 'CLUB'),
-    starters: Array.from({ length: 11 }, (_, index) => entity(`p${String(card)}${team}${String(index)}`, 'PLAYER')),
+    starters: Array.from({ length: 4 }, (_, index) => entity(`p${String(card)}${team}${String(index)}`, 'PLAYER')),
+    otherStarters: [entity(`o${String(card)}${team}0`, 'PLAYER')],
     bench: [entity(`b${String(card)}${team}0`, 'PLAYER'), entity(`b${String(card)}${team}1`, 'PLAYER')],
   });
   const cards = [0, 1].map((card) => ({ home: side(card, 'h'), away: side(card, 'a') }));
-  const lines = ['GK', 'DEF', 'DEF', 'DEF', 'DEF', 'MID', 'MID', 'MID', 'FWD', 'FWD', 'FWD'];
+  const lines = ['GK', 'DEF', 'MID', 'FWD'];
   const cardContent = (card: (typeof cards)[number], index: number) => ({
     title: { en: `Final ${String(index)} ${id}`, ar: `نهائي ${String(index)} ${id}` },
     date: '2019-06-01',
@@ -806,7 +807,7 @@ export const forgedFixture = () => {
       {
         minute: 2,
         team: 'AWAY',
-        scorer: card.away.starters[10]?.externalRef,
+        scorer: card.away.starters[3]?.externalRef,
         assist: null,
         penalty: true,
         ownGoal: false,
@@ -830,6 +831,7 @@ export const forgedFixture = () => {
             line: lines[n],
             captain: n === 0,
           })),
+          otherStarters: card[key].otherStarters.map((player) => player.externalRef),
           bench: card[key].bench.map((player) => player.externalRef),
         },
       ]),
@@ -837,8 +839,8 @@ export const forgedFixture = () => {
   });
   const refs = (players: { externalRef: string }[]) => players.map((player) => player.externalRef);
   const answers = cards.flatMap((card, index) => [
-    { slot: index * 6, entities: refs([...card.home.starters, ...card.home.bench]) },
-    { slot: index * 6 + 1, entities: refs([...card.away.starters, ...card.away.bench]) },
+    { slot: index * 6, entities: refs([...card.home.starters, ...card.home.otherStarters, ...card.home.bench]) },
+    { slot: index * 6 + 1, entities: refs([...card.away.starters, ...card.away.otherStarters, ...card.away.bench]) },
     { slot: index * 6 + 2, entities: refs(card.home.bench) },
     { slot: index * 6 + 3, entities: refs(card.away.bench) },
     { slot: index * 6 + 4, entities: refs(card.home.starters) },
@@ -851,7 +853,12 @@ export const forgedFixture = () => {
     answers,
   });
   const entities = cards.flatMap((card) =>
-    (['home', 'away'] as const).flatMap((key) => [card[key].club, ...card[key].starters, ...card[key].bench]),
+    (['home', 'away'] as const).flatMap((key) => [
+      card[key].club,
+      ...card[key].starters,
+      ...card[key].otherStarters,
+      ...card[key].bench,
+    ]),
   );
   return { entities, cards, line };
 };

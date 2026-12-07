@@ -248,6 +248,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/turn-based-board-game](backend/turn-based-board-game.md) | N16 | A pure rules class owns the board, legal moves and the trapped check; the runner only judges text, runs timers and builds snapshots |
 | [backend/lazy-offering-rows-only-grow](backend/lazy-offering-rows-only-grow.md) | P3.1b | Offer matches on first read with idempotent inserts; rows only grow, so the first request does not matter |
 | [backend/move-a-single-slot-under-lock](backend/move-a-single-slot-under-lock.md) | P3.1b | One weekly double: a primary key per week, `FOR UPDATE`, insert-or-relock, and the database clock for the old match |
+| [backend/show-less-judge-with-more](backend/show-less-judge-with-more.md) | N15 | Show a subset on the card, keep the full truth on the server to judge |
 | [backend/never-take-a-url-others-will-load](backend/never-take-a-url-others-will-load.md) | M2 | The client may not choose a URL that other players' phones fetch |
 | [backend/accept-an-upload-safely](backend/accept-an-upload-safely.md) | M2 | Decode, rebuild and rename an upload; cap the size while reading |
 | [database/wikidata-qualifiers](database/wikidata-qualifiers.md) | N16 | Qualifiers (`pq:P1351`, `pq:P1350`) hang league goals and appearances on one club spell; filter missing or impossible values before summing |

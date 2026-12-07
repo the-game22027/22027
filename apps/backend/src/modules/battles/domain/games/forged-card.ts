@@ -19,10 +19,10 @@ export interface CardGoal {
   ownGoal: boolean;
 }
 
-/** What the rules need of a card: who plays where, who scored and assisted, who wears the armband. */
+/** What the rules need of a card: who plays where (4 shown starters + unshown starters + bench), goals, captains. */
 export interface MatchCard {
   goals: CardGoal[];
-  lineups: Record<CardSide, { starters: CardStarter[]; benchIds: string[] }>;
+  lineups: Record<CardSide, { starters: CardStarter[]; otherStarterIds?: string[]; benchIds: string[] }>;
 }
 
 /**
@@ -105,10 +105,14 @@ export function findLieRule(slot: CardSlot): LieRule {
 /** The players a lie for this slot may be, on this card (the bot and the forge timeout pick from these). */
 export function listLegalLies(card: MatchCard, slot: CardSlot): string[] {
   const rule = findLieRule(slot);
-  const { starters, benchIds } = card.lineups[rule.side];
+  const { starters, otherStarterIds = [], benchIds } = card.lineups[rule.side];
   const starterIds = starters.map((starter) => starter.playerId);
   const pool =
-    rule.squad === 'BENCH' ? benchIds : rule.squad === 'STARTERS' ? starterIds : [...starterIds, ...benchIds];
+    rule.squad === 'BENCH'
+      ? benchIds
+      : rule.squad === 'STARTERS'
+        ? starterIds
+        : [...starterIds, ...otherStarterIds, ...benchIds];
   return pool.filter((id) => !rule.notIds.includes(id));
 }
 
@@ -120,8 +124,16 @@ export function applyLieToCard(card: MatchCard, slot: CardSlot, lieId: string): 
   const copy: MatchCard = {
     goals: card.goals.map((goal) => ({ ...goal })),
     lineups: {
-      HOME: { starters: card.lineups.HOME.starters.map((s) => ({ ...s })), benchIds: [...card.lineups.HOME.benchIds] },
-      AWAY: { starters: card.lineups.AWAY.starters.map((s) => ({ ...s })), benchIds: [...card.lineups.AWAY.benchIds] },
+      HOME: {
+        starters: card.lineups.HOME.starters.map((s) => ({ ...s })),
+        otherStarterIds: [...(card.lineups.HOME.otherStarterIds ?? [])],
+        benchIds: [...card.lineups.HOME.benchIds],
+      },
+      AWAY: {
+        starters: card.lineups.AWAY.starters.map((s) => ({ ...s })),
+        otherStarterIds: [...(card.lineups.AWAY.otherStarterIds ?? [])],
+        benchIds: [...card.lineups.AWAY.benchIds],
+      },
     },
   };
   const goalMatch = /^G(\d+)([SA])$/.exec(slot.slotId);

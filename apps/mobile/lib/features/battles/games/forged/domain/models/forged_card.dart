@@ -77,6 +77,8 @@ class ForgedCard {
     required this.homeLineup,
     required this.awayLineup,
     this.date,
+    this.homeLogoUrl,
+    this.awayLogoUrl,
     this.isExtraTime = false,
     this.shootoutHome,
     this.shootoutAway,
@@ -84,6 +86,10 @@ class ForgedCard {
 
   final String title;
   final String? date;
+
+  /// The clubs' crests, null when the server has none (an older bundle).
+  final String? homeLogoUrl;
+  final String? awayLogoUrl;
   final EntityRef home;
   final EntityRef away;
   final int homeGoals;
@@ -94,6 +100,9 @@ class ForgedCard {
   final List<ForgedGoal> goals;
   final ForgedLineup homeLineup;
   final ForgedLineup awayLineup;
+
+  String? logoUrlOf(ForgedTeam team) =>
+      team == ForgedTeam.home ? homeLogoUrl : awayLogoUrl;
 
   ForgedLineup lineupOf(ForgedTeam team) =>
       team == ForgedTeam.home ? homeLineup : awayLineup;

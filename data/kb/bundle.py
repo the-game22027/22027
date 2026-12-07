@@ -821,6 +821,8 @@ def forged_cards_from_database(
         kb_version,
         competitions=competitions,
         min_famous_share=min_famous_share,
+        player_fame_of=lambda ref: sitelinks.get(ref, 0),
+        team_logo_of=load_team_logo_lookup(connection),
     )
 
 

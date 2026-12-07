@@ -1,9 +1,12 @@
 """FORGED (مضروبة) match cards: two complete real matches per line, one for each player (08 §26.6). Pure.
 
-A match qualifies only when every name on its card can be judged: 11 catalog starters with a known position and
-exactly one captain per team, at least one catalog bench player per team, goal rows that add up to the score, and
-every scorer and assister a catalog player of his team's squad (an own goal's scorer only needs a name: own goals are
-shown but never forged). Enough starters must be famous, so a player has a chance to know the real match.
+A match qualifies when both sides have a full 11-starter lineup in the source (so starters and bench are known
+accurately), a catalog captain with a known position, at least one catalog starter on each of the four lines
+(`GK`, `DEF`, `MID`, `FWD`), at least one catalog bench player, goal rows that add up to the score, and every
+scorer and assister a catalog player of his team's squad (an own goal's scorer only needs a name: own goals are
+shown but never forged). Each side shows four starters — one per line, always including the captain on his line
+and the best-known starter on each of the other three lines — while remaining catalog starters stay in
+`otherStarters` so match-squad judging still covers goals and assists.
 
 A round needs a different card for each player, and the engine serves one line per round: so the cards are paired,
 neighbours in difficulty, and card `k` of a line owns answer slots `6k .. 6k + 5`.
@@ -18,7 +21,9 @@ from kb.lineup_rounds import POSITIONS, SourcedLineup, slot_order_of
 from kb.topics import TOPIC_PIECES_KEY, topic_pieces
 from kb.vaults import DIFFICULTY_BY_STAGE, LEG_NAMES, STAGE_NAMES, VaultMatch
 
-STARTERS = 11
+FULL_XI_STARTERS = 11
+CARD_LINES = ("GK", "DEF", "MID", "FWD")
+SHOWN_STARTERS = len(CARD_LINES)
 DEFAULT_COMPETITIONS = (
     "champions-league",
     "europa-league",
@@ -78,6 +83,8 @@ def forged_card_lines(
     *,
     competitions: Iterable[str] = DEFAULT_COMPETITIONS,
     min_famous_share: float = DEFAULT_MIN_FAMOUS_SHARE,
+    player_fame_of: Callable[[str], int] | None = None,
+    team_logo_of: Callable[[str], str | None] = lambda ref: None,
 ) -> tuple[list[dict], ForgedCardsReport]:
     """Every pair of qualifying cards as one line, easiest first, and the measurement of the matches looked at.
 
@@ -85,6 +92,7 @@ def forged_card_lines(
     odd number of cards the hardest one is left out.
     """
     allowed = set(competitions)
+    fame_of = player_fame_of or (lambda _ref: 0)
     lineups_by_match: dict[int, dict[str, SourcedLineup]] = {}
     for lineup in lineups:
         lineups_by_match.setdefault(lineup.match_id, {})[lineup.team_ref] = lineup
@@ -105,9 +113,11 @@ def forged_card_lines(
             team_names_of,
             player_names_of,
             is_famous_player,
+            fame_of,
             match_extras.get(match.match_id, (None, False)),
             kb_version,
             min_famous_share,
+            team_logo_of,
         )
         if card is None:
             rejected[reason] += 1
@@ -158,16 +168,18 @@ def _card(
     team_names_of: Callable[[str], Names | None],
     player_names_of: Callable[[str], Names | None],
     is_famous_player: Callable[[str], bool],
+    player_fame_of: Callable[[str], int],
     extras: tuple[str | None, bool],
     kb_version: str,
     min_famous_share: float,
+    team_logo_of: Callable[[str], str | None],
 ) -> tuple[dict | None, str]:
     """One card with its six answer slots, or the reason the match cannot be one. `extras`: its date and extra time."""
     home, away = lineups.get(match.home_ref), lineups.get(match.away_ref)
     if home is None or away is None:
         return None, "no lineup"
-    home_side = _side(home, player_names_of)
-    away_side = _side(away, player_names_of)
+    home_side = _side(home, player_names_of, is_famous_player, player_fame_of)
+    away_side = _side(away, player_names_of, is_famous_player, player_fame_of)
     if isinstance(home_side, str) or isinstance(away_side, str):
         return None, home_side if isinstance(home_side, str) else str(away_side)
     if team_names_of(match.home_ref) is None or team_names_of(match.away_ref) is None:
@@ -177,12 +189,12 @@ def _card(
         return None, card_goals
 
     starters = [*home_side["starters"], *away_side["starters"]]
-    famous_share = sum(is_famous_player(starter["player"]) for starter in starters) / (2 * STARTERS)
+    famous_share = sum(is_famous_player(starter["player"]) for starter in starters) / (2 * SHOWN_STARTERS)
     if famous_share < min_famous_share:
         return None, "too few famous starters"
 
     squads = {
-        side: [*(s["player"] for s in sides["starters"]), *sides["bench"]]
+        side: [*(s["player"] for s in sides["starters"]), *sides["otherStarters"], *sides["bench"]]
         for side, sides in (("home", home_side), ("away", away_side))
     }
     difficulty = DIFFICULTY_BY_STAGE[match.stage] + (match.tier - 1) + (famous_share < EASY_FAMOUS_SHARE)
@@ -196,6 +208,8 @@ def _card(
             "date": extras[0],
             "home": match.home_ref,
             "away": match.away_ref,
+            "homeLogoUrl": team_logo_of(match.home_ref),
+            "awayLogoUrl": team_logo_of(match.away_ref),
             "score": {
                 "home": match.home_goals,
                 "away": match.away_goals,
@@ -223,33 +237,75 @@ def _card(
     }, ""
 
 
-def _side(lineup: SourcedLineup, player_names_of: Callable[[str], Names | None]) -> dict | str:
-    """One team's starters (drawing order, exactly one captain) and bench, or the reason it cannot be a card."""
+def _side(
+    lineup: SourcedLineup,
+    player_names_of: Callable[[str], Names | None],
+    is_famous_player: Callable[[str], bool],
+    player_fame_of: Callable[[str], int],
+) -> dict | str:
+    """One team's four shown starters (1 per line, captain kept), remaining catalog starters, and bench."""
     starters = [player for player in lineup.players if player.starter]
-    if len(starters) != STARTERS or len({player.player_ref for player in starters}) != STARTERS:
+    if (
+        len(starters) != FULL_XI_STARTERS
+        or len({player.player_ref for player in starters}) != FULL_XI_STARTERS
+    ):
         return "not 11 starters"
-    if any(player.player_ref is None or player_names_of(player.player_ref) is None for player in starters):
-        return "starter not in the catalog"
-    if any(player.position not in POSITIONS for player in starters):
-        return "starter without a position"
-    if sum(player.captain for player in starters) != 1:
+    captains = [player for player in starters if player.captain]
+    if len(captains) != 1:
         return "not one captain"
-    starter_refs = {player.player_ref for player in starters}
+    captain = captains[0]
+    if captain.player_ref is None or player_names_of(captain.player_ref) is None:
+        return "captain not in the catalog"
+    if captain.position not in POSITIONS:
+        return "captain without a position"
+
+    by_line: dict[str, list] = {line: [] for line in CARD_LINES}
+    catalog_starters = []
+    for player in starters:
+        if player.player_ref is None or player_names_of(player.player_ref) is None:
+            continue
+        catalog_starters.append(player)
+        if player.position in POSITIONS:
+            by_line[POSITIONS[player.position][0]].append(player)
+    if any(not by_line[line] for line in CARD_LINES):
+        return "missing a line"
+
+    captain_line = POSITIONS[captain.position][0]
+    picked = []
+    for line in CARD_LINES:
+        if line == captain_line:
+            picked.append(captain)
+        else:
+            picked.append(
+                max(
+                    by_line[line],
+                    key=lambda p: (
+                        is_famous_player(p.player_ref),
+                        player_fame_of(p.player_ref),
+                        -slot_order_of(p.position)[1],
+                        -(p.shirt_number or 99),
+                        p.player_ref,
+                    ),
+                )
+            )
+
+    all_starter_refs = {player.player_ref for player in starters if player.player_ref is not None}
+    shown_refs = {player.player_ref for player in picked}
+    other_starters = sorted(
+        {player.player_ref for player in catalog_starters if player.player_ref not in shown_refs}
+    )
     bench = sorted(
         {
             player.player_ref
             for player in lineup.players
             if not player.starter
             and player.player_ref is not None
-            and player.player_ref not in starter_refs
+            and player.player_ref not in all_starter_refs
             and player_names_of(player.player_ref) is not None
         }
     )
     if not bench:
         return "no bench player"
-    ordered = sorted(
-        starters, key=lambda player: (*slot_order_of(player.position), player.shirt_number or 99)
-    )
     return {
         "starters": [
             {
@@ -258,8 +314,9 @@ def _side(lineup: SourcedLineup, player_names_of: Callable[[str], Names | None])
                 "line": POSITIONS[player.position][0],
                 "captain": player.captain,
             }
-            for player in ordered
+            for player in picked
         ],
+        "otherStarters": other_starters,
         "bench": bench,
     }
 
@@ -275,8 +332,8 @@ def _card_goals(
     if not match.goals_complete or len(goals) != match.home_goals + match.away_goals:
         return "goals do not add up to the score"
     squad_of = {
-        match.home_ref: {*(s["player"] for s in home["starters"]), *home["bench"]},
-        match.away_ref: {*(s["player"] for s in away["starters"]), *away["bench"]},
+        match.home_ref: {*(s["player"] for s in home["starters"]), *home["otherStarters"], *home["bench"]},
+        match.away_ref: {*(s["player"] for s in away["starters"]), *away["otherStarters"], *away["bench"]},
     }
     card = []
     for goal in sorted(goals, key=lambda goal: (goal.minute or 0, goal.scorer_ref or "")):

@@ -33,10 +33,10 @@ void main() {
     )!;
     final mine = reveal.cardInvestigatedBy('p-human')!;
     expect(mine.forgerId, 'p-bot');
-    expect(mine.lie?.slotId, 'H5');
+    expect(mine.lie?.slotId, 'H2');
     expect(mine.lie?.part, ForgedPart.lineup);
     expect(mine.lie?.lie.name, 'Isco');
-    expect(mine.lie?.truth?.name, 'Khedira');
+    expect(mine.lie?.truth?.name, 'Modrić');
     expect(mine.verdict.kind, ForgedVerdictKind.accuse);
     expect(mine.outcome, ForgedOutcome.foundAndNamed);
     expect(mine.investigatorPoints, 3);
@@ -68,7 +68,7 @@ void main() {
             card: card,
             lie: hasLie
                 ? ForgedLie(
-                    slotId: 'H5',
+                    slotId: 'H2',
                     part: ForgedPart.lineup,
                     lie: card.homeLineup.bench[1],
                     isAuto: false,
@@ -99,10 +99,10 @@ void main() {
     expect(findForgedSlotKind('G1A'), ForgedSlotKind.assist);
     expect(findForgedSlotKind('G12S'), ForgedSlotKind.scorer);
     expect(findForgedSlotKind('AC'), ForgedSlotKind.captain);
-    expect(findForgedSlotKind('A7'), ForgedSlotKind.starter);
+    expect(findForgedSlotKind('A3'), ForgedSlotKind.starter);
     expect(findTeamOfSlot(card, 'G0S'), ForgedTeam.away);
     expect(findTeamOfSlot(card, 'H3'), ForgedTeam.home);
-    expect(findCaptainStarterSlotId(card, ForgedTeam.away), 'A6');
+    expect(findCaptainStarterSlotId(card, ForgedTeam.away), 'A2');
     expect(findPartOfSlot('HC'), ForgedPart.captain);
   });
 }

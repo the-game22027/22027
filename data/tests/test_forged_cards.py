@@ -110,17 +110,27 @@ def test_card_k_owns_answer_slots_6k_to_6k_plus_5():
     (line,), _ = build()
     slots = {slot["slot"]: set(slot["entities"]) for slot in line["answers"]}
     assert sorted(slots) == list(range(12))
-    for offset in (0, 6):
+    for offset, card in zip((0, 6), line["content"]["cards"], strict=True):
+        home_shown = {s["player"] for s in card["lineups"]["home"]["starters"]}
+        away_shown = {s["player"] for s in card["lineups"]["away"]["starters"]}
+        assert len(home_shown) == 4 and len(away_shown) == 4
         assert slots[offset] == {*HOME_XI, *HOME_BENCH} and slots[offset + 1] == {*AWAY_XI, *AWAY_BENCH}
         assert slots[offset + 2] == set(HOME_BENCH) and slots[offset + 3] == set(AWAY_BENCH)
-        assert slots[offset + 4] == set(HOME_XI) and slots[offset + 5] == set(AWAY_XI)
+        assert slots[offset + 4] == home_shown and slots[offset + 5] == away_shown
 
 
-def test_starters_come_in_drawing_order_with_exactly_one_captain():
-    (line,), _ = build()
-    starters = line["content"]["cards"][0]["lineups"]["home"]["starters"]
-    assert [starter["line"] for starter in starters][:2] == ["GK", "DEF"]
-    assert sum(starter["captain"] for starter in starters) == 1
+def test_starters_pick_one_per_line_with_captain_and_best_known_on_other_lines():
+    fame = {HOME_XI[3]: 200, HOME_XI[6]: 180, HOME_XI[10]: 300}
+    (line,), _ = build(first={"home_captains": [HOME_XI[2]]}, player_fame_of=lambda ref: fame.get(ref, 10))
+    card = next(card for card in line["content"]["cards"] if card["date"] == "2019-06-01")
+    home = card["lineups"]["home"]
+    starters = home["starters"]
+    assert [starter["line"] for starter in starters] == ["GK", "DEF", "MID", "FWD"]
+    # Captain on DEF (HOME_XI[2]) beats higher-fame defender HOME_XI[3]; MID and FWD pick highest fame.
+    assert [starter["player"] for starter in starters] == [HOME_XI[0], HOME_XI[2], HOME_XI[6], HOME_XI[10]]
+    assert [starter["captain"] for starter in starters] == [False, True, False, False]
+    assert set(home["otherStarters"]) == set(HOME_XI) - {s["player"] for s in starters}
+    assert not (set(home["bench"]) & set(HOME_XI))
 
 
 def test_the_title_names_the_stage_competition_and_season():
@@ -144,9 +154,16 @@ def test_a_team_without_a_catalog_bench_player_is_rejected():
     assert report.rejected == {"no bench player": 1}
 
 
-def test_a_starter_outside_the_catalog_rejects_the_match():
-    _, report = build(named=EVERYONE - {HOME_XI[3]})
-    assert report.rejected == {"starter not in the catalog": 2}
+def test_an_unshown_non_catalog_starter_still_qualifies_but_a_missing_line_or_captain_rejects():
+    # Dropping one extra defender still leaves 3 defenders on DEF -> match still qualifies.
+    lines, _ = build(named=EVERYONE - {HOME_XI[3]})
+    assert len(lines) == 1
+    # Dropping the captain rejects.
+    _, captain_report = build(named=EVERYONE - {HOME_XI[0]})
+    assert captain_report.rejected == {"captain not in the catalog": 2}
+    # Dropping all forwards leaves FWD empty -> rejects.
+    _, line_report = build(named=EVERYONE - set(HOME_XI[8:11]))
+    assert line_report.rejected == {"missing a line": 2}
 
 
 def test_goal_rows_that_do_not_add_up_reject_the_match():
@@ -172,7 +189,8 @@ def test_an_own_goal_scorer_only_needs_a_name():
 def test_too_few_famous_starters_reject_the_match_and_a_lower_share_is_harder():
     assert build(famous=set(HOME_XI))[1].rejected == {"too few famous starters": 2}
     (easy,), _ = build()
-    (hard,), _ = build(famous=set(HOME_XI) | set(AWAY_XI[:3]))
+    # 4 shown home starters famous + 1 shown away starter famous = 5/8 = 0.625 (>= 0.6, < 0.8 -> harder).
+    (hard,), _ = build(famous=set(HOME_XI) | {AWAY_XI[0]})
     assert hard["difficulty"] == easy["difficulty"] + 1
 
 

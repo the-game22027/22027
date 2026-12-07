@@ -72,18 +72,18 @@ void main() {
 
       harness.socket.answerCommand = (_, _) =>
           const BattleCommandAccepted({'accepted': true});
-      final khedira = find.bySemanticsLabel('Starter: Khedira');
-      await tester.ensureVisible(khedira);
+      final modric = find.bySemanticsLabel('Starter: Modrić');
+      await tester.ensureVisible(modric);
       await tester.pump();
-      await tester.tap(khedira);
+      await tester.tap(modric);
       await tester.pump();
-      await tester.enterText(find.byType(TextField), 'Khedira');
+      await tester.enterText(find.byType(TextField), 'Modrić');
       await tester.tap(find.text('Forged!'));
       await tester.pump(const Duration(milliseconds: 50));
       final accuse = harness.socket.sentCommands.last;
       expect(accuse.$1, 'forged:accuse');
-      expect(accuse.$2['slotId'], 'H5');
-      expect(accuse.$2['truth'], {'text': 'Khedira'});
+      expect(accuse.$2['slotId'], 'H2');
+      expect(accuse.$2['truth'], {'text': 'Modrić'});
       expect(
         find.textContaining('You handed in.', findRichText: true),
         findsOneWidget,

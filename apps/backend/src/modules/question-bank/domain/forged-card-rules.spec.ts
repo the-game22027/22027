@@ -4,9 +4,12 @@ import { FORGED_SLOTS, FORGED_SLOTS_PER_CARD, findQuestionProblems } from './que
 
 type GameQuestion = BundleQuestion & { content: GameContent };
 
-const xi = (team: string) => Array.from({ length: 11 }, (_, index) => `wd:${team}${index}`);
-const HOME_XI = xi('tot');
-const AWAY_XI = xi('liv');
+const LINES = ['GK', 'DEF', 'MID', 'FWD'] as const;
+const shown = (team: string) => LINES.map((_, index) => `wd:${team}${index}`);
+const HOME_SHOWN = shown('tot');
+const AWAY_SHOWN = shown('liv');
+const HOME_OTHER = ['wd:totextra'];
+const AWAY_OTHER = ['wd:livextra'];
 const HOME_BENCH = ['wd:totbench'];
 const AWAY_BENCH = ['wd:origi'];
 
@@ -17,16 +20,28 @@ const card = (): ForgedCardContent => ({
   away: 'wd:liverpool',
   score: { home: 0, away: 2, extraTime: false, shootout: null },
   goals: [
-    { minute: 2, team: 'AWAY', scorer: 'wd:liv10', assist: null, penalty: true, ownGoal: false },
-    { minute: 87, team: 'AWAY', scorer: 'wd:origi', assist: 'wd:liv1', penalty: false, ownGoal: false },
+    { minute: 2, team: 'AWAY', scorer: 'wd:liv3', assist: null, penalty: true, ownGoal: false },
+    { minute: 87, team: 'AWAY', scorer: 'wd:origi', assist: 'wd:livextra', penalty: false, ownGoal: false },
   ],
   lineups: {
     home: {
-      starters: HOME_XI.map((player, index) => ({ player, shirtNumber: index + 1, line: 'MID', captain: index === 0 })),
+      starters: HOME_SHOWN.map((player, index) => ({
+        player,
+        shirtNumber: index + 1,
+        line: LINES[index] ?? 'MID',
+        captain: index === 0,
+      })),
+      otherStarters: HOME_OTHER,
       bench: HOME_BENCH,
     },
     away: {
-      starters: AWAY_XI.map((player, index) => ({ player, shirtNumber: index + 1, line: 'MID', captain: index === 4 })),
+      starters: AWAY_SHOWN.map((player, index) => ({
+        player,
+        shirtNumber: index + 1,
+        line: LINES[index] ?? 'MID',
+        captain: index === 2,
+      })),
+      otherStarters: AWAY_OTHER,
       bench: AWAY_BENCH,
     },
   },
@@ -35,6 +50,7 @@ const card = (): ForgedCardContent => ({
 const answersOf = (content: ForgedCardContent, offset: number) => {
   const squad = (side: 'home' | 'away') => [
     ...content.lineups[side].starters.map((starter) => starter.player),
+    ...(content.lineups[side].otherStarters ?? []),
     ...content.lineups[side].bench,
   ];
   const starters = (side: 'home' | 'away') => content.lineups[side].starters.map((starter) => starter.player);
@@ -76,7 +92,9 @@ describe('FORGED card rules (08 §26.6)', () => {
     expect(problemsOf(questionOf())).toBe('');
   });
 
-  it('needs exactly one captain and a bench on each side', () => {
+  it('needs 4 starters, one per line (GK, DEF, MID, FWD), one captain and a bench on each side', () => {
+    expect(problemsOf(questionOf((c) => (c.lineups.home.starters[1].line = 'MID')))).toContain('one starter per line');
+    expect(problemsOf(questionOf((c) => c.lineups.home.starters.pop()))).toContain('the home side has 4 starters');
     expect(problemsOf(questionOf((c) => (c.lineups.home.starters[1].captain = true)))).toContain('one captain');
     expect(problemsOf(questionOf((c) => (c.lineups.away.bench = [])))).toContain('the away side has a bench');
   });
@@ -114,7 +132,7 @@ describe('FORGED engine body', () => {
     const { body } = questionOf().content;
     const refs = listEntityReferencesOfBody(body);
     expect(refs).toEqual(
-      expect.arrayContaining(['wd:tottenham', 'wd:liverpool', 'wd:origi', 'wd:liv1', 'wd:totbench']),
+      expect.arrayContaining(['wd:tottenham', 'wd:liverpool', 'wd:origi', 'wd:livextra', 'wd:totbench']),
     );
     const body2 = toEngineBody(body, (ref) => `id:${ref}`, ['ar']);
     if (body2.gameType !== 'FORGED') throw new Error('a FORGED body');
@@ -122,8 +140,9 @@ describe('FORGED engine body', () => {
     expect(body2.cards).toHaveLength(2);
     expect(engine.title).toEqual({ ar: 'نهائي دوري أبطال أوروبا 2018-19' });
     expect(engine.homeEntityId).toBe('id:wd:tottenham');
-    expect(engine.goals[1]).toMatchObject({ scorerEntityId: 'id:wd:origi', assistEntityId: 'id:wd:liv1' });
+    expect(engine.goals[1]).toMatchObject({ scorerEntityId: 'id:wd:origi', assistEntityId: 'id:wd:livextra' });
+    expect(engine.lineups.away.otherStarterEntityIds).toEqual(['id:wd:livextra']);
     expect(engine.lineups.away.benchEntityIds).toEqual(['id:wd:origi']);
-    expect(engine.lineups.away.starters[4]).toMatchObject({ playerEntityId: 'id:wd:liv4', captain: true });
+    expect(engine.lineups.away.starters[2]).toMatchObject({ playerEntityId: 'id:wd:liv2', captain: true });
   });
 });

@@ -40,9 +40,9 @@ void main() {
     expect(card.goals[0].isPenalty, isTrue);
     expect(card.goals[1].assist?.name, 'روبرتسون');
     expect(card.goals[1].assistSlotId, 'G1A');
-    expect(card.homeLineup.starters, hasLength(11));
-    expect(card.homeLineup.starters[4].isCaptain, isTrue);
-    expect(card.findNameOfSlot('HC')?.name, 'tot 4');
+    expect(card.homeLineup.starters, hasLength(4));
+    expect(card.homeLineup.starters[2].isCaptain, isTrue);
+    expect(card.findNameOfSlot('HC')?.name, 'tot 2');
     expect(card.findNameOfSlot('A3')?.name, 'liv 3');
     expect(card.findNameOfSlot('G1S')?.name, 'أوريجي');
     expect(opened.forgeableSlotIds, contains('HC'));

@@ -115,8 +115,7 @@ class _ForgedForgeViewState extends State<ForgedForgeView> {
           isRivalDone: isRivalDone,
           deadline: round.forgeDeadlineAt,
         ),
-        cardBuilder: (viewportHeight) => ForgedCardView(
-          viewportHeight: viewportHeight,
+        card: ForgedCardView(
           card: card,
           marks: marks,
           edge: NightMatchColors.accent.withValues(alpha: .40),

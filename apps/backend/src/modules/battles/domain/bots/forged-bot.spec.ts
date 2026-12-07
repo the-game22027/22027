@@ -18,7 +18,7 @@ const rules = new ForgedRules({
 });
 const tools = { cleanBluff: 1, lens: 1 };
 
-/** The human (P1) swapped h4 for hBench on the bot's card; the bot forged nothing yet. */
+/** The human (P1) swapped h2 for hBench on the bot's card; the bot forged nothing yet. */
 function investigating(): ForgedRoundState {
   const now = new Date(0);
   const start = rules.startRound(
@@ -28,7 +28,7 @@ function investigating(): ForgedRoundState {
     { P1: tools, BOT: tools },
     now,
   );
-  const one = rules.handleCommand(start.state, 'P1', { type: 'FORGE_LIE', slotId: 'H4', lieId: 'hBench' }, now);
+  const one = rules.handleCommand(start.state, 'P1', { type: 'FORGE_LIE', slotId: 'H2', lieId: 'hBench' }, now);
   if (isRejection(one)) throw new Error(one.code);
   const two = rules.handleCommand(one.state, 'BOT', { type: 'FORGE_CLEAN' }, now);
   if (isRejection(two)) throw new Error(two.code);
@@ -38,7 +38,7 @@ function investigating(): ForgedRoundState {
 describe('the FORGED bot (08 §26.7)', () => {
   it('finds the forged slot and names the truth when it knows the match', () => {
     const verdict = chooseForgedBotVerdict(investigating(), 'BOT', settings, 1, new SeededRandom(3));
-    expect(verdict).toEqual({ type: 'ACCUSE', slotId: 'H4', truthId: 'h4' });
+    expect(verdict).toEqual({ type: 'ACCUSE', slotId: 'H2', truthId: 'h2' });
   });
 
   it('guesses when it does not know the match', () => {
