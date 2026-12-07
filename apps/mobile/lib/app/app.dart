@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/app/language_data_sync.dart';
 import 'package:the_game/app/router.dart';
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/l10n/app_language_controller.dart';
@@ -16,6 +17,7 @@ class TheGameApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref
       ..watch(profileLocaleSyncProvider)
+      ..watch(languageDataSyncProvider)
       ..watch(foregroundBattleSocketProvider)
       ..watch(clearPlayerPhotosOnSignOutProvider);
     final language = ref.watch(appLanguageControllerProvider);

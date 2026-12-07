@@ -29,6 +29,7 @@ class SideMenuPlayerCard extends StatelessWidget {
     required this.stats,
     this.avatarUrl,
     this.favouriteTeamName,
+    this.onAvatarTap,
     super.key,
   });
 
@@ -38,6 +39,7 @@ class SideMenuPlayerCard extends StatelessWidget {
   final String? username;
   final String? favouriteTeamName;
   final List<SideMenuStat> stats;
+  final VoidCallback? onAvatarTap;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +67,22 @@ class SideMenuPlayerCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                SideMenuAvatar(initials: initials, avatarUrl: avatarUrl),
+                Semantics(
+                  button: onAvatarTap != null,
+                  label: AppLocalizations.of(context).sideMenuAccount,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      key: const Key('side-menu-avatar-button'),
+                      customBorder: const CircleBorder(),
+                      onTap: onAvatarTap,
+                      child: SideMenuAvatar(
+                        initials: initials,
+                        avatarUrl: avatarUrl,
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: MatchSpacing.medium),
                 Expanded(
                   child: Column(
