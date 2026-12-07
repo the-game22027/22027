@@ -940,8 +940,8 @@ stateDiagram-v2
 1. **Seed:** a round's content is one well-known catalog player (§15.4). `round:start` shows it and who passes first.
 2. **Who passes first:** round 1, the rock-paper-scissors winner (`firstMover: RPS`, §9.1). From round 2, the loser of the previous rally (`nextPasser: LOSER`, DEC-81), as the `AUCTION` picker: passing first is the edge.
 3. **The offer:** the server lists the pass types (§15.4) that fit the ball's kind (player or club) and have at least `minAnswers` (3) neighbours not yet named in this battle. It offers up to `offerCount` (3) of them, chosen at random, to both players (`oneTwo:offer`). The counts are never sent (DEC-81): the choice is about the opponent's knowledge, not about arithmetic.
-4. **The pass:** `oneTwo:pass { passType }` within `pickMs` (5 s). A type outside the offer is refused `NOT_OFFERED`. At the deadline the server picks one of the offered types at random.
-5. **The answer:** the receiver has `answerMs` (10 s) for one `oneTwo:answer { text }` (one try per pass, DEC-81). The server judges it against the neighbours of the ball for that pass type (§15.7):
+4. **The pass:** `oneTwo:pass { passType }` within `pickMs` (10 s). A type outside the offer is refused `NOT_OFFERED`. At the deadline the server picks one of the offered types at random.
+5. **The answer:** the receiver has `answerMs` (20 s) for one `oneTwo:answer { text }` (one try per pass, DEC-81). The server judges it against the neighbours of the ball for that pass type (§15.7):
    - **A right name not named before in this battle:** it becomes the ball, the receiver becomes the passer, and both players see the name with its evidence ("2014 Champions League final, Real Madrid 4–1 Atlético", `oneTwo:returned`). Then a new offer (step 3).
    - **A right name already named in this battle** (the seed counts): `BURNED`, the rally is lost (DEC-81).
    - **Anything else, or no answer by the deadline:** `WRONG` or `TIME_UP`, the rally is lost. With `showWrongAnswers` (DEC-60) the passer sees which entity the text matched, never the text itself (ADR-0021).
@@ -996,7 +996,7 @@ Refusals: `NOT_YOUR_TURN` (a pass from the receiver, an answer from the passer, 
 | `SCORED_FOR_IN_FINAL` | player → club he scored for in a final | `SCORED_FOR_IN_FINAL` (ball: player); `FINAL_SCORER_FOR` (ball: club) |
 | `SCORED_AGAINST_IN_FINAL` | player → club he scored against in a final | `SCORED_AGAINST_IN_FINAL` (ball: player); `CONCEDED_IN_FINAL_TO` (ball: club) |
 
-A player ball can now get ten pass types and a club ball five, so a club gets a full offer of three. The offer still holds `offerCount` (3) types drawn at random from those with enough neighbours, and the app words each question in two ways, taken in turn by the pass number. Next (not built): questions that carry a detail, such as "an Argentine forward who played here" (club ball, nationality and line from career spells); it needs the offer to carry each question's detail, a protocol change of its own. National teams are not catalog entities yet (DEC-69), so they are never a ball; World Cup and Euro matches still create links between players, and their evidence names the countries.
+A player ball can now get ten pass types and a club ball five, so a club gets a full offer of three. The offer still holds `offerCount` (3) types drawn at random from those with enough neighbours, and the app words each question one way (2026-12-07: the second wording was dropped, plain Egyptian: "لاعب لعب ضد X في أي نهائي"). Next (not built): questions that carry a detail, such as "an Argentine forward who played here" (club ball, nationality and line from career spells); it needs the offer to carry each question's detail, a protocol change of its own. National teams are not catalog entities yet (DEC-69), so they are never a ball; World Cup and Euro matches still create links between players, and their evidence names the countries.
 
 **Content.** A `ONE_TWO` question is a seed only; its accepted answers come from the graph, so `answers` is empty:
 
@@ -1024,7 +1024,7 @@ A player ball can now get ten pass types and a club ball five, so a club gets a 
 |---|---|---|
 | `targetScore`, `maxRounds` | 3, 7 | owner, 2026-11-20 (first to 3, the demo); DEC-81 (the cap) |
 | `firstMover`, `nextPasser` | `RPS`, `LOSER` | owner, 2026-11-18 (rock-paper-scissors); DEC-81 |
-| `pickMs`, `answerMs` | 5000, 10000 | owner, 2026-11-20 (10 s, the demo); DEC-81 (5 s pick) |
+| `pickMs`, `answerMs` | 10000, 20000 | owner, 2026-12-07 (doubled: 5 s and 10 s were too short); was 5000, 10000 (DEC-81) |
 | `offerCount`, `minAnswers` | 3, 3 | owner, 2026-11-20 (3 offers); DEC-81 |
 | `maxPasses` | 20 | DEC-81 |
 | `passTypes` | the 16 of §15.4 | DEC-81 |
@@ -1572,7 +1572,7 @@ stateDiagram-v2
 1. **Content:** a round's content is a deck: one fact per tournament edition (§21.4). The deck never leaves the server; a turn reveals one fact.
 2. **Who answers first:** the rock-paper-scissors winner answers first (`firstMover: RPS`, §9.1); the other player picks for them. Turns alternate.
 3. **The year:** the first turn is the newest year with an edition in the deck. Every turn moves one year back. Past the oldest covered year the clock wraps to the newest year again, and facts already asked are skipped (DEC-84).
-4. **The pick:** the picker sees the tournaments that have an edition in the deck for that year and picks one within `pickMs` (5 s): `timeMachine:pick { tournament }`. At the deadline the server picks one at random. Only tournaments with a fact left count; a year with none is skipped.
+4. **The pick:** the picker sees the tournaments that have an edition in the deck for that year and picks one within `pickMs` (10 s): `timeMachine:pick { tournament }`. At the deadline the server picks one at random. Only tournaments with a fact left count; a year with none is skipped.
 5. **"ارجعه للماضي" (send them back):** once per battle (`jumpBack.usesPerBattle`, 1), the picker may send this turn `jumpBack.years` (10) years further back: `timeMachine:pick { tournament, jumpBack: true }` picks from the editions of that older year. The clock then continues from the older year.
 6. **The answer:** the answerer has `answerMs` (12 s) for one typed try (`timeMachine:answer { text }`), judged against the fact's accepted answers (§5.3). A right answer keeps the hearts; a wrong answer or no answer costs one heart. Either way, the answer and the fact are revealed to both (`timeMachine:answered`) and the next turn starts.
 7. **End:** a player who loses their last heart loses the round (`LAST_HEART`). After `maxTurns` (40) the player with more hearts wins; equal hearts is a draw (`MAX_TURNS`).
