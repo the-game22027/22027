@@ -161,6 +161,7 @@ Question bank (from `apps/backend`; available in every environment, not only dev
 
 ```bash
 npm run cli -- questions:import ../../data/bundles/dev-0001   # validate + import a bundle; re-import is a no-op
+npm run cli -- questions:import ../../data/bundles/dev-0021   # dev-0020 plus both teams and their logos on every LINEUP round (08 §14.4, 07 §5.11); then questions:publish dev-0021 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0020   # dev-0019 plus FORGED match cards (08 §26.6); then questions:publish dev-0020 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0019   # dev-0018 plus SIEGE boards (08 §25.6); then questions:publish dev-0019 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0016   # dev-0015 plus HIGH_PRESS: press-cards.jsonl and player-facts.jsonl (replace the imported cards and facts, ADR-0027)
@@ -188,6 +189,7 @@ python3 -m venv .venv && .venv/bin/pip install 'psycopg[binary]>=3.2' pytest ruf
 .venv/bin/python -m kb sources:fetch                             # D.3a: download config/sources.toml files into raw_downloads/ and load raw.*; --source <id>, --refresh
 .venv/bin/python -m kb link                                      # D.3b: source ids → Wikidata entities (core.entity_xref); --source transfermarkt|fjelstul; run again after every ingest; unlinked ids → .out/link-review-<source>.csv
 .venv/bin/python -m kb ingest:matches                            # D.3c/d: claims → core.match (resolved results), core.goal and core.lineup_slot (Transfermarkt, then Fjelstul World Cup lineups), offline; rerun after ingest or link
+.venv/bin/python -m kb logos:fetch                               # 07 §5.11: the logo of every team of core.match (a club's P154, a national team's flag) into core.team_logo; kb_overrides/team_logos.csv fills a missing one by hand; --refresh
 .venv/bin/python -m kb names:missing --locale ar                  # entities without an Arabic name → .out/names-missing-ar.csv
 .venv/bin/python -m kb catalog --out .out/catalog                 # write catalog.jsonl
 .venv/bin/python -m kb bundle --version dev-0015 --out bundles/dev-0015 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40   # generated bundle (07 §5.8); --one-twos and --bridges write the link graph too (--bridge-size, --bridge-clubs, --bridge-min-answers); --threads (--thread-min-player-sitelinks, --threads-per-final); --imposters (--imposter-min-sitelinks); every line gets topic tags (`config/topics.toml`, --topic-board-share)
@@ -207,6 +209,7 @@ FORGED (مضروبة) cards (from `data/`, 08 §26.6):
 ```bash
 .venv/bin/python -m kb forged:measure                            # read-only: complete match cards per competition and stage, and why the rest fail
 .venv/bin/python -m kb bundle --version dev-0020 --out bundles/dev-0020 --careers 60 --buzzers 20 --who 120 --grids 30 --mines 40 --auctions 120 --vaults 300 --hexes 60 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --radar-min-pool 60 --exclusives 120 --exclusive-min-answers 8 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40 --sieges 60 --forged-cards 0   # dev-0019 plus every FORGED card (08 §26.6; --forged-competitions, --forged-min-famous-share)
+# dev-0021: the same command with --version dev-0021 --out bundles/dev-0021, after `kb logos:fetch`: LINEUP rounds carry team, opponent and matchLine (07 §5.11)
 ```
 Update this section when commands change. Do not document commands that do not exist yet as if they work.
 

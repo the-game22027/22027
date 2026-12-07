@@ -572,7 +572,7 @@ The `LINEUP` screen shows both teams' crests (08 §14.4). They come from Wikidat
 
 - **`core.team_logo`** (`kb_migrations/0012_team_logo.sql`): one row per team: the Commons file and where it came from, `P154` (the club's logo) or `FLAG` (a national team's country flag, `P41` of its `P1532`/`P17` country). Filled by `python -m kb logos:fetch`, for every team of `core.match`, through the SPARQL cache like every other query.
 - **Override:** `kb_overrides/team_logos.csv` (`team_ref,logo_url,source`) fills or replaces a team's logo by hand, for a club Commons does not carry; each row names its source, so its licence can be checked. An override wins over Wikidata.
-- **URL:** the bundle writes the Commons thumbnail URL (`upload.wikimedia.org/wikipedia/commons/thumb/…/128px-…png`), built from the file name, so the app loads a small PNG with no redirect.
+- **URL:** the bundle writes the Commons thumbnail URL (`upload.wikimedia.org/wikipedia/commons/thumb/…/250px-…png`), built from the file name, so the app loads a small PNG with no redirect. Commons serves only its standard thumbnail widths (120, 250, …): any other width is a 400.
 - **Coverage measured 2026-12-07** on the 31 teams of the `dev-0020` LINEUP rounds: 18 have a logo: the 9 national teams (flags) and 9 of 22 clubs (Milan, Juventus, Bayern, Liverpool, Napoli, Roma, Dortmund, Schalke, Wolfsburg). Real Madrid, Barcelona, Atlético, Arsenal, Chelsea, both Manchester clubs, Tottenham, PSG, Monaco, Leverkusen, PSV and Sevilla have none on Commons (their logos are not under a free licence); the app shows their short code until an override is added.
 
 ### 5.8 D.2a: first generators (`CAREER`, `BUZZER`) and the `dev-0002` bundle
