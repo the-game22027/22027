@@ -64,24 +64,25 @@ void main() {
     expect(find.textContaining('م ·'), findsNothing);
   });
 
-  testWidgets('the header shows the competition and round in full, never cut', (
-    tester,
-  ) async {
-    final match = _sampleMatch(DateTime(2026, 12, 5, 14, 30));
-    await tester.pumpWidget(_wrap(MatchDetailsHeader(match: match)));
-    final title = tester.widget<Text>(
-      find.descendant(
-        of: find.byType(MatchDetailsHeader),
-        matching: find.byWidgetPredicate(
-          (widget) => widget is Text && widget.textSpan != null,
+  testWidgets(
+    'the league card shows the competition and round on one line, never cut',
+    (tester) async {
+      final match = _sampleMatch(DateTime(2026, 12, 5, 14, 30));
+      await tester.pumpWidget(_wrap(MatchLeagueCard(match: match)));
+      final title = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(MatchLeagueCard),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Text && widget.textSpan != null,
+          ),
         ),
-      ),
-    );
-    expect(title.overflow, isNot(TextOverflow.ellipsis));
-    expect(title.maxLines, isNull);
-    expect(
-      title.textSpan?.toPlainText(),
-      contains('الدوري الإنجليزي الممتاز · Matchday 14'),
-    );
-  });
+      );
+      expect(title.overflow, isNot(TextOverflow.ellipsis));
+      expect(title.maxLines, 1);
+      expect(
+        title.textSpan?.toPlainText(),
+        contains('الدوري الإنجليزي الممتاز · Matchday 14'),
+      );
+    },
+  );
 }

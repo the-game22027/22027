@@ -84,9 +84,14 @@ class MatchDetailsScreen extends ConsumerWidget {
                 math.max(padding.bottom + 14, 132),
               ),
               children: [
-                MatchDetailsHeader(match: match),
-                // The hero starts under the floodlight lamps; nothing covers a lamp (PO, 2026-11-29).
+                const MatchDetailsHeader(),
+                // The league card and the hero start under the floodlight lamps; nothing covers a
+                // lamp (PO, 2026-11-29).
                 const SizedBox(height: MatchSpacing.huge + MatchSpacing.medium),
+                if (match != null) ...[
+                  MatchLeagueCard(match: match),
+                  const SizedBox(height: MatchSpacing.large),
+                ],
                 switch (detailsAsync) {
                   AsyncData(:final value) => MatchDetailsSectionsList(
                     details: value,
