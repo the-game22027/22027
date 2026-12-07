@@ -59,26 +59,25 @@ void main() {
       expect(readJsonBody(adapter.sentRequests.single), {'locale': 'ar'});
     });
 
-    test('sets avatar and favourite team, or clears them with nulls', () async {
-      await repository.updatePlayerAccountProfile(
-        const ProfileChanges(
-          avatarUrl: 'https://example.test/a.png',
-          favouriteTeamId: 'team-1',
-        ),
-      );
-      await repository.updatePlayerAccountProfile(
-        const ProfileChanges(removeAvatar: true, removeFavouriteTeam: true),
-      );
+    test(
+      'sets favourite team, and clears avatar or favourite team with nulls',
+      () async {
+        await repository.updatePlayerAccountProfile(
+          const ProfileChanges(favouriteTeamId: 'team-1'),
+        );
+        await repository.updatePlayerAccountProfile(
+          const ProfileChanges(removeAvatar: true, removeFavouriteTeam: true),
+        );
 
-      expect(readJsonBody(adapter.sentRequests.first), {
-        'avatarUrl': 'https://example.test/a.png',
-        'favouriteTeamId': 'team-1',
-      });
-      expect(readJsonBody(adapter.sentRequests.last), {
-        'avatarUrl': null,
-        'favouriteTeamId': null,
-      });
-    });
+        expect(readJsonBody(adapter.sentRequests.first), {
+          'favouriteTeamId': 'team-1',
+        });
+        expect(readJsonBody(adapter.sentRequests.last), {
+          'avatarUrl': null,
+          'favouriteTeamId': null,
+        });
+      },
+    );
 
     test(
       'reads identities and privacy, tolerating unknown providers',

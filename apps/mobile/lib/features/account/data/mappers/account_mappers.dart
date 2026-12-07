@@ -72,7 +72,6 @@ UpdateMeDto convertProfileChangesToRequest(ProfileChanges changes) =>
         ),
         null => null,
       },
-      avatarUrl: changes.avatarUrl,
       favouriteTeamId: changes.favouriteTeamId,
       fieldsToClear: {
         if (changes.removeAvatar) 'avatarUrl',
@@ -89,7 +88,6 @@ class _UpdateMeRequest extends UpdateMeDto {
     super.displayName,
     super.username,
     super.locale,
-    super.avatarUrl,
     super.favouriteTeamId,
     required this.fieldsToClear,
   });
