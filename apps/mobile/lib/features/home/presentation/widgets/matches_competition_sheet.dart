@@ -101,7 +101,7 @@ class _CompetitionSheetState extends State<_CompetitionSheet> {
                       style: text.headline.copyWith(fontSize: 26),
                     ),
                     TextButton(
-                      onPressed: () => setState(_chosen.clear),
+                      onPressed: () => Navigator.of(context).pop(<String>{}),
                       child: Text(l10n.matchesSheetClear),
                     ),
                   ],

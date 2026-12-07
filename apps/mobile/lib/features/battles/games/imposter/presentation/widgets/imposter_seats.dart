@@ -41,6 +41,7 @@ List<RoomBarSeat> buildImposterBarSeats(
   for (final player in listImposterTable(battle))
     RoomBarSeat(
       initials: findInitialsOfName(player.displayName).replaceAll(' ', ''),
+      avatarUrl: player.avatarUrl,
       name: player.participantId == battle.youParticipantId
           ? youLabel
           : player.displayName,

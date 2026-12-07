@@ -20,6 +20,7 @@ Method | HTTP request | Description
 [**myConnectionsControllerUnblockV1**](SocialApi.md#myconnectionscontrollerunblockv1) | **DELETE** /v1/me/blocks/{userId} | 
 [**myConnectionsControllerUnfriendV1**](SocialApi.md#myconnectionscontrollerunfriendv1) | **DELETE** /v1/me/friends/{userId} | 
 [**userDirectoryControllerProfileV1**](SocialApi.md#userdirectorycontrollerprofilev1) | **GET** /v1/users/{userId} | 
+[**userDirectoryControllerReportAvatarV1**](SocialApi.md#userdirectorycontrollerreportavatarv1) | **POST** /v1/users/{userId}/avatar-report | Reports another player&#39;s current profile photo for moderation (ADR-0041).
 [**userDirectoryControllerSearchV1**](SocialApi.md#userdirectorycontrollersearchv1) | **GET** /v1/users | 
 
 
@@ -474,6 +475,49 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **userDirectoryControllerReportAvatarV1**
+> AvatarReportCreatedDto userDirectoryControllerReportAvatarV1(userId, reportAvatarDto)
+
+Reports another player's current profile photo for moderation (ADR-0041).
+
+### Example
+```dart
+import 'package:api_client/api.dart';
+
+final api = ApiClient().getSocialApi();
+final String userId = userId_example; // String | 
+final ReportAvatarDto reportAvatarDto = ; // ReportAvatarDto | 
+
+try {
+    final response = api.userDirectoryControllerReportAvatarV1(userId, reportAvatarDto);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling SocialApi->userDirectoryControllerReportAvatarV1: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userId** | **String**|  | 
+ **reportAvatarDto** | [**ReportAvatarDto**](ReportAvatarDto.md)|  | 
+
+### Return type
+
+[**AvatarReportCreatedDto**](AvatarReportCreatedDto.md)
+
+### Authorization
+
+[bearer](../README.md#bearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

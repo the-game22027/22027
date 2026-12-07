@@ -12,11 +12,13 @@ class AccountPlayerCard extends StatelessWidget {
   const AccountPlayerCard({
     required this.profile,
     required this.onEditPressed,
+    this.onAvatarPressed,
     super.key,
   });
 
   final PlayerAccountProfile profile;
   final VoidCallback onEditPressed;
+  final VoidCallback? onAvatarPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +60,24 @@ class AccountPlayerCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.all(MatchSpacing.large),
               child: Row(
                 children: [
-                  PlayerAvatar(initials: initials, size: 64, isMe: true),
+                  Semantics(
+                    button: onAvatarPressed != null,
+                    label: l10n.avatarChangeButton,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        key: const Key('account-avatar-button'),
+                        customBorder: const CircleBorder(),
+                        onTap: onAvatarPressed,
+                        child: PlayerAvatar(
+                          initials: initials,
+                          avatarUrl: profile.avatarUrl,
+                          size: 64,
+                          isMe: true,
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: MatchSpacing.medium),
                   Expanded(
                     child: Column(

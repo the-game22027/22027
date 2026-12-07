@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -58,17 +59,23 @@ class NetworkOutgoingCard extends StatelessWidget {
                     color: NightMatchColors.raised,
                     shape: BoxShape.circle,
                   ),
-                  padding: const EdgeInsets.all(4),
                   alignment: Alignment.center,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      initialsForDisplayName(
-                        request.to.displayName,
-                        isRtl: isRtl,
-                      ),
-                      style: context.matchText.label.copyWith(
-                        color: NightMatchColors.muted,
+                  child: AvatarPhoto(
+                    url: request.to.avatarUrl,
+                    size: 40,
+                    fallback: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          initialsForDisplayName(
+                            request.to.displayName,
+                            isRtl: isRtl,
+                          ),
+                          style: context.matchText.label.copyWith(
+                            color: NightMatchColors.muted,
+                          ),
+                        ),
                       ),
                     ),
                   ),

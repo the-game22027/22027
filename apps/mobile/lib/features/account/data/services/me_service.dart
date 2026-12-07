@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:api_client/api_client.dart';
+import 'package:dio/dio.dart';
 
 import 'package:the_game/core/network/send_request.dart';
 
@@ -13,6 +16,16 @@ class MeService {
   Future<MeDto> updateMe(UpdateMeDto request) => sendRequestAndReadData(
     () => _meApi.meControllerUpdateMeV1(updateMeDto: request),
   );
+
+  Future<MeDto> uploadAvatar(Uint8List bytes, String filename) =>
+      sendRequestAndReadData(
+        () => _meApi.meControllerUploadAvatarV1(
+          file: MultipartFile.fromBytes(bytes, filename: filename),
+        ),
+      );
+
+  Future<MeDto> deleteAvatar() =>
+      sendRequestAndReadData(_meApi.meControllerDeleteAvatarV1);
 
   Future<void> deleteMe() =>
       sendRequestWithoutData(_meApi.meControllerDeleteMeV1);

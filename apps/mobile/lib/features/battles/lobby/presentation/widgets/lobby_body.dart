@@ -64,6 +64,7 @@ class LobbyBody extends ConsumerWidget {
                   padding: const EdgeInsetsDirectional.only(bottom: 6),
                   child: RoomMemberTile(
                     name: member.user.displayName,
+                    avatarUrl: member.user.avatarUrl,
                     isMe: member.user.id == lobby.myUserId,
                     isHost: room.isHostedBy(member.user.id),
                     onRemove: lobby.isHost && !room.isHostedBy(member.user.id)

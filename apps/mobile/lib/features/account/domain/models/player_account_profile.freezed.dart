@@ -568,7 +568,7 @@ as String,
 /// @nodoc
 mixin _$ProfileChanges {
 
- String? get displayName; String? get username; String? get locale; String? get avatarUrl; bool get removeAvatar; String? get favouriteTeamId; bool get removeFavouriteTeam;
+ String? get displayName; String? get username; String? get locale; bool get removeAvatar; String? get favouriteTeamId; bool get removeFavouriteTeam;
 /// Create a copy of ProfileChanges
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -579,16 +579,16 @@ $ProfileChangesCopyWith<ProfileChanges> get copyWith => _$ProfileChangesCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileChanges&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.username, username) || other.username == username)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.removeAvatar, removeAvatar) || other.removeAvatar == removeAvatar)&&(identical(other.favouriteTeamId, favouriteTeamId) || other.favouriteTeamId == favouriteTeamId)&&(identical(other.removeFavouriteTeam, removeFavouriteTeam) || other.removeFavouriteTeam == removeFavouriteTeam));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileChanges&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.username, username) || other.username == username)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.removeAvatar, removeAvatar) || other.removeAvatar == removeAvatar)&&(identical(other.favouriteTeamId, favouriteTeamId) || other.favouriteTeamId == favouriteTeamId)&&(identical(other.removeFavouriteTeam, removeFavouriteTeam) || other.removeFavouriteTeam == removeFavouriteTeam));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,displayName,username,locale,avatarUrl,removeAvatar,favouriteTeamId,removeFavouriteTeam);
+int get hashCode => Object.hash(runtimeType,displayName,username,locale,removeAvatar,favouriteTeamId,removeFavouriteTeam);
 
 @override
 String toString() {
-  return 'ProfileChanges(displayName: $displayName, username: $username, locale: $locale, avatarUrl: $avatarUrl, removeAvatar: $removeAvatar, favouriteTeamId: $favouriteTeamId, removeFavouriteTeam: $removeFavouriteTeam)';
+  return 'ProfileChanges(displayName: $displayName, username: $username, locale: $locale, removeAvatar: $removeAvatar, favouriteTeamId: $favouriteTeamId, removeFavouriteTeam: $removeFavouriteTeam)';
 }
 
 
@@ -599,7 +599,7 @@ abstract mixin class $ProfileChangesCopyWith<$Res>  {
   factory $ProfileChangesCopyWith(ProfileChanges value, $Res Function(ProfileChanges) _then) = _$ProfileChangesCopyWithImpl;
 @useResult
 $Res call({
- String? displayName, String? username, String? locale, String? avatarUrl, bool removeAvatar, String? favouriteTeamId, bool removeFavouriteTeam
+ String? displayName, String? username, String? locale, bool removeAvatar, String? favouriteTeamId, bool removeFavouriteTeam
 });
 
 
@@ -616,12 +616,11 @@ class _$ProfileChangesCopyWithImpl<$Res>
 
 /// Create a copy of ProfileChanges
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? displayName = freezed,Object? username = freezed,Object? locale = freezed,Object? avatarUrl = freezed,Object? removeAvatar = null,Object? favouriteTeamId = freezed,Object? removeFavouriteTeam = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? displayName = freezed,Object? username = freezed,Object? locale = freezed,Object? removeAvatar = null,Object? favouriteTeamId = freezed,Object? removeFavouriteTeam = null,}) {
   return _then(_self.copyWith(
 displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String?,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String?,locale: freezed == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,removeAvatar: null == removeAvatar ? _self.removeAvatar : removeAvatar // ignore: cast_nullable_to_non_nullable
 as bool,favouriteTeamId: freezed == favouriteTeamId ? _self.favouriteTeamId : favouriteTeamId // ignore: cast_nullable_to_non_nullable
 as String?,removeFavouriteTeam: null == removeFavouriteTeam ? _self.removeFavouriteTeam : removeFavouriteTeam // ignore: cast_nullable_to_non_nullable
@@ -710,10 +709,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? displayName,  String? username,  String? locale,  String? avatarUrl,  bool removeAvatar,  String? favouriteTeamId,  bool removeFavouriteTeam)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? displayName,  String? username,  String? locale,  bool removeAvatar,  String? favouriteTeamId,  bool removeFavouriteTeam)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileChanges() when $default != null:
-return $default(_that.displayName,_that.username,_that.locale,_that.avatarUrl,_that.removeAvatar,_that.favouriteTeamId,_that.removeFavouriteTeam);case _:
+return $default(_that.displayName,_that.username,_that.locale,_that.removeAvatar,_that.favouriteTeamId,_that.removeFavouriteTeam);case _:
   return orElse();
 
 }
@@ -731,10 +730,10 @@ return $default(_that.displayName,_that.username,_that.locale,_that.avatarUrl,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? displayName,  String? username,  String? locale,  String? avatarUrl,  bool removeAvatar,  String? favouriteTeamId,  bool removeFavouriteTeam)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? displayName,  String? username,  String? locale,  bool removeAvatar,  String? favouriteTeamId,  bool removeFavouriteTeam)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileChanges():
-return $default(_that.displayName,_that.username,_that.locale,_that.avatarUrl,_that.removeAvatar,_that.favouriteTeamId,_that.removeFavouriteTeam);case _:
+return $default(_that.displayName,_that.username,_that.locale,_that.removeAvatar,_that.favouriteTeamId,_that.removeFavouriteTeam);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -751,10 +750,10 @@ return $default(_that.displayName,_that.username,_that.locale,_that.avatarUrl,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? displayName,  String? username,  String? locale,  String? avatarUrl,  bool removeAvatar,  String? favouriteTeamId,  bool removeFavouriteTeam)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? displayName,  String? username,  String? locale,  bool removeAvatar,  String? favouriteTeamId,  bool removeFavouriteTeam)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileChanges() when $default != null:
-return $default(_that.displayName,_that.username,_that.locale,_that.avatarUrl,_that.removeAvatar,_that.favouriteTeamId,_that.removeFavouriteTeam);case _:
+return $default(_that.displayName,_that.username,_that.locale,_that.removeAvatar,_that.favouriteTeamId,_that.removeFavouriteTeam);case _:
   return null;
 
 }
@@ -766,13 +765,12 @@ return $default(_that.displayName,_that.username,_that.locale,_that.avatarUrl,_t
 
 
 class _ProfileChanges implements ProfileChanges {
-  const _ProfileChanges({this.displayName, this.username, this.locale, this.avatarUrl, this.removeAvatar = false, this.favouriteTeamId, this.removeFavouriteTeam = false});
+  const _ProfileChanges({this.displayName, this.username, this.locale, this.removeAvatar = false, this.favouriteTeamId, this.removeFavouriteTeam = false});
   
 
 @override final  String? displayName;
 @override final  String? username;
 @override final  String? locale;
-@override final  String? avatarUrl;
 @override@JsonKey() final  bool removeAvatar;
 @override final  String? favouriteTeamId;
 @override@JsonKey() final  bool removeFavouriteTeam;
@@ -787,16 +785,16 @@ _$ProfileChangesCopyWith<_ProfileChanges> get copyWith => __$ProfileChangesCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileChanges&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.username, username) || other.username == username)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.removeAvatar, removeAvatar) || other.removeAvatar == removeAvatar)&&(identical(other.favouriteTeamId, favouriteTeamId) || other.favouriteTeamId == favouriteTeamId)&&(identical(other.removeFavouriteTeam, removeFavouriteTeam) || other.removeFavouriteTeam == removeFavouriteTeam));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileChanges&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.username, username) || other.username == username)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.removeAvatar, removeAvatar) || other.removeAvatar == removeAvatar)&&(identical(other.favouriteTeamId, favouriteTeamId) || other.favouriteTeamId == favouriteTeamId)&&(identical(other.removeFavouriteTeam, removeFavouriteTeam) || other.removeFavouriteTeam == removeFavouriteTeam));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,displayName,username,locale,avatarUrl,removeAvatar,favouriteTeamId,removeFavouriteTeam);
+int get hashCode => Object.hash(runtimeType,displayName,username,locale,removeAvatar,favouriteTeamId,removeFavouriteTeam);
 
 @override
 String toString() {
-  return 'ProfileChanges(displayName: $displayName, username: $username, locale: $locale, avatarUrl: $avatarUrl, removeAvatar: $removeAvatar, favouriteTeamId: $favouriteTeamId, removeFavouriteTeam: $removeFavouriteTeam)';
+  return 'ProfileChanges(displayName: $displayName, username: $username, locale: $locale, removeAvatar: $removeAvatar, favouriteTeamId: $favouriteTeamId, removeFavouriteTeam: $removeFavouriteTeam)';
 }
 
 
@@ -807,7 +805,7 @@ abstract mixin class _$ProfileChangesCopyWith<$Res> implements $ProfileChangesCo
   factory _$ProfileChangesCopyWith(_ProfileChanges value, $Res Function(_ProfileChanges) _then) = __$ProfileChangesCopyWithImpl;
 @override @useResult
 $Res call({
- String? displayName, String? username, String? locale, String? avatarUrl, bool removeAvatar, String? favouriteTeamId, bool removeFavouriteTeam
+ String? displayName, String? username, String? locale, bool removeAvatar, String? favouriteTeamId, bool removeFavouriteTeam
 });
 
 
@@ -824,12 +822,11 @@ class __$ProfileChangesCopyWithImpl<$Res>
 
 /// Create a copy of ProfileChanges
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? displayName = freezed,Object? username = freezed,Object? locale = freezed,Object? avatarUrl = freezed,Object? removeAvatar = null,Object? favouriteTeamId = freezed,Object? removeFavouriteTeam = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? displayName = freezed,Object? username = freezed,Object? locale = freezed,Object? removeAvatar = null,Object? favouriteTeamId = freezed,Object? removeFavouriteTeam = null,}) {
   return _then(_ProfileChanges(
 displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String?,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String?,locale: freezed == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,removeAvatar: null == removeAvatar ? _self.removeAvatar : removeAvatar // ignore: cast_nullable_to_non_nullable
 as bool,favouriteTeamId: freezed == favouriteTeamId ? _self.favouriteTeamId : favouriteTeamId // ignore: cast_nullable_to_non_nullable
 as String?,removeFavouriteTeam: null == removeFavouriteTeam ? _self.removeFavouriteTeam : removeFavouriteTeam // ignore: cast_nullable_to_non_nullable

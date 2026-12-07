@@ -242,9 +242,13 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/test-commands-on-a-live-session](mobile/test-commands-on-a-live-session.md) | N15 | A frozen `BattleState` draws a screen but its taps never reach the fake socket: test commands on a live session |
 | [mobile/one-phase-drives-every-view](mobile/one-phase-drives-every-view.md) | P3.1b | One `PredictionPhase` from status, predictable and kickoff; every card and section switches on it exhaustively |
 | [mobile/a-box-without-child-has-no-height](mobile/a-box-without-child-has-no-height.md) | P3.1b | An empty `DecoratedBox` in a `Row` takes height 0; `CrossAxisAlignment.stretch` gives it the row's height |
+| [mobile/image-disk-cache](mobile/image-disk-cache.md) | M2 | Eviction is not freshness; resize by width only; delete personal pictures at sign-out |
+| [mobile/refetch-server-text-on-language-change](mobile/refetch-server-text-on-language-change.md) | M2 | Invalidate queries that hold server-translated text when the language changes |
 | [data/commons-thumbnails](data/commons-thumbnails.md) | N5 | Wikidata P154 and a country's flag, Commons thumbnail URLs from the MD5 of the name, only standard widths, an override file for the rest |
 | [backend/turn-based-board-game](backend/turn-based-board-game.md) | N16 | A pure rules class owns the board, legal moves and the trapped check; the runner only judges text, runs timers and builds snapshots |
 | [backend/lazy-offering-rows-only-grow](backend/lazy-offering-rows-only-grow.md) | P3.1b | Offer matches on first read with idempotent inserts; rows only grow, so the first request does not matter |
 | [backend/move-a-single-slot-under-lock](backend/move-a-single-slot-under-lock.md) | P3.1b | One weekly double: a primary key per week, `FOR UPDATE`, insert-or-relock, and the database clock for the old match |
 | [backend/show-less-judge-with-more](backend/show-less-judge-with-more.md) | N15 | Show a subset on the card, keep the full truth on the server to judge |
+| [backend/never-take-a-url-others-will-load](backend/never-take-a-url-others-will-load.md) | M2 | The client may not choose a URL that other players' phones fetch |
+| [backend/accept-an-upload-safely](backend/accept-an-upload-safely.md) | M2 | Decode, rebuild and rename an upload; cap the size while reading |
 | [database/wikidata-qualifiers](database/wikidata-qualifiers.md) | N16 | Qualifiers (`pq:P1351`, `pq:P1350`) hang league goals and appearances on one club spell; filter missing or impossible values before summing |

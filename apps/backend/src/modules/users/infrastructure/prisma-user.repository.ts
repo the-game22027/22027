@@ -104,6 +104,15 @@ export class PrismaUserRepository implements UserRepository {
     }
   }
 
+  async replaceAvatarUrl(userId: string, avatarUrl: string | null): Promise<string | null> {
+    const previous = await this.txHost.tx.userProfile.findUnique({
+      where: { userId },
+      select: { avatarUrl: true },
+    });
+    await this.txHost.tx.userProfile.update({ where: { userId }, data: { avatarUrl } });
+    return previous?.avatarUrl ?? null;
+  }
+
   async markPendingDeletion(userId: string, now: Date): Promise<boolean> {
     const { count } = await this.txHost.tx.user.updateMany({
       where: { id: userId, status: 'ACTIVE' },

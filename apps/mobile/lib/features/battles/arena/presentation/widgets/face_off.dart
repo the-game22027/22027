@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_player.dart';
@@ -24,6 +25,7 @@ class FaceOff extends StatelessWidget {
       children: [
         _Player(
           initials: findInitialsOfName(me?.displayName ?? ''),
+          avatarUrl: me?.avatarUrl,
           name: l10n.battleYou,
           color: NightMatchColors.accent,
         ),
@@ -39,6 +41,7 @@ class FaceOff extends StatelessWidget {
         ),
         _Player(
           initials: findInitialsOfName(rival?.displayName ?? ''),
+          avatarUrl: rival?.avatarUrl,
           name: rival?.displayName ?? '',
           color: NightMatchColors.rival,
           badge: rival?.kind == BattlePlayerKind.bot
@@ -55,10 +58,12 @@ class _Player extends StatelessWidget {
     required this.initials,
     required this.name,
     required this.color,
+    this.avatarUrl,
     this.badge,
   });
 
   final String initials;
+  final String? avatarUrl;
   final String name;
   final Color color;
   final String? badge;
@@ -77,9 +82,13 @@ class _Player extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(color: color, width: 3),
           ),
-          child: Text(
-            initials,
-            style: context.matchText.title.copyWith(color: color),
+          child: AvatarPhoto(
+            url: avatarUrl,
+            size: 78,
+            fallback: Text(
+              initials,
+              style: context.matchText.title.copyWith(color: color),
+            ),
           ),
         ),
         const SizedBox(height: 8),

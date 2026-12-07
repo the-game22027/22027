@@ -66,6 +66,7 @@ class BuzzerLiveBody extends ConsumerWidget {
           edge: NightMatchColors.rival,
           leading: PlayerAvatar(
             initials: findInitialsOfName(nameOf(rivalParticipantId)),
+            avatarUrl: battle.findPlayer(rivalParticipantId)?.avatarUrl,
             size: 40,
           ),
           trailing: round.answerDeadlineAt == null

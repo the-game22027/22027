@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:the_game/core/design/components/match_card.dart';
+import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/presentation/view_models/prediction_phase.dart';
 import 'package:the_game/features/home/presentation/widgets/hub_match_card_footer.dart';
@@ -85,6 +86,11 @@ class HubMatchCardTile extends StatelessWidget {
       ),
     };
     final canEdit = phase == PredictionPhase.open;
+    final isMissedPrediction =
+        own == null &&
+        (phase == PredictionPhase.locked ||
+            phase == PredictionPhase.live ||
+            phase == PredictionPhase.finished);
     VoidCallback? step({required bool isHome, required int delta}) =>
         canEdit ? () => onAdjustPrediction(isHome: isHome, delta: delta) : null;
 
@@ -108,6 +114,7 @@ class HubMatchCardTile extends StatelessWidget {
         nowUtc: nowUtc,
         l10n: l10n,
       ),
+      footerColor: isMissedPrediction ? NightMatchColors.wrong : null,
       plusHomeTooltip: l10n.matchesCardIncrementGoals(match.homeTeam.name),
       minusHomeTooltip: l10n.matchesCardDecrementGoals(match.homeTeam.name),
       plusAwayTooltip: l10n.matchesCardIncrementGoals(match.awayTeam.name),

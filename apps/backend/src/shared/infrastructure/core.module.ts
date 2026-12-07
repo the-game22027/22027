@@ -9,6 +9,7 @@ import { OutboxModule } from './outbox';
 import { PersistenceModule } from './persistence';
 import { RedisModule } from './redis';
 import { RequestContextModule } from './request-context/request-context.module';
+import { StorageModule } from './storage';
 
 /** Cross-cutting infrastructure shared by the API and the worker process. */
 @Module({})
@@ -23,6 +24,7 @@ export class CoreModule {
         LoggingModule,
         PersistenceModule,
         RedisModule,
+        StorageModule,
         MetricsModule,
         HealthModule,
         HttpModule,

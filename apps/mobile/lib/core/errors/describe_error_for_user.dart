@@ -31,6 +31,9 @@ String _describeApiProblem(ApiProblem problem, AppLocalizations l10n) {
     'DOUBLE_ALREADY_USED' => l10n.errorDoubleAlreadyUsed,
     'PREDICTION_INVALID_PICKS' => l10n.errorPredictionInvalidPicks,
     'TEAM_NOT_FOUND' => l10n.errorTeamNotFound,
+    'AVATAR_IMAGE_INVALID' => l10n.errorAvatarImageInvalid,
+    'AVATAR_TOO_LARGE' => l10n.errorAvatarTooLarge,
+    'USER_HAS_NO_AVATAR' => l10n.errorUserHasNoAvatar,
     'INTERNAL' => l10n.errorServerProblem,
     _ => _describeHttpStatus(problem.status, l10n),
   };

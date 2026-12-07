@@ -51,7 +51,7 @@ class PredictionSummaryCard extends StatelessWidget {
           ? Text(
               l10n.matchDetailsPredictionNone,
               style: context.matchText.label.copyWith(
-                color: NightMatchColors.muted,
+                color: NightMatchColors.wrong,
               ),
             )
           : Column(

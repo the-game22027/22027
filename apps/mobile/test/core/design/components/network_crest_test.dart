@@ -1,8 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/design/components/network_crest.dart';
+import 'package:the_game/core/storage/media_cache.dart';
 
 Future<void> pumpCrest(WidgetTester tester, String? imageUrl) =>
     tester.pumpWidget(
@@ -19,22 +21,28 @@ void main() {
     await pumpCrest(tester, null);
 
     expect(find.text('LIV'), findsOneWidget);
-    expect(find.byType(Image), findsNothing);
+    expect(find.byType(CachedNetworkImage), findsNothing);
   });
 
-  testWidgets('a PNG URL loads an image and keeps the code while it loads', (
+  testWidgets('a non-https URL falls back to the code without network fetch', (
     tester,
   ) async {
-    await pumpCrest(tester, 'https://crests.example/64.png');
-
-    expect(find.byType(Image), findsOneWidget);
-    expect(find.text('LIV'), findsOneWidget);
-  });
-
-  testWidgets('a failed image falls back to the code', (tester) async {
-    await pumpCrest(tester, 'https://crests.example/64.png');
-    await tester.pumpAndSettle();
+    await pumpCrest(tester, 'http://insecure.example/64.png');
 
     expect(find.text('LIV'), findsOneWidget);
+    expect(find.byType(CachedNetworkImage), findsNothing);
   });
+
+  testWidgets(
+    'a PNG URL loads through the crest disk cache and shows code while loading',
+    (tester) async {
+      await pumpCrest(tester, 'https://crests.example/64.png');
+
+      final cached = tester.widget<CachedNetworkImage>(
+        find.byType(CachedNetworkImage),
+      );
+      expect(cached.cacheManager, same(MediaCache.crests));
+      expect(find.text('LIV'), findsOneWidget);
+    },
+  );
 }

@@ -8,7 +8,7 @@ import 'package:api_client/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**avatarUrl** | **String** |  | [optional] 
+**avatarUrl** | **String** | Only `null` is accepted (clears the avatar); avatar URLs are populated server-side from verified sign-in identities. | [optional] 
 **displayName** | **String** |  | [optional] 
 **favouriteTeamId** | **String** |  | [optional] 
 **locale** | **String** |  | [optional] 

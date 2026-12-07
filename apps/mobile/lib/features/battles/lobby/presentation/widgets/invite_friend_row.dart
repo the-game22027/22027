@@ -17,11 +17,13 @@ class InviteFriendRow extends StatelessWidget {
     required this.name,
     required this.isPicked,
     required this.onTap,
+    this.avatarUrl,
     this.result,
     super.key,
   });
 
   final String name;
+  final String? avatarUrl;
   final bool isPicked;
   final InviteResult? result;
   final VoidCallback onTap;
@@ -68,7 +70,10 @@ class InviteFriendRow extends StatelessWidget {
             ),
             child: Row(
               children: [
-                PlayerAvatar(initials: findInitialsOfName(name)),
+                PlayerAvatar(
+                  initials: findInitialsOfName(name),
+                  avatarUrl: avatarUrl,
+                ),
                 const SizedBox(width: MatchSpacing.medium),
                 Expanded(
                   child: Column(

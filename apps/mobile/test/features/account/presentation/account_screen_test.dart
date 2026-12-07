@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,15 @@ class _FakeProfileRepository implements ProfileRepository {
   Future<PlayerAccountProfile> updatePlayerAccountProfile(
     ProfileChanges changes,
   ) async => profile;
+
+  @override
+  Future<PlayerAccountProfile> uploadAvatar(
+    Uint8List bytes,
+    String filename,
+  ) async => profile;
+
+  @override
+  Future<PlayerAccountProfile> deleteAvatar() async => profile;
 
   @override
   Future<void> requestAccountDeletion() async {}

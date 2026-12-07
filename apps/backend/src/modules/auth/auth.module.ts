@@ -1,3 +1,5 @@
+import { MulterModule } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { UsersModule } from '@modules/users';
@@ -43,7 +45,15 @@ export class AuthModule {
   static register(config: AppConfig): DynamicModule {
     return {
       module: AuthModule,
-      imports: [UsersModule, RateLimitModule],
+      imports: [
+        UsersModule,
+        RateLimitModule,
+        // One photo per upload, refused while it is read once it passes the configured size (ADR-0041).
+        MulterModule.register({
+          storage: memoryStorage(),
+          limits: { files: 1, fileSize: config.storage.avatarMaxUploadBytes },
+        }),
+      ],
       controllers: [
         AuthController,
         SessionsController,

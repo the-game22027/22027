@@ -1,4 +1,5 @@
 import 'package:the_game/core/models/public_user.dart';
+import 'package:the_game/features/social/domain/models/avatar_report_reason.dart';
 import 'package:the_game/features/social/domain/models/social_page.dart';
 import 'package:the_game/features/social/domain/models/user_profile.dart';
 
@@ -15,4 +16,11 @@ abstract interface class UserDirectoryRepository {
   /// Another player's public profile. `404 USER_NOT_FOUND` also covers a block in either
   /// direction.
   Future<UserProfile> fetchUserProfile(String userId);
+
+  /// Reports another player's current profile photo (ADR-0041). Returns the report id.
+  Future<String> reportAvatar(
+    String userId, {
+    required AvatarReportReason reason,
+    String? note,
+  });
 }

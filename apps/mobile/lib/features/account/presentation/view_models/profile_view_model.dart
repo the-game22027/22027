@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/core/session/player_profile_reload_request.dart';
@@ -44,6 +46,25 @@ class ProfileViewModel extends AsyncNotifier<PlayerAccountProfile> {
         .rememberWhetherProfileSetupIsNeeded(saved.username == null);
     if (ref.mounted) state = AsyncData(saved);
     return true;
+  }
+
+  /// Uploads a new profile photo and updates the loaded profile state (ADR-0041).
+  Future<PlayerAccountProfile> uploadAvatar(
+    Uint8List bytes,
+    String filename,
+  ) async {
+    final saved = await ref
+        .read(profileRepositoryProvider)
+        .uploadAvatar(bytes, filename);
+    if (ref.mounted) state = AsyncData(saved);
+    return saved;
+  }
+
+  /// Removes the player's profile photo and updates the loaded profile state (ADR-0041).
+  Future<PlayerAccountProfile> removeAvatar() async {
+    final saved = await ref.read(profileRepositoryProvider).deleteAvatar();
+    if (ref.mounted) state = AsyncData(saved);
+    return saved;
   }
 }
 
