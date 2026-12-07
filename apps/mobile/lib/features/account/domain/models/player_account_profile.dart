@@ -35,14 +35,14 @@ abstract class LinkedIdentity with _$LinkedIdentity {
 }
 
 /// The fields of a profile save (`PATCH /v1/me`). A null field stays unchanged on the server;
-/// the `remove…` flags clear the field (API §6.2).
+/// the `remove…` flags clear the field (API §6.2). Avatars come from verified sign-in identities,
+/// so profile saves may only clear an existing avatar with [removeAvatar].
 @freezed
 abstract class ProfileChanges with _$ProfileChanges {
   const factory ProfileChanges({
     String? displayName,
     String? username,
     String? locale,
-    String? avatarUrl,
     @Default(false) bool removeAvatar,
     String? favouriteTeamId,
     @Default(false) bool removeFavouriteTeam,

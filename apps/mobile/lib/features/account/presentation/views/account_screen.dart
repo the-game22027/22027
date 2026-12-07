@@ -10,6 +10,7 @@ import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/core/routing/open_or_return_to.dart';
+import 'package:the_game/features/account/presentation/actions/change_profile_avatar.dart';
 import 'package:the_game/features/account/presentation/actions/confirm_and_delete_account.dart';
 import 'package:the_game/features/account/presentation/view_models/account_view_model.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
@@ -85,6 +86,11 @@ class AccountScreen extends ConsumerWidget {
                   switch (profileState) {
                     AsyncData(:final value) => AccountPlayerCard(
                       profile: value,
+                      onAvatarPressed: () => changeProfileAvatar(
+                        context,
+                        ref,
+                        hasPhoto: value.avatarUrl != null,
+                      ),
                       onEditPressed: () =>
                           context.openOrReturnTo(AppRoutes.accountProfile),
                     ),

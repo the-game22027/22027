@@ -25,4 +25,14 @@ class UserDirectoryService {
       sendRequestAndReadData(
         () => _socialApi.userDirectoryControllerProfileV1(userId: userId),
       );
+
+  Future<AvatarReportCreatedDto> reportAvatar(
+    String userId,
+    ReportAvatarDto request,
+  ) => sendRequestAndReadData(
+    () => _socialApi.userDirectoryControllerReportAvatarV1(
+      userId: userId,
+      reportAvatarDto: request,
+    ),
+  );
 }

@@ -15,6 +15,16 @@ const valid = {
   JWT_KEY_ID: 'k1',
 };
 
+/** Production refuses the local media disk (ADR-0041). */
+const productionStorage = {
+  STORAGE_DRIVER: 's3',
+  STORAGE_S3_BUCKET: 'media',
+  STORAGE_S3_ENDPOINT: 'https://account.r2.cloudflarestorage.com',
+  STORAGE_S3_ACCESS_KEY_ID: 'key',
+  STORAGE_S3_SECRET_ACCESS_KEY: 'secret',
+  STORAGE_PUBLIC_BASE_URL: 'https://media.example.com',
+};
+
 function issuesOf(env: Record<string, string | undefined>): string {
   try {
     loadConfig(env);
@@ -63,7 +73,11 @@ describe('loadConfig', () => {
   });
 
   it('disables dev tools in production', () => {
-    expect(loadConfig({ ...valid, NODE_ENV: 'production' }).devToolsEnabled).toBe(false);
+    expect(loadConfig({ ...valid, ...productionStorage, NODE_ENV: 'production' }).devToolsEnabled).toBe(false);
+  });
+
+  it('refuses the local media disk in production', () => {
+    expect(issuesOf({ ...valid, NODE_ENV: 'production' })).toContain('STORAGE_DRIVER: must be s3 in production');
   });
 
   it('reports every problem at once with the variable names', () => {

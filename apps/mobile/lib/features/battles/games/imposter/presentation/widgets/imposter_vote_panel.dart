@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -16,6 +17,7 @@ class ImposterVotePanel extends StatelessWidget {
     required this.yourVote,
     required this.nameOf,
     required this.onVote,
+    this.avatarUrlOf,
     super.key,
   });
 
@@ -25,6 +27,7 @@ class ImposterVotePanel extends StatelessWidget {
   final int playerCount;
   final String? yourVote;
   final String Function(String participantId) nameOf;
+  final String? Function(String participantId)? avatarUrlOf;
 
   /// Null while a vote is being sent.
   final ValueChanged<String>? onVote;
@@ -78,6 +81,7 @@ class ImposterVotePanel extends StatelessWidget {
                     width: (box.maxWidth - MatchSpacing.small) / 2,
                     child: _VoteButton(
                       name: nameOf(participantId),
+                      avatarUrl: avatarUrlOf?.call(participantId),
                       isPicked: participantId == yourVote,
                       onTap: onVote == null
                           ? null
@@ -103,9 +107,15 @@ class ImposterVotePanel extends StatelessWidget {
 }
 
 class _VoteButton extends StatelessWidget {
-  const _VoteButton({required this.name, required this.isPicked, this.onTap});
+  const _VoteButton({
+    required this.name,
+    required this.isPicked,
+    this.avatarUrl,
+    this.onTap,
+  });
 
   final String name;
+  final String? avatarUrl;
   final bool isPicked;
   final VoidCallback? onTap;
 
@@ -143,13 +153,17 @@ class _VoteButton extends StatelessWidget {
                         : NightMatchColors.raisedHigh,
                     shape: BoxShape.circle,
                   ),
-                  child: Text(
-                    findInitialsOfName(name).replaceAll(' ', ''),
-                    style: context.matchText.label.copyWith(
-                      fontSize: 10.5,
-                      color: isPicked
-                          ? NightMatchColors.pitchNight
-                          : NightMatchColors.ink,
+                  child: AvatarPhoto(
+                    url: avatarUrl,
+                    size: 28,
+                    fallback: Text(
+                      findInitialsOfName(name).replaceAll(' ', ''),
+                      style: context.matchText.label.copyWith(
+                        fontSize: 10.5,
+                        color: isPicked
+                            ? NightMatchColors.pitchNight
+                            : NightMatchColors.ink,
+                      ),
                     ),
                   ),
                 ),

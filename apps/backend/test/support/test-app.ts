@@ -1,4 +1,6 @@
 import { generateKeyPairSync } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { ApiModule } from '../../src/api.module';
@@ -10,6 +12,15 @@ const signingKey = generateKeyPairSync('ec', { namedCurve: 'P-256' })
   .privateKey.export({ type: 'pkcs8', format: 'pem' })
   .toString();
 
+const productionStorage = {
+  STORAGE_DRIVER: 's3',
+  STORAGE_S3_BUCKET: 'test-media',
+  STORAGE_S3_ENDPOINT: 'https://storage.test.invalid',
+  STORAGE_S3_ACCESS_KEY_ID: 'test',
+  STORAGE_S3_SECRET_ACCESS_KEY: 'test',
+  STORAGE_PUBLIC_BASE_URL: 'https://media.test.invalid',
+};
+
 /** Config pointing at the Testcontainers started in global-setup.ts, with optional overrides. */
 export function testConfig(overrides: Record<string, string> = {}): AppConfig {
   return loadConfig({
@@ -20,6 +31,9 @@ export function testConfig(overrides: Record<string, string> = {}): AppConfig {
     JWT_PRIVATE_KEY: signingKey,
     JWT_KEY_ID: 'test-key',
     RATE_LIMIT_AUTH_PER_MINUTE: '100000',
+    STORAGE_LOCAL_DIR: join(tmpdir(), 'the-game-test-media'),
+    // Production refuses the local media disk; nothing is uploaded in those tests.
+    ...(overrides['NODE_ENV'] === 'production' ? productionStorage : {}),
     ...overrides,
   });
 }

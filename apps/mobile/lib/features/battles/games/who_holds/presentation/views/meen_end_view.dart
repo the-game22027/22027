@@ -120,6 +120,7 @@ class MeenEndView extends StatelessWidget {
                 standing.participantId,
                 l10n.battleYou,
               ),
+              avatarUrl: battle.findPlayer(standing.participantId)?.avatarUrl,
               stars: standing.score,
               stats: byId[standing.participantId],
               isMe: standing.participantId == battle.youParticipantId,

@@ -18,6 +18,7 @@ class MeenCard extends StatelessWidget {
     required this.look,
     required this.playerName,
     required this.score,
+    this.avatarUrl,
     this.shownLabel = '',
     this.hiddenLabel,
     this.tiles = const [],
@@ -29,6 +30,7 @@ class MeenCard extends StatelessWidget {
 
   final MeenCardLook look;
   final String playerName;
+  final String? avatarUrl;
   final int score;
   final String shownLabel;
   final String? hiddenLabel;
@@ -67,6 +69,7 @@ class MeenCard extends StatelessWidget {
         children: [
           MeenCardHeaderRow(
             initials: meenInitials(playerName),
+            avatarUrl: avatarUrl,
             name: playerName,
             score: score,
             seatColor: seatColor,

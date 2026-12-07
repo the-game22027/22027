@@ -67,6 +67,7 @@ class _FriendPickRow extends StatelessWidget {
         children: [
           PlayerAvatar(
             initials: extractDisplayInitials(friend.user.displayName),
+            avatarUrl: friend.user.avatarUrl,
           ),
           const SizedBox(width: 10),
           Expanded(

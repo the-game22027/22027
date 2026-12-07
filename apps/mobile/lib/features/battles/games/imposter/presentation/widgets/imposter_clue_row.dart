@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -19,12 +20,14 @@ class ImposterClueRow extends StatelessWidget {
     required this.turn,
     required this.isImposter,
     required this.votes,
+    this.avatarUrl,
     super.key,
   });
 
   final String participantId;
   final bool isMe;
   final String name;
+  final String? avatarUrl;
   final int clueRounds;
   final List<ImposterClue> clues;
   final ImposterTurnView? turn;
@@ -65,11 +68,15 @@ class ImposterClueRow extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: color, width: 1.5),
             ),
-            child: Text(
-              findInitialsOfName(name).replaceAll(' ', ''),
-              style: context.matchText.label.copyWith(
-                fontSize: 10.5,
-                color: color,
+            child: AvatarPhoto(
+              url: avatarUrl,
+              size: 27,
+              fallback: Text(
+                findInitialsOfName(name).replaceAll(' ', ''),
+                style: context.matchText.label.copyWith(
+                  fontSize: 10.5,
+                  color: color,
+                ),
               ),
             ),
           ),

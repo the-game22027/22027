@@ -63,6 +63,7 @@ class SquadBenchFriendSeat extends StatelessWidget {
                     user.displayName,
                     isRtl: isRtl,
                   ),
+                  avatarUrl: user.avatarUrl,
                   picked: picked,
                   presence: status.presence,
                 ),

@@ -15,11 +15,13 @@ import 'package:the_game/features/account/data/repositories/api_sessions_reposit
 import 'package:the_game/features/account/data/services/app_language_controller_setting.dart';
 import 'package:the_game/features/account/data/services/auth_service.dart';
 import 'package:the_game/features/account/data/services/me_service.dart';
+import 'package:the_game/features/account/data/services/plugin_avatar_image_picker.dart';
 import 'package:the_game/features/account/data/services/plugin_google_identity_gateway.dart';
 import 'package:the_game/features/account/data/services/secure_known_device_tokens.dart';
 import 'package:the_game/features/account/data/services/session_controller_local_session.dart';
 import 'package:the_game/features/account/data/services/sessions_service.dart';
 import 'package:the_game/features/account/domain/ports/app_language_setting.dart';
+import 'package:the_game/features/account/domain/ports/avatar_image_picker.dart';
 import 'package:the_game/features/account/domain/ports/google_identity_gateway.dart';
 import 'package:the_game/features/account/domain/ports/known_device_tokens.dart';
 import 'package:the_game/features/account/domain/ports/local_session.dart';
@@ -66,6 +68,10 @@ final googleIdentityGatewayProvider = Provider<GoogleIdentityGateway>(
   (ref) => PluginGoogleIdentityGateway(
     serverClientId: ref.watch(appConfigProvider).googleServerClientId,
   ),
+);
+
+final avatarImagePickerProvider = Provider<AvatarImagePicker>(
+  (ref) => PluginAvatarImagePicker(),
 );
 
 final localSessionProvider = Provider<LocalSession>(

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +30,18 @@ class _FakeProfileRepository implements ProfileRepository {
         ? null
         : (changes.favouriteTeamId ?? profile.favouriteTeamId),
   );
+
+  @override
+  Future<PlayerAccountProfile> uploadAvatar(
+    Uint8List bytes,
+    String filename,
+  ) async => profile = profile.copyWith(
+    avatarUrl: 'https://media.example.test/avatars/u-1/new.webp',
+  );
+
+  @override
+  Future<PlayerAccountProfile> deleteAvatar() async =>
+      profile = profile.copyWith(avatarUrl: null);
 
   @override
   Future<void> requestAccountDeletion() async {}

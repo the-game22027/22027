@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/core/errors/app_error.dart';
@@ -132,6 +134,13 @@ class _FakeProfiles implements ProfileRepository {
   @override
   Future<PlayerAccountProfile> fetchPlayerAccountProfile() =>
       throw UnimplementedError();
+
+  @override
+  Future<PlayerAccountProfile> uploadAvatar(Uint8List bytes, String filename) =>
+      throw UnimplementedError();
+
+  @override
+  Future<PlayerAccountProfile> deleteAvatar() => throw UnimplementedError();
 
   @override
   Future<void> requestAccountDeletion() => throw UnimplementedError();

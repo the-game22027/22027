@@ -9,6 +9,8 @@ export interface UserRepository {
   /** Locks the profile row until the transaction ends, so two renames cannot both pass the cooldown. */
   findUsernameForUpdate(userId: string): Promise<{ username: string | null; changedAt: Date | null } | null>;
   updateProfile(userId: string, patch: ProfilePatch & { readonly usernameChangedAt?: Date }): Promise<void>;
+  /** Sets or clears `avatarUrl` and returns the previous value so managed storage objects can be cleaned up. */
+  replaceAvatarUrl(userId: string, avatarUrl: string | null): Promise<string | null>;
   markPendingDeletion(userId: string, now: Date): Promise<boolean>;
   cancelPendingDeletion(userId: string): Promise<boolean>;
 }

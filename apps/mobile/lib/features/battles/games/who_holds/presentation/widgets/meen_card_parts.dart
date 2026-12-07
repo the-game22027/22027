@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -17,10 +18,12 @@ class MeenCardHeaderRow extends StatelessWidget {
     required this.status,
     required this.statusBg,
     required this.statusColor,
+    this.avatarUrl,
     super.key,
   });
 
   final String initials;
+  final String? avatarUrl;
   final String name;
   final int score;
   final Color seatColor;
@@ -40,11 +43,15 @@ class MeenCardHeaderRow extends StatelessWidget {
           color: NightMatchColors.raisedHigh,
           border: Border.all(color: seatColor, width: 1.5),
         ),
-        child: Text(
-          initials,
-          style: context.matchText.label.copyWith(
-            fontSize: 10.5,
-            color: seatColor,
+        child: AvatarPhoto(
+          url: avatarUrl,
+          size: 27,
+          fallback: Text(
+            initials,
+            style: context.matchText.label.copyWith(
+              fontSize: 10.5,
+              color: seatColor,
+            ),
           ),
         ),
       ),

@@ -22,7 +22,9 @@ const _allTimeBattles = LeaderboardSelection(
 /// Reads the profile and the three numbers, and draws the card. A number that cannot be read (loading,
 /// offline) shows a dash: the app never guesses a value the server owns.
 class SideMenuPlayerCardLoader extends ConsumerWidget {
-  const SideMenuPlayerCardLoader({super.key});
+  const SideMenuPlayerCardLoader({this.onAvatarTap, super.key});
+
+  final VoidCallback? onAvatarTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,8 +38,10 @@ class SideMenuPlayerCardLoader extends ConsumerWidget {
         : '${friends.items.length}${friends.hasMorePages ? '+' : ''}';
     return SideMenuPlayerCard(
       initials: _initialsOf(profile?.displayName),
+      avatarUrl: profile?.avatarUrl,
       displayName: profile?.displayName ?? '',
       username: profile?.username,
+      onAvatarTap: onAvatarTap,
       stats: [
         SideMenuStat(
           value: friendCount,

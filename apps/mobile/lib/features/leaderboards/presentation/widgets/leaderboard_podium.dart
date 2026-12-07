@@ -73,6 +73,7 @@ class _Slot extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               child: PlayerAvatar(
                 initials: findLeaderboardInitial(row.user.displayName),
+                avatarUrl: row.user.avatarUrl,
                 size: _isFirst ? 68 : 54,
                 isMe: row.isMe,
               ),

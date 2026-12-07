@@ -32,6 +32,17 @@
         ],
         "type": "object"
       },
+      "AvatarReportCreatedDto": {
+        "properties": {
+          "reportId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reportId"
+        ],
+        "type": "object"
+      },
       "BattleRoomDto": {
         "properties": {
           "code": {
@@ -724,8 +735,8 @@
           },
           "status": {
             "enum": [
-              "CLOSED",
-              "OPEN"
+              "OPEN",
+              "CLOSED"
             ],
             "type": "string"
           }
@@ -1704,6 +1715,27 @@
         ],
         "type": "object"
       },
+      "ReportAvatarDto": {
+        "properties": {
+          "note": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "INAPPROPRIATE",
+              "OFFENSIVE",
+              "IMPERSONATION",
+              "OTHER"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
       "ReportQuestionDto": {
         "properties": {
           "reason": {
@@ -2204,8 +2236,7 @@
       "UpdateMeDto": {
         "properties": {
           "avatarUrl": {
-            "format": "uri",
-            "maxLength": 2048,
+            "description": "Only `null` is accepted (clears the avatar); avatar URLs are populated server-side from verified sign-in identities.",
             "nullable": true,
             "type": "string"
           },
@@ -4002,6 +4033,77 @@
         ]
       }
     },
+    "/v1/me/avatar": {
+      "delete": {
+        "operationId": "MeController_deleteAvatar_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Clears the profile photo and deletes any managed storage object (ADR-0041).",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "MeController_uploadAvatar_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Uploads a new profile photo (ADR-0041): validated, EXIF-stripped, and cropped to 256×256 WebP.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/v1/me/blocks": {
       "get": {
         "operationId": "MyConnectionsController_blocks_v1",
@@ -4444,6 +4546,52 @@
             "bearer": []
           }
         ],
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/v1/users/{userId}/avatar-report": {
+      "post": {
+        "operationId": "UserDirectoryController_reportAvatar_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportAvatarDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarReportCreatedDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reports another player's current profile photo for moderation (ADR-0041).",
         "tags": [
           "social"
         ]

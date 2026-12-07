@@ -1,24 +1,32 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// A player's initials in a circle (no photos yet). [isMe] colours them accent; [isOnline] adds the
-/// green dot of friends' online status.
+/// A player's circular avatar: their photo when [avatarUrl] is usable, else [initials] on a disc.
+/// [isMe] colours the initials accent; [isOnline] adds the green dot of friends' online status.
 class PlayerAvatar extends StatelessWidget {
   const PlayerAvatar({
     required this.initials,
+    this.avatarUrl,
     this.size = MatchSizes.avatar,
     this.isMe = false,
     this.isOnline = false,
+    this.cacheManager,
     super.key,
   });
 
   final String initials;
+  final String? avatarUrl;
   final double size;
   final bool isMe;
   final bool isOnline;
+
+  /// Optional override for tests.
+  final BaseCacheManager? cacheManager;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
@@ -26,19 +34,12 @@ class PlayerAvatar extends StatelessWidget {
     child: Stack(
       clipBehavior: Clip.none,
       children: [
-        DecoratedBox(
-          decoration: const BoxDecoration(
-            color: NightMatchColors.raisedHigh,
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Text(
-              initials,
-              style: context.matchText.label.copyWith(
-                fontSize: size * 0.36,
-                color: isMe ? NightMatchColors.accent : NightMatchColors.ink,
-              ),
-            ),
+        Positioned.fill(
+          child: AvatarPhoto(
+            url: avatarUrl,
+            size: size,
+            cacheManager: cacheManager,
+            fallback: _buildInitialsDisc(context),
           ),
         ),
         if (isOnline)
@@ -55,6 +56,22 @@ class PlayerAvatar extends StatelessWidget {
             ),
           ),
       ],
+    ),
+  );
+
+  Widget _buildInitialsDisc(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: NightMatchColors.raisedHigh,
+      shape: BoxShape.circle,
+    ),
+    child: Center(
+      child: Text(
+        initials,
+        style: context.matchText.label.copyWith(
+          fontSize: size * 0.36,
+          color: isMe ? NightMatchColors.accent : NightMatchColors.ink,
+        ),
+      ),
     ),
   );
 }

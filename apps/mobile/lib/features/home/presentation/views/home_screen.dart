@@ -46,13 +46,14 @@ class HomeScreen extends ConsumerWidget {
         );
     final todayUtc =
         overview.today ?? DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day);
+    final hubState = hub.value;
+    final effectiveChosen = hubState?.activeFilterFor(chosen) ?? chosen;
     final groups =
-        hub.value?.competitionGroupsFor(chosen) ??
+        hubState?.competitionGroupsFor(effectiveChosen) ??
         const <MatchesCompetitionGroup>[];
     final top = TabTitle.topPaddingOf(context);
     final navBottom = MediaQuery.paddingOf(context).bottom;
     final bottomPadding = math.max(navBottom + 14, 132.0);
-    final hubState = hub.value;
     ref.listen(
       matchesHubViewModelProvider.select(
         (hub) => hub.value?.isShowingSavedToast ?? false,
@@ -98,11 +99,16 @@ class HomeScreen extends ConsumerWidget {
                   sliver: SliverList.list(
                     children: [
                       MatchesTitleRow(
-                        chosenCount: chosen.length,
-                        onOpenFilter: hubState == null
+                        chosenCount: effectiveChosen.length,
+                        onOpenFilter:
+                            hubState == null || hubState.dayCompetitions.isEmpty
                             ? null
-                            : () =>
-                                  _openFilter(context, ref, hubState, overview),
+                            : () => _openFilter(
+                                context,
+                                ref,
+                                hubState,
+                                effectiveChosen,
+                              ),
                       ),
                       const SizedBox(height: MatchSpacing.medium),
                       MatchesWeekBar(
@@ -176,13 +182,13 @@ class HomeScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     MatchesHubState hubState,
-    MatchesWeekOverview overview,
+    Set<String> chosen,
   ) async {
     final result = await showMatchesCompetitionSheet(
       context,
-      competitions: hubState.competitions,
-      matchesPerCompetition: overview.matchesPerCompetition,
-      chosen: ref.read(matchesCompetitionFilterProvider),
+      competitions: hubState.dayCompetitions,
+      matchesPerCompetition: hubState.dayMatchesPerCompetition,
+      chosen: chosen,
     );
     if (result != null) {
       ref.read(matchesCompetitionFilterProvider.notifier).choose(result);

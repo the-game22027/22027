@@ -8,6 +8,7 @@ import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/design/components/side_menu_frame.dart';
 import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/core/models/public_user.dart';
+import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/account/domain/models/player_account_profile.dart';
 import 'package:the_game/features/account/domain/models/player_session.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
@@ -61,6 +62,11 @@ Future<void> _pumpMenu(WidgetTester tester, {required Locale locale}) async {
           endDrawer: const SideMenuFrame(content: SideMenuContent()),
           body: const SizedBox.expand(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.account,
+        builder: (context, state) =>
+            const Scaffold(body: Text('ACCOUNT_SCREEN')),
       ),
     ],
   );
@@ -148,6 +154,13 @@ void main() {
     await tester.tap(find.text('اللغة'));
     await tester.pump();
     expect(container.read(appLanguageControllerProvider), AppLanguage.arabic);
+  });
+
+  testWidgets('tapping the avatar opens the account screen', (tester) async {
+    await _pumpMenu(tester, locale: const Locale('ar'));
+    await tester.tap(find.byKey(const Key('side-menu-avatar-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('ACCOUNT_SCREEN'), findsOneWidget);
   });
 
   testWidgets('the side menu reads left to right in English', (tester) async {

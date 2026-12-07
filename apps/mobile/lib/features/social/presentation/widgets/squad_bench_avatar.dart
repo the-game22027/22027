@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_typography.dart';
@@ -28,10 +29,12 @@ class SquadBenchFriendAvatar extends StatelessWidget {
     required this.initials,
     required this.picked,
     required this.presence,
+    this.avatarUrl,
     super.key,
   });
 
   final String initials;
+  final String? avatarUrl;
   final bool picked;
   final SquadBenchPresence presence;
 
@@ -66,15 +69,24 @@ class SquadBenchFriendAvatar extends StatelessWidget {
                   ]
                 : null,
           ),
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.all(2),
           alignment: Alignment.center,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              initials,
-              style: context.matchText.label.copyWith(
-                fontSize: 15,
-                color: picked ? NightMatchColors.accent : NightMatchColors.ink,
+          child: AvatarPhoto(
+            url: avatarUrl,
+            size: squadBenchAvatarSize - 8,
+            fallback: Padding(
+              padding: const EdgeInsets.all(4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  initials,
+                  style: context.matchText.label.copyWith(
+                    fontSize: 15,
+                    color: picked
+                        ? NightMatchColors.accent
+                        : NightMatchColors.ink,
+                  ),
+                ),
               ),
             ),
           ),

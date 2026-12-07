@@ -37,6 +37,7 @@ class MatchCard extends StatelessWidget {
     this.awayCrestUrl,
     required this.pillLabel,
     required this.footerText,
+    this.footerColor,
     this.homeScoreText = '–',
     this.awayScoreText = '–',
     this.versusLabel = 'ضد',
@@ -63,6 +64,7 @@ class MatchCard extends StatelessWidget {
   final String kickoffLabel;
   final String pillLabel;
   final String footerText;
+  final Color? footerColor;
   final String homeScoreText;
   final String awayScoreText;
   final String versusLabel;
@@ -90,11 +92,13 @@ class MatchCard extends StatelessWidget {
     };
     final hasDot =
         state == MatchCardState.predicted || state == MatchCardState.live;
-    final footerColor = switch (state) {
-      MatchCardState.finished => NightMatchColors.accent,
-      MatchCardState.postponed => NightMatchColors.yellowCard,
-      _ => NightMatchColors.muted,
-    };
+    final resolvedFooterColor =
+        footerColor ??
+        switch (state) {
+          MatchCardState.finished => NightMatchColors.accent,
+          MatchCardState.postponed => NightMatchColors.yellowCard,
+          _ => NightMatchColors.muted,
+        };
     final content = Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 10),
       child: Column(
@@ -130,7 +134,7 @@ class MatchCard extends StatelessWidget {
             style: context.matchText.caption.copyWith(
               fontSize: 11.5,
               height: 1.35,
-              color: footerColor,
+              color: resolvedFooterColor,
             ),
           ),
         ],

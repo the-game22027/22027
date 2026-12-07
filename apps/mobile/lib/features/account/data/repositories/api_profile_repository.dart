@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:the_game/features/account/data/mappers/account_mappers.dart';
 import 'package:the_game/features/account/data/services/me_service.dart';
 import 'package:the_game/features/account/domain/models/player_account_profile.dart';
@@ -21,6 +23,23 @@ class ApiProfileRepository implements ProfileRepository {
     ProfileChanges changes,
   ) async {
     final me = await _service.updateMe(convertProfileChangesToRequest(changes));
+    _onProfileChanged?.call();
+    return convertMeToProfile(me);
+  }
+
+  @override
+  Future<PlayerAccountProfile> uploadAvatar(
+    Uint8List bytes,
+    String filename,
+  ) async {
+    final me = await _service.uploadAvatar(bytes, filename);
+    _onProfileChanged?.call();
+    return convertMeToProfile(me);
+  }
+
+  @override
+  Future<PlayerAccountProfile> deleteAvatar() async {
+    final me = await _service.deleteAvatar();
     _onProfileChanged?.call();
     return convertMeToProfile(me);
   }

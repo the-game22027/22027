@@ -48,7 +48,9 @@ class SideMenuContent extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SideMenuPlayerCardLoader(),
+              SideMenuPlayerCardLoader(
+                onAvatarTap: () => goTo(AppRoutes.account),
+              ),
               const SizedBox(height: MatchSpacing.medium + 2),
               SideMenuInviteButton(
                 onPressed: () => goTo(AppRoutes.network, isTab: true),

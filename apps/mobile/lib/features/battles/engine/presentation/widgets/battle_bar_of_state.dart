@@ -31,6 +31,7 @@ class BattleBarOfState extends ConsumerWidget {
       name: player?.displayName ?? '',
       score: player == null ? 0 : battle.scores[player.participantId] ?? 0,
       isBot: player?.kind == BattlePlayerKind.bot,
+      avatarUrl: player?.avatarUrl,
     );
     final roundNo = battle.currentRound?.roundNo;
     return BattleBar(
@@ -70,6 +71,11 @@ Future<void> _askAndLeave(BuildContext context, WidgetRef ref) async {
 }
 
 extension on BattleBarSide {
-  BattleBarSide withName(String name) =>
-      BattleBarSide(initials: initials, name: name, score: score, isBot: isBot);
+  BattleBarSide withName(String name) => BattleBarSide(
+    initials: initials,
+    name: name,
+    score: score,
+    isBot: isBot,
+    avatarUrl: avatarUrl,
+  );
 }

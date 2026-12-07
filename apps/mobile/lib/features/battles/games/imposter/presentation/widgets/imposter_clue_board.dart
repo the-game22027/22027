@@ -20,6 +20,7 @@ class ImposterClueBoard extends StatelessWidget {
     this.turn,
     this.imposterId,
     this.votesFor,
+    this.avatarUrlOf,
     super.key,
   });
 
@@ -28,6 +29,7 @@ class ImposterClueBoard extends StatelessWidget {
   final List<ImposterClue> clues;
   final String youId;
   final String Function(String participantId) nameOf;
+  final String? Function(String participantId)? avatarUrlOf;
   final String headerLine;
 
   /// Whose clue it is now; null outside the clues.
@@ -70,6 +72,7 @@ class ImposterClueBoard extends StatelessWidget {
               participantId: participantId,
               isMe: participantId == youId,
               name: nameOf(participantId),
+              avatarUrl: avatarUrlOf?.call(participantId),
               clueRounds: clueRounds,
               clues: clues,
               turn: turn,

@@ -66,6 +66,7 @@ class ImposterLivePanel extends StatelessWidget {
           playerCount: round.order.length,
           yourVote: round.yourVote,
           nameOf: nameOf,
+          avatarUrlOf: (id) => battle.findPlayer(id)?.avatarUrl,
           onVote: onVote,
         );
       case ImposterPhase.guessing || ImposterPhase.closed:

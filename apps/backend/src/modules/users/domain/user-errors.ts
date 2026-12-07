@@ -53,3 +53,21 @@ export class UsernameChangeTooSoonError extends DomainError {
     super('The username was changed recently.', { nextChangeAt: nextChangeAt.toISOString() });
   }
 }
+
+export class InvalidAvatarImageError extends DomainError {
+  readonly code = 'AVATAR_IMAGE_INVALID';
+  readonly kind = 'VALIDATION';
+
+  constructor() {
+    super('The uploaded file is not a supported image.');
+  }
+}
+
+export class AvatarTooLargeError extends DomainError {
+  readonly code = 'AVATAR_TOO_LARGE';
+  readonly kind = 'VALIDATION';
+
+  constructor(maxBytes: number) {
+    super('The profile photo is too large.', { maxBytes });
+  }
+}

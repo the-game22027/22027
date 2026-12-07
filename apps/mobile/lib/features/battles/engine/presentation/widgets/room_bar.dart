@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -12,6 +13,7 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 class RoomBarSeat {
   const RoomBarSeat({
     required this.initials,
+    this.avatarUrl,
     required this.name,
     required this.score,
     this.isMe = false,
@@ -20,6 +22,7 @@ class RoomBarSeat {
   });
 
   final String initials;
+  final String? avatarUrl;
   final String name;
   final int score;
   final bool isMe;
@@ -144,11 +147,15 @@ class _SeatAvatar extends StatelessWidget {
                           ]
                         : null,
                   ),
-                  child: Text(
-                    seat.initials,
-                    style: context.matchText.label.copyWith(
-                      fontSize: 11,
-                      color: color,
+                  child: AvatarPhoto(
+                    url: seat.avatarUrl,
+                    size: seat.isLit ? 30 : 31,
+                    fallback: Text(
+                      seat.initials,
+                      style: context.matchText.label.copyWith(
+                        fontSize: 11,
+                        color: color,
+                      ),
                     ),
                   ),
                 ),

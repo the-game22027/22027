@@ -102,9 +102,11 @@ Class | Method | HTTP request | Description
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerPageV1**](doc/LeaderboardsApi.md#leaderboardscontrollerpagev1) | **GET** /v1/leaderboards/{kind}/{periodKey} | 
 [*LeaderboardsApi*](doc/LeaderboardsApi.md) | [**leaderboardsControllerPeriodsV1**](doc/LeaderboardsApi.md#leaderboardscontrollerperiodsv1) | **GET** /v1/leaderboards/periods | 
 [*MeApi*](doc/MeApi.md) | [**meControllerChangePasswordV1**](doc/MeApi.md#mecontrollerchangepasswordv1) | **POST** /v1/me/password | Ends every session and returns a fresh one for this device, so the caller stays signed in.
+[*MeApi*](doc/MeApi.md) | [**meControllerDeleteAvatarV1**](doc/MeApi.md#mecontrollerdeleteavatarv1) | **DELETE** /v1/me/avatar | Clears the profile photo and deletes any managed storage object (ADR-0041).
 [*MeApi*](doc/MeApi.md) | [**meControllerDeleteMeV1**](doc/MeApi.md#mecontrollerdeletemev1) | **DELETE** /v1/me | 
 [*MeApi*](doc/MeApi.md) | [**meControllerGetMeV1**](doc/MeApi.md#mecontrollergetmev1) | **GET** /v1/me | 
 [*MeApi*](doc/MeApi.md) | [**meControllerUpdateMeV1**](doc/MeApi.md#mecontrollerupdatemev1) | **PATCH** /v1/me | 
+[*MeApi*](doc/MeApi.md) | [**meControllerUploadAvatarV1**](doc/MeApi.md#mecontrolleruploadavatarv1) | **PUT** /v1/me/avatar | Uploads a new profile photo (ADR-0041): validated, EXIF-stripped, and cropped to 256×256 WebP.
 [*OpsApi*](doc/OpsApi.md) | [**healthControllerLive**](doc/OpsApi.md#healthcontrollerlive) | **GET** /health/live | 
 [*OpsApi*](doc/OpsApi.md) | [**healthControllerReady**](doc/OpsApi.md#healthcontrollerready) | **GET** /health/ready | 
 [*PredictionsApi*](doc/PredictionsApi.md) | [**predictionWeekControllerGetWeekV1**](doc/PredictionsApi.md#predictionweekcontrollergetweekv1) | **GET** /v1/prediction-week | 
@@ -124,12 +126,14 @@ Class | Method | HTTP request | Description
 [*SocialApi*](doc/SocialApi.md) | [**myConnectionsControllerUnblockV1**](doc/SocialApi.md#myconnectionscontrollerunblockv1) | **DELETE** /v1/me/blocks/{userId} | 
 [*SocialApi*](doc/SocialApi.md) | [**myConnectionsControllerUnfriendV1**](doc/SocialApi.md#myconnectionscontrollerunfriendv1) | **DELETE** /v1/me/friends/{userId} | 
 [*SocialApi*](doc/SocialApi.md) | [**userDirectoryControllerProfileV1**](doc/SocialApi.md#userdirectorycontrollerprofilev1) | **GET** /v1/users/{userId} | 
+[*SocialApi*](doc/SocialApi.md) | [**userDirectoryControllerReportAvatarV1**](doc/SocialApi.md#userdirectorycontrollerreportavatarv1) | **POST** /v1/users/{userId}/avatar-report | Reports another player&#39;s current profile photo for moderation (ADR-0041).
 [*SocialApi*](doc/SocialApi.md) | [**userDirectoryControllerSearchV1**](doc/SocialApi.md#userdirectorycontrollersearchv1) | **GET** /v1/users | 
 
 
 ## Documentation For Models
 
  - [AuthTokensDto](doc/AuthTokensDto.md)
+ - [AvatarReportCreatedDto](doc/AvatarReportCreatedDto.md)
  - [BattleRoomDto](doc/BattleRoomDto.md)
  - [BattleRoomMemberDto](doc/BattleRoomMemberDto.md)
  - [BattleTopicCountsDto](doc/BattleTopicCountsDto.md)
@@ -190,6 +194,7 @@ Class | Method | HTTP request | Description
  - [PublicUserDto](doc/PublicUserDto.md)
  - [RefreshDto](doc/RefreshDto.md)
  - [RegisterDto](doc/RegisterDto.md)
+ - [ReportAvatarDto](doc/ReportAvatarDto.md)
  - [ReportQuestionDto](doc/ReportQuestionDto.md)
  - [RoomBattleStartedDto](doc/RoomBattleStartedDto.md)
  - [RoomInviteDto](doc/RoomInviteDto.md)

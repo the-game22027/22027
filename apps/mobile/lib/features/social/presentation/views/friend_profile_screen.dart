@@ -11,6 +11,7 @@ import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/errors/describe_error_for_user.dart';
 import 'package:the_game/core/models/public_user.dart';
 import 'package:the_game/features/social/domain/models/user_profile.dart';
+import 'package:the_game/features/social/presentation/actions/report_user_avatar.dart';
 import 'package:the_game/features/social/presentation/view_models/social_actions_view_model.dart';
 import 'package:the_game/features/social/presentation/view_models/social_queries.dart';
 import 'package:the_game/features/social/presentation/widgets/friend_profile_actions.dart';
@@ -43,13 +44,21 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     }
   }
 
+  void _onRequest(String? id, Future<void> Function(String) action) {
+    if (id != null) _run(() => action(id));
+  }
+
+  SocialActionsViewModel get _actions =>
+      ref.read(socialActionsViewModelProvider.notifier);
+
   Future<void> _addFriend() async {
     _addIdempotencyKey ??=
         'profile-add-${widget.userId}-${DateTime.now().microsecondsSinceEpoch}';
     await _run(() async {
-      await ref
-          .read(socialActionsViewModelProvider.notifier)
-          .sendFriendRequest(widget.userId, idempotencyKey: _addIdempotencyKey);
+      await _actions.sendFriendRequest(
+        widget.userId,
+        idempotencyKey: _addIdempotencyKey,
+      );
       _addIdempotencyKey = null;
     });
   }
@@ -64,11 +73,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
       confirmKey: const Key('confirm-remove-friend'),
     );
     if (!confirmed || !mounted) return;
-    await _run(
-      () => ref
-          .read(socialActionsViewModelProvider.notifier)
-          .removeFriend(profile.user.id),
-    );
+    await _run(() => _actions.removeFriend(profile.user.id));
   }
 
   Future<void> _blockUser(UserProfile profile) async {
@@ -82,9 +87,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     );
     if (!confirmed || !mounted) return;
     await _run(() async {
-      await ref
-          .read(socialActionsViewModelProvider.notifier)
-          .blockUser(profile.user.id);
+      await _actions.blockUser(profile.user.id);
       if (mounted) await Navigator.of(context).maybePop();
     });
   }
@@ -94,10 +97,9 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     final l10n = AppLocalizations.of(context);
     final profileState = ref.watch(userProfileProvider(widget.userId));
     final isBusy = ref.watch(socialActionsViewModelProvider);
-    final notifier = ref.read(socialActionsViewModelProvider.notifier);
-    final profileError = profileState.error;
+    final notifier = _actions;
     final showOfflineBanner =
-        profileError != null && isOfflineError(profileError);
+        profileState.error != null && isOfflineError(profileState.error!);
 
     return Scaffold(
       backgroundColor: NightMatchColors.pitchNight,
@@ -151,28 +153,30 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                               ? null
                               : () => widget.onPlayWith!(value.user),
                           onAddFriend: _addFriend,
-                          onAcceptRequest: () {
-                            if (value.requestId case final id?) {
-                              _run(() => notifier.acceptFriendRequest(id));
-                            }
-                          },
-                          onDeclineRequest: () {
-                            if (value.requestId case final id?) {
-                              _run(() => notifier.declineFriendRequest(id));
-                            }
-                          },
-                          onCancelRequest: () {
-                            if (value.requestId case final id?) {
-                              _run(
-                                () => notifier.cancelFriendRequest(
-                                  id,
-                                  addresseeUserId: value.user.id,
-                                ),
-                              );
-                            }
-                          },
+                          onAcceptRequest: () => _onRequest(
+                            value.requestId,
+                            notifier.acceptFriendRequest,
+                          ),
+                          onDeclineRequest: () => _onRequest(
+                            value.requestId,
+                            notifier.declineFriendRequest,
+                          ),
+                          onCancelRequest: () => _onRequest(
+                            value.requestId,
+                            (id) => notifier.cancelFriendRequest(
+                              id,
+                              addresseeUserId: value.user.id,
+                            ),
+                          ),
                           onRemoveFriend: () => _removeFriend(value),
                           onBlockUser: () => _blockUser(value),
+                          onReportAvatar: value.user.avatarUrl == null
+                              ? null
+                              : () => reportUserAvatar(
+                                  context,
+                                  ref,
+                                  userId: value.user.id,
+                                ),
                         ),
                       ],
                     ),

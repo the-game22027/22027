@@ -20,6 +20,7 @@ Widget buildMeenRivalCard({
   final name = meenParticipantName(battle, rivalId, l10n.battleYou);
   final score = round.seatOf(rivalId).count;
   final card = round.cardOf(rivalId);
+  final avatarUrl = battle.findPlayer(rivalId)?.avatarUrl;
   final caught = round.recentCaught[rivalId];
 
   if (card == null && caught != null) {
@@ -28,6 +29,7 @@ Widget buildMeenRivalCard({
       key: Key('meen-card-$rivalId'),
       look: MeenCardLook.caught,
       playerName: name,
+      avatarUrl: avatarUrl,
       score: score,
       shownLabel: caught.card.shown.label,
       tiles: caught.card.tiles,
@@ -42,6 +44,7 @@ Widget buildMeenRivalCard({
       key: Key('meen-card-$rivalId'),
       look: MeenCardLook.picking,
       playerName: name,
+      avatarUrl: avatarUrl,
       score: score,
     );
   }
@@ -49,6 +52,7 @@ Widget buildMeenRivalCard({
     key: Key('meen-card-$rivalId'),
     look: activeTargetId == rivalId ? MeenCardLook.target : MeenCardLook.rival,
     playerName: name,
+    avatarUrl: avatarUrl,
     score: score,
     shownLabel: card.shown.label,
     tiles: card.tiles,
