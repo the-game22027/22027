@@ -11,8 +11,8 @@ import { finalCard } from './forged-card.fixtures';
 describe('the forgeable slots of a card (08 §26.2)', () => {
   it('lists each goal, each non-captain starter and both captains, never an own goal', () => {
     const ids = listForgeableSlots(finalCard()).map((slot) => slot.slotId);
-    expect(ids).toEqual(expect.arrayContaining(['G0S', 'G1S', 'G1A', 'H1', 'A3', 'HC', 'AC']));
-    expect(ids).not.toContain('G0A');
+    expect(ids).toEqual(expect.arrayContaining(['G0S', 'G1S', 'G1S', 'H1', 'A3', 'HC', 'AC']));
+    expect(ids).not.toContain('G1A');
     expect(ids).not.toContain('G2S');
     expect(ids).not.toContain('H0');
   });
@@ -31,11 +31,11 @@ describe('legal lies (08 §26.3 step 2)', () => {
   };
 
   it('takes a goal lie from the goal team squad (including unshown starters), never the truth', () => {
-    expect(findLieRule(slot('G1A'))).toEqual({ squad: 'SQUAD', side: 'AWAY', notIds: ['a1'] });
-    const lies = listLegalLies(finalCard(), slot('G1A'));
-    expect(lies).toContain('aBench');
+    expect(findLieRule(slot('G1S'))).toEqual({ squad: 'SQUAD', side: 'AWAY', notIds: ['aBench'] });
+    const lies = listLegalLies(finalCard(), slot('G1S'));
+    expect(lies).not.toContain('aBench');
+    expect(lies).toContain('a1');
     expect(lies).toContain('aOther');
-    expect(lies).not.toContain('a1');
     expect(lies).not.toContain('h2');
   });
 
@@ -59,8 +59,8 @@ describe('the card the investigator sees', () => {
   };
 
   it('changes exactly one goal name', () => {
-    const forged = lieOn('G1A', 'aOther');
-    expect(forged.goals[1]?.assistId).toBe('aOther');
+    const forged = lieOn('G1S', 'aOther');
+    expect(forged.goals[1]?.scorerId).toBe('aOther');
     expect(forged.goals[0]).toEqual(finalCard().goals[0]);
     expect(forged.lineups).toEqual(finalCard().lineups);
   });

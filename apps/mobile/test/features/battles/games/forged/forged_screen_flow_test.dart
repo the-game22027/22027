@@ -24,15 +24,15 @@ void main() {
           const BattleCommandAccepted({
             'accepted': true,
             'data': {
-              'slotId': 'G2A',
+              'slotId': 'G2S',
               'part': 'GOALS',
               'lie': {'entityId': 'isco', 'name': 'Isco'},
             },
           });
-      await tester.tap(find.bySemanticsLabel('Assist: Di María'));
+      await tester.tap(find.bySemanticsLabel('Scorer: Bale'));
       await tester.pump();
       expect(
-        find.text('Instead of “Di María” · another Real Madrid player'),
+        find.text('Instead of “Bale” · another Real Madrid player'),
         findsOneWidget,
       );
       await tester.enterText(find.byType(TextField), 'Isco');
@@ -40,10 +40,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       final forge = harness.socket.sentCommands.last;
       expect(forge.$1, 'forged:forge');
-      expect(forge.$2['slotId'], 'G2A');
+      expect(forge.$2['slotId'], 'G2S');
       expect(forge.$2['lie'], {'text': 'Isco'});
       expect(
-        find.textContaining('Assist: “Di María” became “Isco”'),
+        find.textContaining('Scorer: “Bale” became “Isco”'),
         findsOneWidget,
       );
 

@@ -396,7 +396,7 @@ export class ForgedRoundRunner implements RoundRunner {
         penalty: goal.penalty,
         ownGoal: goal.ownGoal,
         scorer: ref(card.goals[index]?.scorerId ?? goal.scorerEntityId),
-        assist: card.goals[index]?.assistId ? ref(card.goals[index]?.assistId ?? '') : null,
+        assist: null,
       })),
       lineups: { home: sideView('HOME', 'home', 'H'), away: sideView('AWAY', 'away', 'A') },
     };

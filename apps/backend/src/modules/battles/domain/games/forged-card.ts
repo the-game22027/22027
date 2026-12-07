@@ -26,7 +26,7 @@ export interface MatchCard {
 }
 
 /**
- * A forgeable name. Ids: `G<i>S` the scorer of goal i, `G<i>A` its assister, `H<j>` / `A<j>` the home / away starter
+ * A forgeable name. Ids: `G<i>S` the scorer of goal i, `H<j>` / `A<j>` the home / away starter
  * j, `HC` / `AC` the home / away captain (08 §26.2).
  */
 export interface CardSlot {
@@ -60,9 +60,7 @@ export function listForgeableSlots(card: MatchCard): CardSlot[] {
   card.goals.forEach((goal, index) => {
     if (goal.ownGoal) return;
     slots.push({ slotId: `G${String(index)}S`, part: 'GOALS', side: goal.team, truthId: goal.scorerId });
-    if (goal.assistId !== null) {
-      slots.push({ slotId: `G${String(index)}A`, part: 'GOALS', side: goal.team, truthId: goal.assistId });
-    }
+    // The assister is not shown on the card and is never forged (product owner, 2026-12-07).
   });
   for (const side of ['HOME', 'AWAY'] as const) {
     card.lineups[side].starters.forEach((starter, index) => {

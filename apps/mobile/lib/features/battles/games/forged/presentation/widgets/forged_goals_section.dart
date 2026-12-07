@@ -6,7 +6,6 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
-import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_boot_icon.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -48,12 +47,8 @@ class ForgedGoalsSection extends StatelessWidget {
     TextStyle caption,
   ) {
     final isHome = goal.team == ForgedTeam.home;
-    final scorer = marks.nameOn(card, goal.scorerSlotId)?.name ?? '';
-    final assist = goal.assist == null
-        ? null
-        : marks.nameOn(card, goal.assistSlotId)?.name;
-    // The scorer and the assister share the room left on the line by the length of their names,
-    // so a short name never leaves a gap and a long one is cut with an ellipsis, on one line.
+    // One line per goal: minute, ball, the scorer's whole name (it wraps if it must). The
+    // assister is not shown and cannot be forged.
     return Row(
       textDirection: isHome ? null : _flip(context),
       children: [
@@ -70,15 +65,13 @@ class ForgedGoalsSection extends StatelessWidget {
         const AppIcon(AppIcons.ball, size: 20, color: NightMatchColors.ink),
         const SizedBox(width: 6),
         Flexible(
-          flex: scorer.length + 1,
           child:
               marks.chipOf(
                 card,
                 goal.scorerSlotId,
                 describe: describe,
-                fontSize: 14,
+                fontSize: 15,
                 isCompact: true,
-                isOneLine: true,
               ) ??
               const SizedBox.shrink(),
         ),
@@ -89,26 +82,6 @@ class ForgedGoalsSection extends StatelessWidget {
         if (goal.isOwnGoal) ...[
           const SizedBox(width: 6),
           Text(l10n.forgedOwnGoal, style: caption),
-        ],
-        if (assist != null) ...[
-          const SizedBox(width: 8),
-          const ForgedBootIcon(color: NightMatchColors.muted, size: 15),
-          const SizedBox(width: 2),
-          Flexible(
-            flex: assist.length + 1,
-            child:
-                marks.chipOf(
-                  card,
-                  goal.assistSlotId,
-                  describe: describe,
-                  fontSize: 12,
-                  isCompact: true,
-                  isOneLine: true,
-                  isPlain: true,
-                  plainColor: NightMatchColors.muted,
-                ) ??
-                const SizedBox.shrink(),
-          ),
         ],
       ],
     );

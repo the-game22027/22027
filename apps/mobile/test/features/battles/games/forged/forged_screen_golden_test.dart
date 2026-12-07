@@ -80,7 +80,7 @@ void main() {
       harness.socket.answerCommand = (_, _) =>
           const BattleCommandRejected('LIE_NOT_IN_MATCH');
       await tester.tap(
-        find.bySemanticsLabel(isAr ? 'صانع الهدف: مودريتش' : 'Assist: Modrić'),
+        find.bySemanticsLabel(isAr ? 'صاحب الهدف: راموس' : 'Scorer: Ramos'),
       );
       await tester.pump();
       await tester.enterText(find.byType(TextField), isAr ? 'ميسي' : 'Messi');

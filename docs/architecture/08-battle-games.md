@@ -2130,7 +2130,7 @@ One real match: a title (competition, stage and season, in each locale), the dat
 Why 4 starters per team instead of all 11 (product owner, 2026-12-07): asking players to scan and remember 22 starters in 35 seconds made every match a lineup-memory test and let a forger hide behind an obscure fullback. Showing one famous starter per line — goalkeeper, defender, midfielder and forward, always including the captain on his line — keeps the exact same pitch layout while making every slot recognisable.
 
 Every forgeable name is a **card slot** with a stable id, computed the same way by the server and the app from the card:
-- `G<i>S` the scorer of goal `i`, `G<i>A` its assister (only when the goal has one); own goals have no forgeable slot;
+- `G<i>S` the scorer of goal `i`; own goals have no forgeable slot. The assister is not shown on the card and is never forged (product owner, 2026-12-07: a goal and its assist on one line made the card unreadable); the data still carries `assist` for judging, and the server sends `assist: null`;
 - `H<j>` / `A<j>` the home / away starter `j` (`0..3`, in `GK`, `DEF`, `MID`, `FWD` order);
 - `HC` / `AC` the home / away captain.
 
@@ -2145,7 +2145,7 @@ stateDiagram-v2
 
 1. **Deal:** the round's line holds two cards (§26.6); the server gives one to each player at random, so the two never check the same match.
 2. **Forge (`forgeMs`, 25 s):** each player sees the **true** card the opponent will check, and changes one name, or sends it clean with the bluff tool (§26.5). Legal lies, judged by the answer checker against the card's squads (§26.6):
-   - a scorer or assister slot: any other player of **that goal's team in that match** (all real starters — shown or unshown — or bench);
+   - a scorer slot: any other player of **that goal's team in that match** (all real starters — shown or unshown — or bench);
    - a starter slot: a **bench** player of the same team (never another real starter); the captain's starter slot cannot be swapped (`CAPTAIN_CANNOT_BE_SWAPPED`);
    - a captain slot: another **shown starter** of the same team, who then wears the armband.
    Refusals keep the window open: `NOT_FORGEABLE`, `CAPTAIN_CANNOT_BE_SWAPPED`, `LIE_NOT_IN_MATCH`, `LIE_IS_THE_TRUTH`, `ALREADY_FORGED`, `NOT_FORGING`, `EMPTY_ANSWER`. At the deadline the server forges a random legal lie for whoever has not (DEC-99 c), preferring a starter slot.
