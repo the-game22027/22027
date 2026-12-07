@@ -5,51 +5,11 @@ import 'package:the_game/features/home/home_providers.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 import '../../../helpers/test_overrides.dart';
-
-Map<String, Object?> _matchJson({
-  String id = 'm-1',
-  String status = 'FINISHED',
-  bool predictable = false,
-}) => {
-  'id': id,
-  'competition': {'id': 'c-1', 'name': 'Champions League', 'code': 'UCL'},
-  'roundLabel': 'Round 5',
-  'homeTeam': {
-    'id': 't-1',
-    'name': 'Atletico',
-    'shortName': 'ATM',
-    'crestUrl': null,
-    'type': 'CLUB',
-  },
-  'awayTeam': {
-    'id': 't-2',
-    'name': 'Inter',
-    'shortName': 'INT',
-    'crestUrl': null,
-    'type': 'CLUB',
-  },
-  'kickoffAt': '2026-11-24T19:45:00Z',
-  'status': status,
-  'score': {'home': 2, 'away': 1, 'decidedBy': 'REGULAR', 'penalties': null},
-  'predictable': predictable,
-};
-
-Map<String, Object?> _predictionJson(int home, int away) => {
-  'id': 'p-1',
-  'matchId': 'm-1',
-  'picks': [
-    {'type': 'EXACT_SCORE', 'home': home, 'away': away},
-  ],
-  'revision': 1,
-  'status': 'ACTIVE',
-  'updatedAt': '2026-11-24T18:00:00Z',
-  'locked': false,
-  'isDouble': false,
-};
+import 'hub_json_fixtures.dart';
 
 void main() {
   test(
-    'fetches matches, competitions, points, and submits prediction',
+    'fetches the prediction week, competitions, points, and submits prediction',
     () async {
       final adapter = FakeHttpAdapter((request) {
         if (request.path == '/v1/competitions') {
@@ -66,11 +26,13 @@ void main() {
             ],
           });
         }
-        if (request.path == '/v1/matches') {
-          return jsonResponse({
-            'items': [_matchJson(status: 'SCHEDULED', predictable: true)],
-            'nextCursor': null,
-          });
+        if (request.path == '/v1/prediction-week') {
+          return jsonResponse(
+            buildPredictionWeekJson(
+              match: buildMatchJson(status: 'SCHEDULED', predictable: true),
+              prediction: {...buildPredictionJson(1, 1), 'isDouble': true},
+            ),
+          );
         }
         if (request.path == '/v1/leaderboards/ALL_TIME/current/me') {
           return jsonResponse({
@@ -85,7 +47,7 @@ void main() {
         }
         if (request.path == '/v1/matches/m-1/prediction' &&
             request.method == 'PUT') {
-          return jsonResponse(_predictionJson(2, 1));
+          return jsonResponse(buildPredictionJson(2, 1));
         }
         return problemResponse(500, 'UNEXPECTED');
       });
@@ -94,11 +56,15 @@ void main() {
 
       expect(await repo.fetchPredictionPointsTotal(), 124);
       expect((await repo.fetchActiveCompetitions()).single.code, 'UCL');
-      final matches = await repo.fetchMatchesForRange(
-        fromUtc: DateTime.utc(2026, 11, 24),
-        toUtc: DateTime.utc(2026, 11, 25),
+      final week = await repo.fetchPredictionWeek();
+      expect(week.today, DateTime.utc(2026, 11, 24));
+      expect(week.days.map(week.offsetOf), [0, 1]);
+      expect(
+        week.dayAtOffset(0)!.matches.single.status,
+        HubMatchStatus.scheduled,
       );
-      expect(matches.single.status, HubMatchStatus.scheduled);
+      expect(week.ownPredictions['m-1']?.isDouble, isTrue);
+      expect(week.doubleMatchId, 'm-1');
       expect(await repo.fetchOwnPrediction('m-1'), isNull);
 
       final saved = await repo.submitExactScorePrediction(
@@ -114,13 +80,13 @@ void main() {
     final adapter = FakeHttpAdapter((request) {
       if (request.path == '/v1/matches/m-1') {
         return jsonResponse({
-          ..._matchJson(),
+          ...buildMatchJson(),
           'endedAt': '2026-11-24T21:30:00Z',
           'serverTime': '2026-11-24T21:45:00Z',
         });
       }
       if (request.path == '/v1/matches/m-1/prediction') {
-        return jsonResponse(_predictionJson(2, 0));
+        return jsonResponse(buildPredictionJson(2, 0));
       }
       if (request.path == '/v1/matches/m-1/predictions/friends') {
         return jsonResponse({

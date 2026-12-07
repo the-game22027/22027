@@ -9,16 +9,18 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/presentation/view_models/match_prediction_draft.dart';
 import 'package:the_game/features/home/presentation/widgets/details/details_card.dart';
+import 'package:the_game/features/home/presentation/widgets/details/double_toggle_row.dart';
 import 'package:the_game/features/home/presentation/widgets/details/prediction_team_tile.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// "Your prediction" before kickoff: side-by-side home and away score panels aligned with the hero
-/// above, followed by either the save CTA or a crisp saved confirmation banner.
+/// "Your prediction" before kickoff: the two score pickers side by side, the week's double, then
+/// the save button or the saved confirmation.
 class PredictionEditorCard extends StatelessWidget {
   const PredictionEditorCard({
     required this.match,
     required this.draft,
     required this.onChangeGoals,
+    required this.onToggleDouble,
     required this.onSave,
     super.key,
   });
@@ -26,6 +28,7 @@ class PredictionEditorCard extends StatelessWidget {
   final HubMatch match;
   final MatchPredictionDraft draft;
   final void Function({required bool isHome, required int delta}) onChangeGoals;
+  final VoidCallback onToggleDouble;
   final VoidCallback onSave;
 
   @override
@@ -62,7 +65,9 @@ class PredictionEditorCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: MatchSpacing.medium + 2),
+          const SizedBox(height: MatchSpacing.medium),
+          DoubleToggleRow(isOn: draft.isDouble, onToggle: onToggleDouble),
+          const SizedBox(height: MatchSpacing.medium),
           if (draft.isSaved)
             _SavedBanner(label: l10n.matchDetailsSavedPrediction)
           else

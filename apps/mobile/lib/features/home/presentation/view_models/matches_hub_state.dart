@@ -36,6 +36,9 @@ abstract class MatchesHubState with _$MatchesHubState {
     required List<HubCompetition> competitions,
     required List<HubMatch> dayMatches,
     required Map<String, HubOwnPrediction> ownPredictions,
+
+    /// When the server sent the week; locks and countdowns are read against it.
+    required DateTime serverTime,
     @Default(false) bool isShowingSavedToast,
   }) = _MatchesHubState;
 

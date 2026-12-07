@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
-import 'package:the_game/features/home/presentation/widgets/details/match_details_top_bar.dart';
+import 'package:the_game/features/home/presentation/widgets/details/match_details_header.dart';
 import 'package:the_game/features/home/presentation/widgets/details/match_hero_center.dart';
-import 'package:the_game/features/home/presentation/widgets/details/match_league_banner.dart';
 import 'package:the_game/features/home/presentation/widgets/matches_formatters.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -58,14 +56,7 @@ void main() {
     final kickoff = DateTime(2026, 12, 5, 14, 30);
     final match = _sampleMatch(kickoff);
     await tester.pumpWidget(
-      _wrap(
-        Builder(
-          builder: (context) => MatchHeroKickoff(
-            match: match,
-            l10n: AppLocalizations.of(context),
-          ),
-        ),
-      ),
+      _wrap(Builder(builder: (context) => MatchHeroKickoff(match: match))),
     );
     expect(find.text('2:30'), findsOneWidget);
     expect(find.text('م'), findsOneWidget);
@@ -73,40 +64,23 @@ void main() {
     expect(find.textContaining('م ·'), findsNothing);
   });
 
-  testWidgets('Top bar has only back button and league banner never trims', (
+  testWidgets('the header shows the competition and round in full, never cut', (
     tester,
   ) async {
     final match = _sampleMatch(DateTime(2026, 12, 5, 14, 30));
-    await tester.pumpWidget(
-      _wrap(
-        Column(
-          children: [
-            const MatchDetailsTopBar(),
-            MatchLeagueBanner(match: match),
-          ],
-        ),
-      ),
-    );
-    expect(find.byType(MatchDetailsTopBar), findsOneWidget);
-    expect(
+    await tester.pumpWidget(_wrap(MatchDetailsHeader(match: match)));
+    final title = tester.widget<Text>(
       find.descendant(
-        of: find.byType(MatchDetailsTopBar),
-        matching: find.textContaining('الدوري'),
-      ),
-      findsNothing,
-    );
-    final bannerText = tester.widget<Text>(
-      find.descendant(
-        of: find.byType(MatchLeagueBanner),
+        of: find.byType(MatchDetailsHeader),
         matching: find.byWidgetPredicate(
           (widget) => widget is Text && widget.textSpan != null,
         ),
       ),
     );
-    expect(bannerText.overflow, isNot(TextOverflow.ellipsis));
-    expect(bannerText.maxLines, isNull);
+    expect(title.overflow, isNot(TextOverflow.ellipsis));
+    expect(title.maxLines, isNull);
     expect(
-      bannerText.textSpan?.toPlainText(),
+      title.textSpan?.toPlainText(),
       contains('الدوري الإنجليزي الممتاز · Matchday 14'),
     );
   });

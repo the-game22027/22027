@@ -106,10 +106,10 @@ class MotmWinnerCard extends StatelessWidget {
     final isRight =
         myPickId != null &&
         standing.winners.any((player) => player.playerId == myPickId);
+    final pickName = myPickName;
     return DetailsCard(
       title: l10n.matchDetailsMotmWinnerTitle,
       caption: l10n.matchDetailsMotmWinnerCaption,
-      isHighlighted: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -117,29 +117,34 @@ class MotmWinnerCard extends StatelessWidget {
             children: [
               PlayerAvatar(
                 initials: extractDisplayInitials(winner.name),
-                size: 72,
+                size: 48,
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: MatchSpacing.medium),
               Expanded(
                 child: Text(
                   standing.winners.map((player) => player.name).join(' · '),
-                  style: context.matchText.headline.copyWith(fontSize: 24),
+                  style: context.matchText.title.copyWith(fontSize: 18),
                 ),
               ),
+              const SizedBox(width: MatchSpacing.small),
               Text(
                 formatRating(winner.rating),
                 style: context.matchText.digits.copyWith(
-                  fontSize: 30,
+                  fontSize: 24,
                   color: NightMatchColors.right,
                 ),
               ),
             ],
           ),
-          if (myPickName != null) ...[
-            const SizedBox(height: MatchSpacing.medium),
+          if (pickName != null) ...[
+            const Divider(
+              height: MatchSpacing.large,
+              color: NightMatchColors.faintLine,
+            ),
             Text(
-              '${l10n.matchDetailsMotmYourPick(myPickName!)} · ${isRight ? l10n.matchDetailsMotmPickRight : l10n.matchDetailsMotmPickWrong}',
+              '${l10n.matchDetailsMotmYourPick(pickName)} · ${isRight ? l10n.matchDetailsMotmPickRight : l10n.matchDetailsMotmPickWrong}',
               style: context.matchText.label.copyWith(
+                fontWeight: FontWeight.w600,
                 color: isRight
                     ? NightMatchColors.right
                     : NightMatchColors.muted,

@@ -124,7 +124,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(MatchDetailsScreen), findsOneWidget);
-      expect(find.text('النتيجة مظبوطة!'), findsOneWidget);
+      // The verdict is the server's points, never worked out on the phone.
+      expect(find.text('الماتش خلص'), findsOneWidget);
+      expect(find.text('النتيجة مظبوطة!'), findsNothing);
       await tester.scrollUntilVisible(
         find.text('رجل الماتش'),
         200,
@@ -157,6 +159,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('مين رجل الماتش؟'), findsOneWidget);
+      await tester.ensureVisible(find.text('جريزمان'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('جريزمان'));
       await tester.pump();
       expect(find.text('اختيارك: جريزمان'), findsOneWidget);

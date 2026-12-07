@@ -69,8 +69,6 @@ class MatchesDayHeaderDelegate extends SliverPersistentHeaderDelegate {
                     ? date
                     : '${isToday ? date : '${dayUtc.day} $month'} · '
                           '${l10n.matchesDayCount(count)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: context.matchText.caption.copyWith(fontSize: 13),
               ),
             ),

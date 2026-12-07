@@ -37,14 +37,7 @@ class ScreenHeader extends StatelessWidget {
           children: [
             BackIconButton(onPressed: onBack),
             const SizedBox(width: MatchSpacing.medium),
-            Expanded(
-              child: Text(
-                title,
-                style: context.matchText.pageTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            Expanded(child: Text(title, style: context.matchText.pageTitle)),
             ?action,
           ],
         ),

@@ -2,10 +2,13 @@ import 'package:flutter/widgets.dart';
 
 import 'package:the_game/core/design/components/match_card.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
+import 'package:the_game/features/home/presentation/view_models/prediction_phase.dart';
+import 'package:the_game/features/home/presentation/widgets/hub_match_card_footer.dart';
 import 'package:the_game/features/home/presentation/widgets/matches_formatters.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Adapts one [HubMatch] and optional [HubOwnPrediction] to [MatchCard].
+/// Adapts one [HubMatch] and optional [HubOwnPrediction] to [MatchCard], by the match's
+/// [PredictionPhase]: open, locked, live, finished, postponed or called off.
 class HubMatchCardTile extends StatelessWidget {
   const HubMatchCardTile({
     required this.match,
@@ -28,82 +31,62 @@ class HubMatchCardTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final own = ownPrediction;
+    final phase = findPredictionPhase(match, nowUtc);
     final rawTime = formatMatchKickoffTime(match.kickoffAt, l10n);
-    final ownPick = ownPrediction == null
-        ? null
-        : l10n.predictionsYourPickLabel(
-            formatNamedScorePick(
-              homeName: match.homeTeam.name,
-              awayName: match.awayTeam.name,
-              homeGoals: ownPrediction!.homeGoals,
-              awayGoals: ownPrediction!.awayGoals,
-              l10n: l10n,
-            ),
-          );
-
+    final played = ('${match.score?.home ?? 0}', '${match.score?.away ?? 0}');
     final (
       state,
       kickoffLabel,
       pillLabel,
-      homeText,
-      awayText,
-      footer,
-    ) = switch (match.status) {
-      HubMatchStatus.postponed => (
-        MatchCardState.postponed,
-        l10n.matchesKickoffWas(rawTime),
-        l10n.matchesCardPostponedPill,
-        '–',
-        '–',
-        l10n.matchesCardPostponedFooter,
-      ),
-      HubMatchStatus.cancelled || HubMatchStatus.abandoned => (
-        MatchCardState.cancelled,
-        l10n.matchesKickoffWas(rawTime),
-        l10n.matchesCardCancelledPill,
-        '–',
-        '–',
-        l10n.matchesCardCancelledFooter,
-      ),
-      HubMatchStatus.live => (
-        MatchCardState.live,
-        rawTime,
-        l10n.matchesCardLivePill('${match.liveMinute ?? 45}'),
-        '${match.score?.home ?? 0}',
-        '${match.score?.away ?? 0}',
-        _liveFooter(ownPick, match.friendsPredictedCount, l10n),
-      ),
-      HubMatchStatus.finished => (
-        MatchCardState.finished,
-        rawTime,
-        l10n.matchesCardFinishedPill,
-        '${match.score?.home ?? 0}',
-        '${match.score?.away ?? 0}',
-        _finishedFooter(ownPick, ownPrediction?.points, l10n),
-      ),
-      _ when ownPrediction != null => (
+      (homeText, awayText),
+    ) = switch (phase) {
+      PredictionPhase.open when own != null => (
         MatchCardState.predicted,
         rawTime,
         l10n.matchesCardPredictedPill,
-        '${ownPrediction!.homeGoals}',
-        '${ownPrediction!.awayGoals}',
-        l10n.matchesCardPredictedFooter(
-          formatLockCountdown(match.kickoffAt, nowUtc, l10n),
-        ),
+        ('${own.homeGoals}', '${own.awayGoals}'),
       ),
-      _ => (
+      PredictionPhase.open => (
         MatchCardState.open,
         rawTime,
         l10n.matchesCardOpenPill,
-        '–',
-        '–',
-        l10n.matchesCardOpenFooter,
+        ('–', '–'),
+      ),
+      PredictionPhase.locked => (
+        MatchCardState.locked,
+        rawTime,
+        l10n.matchesCardLockedPill,
+        ('–', '–'),
+      ),
+      PredictionPhase.live => (
+        MatchCardState.live,
+        rawTime,
+        l10n.matchesCardLivePill('${match.liveMinute ?? 45}'),
+        played,
+      ),
+      PredictionPhase.finished => (
+        MatchCardState.finished,
+        rawTime,
+        l10n.matchesCardFinishedPill,
+        played,
+      ),
+      PredictionPhase.postponed => (
+        MatchCardState.postponed,
+        l10n.matchesKickoffWas(rawTime),
+        l10n.matchesCardPostponedPill,
+        ('–', '–'),
+      ),
+      PredictionPhase.calledOff => (
+        MatchCardState.cancelled,
+        l10n.matchesKickoffWas(rawTime),
+        l10n.matchesCardCancelledPill,
+        ('–', '–'),
       ),
     };
-
-    final canEdit =
-        match.isPredictable &&
-        (state == MatchCardState.open || state == MatchCardState.predicted);
+    final canEdit = phase == PredictionPhase.open;
+    VoidCallback? step({required bool isHome, required int delta}) =>
+        canEdit ? () => onAdjustPrediction(isHome: isHome, delta: delta) : null;
 
     return MatchCard(
       state: state,
@@ -118,42 +101,23 @@ class HubMatchCardTile extends StatelessWidget {
       homeScoreText: homeText,
       awayScoreText: awayText,
       versusLabel: l10n.matchesCardVersus,
-      footerText: footer,
+      footerText: buildMatchCardFooter(
+        phase: phase,
+        match: match,
+        own: own,
+        nowUtc: nowUtc,
+        l10n: l10n,
+      ),
       plusHomeTooltip: l10n.matchesCardIncrementGoals(match.homeTeam.name),
       minusHomeTooltip: l10n.matchesCardDecrementGoals(match.homeTeam.name),
       plusAwayTooltip: l10n.matchesCardIncrementGoals(match.awayTeam.name),
       minusAwayTooltip: l10n.matchesCardDecrementGoals(match.awayTeam.name),
-      onIncrementHome: canEdit
-          ? () => onAdjustPrediction(isHome: true, delta: 1)
-          : null,
-      onDecrementHome: canEdit
-          ? () => onAdjustPrediction(isHome: true, delta: -1)
-          : null,
-      onIncrementAway: canEdit
-          ? () => onAdjustPrediction(isHome: false, delta: 1)
-          : null,
-      onDecrementAway: canEdit
-          ? () => onAdjustPrediction(isHome: false, delta: -1)
-          : null,
+      onIncrementHome: step(isHome: true, delta: 1),
+      onDecrementHome: step(isHome: true, delta: -1),
+      onIncrementAway: step(isHome: false, delta: 1),
+      onDecrementAway: step(isHome: false, delta: -1),
       onTap: onTap,
       isEmbedded: isEmbedded,
     );
-  }
-
-  String _liveFooter(
-    String? ownPick,
-    int? friendsCount,
-    AppLocalizations l10n,
-  ) {
-    if (ownPick != null && friendsCount != null) {
-      return l10n.matchesLiveFriendsPredictedFooter(ownPick, friendsCount);
-    }
-    return ownPick ?? l10n.predictionsNoPickYet;
-  }
-
-  String _finishedFooter(String? ownPick, int? points, AppLocalizations l10n) {
-    if (ownPick == null) return l10n.predictionsNoPickYet;
-    if (points == null) return ownPick;
-    return '$ownPick · ${l10n.predictionsPointsEarnedPill(points)}';
   }
 }

@@ -2,10 +2,12 @@ import 'package:api_client/api_client.dart';
 
 import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/features/home/data/mappers/matches_hub_mappers.dart';
+import 'package:the_game/features/home/data/mappers/prediction_week_mappers.dart';
 import 'package:the_game/features/home/data/repositories/api_match_details_loader.dart';
 import 'package:the_game/features/home/data/services/matches_hub_service.dart';
 import 'package:the_game/features/home/domain/models/hub_detail_models.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
+import 'package:the_game/features/home/domain/models/hub_week_models.dart';
 import 'package:the_game/features/home/domain/repositories/matches_hub_repository.dart';
 
 /// Live REST implementation of [MatchesHubRepository] over `FootballApi`, `PredictionsApi`,
@@ -28,18 +30,8 @@ class ApiMatchesHubRepository implements MatchesHubRepository {
   }
 
   @override
-  Future<List<HubMatch>> fetchMatchesForRange({
-    required DateTime fromUtc,
-    required DateTime toUtc,
-    String? competitionId,
-  }) async {
-    final page = await _service.fetchMatches(
-      from: fromUtc.toUtc().toIso8601String(),
-      to: toUtc.toUtc().toIso8601String(),
-      competitionId: competitionId,
-    );
-    return [for (final item in page.items) convertHubMatchSummary(item)];
-  }
+  Future<HubPredictionWeek> fetchPredictionWeek() async =>
+      convertPredictionWeek(await _service.fetchPredictionWeek());
 
   @override
   Future<HubOwnPrediction?> fetchOwnPrediction(String matchId) async {
@@ -58,10 +50,12 @@ class ApiMatchesHubRepository implements MatchesHubRepository {
     required int homeGoals,
     required int awayGoals,
     String? motmPlayerId,
+    bool? isDouble,
   }) async {
     final dto = await _service.submitPrediction(
       matchId: matchId,
       body: SubmitPredictionDto(
+        isDouble: isDouble,
         picks: [
           SubmittedPickDto(
             type: 'EXACT_SCORE',
