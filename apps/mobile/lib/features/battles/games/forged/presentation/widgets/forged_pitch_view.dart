@@ -53,7 +53,7 @@ class ForgedPitchView extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, box) {
             final rowHeight = box.maxHeight / (rows.isEmpty ? 1 : rows.length);
-            final circle = (rowHeight * .5).clamp(20.0, 32.0);
+            final circle = (rowHeight * .5).clamp(22.0, 40.0);
             return Column(
               children: [
                 for (final row in rows)

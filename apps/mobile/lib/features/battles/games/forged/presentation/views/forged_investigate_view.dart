@@ -107,7 +107,8 @@ class _ForgedInvestigateViewState extends State<ForgedInvestigateView> {
           isRivalDone: isRivalDone,
           deadline: round.investigateDeadlineAt,
         ),
-        card: ForgedCardView(
+        cardBuilder: (viewportHeight) => ForgedCardView(
+          viewportHeight: viewportHeight,
           card: card,
           marks: marks,
           edge: NightMatchColors.rival.withValues(alpha: .40),

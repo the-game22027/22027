@@ -52,7 +52,7 @@ class ForgedPitchPlayer extends StatelessWidget {
       ),
     };
     final label = context.matchText.label.copyWith(
-      fontSize: 11,
+      fontSize: 12,
       height: 1.15,
       fontWeight: FontWeight.w500,
       color: color,
@@ -69,7 +69,7 @@ class ForgedPitchPlayer extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: SizedBox(
-              width: 76,
+              width: 84,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

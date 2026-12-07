@@ -9,7 +9,7 @@ import 'package:the_game/features/battles/games/forged/presentation/widgets/forg
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_pitch_view.dart';
 
 /// The line-ups: a tab per team and the shown team's eleven on a pitch with their numbers, then
-/// its captain. It fills the height the card has left.
+/// its captain. The pitch is as tall as the card's room allows.
 class ForgedLineupSection extends StatelessWidget {
   const ForgedLineupSection({
     required this.card,
@@ -17,6 +17,7 @@ class ForgedLineupSection extends StatelessWidget {
     required this.describe,
     required this.shownTeam,
     required this.onShowTeam,
+    required this.pitchHeight,
     super.key,
   });
 
@@ -25,6 +26,7 @@ class ForgedLineupSection extends StatelessWidget {
   final String Function(ForgedSlotKind kind, String name) describe;
   final ForgedTeam shownTeam;
   final ValueChanged<ForgedTeam> onShowTeam;
+  final double pitchHeight;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -45,7 +47,8 @@ class ForgedLineupSection extends StatelessWidget {
         ],
       ),
       const SizedBox(height: 6),
-      Expanded(
+      SizedBox(
+        height: pitchHeight,
         child: ForgedPitchView(
           card: card,
           marks: marks,

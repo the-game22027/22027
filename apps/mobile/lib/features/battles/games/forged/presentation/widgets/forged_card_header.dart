@@ -30,7 +30,7 @@ class ForgedCardHeader extends StatelessWidget {
         l10n.forgedShootout(card.shootoutHome!, card.shootoutAway!),
     ];
     return ColoredBox(
-      color: NightMatchColors.raised,
+      color: NightMatchColors.chalk.withValues(alpha: .06),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
         child: Column(

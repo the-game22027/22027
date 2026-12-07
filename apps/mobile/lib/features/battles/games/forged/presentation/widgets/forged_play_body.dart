@@ -3,12 +3,18 @@ import 'package:flutter/widgets.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 
 /// The middle of every مضروبة screen (artboard `ForgedPlay`): the strip or the verdict on top,
-/// then the card, filling the rest of the screen: the whole card is always in view, nothing scrolls.
+/// then the card, sized to the screen so it is all in view; it scrolls only when a small screen cannot hold it.
 class ForgedPlayBody extends StatelessWidget {
-  const ForgedPlayBody({required this.top, required this.card, super.key});
+  const ForgedPlayBody({
+    required this.top,
+    required this.cardBuilder,
+    super.key,
+  });
 
   final Widget top;
-  final Widget card;
+
+  /// Builds the card for the viewport's height, so the pitch can grow into the room there is.
+  final Widget Function(double viewportHeight) cardBuilder;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -24,11 +30,16 @@ class ForgedPlayBody extends StatelessWidget {
         top,
         const SizedBox(height: MatchSpacing.small),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(
-              bottom: MatchSpacing.small,
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              padding: const EdgeInsetsDirectional.only(
+                bottom: MatchSpacing.small,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: cardBuilder(box.maxHeight),
+              ),
             ),
-            child: card,
           ),
         ),
       ],

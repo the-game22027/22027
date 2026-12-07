@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
@@ -13,6 +14,9 @@ import 'package:the_game/features/battles/games/forged/presentation/widgets/forg
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_lineup_section.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_texts.dart';
 
+/// The smallest pitch: below it the card scrolls instead of squeezing the names.
+const _minPitchHeight = 210.0;
+
 /// A match card (artboard `ForgedPlay`, the card in the middle): the header, the goals, the
 /// line-ups and the captains, framed in the phase's colour, with the reveal's stamp on top.
 class ForgedCardView extends StatefulWidget {
@@ -21,6 +25,7 @@ class ForgedCardView extends StatefulWidget {
     required this.marks,
     required this.edge,
     required this.semanticLabel,
+    required this.viewportHeight,
     super.key,
     this.initialTeam = ForgedTeam.home,
     this.stamp,
@@ -30,6 +35,9 @@ class ForgedCardView extends StatefulWidget {
   final ForgedCardMarks marks;
   final Color edge;
   final String semanticLabel;
+
+  /// The room the screen gives the card: the pitch takes what the other parts leave.
+  final double viewportHeight;
 
   /// The line-up tab shown first (the forged side at the reveal).
   final ForgedTeam initialTeam;
@@ -43,6 +51,15 @@ class ForgedCardView extends StatefulWidget {
 
 class _ForgedCardViewState extends State<ForgedCardView> {
   late ForgedTeam _shownTeam = widget.initialTeam;
+
+  /// The room left for the pitch once the header, goals, tabs and captain have theirs.
+  double _pitchHeight() {
+    const header = 66.0;
+    const goalRow = 33.0;
+    const tabsAndCaptain = 96.0;
+    final others = header + widget.card.goals.length * goalRow + tabsAndCaptain;
+    return math.max(_minPitchHeight, widget.viewportHeight - others);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,50 +85,62 @@ class _ForgedCardViewState extends State<ForgedCardView> {
       label: widget.semanticLabel,
       child: Stack(
         children: [
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: NightMatchColors.card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: widget.edge, width: 1.5),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ForgedCardHeader(card: card),
-                part(
-                  ForgedPart.goals,
-                  const EdgeInsetsDirectional.fromSTEB(12, 6, 12, 2),
-                  ForgedGoalsSection(
-                    card: card,
-                    marks: marks,
-                    describe: describe,
+          // Glass: the faint world shows through, blurred, under a frosted edge in the phase's colour.
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [
+                      NightMatchColors.chalk.withValues(alpha: .14),
+                      NightMatchColors.chalk.withValues(alpha: .05),
+                    ],
                   ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: widget.edge, width: 1.2),
                 ),
-                Expanded(
-                  child: part(
-                    ForgedPart.lineup,
-                    const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 4),
-                    ForgedLineupSection(
-                      card: card,
-                      marks: marks,
-                      describe: describe,
-                      shownTeam: _shownTeam,
-                      onShowTeam: (team) => setState(() => _shownTeam = team),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ForgedCardHeader(card: card),
+                    part(
+                      ForgedPart.goals,
+                      const EdgeInsetsDirectional.fromSTEB(12, 6, 12, 2),
+                      ForgedGoalsSection(
+                        card: card,
+                        marks: marks,
+                        describe: describe,
+                      ),
                     ),
-                  ),
+                    part(
+                      ForgedPart.lineup,
+                      const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 4),
+                      ForgedLineupSection(
+                        card: card,
+                        marks: marks,
+                        describe: describe,
+                        shownTeam: _shownTeam,
+                        onShowTeam: (team) => setState(() => _shownTeam = team),
+                        pitchHeight: _pitchHeight(),
+                      ),
+                    ),
+                    part(
+                      ForgedPart.captain,
+                      const EdgeInsetsDirectional.fromSTEB(12, 2, 12, 6),
+                      ForgedCaptainSection(
+                        card: card,
+                        marks: marks,
+                        describe: describe,
+                        team: _shownTeam,
+                      ),
+                    ),
+                  ],
                 ),
-                part(
-                  ForgedPart.captain,
-                  const EdgeInsetsDirectional.fromSTEB(12, 2, 12, 6),
-                  ForgedCaptainSection(
-                    card: card,
-                    marks: marks,
-                    describe: describe,
-                    team: _shownTeam,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
           if (widget.stamp case final stamp?)
