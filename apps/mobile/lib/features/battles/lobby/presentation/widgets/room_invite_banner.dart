@@ -58,6 +58,7 @@ class RoomInviteBanner extends StatelessWidget {
             children: [
               PlayerAvatar(
                 initials: findInitialsOfName(invite.inviter.displayName),
+                avatarUrl: invite.inviter.avatarUrl,
                 size: 40,
                 isMe: true,
               ),

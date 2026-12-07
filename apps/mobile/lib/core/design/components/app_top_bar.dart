@@ -18,6 +18,7 @@ class AppTopBar extends StatelessWidget {
     required this.initials,
     required this.onAvatarPressed,
     required this.onNotificationsPressed,
+    this.avatarUrl,
     this.hasNews = false,
     super.key,
   });
@@ -30,6 +31,7 @@ class AppTopBar extends StatelessWidget {
       MediaQuery.paddingOf(context).top + barHeight;
 
   final String initials;
+  final String? avatarUrl;
   final VoidCallback onAvatarPressed;
 
   /// The bell: the notifications page is not built yet, so the shell only says so for now.
@@ -65,6 +67,7 @@ class AppTopBar extends StatelessWidget {
               const SizedBox(width: 2),
               TopBarAvatarButton(
                 initials: initials,
+                avatarUrl: avatarUrl,
                 hasNews: hasNews,
                 tooltip: l10n.sideMenuOpenButton,
                 onPressed: onAvatarPressed,

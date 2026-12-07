@@ -17,11 +17,13 @@ class RoomMemberTile extends StatelessWidget {
     required this.name,
     required this.isMe,
     required this.isHost,
+    this.avatarUrl,
     this.onRemove,
     super.key,
   });
 
   final String name;
+  final String? avatarUrl;
   final bool isMe;
   final bool isHost;
 
@@ -49,6 +51,7 @@ class RoomMemberTile extends StatelessWidget {
           children: [
             PlayerAvatar(
               initials: findInitialsOfName(name),
+              avatarUrl: avatarUrl,
               size: 36,
               isMe: isMe,
             ),

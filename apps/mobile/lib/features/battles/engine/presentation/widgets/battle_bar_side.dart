@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
@@ -14,12 +15,14 @@ class BattleBarSide {
     required this.name,
     required this.score,
     this.isBot = false,
+    this.avatarUrl,
   });
 
   final String initials;
   final String name;
   final int score;
   final bool isBot;
+  final String? avatarUrl;
 }
 
 class BattleBarSideView extends StatelessWidget {
@@ -45,9 +48,13 @@ class BattleBarSideView extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: color.withValues(alpha: 0.6), width: 1.5),
       ),
-      child: Text(
-        side.initials,
-        style: context.matchText.caption.copyWith(color: color),
+      child: AvatarPhoto(
+        url: side.avatarUrl,
+        size: 37,
+        fallback: Text(
+          side.initials,
+          style: context.matchText.caption.copyWith(color: color),
+        ),
       ),
     );
     final texts = Column(

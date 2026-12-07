@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/components/pressable_box.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
@@ -73,18 +74,25 @@ class NetworkIncomingCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: ringColor, width: 2),
                   ),
-                  padding: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(2),
                   alignment: Alignment.center,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      initialsForDisplayName(
-                        request.from.displayName,
-                        isRtl: isRtl,
-                      ),
-                      style: context.matchText.label.copyWith(
-                        fontSize: 15,
-                        color: ringColor,
+                  child: AvatarPhoto(
+                    url: request.from.avatarUrl,
+                    size: 36,
+                    fallback: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          initialsForDisplayName(
+                            request.from.displayName,
+                            isRtl: isRtl,
+                          ),
+                          style: context.matchText.label.copyWith(
+                            fontSize: 15,
+                            color: ringColor,
+                          ),
+                        ),
                       ),
                     ),
                   ),

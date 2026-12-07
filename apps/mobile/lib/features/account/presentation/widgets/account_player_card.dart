@@ -58,7 +58,12 @@ class AccountPlayerCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.all(MatchSpacing.large),
               child: Row(
                 children: [
-                  PlayerAvatar(initials: initials, size: 64, isMe: true),
+                  PlayerAvatar(
+                    initials: initials,
+                    avatarUrl: profile.avatarUrl,
+                    size: 64,
+                    isMe: true,
+                  ),
                   const SizedBox(width: MatchSpacing.medium),
                   Expanded(
                     child: Column(

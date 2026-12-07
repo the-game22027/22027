@@ -51,6 +51,7 @@ class FriendSearchRow extends StatelessWidget {
                     user.displayName,
                     isRtl: isRtl,
                   ),
+                  avatarUrl: user.avatarUrl,
                   size: 38,
                 ),
                 const SizedBox(width: MatchSpacing.medium),

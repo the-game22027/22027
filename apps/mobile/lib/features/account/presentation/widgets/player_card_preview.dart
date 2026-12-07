@@ -11,12 +11,14 @@ class PlayerCardPreview extends StatelessWidget {
   const PlayerCardPreview({
     required this.displayName,
     required this.username,
+    this.avatarUrl,
     this.favouriteTeamName,
     super.key,
   });
 
   final String displayName;
   final String username;
+  final String? avatarUrl;
   final String? favouriteTeamName;
 
   @override
@@ -62,7 +64,12 @@ class PlayerCardPreview extends StatelessWidget {
               padding: const EdgeInsetsDirectional.all(MatchSpacing.large),
               child: Row(
                 children: [
-                  PlayerAvatar(initials: initial, size: 56, isMe: true),
+                  PlayerAvatar(
+                    initials: initial,
+                    avatarUrl: avatarUrl,
+                    size: 56,
+                    isMe: true,
+                  ),
                   const SizedBox(width: MatchSpacing.medium),
                   Expanded(
                     child: Column(

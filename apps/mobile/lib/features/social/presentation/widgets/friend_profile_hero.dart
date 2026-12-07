@@ -43,6 +43,7 @@ class FriendProfileHero extends StatelessWidget {
                 profile.user.displayName,
                 isRtl: isRtl,
               ),
+              avatarUrl: profile.user.avatarUrl,
               size: 84,
               isMe: isSelf,
               isOnline: isOnline,

@@ -36,6 +36,7 @@ class SideMenuPlayerCardLoader extends ConsumerWidget {
         : '${friends.items.length}${friends.hasMorePages ? '+' : ''}';
     return SideMenuPlayerCard(
       initials: _initialsOf(profile?.displayName),
+      avatarUrl: profile?.avatarUrl,
       displayName: profile?.displayName ?? '',
       username: profile?.username,
       stats: [

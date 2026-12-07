@@ -53,6 +53,7 @@ List<RoomBarSeat> buildMeenRoomBarSeats(
   for (final player in meenOrderedPlayers(battle))
     RoomBarSeat(
       initials: meenInitials(player.displayName),
+      avatarUrl: player.avatarUrl,
       name: player.participantId == battle.youParticipantId
           ? youLabel
           : player.displayName,

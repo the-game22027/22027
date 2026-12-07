@@ -124,6 +124,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 end: 0,
                 child: AppTopBar(
                   initials: AppShell._initialsOf(profile?.displayName),
+                  avatarUrl: profile?.avatarUrl,
                   onAvatarPressed: () => Scaffold.of(context).openEndDrawer(),
                   // Placeholder until the notifications work (PO, 2026-11-30).
                   onNotificationsPressed: () => TopNotice.show(

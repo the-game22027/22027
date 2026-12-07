@@ -65,6 +65,7 @@ class _Row extends StatelessWidget {
           const SizedBox(width: MatchSpacing.medium),
           PlayerAvatar(
             initials: findLeaderboardInitial(row.user.displayName),
+            avatarUrl: row.user.avatarUrl,
             size: 34,
             isMe: row.isMe,
           ),

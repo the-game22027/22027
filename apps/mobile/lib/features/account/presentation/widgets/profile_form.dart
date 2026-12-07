@@ -123,6 +123,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                   PlayerCardPreview(
                     displayName: _displayNameController.text,
                     username: usernameText,
+                    avatarUrl: widget.profile.avatarUrl,
                     favouriteTeamName: _selectedTeamName,
                   ),
                   const SizedBox(height: MatchSpacing.large),

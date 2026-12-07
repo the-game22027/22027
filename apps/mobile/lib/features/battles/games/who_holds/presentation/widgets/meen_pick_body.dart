@@ -22,6 +22,7 @@ List<Widget> buildMeenChooseOrReadyChildren({
 }) {
   final l10n = AppLocalizations.of(context);
   final mySeat = round.seatOf(battle.youParticipantId);
+  final myAvatarUrl = battle.findPlayer(battle.youParticipantId)?.avatarUrl;
   final shown = isChoosing
       ? (conditions.isNotEmpty ? conditions[chosenIndex].label : '')
       : round.myCard?.shown?.label ?? '';
@@ -51,6 +52,7 @@ List<Widget> buildMeenChooseOrReadyChildren({
       MeenCard(
         look: MeenCardLook.mine,
         playerName: l10n.battleYou,
+        avatarUrl: myAvatarUrl,
         score: mySeat.count,
         shownLabel: shown,
         hiddenLabel: hidden,
@@ -66,6 +68,7 @@ List<Widget> buildMeenChooseOrReadyChildren({
     MeenCard(
       look: MeenCardLook.ready,
       playerName: l10n.battleYou,
+      avatarUrl: myAvatarUrl,
       score: mySeat.count,
       shownLabel: shown,
       hiddenLabel: hidden,

@@ -134,6 +134,7 @@ class ImposterLiveView extends StatelessWidget {
                       youId: youId,
                       nameOf: (id) =>
                           findImposterName(battle, id, l10n.imposterYou),
+                      avatarUrlOf: (id) => battle.findPlayer(id)?.avatarUrl,
                       headerLine: isRevealed
                           ? l10n.imposterVotesLegend
                           : round.phase == ImposterPhase.voting

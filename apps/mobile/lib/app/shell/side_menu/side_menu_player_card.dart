@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/app/shell/side_menu/side_menu_avatar.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -26,11 +27,13 @@ class SideMenuPlayerCard extends StatelessWidget {
     required this.displayName,
     required this.username,
     required this.stats,
+    this.avatarUrl,
     this.favouriteTeamName,
     super.key,
   });
 
   final String initials;
+  final String? avatarUrl;
   final String displayName;
   final String? username;
   final String? favouriteTeamName;
@@ -62,7 +65,7 @@ class SideMenuPlayerCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                _Avatar(initials: initials),
+                SideMenuAvatar(initials: initials, avatarUrl: avatarUrl),
                 const SizedBox(width: MatchSpacing.medium),
                 Expanded(
                   child: Column(
@@ -105,39 +108,6 @@ class SideMenuPlayerCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initials});
-
-  final String initials;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: NightMatchColors.raisedHigh,
-      shape: BoxShape.circle,
-      border: Border.all(color: NightMatchColors.accent, width: 2.5),
-      boxShadow: [
-        BoxShadow(
-          color: NightMatchColors.accent.withValues(alpha: 0.3),
-          blurRadius: 18,
-        ),
-      ],
-    ),
-    child: SizedBox.square(
-      dimension: 60,
-      child: Center(
-        child: Text(
-          initials,
-          style: context.matchText.label.copyWith(
-            fontSize: 21,
-            color: NightMatchColors.accent,
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class _TeamChip extends StatelessWidget {
