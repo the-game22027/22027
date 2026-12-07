@@ -6,8 +6,9 @@ import 'package:the_game/features/battles/games/forged/domain/models/forged_slot
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// «الأهداف»: each goal's minute (locked), its scorer and its assister as names you can tap, and
-/// the team.
+/// The goals as a timeline, one row each: the home team's goals sit at the start edge under its
+/// name in the header, the away team's at the end edge. Minute (locked), scorer and assister
+/// are names you can tap.
 class ForgedGoalsSection extends StatelessWidget {
   const ForgedGoalsSection({
     required this.card,
@@ -24,55 +25,59 @@ class ForgedGoalsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final caption = context.matchText.caption.copyWith(fontSize: 11);
-    final heading = caption.copyWith(fontWeight: FontWeight.w600);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(l10n.forgedGoals, style: heading),
-            Text(l10n.forgedMinutesLocked, style: heading),
-          ],
-        ),
         for (final goal in card.goals)
           Padding(
-            padding: const EdgeInsetsDirectional.only(top: 4),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 6,
-              runSpacing: 2,
-              children: [
-                SizedBox(
-                  width: 38,
-                  child: Text(
-                    "${goal.minute}'",
-                    style: context.matchText.digits.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: caption.color,
+            padding: const EdgeInsetsDirectional.only(bottom: 3),
+            child: Align(
+              alignment: goal.team == ForgedTeam.home
+                  ? AlignmentDirectional.centerStart
+                  : AlignmentDirectional.centerEnd,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "${goal.minute}'",
+                      style: context.matchText.digits.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: caption.color,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 6),
+                    ?marks.chipOf(
+                      card,
+                      goal.scorerSlotId,
+                      describe: describe,
+                      isCompact: true,
+                    ),
+                    if (goal.isPenalty) ...[
+                      const SizedBox(width: 4),
+                      Text(l10n.forgedPenalty, style: caption),
+                    ],
+                    if (goal.isOwnGoal) ...[
+                      const SizedBox(width: 4),
+                      Text(l10n.forgedOwnGoal, style: caption),
+                    ],
+                    if (goal.assist != null) ...[
+                      const SizedBox(width: 6),
+                      Text(l10n.forgedAssist, style: caption),
+                      const SizedBox(width: 4),
+                      ?marks.chipOf(
+                        card,
+                        goal.assistSlotId,
+                        describe: describe,
+                        fontSize: 12,
+                        isCompact: true,
+                      ),
+                    ],
+                  ],
                 ),
-                ?marks.chipOf(
-                  card,
-                  goal.scorerSlotId,
-                  describe: describe,
-                  fontSize: 14,
-                ),
-                if (goal.isPenalty) Text(l10n.forgedPenalty, style: caption),
-                if (goal.isOwnGoal) Text(l10n.forgedOwnGoal, style: caption),
-                if (goal.assist != null) ...[
-                  Text(l10n.forgedAssist, style: caption),
-                  ?marks.chipOf(card, goal.assistSlotId, describe: describe),
-                ],
-                Text(
-                  goal.team == ForgedTeam.home
-                      ? card.home.name
-                      : card.away.name,
-                  style: caption,
-                ),
-              ],
+              ),
             ),
           ),
       ],

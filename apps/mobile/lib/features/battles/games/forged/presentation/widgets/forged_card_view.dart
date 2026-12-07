@@ -81,34 +81,34 @@ class _ForgedCardViewState extends State<ForgedCardView> {
                 ForgedCardHeader(card: card),
                 part(
                   ForgedPart.goals,
-                  const EdgeInsetsDirectional.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
+                  const EdgeInsetsDirectional.fromSTEB(12, 6, 12, 2),
                   ForgedGoalsSection(
                     card: card,
                     marks: marks,
                     describe: describe,
                   ),
                 ),
-                part(
-                  ForgedPart.lineup,
-                  const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 10),
-                  ForgedLineupSection(
-                    card: card,
-                    marks: marks,
-                    describe: describe,
-                    shownTeam: _shownTeam,
-                    onShowTeam: (team) => setState(() => _shownTeam = team),
+                Expanded(
+                  child: part(
+                    ForgedPart.lineup,
+                    const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 4),
+                    ForgedLineupSection(
+                      card: card,
+                      marks: marks,
+                      describe: describe,
+                      shownTeam: _shownTeam,
+                      onShowTeam: (team) => setState(() => _shownTeam = team),
+                    ),
                   ),
                 ),
                 part(
                   ForgedPart.captain,
-                  const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 12),
+                  const EdgeInsetsDirectional.fromSTEB(12, 2, 12, 6),
                   ForgedCaptainSection(
                     card: card,
                     marks: marks,
                     describe: describe,
+                    team: _shownTeam,
                   ),
                 ),
               ],
@@ -116,8 +116,8 @@ class _ForgedCardViewState extends State<ForgedCardView> {
           ),
           if (widget.stamp case final stamp?)
             PositionedDirectional(
-              end: 12,
-              top: 58,
+              end: 10,
+              bottom: 4,
               child: IgnorePointer(
                 child: Transform.rotate(
                   angle: -10 * math.pi / 180,
@@ -133,7 +133,7 @@ class _ForgedCardViewState extends State<ForgedCardView> {
                     child: Text(
                       stamp.text,
                       style: context.matchText.headline.copyWith(
-                        fontSize: 28,
+                        fontSize: 22,
                         height: 1.3,
                         color: stamp.color,
                       ),

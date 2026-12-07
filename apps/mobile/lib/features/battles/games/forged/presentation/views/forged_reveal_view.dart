@@ -76,7 +76,8 @@ class ForgedRevealView extends StatelessWidget {
           marks: marks,
           initialTeam:
               lie != null &&
-                  findForgedSlotKind(lie.slotId) == ForgedSlotKind.starter
+                  findForgedSlotKind(lie.slotId) != ForgedSlotKind.scorer &&
+                  findForgedSlotKind(lie.slotId) != ForgedSlotKind.assist
               ? liedTeam ?? ForgedTeam.home
               : ForgedTeam.home,
           edge: (lie == null ? NightMatchColors.right : NightMatchColors.wrong)

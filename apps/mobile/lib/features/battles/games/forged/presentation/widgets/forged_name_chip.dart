@@ -18,6 +18,7 @@ class ForgedNameChip extends StatelessWidget {
     this.truth,
     this.hasRing = false,
     this.fontSize = 13,
+    this.isCompact = false,
     this.onTap,
   });
 
@@ -29,6 +30,9 @@ class ForgedNameChip extends StatelessWidget {
   final String? truth;
   final bool hasRing;
   final double fontSize;
+
+  /// A shorter chip, for the goal rows that must fit the screen without scrolling.
+  final bool isCompact;
   final VoidCallback? onTap;
 
   @override
@@ -56,8 +60,8 @@ class ForgedNameChip extends StatelessWidget {
       color: color,
     );
     final content = Container(
-      constraints: const BoxConstraints(minHeight: 44),
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+      constraints: BoxConstraints(minHeight: isCompact ? 30 : 44),
+      padding: EdgeInsetsDirectional.symmetric(horizontal: isCompact ? 9 : 12),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

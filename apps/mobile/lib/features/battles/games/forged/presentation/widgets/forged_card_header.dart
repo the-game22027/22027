@@ -32,7 +32,7 @@ class ForgedCardHeader extends StatelessWidget {
     return ColoredBox(
       color: NightMatchColors.raised,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
         child: Column(
           children: [
             Row(
@@ -44,13 +44,29 @@ class ForgedCardHeader extends StatelessWidget {
                   color: NightMatchColors.muted,
                 ),
                 const SizedBox(width: 6),
-                Flexible(child: Text(card.title, style: caption)),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${card.title} · ${ending.isEmpty ? l10n.forgedFullTime : ending.join(' · ')}',
+                      style: caption,
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 6),
             Row(
               children: [
-                Expanded(child: Text(card.home.name, style: team)),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(card.home.name, style: team),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 10),
                 Container(
                   padding: const EdgeInsetsDirectional.symmetric(
@@ -77,19 +93,15 @@ class ForgedCardHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    card.away.name,
-                    style: team,
-                    textAlign: TextAlign.end,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(card.away.name, style: team),
+                    ),
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              ending.isEmpty ? l10n.forgedFullTime : ending.join(' · '),
-              style: caption,
-              textAlign: TextAlign.center,
             ),
           ],
         ),

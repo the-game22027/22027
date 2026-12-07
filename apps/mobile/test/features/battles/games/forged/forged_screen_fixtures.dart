@@ -31,7 +31,14 @@ ForgedLineup _lineup(
       ForgedStarter(
         slotId: '$prefix$index',
         player: forgedName('$prefix-$index', isAr, name),
-        line: index == 0 ? 'GK' : 'MID',
+        line: index == 0
+            ? 'GK'
+            : index < 5
+            ? 'DEF'
+            : index < 8
+            ? 'MID'
+            : 'FWD',
+        shirtNumber: index + 1,
         isCaptain: index == captain,
       ),
   ],
