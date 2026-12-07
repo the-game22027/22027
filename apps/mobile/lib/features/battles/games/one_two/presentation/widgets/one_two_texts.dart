@@ -14,21 +14,37 @@ String describePassChip(String passType, AppLocalizations l10n) =>
       _ => passType,
     };
 
-/// The question a pass type asks about [ball] ("لاعب واجه راموس في نهائي").
+/// The question a pass type asks about [ball] ("لاعب واجه راموس في نهائي"). Each type has two
+/// wordings, taken in turn by [passNo], so the questions do not read the same every pass while
+/// both players still read the same words.
 String describePassQuestion(
   String passType,
   String ball,
-  AppLocalizations l10n,
-) => switch (passType) {
-  'FACED_IN_FINAL' => l10n.oneTwoAskFacedInFinal(ball),
-  'FACED_IN_KNOCKOUT' => l10n.oneTwoAskFacedInKnockout(ball),
-  'SCORED_IN_SAME_MATCH' => l10n.oneTwoAskScoredInSameMatch(ball),
-  'ASSIST_GIVEN' => l10n.oneTwoAskAssistGiven(ball),
-  'ASSIST_RECEIVED' => l10n.oneTwoAskAssistReceived(ball),
-  'SCORED_AGAINST' => l10n.oneTwoAskScoredAgainst(ball),
-  'CONCEDED_TO' => l10n.oneTwoAskConcededTo(ball),
-  _ => passType,
-};
+  AppLocalizations l10n, {
+  int passNo = 0,
+}) {
+  final isAlternate = passNo.isOdd;
+  return switch (passType) {
+    'FACED_IN_FINAL' when isAlternate => l10n.oneTwoAskFacedInFinalAlt(ball),
+    'FACED_IN_FINAL' => l10n.oneTwoAskFacedInFinal(ball),
+    'FACED_IN_KNOCKOUT' when isAlternate => l10n.oneTwoAskFacedInKnockoutAlt(
+      ball,
+    ),
+    'FACED_IN_KNOCKOUT' => l10n.oneTwoAskFacedInKnockout(ball),
+    'SCORED_IN_SAME_MATCH' when isAlternate =>
+      l10n.oneTwoAskScoredInSameMatchAlt(ball),
+    'SCORED_IN_SAME_MATCH' => l10n.oneTwoAskScoredInSameMatch(ball),
+    'ASSIST_GIVEN' when isAlternate => l10n.oneTwoAskAssistGivenAlt(ball),
+    'ASSIST_GIVEN' => l10n.oneTwoAskAssistGiven(ball),
+    'ASSIST_RECEIVED' when isAlternate => l10n.oneTwoAskAssistReceivedAlt(ball),
+    'ASSIST_RECEIVED' => l10n.oneTwoAskAssistReceived(ball),
+    'SCORED_AGAINST' when isAlternate => l10n.oneTwoAskScoredAgainstAlt(ball),
+    'SCORED_AGAINST' => l10n.oneTwoAskScoredAgainst(ball),
+    'CONCEDED_TO' when isAlternate => l10n.oneTwoAskConcededToAlt(ball),
+    'CONCEDED_TO' => l10n.oneTwoAskConcededTo(ball),
+    _ => passType,
+  };
+}
 
 /// The reason a receiver missed, as the reveal box says it.
 String describeMissReason(String reason, AppLocalizations l10n) =>

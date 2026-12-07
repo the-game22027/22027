@@ -13,9 +13,10 @@ import 'package:the_game/features/battles/games/one_two/domain/models/one_two_ro
 import 'package:the_game/features/battles/games/one_two/presentation/widgets/one_two_ball_card.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/widgets/one_two_offer_cards.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/widgets/one_two_pass_cards.dart';
-import 'package:the_game/features/battles/games/one_two/presentation/widgets/one_two_recent_chain.dart';
-import 'package:the_game/features/battles/games/one_two/presentation/widgets/one_two_status_strip.dart';
+import 'package:the_game/features/battles/games/one_two/presentation/widgets/one_two_rally_strip.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/widgets/one_two_texts.dart';
+import 'package:the_game/features/battles/games/one_two/presentation/widgets/one_two_turn.dart';
+import 'package:the_game/features/battles/games/one_two/presentation/widgets/one_two_turn_card.dart';
 import 'package:the_game/features/battles/games/one_two/presentation/widgets/rally_pitch_world.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -37,30 +38,42 @@ class OneTwoLiveView extends StatelessWidget {
   final ValueChanged<String>? onPass;
   final ValueChanged<String> onAnswer;
 
-  OneTwoTurn _findTurn(String youId) => switch (round.phase) {
-    OneTwoPhase.closed => OneTwoTurn.done,
-    OneTwoPhase.picking when round.passerId == youId => OneTwoTurn.myPass,
-    OneTwoPhase.picking => OneTwoTurn.rivalPass,
-    OneTwoPhase.answering when round.passerId == youId =>
-      OneTwoTurn.rivalReceive,
-    OneTwoPhase.answering => OneTwoTurn.myReceive,
-  };
-
   @override
   Widget build(BuildContext context) => ServerClockTicker(
     builder: (context, serverNow) {
       final l10n = AppLocalizations.of(context);
       final youId = battle.youParticipantId;
       final rivalName = findRivalPlayer(battle)?.displayName ?? '';
-      final turn = _findTurn(youId);
+      final turn = findOneTwoTurn(round, youId);
       final deadline = round.deadline;
       final target = battle.publicConfig['targetScore'];
       final answerMs = battle.publicConfig['answerMs'];
+      final pickMs = battle.publicConfig['pickMs'];
+      final passNo = round.chain.length + 1;
       final question = describePassQuestion(
         round.passType ?? '',
         round.ball.name,
         l10n,
+        passNo: passNo,
       );
+      final secondsLeft = deadline == null
+          ? 0
+          : countSecondsLeft(deadline, serverNow);
+      final totalMs = switch (turn) {
+        OneTwoTurn.myPass || OneTwoTurn.rivalPass => pickMs,
+        _ => answerMs,
+      };
+      final shareLeft = deadline != null && totalMs is num && totalMs > 0
+          ? deadline.difference(serverNow).inMilliseconds / totalMs
+          : null;
+      Widget turnCard(String label, Color color, Widget child) =>
+          OneTwoTurnCard(
+            label: label,
+            color: color,
+            secondsLeft: secondsLeft,
+            shareLeft: shareLeft,
+            child: child,
+          );
       final mode = switch (turn) {
         OneTwoTurn.myPass => RallyMode.iPass,
         OneTwoTurn.rivalPass => RallyMode.rivalPass,
@@ -92,51 +105,52 @@ class OneTwoLiveView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              OneTwoStatusStrip(
-                turn: turn,
-                rivalName: rivalName,
-                passNo: round.chain.length + 1,
-                burnedCount: round.burned.length,
-                secondsLeft: deadline == null
-                    ? 0
-                    : countSecondsLeft(deadline, serverNow),
-              ),
-              const SizedBox(height: MatchSpacing.small),
+              OneTwoRallyStrip(round: round, youId: youId),
+              const SizedBox(height: MatchSpacing.medium),
               OneTwoBallCard(
                 round: round,
                 youId: youId,
-                rivalName: rivalName,
                 isBallMine:
                     turn == OneTwoTurn.myPass || turn == OneTwoTurn.myReceive,
               ),
-              const SizedBox(height: MatchSpacing.small),
-              OneTwoRecentChain(
-                round: round,
-                youId: youId,
-                rivalName: rivalName,
-              ),
-              const SizedBox(height: MatchSpacing.large),
+              const SizedBox(height: MatchSpacing.medium),
               switch (turn) {
-                OneTwoTurn.myPass => OneTwoOfferPicker(
-                  offer: round.offer,
-                  ballName: round.ball.name,
-                  rivalName: rivalName,
-                  onPass: onPass,
+                OneTwoTurn.myPass => turnCard(
+                  l10n.oneTwoPickTitle(rivalName),
+                  NightMatchColors.accent,
+                  OneTwoOfferList(
+                    offer: round.offer,
+                    ballName: round.ball.name,
+                    passNo: passNo,
+                    onPass: onPass,
+                  ),
                 ),
-                OneTwoTurn.rivalPass => OneTwoRivalPicking(
-                  offer: round.offer,
-                  ballName: round.ball.name,
-                  rivalName: rivalName,
+                OneTwoTurn.rivalPass => turnCard(
+                  l10n.oneTwoRivalPicking(rivalName),
+                  NightMatchColors.rival,
+                  OneTwoOfferList(
+                    offer: round.offer,
+                    ballName: round.ball.name,
+                    passNo: passNo,
+                  ),
                 ),
-                OneTwoTurn.myReceive => OneTwoReceiveCard(
-                  question: question,
-                  rivalName: rivalName,
-                  isRandom: round.isPassRandom,
+                OneTwoTurn.myReceive => turnCard(
+                  round.isPassRandom
+                      ? l10n.oneTwoPassedToYouRandom(rivalName)
+                      : l10n.oneTwoPassedToYou(rivalName),
+                  NightMatchColors.accent,
+                  OneTwoPassQuestion(
+                    question: question,
+                    isRivalAnswering: false,
+                  ),
                 ),
-                OneTwoTurn.rivalReceive => OneTwoRivalAnsweringCard(
-                  question: question,
-                  rivalName: rivalName,
-                  isRandom: round.isPassRandom,
+                OneTwoTurn.rivalReceive => turnCard(
+                  l10n.oneTwoChipRivalReceive(rivalName),
+                  NightMatchColors.rival,
+                  OneTwoPassQuestion(
+                    question: question,
+                    isRivalAnswering: true,
+                  ),
                 ),
                 OneTwoTurn.done => const SizedBox.shrink(),
               },
