@@ -117,6 +117,12 @@ export interface LineupSlot {
   player: string;
 }
 
+/** A team of a LINEUP round (08 §14.4): its names and its logo (a club logo or a national flag), null when none. */
+export interface LineupTeam {
+  names: LocalizedText;
+  logoUrl: string | null;
+}
+
 export type ForgedSide = 'HOME' | 'AWAY';
 
 /** One starter on a FORGED card (08 §26.2), in drawing order. */
@@ -168,7 +174,17 @@ export type GameBody =
   | { gameType: 'AUCTION'; lists: AuctionList[] }
   | { gameType: 'VAULT'; questions: VaultQuestion[] }
   | { gameType: 'HEX'; size: number; cells: HexCell[] }
-  | { gameType: 'LINEUP'; title: LocalizedText; slots: LineupSlot[]; shown: string[]; fake: string }
+  | {
+      gameType: 'LINEUP';
+      title: LocalizedText;
+      /** The match without its teams; with `team` and `opponent`, absent from bundles built before them. */
+      matchLine?: LocalizedText;
+      team?: LineupTeam;
+      opponent?: LineupTeam;
+      slots: LineupSlot[];
+      shown: string[];
+      fake: string;
+    }
   /** A rally seed (08 §15.4): accepted answers come from the link graph, not from the question (ADR-0024). */
   | { gameType: 'ONE_TWO'; seed: string }
   /** Dots and boxes on clubs, row by row (08 §16.4): a line's answers are the two clubs' common scorers in the link graph. */

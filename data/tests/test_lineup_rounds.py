@@ -158,3 +158,19 @@ def test_coarse_fjelstul_positions_keep_the_line_without_a_role():
 
 def test_an_unknown_position_skips_the_lineup():
     assert rounds([match()], [lineup(positions=["Unknown", *POSITIONS[1:]])]) == []
+
+
+def test_the_round_carries_both_teams_with_their_logos_and_the_match_without_the_teams():
+    logos = {"wikidata:Q1": "https://upload.example/liverpool.png"}
+
+    [line] = without_sort_fields(rounds([match()], [lineup()], team_logo_of=logos.get))
+
+    content = line["content"]
+    assert content["team"] == {
+        "names": {"en": "Liverpool", "ar": "ليفربول"},
+        "logoUrl": "https://upload.example/liverpool.png",
+    }
+    assert content["opponent"]["logoUrl"] is None
+    assert content["opponent"]["names"]["en"] == "Tottenham Hotspur"
+    assert content["matchLine"]["en"] == "final of the 2018-19 UEFA Champions League (2–0)"
+    assert "Tottenham" not in content["matchLine"]["en"]

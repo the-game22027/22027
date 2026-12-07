@@ -418,6 +418,8 @@
   "lineupShownHeading": "اتنين أساسيين.. وواحد مندس",
   "lineupStarterTag": "أساسي",
   "lineupTeamHeading": "تشكيلة {team}",
+  "lineupYouWriteFor": "اكتب تشكيلته",
+  "lineupVersusTeam": "أمام {team}",
   "lineupTimeUpReason": "الوقت خلص",
   "lineupUnmaskedByMe": "كشفته أنت +{points}",
   "lineupUnmaskedByNobody": "محدش كشفه",

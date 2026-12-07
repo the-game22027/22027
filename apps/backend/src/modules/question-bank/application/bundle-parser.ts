@@ -21,6 +21,14 @@ const locale = z.enum(LOCALES);
 const checksum = z.string().regex(/^sha256:[0-9a-f]{64}$/, 'expected sha256:<64 hex characters>');
 const externalRef = z.string().regex(/^[a-z]+:[A-Za-z0-9_-]+$/, 'expected <source>:<id>, e.g. wikidata:Q11571');
 const localizedText = z.partialRecord(locale, z.string());
+// 08 §14.4: a team's logo is an https image (a Commons thumbnail or a hand-kept override), or null.
+const lineupTeam = z.strictObject({
+  names: localizedText,
+  logoUrl: z
+    .string()
+    .regex(/^https:\/\//)
+    .nullable(),
+});
 
 const manifestSchema = z.strictObject({
   bundleVersion: z.string().regex(/^[A-Za-z0-9._-]{1,64}$/, 'use 1-64 letters, digits, dots, dashes or underscores'),
@@ -198,6 +206,9 @@ const gameBodySchemas = {
   }),
   LINEUP: z.strictObject({
     title: localizedText,
+    matchLine: localizedText.optional(),
+    team: lineupTeam.optional(),
+    opponent: lineupTeam.optional(),
     slots: z.array(
       z.strictObject({
         line: z.enum(LINEUP_LINES),

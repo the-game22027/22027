@@ -242,6 +242,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/test-commands-on-a-live-session](mobile/test-commands-on-a-live-session.md) | N15 | A frozen `BattleState` draws a screen but its taps never reach the fake socket: test commands on a live session |
 | [mobile/one-phase-drives-every-view](mobile/one-phase-drives-every-view.md) | P3.1b | One `PredictionPhase` from status, predictable and kickoff; every card and section switches on it exhaustively |
 | [mobile/a-box-without-child-has-no-height](mobile/a-box-without-child-has-no-height.md) | P3.1b | An empty `DecoratedBox` in a `Row` takes height 0; `CrossAxisAlignment.stretch` gives it the row's height |
+| [data/commons-thumbnails](data/commons-thumbnails.md) | N5 | Wikidata P154 and a country's flag, Commons thumbnail URLs from the MD5 of the name, only standard widths, an override file for the rest |
 | [backend/turn-based-board-game](backend/turn-based-board-game.md) | N16 | A pure rules class owns the board, legal moves and the trapped check; the runner only judges text, runs timers and builds snapshots |
 | [backend/lazy-offering-rows-only-grow](backend/lazy-offering-rows-only-grow.md) | P3.1b | Offer matches on first read with idempotent inserts; rows only grow, so the first request does not matter |
 | [backend/move-a-single-slot-under-lock](backend/move-a-single-slot-under-lock.md) | P3.1b | One weekly double: a primary key per week, `FOR UPDATE`, insert-or-relock, and the database clock for the old match |

@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_match_header.dart';
+import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_labels.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_pitch_slot_node.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_reveal_reader.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';

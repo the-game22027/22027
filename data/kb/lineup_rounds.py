@@ -68,6 +68,11 @@ TITLE_TEMPLATE = {
     "en": "{team} against {opponent}, {stage} of the {season} {competition} ({score})",
     "ar": "{team} أمام {opponent}، {stage} {competition} {season} ({score})",
 }
+# The match without its teams, under the two crests (08 §14.4).
+MATCH_LINE_TEMPLATE = {
+    "en": "{stage} of the {season} {competition} ({score})",
+    "ar": "{stage} {competition} {season} ({score})",
+}
 SHOOTOUT_TEMPLATE = {"en": "{goals}, {shootout} on penalties", "ar": "{goals}، {shootout} بركلات الترجيح"}
 
 
@@ -104,6 +109,7 @@ def lineup_rounds(
     kb_version: str,
     *,
     min_known: int = 6,
+    team_logo_of: Callable[[str], str | None] = lambda ref: None,
 ) -> list[dict]:
     """Every playable LINEUP round, most famous first (stage, tier, then the XI's popularity), sorted stably.
 
@@ -116,7 +122,14 @@ def lineup_rounds(
         if match is None:
             continue
         line = _lineup_line(
-            match, lineup, team_names_of, player_names_of, player_popularity_of, kb_version, min_known
+            match,
+            lineup,
+            team_names_of,
+            player_names_of,
+            player_popularity_of,
+            kb_version,
+            min_known,
+            team_logo_of,
         )
         if line is not None:
             rounds.append(line)
@@ -141,6 +154,7 @@ def _lineup_line(
     player_popularity_of: Callable[[str], int | None],
     kb_version: str,
     min_known: int,
+    team_logo_of: Callable[[str], str | None],
 ) -> dict | None:
     starters = [player for player in lineup.players if player.starter]
     if len(starters) != STARTERS or len({player.player_ref for player in starters}) != STARTERS:
@@ -186,6 +200,12 @@ def _lineup_line(
         "difficulty": min(5, difficulty),
         "content": {
             "title": _title(match, lineup.team_ref, names),
+            "matchLine": _match_line(match, lineup.team_ref, names),
+            "team": {"names": names["team"], "logoUrl": team_logo_of(lineup.team_ref)},
+            "opponent": {
+                "names": names["opponent"],
+                "logoUrl": team_logo_of(_opponent_ref(match, lineup.team_ref)),
+            },
             "slots": [
                 {
                     "line": POSITIONS[player.position][0],
@@ -237,7 +257,19 @@ def _pick_fake(
     return max(bench, key=lambda ref: (player_popularity_of(ref) or 0, ref))
 
 
+def _opponent_ref(match: VaultMatch, team_ref: str) -> str:
+    return match.away_ref if team_ref == match.home_ref else match.home_ref
+
+
 def _title(match: VaultMatch, team_ref: str, names: dict[str, Names]) -> Names:
+    return _fill(TITLE_TEMPLATE, match, team_ref, names)
+
+
+def _match_line(match: VaultMatch, team_ref: str, names: dict[str, Names]) -> Names:
+    return _fill(MATCH_LINE_TEMPLATE, match, team_ref, names)
+
+
+def _fill(template: dict[str, str], match: VaultMatch, team_ref: str, names: dict[str, Names]) -> Names:
     is_home = team_ref == match.home_ref
     goals = f"{match.home_goals}–{match.away_goals}" if is_home else f"{match.away_goals}–{match.home_goals}"
     score = {"en": goals, "ar": goals}
@@ -252,7 +284,7 @@ def _title(match: VaultMatch, team_ref: str, names: dict[str, Names]) -> Names:
             for locale in ("en", "ar")
         }
     return {
-        locale: TITLE_TEMPLATE[locale].format(
+        locale: template[locale].format(
             **{part: value[locale] for part, value in names.items()}, score=score[locale]
         )
         for locale in ("en", "ar")

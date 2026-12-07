@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
@@ -12,8 +11,10 @@ import 'package:the_game/features/battles/engine/presentation/widgets/server_clo
 import 'package:the_game/features/battles/games/lineup/domain/events/lineup_events.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/dressing_room_world.dart';
+import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_body_layout.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_event_feed.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_feed_bar.dart';
+import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_labels.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_match_header.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_pitch_card.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_pitch_slot_node.dart';
@@ -89,56 +90,44 @@ class LineupLiveRoundView extends StatelessWidget {
             presence: WorldPresence.faint,
           ),
           bar: BattleBarOfState(battle: battle),
-          body: SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              MatchSpacing.screenGutter,
-              MatchSpacing.small,
-              MatchSpacing.screenGutter,
-              MatchSpacing.small,
+          body: LineupBodyLayout(
+            header: LineupMatchHeader(
+              title: round.title,
+              teams: round.teams,
+              isDone: false,
+              roundDeadlineAt: round.roundDeadlineAt,
+              hasHintsScheduled: round.hintsAt != null,
+              areHintsOut: round.letters.isNotEmpty,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                LineupMatchHeader(
-                  title: round.title,
-                  isDone: false,
-                  roundDeadlineAt: round.roundDeadlineAt,
-                  hasHintsScheduled: round.hintsAt != null,
-                  areHintsOut: round.letters.isNotEmpty,
-                ),
-                const SizedBox(height: MatchSpacing.small),
-                LineupPitchCard(
-                  slots: [
-                    for (final slot in round.slots)
-                      LineupPitchSlotData(
-                        line: slot.spec.line,
-                        isCaptain: slot.spec.isCaptain,
-                        owner: switch (slot.placedBy) {
-                          final id? when id == youId => LineupSlotOwner.me,
-                          final _? => LineupSlotOwner.rival,
-                          null when slot.placed != null =>
-                            LineupSlotOwner.shown,
-                          null => LineupSlotOwner.none,
-                        },
-                        label:
-                            slot.placed?.name ??
-                            translateLineupRole(slot.spec, l10n),
-                        hintLetter: round.letters[slot.spec.slot],
-                      ),
-                  ],
-                ),
-                const SizedBox(height: MatchSpacing.small),
-                LineupShownAndFeed(
-                  shown: round.shown,
-                  unmaskedFake: round.fake,
-                  hasUsedYourAccusation: round.hasUsedYourAccusation,
-                  accuseRightPoints: round.pointValues.accuseRight,
-                  accuseWrongPenalty: -round.pointValues.accuseWrong,
-                  feed: feed,
-                  roundMePoints: mePts,
-                  roundRivalPoints: rivalPts,
-                ),
+            pitchBuilder: (height) => LineupPitchCard(
+              height: height,
+              slots: [
+                for (final slot in round.slots)
+                  LineupPitchSlotData(
+                    line: slot.spec.line,
+                    isCaptain: slot.spec.isCaptain,
+                    owner: switch (slot.placedBy) {
+                      final id? when id == youId => LineupSlotOwner.me,
+                      final _? => LineupSlotOwner.rival,
+                      null when slot.placed != null => LineupSlotOwner.shown,
+                      null => LineupSlotOwner.none,
+                    },
+                    label:
+                        slot.placed?.name ??
+                        translateLineupRole(slot.spec, l10n),
+                    hintLetter: round.letters[slot.spec.slot],
+                  ),
               ],
+            ),
+            footer: LineupShownAndFeed(
+              shown: round.shown,
+              unmaskedFake: round.fake,
+              hasUsedYourAccusation: round.hasUsedYourAccusation,
+              accuseRightPoints: round.pointValues.accuseRight,
+              accuseWrongPenalty: -round.pointValues.accuseWrong,
+              feed: feed,
+              roundMePoints: mePts,
+              roundRivalPoints: rivalPts,
             ),
           ),
           answerBar: AnswerBar(

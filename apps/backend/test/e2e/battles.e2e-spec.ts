@@ -911,6 +911,12 @@ describe('battles over WebSocket (e2e)', () => {
       const start = await player.waitFor('round:start');
       const nameOf = (index: number) => lineup.starters[index]?.names.ar ?? '';
       expect(start.data).toMatchObject({ gameType: 'LINEUP', title: expect.stringContaining('أمام المنافس') });
+      // Both teams side by side on the screen, in the viewer's language, with their logos (08 §14.4).
+      expect(start.data).toMatchObject({
+        matchLine: 'النهائي (1–0)',
+        team: { name: expect.stringContaining('فريق'), logoUrl: 'https://upload.wikimedia.org/team.png' },
+        opponent: { name: 'المنافس', logoUrl: null },
+      });
       expect(start.data['slots']).toHaveLength(11);
       // What each move is worth comes with the round: the app keeps no copy of the scoring rules.
       expect(start.data['pointValues']).toEqual({ correct: 1, captain: 2, accuseRight: 3, accuseWrong: -2 });
@@ -968,6 +974,7 @@ describe('battles over WebSocket (e2e)', () => {
       expect(result.data['winnerParticipantIds']).toEqual([me]);
       expect(result.data['reveal']).toMatchObject({
         title: expect.stringContaining('أمام المنافس'),
+        opponent: { name: 'المنافس', logoUrl: null },
         pointValues: { correct: 1, captain: 2, accuseRight: 3, accuseWrong: -2 },
         slots: expect.arrayContaining([
           expect.objectContaining({ slot: 5, line: 'MID', captain: true, shirtNumber: 6, placedBy: me }),

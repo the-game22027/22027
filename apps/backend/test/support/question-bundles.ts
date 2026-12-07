@@ -262,6 +262,9 @@ export const lineupFixture = () => {
     gameType: 'LINEUP',
     content: {
       title: { en: `Team ${id} against Rivals, final`, ar: `فريق ${id} أمام المنافس، النهائي` },
+      matchLine: { en: 'final (1–0)', ar: 'النهائي (1–0)' },
+      team: { names: { en: `Team ${id}`, ar: `فريق ${id}` }, logoUrl: 'https://upload.wikimedia.org/team.png' },
+      opponent: { names: { en: 'Rivals', ar: 'المنافس' }, logoUrl: null },
       slots: starters.map((starter, index) => ({
         line: lines[index],
         role: null,

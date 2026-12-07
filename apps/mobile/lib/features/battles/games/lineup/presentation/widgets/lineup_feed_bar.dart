@@ -40,9 +40,10 @@ class LineupFeedBar extends StatelessWidget {
       LineupFeedTone.muted => NightMatchColors.muted,
     };
     return Container(
-      height: 40,
+      constraints: const BoxConstraints(minHeight: 40),
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: MatchSpacing.medium,
+        vertical: 4,
       ),
       decoration: BoxDecoration(
         color: NightMatchColors.card,
@@ -64,8 +65,6 @@ class LineupFeedBar extends StatelessWidget {
           Expanded(
             child: Text(
               feed.text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: context.matchText.caption.copyWith(
                 fontSize: 12.5,
                 color: feedColor,

@@ -860,12 +860,12 @@ stateDiagram-v2
 |---|---|---|
 | C→S | `lineup:answer { roundNo, text }` | A typed name: a slot, an accusation or a wrong name, decided by the server |
 | S→C | ack of `lineup:answer` | Only to the player: `data: { result: PLACED \| WRONG \| ACCUSED_RIGHT \| ACCUSED_WRONG, slot?, lockedUntil }` (§2.4, private results in acks) |
-| S→C | `round:start` | `title` (the match and the team, in the viewer's language), `slots: [{ slot, line, role, captain }]`, `shown: EntityRef[]`, `pointValues: { correct, captain, accuseRight, accuseWrong }` (from `points`, §14.6), `roundDeadlineAt`, `hintsAt` |
+| S→C | `round:start` | `title` (the match and the team, in the viewer's language), `matchLine`, `team` and `opponent` when the content has them (below), `slots: [{ slot, line, role, captain }]`, `shown: EntityRef[]`, `pointValues: { correct, captain, accuseRight, accuseWrong }` (from `points`, §14.6), `roundDeadlineAt`, `hintsAt` |
 | S→C | `lineup:placed` | `slot`, `player`, `participantId` (null for the real shown names placed after an unmasking), `points` (this round's points per participant after the move) |
 | S→C | `lineup:wrong` | `participantId`; `player` (whom the text matched) with `showWrongAnswers` |
 | S→C | `lineup:accused` | `participantId`, `right`; `player` (the fake) only when right; `points` (this round's points per participant after the move) |
 | S→C | `lineup:hint` | `letters: [{ slot, letter }]` in the viewer's language |
-| S→C | `round:result` | `reveal: { title, pointValues, slots: [{ slot, line, role, captain, player, shirtNumber, placedBy }], fake: { player, reason: "BENCH", unmaskedBy } }` |
+| S→C | `round:result` | `reveal: { title, matchLine?, team?, opponent?, pointValues, slots: [{ slot, line, role, captain, player, shirtNumber, placedBy }], fake: { player, reason: "BENCH", unmaskedBy } }` |
 
 Refusals: `LOCKED_OUT`, `ALREADY_TAKEN`, `ACCUSATION_USED` (a shown name after the player's accusation is spent), `ALREADY_TRIED`, `EMPTY_ANSWER`, `ROUND_CLOSED`.
 
@@ -873,9 +873,11 @@ Refusals: `LOCKED_OUT`, `ALREADY_TAKEN`, `ACCUSATION_USED` (a shown name after t
 
 | `gameType` | Content | Accepted answers |
 |---|---|---|
-| `LINEUP` | `{ title: { en, ar }, slots: [{ line, role, shirtNumber, captain, player } ×11], shown: [player ×3], fake: player }` | Slot 0: the 11 starters; slot 1: the fake |
+| `LINEUP` | `{ title: { en, ar }, matchLine?: { en, ar }, team?: LineupTeam, opponent?: LineupTeam, slots: [{ line, role, shirtNumber, captain, player } ×11], shown: [player ×3], fake: player }`, a `LineupTeam` being `{ names: { en, ar }, logoUrl: string \| null }` | Slot 0: the 11 starters; slot 1: the fake |
 
 The slots are in drawing order (goalkeeper, then defenders, midfielders and forwards, each line left to right). The engine never sends `player` or `shirtNumber` of an empty slot, nor which shown name is `fake`. Lines are `GK`, `DEF`, `MID`, `FWD`; roles are codes (`GK`, `LB`, `CB`, `RB`, `DM`, `CM`, `AM`, `LM`, `RM`, `LW`, `RW`, `SS`, `CF`) that the app translates, or null when the source only knows the line (Fjelstul's `DF`, `MF`, `FW`). The title is text written by the pipeline (as for `AUCTION` and `VAULT`), because national teams are not catalog entities yet: "Liverpool against Tottenham Hotspur, final of the 2018-19 UEFA Champions League (2–0)".
+
+**Both teams and their logos (2026-12-07, DEC-106).** The screen shows the two teams side by side, crest over name, with the team whose XI is written highlighted. So the content carries them apart from the title: `team` (whose lineup it is), `opponent`, and `matchLine` (stage, competition, season and score, without the teams: "2019 Champions League final (2–0)"). `logoUrl` is a club's logo or, for a national team, its country's flag, from Wikimedia Commons (07 §5.11); null when there is none, and the app then shows the team's short code on the disc. The engine sends each in the viewer's language (`team: { name, logoUrl }`). All three are optional: a bundle built before them still plays, and the app falls back to the title.
 
 Generator (`kb bundle --lineups N`, 07 §5.8), from `core.lineup_slot` (07 §5.10, N5 slice):
 
