@@ -986,7 +986,17 @@ Refusals: `NOT_YOUR_TURN` (a pass from the receiver, an answer from the passer, 
 | `ASSISTED` | player → player, the assist provider → the scorer | `ASSIST_GIVEN`: "a player he set up"; `ASSIST_RECEIVED`: "a player who set him up" |
 | `SCORED_AGAINST` | player → club | `SCORED_AGAINST`: "a club he scored against" (ball: player); `CONCEDED_TO`: "a player who scored against them" (ball: club) |
 
-A player ball can get six pass types; a club ball only `CONCEDED_TO` for now, so a club is offered one pass. National teams are not catalog entities yet (DEC-69), so they are never a ball; World Cup and Euro matches still create links between players, and their evidence names the countries.
+**Finals and trophies (product owner, 2026-12-07, DEC-81).** The offer kept reading as the same three questions, so five more link types, all from finals the knowledge base already has (starters, goals and the winner; a two-legged final or one without a winner is skipped):
+
+| Link type (stored) | Between | Pass types |
+|---|---|---|
+| `WON_FINAL_TOGETHER` | player – player, both starters of the winning side of a final | `WON_FINAL_WITH`: "a player who won a final with him" |
+| `BEAT_IN_FINAL` | player → player, a winning starter → a losing starter | `BEAT_IN_FINAL`: "a player he beat in a final" (ball: the winner); `LOST_FINAL_TO`: "a player who beat him in a final" (ball: the loser) |
+| `CLUB_BEAT_IN_FINAL` | club → club, the winner → the loser | `BEAT_CLUB_IN_FINAL`; `LOST_FINAL_TO_CLUB` |
+| `SCORED_FOR_IN_FINAL` | player → club he scored for in a final | `SCORED_FOR_IN_FINAL` (ball: player); `FINAL_SCORER_FOR` (ball: club) |
+| `SCORED_AGAINST_IN_FINAL` | player → club he scored against in a final | `SCORED_AGAINST_IN_FINAL` (ball: player); `CONCEDED_IN_FINAL_TO` (ball: club) |
+
+A player ball can now get ten pass types and a club ball five, so a club gets a full offer of three. The offer still holds `offerCount` (3) types drawn at random from those with enough neighbours, and the app words each question in two ways, taken in turn by the pass number. Next (not built): questions that carry a detail, such as "an Argentine forward who played here" (club ball, nationality and line from career spells); it needs the offer to carry each question's detail, a protocol change of its own. National teams are not catalog entities yet (DEC-69), so they are never a ball; World Cup and Euro matches still create links between players, and their evidence names the countries.
 
 **Content.** A `ONE_TWO` question is a seed only; its accepted answers come from the graph, so `answers` is empty:
 
@@ -1017,7 +1027,7 @@ A player ball can get six pass types; a club ball only `CONCEDED_TO` for now, so
 | `pickMs`, `answerMs` | 5000, 10000 | owner, 2026-11-20 (10 s, the demo); DEC-81 (5 s pick) |
 | `offerCount`, `minAnswers` | 3, 3 | owner, 2026-11-20 (3 offers); DEC-81 |
 | `maxPasses` | 20 | DEC-81 |
-| `passTypes` | the 7 of §15.4 | DEC-81 |
+| `passTypes` | the 16 of §15.4 | DEC-81 |
 | `showWrongAnswers` | true | DEC-60 |
 | `latencyGraceMs` | 300 | §2.3 |
 
