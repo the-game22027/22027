@@ -25,15 +25,12 @@ const serverPassTypes = [
 
 void main() {
   for (final locale in const [Locale('ar'), Locale('en')]) {
-    test('every pass type has a chip and two wordings in ${locale.languageCode}', () async {
+    test('every pass type has a chip and a question in ${locale.languageCode}', () async {
       final l10n = await AppLocalizations.delegate.load(locale);
       for (final passType in serverPassTypes) {
         expect(describePassChip(passType, l10n), isNot(passType));
-        final first = describePassQuestion(passType, 'راموس', l10n, passNo: 2);
-        final second = describePassQuestion(passType, 'راموس', l10n, passNo: 3);
-        expect(first, contains('راموس'), reason: passType);
-        expect(second, contains('راموس'), reason: passType);
-        expect(first, isNot(second), reason: '$passType has one wording');
+        final question = describePassQuestion(passType, 'راموس', l10n);
+        expect(question, contains('راموس'), reason: passType);
       }
     });
   }

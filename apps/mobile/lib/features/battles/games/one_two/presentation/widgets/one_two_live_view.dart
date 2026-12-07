@@ -49,12 +49,10 @@ class OneTwoLiveView extends StatelessWidget {
       final target = battle.publicConfig['targetScore'];
       final answerMs = battle.publicConfig['answerMs'];
       final pickMs = battle.publicConfig['pickMs'];
-      final passNo = round.chain.length + 1;
       final question = describePassQuestion(
         round.passType ?? '',
         round.ball.name,
         l10n,
-        passNo: passNo,
       );
       final secondsLeft = deadline == null
           ? 0
@@ -121,7 +119,6 @@ class OneTwoLiveView extends StatelessWidget {
                   OneTwoOfferList(
                     offer: round.offer,
                     ballName: round.ball.name,
-                    passNo: passNo,
                     onPass: onPass,
                   ),
                 ),
@@ -131,7 +128,6 @@ class OneTwoLiveView extends StatelessWidget {
                   OneTwoOfferList(
                     offer: round.offer,
                     ballName: round.ball.name,
-                    passNo: passNo,
                   ),
                 ),
                 OneTwoTurn.myReceive => turnCard(

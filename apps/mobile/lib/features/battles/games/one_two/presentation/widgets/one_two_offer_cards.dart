@@ -12,16 +12,12 @@ class OneTwoOfferList extends StatelessWidget {
   const OneTwoOfferList({
     required this.offer,
     required this.ballName,
-    required this.passNo,
     this.onPass,
     super.key,
   });
 
   final List<String> offer;
   final String ballName;
-
-  /// The pass's number, so both players read the same wording of each question.
-  final int passNo;
 
   /// Null while the rival picks, or while your pass is being sent.
   final ValueChanged<String>? onPass;
@@ -58,12 +54,7 @@ class OneTwoOfferList extends StatelessWidget {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      describePassQuestion(
-                        passType,
-                        ballName,
-                        l10n,
-                        passNo: passNo,
-                      ),
+                      describePassQuestion(passType, ballName, l10n),
                       style: context.matchText.label.copyWith(
                         fontSize: 14.5,
                         height: 1.35,
