@@ -45,72 +45,82 @@ class GameCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: NightMatchColors.faintLine),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Semantics(
-                button: true,
-                label: l10n.playCardOpenLabel(name),
-                excludeSemantics: true,
-                child: InkWell(
-                  onTap: onOpen,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        // The word in the scene is the logo: the scene takes the logo's line.
-                        height: hasMovingWord(gameType)
-                            ? _artHeight + _logoLineHeight
-                            : _artHeight,
-                        child: GameArt(gameType: gameType),
-                      ),
-                      const Divider(
-                        height: 1,
-                        color: NightMatchColors.faintLine,
-                      ),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          12,
-                          8,
-                          12,
-                          0,
-                        ),
-                        child: GameCardTitle(gameType: gameType, name: name),
-                      ),
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            describeGameCardHook(gameType, l10n),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.matchText.caption.copyWith(
-                              fontSize: 11.5,
-                              height: 1.45,
+        child: Semantics(
+          button: true,
+          label: l10n.playCardOpenLabel(name),
+          // The (i) keeps its own semantics; the card is one button around it.
+          child: InkWell(
+            onTap: onOpen,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Every scene has the same height, so the cards of a row line up: the game's English
+                // name is part of the art block (the moving word, or the logo on the strip under the scene),
+                // and the text
+                // under it is the Arabic name only.
+                SizedBox(
+                  height: _artHeight + _logoLineHeight,
+                  child: hasMovingWord(gameType)
+                      ? GameArt(gameType: gameType)
+                      : Column(
+                          children: [
+                            Expanded(child: GameArt(gameType: gameType)),
+                            SizedBox(
+                              height: _logoLineHeight,
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: 12,
+                                  ),
+                                  child: GameWordmark(
+                                    gameType: gameType,
+                                    scale: 0.46,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
+                ),
+                const Divider(height: 1, color: NightMatchColors.faintLine),
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 0),
+                  child: GameCardTitle(
+                    gameType: gameType,
+                    name: name,
+                    showsLogo: false,
+                  ),
+                ),
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      describeGameCardHook(gameType, l10n),
+                      style: context.matchText.caption.copyWith(
+                        fontSize: 11.5,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 2),
+                  child: Row(
+                    children: [
+                      GameCardSeatsPill(label: seatsLabel),
+                      const Spacer(),
+                      GameCardHowToPlayButton(
+                        label: l10n.playCardHowToPlayLabel(name),
+                        onPressed: onShowHowToPlay,
                       ),
                     ],
                   ),
                 ),
-              ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 2),
-              child: Row(
-                children: [
-                  GameCardSeatsPill(label: seatsLabel),
-                  const Spacer(),
-                  GameCardHowToPlayButton(
-                    label: l10n.playCardHowToPlayLabel(name),
-                    onPressed: onShowHowToPlay,
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -126,6 +136,7 @@ class GameCardTitle extends StatelessWidget {
     required this.name,
     this.logoScale = 0.46,
     this.logoHeight = 34,
+    this.showsLogo = true,
     super.key,
   });
 
@@ -134,11 +145,14 @@ class GameCardTitle extends StatelessWidget {
   final double logoScale;
   final double logoHeight;
 
+  /// False where the logo is part of the card's scene and only the name goes under it.
+  final bool showsLogo;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      if (!hasMovingWord(gameType))
+      if (showsLogo && !hasMovingWord(gameType))
         SizedBox(
           height: logoHeight,
           child: Align(
@@ -148,8 +162,6 @@ class GameCardTitle extends StatelessWidget {
         ),
       Text(
         name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: context.matchText.label.copyWith(
           fontSize: 13,
           fontWeight: FontWeight.w600,
