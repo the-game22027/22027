@@ -948,6 +948,8 @@
   "gameSetupLevelNote": "المستوى الرمادي مفيهوش أسئلة كفاية للجولات اللي اخترتها.",
   "gameSetupCreateButton": "اعمل الجولة واعزم صحابك",
   "gameSetupFootnote": "هتتعمل أوضة فيها اللعبة دي بس، وتعزم اللي إنت عايزه.",
+  "gameSetupTryWithBotButton": "جرّب ضد بوت",
+  "gameSetupTryWithBotNote": "للتطوير بس: لعبة سريعة ضد بوت، من غير موبايل تاني.",
   "gameSetupHowToPlayButton": "إزاي تتلعب",
   "roomAddGameLabel": "ضيف {game}",
   "roomPickTopicLabel": "اختار {topic}",

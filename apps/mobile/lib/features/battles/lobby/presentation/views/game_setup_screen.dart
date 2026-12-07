@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:the_game/core/config/app_config.dart';
 import 'package:the_game/core/design/components/back_icon_button.dart';
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
@@ -140,6 +141,23 @@ class GameSetupScreen extends ConsumerWidget {
                 color: NightMatchColors.muted,
               ),
             ),
+            if (ref.watch(appConfigProvider).isDevFlavor &&
+                findGameSeats(gameType) != GameSeats.threeOrMore &&
+                findGameSeats(gameType) != GameSeats.fourOrMore) ...[
+              const SizedBox(height: MatchSpacing.large),
+              SecondaryButton(
+                label: l10n.gameSetupTryWithBotButton,
+                onPressed: () => context.push(PlayPaths.searchingFor(gameType)),
+              ),
+              const SizedBox(height: MatchSpacing.small),
+              Text(
+                l10n.gameSetupTryWithBotNote,
+                textAlign: TextAlign.center,
+                style: context.matchText.caption.copyWith(
+                  color: NightMatchColors.muted,
+                ),
+              ),
+            ],
           ],
         ),
       ),
