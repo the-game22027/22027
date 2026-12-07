@@ -29,6 +29,7 @@ from kb.sieges import (
 )
 from kb.sources import download_source_file, load_file_into_raw, load_source_registry
 from kb.store import replace_knowledge_base_contents
+from kb.team_logos import fetch_and_store_logos_of_match_teams
 from kb.wikidata import WikidataClient
 
 # Source id → its linker, in the order a plain `kb link` runs them.
@@ -259,6 +260,11 @@ def main(argv: list[str] | None = None) -> int:
         help="only this source (repeatable; default: every source)",
     )
     link.add_argument("--refresh", action="store_true", help="ignore the SPARQL cache and fetch again")
+    logos = commands.add_parser(
+        "logos:fetch",
+        help="the logo of every team of core.match: a club's P154 or a national team's flag (07 §5.11)",
+    )
+    logos.add_argument("--refresh", action="store_true", help="ignore the SPARQL cache and fetch again")
     commands.add_parser(
         "ingest:matches",
         help="rebuild match claims, competitions, editions and matches from raw.* and links, offline (07 §5.10)",
@@ -451,6 +457,9 @@ def main(argv: list[str] | None = None) -> int:
                     fame_path=args.fame,
                 )
             )
+        elif args.command == "logos:fetch":
+            client = WikidataClient(connection, refresh=args.refresh)
+            print("\n".join(fetch_and_store_logos_of_match_teams(connection, client)))
         elif args.command == "ingest:matches":
             report = ingest_matches(connection)
             print("\n".join(report.lines()))

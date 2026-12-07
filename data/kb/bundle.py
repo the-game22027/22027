@@ -46,6 +46,7 @@ from kb.press import (
 )
 from kb.question_context import build_question_context
 from kb.radar_bundle import RadarBundle
+from kb.team_logos import load_team_logo_lookup
 from kb.threads import FinalGoal, collect_thread_facts, thread_rounds
 from kb.topics import TOPIC_PIECES_KEY, TopicFacts, load_topics, tag_line_topics
 from kb.vault_more import more_vault_facts
@@ -315,6 +316,7 @@ def build_bundle(
                         player_popularity_of,
                         kb_version,
                         min_known=lineup_min_known,
+                        team_logo_of=load_team_logo_lookup(connection),
                     ),
                     lineup_count,
                 )
