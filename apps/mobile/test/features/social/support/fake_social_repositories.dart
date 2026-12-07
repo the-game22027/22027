@@ -1,4 +1,5 @@
 import 'package:the_game/core/models/public_user.dart';
+import 'package:the_game/features/social/domain/models/avatar_report_reason.dart';
 import 'package:the_game/features/social/domain/models/connected_user.dart';
 import 'package:the_game/features/social/domain/models/friend_request.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
@@ -116,6 +117,7 @@ class FakeUserDirectoryRepository implements UserDirectoryRepository {
 
   final List<PublicUser> searchResults;
   final Map<String, UserProfile> profiles;
+  final List<(String userId, AvatarReportReason reason)> reportedAvatars = [];
 
   @override
   Future<SocialPage<PublicUser>> searchUsers(
@@ -127,4 +129,14 @@ class FakeUserDirectoryRepository implements UserDirectoryRepository {
   @override
   Future<UserProfile> fetchUserProfile(String userId) async =>
       profiles[userId]!;
+
+  @override
+  Future<String> reportAvatar(
+    String userId, {
+    required AvatarReportReason reason,
+    String? note,
+  }) async {
+    reportedAvatars.add((userId, reason));
+    return 'report-${reportedAvatars.length}';
+  }
 }

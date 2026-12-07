@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/match_buttons.dart';
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -20,6 +22,7 @@ class FriendProfileActions extends StatelessWidget {
     required this.onRemoveFriend,
     required this.onBlockUser,
     this.onPlayWith,
+    this.onReportAvatar,
     super.key,
   });
 
@@ -32,6 +35,7 @@ class FriendProfileActions extends StatelessWidget {
   final VoidCallback onRemoveFriend;
   final VoidCallback onBlockUser;
   final VoidCallback? onPlayWith;
+  final VoidCallback? onReportAvatar;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +147,25 @@ class FriendProfileActions extends StatelessWidget {
           textAlign: TextAlign.center,
           style: context.matchText.caption.copyWith(height: 1.6),
         ),
+        if (onReportAvatar != null) ...[
+          const SizedBox(height: MatchSpacing.tiny),
+          TextButton.icon(
+            key: const Key('profile-report-avatar'),
+            onPressed: isBusy ? null : onReportAvatar,
+            icon: const AppIcon(
+              AppIcons.flag,
+              size: 14,
+              color: NightMatchColors.muted,
+            ),
+            label: Text(
+              l10n.avatarReportButton,
+              style: context.matchText.caption.copyWith(
+                fontSize: 13,
+                color: NightMatchColors.muted,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

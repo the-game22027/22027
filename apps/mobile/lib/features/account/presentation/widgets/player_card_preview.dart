@@ -1,9 +1,10 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
-import 'package:the_game/core/design/components/player_avatar.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/storage/media_cache.dart';
+import 'package:the_game/features/account/presentation/widgets/player_card_photo_controls.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Live preview of the player's card as they type (`PlayerCardSetup.dc.html`).
@@ -13,6 +14,9 @@ class PlayerCardPreview extends StatelessWidget {
     required this.username,
     this.avatarUrl,
     this.favouriteTeamName,
+    this.isUploadingPhoto = false,
+    this.onChangePhoto,
+    this.onRemovePhoto,
     super.key,
   });
 
@@ -20,6 +24,9 @@ class PlayerCardPreview extends StatelessWidget {
   final String username;
   final String? avatarUrl;
   final String? favouriteTeamName;
+  final bool isUploadingPhoto;
+  final VoidCallback? onChangePhoto;
+  final VoidCallback? onRemovePhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +37,7 @@ class PlayerCardPreview extends StatelessWidget {
     final initial = trimmedName.isEmpty
         ? (isRtl ? '؟' : '?')
         : trimmedName.characters.first;
+    final hasPhoto = MediaCache.safeHttpsUrl(avatarUrl) != null;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(MatchRadius.card),
@@ -62,60 +70,76 @@ class PlayerCardPreview extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsetsDirectional.all(MatchSpacing.large),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PlayerAvatar(
-                    initials: initial,
-                    avatarUrl: avatarUrl,
-                    size: 56,
-                    isMe: true,
-                  ),
-                  const SizedBox(width: MatchSpacing.medium),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          trimmedName.isEmpty
-                              ? l10n.signInNamePlaceholder
-                              : trimmedName,
-                          style: context.matchText.label.copyWith(fontSize: 18),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: MatchSpacing.tiny),
-                        if (trimmedUsername.isEmpty)
-                          Text(
-                            l10n.signInNoUsername,
-                            style: context.matchText.caption.copyWith(
-                              fontSize: 13,
-                            ),
-                          )
-                        else
-                          Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              '@$trimmedUsername',
-                              style: context.matchText.caption.copyWith(
-                                fontSize: 13,
+                  Row(
+                    children: [
+                      PlayerCardAvatarTrigger(
+                        initials: initial,
+                        avatarUrl: avatarUrl,
+                        isUploading: isUploadingPhoto,
+                        onTap: onChangePhoto,
+                      ),
+                      const SizedBox(width: MatchSpacing.medium),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              trimmedName.isEmpty
+                                  ? l10n.signInNamePlaceholder
+                                  : trimmedName,
+                              style: context.matchText.label.copyWith(
+                                fontSize: 18,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        if (favouriteTeamName case final teamName?
-                            when teamName.isNotEmpty) ...[
-                          const SizedBox(height: MatchSpacing.tiny),
-                          Text(
-                            l10n.signInSupportsTeam(teamName),
-                            style: context.matchText.caption,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ],
-                    ),
+                            const SizedBox(height: MatchSpacing.tiny),
+                            if (trimmedUsername.isEmpty)
+                              Text(
+                                l10n.signInNoUsername,
+                                style: context.matchText.caption.copyWith(
+                                  fontSize: 13,
+                                ),
+                              )
+                            else
+                              Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  '@$trimmedUsername',
+                                  style: context.matchText.caption.copyWith(
+                                    fontSize: 13,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            if (favouriteTeamName case final teamName?
+                                when teamName.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.signInSupportsTeam(teamName),
+                                style: context.matchText.caption,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
+                  if (onChangePhoto case final changePhoto?) ...[
+                    const SizedBox(height: MatchSpacing.medium),
+                    PlayerCardPhotoActions(
+                      hasPhoto: hasPhoto,
+                      isUploading: isUploadingPhoto,
+                      onChangePhoto: changePhoto,
+                      onRemovePhoto: onRemovePhoto,
+                    ),
+                  ],
                 ],
               ),
             ),

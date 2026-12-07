@@ -22,14 +22,27 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
   <div style="position: absolute; top: 60px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 16px">
     <h1 style="margin: 0; font-family: Lalezar, sans-serif; font-weight: 400; font-size: 36px; line-height: 1.2">اعمل كارتك</h1>
 
-    <section aria-label="الكارت" style="position: relative; overflow: hidden; padding: 16px; border-radius: 22px; background: #0E1B14; border: 1.5px solid #FFB21A; display: flex; align-items: center; gap: 14px">
+    <section aria-label="الكارت" style="position: relative; overflow: hidden; padding: 16px; border-radius: 22px; background: #0E1B14; border: 1.5px solid #FFB21A; display: flex; flex-direction: column; gap: 12px">
       <span aria-hidden="true" style="position: absolute; top: -80px; left: -60px; width: 260px; height: 200px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,178,26,0.18), rgba(0,0,0,0))"></span>
-      <span style="position: relative; width: 56px; height: 56px; flex: none; border-radius: 28px; background: #1D3326; color: #FFB21A; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600">{{ initial }}</span>
-      <span style="position: relative; display: flex; flex-direction: column; gap: 2px">
-        <span style="font-size: 18px; font-weight: 600">{{ shownName }}</span>
-        <span style="font-size: 13px; color: #93A89A; direction: ltr; text-align: right">{{ shownUsername }}</span>
-        <span style="font-size: 12px; color: #93A89A">{{ shownTeam }}</span>
-      </span>
+      <div style="position: relative; display: flex; align-items: center; gap: 14px">
+        <button type="button" onClick="{{ togglePhoto }}" aria-label="{{ photoActionLabel }}" style="position: relative; width: 56px; height: 56px; flex: none; padding: 0; border: 0; border-radius: 28px; background: #1D3326; color: #FFB21A; display: flex; align-items: center; justify-content: center; font: 600 20px 'Readex Pro', sans-serif; cursor: pointer">
+          <span>{{ initial }}</span>
+          <span aria-hidden="true" style="position: absolute; bottom: -2px; left: -2px; width: 22px; height: 22px; border-radius: 11px; background: #FFB21A; color: #1A1200; border: 2px solid #0E1B14; display: flex; align-items: center; justify-content: center">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          </span>
+        </button>
+        <span style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 18px; font-weight: 600">{{ shownName }}</span>
+          <span style="font-size: 13px; color: #93A89A; direction: ltr; text-align: right">{{ shownUsername }}</span>
+          <span style="font-size: 12px; color: #93A89A">{{ shownTeam }}</span>
+        </span>
+      </div>
+      <div style="position: relative; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(238,243,234,0.10)">
+        <button type="button" onClick="{{ togglePhoto }}" style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: #15261C; color: #FFB21A; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">{{ photoActionLabel }}</button>
+        <sc-if value="{{ hasPhoto }}">
+          <button type="button" onClick="{{ clearPhoto }}" style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(240,68,58,0.4); background: none; color: #F0443A; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer">شيل الصورة</button>
+        </sc-if>
+      </div>
     </section>
 
     <label style="display: flex; flex-direction: column; gap: 6px">
@@ -68,7 +81,7 @@ class Component extends DCLogic {
     // comes prefilled from the sign-in provider; after X sign-in the X handle is prefilled as the username, to
     // confirm or change. The username is required (ADR-0031): rule DEC-49 (^[A-Za-z0-9_]{3,20}$); the server
     // answers USERNAME_TAKEN or USERNAME_RESERVED. The team stays optional.
-    const state = Object.assign({ name: 'محمد عادل', username: 'm adel', team: 'الزمالك' }, this.state || {});
+    const state = Object.assign({ name: 'محمد عادل', username: 'm adel', team: 'الزمالك', hasPhoto: false }, this.state || {});
     const set = (change) => this.setState(Object.assign({}, state, change));
     const username = state.username;
     const isValid = /^[A-Za-z0-9_]{3,20}$/.test(username);
@@ -77,6 +90,10 @@ class Component extends DCLogic {
     return {
       name: state.name,
       username,
+      hasPhoto: state.hasPhoto,
+      photoActionLabel: state.hasPhoto ? 'غيّر الصورة' : 'أضف صورة',
+      togglePhoto: () => set({ hasPhoto: true }),
+      clearPhoto: () => set({ hasPhoto: false }),
       initial: (state.name.trim().charAt(0) || '؟'),
       shownName: state.name.trim() || 'اسمك',
       shownUsername: username ? `@${username}` : '@…',

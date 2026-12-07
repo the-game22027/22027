@@ -25,6 +25,24 @@ void main() {
         expect(MediaCache.safeHttpsUrl(raw), isNull, reason: 'raw=$raw');
       }
     });
+    test('allows loopback http only when debug loopback is enabled', () {
+      const localUrl = 'http://localhost:3000/media/avatars/u-1/p.webp';
+      expect(
+        MediaCache.safeHttpsUrl(localUrl, allowDebugLoopback: true),
+        localUrl,
+      );
+      expect(
+        MediaCache.safeHttpsUrl(localUrl, allowDebugLoopback: false),
+        isNull,
+      );
+      expect(
+        MediaCache.safeHttpsUrl(
+          'http://example.com/a.png',
+          allowDebugLoopback: true,
+        ),
+        isNull,
+      );
+    });
   });
 
   group('MediaCache managers', () {

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/account/domain/models/player_account_profile.dart';
+import 'package:the_game/features/account/presentation/actions/change_profile_avatar.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_form_errors.dart';
 import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
 import 'package:the_game/features/account/presentation/widgets/favourite_team_picker.dart';
@@ -17,8 +17,7 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 
 final _usernamePattern = RegExp(r'^[A-Za-z0-9_]{3,20}$');
 
-/// Night match player-card form used for first-time setup (`PlayerCardSetup.dc.html`) and
-/// profile editing; saving sends only what changed.
+/// Night match player-card form for first-time setup (`PlayerCardSetup.dc.html`) and profile edit.
 class ProfileForm extends ConsumerStatefulWidget {
   const ProfileForm({
     required this.profile,
@@ -47,6 +46,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   );
   late String? _selectedTeamId = widget.profile.favouriteTeamId;
   bool _isSaving = false;
+  bool _isUploadingPhoto = false;
   ProfileFormErrors _errors = const ProfileFormErrors();
 
   @override
@@ -56,10 +56,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     super.dispose();
   }
 
-  String? get _selectedTeamName => widget.teams
-      .where((team) => team.id == _selectedTeamId)
-      .firstOrNull
-      ?.name;
+  String? get _selectedTeamName =>
+      widget.teams.where((t) => t.id == _selectedTeamId).firstOrNull?.name;
 
   Future<void> _saveChangedFields() async {
     if (!_formKey.currentState!.validate()) return;
@@ -80,11 +78,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
       if (hasSaved && widget.onSaved == null) {
         TopNotice.show(context, AppLocalizations.of(context).profileSaved);
       }
-      if (widget.onSaved != null) {
-        widget.onSaved!();
-      } else {
-        context.pop();
-      }
+      widget.onSaved != null ? widget.onSaved!() : context.pop();
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -97,9 +91,41 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     }
   }
 
+  void _setUploadingPhoto(bool busy) {
+    if (mounted) setState(() => _isUploadingPhoto = busy);
+  }
+
+  void _onUsernameChanged(String _) => setState(() {
+    if (_errors.username != null) {
+      _errors = ProfileFormErrors(
+        displayName: _errors.displayName,
+        form: _errors.form,
+      );
+    }
+  });
+
+  Widget _buildPreview(String? liveAvatarUrl) => PlayerCardPreview(
+    displayName: _displayNameController.text,
+    username: _usernameController.text,
+    avatarUrl: liveAvatarUrl,
+    favouriteTeamName: _selectedTeamName,
+    isUploadingPhoto: _isUploadingPhoto,
+    onChangePhoto: () => changeProfileAvatar(
+      context,
+      ref,
+      hasPhoto: liveAvatarUrl != null,
+      onBusyChanged: _setUploadingPhoto,
+    ),
+    onRemovePhoto: () =>
+        removeProfileAvatar(context, ref, onBusyChanged: _setUploadingPhoto),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final liveAvatarUrl =
+        ref.watch(profileViewModelProvider).value?.avatarUrl ??
+        widget.profile.avatarUrl;
     final usernameText = _usernameController.text;
     final hasValidFormat =
         usernameText.isEmpty || _usernamePattern.hasMatch(usernameText);
@@ -120,12 +146,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PlayerCardPreview(
-                    displayName: _displayNameController.text,
-                    username: usernameText,
-                    avatarUrl: widget.profile.avatarUrl,
-                    favouriteTeamName: _selectedTeamName,
-                  ),
+                  _buildPreview(liveAvatarUrl),
                   const SizedBox(height: MatchSpacing.large),
                   if (_errors.form case final formError?) ...[
                     Text(
@@ -143,14 +164,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     displayNameError: _errors.displayName,
                     usernameError: usernameError,
                     onDisplayNameChanged: (_) => setState(() {}),
-                    onUsernameChanged: (_) => setState(() {
-                      if (_errors.username != null) {
-                        _errors = ProfileFormErrors(
-                          displayName: _errors.displayName,
-                          form: _errors.form,
-                        );
-                      }
-                    }),
+                    onUsernameChanged: _onUsernameChanged,
                   ),
                   if (widget.teams.isNotEmpty) ...[
                     const SizedBox(height: MatchSpacing.large),

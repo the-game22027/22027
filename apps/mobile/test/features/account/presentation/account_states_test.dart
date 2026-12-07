@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +40,13 @@ class _ControllableProfileRepo implements ProfileRepository {
   Future<PlayerAccountProfile> updatePlayerAccountProfile(
     ProfileChanges changes,
   ) => fetchPlayerAccountProfile();
+
+  @override
+  Future<PlayerAccountProfile> uploadAvatar(Uint8List bytes, String filename) =>
+      fetchPlayerAccountProfile();
+
+  @override
+  Future<PlayerAccountProfile> deleteAvatar() => fetchPlayerAccountProfile();
 
   @override
   Future<void> requestAccountDeletion() async {}
