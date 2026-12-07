@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
@@ -12,12 +14,14 @@ class MatchesDayDot {
   final bool hasLiveMatch;
 }
 
-/// The days the week bar shows, as the server sends them (Saturday up to tomorrow, 03 §1.6), and
-/// how many matches each competition has in them (the numbers of the competition sheet).
+/// The days the week bar shows: the whole week from Saturday (03 §1.6), and which of them the
+/// server has opened (Saturday up to tomorrow); also how many matches each competition has in them
+/// (the numbers of the competition sheet).
 class MatchesWeekOverview {
   const MatchesWeekOverview({
     required this.today,
     required this.dayOffsets,
+    required this.openDayOffsets,
     required this.days,
     required this.matchesPerCompetition,
   });
@@ -25,19 +29,27 @@ class MatchesWeekOverview {
   /// Today in the week's time zone, as a UTC midnight.
   final DateTime? today;
 
-  /// Each shown day's distance from today, oldest first.
+  /// Each day of the week's distance from today, Saturday first.
   final List<int> dayOffsets;
+
+  /// The days the server sent: the only ones with matches to open.
+  final Set<int> openDayOffsets;
 
   /// Keyed by the day offset from today.
   final Map<int, MatchesDayDot> days;
   final Map<String, int> matchesPerCompetition;
 
-  static const empty = MatchesWeekOverview(
-    today: null,
-    dayOffsets: [0],
-    days: {},
-    matchesPerCompetition: {},
-  );
+  /// Before the week arrives (or when it fails): the week around [todayUtc], only today open.
+  factory MatchesWeekOverview.placeholderFor(DateTime todayUtc) {
+    final daysSinceSaturday = (todayUtc.weekday - DateTime.saturday) % 7;
+    return MatchesWeekOverview(
+      today: null,
+      dayOffsets: [for (var i = 0; i < 7; i++) i - daysSinceSaturday],
+      openDayOffsets: const {0},
+      days: const {},
+      matchesPerCompetition: const {},
+    );
+  }
 
   factory MatchesWeekOverview.fromWeek(HubPredictionWeek week) {
     final perCompetition = <String, int>{};
@@ -50,9 +62,13 @@ class MatchesWeekOverview {
         );
       }
     }
+    final openDayOffsets = [for (final day in week.days) week.offsetOf(day)];
+    final firstDay = openDayOffsets.firstOrNull ?? 0;
+    final lastDay = math.max(firstDay + 6, openDayOffsets.lastOrNull ?? 0);
     return MatchesWeekOverview(
       today: week.today,
-      dayOffsets: [for (final day in week.days) week.offsetOf(day)],
+      dayOffsets: [for (var day = firstDay; day <= lastDay; day++) day],
+      openDayOffsets: openDayOffsets.toSet(),
       days: {
         for (final day in week.days)
           if (day.matches.isNotEmpty)
