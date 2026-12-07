@@ -242,7 +242,9 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/test-commands-on-a-live-session](mobile/test-commands-on-a-live-session.md) | N15 | A frozen `BattleState` draws a screen but its taps never reach the fake socket: test commands on a live session |
 | [mobile/one-phase-drives-every-view](mobile/one-phase-drives-every-view.md) | P3.1b | One `PredictionPhase` from status, predictable and kickoff; every card and section switches on it exhaustively |
 | [mobile/a-box-without-child-has-no-height](mobile/a-box-without-child-has-no-height.md) | P3.1b | An empty `DecoratedBox` in a `Row` takes height 0; `CrossAxisAlignment.stretch` gives it the row's height |
+| [mobile/image-disk-cache](mobile/image-disk-cache.md) | M2 | Eviction is not freshness; resize by width only; delete personal pictures at sign-out |
 | [backend/turn-based-board-game](backend/turn-based-board-game.md) | N16 | A pure rules class owns the board, legal moves and the trapped check; the runner only judges text, runs timers and builds snapshots |
 | [backend/lazy-offering-rows-only-grow](backend/lazy-offering-rows-only-grow.md) | P3.1b | Offer matches on first read with idempotent inserts; rows only grow, so the first request does not matter |
 | [backend/move-a-single-slot-under-lock](backend/move-a-single-slot-under-lock.md) | P3.1b | One weekly double: a primary key per week, `FOR UPDATE`, insert-or-relock, and the database clock for the old match |
+| [backend/never-take-a-url-others-will-load](backend/never-take-a-url-others-will-load.md) | M2 | The client may not choose a URL that other players' phones fetch |
 | [database/wikidata-qualifiers](database/wikidata-qualifiers.md) | N16 | Qualifiers (`pq:P1351`, `pq:P1350`) hang league goals and appearances on one club spell; filter missing or impossible values before summing |
