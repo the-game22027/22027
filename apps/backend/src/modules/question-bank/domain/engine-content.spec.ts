@@ -55,11 +55,32 @@ describe('the engine view of stored content', () => {
     expect(toEngineBody(lineup, idOf, ['ar'])).toEqual({
       gameType: 'LINEUP',
       title: { ar: 'البرتغال أمام إسبانيا' },
+      matchLine: null,
+      team: null,
+      opponent: null,
       slots: [{ line: 'FWD', role: 'LW', shirtNumber: 7, captain: true, playerEntityId: 'id-ronaldo' }],
       shownEntityIds: ['id-sporting', 'id-ronaldo'],
       fakeEntityId: 'id-sporting',
     });
     expect(listEntityReferencesOfBody(lineup)).toEqual(['wd:ronaldo', 'wd:sporting']);
+  });
+
+  it("keeps the lineup teams and match line in the battle's languages, logos as they are", () => {
+    const lineup: GameBody = {
+      gameType: 'LINEUP',
+      title: { en: 'Portugal against Spain', ar: 'البرتغال أمام إسبانيا' },
+      matchLine: { en: 'final (1–0)', ar: 'النهائي (1–0)' },
+      team: { names: { en: 'Portugal', ar: 'البرتغال' }, logoUrl: 'https://upload.wikimedia.org/pt.png' },
+      opponent: { names: { en: 'Spain', ar: 'إسبانيا' }, logoUrl: null },
+      slots: [],
+      shown: [],
+      fake: 'wd:sporting',
+    };
+    expect(toEngineBody(lineup, idOf, ['ar'])).toMatchObject({
+      matchLine: { ar: 'النهائي (1–0)' },
+      team: { names: { ar: 'البرتغال' }, logoUrl: 'https://upload.wikimedia.org/pt.png' },
+      opponent: { names: { ar: 'إسبانيا' }, logoUrl: null },
+    });
   });
 
   it('turns a ONE_TWO seed into its entity id', () => {

@@ -110,17 +110,20 @@ class LineupPitchSlotNode extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          slot.label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: context.matchText.caption.copyWith(
-            fontSize: 11,
-            color: labelColor,
-            fontWeight: hasOwner || slot.isRevealed
-                ? FontWeight.w600
-                : FontWeight.w400,
+        // A long name shrinks to fit the node's width; it is never cut.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            slot.label,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            style: context.matchText.caption.copyWith(
+              fontSize: 11,
+              color: labelColor,
+              fontWeight: hasOwner || slot.isRevealed
+                  ? FontWeight.w600
+                  : FontWeight.w400,
+            ),
           ),
         ),
       ],

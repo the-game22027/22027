@@ -5,6 +5,7 @@ import 'package:the_game/features/battles/engine/domain/events/game_round_event.
 import 'package:the_game/features/battles/games/lineup/domain/events/lineup_events.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_teams.dart';
 
 GameRoundStarted parseLineupRoundStart(
   BattleEventHeader header,
@@ -16,6 +17,7 @@ GameRoundStarted parseLineupRoundStart(
     seq: header.seq,
     roundNo: data.readInt('roundNo'),
     title: data.readString('title'),
+    teams: readLineupTeams(data),
     slots: readLineupSlots(data.readObjectList('slots')),
     shown: [
       for (final name in data.readObjectList('shown')) readEntityRef(name),

@@ -30,6 +30,9 @@ void main() {
         'roundNo': 1,
         'gameType': 'LINEUP',
         'title': 'ليفربول أمام توتنهام، النهائي',
+        'matchLine': 'النهائي (2–0)',
+        'team': {'name': 'ليفربول', 'logoUrl': 'https://upload.example/l.png'},
+        'opponent': {'name': 'توتنهام', 'logoUrl': null},
         'slots': slots,
         'shown': shown,
         'pointValues': lineupPointValuesJson,
@@ -55,6 +58,11 @@ void main() {
     test('the formation, the shown names, a placed captain and the hints', () {
       final round = playLineupRound().currentRound! as LineupRound;
       expect(round.title, contains('النهائي'));
+      expect(round.teams?.team.name, 'ليفربول');
+      expect(round.teams?.team.logoUrl, 'https://upload.example/l.png');
+      expect(round.teams?.opponent?.name, 'توتنهام');
+      expect(round.teams?.opponent?.logoUrl, isNull);
+      expect(round.teams?.matchLine, 'النهائي (2–0)');
       expect(round.slots, hasLength(11));
       expect(round.slots[5].spec.isCaptain, isTrue);
       expect(round.slots[5].placed?.name, 'القائد');

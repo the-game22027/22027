@@ -14,6 +14,7 @@ CurrentRound? applyLineupEvent(
       return LineupRound(
         roundNo: event.roundNo,
         title: event.title,
+        teams: event.teams,
         slots: [for (final spec in event.slots) LineupSlotView(spec: spec)],
         shown: event.shown,
         pointValues: event.pointValues,

@@ -73,6 +73,10 @@ export type EngineGameBody =
   | {
       gameType: 'LINEUP';
       title: LocalizedText;
+      matchLine: LocalizedText | null;
+      /** Names in the battle's languages and the logo URL; null when the bundle had no teams (08 §14.4). */
+      team: { names: LocalizedText; logoUrl: string | null } | null;
+      opponent: { names: LocalizedText; logoUrl: string | null } | null;
       slots: {
         line: LineupLine;
         role: string | null;
@@ -237,6 +241,11 @@ export function toEngineBody(
       return {
         gameType: 'LINEUP',
         title: keepLocales(body.title, locales),
+        matchLine: body.matchLine ? keepLocales(body.matchLine, locales) : null,
+        team: body.team ? { names: keepLocales(body.team.names, locales), logoUrl: body.team.logoUrl } : null,
+        opponent: body.opponent
+          ? { names: keepLocales(body.opponent.names, locales), logoUrl: body.opponent.logoUrl }
+          : null,
         slots: body.slots.map(({ player, ...slot }) => ({ ...slot, playerEntityId: idOf(player) })),
         shownEntityIds: body.shown.map(idOf),
         fakeEntityId: idOf(body.fake),
