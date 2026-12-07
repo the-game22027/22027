@@ -40,7 +40,8 @@ export interface NewUser {
 export interface ProfilePatch {
   readonly displayName?: string;
   readonly username?: string | null;
-  readonly avatarUrl?: string | null;
+  /** Profile patches may only clear the avatar; URLs come from verified sign-in identities. */
+  readonly avatarUrl?: null;
   readonly locale?: Locale;
   readonly favouriteTeamId?: string | null;
 }

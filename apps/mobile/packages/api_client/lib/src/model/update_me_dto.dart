@@ -29,6 +29,7 @@ class UpdateMeDto {
     this.username,
   });
 
+  /// Only `null` is accepted (clears the avatar); avatar URLs are populated server-side from verified sign-in identities.
   @JsonKey(name: r'avatarUrl', required: false, includeIfNull: false)
   final String? avatarUrl;
 

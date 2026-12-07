@@ -63,9 +63,12 @@ describe('/v1/me (e2e)', () => {
       expect(after.body).toMatchObject({ displayName: 'Mo Salah', username, locale: 'ar' });
     });
 
-    it('clears a nullable field with null', async () => {
+    it('clears a provider avatar with null', async () => {
       const session = await devSignIn(app);
-      await patch(session, { avatarUrl: 'https://example.com/a.png' }).expect(200);
+      await app.get(PrismaService).userProfile.update({
+        where: { userId: session.userId },
+        data: { avatarUrl: 'https://lh3.googleusercontent.com/a/example' },
+      });
       const res = await patch(session, { avatarUrl: null }).expect(200);
       expect(res.body).toMatchObject({ avatarUrl: null });
     });
@@ -125,7 +128,9 @@ describe('/v1/me (e2e)', () => {
     it.each([
       { displayName: null },
       { locale: 'fr' },
+      { avatarUrl: 'https://example.com/a.png' },
       { avatarUrl: 'http://not-https.example/a.png' },
+      { avatarUrl: '' },
       { status: 'X' },
     ])('rejects %j at the edge', async (body) => {
       const res = await patch(await devSignIn(app), body).expect(400);

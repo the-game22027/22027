@@ -2204,8 +2204,7 @@
       "UpdateMeDto": {
         "properties": {
           "avatarUrl": {
-            "format": "uri",
-            "maxLength": 2048,
+            "description": "Only `null` is accepted (clears the avatar); avatar URLs are populated server-side from verified sign-in identities.",
             "nullable": true,
             "type": "string"
           },

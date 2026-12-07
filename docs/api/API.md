@@ -267,7 +267,7 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | | Method | Path | Auth | Purpose / notes |
 |---|---|---|---|---|
 | ✅ | GET | `/v1/me` | U | `Me` |
-| ✅ | PATCH | `/v1/me` | U | displayName, username (required for every player: `null` or `""` → `400 USERNAME_INVALID`; a reserved name → `400 USERNAME_RESERVED`; after the first pick and one free fix, one change per 30 days, else `409 USERNAME_CHANGE_TOO_SOON {nextChangeAt}`, DEC-92), avatarUrl (`https`, `null` clears), locale, favouriteTeamId (`null` clears) → `Me` |
+| ✅ | PATCH | `/v1/me` | U | displayName, username (required for every player: `null` or `""` → `400 USERNAME_INVALID`; a reserved name → `400 USERNAME_RESERVED`; after the first pick and one free fix, one change per 30 days, else `409 USERNAME_CHANGE_TOO_SOON {nextChangeAt}`, DEC-92), avatarUrl (`null` clears; non-null URLs rejected — avatars come from verified sign-in identities), locale, favouriteTeamId (`null` clears) → `Me` |
 | 🔜 | PATCH | `/v1/me/privacy` | U | **P8e (designed):** `{ showOnlineStatus: boolean }` → `200 { showOnlineStatus }` (default `true`, DEC-91). Prediction visibility stays fixed in v1.0 (DEC-21: friends after kickoff) |
 | ✅ | DELETE | `/v1/me` | U (recent sign-in) | Request deletion → `202`; signs out every device; signing in during the grace period cancels it. `403 RECENT_SIGN_IN_REQUIRED` when the sign-in is too old |
 | ✅ | GET | `/v1/users/{userId}` | U | `PublicUser` + `relationship` (`SELF`, `NONE`, `FRIENDS`, `REQUEST_SENT`, `REQUEST_RECEIVED`, + `requestId`); a block → `404` (03 §7.1) |
