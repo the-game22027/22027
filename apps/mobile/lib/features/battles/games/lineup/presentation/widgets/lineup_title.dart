@@ -1,8 +1,8 @@
 /// A server `LINEUP` title cut into what the screen shows apart (`08 §14.4`): the team whose
 /// lineup is written, the team it played, and the rest (stage, competition, result).
 ///
-/// TODO: the server sends one string today. When it sends both teams as entities with their
-/// crests, read those and delete this parsing.
+/// Only for rounds from bundles built before the server sent `team`, `opponent` and `matchLine`
+/// (`LineupTeams`); a newer round never needs it.
 typedef LineupTitleParts = ({
   String team,
   String? opponent,

@@ -5,6 +5,7 @@ import 'package:the_game/features/battles/engine/domain/models/round_context.dar
 import 'package:the_game/features/battles/games/lineup/data/parsers/lineup_parser.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_teams.dart';
 
 LineupRound readLineupSnapshotRound(
   JsonObjectReader round,
@@ -15,6 +16,7 @@ LineupRound readLineupSnapshotRound(
   return LineupRound(
     roundNo: round.readInt('roundNo'),
     title: round.readString('title'),
+    teams: readLineupTeams(round),
     slots: [
       for (final slot in round.readObjectList('slots'))
         switch (slot.readOptionalObject('placed')) {

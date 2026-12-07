@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_teams.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_round_clock.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_team_crest.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_title.dart';
@@ -27,13 +28,15 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
   );
 }
 
-/// The top match card of `LineupPlay.dc.html`: the two teams side by side, crest over name, with the
+/// The top match card of `LineupPlay.dc.html`: the two teams side by side, crest (their logo from the
+/// server, or their short code) over name, with the
 /// round timer between them. The team whose lineup you write is lit in the accent and tagged; the
 /// team it played stays quiet. Under them, the match line (stage, competition, score) in full.
 class LineupMatchHeader extends StatelessWidget {
   const LineupMatchHeader({
     required this.title,
     required this.isDone,
+    this.teams,
     this.roundDeadlineAt,
     this.hasHintsScheduled = false,
     this.areHintsOut = false,
@@ -41,6 +44,9 @@ class LineupMatchHeader extends StatelessWidget {
   });
 
   final String title;
+
+  /// Both teams with their logos from the server; null from an older bundle, then the title is cut.
+  final LineupTeams? teams;
   final bool isDone;
   final DateTime? roundDeadlineAt;
   final bool hasHintsScheduled;
@@ -49,7 +55,14 @@ class LineupMatchHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final parts = parseLineupTitle(title);
+    final parsed = parseLineupTitle(title);
+    final team = teams?.team ?? LineupTeam(name: parsed.team);
+    final opponent = teams != null
+        ? teams!.opponent
+        : parsed.opponent == null
+        ? null
+        : LineupTeam(name: parsed.opponent!);
+    final matchLine = teams != null ? teams!.matchLine : parsed.description;
     final hintStatus = isDone
         ? l10n.lineupHintsDone
         : areHintsOut
@@ -77,7 +90,7 @@ class LineupMatchHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: _TeamColumn(
-                  name: parts.team,
+                  team: team,
                   isYours: !isDone,
                   tag: isDone ? null : l10n.lineupYouWriteFor,
                 ),
@@ -91,13 +104,13 @@ class LineupMatchHeader extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: parts.opponent == null
+                child: opponent == null
                     ? const SizedBox.shrink()
-                    : _TeamColumn(name: parts.opponent!, isYours: false),
+                    : _TeamColumn(team: opponent, isYours: false),
               ),
             ],
           ),
-          if (parts.description case final description?) ...[
+          if (matchLine case final description?) ...[
             const SizedBox(height: MatchSpacing.small),
             Text(
               description,
@@ -116,9 +129,9 @@ class LineupMatchHeader extends StatelessWidget {
 
 /// One team: its crest over its name. Yours is lit in the accent with a small tag under the name.
 class _TeamColumn extends StatelessWidget {
-  const _TeamColumn({required this.name, required this.isYours, this.tag});
+  const _TeamColumn({required this.team, required this.isYours, this.tag});
 
-  final String name;
+  final LineupTeam team;
   final bool isYours;
   final String? tag;
 
@@ -126,14 +139,15 @@ class _TeamColumn extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       LineupTeamCrest(
-        name: name,
+        name: team.name,
+        imageUrl: team.logoUrl,
         size: 44,
         color: isYours ? NightMatchColors.accent : NightMatchColors.muted,
         isLit: isYours,
       ),
       const SizedBox(height: 6),
       Text(
-        name,
+        team.name,
         textAlign: TextAlign.center,
         style: context.matchText.label.copyWith(
           fontSize: 13.5,

@@ -106,7 +106,11 @@ class LineupFinishedRoundView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (latest.title.isNotEmpty) ...[
-              LineupMatchHeader(title: latest.title, isDone: true),
+              LineupMatchHeader(
+                title: latest.title,
+                teams: latest.teams,
+                isDone: true,
+              ),
               const SizedBox(height: MatchSpacing.small),
             ],
             LineupPitchCard(

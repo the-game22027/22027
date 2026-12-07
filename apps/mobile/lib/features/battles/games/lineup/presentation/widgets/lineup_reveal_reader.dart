@@ -4,6 +4,7 @@ import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_flow_events.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_teams.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_pitch_slot_node.dart';
 
 /// One wrong name typed during a round, kept for the reveal's "wrong guesses" line.
@@ -37,11 +38,13 @@ class LineupRevealedRound {
     required this.rivalPoints,
     required this.isComplete,
     required this.wrongEntries,
+    this.teams,
   });
 
   final int roundNo;
   final String questionId;
   final String title;
+  final LineupTeams? teams;
   final LineupPointValues pointValues;
   final List<LineupRevealedSlot> slots;
   final String fakeName;
@@ -109,6 +112,7 @@ LineupRevealedRound? tryReadLineupReveal({
     roundNo: ended.roundNo,
     questionId: ended.questionId,
     title: reader.readString('title'),
+    teams: readLineupTeams(reader),
     pointValues: LineupPointValues.fromJson(reader.readObject('pointValues')),
     slots: parsedSlots,
     fakeName: fakePlayer.name,

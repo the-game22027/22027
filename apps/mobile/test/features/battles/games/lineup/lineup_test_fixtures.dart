@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:the_game/app/theme.dart';
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/core/models/game_type.dart';
@@ -16,6 +15,7 @@ import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../../support/battle_session_harness.dart';
 import 'lineup_point_value_fixtures.dart';
+import 'lineup_teams_fixture.dart';
 
 const lineupSpecs = [
   LineupSlotSpec(slot: 0, line: 'GK', role: 'GK', isCaptain: false),
@@ -133,6 +133,7 @@ LineupRound buildMidwayRound(
   return LineupRound(
     roundNo: 1,
     title: lineupTitle(isArabic),
+    teams: lineupTeams(isArabic),
     slots: [
       for (final spec in lineupSpecs)
         owners.containsKey(spec.slot)

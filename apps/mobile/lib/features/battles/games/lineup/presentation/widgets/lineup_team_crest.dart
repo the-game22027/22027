@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/components/network_crest.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// A team's crest on a disc. The server does not send crests for `LINEUP` yet, so the disc shows
-/// the team's short code; the highlighted one (the team you write) has an accent ring.
+/// A team's crest on a disc: its logo, or its short code when it has none (`08 §14.4`). The
+/// highlighted one (the team you write) has an accent ring.
 class LineupTeamCrest extends StatelessWidget {
   const LineupTeamCrest({
     required this.name,
@@ -20,7 +20,7 @@ class LineupTeamCrest extends StatelessWidget {
   final Color color;
   final bool isLit;
 
-  /// Null until the server sends it (see `parseLineupTitle`).
+  /// Null when the team has no logo, or from an older bundle.
   final String? imageUrl;
 
   @override

@@ -93,6 +93,7 @@ class LineupLiveRoundView extends StatelessWidget {
           body: LineupBodyLayout(
             header: LineupMatchHeader(
               title: round.title,
+              teams: round.teams,
               isDone: false,
               roundDeadlineAt: round.roundDeadlineAt,
               hasHintsScheduled: round.hintsAt != null,
