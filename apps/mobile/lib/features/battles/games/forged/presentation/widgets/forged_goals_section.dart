@@ -54,11 +54,18 @@ class ForgedGoalsSection extends StatelessWidget {
       children: [
         SizedBox(
           width: 40,
-          child: Text(
-            "${goal.minute}'",
-            style: context.matchText.digits.copyWith(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+          // The minute sits on the row's outer edge: the start for the home team, the end for
+          // the away team, whose row is laid out the other way round.
+          child: Align(
+            alignment: isHome
+                ? AlignmentDirectional.centerStart
+                : AlignmentDirectional.centerEnd,
+            child: Text(
+              "${goal.minute}'",
+              style: context.matchText.digits.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
