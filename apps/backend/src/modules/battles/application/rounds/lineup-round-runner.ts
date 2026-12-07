@@ -112,6 +112,7 @@ export class LineupRoundRunner implements RoundRunner {
     return {
       roundNo: this.roundNo,
       title: this.titleFor(viewer),
+      ...this.teamsFor(viewer),
       ...(state
         ? {
             slots: this.slotsFor(viewer, state),
@@ -185,6 +186,7 @@ export class LineupRoundRunner implements RoundRunner {
           roundNo: event.roundNo,
           gameType: this.host.gameType,
           title: this.titleFor(viewer),
+          ...this.teamsFor(viewer),
           slots: this.body.slots.map((slot, index) => ({
             slot: index,
             line: slot.line,
@@ -237,6 +239,19 @@ export class LineupRoundRunner implements RoundRunner {
     return this.body.title[viewer.locale] ?? Object.values(this.body.title)[0] ?? '';
   }
 
+  /** Both teams and the match line in the viewer's language, only those the content has (08 §14.4). */
+  private teamsFor(viewer: LiveParticipant): Record<string, unknown> {
+    const inLanguage = (text: Partial<Record<string, string>>): string =>
+      text[viewer.locale] ?? Object.values(text)[0] ?? '';
+    const team = (side: { names: Partial<Record<string, string>>; logoUrl: string | null } | null) =>
+      side ? { name: inLanguage(side.names), logoUrl: side.logoUrl } : undefined;
+    return {
+      ...(this.body.matchLine ? { matchLine: inLanguage(this.body.matchLine) } : {}),
+      ...(this.body.team ? { team: team(this.body.team) } : {}),
+      ...(this.body.opponent ? { opponent: team(this.body.opponent) } : {}),
+    };
+  }
+
   private shownFor(viewer: LiveParticipant): { entityId: string; name: string }[] {
     return this.body.shownEntityIds.map((id) => entityRef(this.names, id, viewer));
   }
@@ -274,6 +289,7 @@ export class LineupRoundRunner implements RoundRunner {
     if (!state) return {};
     return {
       title: this.titleFor(viewer),
+      ...this.teamsFor(viewer),
       pointValues: this.pointValues,
       slots: this.body.slots.map((slot, index) => ({
         slot: index,
