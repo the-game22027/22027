@@ -90,7 +90,7 @@ class ForgedLineupSection extends StatelessWidget {
                   card,
                   starter.slotId,
                   describe: describe,
-                  fontSize: 20,
+                  fontSize: 15,
                   isPlain: true,
                 ) ??
                 const SizedBox.shrink(),
@@ -112,7 +112,7 @@ class ForgedLineupSection extends StatelessWidget {
             name: Text(
               captainName,
               style: context.matchText.label.copyWith(
-                fontSize: 20,
+                fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -4,6 +4,7 @@ import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_team_crest.dart';
 
 /// A pill switch between the two teams' line-ups.
 class ForgedTeamSwitch extends StatelessWidget {
@@ -47,20 +48,29 @@ class ForgedTeamSwitch extends StatelessWidget {
                       constraints: const BoxConstraints(minHeight: 42),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          team == ForgedTeam.home
-                              ? card.home.name
-                              : card.away.name,
-                          style: context.matchText.label.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: team == shownTeam
-                                ? NightMatchColors.ink
-                                : NightMatchColors.muted,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ForgedTeamCrest(card: card, team: team, size: 24),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                team == ForgedTeam.home
+                                    ? card.home.name
+                                    : card.away.name,
+                                style: context.matchText.label.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: team == shownTeam
+                                      ? NightMatchColors.ink
+                                      : NightMatchColors.muted,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),

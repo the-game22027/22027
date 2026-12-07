@@ -23,6 +23,7 @@ class ForgedNameChip extends StatelessWidget {
     this.fontSize = 15,
     this.isCompact = false,
     this.isPlain = false,
+    this.isOneLine = false,
     this.plainColor = NightMatchColors.ink,
     this.onTap,
   });
@@ -42,6 +43,9 @@ class ForgedNameChip extends StatelessWidget {
   /// Just the text, no glass: the line-up names and the assisters.
   final bool isPlain;
   final Color plainColor;
+
+  /// One line, cut with an ellipsis: the goal rows keep a goal and its assist on one line.
+  final bool isOneLine;
   final VoidCallback? onTap;
 
   @override
@@ -111,7 +115,14 @@ class ForgedNameChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Flexible(child: Text(name, style: style)),
+                Flexible(
+                  child: Text(
+                    name,
+                    style: style,
+                    maxLines: isOneLine ? 1 : null,
+                    overflow: isOneLine ? TextOverflow.ellipsis : null,
+                  ),
+                ),
                 if (truth != null) ...[
                   const SizedBox(width: 8),
                   Text(

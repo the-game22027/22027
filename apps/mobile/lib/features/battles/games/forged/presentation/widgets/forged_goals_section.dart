@@ -28,7 +28,7 @@ class ForgedGoalsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final caption = context.matchText.caption.copyWith(fontSize: 14);
+    final caption = context.matchText.caption.copyWith(fontSize: 11);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -48,43 +48,69 @@ class ForgedGoalsSection extends StatelessWidget {
     TextStyle caption,
   ) {
     final isHome = goal.team == ForgedTeam.home;
-    final items = <Widget>[
-      Text(
-        "${goal.minute}'",
-        style: context.matchText.digits.copyWith(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      const AppIcon(AppIcons.ball, size: 22, color: NightMatchColors.ink),
-      ?marks.chipOf(
-        card,
-        goal.scorerSlotId,
-        describe: describe,
-        fontSize: 17,
-        isCompact: true,
-      ),
-      if (goal.isPenalty) Text(l10n.forgedPenalty, style: caption),
-      if (goal.isOwnGoal) Text(l10n.forgedOwnGoal, style: caption),
-      if (goal.assist != null) ...[
-        const ForgedBootIcon(color: NightMatchColors.muted, size: 18),
-        ?marks.chipOf(
-          card,
-          goal.assistSlotId,
-          describe: describe,
-          fontSize: 15,
-          isCompact: true,
-          isPlain: true,
-          plainColor: NightMatchColors.muted,
-        ),
-      ],
-    ];
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
-      runSpacing: 4,
+    final scorer = marks.nameOn(card, goal.scorerSlotId)?.name ?? '';
+    final assist = goal.assist == null
+        ? null
+        : marks.nameOn(card, goal.assistSlotId)?.name;
+    // The scorer and the assister share the room left on the line by the length of their names,
+    // so a short name never leaves a gap and a long one is cut with an ellipsis, on one line.
+    return Row(
       textDirection: isHome ? null : _flip(context),
-      children: items,
+      children: [
+        SizedBox(
+          width: 40,
+          child: Text(
+            "${goal.minute}'",
+            style: context.matchText.digits.copyWith(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const AppIcon(AppIcons.ball, size: 20, color: NightMatchColors.ink),
+        const SizedBox(width: 6),
+        Flexible(
+          flex: scorer.length + 1,
+          child:
+              marks.chipOf(
+                card,
+                goal.scorerSlotId,
+                describe: describe,
+                fontSize: 14,
+                isCompact: true,
+                isOneLine: true,
+              ) ??
+              const SizedBox.shrink(),
+        ),
+        if (goal.isPenalty) ...[
+          const SizedBox(width: 6),
+          Text(l10n.forgedPenalty, style: caption),
+        ],
+        if (goal.isOwnGoal) ...[
+          const SizedBox(width: 6),
+          Text(l10n.forgedOwnGoal, style: caption),
+        ],
+        if (assist != null) ...[
+          const SizedBox(width: 8),
+          const ForgedBootIcon(color: NightMatchColors.muted, size: 15),
+          const SizedBox(width: 2),
+          Flexible(
+            flex: assist.length + 1,
+            child:
+                marks.chipOf(
+                  card,
+                  goal.assistSlotId,
+                  describe: describe,
+                  fontSize: 12,
+                  isCompact: true,
+                  isOneLine: true,
+                  isPlain: true,
+                  plainColor: NightMatchColors.muted,
+                ) ??
+                const SizedBox.shrink(),
+          ),
+        ],
+      ],
     );
   }
 

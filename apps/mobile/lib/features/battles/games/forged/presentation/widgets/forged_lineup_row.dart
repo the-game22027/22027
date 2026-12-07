@@ -21,11 +21,11 @@ class ForgedLineupRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(top: 6),
+    padding: const EdgeInsetsDirectional.only(top: 5),
     child: Row(
       children: [
         SizedBox(
-          width: 58,
+          width: 54,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: NightMatchColors.chalk.withValues(alpha: .08),
@@ -36,15 +36,15 @@ class ForgedLineupRow extends StatelessWidget {
               child: Text(
                 lineLabel,
                 textAlign: TextAlign.center,
-                style: context.matchText.caption.copyWith(fontSize: 13),
+                style: context.matchText.caption.copyWith(fontSize: 12),
               ),
             ),
           ),
         ),
         const SizedBox(width: 12),
         Container(
-          width: 40,
-          height: 40,
+          width: 34,
+          height: 34,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -54,7 +54,7 @@ class ForgedLineupRow extends StatelessWidget {
           ),
           child: Text(
             number == null ? '' : '$number',
-            style: context.matchText.digits.copyWith(fontSize: 19, height: 1),
+            style: context.matchText.digits.copyWith(fontSize: 16, height: 1),
           ),
         ),
         const SizedBox(width: 10),

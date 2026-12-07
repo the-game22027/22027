@@ -72,6 +72,7 @@ class ForgedCardMarks {
     double fontSize = 15,
     bool isCompact = false,
     bool isPlain = false,
+    bool isOneLine = false,
     Color plainColor = NightMatchColors.ink,
   }) {
     final name = nameOn(card, slotId)?.name;
@@ -85,6 +86,7 @@ class ForgedCardMarks {
       fontSize: fontSize,
       isCompact: isCompact,
       isPlain: isPlain,
+      isOneLine: isOneLine,
       plainColor: plainColor,
       onTap: tapOf(slotId),
     );
