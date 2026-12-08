@@ -161,6 +161,7 @@ Question bank (from `apps/backend`; available in every environment, not only dev
 
 ```bash
 npm run cli -- questions:import ../../data/bundles/dev-0001   # validate + import a bundle; re-import is a no-op
+npm run cli -- questions:import ../../data/bundles/dev-0024   # dev-0023 plus each FORGED bench player's line (`benchLines`): a starter is swapped only within his line (08 §26.3); then questions:publish dev-0024 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0023   # dev-0022 plus both clubs' crest on every FORGED card (`homeLogoUrl`, `awayLogoUrl`; the 24 clubs Wikidata has no logo for come from `kb_overrides/team_logos.csv`, football-data.org crests, development only, ADR-0036); then questions:publish dev-0023 --include-drafts, and disable the older FORGED questions (11 starters) in the dev database
 npm run cli -- questions:import ../../data/bundles/dev-0022   # dev-0021 plus 4-starter (1 per line) FORGED match cards (118 lines, 08 §26.2); then questions:publish dev-0022 --include-drafts
 # dev-0020 and dev-0021 hold 11-starter FORGED cards, which the 4-starter rule (dev-0022) refuses on import: use dev-0022 from now on
