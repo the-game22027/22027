@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 from kb.links import (
@@ -162,6 +163,9 @@ def test_keeping_only_some_entities_drops_their_links_and_unused_matches():
         "FACED_IN_KNOCKOUT",
         "SCORED_IN_SAME_MATCH",
         "SCORED_AGAINST",
+        "BEAT_IN_FINAL",
+        "SCORED_FOR_IN_FINAL",
+        "SCORED_AGAINST_IN_FINAL",
     }
     assert [item["key"] for item in kept.matches] == ["champions-league:2013-14:FINAL:2014-05-24:Q8682-Q8701"]
 
@@ -189,3 +193,50 @@ def test_no_seed_without_enough_neighbours_or_fame():
 
 def test_the_same_input_gives_the_same_output():
     assert graph() == graph()
+
+
+def test_a_final_links_the_winners_together_and_each_winner_to_each_loser():
+    link_graph = graph()
+
+    assert links_of(link_graph, "WON_FINAL_TOGETHER") == {tuple(sorted((RAMOS, MODRIC)))}
+    assert links_of(link_graph, "BEAT_IN_FINAL") == {
+        (RAMOS, GODIN),
+        (RAMOS, KOKE),
+        (MODRIC, GODIN),
+        (MODRIC, KOKE),
+    }
+    assert links_of(link_graph, "CLUB_BEAT_IN_FINAL") == {(REAL, ATLETICO)}
+
+
+def test_a_final_scorer_is_linked_to_the_club_he_scored_for_and_against():
+    link_graph = graph()
+
+    assert links_of(link_graph, "SCORED_FOR_IN_FINAL") == {(RAMOS, REAL), (GODIN, ATLETICO)}
+    assert links_of(link_graph, "SCORED_AGAINST_IN_FINAL") == {(RAMOS, ATLETICO), (GODIN, REAL)}
+
+
+def test_a_shootout_decides_the_winner_and_a_two_legged_or_drawn_final_gives_no_trophy_links():
+    # The fixture's finals end 4-1; these are level after 90 minutes.
+    shootout = replace(match(1, "FINAL", date(2016, 5, 28), shootout=(5, 3)), home_goals=1, away_goals=1)
+    two_legs = match(1, "FINAL", date(2016, 5, 28), leg=2)
+    drawn = replace(match(1, "FINAL", date(2016, 5, 28)), home_goals=1, away_goals=1)
+
+    assert links_of(graph(matches=(shootout,)), "CLUB_BEAT_IN_FINAL") == {(REAL, ATLETICO)}
+    for final in (two_legs, drawn):
+        link_graph = graph(matches=(final,))
+        assert links_of(link_graph, "BEAT_IN_FINAL") == set()
+        assert links_of(link_graph, "WON_FINAL_TOGETHER") == set()
+        assert links_of(link_graph, "SCORED_FOR_IN_FINAL") == (
+            set() if final is two_legs else {(RAMOS, REAL), (GODIN, ATLETICO)}
+        )
+
+
+def test_the_new_links_read_from_both_ends_under_their_own_pass_types():
+    counts = graph().neighbour_counts()
+
+    assert counts[(RAMOS, "WON_FINAL_WITH")] == 1
+    assert counts[(GODIN, "LOST_FINAL_TO")] == 2
+    assert counts[(ATLETICO, "LOST_FINAL_TO_CLUB")] == 1
+    assert counts[(REAL, "BEAT_CLUB_IN_FINAL")] == 1
+    assert counts[(REAL, "FINAL_SCORER_FOR")] == 1
+    assert counts[(REAL, "CONCEDED_IN_FINAL_TO")] == 1

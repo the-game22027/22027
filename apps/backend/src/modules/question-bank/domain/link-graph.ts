@@ -8,6 +8,11 @@ export const LINK_TYPES = [
   'SCORED_IN_SAME_MATCH',
   'ASSISTED',
   'SCORED_AGAINST',
+  'WON_FINAL_TOGETHER',
+  'BEAT_IN_FINAL',
+  'CLUB_BEAT_IN_FINAL',
+  'SCORED_FOR_IN_FINAL',
+  'SCORED_AGAINST_IN_FINAL',
 ] as const;
 export type LinkType = (typeof LINK_TYPES)[number];
 
@@ -20,6 +25,15 @@ export const PASS_TYPES = [
   'ASSIST_RECEIVED',
   'SCORED_AGAINST',
   'CONCEDED_TO',
+  'WON_FINAL_WITH',
+  'BEAT_IN_FINAL',
+  'LOST_FINAL_TO',
+  'BEAT_CLUB_IN_FINAL',
+  'LOST_FINAL_TO_CLUB',
+  'SCORED_FOR_IN_FINAL',
+  'FINAL_SCORER_FOR',
+  'SCORED_AGAINST_IN_FINAL',
+  'CONCEDED_IN_FINAL_TO',
 ] as const;
 export type PassType = (typeof PASS_TYPES)[number];
 
@@ -32,9 +46,23 @@ export const PASS_TYPE_ENDS: Record<PassType, { ball: EntityKind; answer: Entity
   ASSIST_RECEIVED: { ball: 'PLAYER', answer: 'PLAYER' },
   SCORED_AGAINST: { ball: 'PLAYER', answer: 'CLUB' },
   CONCEDED_TO: { ball: 'CLUB', answer: 'PLAYER' },
+  WON_FINAL_WITH: { ball: 'PLAYER', answer: 'PLAYER' },
+  BEAT_IN_FINAL: { ball: 'PLAYER', answer: 'PLAYER' },
+  LOST_FINAL_TO: { ball: 'PLAYER', answer: 'PLAYER' },
+  BEAT_CLUB_IN_FINAL: { ball: 'CLUB', answer: 'CLUB' },
+  LOST_FINAL_TO_CLUB: { ball: 'CLUB', answer: 'CLUB' },
+  SCORED_FOR_IN_FINAL: { ball: 'PLAYER', answer: 'CLUB' },
+  FINAL_SCORER_FOR: { ball: 'CLUB', answer: 'PLAYER' },
+  SCORED_AGAINST_IN_FINAL: { ball: 'PLAYER', answer: 'CLUB' },
+  CONCEDED_IN_FINAL_TO: { ball: 'CLUB', answer: 'PLAYER' },
 };
 
-const SYMMETRIC_LINK_TYPES: readonly LinkType[] = ['FACED_IN_FINAL', 'FACED_IN_KNOCKOUT', 'SCORED_IN_SAME_MATCH'];
+const SYMMETRIC_LINK_TYPES: readonly LinkType[] = [
+  'FACED_IN_FINAL',
+  'FACED_IN_KNOCKOUT',
+  'SCORED_IN_SAME_MATCH',
+  'WON_FINAL_TOGETHER',
+];
 
 /** One line of links.jsonl: `ASSISTED` goes from the assist provider to the scorer, `SCORED_AGAINST` from the player to the club. */
 export interface BundleLink {
@@ -72,6 +100,19 @@ export function readLinkFromBothEnds(link: BundleLink): [PassReading, PassReadin
       return [reading(link.from, 'ASSIST_GIVEN', link.to), reading(link.to, 'ASSIST_RECEIVED', link.from)];
     case 'SCORED_AGAINST':
       return [reading(link.from, 'SCORED_AGAINST', link.to), reading(link.to, 'CONCEDED_TO', link.from)];
+    case 'BEAT_IN_FINAL':
+      return [reading(link.from, 'BEAT_IN_FINAL', link.to), reading(link.to, 'LOST_FINAL_TO', link.from)];
+    case 'CLUB_BEAT_IN_FINAL':
+      return [reading(link.from, 'BEAT_CLUB_IN_FINAL', link.to), reading(link.to, 'LOST_FINAL_TO_CLUB', link.from)];
+    case 'SCORED_FOR_IN_FINAL':
+      return [reading(link.from, 'SCORED_FOR_IN_FINAL', link.to), reading(link.to, 'FINAL_SCORER_FOR', link.from)];
+    case 'SCORED_AGAINST_IN_FINAL':
+      return [
+        reading(link.from, 'SCORED_AGAINST_IN_FINAL', link.to),
+        reading(link.to, 'CONCEDED_IN_FINAL_TO', link.from),
+      ];
+    case 'WON_FINAL_TOGETHER':
+      return [reading(link.from, 'WON_FINAL_WITH', link.to), reading(link.to, 'WON_FINAL_WITH', link.from)];
     case 'FACED_IN_FINAL':
     case 'FACED_IN_KNOCKOUT':
     case 'SCORED_IN_SAME_MATCH':

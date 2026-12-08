@@ -245,6 +245,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/image-disk-cache](mobile/image-disk-cache.md) | M2 | Eviction is not freshness; resize by width only; delete personal pictures at sign-out |
 | [mobile/refetch-server-text-on-language-change](mobile/refetch-server-text-on-language-change.md) | M2 | Invalidate queries that hold server-translated text when the language changes |
 | [data/commons-thumbnails](data/commons-thumbnails.md) | N5 | Wikidata P154 and a country's flag, Commons thumbnail URLs from the MD5 of the name, only standard widths, an override file for the rest |
+| [database/growing-a-postgres-enum](database/growing-a-postgres-enum.md) | N8 | `ALTER TYPE … ADD VALUE` is quick and safe; a value cannot be used in the transaction that adds it; removing one means a new type |
 | [backend/turn-based-board-game](backend/turn-based-board-game.md) | N16 | A pure rules class owns the board, legal moves and the trapped check; the runner only judges text, runs timers and builds snapshots |
 | [backend/lazy-offering-rows-only-grow](backend/lazy-offering-rows-only-grow.md) | P3.1b | Offer matches on first read with idempotent inserts; rows only grow, so the first request does not matter |
 | [backend/move-a-single-slot-under-lock](backend/move-a-single-slot-under-lock.md) | P3.1b | One weekly double: a primary key per week, `FOR UPDATE`, insert-or-relock, and the database clock for the old match |

@@ -4486,23 +4486,6 @@
       }
     }
   },
-  "oneTwoChipMyPass": "Your pass",
-  "@oneTwoChipMyPass": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoChipRivalPass": "{name} is passing",
-  "@oneTwoChipRivalPass": {
-    "description": "N8 ONE_TWO screens (orchestrator).",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "oneTwoChipMyReceive": "Your ball!",
-  "@oneTwoChipMyReceive": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
   "oneTwoChipRivalReceive": "{name} is answering",
   "@oneTwoChipRivalReceive": {
     "description": "N8 ONE_TWO screens (orchestrator).",
@@ -4512,62 +4495,8 @@
       }
     }
   },
-  "oneTwoChipDone": "Rally over",
-  "@oneTwoChipDone": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoPassCount": "Pass {number}",
-  "@oneTwoPassCount": {
-    "description": "N8 ONE_TWO screens (orchestrator).",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "oneTwoBurnedCount": "{count, plural, =1{1 name burned} other{{count} names burned}}",
-  "@oneTwoBurnedCount": {
-    "description": "N8 ONE_TWO screens (orchestrator).",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "oneTwoBallTitle": "The ball now",
-  "@oneTwoBallTitle": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoBallPlayer": "Player",
-  "@oneTwoBallPlayer": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoBallClub": "Club",
-  "@oneTwoBallClub": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoCameFrom": "Returned by {who} · {evidence}",
-  "@oneTwoCameFrom": {
-    "description": "N8 ONE_TWO screens (orchestrator).",
-    "placeholders": {
-      "who": {
-        "type": "String"
-      },
-      "evidence": {
-        "type": "String"
-      }
-    }
-  },
   "oneTwoRallyStart": "Start of the rally",
   "@oneTwoRallyStart": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoChainTitle": "The rally so far",
-  "@oneTwoChainTitle": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoChainFirst": "First pass",
-  "@oneTwoChainFirst": {
     "description": "N8 ONE_TWO screens (orchestrator)."
   },
   "oneTwoSeedTag": "Start",
@@ -4587,14 +4516,6 @@
       }
     }
   },
-  "oneTwoPickHint": "Pick the one they won't know",
-  "@oneTwoPickHint": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoPickNote": "We won't say how many right names there are. If time runs out, one is passed at random.",
-  "@oneTwoPickNote": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
   "oneTwoRivalPicking": "{name} is choosing your pass..",
   "@oneTwoRivalPicking": {
     "description": "N8 ONE_TWO screens (orchestrator).",
@@ -4603,10 +4524,6 @@
         "type": "String"
       }
     }
-  },
-  "oneTwoRivalPickingNote": "Start thinking: one of these is coming your way.",
-  "@oneTwoRivalPickingNote": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
   },
   "oneTwoPassedToYou": "{name} passed to you",
   "@oneTwoPassedToYou": {
@@ -4619,32 +4536,6 @@
   },
   "oneTwoPassedToYouRandom": "{name} ran out of time.. it passed itself",
   "@oneTwoPassedToYouRandom": {
-    "description": "N8 ONE_TWO screens (orchestrator).",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "oneTwoReceiveNote": "One try. The right name becomes the ball and you pass next.",
-  "@oneTwoReceiveNote": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoSentToRival": "You passed to {name}",
-  "@oneTwoSentToRival": {
-    "description": "N8 ONE_TWO screens (orchestrator).",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "oneTwoSentToRivalRandom": "You ran out of time.. it passed itself",
-  "@oneTwoSentToRivalRandom": {
-    "description": "N8 ONE_TWO screens (orchestrator)."
-  },
-  "oneTwoRivalTyping": "{name} is typing. Wrong, already said, or out of time? The rally is yours.",
-  "@oneTwoRivalTyping": {
     "description": "N8 ONE_TWO screens (orchestrator).",
     "placeholders": {
       "name": {
@@ -4750,6 +4641,69 @@
         "type": "String"
       }
     }
+  },
+  "oneTwoPassChipWonFinalWith": "Won a final with",
+  "@oneTwoPassChipWonFinalWith": {"description": "ONE_TWO: the WON_FINAL_WITH pass type on its chip (08 §15.4)."},
+  "oneTwoAskWonFinalWith": "A player who won a final with {ball}",
+  "@oneTwoAskWonFinalWith": {
+    "description": "ONE_TWO: the question of the WON_FINAL_WITH pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipBeatInFinal": "Beat in a final",
+  "@oneTwoPassChipBeatInFinal": {"description": "ONE_TWO: the BEAT_IN_FINAL pass type on its chip (08 §15.4)."},
+  "oneTwoAskBeatInFinal": "A player {ball} beat in a final",
+  "@oneTwoAskBeatInFinal": {
+    "description": "ONE_TWO: the question of the BEAT_IN_FINAL pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipLostFinalTo": "Beat him in a final",
+  "@oneTwoPassChipLostFinalTo": {"description": "ONE_TWO: the LOST_FINAL_TO pass type on its chip (08 §15.4)."},
+  "oneTwoAskLostFinalTo": "A player who beat {ball} in a final",
+  "@oneTwoAskLostFinalTo": {
+    "description": "ONE_TWO: the question of the LOST_FINAL_TO pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipBeatClubInFinal": "Club it beat in a final",
+  "@oneTwoPassChipBeatClubInFinal": {"description": "ONE_TWO: the BEAT_CLUB_IN_FINAL pass type on its chip (08 §15.4)."},
+  "oneTwoAskBeatClubInFinal": "A club {ball} beat in a final",
+  "@oneTwoAskBeatClubInFinal": {
+    "description": "ONE_TWO: the question of the BEAT_CLUB_IN_FINAL pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipLostFinalToClub": "Club that beat it in a final",
+  "@oneTwoPassChipLostFinalToClub": {"description": "ONE_TWO: the LOST_FINAL_TO_CLUB pass type on its chip (08 §15.4)."},
+  "oneTwoAskLostFinalToClub": "A club that beat {ball} in a final",
+  "@oneTwoAskLostFinalToClub": {
+    "description": "ONE_TWO: the question of the LOST_FINAL_TO_CLUB pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipScoredForInFinal": "Scored for in a final",
+  "@oneTwoPassChipScoredForInFinal": {"description": "ONE_TWO: the SCORED_FOR_IN_FINAL pass type on its chip (08 §15.4)."},
+  "oneTwoAskScoredForInFinal": "A club {ball} scored for in a final",
+  "@oneTwoAskScoredForInFinal": {
+    "description": "ONE_TWO: the question of the SCORED_FOR_IN_FINAL pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipFinalScorerFor": "Scored for them in a final",
+  "@oneTwoPassChipFinalScorerFor": {"description": "ONE_TWO: the FINAL_SCORER_FOR pass type on its chip (08 §15.4)."},
+  "oneTwoAskFinalScorerFor": "A player who scored for {ball} in a final",
+  "@oneTwoAskFinalScorerFor": {
+    "description": "ONE_TWO: the question of the FINAL_SCORER_FOR pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipScoredAgainstInFinal": "Scored against in a final",
+  "@oneTwoPassChipScoredAgainstInFinal": {"description": "ONE_TWO: the SCORED_AGAINST_IN_FINAL pass type on its chip (08 §15.4)."},
+  "oneTwoAskScoredAgainstInFinal": "A club {ball} scored against in a final",
+  "@oneTwoAskScoredAgainstInFinal": {
+    "description": "ONE_TWO: the question of the SCORED_AGAINST_IN_FINAL pass.",
+    "placeholders": { "ball": { "type": "String" } }
+  },
+  "oneTwoPassChipConcededInFinalTo": "Scored against them in a final",
+  "@oneTwoPassChipConcededInFinalTo": {"description": "ONE_TWO: the CONCEDED_IN_FINAL_TO pass type on its chip (08 §15.4)."},
+  "oneTwoAskConcededInFinalTo": "A player who scored against {ball} in a final",
+  "@oneTwoAskConcededInFinalTo": {
+    "description": "ONE_TWO: the question of the CONCEDED_IN_FINAL_TO pass.",
+    "placeholders": { "ball": { "type": "String" } }
   },
   "oneTwoRivalMissed": "{name} dropped it.. the rally is yours!",
   "@oneTwoRivalMissed": {
