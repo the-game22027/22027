@@ -96,7 +96,14 @@ class _ForgedCardViewState extends State<ForgedCardView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ForgedCardHeader(card: card),
+                    ForgedCardHeader(
+                      card: card,
+                      marks: marks,
+                      scoreLabel: describe(
+                        ForgedSlotKind.score,
+                        marks.nameOn(card, forgedScoreSlotId)?.name ?? '',
+                      ),
+                    ),
                     part(
                       ForgedPart.goals,
                       const EdgeInsetsDirectional.fromSTEB(12, 6, 12, 2),

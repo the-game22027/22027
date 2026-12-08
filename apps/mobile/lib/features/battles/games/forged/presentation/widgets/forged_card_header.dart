@@ -5,15 +5,24 @@ import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_score.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_team_crest.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The top of a card: a trophy with the match, each team's name and crest around the final
 /// score, and how it ended in a pill. None of it can be forged.
 class ForgedCardHeader extends StatelessWidget {
-  const ForgedCardHeader({required this.card, super.key});
+  const ForgedCardHeader({
+    required this.card,
+    required this.marks,
+    required this.scoreLabel,
+    super.key,
+  });
 
   final ForgedCard card;
+  final ForgedCardMarks marks;
+  final String scoreLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +33,6 @@ class ForgedCardHeader extends StatelessWidget {
       fontWeight: FontWeight.w700,
       height: 1.2,
     );
-    final digits = context.matchText.digits.copyWith(fontSize: 38, height: 1);
     final ending = [
       if (card.isExtraTime) l10n.forgedExtraTime,
       if (card.shootoutHome != null && card.shootoutAway != null)
@@ -86,14 +94,11 @@ class ForgedCardHeader extends StatelessWidget {
               children: [
                 side(ForgedTeam.home, card.home.name),
                 const SizedBox(width: 10),
-                Text('${card.homeGoals}', style: digits),
-                const SizedBox(width: 8),
-                Text(
-                  '-',
-                  style: digits.copyWith(color: NightMatchColors.muted),
+                ForgedCardScore(
+                  card: card,
+                  marks: marks,
+                  semanticLabel: scoreLabel,
                 ),
-                const SizedBox(width: 8),
-                Text('${card.awayGoals}', style: digits),
                 const SizedBox(width: 10),
                 side(ForgedTeam.away, card.away.name),
               ],

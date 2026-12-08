@@ -5,6 +5,7 @@ const shown = (team: string) =>
 
 /** Tottenham 0–2 Liverpool: 4 starters per side (1 per line), unshown real starters in `otherStarterIds`. */
 export const finalCard = (): MatchCard => ({
+  score: { home: 0, away: 2 },
   goals: [
     { team: 'AWAY', scorerId: 'a3', assistId: null, ownGoal: false },
     { team: 'AWAY', scorerId: 'aBench', assistId: 'a1', ownGoal: false },

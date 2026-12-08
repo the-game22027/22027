@@ -58,10 +58,27 @@ class ForgedStarter {
 }
 
 class ForgedLineup {
-  const ForgedLineup({required this.starters, required this.bench});
+  const ForgedLineup({
+    required this.starters,
+    required this.bench,
+    this.benchLines = const [],
+    this.benchRoles = const [],
+  });
 
   final List<ForgedStarter> starters;
   final List<EntityRef> bench;
+
+  /// Each bench player's line (`GK`, `DEF`, `MID`, `FWD`), in [bench] order; null when unknown.
+  final List<String?> benchLines;
+
+  /// Each bench player's short role (CB, LW, ...), in [bench] order; null when unknown.
+  final List<String?> benchRoles;
+
+  String? findBenchRoleAt(int index) =>
+      index < benchRoles.length ? benchRoles[index] : null;
+
+  String? findBenchLineAt(int index) =>
+      index < benchLines.length ? benchLines[index] : null;
 }
 
 /// A real match card as the server sent it, in the viewer's language (`WEBSOCKET.md` §4.3). The
@@ -113,6 +130,9 @@ class ForgedCard {
 
   /// The name a slot shows on this card, or null for an unknown slot.
   EntityRef? findNameOfSlot(String slotId) {
+    if (slotId == 'SC') {
+      return EntityRef(entityId: 'SC', name: '$homeGoals-$awayGoals');
+    }
     for (final goal in goals) {
       if (slotId == goal.scorerSlotId) return goal.scorer;
       if (slotId == goal.assistSlotId) return goal.assist;

@@ -7,7 +7,7 @@ import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/games/lineup/presentation/widgets/lineup_feed_bar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The 3 shown names card (`اتنين أساسيين.. وواحد مندس`) and the live feed strip below it.
+/// The 3 shown names card (`اتنين أساسيين.. وواحد إمبوستر`) and the live feed strip below it.
 class LineupShownAndFeed extends StatelessWidget {
   const LineupShownAndFeed({
     required this.shown,

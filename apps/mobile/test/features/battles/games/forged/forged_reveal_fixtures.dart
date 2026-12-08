@@ -21,7 +21,14 @@ Map<String, Object?> _side(ForgedLineup lineup) => {
         'captain': starter.isCaptain,
       },
   ],
-  'bench': [for (final player in lineup.bench) _ref(player)],
+  'bench': [
+    for (final (index, player) in lineup.bench.indexed)
+      {
+        ..._ref(player),
+        'line': lineup.findBenchLineAt(index),
+        'role': lineup.findBenchRoleAt(index),
+      },
+  ],
 };
 
 /// [card] as `round:result` sends it (`WEBSOCKET.md` §4.3, `ForgedCard`).

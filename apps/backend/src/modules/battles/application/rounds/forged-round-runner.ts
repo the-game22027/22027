@@ -5,8 +5,10 @@ import {
   type CardSlot,
   findForgeableSlot,
   findLieRule,
+  formatScore,
   listForgeableSlots,
   type MatchCard,
+  SCORE_SLOT_ID,
 } from '../../domain/games/forged-card';
 import {
   findCardForgedBy,
@@ -45,6 +47,7 @@ function readForgedCarryOver(value: unknown): ForgedCarryOver | null {
 }
 
 const toMatchCard = (card: EngineForgedCard): MatchCard => ({
+  score: { home: card.score.home, away: card.score.away },
   goals: card.goals.map((goal) => ({
     team: goal.team,
     scorerId: goal.scorerEntityId,
@@ -53,14 +56,24 @@ const toMatchCard = (card: EngineForgedCard): MatchCard => ({
   })),
   lineups: {
     HOME: {
-      starters: card.lineups.home.starters.map((s) => ({ playerId: s.playerEntityId, captain: s.captain })),
+      starters: card.lineups.home.starters.map((s) => ({
+        playerId: s.playerEntityId,
+        captain: s.captain,
+        line: s.line,
+      })),
       otherStarterIds: [...card.lineups.home.otherStarterEntityIds],
       benchIds: [...card.lineups.home.benchEntityIds],
+      benchLines: [...card.lineups.home.benchLines],
     },
     AWAY: {
-      starters: card.lineups.away.starters.map((s) => ({ playerId: s.playerEntityId, captain: s.captain })),
+      starters: card.lineups.away.starters.map((s) => ({
+        playerId: s.playerEntityId,
+        captain: s.captain,
+        line: s.line,
+      })),
       otherStarterIds: [...card.lineups.away.otherStarterEntityIds],
       benchIds: [...card.lineups.away.benchEntityIds],
+      benchLines: [...card.lineups.away.benchLines],
     },
   },
 });
@@ -219,7 +232,7 @@ export class ForgedRoundRunner implements RoundRunner {
     state: ForgedRoundState,
     from: ParticipantId,
     slotId: string,
-    lie: { text: string } | BotAnswer,
+    lie: { text: string } | { score: { home: number; away: number } } | BotAnswer,
   ): Promise<{ outcome: RoundCommandOutcome } | { command: ForgedCommand }> {
     const card = findCardForgedBy(state, from);
     const opponent = findOpponentOf(state, from);
@@ -228,6 +241,13 @@ export class ForgedRoundRunner implements RoundRunner {
     if (!card || !opponent || !slot || state.phase !== 'FORGE' || state.forges[from]) {
       return { command: { type: 'FORGE_LIE', slotId, lieId: '' } };
     }
+    // The score is forged with two numbers, a name with text: the wrong kind of lie for a slot is refused.
+    if (slot.slotId === SCORE_SLOT_ID) {
+      return 'score' in lie
+        ? { command: { type: 'FORGE_LIE', slotId, lieId: formatScore(lie.score) } }
+        : { outcome: 'LIE_NOT_IN_MATCH' };
+    }
+    if ('score' in lie) return { outcome: 'LIE_NOT_IN_MATCH' };
     if ('entityId' in lie) return { command: { type: 'FORGE_LIE', slotId, lieId: lie.entityId } };
     const rule = findLieRule(slot);
     const answerSlot = this.answerSlotOf(this.cardIndexOf.get(opponent) ?? 0, rule.squad, rule.side);
@@ -248,8 +268,13 @@ export class ForgedRoundRunner implements RoundRunner {
     state: ForgedRoundState,
     from: ParticipantId,
     slotId: string,
-    truth: { text: string } | BotAnswer,
+    truth: { text: string } | { score: { home: number; away: number } } | BotAnswer,
   ): Promise<{ outcome: RoundCommandOutcome } | { command: ForgedCommand }> {
+    if (slotId === SCORE_SLOT_ID) {
+      const truthId = 'score' in truth ? formatScore(truth.score) : null;
+      return { command: { type: 'ACCUSE', slotId, truthId } };
+    }
+    if ('score' in truth) return { outcome: 'UNKNOWN_SLOT' };
     const card = state.cards[from];
     const side = card ? findSideOfSlotId(card, slotId) : null;
     if (!card || !side || state.phase !== 'INVESTIGATE' || state.verdicts[from]) {
@@ -278,7 +303,11 @@ export class ForgedRoundRunner implements RoundRunner {
       return forge && forge.kind === 'LIE'
         ? {
             accepted: true,
-            data: { slotId: forge.slotId, part: forge.part, lie: entityRef(this.names, forge.lieId, viewer) },
+            data: {
+              slotId: forge.slotId,
+              part: forge.part,
+              lie: this.refOfSlotValue(forge.slotId, forge.lieId, viewer),
+            },
           }
         : null;
     }
@@ -380,7 +409,13 @@ export class ForgedRoundRunner implements RoundRunner {
         line: starter.line,
         captain: card.lineups[side].starters[index]?.captain ?? false,
       })),
-      bench: card.lineups[side].benchIds.map(ref),
+      // Each bench player with his line, so the app lets a swap happen only within a line (08 §26.3).
+      bench: card.lineups[side].benchIds.map((id, index) => ({
+        ...ref(id),
+        line: card.lineups[side].benchLines?.[index] ?? null,
+        // By seat: a starter swapped onto the bench keeps the role of that seat, so nothing marks him.
+        role: stored.lineups[key].benchRoles[index] ?? null,
+      })),
     });
     return {
       title: stored.title[viewer.locale] ?? '',
@@ -389,17 +424,22 @@ export class ForgedRoundRunner implements RoundRunner {
       away: ref(stored.awayEntityId),
       homeLogoUrl: stored.homeLogoUrl,
       awayLogoUrl: stored.awayLogoUrl,
-      score: stored.score,
+      score: { ...stored.score, home: card.score.home, away: card.score.away },
       goals: stored.goals.map((goal, index) => ({
         minute: goal.minute,
         team: goal.team,
         penalty: goal.penalty,
         ownGoal: goal.ownGoal,
         scorer: ref(card.goals[index]?.scorerId ?? goal.scorerEntityId),
-        assist: card.goals[index]?.assistId ? ref(card.goals[index]?.assistId ?? '') : null,
+        assist: null,
       })),
       lineups: { home: sideView('HOME', 'home', 'H'), away: sideView('AWAY', 'away', 'A') },
     };
+  }
+
+  /** What a slot's lie or truth looks like to the app: a player's name, or the `home-away` text of the score. */
+  private refOfSlotValue(slotId: string, id: string, viewer: LiveParticipant) {
+    return slotId === SCORE_SLOT_ID ? { entityId: SCORE_SLOT_ID, name: id } : entityRef(this.names, id, viewer);
   }
 
   private forgeView(forge: ForgedRoundState['forges'][string], card: MatchCard | undefined, viewer: LiveParticipant) {
@@ -409,9 +449,9 @@ export class ForgedRoundRunner implements RoundRunner {
     return {
       slotId: forge.slotId,
       part: forge.part,
-      lie: entityRef(this.names, forge.lieId, viewer),
+      lie: this.refOfSlotValue(forge.slotId, forge.lieId, viewer),
       auto: forge.auto,
-      ...(slot ? { truth: entityRef(this.names, slot.truthId, viewer) } : {}),
+      ...(slot ? { truth: this.refOfSlotValue(slot.slotId, slot.truthId, viewer) } : {}),
     };
   }
 
@@ -438,7 +478,7 @@ export class ForgedRoundRunner implements RoundRunner {
               ? {
                   kind: 'ACCUSE',
                   slotId: verdict.slotId,
-                  truth: verdict.truthId ? entityRef(this.names, verdict.truthId, viewer) : null,
+                  truth: verdict.truthId ? this.refOfSlotValue(verdict.slotId, verdict.truthId, viewer) : null,
                 }
               : { kind: verdict.kind },
           outcome: state.outcomes[investigator] ?? 'FOOLED',

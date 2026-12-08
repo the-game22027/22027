@@ -75,6 +75,18 @@ Readiness and `WAITING_READY`; the first-mover phase `PICKING_FIRST` (rock-paper
 
 The engine (`LiveBattle`) owns the battle; one **round runner** per mechanic owns a round. `RevealRoundRunner` serves `BUZZER`, `CAREER` and `WHO_IS_PLAYER`; `GridRoundRunner` serves `GRID`. A runner wraps its pure rules, renders its events per viewer, drives its bot and builds its part of the snapshot. It calls back into the battle to emit, schedule timers, record actions and end the round. Picking the runner from the content's game type is the registry of §2.2; nothing else in the engine looks at the game type.
 
+### 2.5 Nobody is rushed into the next round: «نكمل» (ADR-0042, DEC-107)
+
+Product owner, 2026-12-08: like PES between halves, no round and no segment starts before every player says they are ready.
+
+- After a `round:result` that does not end the segment, and after a `segment:end` that does not end the battle, the engine **holds**. It sends `battle:hold { nextRoundNo, deadlineAt, readyParticipantIds }` to everyone.
+- Each player sends `battle:continue` («نكمل»). Every one is acknowledged and the engine sends `battle:hold` again with the new `readyParticipantIds`, so each player sees who is ready.
+- The next round (or segment) starts as soon as every player still in the battle is ready, but never before the old pause (`betweenRoundsMs` plus the round's reveal hold, `betweenSegmentsMs` between segments), so a reveal is never cut. At `deadlineAt` (`engine.continueTimeoutMs`, 60 s in development) it starts anyway: one player cannot keep the other waiting.
+- Bots are ready at once. A player who left is not waited for; a disconnected player is, until the deadline.
+- `battle:resync` returns the hold in its snapshot (`hold`), so a returning player sees it.
+- With `engine.continueTimeoutMs` absent the engine keeps the old fixed pause (tests and tools).
+- The battle's first round keeps its own `battle:ready` (`WAITING_READY`) and, where configured, rock-paper-scissors.
+
 ## 3. Mechanics
 
 ### 3.1 Reveal and buzz (`BUZZER`, `CAREER`, `WHO_IS_PLAYER`)
@@ -2130,9 +2142,10 @@ One real match: a title (competition, stage and season, in each locale), the dat
 Why 4 starters per team instead of all 11 (product owner, 2026-12-07): asking players to scan and remember 22 starters in 35 seconds made every match a lineup-memory test and let a forger hide behind an obscure fullback. Showing one famous starter per line — goalkeeper, defender, midfielder and forward, always including the captain on his line — keeps the exact same pitch layout while making every slot recognisable.
 
 Every forgeable name is a **card slot** with a stable id, computed the same way by the server and the app from the card:
-- `G<i>S` the scorer of goal `i`, `G<i>A` its assister (only when the goal has one); own goals have no forgeable slot;
+- `G<i>S` the scorer of goal `i`; own goals have no forgeable slot. The assister is not shown on the card and is never forged (product owner, 2026-12-07: a goal and its assist on one line made the card unreadable); the data still carries `assist` for judging, and the server sends `assist: null`;
 - `H<j>` / `A<j>` the home / away starter `j` (`0..3`, in `GK`, `DEF`, `MID`, `FWD` order);
-- `HC` / `AC` the home / away captain.
+- `HC` / `AC` the home / away captain;
+- `SC` the final score (product owner, 2026-12-07). It is forged with two whole numbers, one per team (`lie: { score: { home, away } }`, 0..99, digits only), never with text; a lie equal to the real score is refused `LIE_IS_THE_TRUTH`. The investigator accuses it by typing the real score the same way (`truth: { score }`); it counts as the real score when both numbers match (`FOUND_AND_NAMED`), else `FOUND_ONLY`. The goals on the card stay as they are, so a careful investigator can count them (the forger takes that risk). It belongs to the `GOALS` part for the lens. A forge timeout never forges the score (it has no list of legal lies). In payloads its lie and truth are `{ entityId: "SC", name: "2-1" }`.
 
 ### 26.3 A round
 
@@ -2145,8 +2158,8 @@ stateDiagram-v2
 
 1. **Deal:** the round's line holds two cards (§26.6); the server gives one to each player at random, so the two never check the same match.
 2. **Forge (`forgeMs`, 25 s):** each player sees the **true** card the opponent will check, and changes one name, or sends it clean with the bluff tool (§26.5). Legal lies, judged by the answer checker against the card's squads (§26.6):
-   - a scorer or assister slot: any other player of **that goal's team in that match** (all real starters — shown or unshown — or bench);
-   - a starter slot: a **bench** player of the same team (never another real starter); the captain's starter slot cannot be swapped (`CAPTAIN_CANNOT_BE_SWAPPED`);
+   - a scorer slot: any other player of **that goal's team in that match** (all real starters — shown or unshown — or bench);
+   - a starter slot: a **bench** player of the same team **and the same line** (product owner, 2026-12-08: a forward comes off for a forward), never another real starter; another line is refused `WRONG_POSITION`; the captain's starter slot cannot be swapped (`CAPTAIN_CANNOT_BE_SWAPPED`). The app swaps without typing: the forger drags a bench player onto a starter, or taps the substitute button on a bench player and then the starter (`lie: { entityId }`). Each bench player carries his line (`benchLines` in the bundle, `bench: [{ entityId, name, line }]` on the card); a card without lines (an older bundle) allows the whole bench;
    - a captain slot: another **shown starter** of the same team, who then wears the armband.
    Refusals keep the window open: `NOT_FORGEABLE`, `CAPTAIN_CANNOT_BE_SWAPPED`, `LIE_NOT_IN_MATCH`, `LIE_IS_THE_TRUTH`, `ALREADY_FORGED`, `NOT_FORGING`, `EMPTY_ANSWER`. At the deadline the server forges a random legal lie for whoever has not (DEC-99 c), preferring a starter slot.
 3. **Investigate (`investigateMs`, 35 s):** when both forges are in (or at the deadline), each player gets the card the opponent forged for them. The lie looks exactly like a true name. One verdict: accuse a slot and type the real name, or call the card clean. The lens tool may come first (§26.5). Refusals: `ALREADY_ANSWERED`, `UNKNOWN_SLOT`, `NOT_INVESTIGATING`, `EMPTY_ANSWER`. No verdict by the deadline counts as fooled.

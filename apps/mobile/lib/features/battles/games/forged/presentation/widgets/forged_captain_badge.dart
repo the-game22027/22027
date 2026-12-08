@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_bench_swap.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_name_chip.dart';
 
 /// The gold «C» on the captain's row. It is also the captain slot (`HC` / `AC`): tap it to forge
-/// or to accuse the armband, and it shows the same marks a name does.
+/// or to accuse the armband, and it shows the same marks a name does. While you forge it can be
+/// dragged onto another starter: the armband moves to him.
 class ForgedCaptainBadge extends StatelessWidget {
   const ForgedCaptainBadge({
     required this.marks,
@@ -29,7 +32,7 @@ class ForgedCaptainBadge extends StatelessWidget {
       ForgedChipLook.forged => NightMatchColors.wrong,
     };
     final onTap = marks.tapOf(slotId);
-    return Semantics(
+    final badge = Semantics(
       button: onTap != null,
       label: semanticLabel,
       excludeSemantics: true,
@@ -66,6 +69,14 @@ class ForgedCaptainBadge extends StatelessWidget {
           ),
         ),
       ),
+    );
+    // While you forge, the «C» can be dragged onto another starter of its side.
+    if (marks.benchSwap == null || onTap == null) return badge;
+    return Draggable<ForgedArmband>(
+      data: ForgedArmband(slotId == 'HC' ? ForgedTeam.home : ForgedTeam.away),
+      feedback: Material(type: MaterialType.transparency, child: badge),
+      childWhenDragging: Opacity(opacity: .3, child: badge),
+      child: badge,
     );
   }
 }

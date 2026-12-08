@@ -49,7 +49,7 @@ def lineup(match_id, team, starters, bench, captains=None):
         LineupPlayer(ref, True, position, number, ref in captains)
         for number, (ref, position) in enumerate(zip(starters, POSITIONS, strict=True), start=1)
     ]
-    players += [LineupPlayer(ref, False, None, 30, False) for ref in bench]
+    players += [LineupPlayer(ref, False, POSITIONS[-1 - i % 3], 30, False) for i, ref in enumerate(bench)]
     return SourcedLineup(match_id, team, "transfermarkt", "CC0-1.0", tuple(players))
 
 
@@ -203,3 +203,11 @@ def test_only_the_chosen_competitions_are_looked_at():
 
 def test_the_output_is_the_same_every_time():
     assert build()[0] == build()[0]
+
+
+def test_each_bench_player_keeps_his_line_so_a_swap_stays_in_position():
+    (line,), _ = build()
+    home = line["content"]["cards"][0]["lineups"]["home"]
+    assert len(home["benchLines"]) == len(home["bench"])
+    assert all(bench_line in {"GK", "DEF", "MID", "FWD"} for bench_line in home["benchLines"])
+    assert len(home["benchRoles"]) == len(home["bench"])

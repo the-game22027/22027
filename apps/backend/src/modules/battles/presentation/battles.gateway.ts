@@ -138,6 +138,14 @@ export class BattlesGateway
     );
   }
 
+  /** «نكمل» between rounds and segments (WEBSOCKET.md §3, 08 §2.5). */
+  @SubscribeMessage('battle:continue')
+  continueToNext(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(readyCommand, body, (command) =>
+      this.engine.continueToNext(command.battleId, userIdOf(socket), socket.id, command.clientMsgId),
+    );
+  }
+
   @SubscribeMessage('battle:rps-pick')
   pickRockPaperScissors(socket: Socket, body: unknown): Promise<Ack> {
     return this.withPayload(rockPaperScissorsPickCommand, body, (command) =>
@@ -472,7 +480,17 @@ export class BattlesGateway
         command.roundNo,
         'clean' in command
           ? { type: 'FORGED_FORGE', slotId: '', clean: true, lie: { text: '' } }
-          : { type: 'FORGED_FORGE', slotId: command.slotId, clean: false, lie: { text: command.lie.text } },
+          : {
+              type: 'FORGED_FORGE',
+              slotId: command.slotId,
+              clean: false,
+              lie:
+                'score' in command.lie
+                  ? { score: command.lie.score }
+                  : 'entityId' in command.lie
+                    ? { entityId: command.lie.entityId }
+                    : { text: command.lie.text },
+            },
         command.clientMsgId,
       ),
     );
@@ -500,7 +518,11 @@ export class BattlesGateway
         userIdOf(socket),
         socket.id,
         command.roundNo,
-        { type: 'FORGED_ACCUSE', slotId: command.slotId, truth: { text: command.truth.text } },
+        {
+          type: 'FORGED_ACCUSE',
+          slotId: command.slotId,
+          truth: 'score' in command.truth ? { score: command.truth.score } : { text: command.truth.text },
+        },
         command.clientMsgId,
       ),
     );

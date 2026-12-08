@@ -5,7 +5,7 @@ import 'package:the_game/core/design/worlds/game_world.dart';
 import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/features/battles/games/imposter/presentation/widgets/spotlight_painter.dart';
 
-/// How the table behind المندس reacts (artboard `Spotlight`, its `mode`): a warm lamp before the
+/// How the table behind الإمبوستر reacts (artboard `Spotlight`, its `mode`): a warm lamp before the
 /// clues, accent during them, red for the vote, green or red at the end.
 enum SpotlightMode { calm, clue, vote, win, lose }
 

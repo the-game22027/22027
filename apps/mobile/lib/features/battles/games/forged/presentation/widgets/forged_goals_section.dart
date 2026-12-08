@@ -6,7 +6,6 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
-import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_boot_icon.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -28,7 +27,7 @@ class ForgedGoalsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final caption = context.matchText.caption.copyWith(fontSize: 14);
+    final caption = context.matchText.caption.copyWith(fontSize: 11);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -48,43 +47,50 @@ class ForgedGoalsSection extends StatelessWidget {
     TextStyle caption,
   ) {
     final isHome = goal.team == ForgedTeam.home;
-    final items = <Widget>[
-      Text(
-        "${goal.minute}'",
-        style: context.matchText.digits.copyWith(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      const AppIcon(AppIcons.ball, size: 22, color: NightMatchColors.ink),
-      ?marks.chipOf(
-        card,
-        goal.scorerSlotId,
-        describe: describe,
-        fontSize: 17,
-        isCompact: true,
-      ),
-      if (goal.isPenalty) Text(l10n.forgedPenalty, style: caption),
-      if (goal.isOwnGoal) Text(l10n.forgedOwnGoal, style: caption),
-      if (goal.assist != null) ...[
-        const ForgedBootIcon(color: NightMatchColors.muted, size: 18),
-        ?marks.chipOf(
-          card,
-          goal.assistSlotId,
-          describe: describe,
-          fontSize: 15,
-          isCompact: true,
-          isPlain: true,
-          plainColor: NightMatchColors.muted,
-        ),
-      ],
-    ];
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
-      runSpacing: 4,
+    // One line per goal: minute, ball, the scorer's whole name (it wraps if it must). The
+    // assister is not shown and cannot be forged.
+    return Row(
       textDirection: isHome ? null : _flip(context),
-      children: items,
+      children: [
+        SizedBox(
+          width: 40,
+          // The minute sits on the row's outer edge: the start for the home team, the end for
+          // the away team, whose row is laid out the other way round.
+          child: Align(
+            alignment: isHome
+                ? AlignmentDirectional.centerStart
+                : AlignmentDirectional.centerEnd,
+            child: Text(
+              "${goal.minute}'",
+              style: context.matchText.digits.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        const AppIcon(AppIcons.ball, size: 20, color: NightMatchColors.ink),
+        const SizedBox(width: 6),
+        Flexible(
+          child:
+              marks.chipOf(
+                card,
+                goal.scorerSlotId,
+                describe: describe,
+                fontSize: 15,
+                isCompact: true,
+              ) ??
+              const SizedBox.shrink(),
+        ),
+        if (goal.isPenalty) ...[
+          const SizedBox(width: 6),
+          Text(l10n.forgedPenalty, style: caption),
+        ],
+        if (goal.isOwnGoal) ...[
+          const SizedBox(width: 6),
+          Text(l10n.forgedOwnGoal, style: caption),
+        ],
+      ],
     );
   }
 

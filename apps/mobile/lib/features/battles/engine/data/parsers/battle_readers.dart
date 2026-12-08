@@ -3,6 +3,7 @@ library;
 
 import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/core/models/game_type.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_hold.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_player.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_results.dart';
 import 'package:the_game/features/battles/engine/domain/models/rock_paper_scissors.dart';
@@ -79,3 +80,10 @@ List<SegmentResult> readSegmentResults(List<JsonObjectReader> results) => [
       placePoints: line.readInt('placePoints'),
     ),
 ];
+
+/// `battle:hold` and a snapshot's `hold` (`08` §2.5).
+BattleHold readBattleHold(JsonObjectReader data) => BattleHold(
+  nextRoundNo: data.readInt('nextRoundNo'),
+  deadlineAt: data.readTimestamp('deadlineAt'),
+  readyParticipantIds: data.readStringList('readyParticipantIds').toSet(),
+);

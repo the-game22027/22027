@@ -10,6 +10,7 @@ import 'package:the_game/features/battles/engine/domain/models/battle_player.dar
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/domain/models/rock_paper_scissors.dart';
 import 'package:the_game/features/battles/engine/domain/models/round_context.dart';
+import 'package:the_game/features/battles/engine/domain/reducers/battle_hold_reducer.dart';
 
 BattleState createBattleStateFromFound(BattleFound found) => BattleState(
   battleId: found.battleId!,
@@ -34,7 +35,7 @@ BattleState applyBattleEvent(BattleState state, BattleServerEvent event) {
   if (state.needsResync || seq <= state.lastSeq) return state;
   if (seq > state.lastSeq + 1) return state.copyWith(needsResync: true);
 
-  final next = _applyInOrder(state, event);
+  final next = applyHoldOf(_applyInOrder(state, event), event);
   return next.copyWith(lastSeq: seq);
 }
 

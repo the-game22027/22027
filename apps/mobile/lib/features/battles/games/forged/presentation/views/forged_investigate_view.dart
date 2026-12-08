@@ -13,10 +13,11 @@ import 'package:the_game/features/battles/games/forged/presentation/actions/forg
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_bottom_panel.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_view.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_investigate_tools.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_play_body.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_score_bar.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_status_strip.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_texts.dart';
-import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_tool_button.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_typing_bar.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_world.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -54,6 +55,20 @@ class _ForgedInvestigateViewState extends State<ForgedInvestigateView> {
     setState(() {
       if (result is BattleCommandAccepted) {
         _accusedSlotId = slotId;
+        _selectedSlotId = null;
+        _error = null;
+      } else {
+        _error = AppLocalizations.of(context).forgedErrorRefused;
+      }
+    });
+  }
+
+  Future<void> _accuseScore(int home, int away) async {
+    final result = await widget.actions.accuseScore(home, away);
+    if (!mounted) return;
+    setState(() {
+      if (result is BattleCommandAccepted) {
+        _accusedSlotId = forgedScoreSlotId;
         _selectedSlotId = null;
         _error = null;
       } else {
@@ -122,6 +137,22 @@ class _ForgedInvestigateViewState extends State<ForgedInvestigateView> {
           totalTime: totalTime,
           children: const [],
         ),
+        forgedScoreSlotId => ForgedScoreBar(
+          key: const ValueKey('accuse-score'),
+          prompt: l10n.forgedAccusePromptScore,
+          homeName: card.home.name,
+          awayName: card.away.name,
+          sendLabel: l10n.forgedAccuseSend,
+          skipLabel: l10n.forgedPickAnother,
+          deadline: round.investigateDeadlineAt,
+          totalTime: totalTime,
+          error: _error,
+          onSubmitted: _accuseScore,
+          onSkip: () => setState(() {
+            _selectedSlotId = null;
+            _error = null;
+          }),
+        ),
         final String slotId => ForgedTypingBar(
           key: ValueKey('accuse-$slotId'),
           prompt: l10n.forgedAccusePrompt(
@@ -141,43 +172,17 @@ class _ForgedInvestigateViewState extends State<ForgedInvestigateView> {
             _error = null;
           }),
         ),
-        null => ForgedBottomPanel(
-          message: l10n.forgedInvestigateIntro(rival),
-          hint: l10n.forgedInvestigateIntroHint,
+        null => ForgedInvestigateTools(
+          rivalName: rival,
           deadline: round.investigateDeadlineAt,
           totalTime: totalTime,
-          notice: switch (round.lens) {
+          lensNotice: switch (round.lens) {
             final part? => texts.lensLine(part),
             null => null,
           },
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: ForgedToolButton(
-                    label: l10n.forgedCallClean,
-                    color: NightMatchColors.right,
-                    edge: NightMatchColors.right.withValues(alpha: .45),
-                    isDashed: false,
-                    onPressed: widget.actions.callCardClean,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ForgedToolButton(
-                    label: hasLens ? l10n.forgedLens : l10n.forgedLensUsed,
-                    color: hasLens
-                        ? NightMatchColors.accent
-                        : NightMatchColors.muted,
-                    edge: hasLens
-                        ? NightMatchColors.accent.withValues(alpha: .55)
-                        : NightMatchColors.faintLine,
-                    onPressed: hasLens ? widget.actions.useLens : null,
-                  ),
-                ),
-              ],
-            ),
-          ],
+          hasLens: hasLens,
+          onCallClean: widget.actions.callCardClean,
+          onUseLens: widget.actions.useLens,
         ),
       },
     );

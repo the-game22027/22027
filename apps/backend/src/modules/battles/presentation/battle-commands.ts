@@ -94,9 +94,21 @@ export const radarGuessCommand = z.object({
 /** `radar:scout` carries nothing but the round. */
 export const radarScoutCommand = pressCallCommand;
 /** FORGED (08 §26.3): a lie for one slot, or the card sent clean; slot ids are checked by the rules. */
-const forgedSlotId = z.string().regex(/^(G\d{1,2}[SA]|[HA]\d{1,2}|[HA]C)$/);
+const forgedSlotId = z.string().regex(/^(SC|G\d{1,2}[SA]|[HA]\d{1,2}|[HA]C)$/);
+/** A starter swapped by picking a bench player (drag or the substitute button): his catalog id, not text. */
+const forgedBenchPick = z.strictObject({ entityId: z.uuid() });
+/** The score is typed as two whole numbers, one per team (digits only, up to two each). */
+const forgedScore = z.strictObject({
+  score: z.strictObject({ home: z.number().int().min(0).max(99), away: z.number().int().min(0).max(99) }),
+});
 export const forgedForgeCommand = z.union([
-  z.object({ clientMsgId, battleId, roundNo, slotId: forgedSlotId, lie: z.strictObject({ text: answerText }) }),
+  z.object({
+    clientMsgId,
+    battleId,
+    roundNo,
+    slotId: forgedSlotId,
+    lie: z.union([z.strictObject({ text: answerText }), forgedScore, forgedBenchPick]),
+  }),
   z.object({ clientMsgId, battleId, roundNo, clean: z.literal(true) }),
 ]);
 /** `forged:lens` and `forged:clean` carry nothing but the round. */
@@ -107,7 +119,7 @@ export const forgedAccuseCommand = z.object({
   battleId,
   roundNo,
   slotId: forgedSlotId,
-  truth: z.strictObject({ text: answerText }),
+  truth: z.union([z.strictObject({ text: answerText }), forgedScore]),
 });
 /** EXCLUSIVE (08 §23.3): the slot is checked by the rules (`INVALID_SLOT`); texts are judged only at the reveal. */
 export const exclusivePickCommand = z.object({ clientMsgId, battleId, roundNo, list: z.number().int().min(0).max(2) });

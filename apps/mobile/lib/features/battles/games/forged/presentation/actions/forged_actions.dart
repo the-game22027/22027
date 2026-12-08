@@ -1,10 +1,12 @@
 import 'package:the_game/core/json/entity_ref_reader.dart';
 import 'package:the_game/core/json/json_object_reader.dart';
+import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_round.dart';
+import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
 
 /// What the server said about a forge (`WEBSOCKET.md` §3, `forged:forge`).
 enum ForgedForgeOutcome {
@@ -16,6 +18,9 @@ enum ForgedForgeOutcome {
   /// Not a player of that team in that match (or not on the bench for a starter).
   lieNotInMatch,
   lieIsTheTruth,
+
+  /// A bench player of another line: a starter is replaced in his own line.
+  wrongPosition,
   notForgeable,
   noToolLeft,
 
@@ -31,10 +36,16 @@ class ForgedActions {
   final RoundCommandSender _sender;
 
   /// `forged:forge`: a typed lie for [slotId] on the card going to your rival.
-  Future<ForgedForgeOutcome> forgeName(String slotId, String text) async {
+  Future<ForgedForgeOutcome> forgeName(String slotId, String text) =>
+      _forgeWith(slotId, {'text': text});
+
+  Future<ForgedForgeOutcome> _forgeWith(
+    String slotId,
+    Map<String, Object?> lie,
+  ) async {
     final result = await _sender.sendRoundCommand('forged:forge', {
       'slotId': slotId,
-      'lie': {'text': text},
+      'lie': lie,
     });
     final round = _sender.currentRound;
     if (result case BattleCommandAccepted(
@@ -56,6 +67,17 @@ class ForgedActions {
     }
     return _readForgeOutcome(result);
   }
+
+  /// `forged:forge` with a player picked on the card, by id, never typed: the bench player who
+  /// comes on for a starter, or the starter who takes the captain's armband.
+  Future<ForgedForgeOutcome> forgePlayer(String slotId, EntityRef player) =>
+      _forgeWith(slotId, {'entityId': player.entityId});
+
+  /// `forged:forge` for the score (slot `SC`): two whole numbers, the fake result of the match.
+  Future<ForgedForgeOutcome> forgeScore(int home, int away) =>
+      _forgeWith(forgedScoreSlotId, {
+        'score': {'home': home, 'away': away},
+      });
 
   /// `forged:forge { clean: true }` («سيبه نضيف»): the card goes to your rival unchanged.
   Future<ForgedForgeOutcome> sendCardClean() async {
@@ -103,6 +125,15 @@ class ForgedActions {
         'truth': {'text': truth},
       });
 
+  /// `forged:accuse` for the score: it is fake and the real result is [home] - [away].
+  Future<BattleCommandResult> accuseScore(int home, int away) =>
+      _sendVerdict(ForgedVerdictKind.accuse, 'forged:accuse', {
+        'slotId': forgedScoreSlotId,
+        'truth': {
+          'score': {'home': home, 'away': away},
+        },
+      });
+
   /// `forged:clean`: the card forged for you is clean.
   Future<BattleCommandResult> callCardClean() =>
       _sendVerdict(ForgedVerdictKind.clean, 'forged:clean', {});
@@ -128,6 +159,7 @@ class ForgedActions {
             ForgedForgeOutcome.captainCannotBeSwapped,
           'LIE_NOT_IN_MATCH' => ForgedForgeOutcome.lieNotInMatch,
           'LIE_IS_THE_TRUTH' => ForgedForgeOutcome.lieIsTheTruth,
+          'WRONG_POSITION' => ForgedForgeOutcome.wrongPosition,
           'NOT_FORGEABLE' => ForgedForgeOutcome.notForgeable,
           'NO_TOOL_LEFT' => ForgedForgeOutcome.noToolLeft,
           _ => ForgedForgeOutcome.refused,

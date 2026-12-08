@@ -26,7 +26,7 @@ ForgedLineup _lineup(
   bool isAr,
   List<(String, String, int)> starters,
   int captain,
-  List<(String, String)> bench,
+  List<(String, String, String)> bench,
 ) => ForgedLineup(
   starters: [
     for (final (index, entry) in starters.indexed)
@@ -39,8 +39,13 @@ ForgedLineup _lineup(
       ),
   ],
   bench: [
-    for (final (index, name) in bench.indexed)
-      forgedName('$prefix-bench-$index', isAr, name),
+    for (final (index, entry) in bench.indexed)
+      forgedName('$prefix-bench-$index', isAr, (entry.$1, entry.$2)),
+  ],
+  benchLines: [for (final entry in bench) entry.$3],
+  benchRoles: [
+    for (final entry in bench)
+      const {'DEF': 'LB', 'MID': 'CM', 'FWD': 'CF'}[entry.$3],
   ],
 );
 
@@ -56,7 +61,11 @@ ForgedCard forgedSampleCard(bool isAr) {
       ('رونالدو', 'Ronaldo', 7),
     ],
     0,
-    const [('مارسيلو', 'Marcelo'), ('إيسكو', 'Isco'), ('موراتا', 'Morata')],
+    const [
+      ('مارسيلو', 'Marcelo', 'DEF'),
+      ('إيسكو', 'Isco', 'MID'),
+      ('موراتا', 'Morata', 'FWD'),
+    ],
   );
   final away = _lineup(
     'A',
@@ -68,7 +77,7 @@ ForgedCard forgedSampleCard(bool isAr) {
       ('دييجو كوستا', 'Diego Costa', 19),
     ],
     2,
-    const [('أدريان', 'Adrián'), ('سوسا', 'Sosa')],
+    const [('أدريان', 'Adrián', 'FWD'), ('سوسا', 'Sosa', 'MID')],
   );
   EntityRef starter(ForgedLineup side, int index) =>
       side.starters[index].player;
@@ -113,7 +122,7 @@ ForgedCard forgedSampleCard(bool isAr) {
 
 /// The slots the server lets you forge on [forgedSampleCard]: all but the captains' own slots.
 const forgedSampleForgeableSlotIds = [
-  'G0S', 'G1S', 'G1A', 'G2S', 'G2A', 'G3S', 'G4S', //
+  'SC', 'G0S', 'G1S', 'G1A', 'G2S', 'G2A', 'G3S', 'G4S', //
   'H1', 'H2', 'H3', 'A0', 'A1', 'A3', 'HC', 'AC',
 ];
 

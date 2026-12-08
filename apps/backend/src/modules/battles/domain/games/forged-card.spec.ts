@@ -5,16 +5,26 @@ import {
   isCaptainStarterSlot,
   listForgeableSlots,
   listLegalLies,
+  type MatchCard,
 } from './forged-card';
 import { finalCard } from './forged-card.fixtures';
 
 describe('the forgeable slots of a card (08 §26.2)', () => {
   it('lists each goal, each non-captain starter and both captains, never an own goal', () => {
     const ids = listForgeableSlots(finalCard()).map((slot) => slot.slotId);
-    expect(ids).toEqual(expect.arrayContaining(['G0S', 'G1S', 'G1A', 'H1', 'A3', 'HC', 'AC']));
-    expect(ids).not.toContain('G0A');
+    expect(ids).toEqual(expect.arrayContaining(['SC', 'G0S', 'G1S', 'H1', 'A3', 'HC', 'AC']));
+    expect(ids).not.toContain('G1A');
     expect(ids).not.toContain('G2S');
     expect(ids).not.toContain('H0');
+  });
+
+  it('forges the score through its own slot: a home-away text, no list of legal lies', () => {
+    const slot = findForgeableSlot(finalCard(), 'SC');
+    expect(slot).toMatchObject({ part: 'GOALS', truthId: '0-2' });
+    if (!slot) throw new Error('no score slot');
+    expect(listLegalLies(finalCard(), slot)).toEqual([]);
+    expect(applyLieToCard(finalCard(), slot, '3-2').score).toEqual({ home: 3, away: 2 });
+    expect(finalCard().score).toEqual({ home: 0, away: 2 });
   });
 
   it('knows the captain starter slot cannot be swapped', () => {
@@ -31,11 +41,11 @@ describe('legal lies (08 §26.3 step 2)', () => {
   };
 
   it('takes a goal lie from the goal team squad (including unshown starters), never the truth', () => {
-    expect(findLieRule(slot('G1A'))).toEqual({ squad: 'SQUAD', side: 'AWAY', notIds: ['a1'] });
-    const lies = listLegalLies(finalCard(), slot('G1A'));
-    expect(lies).toContain('aBench');
+    expect(findLieRule(slot('G1S'))).toEqual({ squad: 'SQUAD', side: 'AWAY', notIds: ['aBench'] });
+    const lies = listLegalLies(finalCard(), slot('G1S'));
+    expect(lies).not.toContain('aBench');
+    expect(lies).toContain('a1');
     expect(lies).toContain('aOther');
-    expect(lies).not.toContain('a1');
     expect(lies).not.toContain('h2');
   });
 
@@ -59,8 +69,8 @@ describe('the card the investigator sees', () => {
   };
 
   it('changes exactly one goal name', () => {
-    const forged = lieOn('G1A', 'aOther');
-    expect(forged.goals[1]?.assistId).toBe('aOther');
+    const forged = lieOn('G1S', 'aOther');
+    expect(forged.goals[1]?.scorerId).toBe('aOther');
     expect(forged.goals[0]).toEqual(finalCard().goals[0]);
     expect(forged.lineups).toEqual(finalCard().lineups);
   });
@@ -82,5 +92,40 @@ describe('the card the investigator sees', () => {
     if (!slot) throw new Error('no slot');
     applyLieToCard(card, slot, 'a3');
     expect(card).toEqual(finalCard());
+  });
+});
+
+describe('a swapped starter stays in his line (08 §26.3)', () => {
+  const lined = (): MatchCard => {
+    const card = finalCard();
+    const lines = ['GK', 'DEF', 'MID', 'FWD'];
+    card.lineups.HOME.starters = card.lineups.HOME.starters.map((starter, index) => ({
+      ...starter,
+      line: lines[index],
+    }));
+    card.lineups.HOME.benchLines = ['FWD', 'DEF'];
+    return card;
+  };
+
+  it('offers only the bench players of the starter line', () => {
+    const defender = findForgeableSlot(lined(), 'H1');
+    const forward = findForgeableSlot(lined(), 'H3');
+    if (!defender || !forward) throw new Error('no starter slot');
+    expect(listLegalLies(lined(), defender)).toEqual(['hBench2']);
+    expect(listLegalLies(lined(), forward)).toEqual(['hBench']);
+  });
+
+  it('never shuts out a bench player whose line is unknown', () => {
+    const card = lined();
+    card.lineups.HOME.benchLines = [null, 'DEF'];
+    const forward = findForgeableSlot(card, 'H3');
+    if (!forward) throw new Error('no starter slot');
+    expect(listLegalLies(card, forward)).toEqual(['hBench']);
+  });
+
+  it('keeps the whole bench for a card without lines (an older bundle)', () => {
+    const slot = findForgeableSlot(finalCard(), 'H1');
+    if (!slot) throw new Error('no starter slot');
+    expect(listLegalLies(finalCard(), slot)).toEqual(['hBench', 'hBench2']);
   });
 });

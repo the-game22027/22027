@@ -80,13 +80,38 @@ void main() {
       harness.socket.answerCommand = (_, _) =>
           const BattleCommandRejected('LIE_NOT_IN_MATCH');
       await tester.tap(
-        find.bySemanticsLabel(isAr ? 'صانع الهدف: مودريتش' : 'Assist: Modrić'),
+        find.bySemanticsLabel(isAr ? 'صاحب الهدف: راموس' : 'Scorer: Ramos'),
       );
       await tester.pump();
       await tester.enterText(find.byType(TextField), isAr ? 'ميسي' : 'Messi');
       await tester.tap(find.text(isAr ? 'زوّر' : 'Forge'));
       await tester.pump(const Duration(milliseconds: 50));
       await matches('forge_rejected');
+    });
+
+    testWidgets('ForgedScore: the score picked to be forged ($lang)', (
+      tester,
+    ) async {
+      final harness = await pumpLiveForgedScreen(tester, locale: locale);
+      await startForgedSampleRound(tester, harness, isArabic: isAr);
+      await tester.tap(
+        find.bySemanticsLabel(isAr ? 'النتيجة: 4-1' : 'Score: 4-1'),
+      );
+      await tester.pump();
+      await matches('forge_score');
+    });
+
+    testWidgets('ForgedSwap: a bench player picked to come on ($lang)', (
+      tester,
+    ) async {
+      final harness = await pumpLiveForgedScreen(tester, locale: locale);
+      await startForgedSampleRound(tester, harness, isArabic: isAr);
+      final isco = find.bySemanticsLabel(isAr ? 'نزّل إيسكو' : 'Bring on Isco');
+      await tester.ensureVisible(isco);
+      await tester.pump();
+      await tester.tap(isco);
+      await tester.pump();
+      await matches('forge_swap');
     });
 
     testWidgets('ForgedForge after you forged ($lang)', (tester) async {
