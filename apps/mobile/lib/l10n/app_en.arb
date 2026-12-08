@@ -7558,6 +7558,8 @@
   "@forgedKindScore": {"description": "N15 FORGED, forging the score."},
   "forgedBench": "Bench",
   "@forgedBench": {"description": "N15 FORGED, forging the score."},
+  "forgedArmbandPicked": "The armband is on {name}. Tap the starter who takes it, or drag the C onto him.",
+  "@forgedArmbandPicked": {"description": "N15 FORGED, moving the captain armband.", "placeholders": {"name": {"type": "String"}}},
   "forgedBenchHint": "Drag a bench player onto a starter of his line, or tap the swap button",
   "@forgedBenchHint": {"description": "N15 FORGED, swapping a starter from the bench."},
   "forgedBenchPicked": "{name} is ready to come on. Tap the starter of his line who goes off.",

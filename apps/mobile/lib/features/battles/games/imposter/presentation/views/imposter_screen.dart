@@ -13,7 +13,7 @@ import 'package:the_game/features/battles/games/imposter/presentation/widgets/im
 import 'package:the_game/features/battles/games/imposter/presentation/widgets/imposter_live_view.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Live screen of `IMPOSTER` (المندس, `08` §18): the round (`ImposterPlay`) and its result
+/// Live screen of `IMPOSTER` (الإمبوستر, `08` §18): the round (`ImposterPlay`) and its result
 /// (`ImposterResult`). It sends clues, votes and the last guess, and shows what the server sent
 /// back; the role card and the feed line are the only things it keeps itself.
 class ImposterScreen extends ConsumerStatefulWidget {

@@ -22,6 +22,7 @@ class ForgedForgeBar extends StatelessWidget {
     required this.rivalName,
     required this.selectedSlotId,
     required this.isStarterPicked,
+    required this.isArmbandPicked,
     required this.benchPick,
     required this.error,
     required this.totalTime,
@@ -37,6 +38,9 @@ class ForgedForgeBar extends StatelessWidget {
   final String rivalName;
   final String? selectedSlotId;
   final bool isStarterPicked;
+
+  /// The captain's armband is picked: it moves to a tapped starter, nothing is typed.
+  final bool isArmbandPicked;
   final ForgedBenchPlayer? benchPick;
   final String? error;
   final Duration? totalTime;
@@ -78,6 +82,11 @@ class ForgedForgeBar extends StatelessWidget {
       return swapPanel(l10n.forgedBenchPicked(bench.player.name));
     }
     final slotId = selectedSlotId;
+    if (slotId != null && isArmbandPicked) {
+      return swapPanel(
+        l10n.forgedArmbandPicked(card.findNameOfSlot(slotId)?.name ?? ''),
+      );
+    }
     if (slotId != null && isStarterPicked) {
       return swapPanel(
         l10n.forgedStarterPicked(card.findNameOfSlot(slotId)?.name ?? ''),

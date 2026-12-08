@@ -19,8 +19,10 @@ class ForgedBenchChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final swap = this.swap;
-    final canMove = swap != null && bench.line != null;
-    final isOpen = swap == null || (canMove && swap.isLineOpen(bench.line));
+    final canMove = swap != null;
+    final isOpen =
+        swap == null ||
+        (swap.armbandSide == null && swap.isLineOpen(bench.line));
     final isPicked = swap?.picked?.player.entityId == bench.player.entityId;
     final chip = _look(context, isPicked: isPicked, canMove: canMove);
     if (!canMove) return chip;

@@ -9,13 +9,13 @@ import 'package:the_game/features/battles/games/forged/domain/models/forged_card
 import 'package:the_game/features/battles/games/forged/domain/models/forged_round.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
 import 'package:the_game/features/battles/games/forged/presentation/actions/forged_actions.dart';
+import 'package:the_game/features/battles/games/forged/presentation/views/forged_forge_picking.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_bench_swap.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_view.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_forge_bar.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_play_body.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_status_strip.dart';
-import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_texts.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_world.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -42,78 +42,8 @@ class ForgedForgeView extends StatefulWidget {
   State<ForgedForgeView> createState() => _ForgedForgeViewState();
 }
 
-class _ForgedForgeViewState extends State<ForgedForgeView> {
-  String? _selectedSlotId;
-  ForgedBenchPlayer? _benchPick;
-  String? _error;
-
-  ForgedStarter? _starterOf(String slotId) => ForgedTeam.values
-      .expand((team) => widget.card.lineupOf(team).starters)
-      .where((starter) => starter.slotId == slotId)
-      .firstOrNull;
-
-  /// A tapped name: with a bench player picked, the starter he replaces; the captain's name is
-  /// his armband; anything else is picked for typing.
-  void _pick(String tapped) {
-    if (_benchPick case final bench? when _starterOf(tapped) != null) {
-      _swap(tapped, bench);
-      return;
-    }
-    final captainTeam = ForgedTeam.values
-        .where((team) => findCaptainStarterSlotId(widget.card, team) == tapped)
-        .firstOrNull;
-    final slotId = captainTeam == null
-        ? tapped
-        : ForgedCard.captainSlotIdOf(captainTeam);
-    setState(() {
-      _selectedSlotId = _selectedSlotId == slotId ? null : slotId;
-      _benchPick = null;
-      _error = null;
-    });
-  }
-
-  /// The substitute button on a bench player: with a starter picked, he comes on for him;
-  /// otherwise he waits for the starter (tapping him again lets him go).
-  void _pickBench(ForgedBenchPlayer bench) {
-    final starter = _selectedSlotId == null
-        ? null
-        : _starterOf(_selectedSlotId!);
-    if (starter != null) {
-      _swap(starter.slotId, bench);
-      return;
-    }
-    setState(() {
-      final isSame = _benchPick?.player.entityId == bench.player.entityId;
-      _benchPick = isSame ? null : bench;
-      _selectedSlotId = null;
-      _error = null;
-    });
-  }
-
-  void _cancel() => setState(() {
-    _selectedSlotId = null;
-    _benchPick = null;
-    _error = null;
-  });
-
-  Future<void> _settle(Future<ForgedForgeOutcome> sent, String slotId) async {
-    final outcome = await sent;
-    if (!mounted) return;
-    final error = ForgedTexts.of(
-      context,
-    ).forgeError(outcome, widget.card, slotId);
-    setState(() {
-      _error = error;
-      if (error == null) {
-        _selectedSlotId = null;
-        _benchPick = null;
-      }
-    });
-  }
-
-  void _swap(String slotId, ForgedBenchPlayer bench) =>
-      _settle(widget.actions.forgeFromBench(slotId, bench.player), slotId);
-
+class _ForgedForgeViewState extends State<ForgedForgeView>
+    with ForgedForgePicking {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -125,7 +55,7 @@ class _ForgedForgeViewState extends State<ForgedForgeView> {
       (id) => id != widget.battle.youParticipantId,
     );
     final forgeMs = (widget.battle.publicConfig['forgeMs'] as num?)?.toInt();
-    final selected = myForge == null ? _selectedSlotId : null;
+    final selected = myForge == null ? selectedSlotId : null;
     final marks = ForgedCardMarks(
       selectedSlotId: myForge?.slotId ?? selected,
       shownNames: {
@@ -137,15 +67,17 @@ class _ForgedForgeViewState extends State<ForgedForgeView> {
         for (final team in ForgedTeam.values)
           ?findCaptainStarterSlotId(card, team),
       },
-      onTapSlot: myForge == null ? _pick : null,
+      onTapSlot: myForge == null ? pickSlot : null,
       benchSwap: myForge == null
           ? ForgedBenchSwap(
-              picked: _benchPick,
+              picked: benchPick,
               startersLine: selected == null
                   ? null
-                  : _starterOf(selected)?.line,
-              onPickBench: _pickBench,
-              onSwap: _swap,
+                  : findStarterOf(selected)?.line,
+              armbandSide: armbandSide,
+              onPickBench: pickBench,
+              onSwap: swapFromBench,
+              onMoveArmband: dropArmband,
             )
           : null,
     );
@@ -178,15 +110,18 @@ class _ForgedForgeViewState extends State<ForgedForgeView> {
         card: card,
         rivalName: rival,
         selectedSlotId: selected,
-        isStarterPicked: selected != null && _starterOf(selected) != null,
-        benchPick: myForge == null ? _benchPick : null,
-        error: _error,
+        isStarterPicked: selected != null && findStarterOf(selected) != null,
+        isArmbandPicked: armbandSide != null && myForge == null,
+        benchPick: myForge == null ? benchPick : null,
+        error: forgeError,
         totalTime: forgeMs == null ? null : Duration(milliseconds: forgeMs),
         onForgeName: (slotId, text) =>
-            _settle(widget.actions.forgeName(slotId, text), slotId),
-        onForgeScore: (home, away) =>
-            _settle(widget.actions.forgeScore(home, away), forgedScoreSlotId),
-        onCancel: _cancel,
+            settleForge(widget.actions.forgeName(slotId, text), slotId),
+        onForgeScore: (home, away) => settleForge(
+          widget.actions.forgeScore(home, away),
+          forgedScoreSlotId,
+        ),
+        onCancel: cancelPick,
         onSendClean: widget.actions.sendCardClean,
       ),
     );

@@ -85,4 +85,36 @@ void main() {
       expect(payload['lie'], {'entityId': 'H-bench-2'});
     },
   );
+
+  testWidgets('the armband moves to the starter tapped after the captain', (
+    tester,
+  ) async {
+    final harness = await pumpLiveForgedScreen(tester);
+    await startForgedSampleRound(tester, harness, isArabic: false);
+    harness.socket.answerCommand = (_, _) => const BattleCommandAccepted({
+      'accepted': true,
+      'data': {
+        'slotId': 'HC',
+        'part': 'CAPTAIN',
+        'lie': {'entityId': 'H-3', 'name': 'Ronaldo'},
+      },
+    });
+
+    final casillas = find.bySemanticsLabel('Starter: Casillas');
+    await tester.ensureVisible(casillas);
+    await tester.pump();
+    await tester.tap(casillas);
+    await tester.pump();
+    expect(
+      find.textContaining('The armband is on Casillas', findRichText: true),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.bySemanticsLabel('Starter: Ronaldo'));
+    await tester.pump(const Duration(milliseconds: 50));
+    final (event, payload) = harness.socket.sentCommands.last;
+    expect(event, 'forged:forge');
+    expect(payload['slotId'], 'HC');
+    expect(payload['lie'], {'entityId': 'H-3'});
+  });
 }

@@ -68,10 +68,10 @@ class ForgedActions {
     return _readForgeOutcome(result);
   }
 
-  /// `forged:forge` for a starter: the bench player who comes on instead, by id (dragged or
-  /// picked with the substitute button), never typed.
-  Future<ForgedForgeOutcome> forgeFromBench(String slotId, EntityRef bench) =>
-      _forgeWith(slotId, {'entityId': bench.entityId});
+  /// `forged:forge` with a player picked on the card, by id, never typed: the bench player who
+  /// comes on for a starter, or the starter who takes the captain's armband.
+  Future<ForgedForgeOutcome> forgePlayer(String slotId, EntityRef player) =>
+      _forgeWith(slotId, {'entityId': player.entityId});
 
   /// `forged:forge` for the score (slot `SC`): two whole numbers, the fake result of the match.
   Future<ForgedForgeOutcome> forgeScore(int home, int away) =>

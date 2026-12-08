@@ -1,4 +1,5 @@
 import 'package:the_game/core/models/entity_ref.dart';
+import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 
 /// A bench player as the forger can bring him on: who he is and his line.
 class ForgedBenchPlayer {
@@ -15,9 +16,16 @@ class ForgedBenchSwap {
   const ForgedBenchSwap({
     required this.onPickBench,
     required this.onSwap,
+    required this.onMoveArmband,
     this.picked,
     this.startersLine,
+    this.armbandSide,
   });
+
+  /// Set while the captain's armband is picked: it moves to another starter of this side,
+  /// tapped or with the «C» dragged onto him; the bench is closed.
+  final ForgedTeam? armbandSide;
+  final void Function(String starterSlotId) onMoveArmband;
 
   /// The bench player picked with the substitute button, waiting for a starter.
   final ForgedBenchPlayer? picked;
@@ -31,5 +39,15 @@ class ForgedBenchSwap {
   /// The line that is open right now, or null when any line is.
   String? get openLine => picked?.line ?? startersLine;
 
-  bool isLineOpen(String? line) => openLine == null || openLine == line;
+  /// A line is open when nothing narrows it, or it is the open one. A player without a known
+  /// line (an older bundle) is never shut out: the server judges him.
+  bool isLineOpen(String? line) =>
+      openLine == null || line == null || openLine == line;
+}
+
+/// What the «C» carries when it is dragged: the armband of one side.
+class ForgedArmband {
+  const ForgedArmband(this.side);
+
+  final ForgedTeam side;
 }

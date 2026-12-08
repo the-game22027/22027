@@ -87,7 +87,6 @@ class ForgedLineupSection extends StatelessWidget {
           ForgedSwapTarget(
             starter: starter,
             swap: marks.benchSwap,
-            canSwap: !starter.isCaptain,
             child: ForgedLineupRow(
               lineLabel: labels[line]!,
               number: starter.shirtNumber,

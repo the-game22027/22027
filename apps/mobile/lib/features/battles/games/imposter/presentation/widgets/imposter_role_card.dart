@@ -6,7 +6,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The role card at the start of a round (`ImposterRole`, `ImposterYouAre`): the secret player,
-/// or "إنت المندس". It stays until you tap "تمام" or your clue turn comes.
+/// or "إنت الإمبوستر". It stays until you tap "تمام" or your clue turn comes.
 class ImposterRoleCard extends StatelessWidget {
   const ImposterRoleCard({
     required this.isImposter,
