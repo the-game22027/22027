@@ -60,4 +60,31 @@ void main() {
     expect(find.byType(FloodlightSafeArea), findsNothing);
     expect(tester.getTopLeft(find.byType(Align)).dy, 0);
   });
+
+  testWidgets('consumed bottom keyboard inset is removed for descendants', (
+    tester,
+  ) async {
+    double? childBottomInset;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(390, 844),
+          viewInsets: EdgeInsets.only(bottom: 300),
+        ),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: WorldScaffold(
+            world: const SizedBox.expand(),
+            body: Builder(
+              builder: (context) {
+                childBottomInset = MediaQuery.viewInsetsOf(context).bottom;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(childBottomInset, 0);
+  });
 }

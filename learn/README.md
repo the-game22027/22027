@@ -252,3 +252,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/never-take-a-url-others-will-load](backend/never-take-a-url-others-will-load.md) | M2 | The client may not choose a URL that other players' phones fetch |
 | [backend/accept-an-upload-safely](backend/accept-an-upload-safely.md) | M2 | Decode, rebuild and rename an upload; cap the size while reading |
 | [database/wikidata-qualifiers](database/wikidata-qualifiers.md) | N16 | Qualifiers (`pq:P1351`, `pq:P1350`) hang league goals and appearances on one club spell; filter missing or impossible values before summing |
+| [mobile/consume-keyboard-insets-once](mobile/consume-keyboard-insets-once.md) | M2 | Only one layer should subtract `viewInsets.bottom`, then call `MediaQuery.removeViewInsets` for descendants |
