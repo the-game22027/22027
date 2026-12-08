@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Battle top bar · منتصف الليل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 120px; box-sizing: border-box; padding: 52px 20px 0; display: flex; justify-content: space-between; align-items: flex-start; font-family: 'Readex Pro', sans-serif; color: #F2F5FB">
+  <div style="display: flex; align-items: center; gap: 10px; width: 120px">
+    <span style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; background: #1F2944; border: {{ meRing }}; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #2EF2A6">أس</span>
+    <span style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; font-weight: 500; color: #8F9AB6">{{ meName }}</span>
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 24px; line-height: 1; color: #2EF2A6">{{ meScore }}</span>
+    </span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 2px">
+    <span style="font-size: 13px; font-weight: 600">{{ game }}</span>
+    <span style="font-size: 12px; color: #8F9AB6">{{ round }}</span>
+    <span aria-label="{{ segmentsLabel }}" style="display: flex; gap: 4px">
+      <sc-for list="{{ segments }}" as="segment" hint-placeholder-count="3">
+        <span style="width: 16px; height: 4px; border-radius: 2px; background: {{ segment.color }}"></span>
+      </sc-for>
+    </span>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 120px">
+    <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0">
+      <span style="display: inline-flex; align-items: center; gap: 4px; max-width: 100%">
+        <sc-if value="{{ rivalBot }}" hint-placeholder-val="{{ false }}">
+          <span style="flex: none; padding: 1px 5px; border-radius: 999px; background: #161E36; border: 1px solid rgba(255,162,76,0.45); font-size: 9px; font-weight: 600; color: #FFA24C">بوت</span>
+        </sc-if>
+        <span style="font-size: 12px; font-weight: 500; color: #8F9AB6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ rivalName }}</span>
+      </span>
+      <span style="font-family: Oswald, sans-serif; font-weight: 700; font-size: 24px; line-height: 1; color: #FFA24C">{{ rivalScore }}</span>
+    </span>
+    <span style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; background: #1F2944; border: {{ rivalRing }}; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #FFA24C">{{ rivalInitials }}</span>
+  </div>
+<p style="margin: 0; position: absolute; left: 88px; top: 16px">https://claude.com/product/design</p></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"turn":{"editor":"enum","options":["none","me","rival"],"default":"none"},"game":{"editor":null},"round":{"editor":null},"segmentNo":{"editor":null},"meScore":{"editor":null},"rivalScore":{"editor":null},"rivalBot":{"editor":"boolean","default":false},"rivalName":{"editor":null},"rivalInitials":{"editor":null},"$preview":{"width":390,"height":120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const turn = this.props.turn ?? 'none';
+    const segmentNo = Number(this.props.segmentNo ?? 1);
+    const rivalBot = !!(this.props.rivalBot ?? false);
+    const segments = [1, 2, 3].map((n) => ({ color: n < segmentNo ? '#8F9AB6' : n === segmentNo ? '#2EF2A6' : 'rgba(226,233,250,0.16)' }));
+    return {
+      meName: 'أنت',
+      rivalName: this.props.rivalName ?? (rivalBot ? 'البوت المحترف' : 'كريم سامي'),
+      rivalInitials: this.props.rivalInitials ?? (rivalBot ? 'بوت' : 'ك س'),
+      rivalBot,
+      meScore: this.props.meScore ?? '0',
+      rivalScore: this.props.rivalScore ?? '0',
+      game: this.props.game ?? 'البازر',
+      round: this.props.round ?? 'الجولة 1 من 3',
+      segments,
+      segmentsLabel: 'الفقرة ' + segmentNo + ' من 3',
+      meRing: turn === 'me' ? '2px solid #2EF2A6' : '2px solid transparent',
+      rivalRing: turn === 'rival' ? '2px solid #FFA24C' : '2px solid transparent',
+    };
+  }
+}
+</script>
+</body>
+</html>
