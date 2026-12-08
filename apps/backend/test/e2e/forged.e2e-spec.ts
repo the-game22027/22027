@@ -123,7 +123,9 @@ describe('FORGED against the bot (e2e, 08 §26)', () => {
     );
     if (!truth) throw new Error('a card');
     expect(forgeEvent.data['forgeableSlotIds']).not.toContain('H0');
-    expect(forgeEvent.data['forgeableSlotIds']).toEqual(expect.arrayContaining(['G1S', 'G1A', 'H3', 'HC', 'AC']));
+    // The score is a slot; the assister is never shown nor forged (08 §26.2).
+    expect(forgeEvent.data['forgeableSlotIds']).toEqual(expect.arrayContaining(['SC', 'G1S', 'H3', 'HC', 'AC']));
+    expect(forgeEvent.data['forgeableSlotIds']).not.toContain('G1A');
 
     const forge = (slotId: string, text: string) =>
       player.send('forged:forge', { battleId, roundNo, slotId, lie: { text } });
@@ -139,10 +141,15 @@ describe('FORGED against the bot (e2e, 08 §26)', () => {
       accepted: false,
       code: 'LIE_NOT_IN_MATCH',
     });
-    expect(await forge('G1A', truth.away.starters[1]?.names.en ?? '')).toMatchObject({
-      accepted: false,
-      code: 'LIE_IS_THE_TRUTH',
-    });
+    const realScore = (forgeEvent.data['card'] as { score: { home: number; away: number } }).score;
+    expect(
+      await player.send('forged:forge', {
+        battleId,
+        roundNo,
+        slotId: 'SC',
+        lie: { score: { home: realScore.home, away: realScore.away } },
+      }),
+    ).toMatchObject({ accepted: false, code: 'LIE_IS_THE_TRUTH' });
     const lie = truth.home.bench[1]?.names.en ?? '';
     expect(await forge('H3', lie)).toMatchObject({
       accepted: true,

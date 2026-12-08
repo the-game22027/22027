@@ -115,6 +115,14 @@ describe('a swapped starter stays in his line (08 §26.3)', () => {
     expect(listLegalLies(lined(), forward)).toEqual(['hBench']);
   });
 
+  it('never shuts out a bench player whose line is unknown', () => {
+    const card = lined();
+    card.lineups.HOME.benchLines = [null, 'DEF'];
+    const forward = findForgeableSlot(card, 'H3');
+    if (!forward) throw new Error('no starter slot');
+    expect(listLegalLies(card, forward)).toEqual(['hBench']);
+  });
+
   it('keeps the whole bench for a card without lines (an older bundle)', () => {
     const slot = findForgeableSlot(finalCard(), 'H1');
     if (!slot) throw new Error('no starter slot');

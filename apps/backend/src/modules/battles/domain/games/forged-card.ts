@@ -120,14 +120,18 @@ export function findLieRule(slot: CardSlot): LieRule {
 }
 
 /**
- * The bench players who may replace the starter of `slot`: those of his line (08 §26.3). When the card has no lines
- * (an older bundle), the whole bench.
+ * The bench players who may replace the starter of `slot`: those of his line (08 §26.3), and those whose line is
+ * unknown (an older bundle has none).
  */
 export function listBenchOfSameLine(card: MatchCard, slot: CardSlot): string[] {
   const side = card.lineups[slot.side];
   const line = side.starters[Number(slot.slotId.slice(1))]?.line;
-  if (!line || !side.benchLines) return side.benchIds;
-  return side.benchIds.filter((_, index) => side.benchLines?.[index] === line);
+  if (!line) return side.benchIds;
+  // A bench player whose line the source does not know is never shut out.
+  return side.benchIds.filter((_, index) => {
+    const benchLine = side.benchLines?.[index] ?? null;
+    return benchLine === null || benchLine === line;
+  });
 }
 
 /** The players a lie for this slot may be, on this card (the bot and the forge timeout pick from these). */
