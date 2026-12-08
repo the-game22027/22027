@@ -59,7 +59,11 @@ class WorldScaffold extends StatelessWidget {
           ExcludeSemantics(child: world),
           Padding(
             padding: EdgeInsets.only(bottom: keyboard),
-            child: content,
+            child: MediaQuery.removeViewInsets(
+              context: context,
+              removeBottom: true,
+              child: content,
+            ),
           ),
         ],
       ),

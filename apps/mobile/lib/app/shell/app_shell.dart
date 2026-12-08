@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -91,6 +93,9 @@ class _AppShellState extends ConsumerState<AppShell> {
         navigationShell.goBranch(0);
       },
       child: Scaffold(
+        // Each tab's WorldScaffold handles keyboard insets itself while keeping its world
+        // stationary; letting the shell resize too would squish the world and double-inset tabs.
+        resizeToAvoidBottomInset: false,
         extendBody: true,
         extendBodyBehindAppBar: true,
         endDrawer: const SideMenuFrame(content: SideMenuContent()),
@@ -103,10 +108,14 @@ class _AppShellState extends ConsumerState<AppShell> {
             children: [
               MediaQuery(
                 data: media.copyWith(
-                  // The tabs start under the top bar and end above the floating nav bar.
+                  // The tabs start under the top bar and end above the floating nav bar (or the
+                  // keyboard once it rises above the nav bar, matching MediaQuery.padding rules).
                   padding: media.padding.copyWith(
                     top: AppTopBar.heightOf(context),
-                    bottom: navBarCovered,
+                    bottom: math.max(
+                      0,
+                      navBarCovered - media.viewInsets.bottom,
+                    ),
                   ),
                 ),
                 child: SwipeToOpenMenu(

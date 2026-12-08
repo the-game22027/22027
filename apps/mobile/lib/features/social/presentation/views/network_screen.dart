@@ -20,10 +20,8 @@ import 'package:the_game/features/social/domain/models/social_codes.dart';
 import 'package:the_game/features/social/presentation/view_models/network_view_model.dart';
 import 'package:the_game/features/social/presentation/view_models/social_queries.dart';
 import 'package:the_game/features/social/presentation/view_models/squad_bench_selection.dart';
-import 'package:the_game/features/social/presentation/widgets/network_requests_sections.dart';
+import 'package:the_game/features/social/presentation/widgets/network_body_content.dart';
 import 'package:the_game/features/social/presentation/widgets/network_search_field.dart';
-import 'package:the_game/features/social/presentation/widgets/network_search_results.dart';
-import 'package:the_game/features/social/presentation/widgets/network_squad_summary_card.dart';
 import 'package:the_game/features/social/presentation/widgets/network_states.dart';
 import 'package:the_game/features/social/social_routes.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -45,24 +43,34 @@ class NetworkScreen extends ConsumerStatefulWidget {
 
 class _NetworkScreenState extends ConsumerState<NetworkScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   Timer? _debounce;
 
   @override
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  void _resetScrollToTop() {
+    if (_scrollController.hasClients && _scrollController.offset > 0) {
+      _scrollController.jumpTo(0);
+    }
   }
 
   void _onSearchChanged(String value) {
     _debounce?.cancel();
     final trimmed = value.trim();
+    if (trimmed.isNotEmpty) _resetScrollToTop();
     if (trimmed.length < 2) {
       ref.read(networkViewModelProvider.notifier).updateSearchQuery(trimmed);
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 250), () {
       if (!mounted) return;
+      _resetScrollToTop();
       ref.read(networkViewModelProvider.notifier).updateSearchQuery(trimmed);
     });
   }
@@ -70,6 +78,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
   void _clearSearch() {
     _debounce?.cancel();
     _searchController.clear();
+    _resetScrollToTop();
     ref.read(networkViewModelProvider.notifier).clearSearch();
   }
 
@@ -121,6 +130,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
           );
         },
         child: ListView(
+          controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsetsDirectional.fromSTEB(
             MatchSpacing.screenGutter,
@@ -152,41 +162,26 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
               ),
             ],
             const SizedBox(height: 16),
-            if (state.hasMinimumSearchQuery)
-              NetworkSearchResults(
-                state: state,
-                onRetry: viewModel.retrySearch,
-                onOpenProfile: _openProfile,
-                onSendRequest: (user) =>
-                    _runAction(() => viewModel.sendFriendRequest(user.id)),
-                onAcceptRequest: (id) =>
-                    _runAction(() => viewModel.acceptFriendRequest(id)),
-              )
-            else ...[
-              NetworkRequestsSections(
-                state: state,
-                onRetry: viewModel.refreshRequests,
-                onOpenProfile: _openProfile,
-                onAccept: (id) =>
-                    _runAction(() => viewModel.acceptFriendRequest(id)),
-                onDecline: (id) =>
-                    _runAction(() => viewModel.declineFriendRequest(id)),
-                onCancel: (id, addresseeUserId) => _runAction(
-                  () => viewModel.cancelFriendRequest(
-                    id,
-                    addresseeUserId: addresseeUserId,
-                  ),
+            NetworkBodyContent(
+              state: state,
+              onRetrySearch: viewModel.retrySearch,
+              onRetryRequests: viewModel.refreshRequests,
+              onOpenProfile: _openProfile,
+              onOpenSquad: _openSquad,
+              onSendRequest: (user) =>
+                  _runAction(() => viewModel.sendFriendRequest(user.id)),
+              onAcceptRequest: (id) =>
+                  _runAction(() => viewModel.acceptFriendRequest(id)),
+              onDeclineRequest: (id) =>
+                  _runAction(() => viewModel.declineFriendRequest(id)),
+              onCancelRequest: (id, addresseeUserId) => _runAction(
+                () => viewModel.cancelFriendRequest(
+                  id,
+                  addresseeUserId: addresseeUserId,
                 ),
-                onPlayWithAccepted: _playWithAccepted,
               ),
-              if (state.friends.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                NetworkSquadSummaryCard(
-                  friends: state.friends,
-                  onOpenSquad: _openSquad,
-                ),
-              ],
-            ],
+              onPlayWithAccepted: _playWithAccepted,
+            ),
           ],
         ),
       ),
