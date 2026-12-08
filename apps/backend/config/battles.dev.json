@@ -5,7 +5,8 @@
     "latencyGraceMs": 300,
     "betweenRoundsMs": 3000,
     "betweenSegmentsMs": 5000,
-    "reconnectGraceMs": 20000
+    "reconnectGraceMs": 20000,
+    "continueTimeoutMs": 60000
   },
   "segments": {
     "pointsPerPlayerBeaten": 1

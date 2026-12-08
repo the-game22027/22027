@@ -138,6 +138,14 @@ export class BattlesGateway
     );
   }
 
+  /** «نكمل» between rounds and segments (WEBSOCKET.md §3, 08 §2.5). */
+  @SubscribeMessage('battle:continue')
+  continueToNext(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(readyCommand, body, (command) =>
+      this.engine.continueToNext(command.battleId, userIdOf(socket), socket.id, command.clientMsgId),
+    );
+  }
+
   @SubscribeMessage('battle:rps-pick')
   pickRockPaperScissors(socket: Socket, body: unknown): Promise<Ack> {
     return this.withPayload(rockPaperScissorsPickCommand, body, (command) =>

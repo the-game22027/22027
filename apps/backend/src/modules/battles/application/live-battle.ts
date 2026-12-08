@@ -63,6 +63,12 @@ import { ForgedRoundRunner } from './rounds/forged-round-runner';
 import { RadarRoundRunner } from './rounds/radar-round-runner';
 import { ExclusiveRoundRunner } from './rounds/exclusive-round-runner';
 import { WhoHoldsRoundRunner } from './rounds/who-holds-round-runner';
+import {
+  type ContinueHold,
+  findContinueReleaseAt,
+  markReadyToContinue,
+  openContinueHold,
+} from '../domain/continue-hold';
 import { SiegeRoundRunner } from './rounds/siege-round-runner';
 import { MinesRoundRunner } from './rounds/mines-round-runner';
 import { RevealRoundRunner } from './rounds/reveal-round-runner';
@@ -120,6 +126,8 @@ export class LiveBattle {
   private stopped = false;
   private queue: Promise<unknown> = Promise.resolve();
   private readonly timers = new Map<string, ScheduledTimer>();
+  /** The pause between rounds or segments while players say «نكمل» (08 §2.5), with what runs after it. */
+  private hold: { state: ContinueHold; next: () => Promise<void> } | null = null;
   private readonly acks = new Map<string, Ack>();
   /** Raw points over the whole battle, and in the current segment (08 §19). */
   private readonly scores = new Map<ParticipantId, number>();
@@ -257,6 +265,20 @@ export class LiveBattle {
 
   answer(userId: string, socketId: string, roundNo: number, answer: PlayerAnswer, clientMsgId: string): Promise<Ack> {
     return this.roundCommand(userId, socketId, roundNo, { type: 'ANSWER', answer }, clientMsgId);
+  }
+
+  /** `battle:continue` («نكمل», 08 §2.5): ready for the next round or segment. */
+  continueToNext(userId: string, socketId: string, clientMsgId: string): Promise<Ack> {
+    return this.handleCommand(userId, clientMsgId, async (participant) => {
+      const hold = this.hold;
+      if (!hold) return 'INVALID_STATE';
+      if (participant.activeSocketId !== socketId) return 'NOT_ACTIVE_SOCKET';
+      if (hold.state.readyIds.includes(participant.id)) return null;
+      hold.state = markReadyToContinue(hold.state, participant.id);
+      await this.emitHold();
+      this.releaseHoldIfEveryoneIsReady();
+      return null;
+    });
   }
 
   /** Leaving for good (WEBSOCKET.md §3 `battle:forfeit`): last placement, and the others play on or win. */
@@ -443,6 +465,7 @@ export class LiveBattle {
     }
     await this.runner?.participantLeft(participant.id);
     if (!this.isBeingPlayed()) return;
+    this.releaseHoldIfEveryoneIsReady();
     const active = this.activeParticipants;
     if (!active.some((candidate) => candidate.kind === 'HUMAN')) await this.abandon();
     else if (active.length < 2) await this.completeBattle('FORFEIT');
@@ -495,8 +518,9 @@ export class LiveBattle {
     this.segmentResults.push(results);
     await this.emit('segment:end', () => ({ segmentNo: this.segment.segmentNo, results }));
     if (this.segmentIndex + 1 < this.config.segments.length) {
-      this.schedule('next-segment', new Date(now.getTime() + this.config.engine.betweenSegmentsMs), () =>
-        this.startSegment(this.segmentIndex + 1),
+      const nextSegment = this.segmentIndex + 1;
+      await this.holdThenRun(this.firstRoundIndexOf(nextSegment) + 1, now, this.config.engine.betweenSegmentsMs, () =>
+        this.startSegment(nextSegment),
       );
     } else {
       await this.completeBattle();
@@ -506,6 +530,65 @@ export class LiveBattle {
   /** Not read through a narrowed `this.status`: awaited work may have finished the battle. */
   private isBeingPlayed(): boolean {
     return this.status === 'IN_PROGRESS' || this.status === 'PICKING_FIRST';
+  }
+
+  // ---- the pause between rounds: «نكمل» (08 §2.5, ADR-0042) ----
+
+  /**
+   * Waits `minimumMs`, then runs `next`; with `engine.continueTimeoutMs` set it also waits for every player still in the
+   * battle to say «نكمل», up to that deadline. Bots are ready at once.
+   */
+  private async holdThenRun(
+    nextRoundNo: number,
+    now: Date,
+    minimumMs: number,
+    next: () => Promise<void>,
+  ): Promise<void> {
+    const timeoutMs = this.config.engine.continueTimeoutMs;
+    if (timeoutMs === undefined) {
+      this.schedule('next-round', new Date(now.getTime() + minimumMs), next);
+      return;
+    }
+    const bots = this.activeParticipants.filter((participant) => participant.kind === 'BOT').map((bot) => bot.id);
+    const state = openContinueHold(nextRoundNo, bots, now, minimumMs, timeoutMs);
+    this.hold = { state, next };
+    await this.emitHold();
+    this.schedule('hold-deadline', state.deadlineAt, () => this.releaseHold());
+    this.releaseHoldIfEveryoneIsReady();
+  }
+
+  private releaseHoldIfEveryoneIsReady(): void {
+    const hold = this.hold;
+    if (!hold) return;
+    const stillIn = this.activeParticipants.map((participant) => participant.id);
+    const releaseAt = findContinueReleaseAt(hold.state, stillIn, this.deps.clock.now());
+    if (releaseAt) this.schedule('hold-release', releaseAt, () => this.releaseHold());
+  }
+
+  private async releaseHold(): Promise<void> {
+    const hold = this.hold;
+    if (!hold) return;
+    this.hold = null;
+    this.cancel('hold-deadline');
+    this.cancel('hold-release');
+    if (this.isBeingPlayed()) await hold.next();
+  }
+
+  private async emitHold(): Promise<void> {
+    const hold = this.hold;
+    if (!hold) return;
+    const view = this.holdView();
+    if (view) await this.emit('battle:hold', () => view);
+  }
+
+  private holdView(): Record<string, unknown> | null {
+    const hold = this.hold;
+    if (!hold) return null;
+    return {
+      nextRoundNo: hold.state.nextRoundNo,
+      deadlineAt: hold.state.deadlineAt.toISOString(),
+      readyParticipantIds: hold.state.readyIds,
+    };
   }
 
   // ---- first mover (08 §9.1, ADR-0023) ----
@@ -792,9 +875,10 @@ export class LiveBattle {
     }));
     if (this.status !== 'IN_PROGRESS') return;
     if (this.roundsPlayedInSegment < this.segment.roundCount && !this.hasAnyoneReachedTargetScore()) {
-      this.schedule(
-        'next-round',
-        new Date(now.getTime() + this.config.engine.betweenRoundsMs + (result.holdMs ?? 0)),
+      await this.holdThenRun(
+        this.nextRoundIndex() + 1,
+        now,
+        this.config.engine.betweenRoundsMs + (result.holdMs ?? 0),
         () => this.decideFirstMoverThenStartRound(),
       );
     } else {
@@ -934,6 +1018,7 @@ export class LiveBattle {
       players: this.playersFor(viewer),
       ...this.firstMoverSnapshotFor(viewer),
       ...(this.runner ? { currentRound: this.runner.snapshotFor(viewer) } : {}),
+      ...(this.hold ? { hold: this.holdView() } : {}),
       rounds: this.roundResults,
       scores: this.participants.map((participant) => ({
         participantId: participant.id,

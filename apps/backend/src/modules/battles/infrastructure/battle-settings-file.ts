@@ -446,6 +446,7 @@ const settingsSchema = z
       betweenRoundsMs: z.number().int().nonnegative(),
       betweenSegmentsMs: z.number().int().nonnegative(),
       reconnectGraceMs: positiveMs,
+      continueTimeoutMs: positiveMs.optional(),
     }),
     segments: z.strictObject({
       pointsPerPlayerBeaten: z.number().int().positive(),

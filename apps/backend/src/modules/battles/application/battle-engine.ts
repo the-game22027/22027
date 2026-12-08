@@ -393,6 +393,11 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `battle:continue` («نكمل», 08 §2.5). */
+  continueToNext(battleId: string, userId: string, socketId: string, clientMsgId: string): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) => battle.continueToNext(userId, socketId, clientMsgId));
+  }
+
   pickRockPaperScissors(
     battleId: string,
     userId: string,

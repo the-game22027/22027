@@ -75,6 +75,18 @@ Readiness and `WAITING_READY`; the first-mover phase `PICKING_FIRST` (rock-paper
 
 The engine (`LiveBattle`) owns the battle; one **round runner** per mechanic owns a round. `RevealRoundRunner` serves `BUZZER`, `CAREER` and `WHO_IS_PLAYER`; `GridRoundRunner` serves `GRID`. A runner wraps its pure rules, renders its events per viewer, drives its bot and builds its part of the snapshot. It calls back into the battle to emit, schedule timers, record actions and end the round. Picking the runner from the content's game type is the registry of §2.2; nothing else in the engine looks at the game type.
 
+### 2.5 Nobody is rushed into the next round: «نكمل» (ADR-0042, DEC-107)
+
+Product owner, 2026-12-08: like PES between halves, no round and no segment starts before every player says they are ready.
+
+- After a `round:result` that does not end the segment, and after a `segment:end` that does not end the battle, the engine **holds**. It sends `battle:hold { nextRoundNo, deadlineAt, readyParticipantIds }` to everyone.
+- Each player sends `battle:continue` («نكمل»). Every one is acknowledged and the engine sends `battle:hold` again with the new `readyParticipantIds`, so each player sees who is ready.
+- The next round (or segment) starts as soon as every player still in the battle is ready, but never before the old pause (`betweenRoundsMs` plus the round's reveal hold, `betweenSegmentsMs` between segments), so a reveal is never cut. At `deadlineAt` (`engine.continueTimeoutMs`, 60 s in development) it starts anyway: one player cannot keep the other waiting.
+- Bots are ready at once. A player who left is not waited for; a disconnected player is, until the deadline.
+- `battle:resync` returns the hold in its snapshot (`hold`), so a returning player sees it.
+- With `engine.continueTimeoutMs` absent the engine keeps the old fixed pause (tests and tools).
+- The battle's first round keeps its own `battle:ready` (`WAITING_READY`) and, where configured, rock-paper-scissors.
+
 ## 3. Mechanics
 
 ### 3.1 Reveal and buzz (`BUZZER`, `CAREER`, `WHO_IS_PLAYER`)

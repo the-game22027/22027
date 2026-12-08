@@ -303,6 +303,11 @@ export interface BattleSettings {
     /** The pause after `segment:end` before the next segment starts (08 §19.1). */
     betweenSegmentsMs: number;
     reconnectGraceMs: number;
+    /**
+     * How long the battle waits for every player's «نكمل» between rounds and segments (08 §2.5, DEC-107). Absent:
+     * the fixed pause only.
+     */
+    continueTimeoutMs?: number;
   };
   /** How a segment's places become place points (08 §19.2, DEC-87 b). */
   segments: { pointsPerPlayerBeaten: number };
