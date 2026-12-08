@@ -10,6 +10,8 @@ export type ForgedPart = 'GOALS' | 'LINEUP' | 'CAPTAIN';
 export interface CardStarter {
   playerId: string;
   captain: boolean;
+  /** `GK`, `DEF`, `MID` or `FWD`; a swapped starter must be replaced from the same line. */
+  line?: string;
 }
 
 export interface CardGoal {
@@ -24,7 +26,10 @@ export interface MatchCard {
   /** The final score the header shows; it can be forged (slot `SC`). */
   score: { home: number; away: number };
   goals: CardGoal[];
-  lineups: Record<CardSide, { starters: CardStarter[]; otherStarterIds?: string[]; benchIds: string[] }>;
+  lineups: Record<
+    CardSide,
+    { starters: CardStarter[]; otherStarterIds?: string[]; benchIds: string[]; benchLines?: (string | null)[] }
+  >;
 }
 
 /**
@@ -70,9 +75,7 @@ export function parseScore(text: string): { home: number; away: number } | null 
 }
 
 export function listForgeableSlots(card: MatchCard): CardSlot[] {
-  const slots: CardSlot[] = [
-    { slotId: SCORE_SLOT_ID, part: 'GOALS', side: 'HOME', truthId: formatScore(card.score) },
-  ];
+  const slots: CardSlot[] = [{ slotId: SCORE_SLOT_ID, part: 'GOALS', side: 'HOME', truthId: formatScore(card.score) }];
   card.goals.forEach((goal, index) => {
     if (goal.ownGoal) return;
     slots.push({ slotId: `G${String(index)}S`, part: 'GOALS', side: goal.team, truthId: goal.scorerId });
@@ -116,6 +119,17 @@ export function findLieRule(slot: CardSlot): LieRule {
   }
 }
 
+/**
+ * The bench players who may replace the starter of `slot`: those of his line (08 §26.3). When the card has no lines
+ * (an older bundle), the whole bench.
+ */
+export function listBenchOfSameLine(card: MatchCard, slot: CardSlot): string[] {
+  const side = card.lineups[slot.side];
+  const line = side.starters[Number(slot.slotId.slice(1))]?.line;
+  if (!line || !side.benchLines) return side.benchIds;
+  return side.benchIds.filter((_, index) => side.benchLines?.[index] === line);
+}
+
 /** The players a lie for this slot may be, on this card (the bot and the forge timeout pick from these). */
 export function listLegalLies(card: MatchCard, slot: CardSlot): string[] {
   // Any other score is a legal lie, so there is no list to draw from: a timeout never forges the score.
@@ -125,7 +139,7 @@ export function listLegalLies(card: MatchCard, slot: CardSlot): string[] {
   const starterIds = starters.map((starter) => starter.playerId);
   const pool =
     rule.squad === 'BENCH'
-      ? benchIds
+      ? listBenchOfSameLine(card, slot)
       : rule.squad === 'STARTERS'
         ? starterIds
         : [...starterIds, ...otherStarterIds, ...benchIds];
@@ -145,11 +159,13 @@ export function applyLieToCard(card: MatchCard, slot: CardSlot, lieId: string): 
         starters: card.lineups.HOME.starters.map((s) => ({ ...s })),
         otherStarterIds: [...(card.lineups.HOME.otherStarterIds ?? [])],
         benchIds: [...card.lineups.HOME.benchIds],
+        ...(card.lineups.HOME.benchLines ? { benchLines: [...card.lineups.HOME.benchLines] } : {}),
       },
       AWAY: {
         starters: card.lineups.AWAY.starters.map((s) => ({ ...s })),
         otherStarterIds: [...(card.lineups.AWAY.otherStarterIds ?? [])],
         benchIds: [...card.lineups.AWAY.benchIds],
+        ...(card.lineups.AWAY.benchLines ? { benchLines: [...card.lineups.AWAY.benchLines] } : {}),
       },
     },
   };

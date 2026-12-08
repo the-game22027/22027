@@ -305,9 +305,7 @@ export class ForgedRules {
       action: {
         participantId: from,
         kind: verdict.kind === 'ACCUSE' ? 'FORGED_ACCUSE' : 'FORGED_CLEAN',
-        ...(verdict.kind === 'ACCUSE'
-          ? { answer: answerOf(verdict.slotId, verdict.truthId, text) }
-          : {}),
+        ...(verdict.kind === 'ACCUSE' ? { answer: answerOf(verdict.slotId, verdict.truthId, text) } : {}),
         points: 0,
         at: now,
       },
@@ -331,6 +329,12 @@ export class ForgedRules {
   private findLieRefusal(card: MatchCard, slot: CardSlot, lieId: string): Rejection | null {
     if (lieId === slot.truthId) return reject('LIE_IS_THE_TRUTH');
     if (slot.slotId === SCORE_SLOT_ID) return parseScore(lieId) ? null : reject('LIE_NOT_IN_MATCH');
+    if (
+      slot.part === 'LINEUP' &&
+      card.lineups[slot.side].benchIds.includes(lieId) &&
+      !listLegalLies(card, slot).includes(lieId)
+    )
+      return reject('WRONG_POSITION');
     return listLegalLies(card, slot).includes(lieId) ? null : reject('LIE_NOT_IN_MATCH');
   }
 
@@ -346,9 +350,7 @@ export class ForgedRules {
           action: {
             participantId: forger,
             kind: forge.kind === 'LIE' && forge.auto ? 'TURN_TIMEOUT' : 'FORGED_FORGE',
-            ...(forge.kind === 'LIE'
-              ? { answer: answerOf(forge.slotId, forge.lieId, text) }
-              : {}),
+            ...(forge.kind === 'LIE' ? { answer: answerOf(forge.slotId, forge.lieId, text) } : {}),
             points: 0,
             at: now,
           },

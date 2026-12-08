@@ -306,6 +306,12 @@ def _side(
     )
     if not bench:
         return "no bench player"
+    # 08 §26.3: a swapped starter is replaced by a bench player of the same line, so each bench player keeps his.
+    bench_line_of = {
+        player.player_ref: POSITIONS[player.position][0]
+        for player in lineup.players
+        if not player.starter and player.player_ref is not None and player.position in POSITIONS
+    }
     return {
         "starters": [
             {
@@ -318,6 +324,7 @@ def _side(
         ],
         "otherStarters": other_starters,
         "bench": bench,
+        "benchLines": [bench_line_of.get(ref) for ref in bench],
     }
 
 

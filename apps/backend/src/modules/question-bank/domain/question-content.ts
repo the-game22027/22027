@@ -153,7 +153,10 @@ export interface ForgedCardContent {
   awayLogoUrl?: string | null;
   score: { home: number; away: number; extraTime: boolean; shootout: { home: number; away: number } | null };
   goals: ForgedGoal[];
-  lineups: Record<'home' | 'away', { starters: ForgedStarter[]; otherStarters?: string[]; bench: string[] }>;
+  lineups: Record<
+    'home' | 'away',
+    { starters: ForgedStarter[]; otherStarters?: string[]; bench: string[]; benchLines?: (LineupLine | null)[] }
+  >;
 }
 
 /** The game-specific part of a round (08 §4). Entities are referenced by catalog `externalRef`. */

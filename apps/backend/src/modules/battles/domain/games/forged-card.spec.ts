@@ -5,6 +5,7 @@ import {
   isCaptainStarterSlot,
   listForgeableSlots,
   listLegalLies,
+  type MatchCard,
 } from './forged-card';
 import { finalCard } from './forged-card.fixtures';
 
@@ -91,5 +92,32 @@ describe('the card the investigator sees', () => {
     if (!slot) throw new Error('no slot');
     applyLieToCard(card, slot, 'a3');
     expect(card).toEqual(finalCard());
+  });
+});
+
+describe('a swapped starter stays in his line (08 §26.3)', () => {
+  const lined = (): MatchCard => {
+    const card = finalCard();
+    const lines = ['GK', 'DEF', 'MID', 'FWD'];
+    card.lineups.HOME.starters = card.lineups.HOME.starters.map((starter, index) => ({
+      ...starter,
+      line: lines[index],
+    }));
+    card.lineups.HOME.benchLines = ['FWD', 'DEF'];
+    return card;
+  };
+
+  it('offers only the bench players of the starter line', () => {
+    const defender = findForgeableSlot(lined(), 'H1');
+    const forward = findForgeableSlot(lined(), 'H3');
+    if (!defender || !forward) throw new Error('no starter slot');
+    expect(listLegalLies(lined(), defender)).toEqual(['hBench2']);
+    expect(listLegalLies(lined(), forward)).toEqual(['hBench']);
+  });
+
+  it('keeps the whole bench for a card without lines (an older bundle)', () => {
+    const slot = findForgeableSlot(finalCard(), 'H1');
+    if (!slot) throw new Error('no starter slot');
+    expect(listLegalLies(finalCard(), slot)).toEqual(['hBench', 'hBench2']);
   });
 });

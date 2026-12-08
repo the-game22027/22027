@@ -26,6 +26,8 @@ export interface EngineForgedLineup {
   starters: { playerEntityId: string; shirtNumber: number | null; line: LineupLine; captain: boolean }[];
   otherStarterEntityIds: string[];
   benchEntityIds: string[];
+  /** Each bench player's line, in `benchEntityIds` order; null when the source has none. */
+  benchLines: (LineupLine | null)[];
 }
 
 /** A FORGED card as the engine reads it (08 §26.2). */
@@ -313,6 +315,7 @@ function toEngineForgedCard(
     })),
     otherStarterEntityIds: (card.lineups[side].otherStarters ?? []).map(idOf),
     benchEntityIds: card.lineups[side].bench.map(idOf),
+    benchLines: card.lineups[side].benchLines ?? card.lineups[side].bench.map(() => null),
   });
   return {
     title: keepLocales(card.title, locales),

@@ -472,7 +472,17 @@ export class BattlesGateway
         command.roundNo,
         'clean' in command
           ? { type: 'FORGED_FORGE', slotId: '', clean: true, lie: { text: '' } }
-          : { type: 'FORGED_FORGE', slotId: command.slotId, clean: false, lie: 'score' in command.lie ? { score: command.lie.score } : { text: command.lie.text } },
+          : {
+              type: 'FORGED_FORGE',
+              slotId: command.slotId,
+              clean: false,
+              lie:
+                'score' in command.lie
+                  ? { score: command.lie.score }
+                  : 'entityId' in command.lie
+                    ? { entityId: command.lie.entityId }
+                    : { text: command.lie.text },
+            },
         command.clientMsgId,
       ),
     );
@@ -500,7 +510,11 @@ export class BattlesGateway
         userIdOf(socket),
         socket.id,
         command.roundNo,
-        { type: 'FORGED_ACCUSE', slotId: command.slotId, truth: 'score' in command.truth ? { score: command.truth.score } : { text: command.truth.text } },
+        {
+          type: 'FORGED_ACCUSE',
+          slotId: command.slotId,
+          truth: 'score' in command.truth ? { score: command.truth.score } : { text: command.truth.text },
+        },
         command.clientMsgId,
       ),
     );

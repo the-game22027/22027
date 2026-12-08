@@ -143,6 +143,8 @@ const forgedLineup = z.strictObject({
   ),
   otherStarters: z.array(externalRef).default([]),
   bench: z.array(externalRef),
+  /** Each bench player's line, in `bench` order: a swapped starter is replaced in his own line (08 §26.3). */
+  benchLines: z.array(z.enum(LINEUP_LINES).nullable()).optional(),
 });
 
 const forgedCard = z.strictObject({

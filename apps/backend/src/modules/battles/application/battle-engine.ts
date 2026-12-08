@@ -557,7 +557,12 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     socketId: string,
     roundNo: number,
     command:
-      | { type: 'FORGED_FORGE'; slotId: string; clean: boolean; lie: { text: string } | ForgedScore }
+      | {
+          type: 'FORGED_FORGE';
+          slotId: string;
+          clean: boolean;
+          lie: { text: string } | ForgedScore | { entityId: string };
+        }
       | { type: 'FORGED_LENS' }
       | { type: 'FORGED_ACCUSE'; slotId: string; truth: { text: string } | ForgedScore }
       | { type: 'FORGED_CLEAN' },

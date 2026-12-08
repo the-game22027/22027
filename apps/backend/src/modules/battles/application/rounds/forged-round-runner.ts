@@ -56,14 +56,24 @@ const toMatchCard = (card: EngineForgedCard): MatchCard => ({
   })),
   lineups: {
     HOME: {
-      starters: card.lineups.home.starters.map((s) => ({ playerId: s.playerEntityId, captain: s.captain })),
+      starters: card.lineups.home.starters.map((s) => ({
+        playerId: s.playerEntityId,
+        captain: s.captain,
+        line: s.line,
+      })),
       otherStarterIds: [...card.lineups.home.otherStarterEntityIds],
       benchIds: [...card.lineups.home.benchEntityIds],
+      benchLines: [...card.lineups.home.benchLines],
     },
     AWAY: {
-      starters: card.lineups.away.starters.map((s) => ({ playerId: s.playerEntityId, captain: s.captain })),
+      starters: card.lineups.away.starters.map((s) => ({
+        playerId: s.playerEntityId,
+        captain: s.captain,
+        line: s.line,
+      })),
       otherStarterIds: [...card.lineups.away.otherStarterEntityIds],
       benchIds: [...card.lineups.away.benchEntityIds],
+      benchLines: [...card.lineups.away.benchLines],
     },
   },
 });
@@ -293,7 +303,11 @@ export class ForgedRoundRunner implements RoundRunner {
       return forge && forge.kind === 'LIE'
         ? {
             accepted: true,
-            data: { slotId: forge.slotId, part: forge.part, lie: this.refOfSlotValue(forge.slotId, forge.lieId, viewer) },
+            data: {
+              slotId: forge.slotId,
+              part: forge.part,
+              lie: this.refOfSlotValue(forge.slotId, forge.lieId, viewer),
+            },
           }
         : null;
     }
@@ -395,7 +409,11 @@ export class ForgedRoundRunner implements RoundRunner {
         line: starter.line,
         captain: card.lineups[side].starters[index]?.captain ?? false,
       })),
-      bench: card.lineups[side].benchIds.map(ref),
+      // Each bench player with his line, so the app lets a swap happen only within a line (08 §26.3).
+      bench: card.lineups[side].benchIds.map((id, index) => ({
+        ...ref(id),
+        line: card.lineups[side].benchLines?.[index] ?? null,
+      })),
     });
     return {
       title: stored.title[viewer.locale] ?? '',

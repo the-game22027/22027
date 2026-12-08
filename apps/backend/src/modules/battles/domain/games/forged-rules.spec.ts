@@ -45,6 +45,25 @@ function bothForged(rules = new ForgedRules(config)) {
   return accepted(send(rules, one.state, 'P2', { type: 'FORGE_LIE', slotId: 'H2', lieId: 'hBench' }, 2000));
 }
 
+describe('ForgedRules: a swap stays in the line (08 §26.3)', () => {
+  it('refuses a bench player of another line with WRONG_POSITION', () => {
+    const rules = new ForgedRules(config);
+    const card = finalCard();
+    const lines = ['GK', 'DEF', 'MID', 'FWD'];
+    card.lineups.HOME.starters = card.lineups.HOME.starters.map((starter, index) => ({
+      ...starter,
+      line: lines[index],
+    }));
+    card.lineups.HOME.benchLines = ['FWD', 'DEF'];
+    const { state } = {
+      state: rules.startRound(1, ['P1', 'P2'], { P1: finalCard(), P2: card }, { P1: tools, P2: tools }, at(0)).state,
+    };
+    const lie = (slotId: string, lieId: string) => code(send(rules, state, 'P1', { type: 'FORGE_LIE', slotId, lieId }));
+    expect(lie('H1', 'hBench')).toBe('WRONG_POSITION');
+    expect(lie('H1', 'hBench2')).toBe('ACCEPTED');
+  });
+});
+
 describe('ForgedRules: the score (08 §26.3)', () => {
   it('takes a home-away score that is not the real one, and shows it to the investigator', () => {
     const { rules, state } = started();
