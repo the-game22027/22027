@@ -1,7 +1,9 @@
 """ONE_TWO (وان تو) content: the link graph between catalog entities and the rally seeds (08 §15.4). Pure: no I/O.
 
 A link joins two catalog entities through one match: they faced each other as starters in a final or a knockout
-match, scored in the same match, one set up the other's goal, or a player scored against a club. Each link keeps
+match, scored in the same match, one set up the other's goal, or a player scored against a club. Finals add more:
+starters who won one together, a winner and a loser (players or clubs), and a scorer with the club he scored for or
+against. Each link keeps
 the most memorable match that makes it true, as its evidence.
 """
 
@@ -19,12 +21,24 @@ FACED_IN_KNOCKOUT = "FACED_IN_KNOCKOUT"
 SCORED_IN_SAME_MATCH = "SCORED_IN_SAME_MATCH"
 ASSISTED = "ASSISTED"
 SCORED_AGAINST = "SCORED_AGAINST"
-SYMMETRIC_TYPES = (FACED_IN_FINAL, FACED_IN_KNOCKOUT, SCORED_IN_SAME_MATCH)
+# Finals and trophies (2026-12-07, DEC-81): from finals with a winner, never a two-legged one.
+WON_FINAL_TOGETHER = "WON_FINAL_TOGETHER"
+BEAT_IN_FINAL = "BEAT_IN_FINAL"
+CLUB_BEAT_IN_FINAL = "CLUB_BEAT_IN_FINAL"
+SCORED_FOR_IN_FINAL = "SCORED_FOR_IN_FINAL"
+SCORED_AGAINST_IN_FINAL = "SCORED_AGAINST_IN_FINAL"
+SYMMETRIC_TYPES = (FACED_IN_FINAL, FACED_IN_KNOCKOUT, SCORED_IN_SAME_MATCH, WON_FINAL_TOGETHER)
 
 # Pass types: how the app reads each link from the ball's side (08 §15.4).
 ASSIST_GIVEN = "ASSIST_GIVEN"
 ASSIST_RECEIVED = "ASSIST_RECEIVED"
 CONCEDED_TO = "CONCEDED_TO"
+WON_FINAL_WITH = "WON_FINAL_WITH"
+LOST_FINAL_TO = "LOST_FINAL_TO"
+BEAT_CLUB_IN_FINAL = "BEAT_CLUB_IN_FINAL"
+LOST_FINAL_TO_CLUB = "LOST_FINAL_TO_CLUB"
+FINAL_SCORER_FOR = "FINAL_SCORER_FOR"
+CONCEDED_IN_FINAL_TO = "CONCEDED_IN_FINAL_TO"
 PLAYER_PASS_TYPES = (
     FACED_IN_FINAL,
     FACED_IN_KNOCKOUT,
@@ -32,7 +46,21 @@ PLAYER_PASS_TYPES = (
     ASSIST_GIVEN,
     ASSIST_RECEIVED,
     SCORED_AGAINST,
+    WON_FINAL_WITH,
+    BEAT_IN_FINAL,
+    LOST_FINAL_TO,
+    SCORED_FOR_IN_FINAL,
+    SCORED_AGAINST_IN_FINAL,
 )
+# Directed links: (from end's pass type, to end's pass type).
+DIRECTED_READINGS = {
+    ASSISTED: (ASSIST_GIVEN, ASSIST_RECEIVED),
+    SCORED_AGAINST: (SCORED_AGAINST, CONCEDED_TO),
+    BEAT_IN_FINAL: (BEAT_IN_FINAL, LOST_FINAL_TO),
+    CLUB_BEAT_IN_FINAL: (BEAT_CLUB_IN_FINAL, LOST_FINAL_TO_CLUB),
+    SCORED_FOR_IN_FINAL: (SCORED_FOR_IN_FINAL, FINAL_SCORER_FOR),
+    SCORED_AGAINST_IN_FINAL: (SCORED_AGAINST_IN_FINAL, CONCEDED_IN_FINAL_TO),
+}
 
 # A final is the match fans remember best, then the later knockout rounds, then anything else.
 MEMORY_RANK = {FINAL: 0, "SEMI_FINAL": 1, "QUARTER_FINAL": 2, "ROUND_OF_16": 3}
@@ -143,6 +171,20 @@ def build_link_graph(
                 offer(FACED_IN_KNOCKOUT, player, opponent, match_id)
                 if stage == FINAL:
                     offer(FACED_IN_FINAL, player, opponent, match_id)
+        winner = _final_winner(by_id[match_id])
+        if winner is not None and winner in teams:
+            winners = sorted(teams[winner])
+            losers = sorted(player for team, players in teams.items() if team != winner for player in players)
+            for index, player in enumerate(winners):
+                for teammate in winners[index + 1 :]:
+                    offer(WON_FINAL_TOGETHER, player, teammate, match_id)
+                for loser in losers:
+                    offer(BEAT_IN_FINAL, player, loser, match_id)
+    for match_id, match in by_id.items():
+        winner = _final_winner(match)
+        loser = match.away_ref if winner == match.home_ref else match.home_ref
+        if winner is not None and is_catalog_club(winner) and is_catalog_club(loser):
+            offer(CLUB_BEAT_IN_FINAL, winner, loser, match_id)
 
     scorers_by_match: dict[int, set[str]] = defaultdict(set)
     for match_id, team_ref, scorer_ref, assist_ref in goals:
@@ -155,6 +197,11 @@ def build_link_graph(
         opponent = match.away_ref if team_ref == match.home_ref else match.home_ref
         if is_catalog_club(opponent):
             offer(SCORED_AGAINST, scorer_ref, opponent, match_id)
+        if match.stage == FINAL and match.leg is None:
+            if is_catalog_club(team_ref):
+                offer(SCORED_FOR_IN_FINAL, scorer_ref, team_ref, match_id)
+            if is_catalog_club(opponent):
+                offer(SCORED_AGAINST_IN_FINAL, scorer_ref, opponent, match_id)
     for match_id, scorers in scorers_by_match.items():
         ordered = sorted(scorers)
         for index, scorer in enumerate(ordered):
@@ -204,10 +251,26 @@ def match_key(match: LinkMatch) -> str:
 def _pass_readings(link: dict) -> list[tuple[str, str]]:
     """(ball, pass type) for both ends of a link: the pass types under which each end finds the other."""
     if link["type"] in SYMMETRIC_TYPES:
-        return [(link["from"], link["type"]), (link["to"], link["type"])]
-    if link["type"] == ASSISTED:
-        return [(link["from"], ASSIST_GIVEN), (link["to"], ASSIST_RECEIVED)]
-    return [(link["from"], SCORED_AGAINST), (link["to"], CONCEDED_TO)]
+        pass_type = WON_FINAL_WITH if link["type"] == WON_FINAL_TOGETHER else link["type"]
+        return [(link["from"], pass_type), (link["to"], pass_type)]
+    from_type, to_type = DIRECTED_READINGS[link["type"]]
+    return [(link["from"], from_type), (link["to"], to_type)]
+
+
+def _final_winner(match: LinkMatch) -> str | None:
+    """The team that won a one-match final (on goals, or on penalties); None for any other match, a two-legged
+    final, or a final with no winner on record."""
+    if match.stage != FINAL or match.leg is not None:
+        return None
+    if match.home_goals != match.away_goals:
+        return match.home_ref if match.home_goals > match.away_goals else match.away_ref
+    if (
+        match.shootout_home is None
+        or match.shootout_away is None
+        or match.shootout_home == match.shootout_away
+    ):
+        return None
+    return match.home_ref if match.shootout_home > match.shootout_away else match.away_ref
 
 
 def _memory_order(match: LinkMatch) -> tuple:
