@@ -7827,5 +7827,17 @@
   "avatarReportSubmitButton": "Send report",
   "@avatarReportSubmitButton": {"description": "Submit avatar report button (ADR-0041)."},
   "avatarReportSentNotice": "Report sent — thank you",
-  "@avatarReportSentNotice": {"description": "Top notice after reporting a player's avatar (ADR-0041)."}
+  "@avatarReportSentNotice": {"description": "Top notice after reporting a player's avatar (ADR-0041)."},
+  "battleHoldTitle": "Round {roundNo} starts when everyone is ready",
+  "@battleHoldTitle": {"description": "Between rounds: every player says نكمل (08 §2.5).", "placeholders": {"roundNo": {"type": "int"}}},
+  "battleHoldContinue": "Ready, next round",
+  "@battleHoldContinue": {"description": "Between rounds: every player says نكمل (08 §2.5)."},
+  "battleHoldWaiting": "Waiting for the others…",
+  "@battleHoldWaiting": {"description": "Between rounds: every player says نكمل (08 §2.5)."},
+  "battleHoldReady": "ready",
+  "@battleHoldReady": {"description": "Between rounds: every player says نكمل (08 §2.5)."},
+  "battleHoldNotReady": "not yet",
+  "@battleHoldNotReady": {"description": "Between rounds: every player says نكمل (08 §2.5)."},
+  "battleHoldAutoStart": "When the clock runs out the next round starts anyway.",
+  "@battleHoldAutoStart": {"description": "Between rounds: every player says نكمل (08 §2.5)."}
 }

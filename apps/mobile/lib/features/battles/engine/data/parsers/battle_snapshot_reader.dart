@@ -65,6 +65,10 @@ BattleState applyBattleSnapshot(
             : BattlePhase.completed,
     },
     readyDeadlineAt: state.readyDeadlineAt,
+    hold: switch (snapshot.readOptionalObject('hold')) {
+      final hold? => readBattleHold(hold),
+      null => null,
+    },
     firstMoverDuel:
         firstMover == null || !firstMover.json.containsKey('attempt')
         ? null

@@ -2119,5 +2119,11 @@
   "avatarReportReasonImpersonation": "انتحال شخصية",
   "avatarReportReasonOther": "سبب تاني",
   "avatarReportSubmitButton": "ابعت البلاغ",
-  "avatarReportSentNotice": "وصل البلاغ.. شكراً ليك"
+  "avatarReportSentNotice": "وصل البلاغ.. شكراً ليك",
+  "battleHoldTitle": "الجولة {roundNo} بتبدأ لما الكل يبقى جاهز",
+  "battleHoldContinue": "نكمل",
+  "battleHoldWaiting": "مستنيين الباقيين…",
+  "battleHoldReady": "جاهز",
+  "battleHoldNotReady": "لسه",
+  "battleHoldAutoStart": "لو الوقت خلص، الجولة الجاية هتبدأ لوحدها."
 }

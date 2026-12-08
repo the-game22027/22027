@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_hold.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/domain/models/rock_paper_scissors.dart';
 import 'package:the_game/features/battles/engine/domain/reducers/battle_reducer.dart';
@@ -40,6 +41,29 @@ mixin BattleLifecycleCommands
         battle: () => current.copyWith(
           firstMoverDuel: () =>
               currentDuel!.copyWith(hasPicked: true, myChoice: choice),
+        ),
+      );
+    }
+    return result;
+  }
+
+  /// `battle:continue` («نكمل», `08` §2.5): ready for the next round. Shown as ready at once;
+  /// the server's next `battle:hold` confirms it.
+  Future<BattleCommandResult> continueToNextRound() async {
+    final result = await sendBattleCommand('battle:continue');
+    final current = state.battle;
+    final hold = current?.hold;
+    if (result is BattleCommandAccepted && ref.mounted && hold != null) {
+      state = state.copyWith(
+        battle: () => current!.copyWith(
+          hold: () => BattleHold(
+            nextRoundNo: hold.nextRoundNo,
+            deadlineAt: hold.deadlineAt,
+            readyParticipantIds: {
+              ...hold.readyParticipantIds,
+              current.youParticipantId,
+            },
+          ),
         ),
       );
     }

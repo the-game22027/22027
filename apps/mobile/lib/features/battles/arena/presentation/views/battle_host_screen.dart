@@ -6,6 +6,7 @@ import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/battle_end_view.dart';
+import 'package:the_game/features/battles/arena/presentation/widgets/battle_hold_bar.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/first_mover_view.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/match_found_view.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/segment_intro_view.dart';
@@ -38,10 +39,10 @@ class BattleHostScreen extends ConsumerWidget {
         BattlePhase.inProgress
             when battle.roundsStartedInSegment == 0 &&
                 battle.gameType == GameType.whoHolds =>
-          buildGameScreen(battle),
+          _withHold(battle, buildGameScreen(battle)),
         BattlePhase.inProgress when battle.roundsStartedInSegment == 0 =>
           SegmentIntroView(battle: battle),
-        BattlePhase.inProgress => buildGameScreen(battle),
+        BattlePhase.inProgress => _withHold(battle, buildGameScreen(battle)),
         // انفرادة ومين معاه؟ end on their own screens, keeping the same exits.
         BattlePhase.completed
             when battle.gameType == GameType.exclusive ||
@@ -53,4 +54,20 @@ class BattleHostScreen extends ConsumerWidget {
       },
     );
   }
+
+  /// Between rounds the «نكمل» bar sits over the game's result (`08` §2.5).
+  Widget _withHold(BattleState battle, Widget screen) => switch (battle.hold) {
+    final hold? => Stack(
+      children: [
+        screen,
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          bottom: 0,
+          child: BattleHoldBar(battle: battle, hold: hold),
+        ),
+      ],
+    ),
+    null => screen,
+  };
 }
