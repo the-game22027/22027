@@ -60,6 +60,10 @@ ForgedLineup _readLineup(JsonObjectReader side) => ForgedLineup(
     for (final player in side.readObjectList('bench'))
       player.readOptionalString('line'),
   ],
+  benchRoles: [
+    for (final player in side.readObjectList('bench'))
+      player.readOptionalString('role'),
+  ],
 );
 
 /// A card that may be missing or null in a snapshot.

@@ -23,7 +23,11 @@ Map<String, Object?> _side(ForgedLineup lineup) => {
   ],
   'bench': [
     for (final (index, player) in lineup.bench.indexed)
-      {..._ref(player), 'line': lineup.findBenchLineAt(index)},
+      {
+        ..._ref(player),
+        'line': lineup.findBenchLineAt(index),
+        'role': lineup.findBenchRoleAt(index),
+      },
   ],
 };
 

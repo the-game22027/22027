@@ -44,6 +44,16 @@ void main() {
       await tester.ensureVisible(find.bySemanticsLabel('Starter: Modrić'));
       await tester.pump();
       await tester.tap(find.bySemanticsLabel('Starter: Modrić'));
+      await tester.pump();
+      expect(
+        find.textContaining('Isco comes on for Modrić', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        harness.socket.sentCommands.where((c) => c.$1 == 'forged:forge'),
+        isEmpty,
+      );
+      await tester.tap(find.text('Send'));
       await tester.pump(const Duration(milliseconds: 50));
       final (event, payload) = harness.socket.sentCommands.last;
       expect(event, 'forged:forge');
@@ -77,6 +87,8 @@ void main() {
       await gesture.moveTo(to);
       await tester.pump(const Duration(milliseconds: 50));
       await gesture.up();
+      await tester.pump();
+      await tester.tap(find.text('Send'));
       await tester.pump(const Duration(milliseconds: 50));
 
       final (event, payload) = harness.socket.sentCommands.last;
@@ -111,6 +123,15 @@ void main() {
     );
 
     await tester.tap(find.bySemanticsLabel('Starter: Ronaldo'));
+    await tester.pump();
+    expect(
+      find.textContaining(
+        'The armband goes from Casillas to Ronaldo',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Send'));
     await tester.pump(const Duration(milliseconds: 50));
     final (event, payload) = harness.socket.sentCommands.last;
     expect(event, 'forged:forge');

@@ -43,6 +43,10 @@ ForgedLineup _lineup(
       forgedName('$prefix-bench-$index', isAr, (entry.$1, entry.$2)),
   ],
   benchLines: [for (final entry in bench) entry.$3],
+  benchRoles: [
+    for (final entry in bench)
+      const {'DEF': 'LB', 'MID': 'CM', 'FWD': 'CF'}[entry.$3],
+  ],
 );
 
 /// The artboard's 2014 final: Real Madrid 4-1 Atlético after extra time (1 starter per line).

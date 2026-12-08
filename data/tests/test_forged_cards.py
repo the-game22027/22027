@@ -210,3 +210,4 @@ def test_each_bench_player_keeps_his_line_so_a_swap_stays_in_position():
     home = line["content"]["cards"][0]["lineups"]["home"]
     assert len(home["benchLines"]) == len(home["bench"])
     assert all(bench_line in {"GK", "DEF", "MID", "FWD"} for bench_line in home["benchLines"])
+    assert len(home["benchRoles"]) == len(home["bench"])

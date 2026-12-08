@@ -413,6 +413,8 @@ export class ForgedRoundRunner implements RoundRunner {
       bench: card.lineups[side].benchIds.map((id, index) => ({
         ...ref(id),
         line: card.lineups[side].benchLines?.[index] ?? null,
+        // By seat: a starter swapped onto the bench keeps the role of that seat, so nothing marks him.
+        role: stored.lineups[key].benchRoles[index] ?? null,
       })),
     });
     return {

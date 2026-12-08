@@ -155,7 +155,13 @@ export interface ForgedCardContent {
   goals: ForgedGoal[];
   lineups: Record<
     'home' | 'away',
-    { starters: ForgedStarter[]; otherStarters?: string[]; bench: string[]; benchLines?: (LineupLine | null)[] }
+    {
+      starters: ForgedStarter[];
+      otherStarters?: string[];
+      bench: string[];
+      benchLines?: (LineupLine | null)[];
+      benchRoles?: (string | null)[];
+    }
   >;
 }
 

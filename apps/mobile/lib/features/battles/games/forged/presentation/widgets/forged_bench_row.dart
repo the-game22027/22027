@@ -63,6 +63,7 @@ class ForgedBenchRow extends StatelessWidget {
                   bench: ForgedBenchPlayer(
                     player: player,
                     line: lineup.findBenchLineAt(index),
+                    role: lineup.findBenchRoleAt(index),
                   ),
                   swap: swap,
                 ),

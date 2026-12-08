@@ -65,6 +65,8 @@ void main() {
             'data': {'part': 'LINEUP'},
           });
       await tester.tap(find.text('Lens · once'));
+      await tester.pump();
+      await tester.tap(find.text('Send'));
       await tester.pump(const Duration(milliseconds: 50));
       expect(harness.socket.sentCommands.last.$1, 'forged:lens');
       expect(find.text('Lens: the forgery is in Starting XI.'), findsOneWidget);
@@ -116,6 +118,8 @@ void main() {
     final harness = await pumpLiveForgedScreen(tester);
     await startForgedSampleRound(tester, harness, isArabic: false);
     await tester.tap(find.text('Leave it clean · once a match'));
+    await tester.pump();
+    await tester.tap(find.text('Send'));
     await tester.pump(const Duration(milliseconds: 50));
     expect(harness.socket.sentCommands.last.$2['clean'], isTrue);
     expect(find.textContaining('left it clean'), findsOneWidget);

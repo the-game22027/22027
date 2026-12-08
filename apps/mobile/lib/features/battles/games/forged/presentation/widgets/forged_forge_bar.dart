@@ -6,6 +6,7 @@ import 'package:the_game/features/battles/games/forged/domain/models/forged_roun
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_bench_swap.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_bottom_panel.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_confirm.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_score_bar.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_texts.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_tool_button.dart';
@@ -23,6 +24,8 @@ class ForgedForgeBar extends StatelessWidget {
     required this.selectedSlotId,
     required this.isStarterPicked,
     required this.isArmbandPicked,
+    required this.pendingMessage,
+    required this.onConfirm,
     required this.benchPick,
     required this.error,
     required this.totalTime,
@@ -41,6 +44,10 @@ class ForgedForgeBar extends StatelessWidget {
 
   /// The captain's armband is picked: it moves to a tapped starter, nothing is typed.
   final bool isArmbandPicked;
+
+  /// A swap or an armband move shown on the card, waiting for «ابعت».
+  final String? pendingMessage;
+  final VoidCallback onConfirm;
   final ForgedBenchPlayer? benchPick;
   final String? error;
   final Duration? totalTime;
@@ -76,6 +83,22 @@ class ForgedForgeBar extends StatelessWidget {
         deadline: deadline,
         totalTime: totalTime,
         children: const [],
+      );
+    }
+    if (pendingMessage case final message?) {
+      return ForgedBottomPanel(
+        message: message,
+        hint: l10n.forgedConfirmHint,
+        deadline: deadline,
+        totalTime: totalTime,
+        children: [
+          ForgedConfirmRow(
+            confirmLabel: l10n.forgedConfirmSend,
+            cancelLabel: l10n.forgedConfirmUndo,
+            onConfirm: onConfirm,
+            onCancel: onCancel,
+          ),
+        ],
       );
     }
     if (benchPick case final bench?) {
@@ -128,13 +151,13 @@ class ForgedForgeBar extends StatelessWidget {
       deadline: deadline,
       totalTime: totalTime,
       children: [
-        ForgedToolButton(
+        ForgedConfirmedTool(
           label: hasClean ? l10n.forgedLeaveClean : l10n.forgedLeaveCleanUsed,
           color: hasClean ? NightMatchColors.ink : NightMatchColors.muted,
           edge: hasClean
               ? NightMatchColors.chalk.withValues(alpha: .30)
               : NightMatchColors.faintLine,
-          onPressed: hasClean ? onSendClean : null,
+          onConfirmed: hasClean ? onSendClean : null,
         ),
       ],
     );

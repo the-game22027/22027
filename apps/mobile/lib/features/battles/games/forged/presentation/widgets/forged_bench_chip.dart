@@ -78,6 +78,18 @@ class ForgedBenchChip extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (bench.shortRole case final role?) ...[
+          Text(
+            role,
+            style: context.matchText.digits.copyWith(
+              fontSize: 11,
+              color: isPicked
+                  ? NightMatchColors.accent
+                  : NightMatchColors.muted,
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
         Text(
           bench.player.name,
           style: context.matchText.label.copyWith(

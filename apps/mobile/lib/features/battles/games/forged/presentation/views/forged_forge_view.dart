@@ -56,19 +56,23 @@ class _ForgedForgeViewState extends State<ForgedForgeView>
     );
     final forgeMs = (widget.battle.publicConfig['forgeMs'] as num?)?.toInt();
     final selected = myForge == null ? selectedSlotId : null;
+    final pending = myForge == null ? pendingForge : null;
+    // While a change waits for «ابعت», the card shows it and nothing else can be picked.
+    final isPicking = myForge == null && pending == null;
     final marks = ForgedCardMarks(
-      selectedSlotId: myForge?.slotId ?? selected,
+      selectedSlotId: myForge?.slotId ?? pending?.slotId ?? selected,
       shownNames: {
         if (myForge case ForgedMyForge(:final slotId?, :final lie?))
           slotId: lie,
+        if (pending != null) pending.slotId: pending.player,
       },
       tappableSlotIds: {
         ...round.forgeableSlotIds,
         for (final team in ForgedTeam.values)
           ?findCaptainStarterSlotId(card, team),
       },
-      onTapSlot: myForge == null ? pickSlot : null,
-      benchSwap: myForge == null
+      onTapSlot: isPicking ? pickSlot : null,
+      benchSwap: isPicking
           ? ForgedBenchSwap(
               picked: benchPick,
               startersLine: selected == null
@@ -112,6 +116,15 @@ class _ForgedForgeViewState extends State<ForgedForgeView>
         selectedSlotId: selected,
         isStarterPicked: selected != null && findStarterOf(selected) != null,
         isArmbandPicked: armbandSide != null && myForge == null,
+        pendingMessage: switch (pending) {
+          null => null,
+          final p when p.isArmband => l10n.forgedConfirmArmband(
+            p.outName,
+            p.player.name,
+          ),
+          final p => l10n.forgedConfirmSwap(p.player.name, p.outName),
+        },
+        onConfirm: confirmPending,
         benchPick: myForge == null ? benchPick : null,
         error: forgeError,
         totalTime: forgeMs == null ? null : Duration(milliseconds: forgeMs),

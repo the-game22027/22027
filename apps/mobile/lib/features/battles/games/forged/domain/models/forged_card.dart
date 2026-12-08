@@ -62,6 +62,7 @@ class ForgedLineup {
     required this.starters,
     required this.bench,
     this.benchLines = const [],
+    this.benchRoles = const [],
   });
 
   final List<ForgedStarter> starters;
@@ -69,6 +70,12 @@ class ForgedLineup {
 
   /// Each bench player's line (`GK`, `DEF`, `MID`, `FWD`), in [bench] order; null when unknown.
   final List<String?> benchLines;
+
+  /// Each bench player's short role (CB, LW, ...), in [bench] order; null when unknown.
+  final List<String?> benchRoles;
+
+  String? findBenchRoleAt(int index) =>
+      index < benchRoles.length ? benchRoles[index] : null;
 
   String? findBenchLineAt(int index) =>
       index < benchLines.length ? benchLines[index] : null;

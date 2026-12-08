@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
 import 'package:the_game/features/battles/games/forged/presentation/actions/forged_actions.dart';
@@ -9,9 +10,29 @@ import 'package:the_game/features/battles/games/forged/presentation/widgets/forg
 
 /// What you pick while you forge and what it sends: a name to type, a bench player and the
 /// starter he replaces, or the captain's armband and the starter who takes it (`08` §26.3).
+/// A swap or an armband move shown on the card and waiting for «ابعت»: nothing is sent before.
+class ForgedPendingForge {
+  const ForgedPendingForge({
+    required this.slotId,
+    required this.player,
+    required this.outName,
+  });
+
+  final String slotId;
+
+  /// Who comes on, or who takes the armband.
+  final EntityRef player;
+
+  /// Who goes off, or who wore the armband.
+  final String outName;
+
+  bool get isArmband => slotId == 'HC' || slotId == 'AC';
+}
+
 mixin ForgedForgePicking on State<ForgedForgeView> {
   String? selectedSlotId;
   ForgedBenchPlayer? benchPick;
+  ForgedPendingForge? pendingForge;
   String? forgeError;
 
   ForgedStarter? findStarterOf(String slotId) => ForgedTeam.values
@@ -66,6 +87,27 @@ mixin ForgedForgePicking on State<ForgedForgeView> {
   void cancelPick() => setState(() {
     selectedSlotId = null;
     benchPick = null;
+    pendingForge = null;
+    forgeError = null;
+  });
+
+  /// «ابعت»: the change you looked at on the card goes to the server.
+  void confirmPending() {
+    final pending = pendingForge;
+    if (pending == null) return;
+    settleForge(
+      widget.actions.forgePlayer(pending.slotId, pending.player),
+      pending.slotId,
+    );
+  }
+
+  void _holdForConfirm(String slotId, EntityRef player) => setState(() {
+    pendingForge = ForgedPendingForge(
+      slotId: slotId,
+      player: player,
+      outName: widget.card.findNameOfSlot(slotId)?.name ?? '',
+    );
+    benchPick = null;
     forgeError = null;
   });
 
@@ -80,6 +122,7 @@ mixin ForgedForgePicking on State<ForgedForgeView> {
     ).forgeError(outcome, widget.card, slotId);
     setState(() {
       forgeError = error;
+      pendingForge = null;
       if (error == null) {
         selectedSlotId = null;
         benchPick = null;
@@ -87,8 +130,9 @@ mixin ForgedForgePicking on State<ForgedForgeView> {
     });
   }
 
+  /// A bench player for a starter: shown on the card, sent only with «ابعت».
   void swapFromBench(String slotId, ForgedBenchPlayer bench) =>
-      settleForge(widget.actions.forgePlayer(slotId, bench.player), slotId);
+      _holdForConfirm(slotId, bench.player);
 
   /// The side whose armband is picked (`HC` / `AC`), or null.
   ForgedTeam? get armbandSide => switch (selectedSlotId) {
@@ -102,10 +146,7 @@ mixin ForgedForgePicking on State<ForgedForgeView> {
     final captainSlotId = selectedSlotId;
     final starter = findStarterOf(starterSlotId);
     if (captainSlotId == null || starter == null) return;
-    settleForge(
-      widget.actions.forgePlayer(captainSlotId, starter.player),
-      captainSlotId,
-    );
+    _holdForConfirm(captainSlotId, starter.player);
   }
 
   /// A «C» dropped on a starter: its side's armband moves to him.

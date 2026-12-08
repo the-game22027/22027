@@ -3,10 +3,27 @@ import 'package:the_game/features/battles/games/forged/domain/models/forged_card
 
 /// A bench player as the forger can bring him on: who he is and his line.
 class ForgedBenchPlayer {
-  const ForgedBenchPlayer({required this.player, required this.line});
+  const ForgedBenchPlayer({
+    required this.player,
+    required this.line,
+    this.role,
+  });
 
   final EntityRef player;
   final String? line;
+
+  /// The short role on his chip (CB, LW, ...); the line's (GK, DF, MF, FW) when unknown.
+  final String? role;
+
+  String? get shortRole =>
+      role ??
+      switch (line) {
+        'GK' => 'GK',
+        'DEF' => 'DF',
+        'MID' => 'MF',
+        'FWD' => 'FW',
+        _ => null,
+      };
 }
 
 /// The substitution while you forge (`08` §26.3): drag a bench player onto a starter of his line,
