@@ -3031,6 +3031,8 @@
   "@battleEndKicker": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."
   },
+  "battleSegmentsHeading": "The segments",
+  "@battleSegmentsHeading": {"description": "Final whistle: heading over each segment result."},
   "battleEndedAwayTitle": "The match ended while you were away",
   "@battleEndedAwayTitle": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."

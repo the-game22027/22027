@@ -25,15 +25,42 @@ class SegmentResultsCard extends StatelessWidget {
         vertical: MatchSpacing.small,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: MatchSpacing.medium),
+            child: Text(
+              l10n.battleSegmentsHeading,
+              style: context.matchText.caption.copyWith(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: .4,
+              ),
+            ),
+          ),
           for (final segment in battle.segments)
             if (findMySegmentResult(battle, segment) case final result?)
               Padding(
                 padding: const EdgeInsetsDirectional.symmetric(
-                  vertical: MatchSpacing.medium,
+                  vertical: MatchSpacing.small,
                 ),
                 child: Row(
                   children: [
+                    Container(
+                      width: 4,
+                      height: 30,
+                      margin: const EdgeInsetsDirectional.only(
+                        end: MatchSpacing.medium,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(2),
+                        color: result.isTie
+                            ? NightMatchColors.muted
+                            : result.didWin
+                            ? NightMatchColors.right
+                            : NightMatchColors.wrong,
+                      ),
+                    ),
                     Container(
                       width: 28,
                       height: 28,
