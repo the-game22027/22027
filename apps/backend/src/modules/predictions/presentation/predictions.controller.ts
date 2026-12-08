@@ -1,21 +1,10 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { type AuthContext, CurrentUser } from '@modules/auth';
-import type { StoredPrediction } from '../application/ports/prediction-repository';
 import { PredictionQuery } from '../application/prediction.query';
 import { PredictionsFacade } from '../application/predictions.facade';
 import { PredictionDto, SubmitPredictionDto } from './dto/prediction.dto';
-import { picksOf } from './prediction-picks';
-
-const toDto = (prediction: StoredPrediction, locked: boolean): PredictionDto => ({
-  id: prediction.id,
-  matchId: prediction.matchId,
-  picks: picksOf(prediction),
-  revision: prediction.revision,
-  status: prediction.status,
-  updatedAt: prediction.updatedAt.toISOString(),
-  locked,
-});
+import { toPredictionDto } from './prediction-picks';
 
 @ApiTags('predictions')
 @ApiBearerAuth()
@@ -32,7 +21,10 @@ export class PredictionsController {
     @Param('matchId', ParseUUIDPipe) matchId: string,
     @Body() body: SubmitPredictionDto,
   ): Promise<PredictionDto> {
-    return toDto(await this.predictions.submit({ userId: auth.userId, matchId }, body.picks), false);
+    return toPredictionDto(
+      await this.predictions.submit({ userId: auth.userId, matchId }, body.picks, body.isDouble),
+      false,
+    );
   }
 
   @Get()
@@ -41,6 +33,6 @@ export class PredictionsController {
     @Param('matchId', ParseUUIDPipe) matchId: string,
   ): Promise<PredictionDto> {
     const { prediction, locked } = await this.query.getOwn({ userId: auth.userId, matchId });
-    return toDto(prediction, locked);
+    return toPredictionDto(prediction, locked);
   }
 }

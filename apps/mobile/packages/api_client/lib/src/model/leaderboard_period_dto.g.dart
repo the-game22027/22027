@@ -157,8 +157,8 @@ const _$LeaderboardPeriodDtoKindEnumEnumMap = {
 };
 
 const _$LeaderboardPeriodDtoStatusEnumEnumMap = {
-  LeaderboardPeriodDtoStatusEnum.CLOSED: 'CLOSED',
   LeaderboardPeriodDtoStatusEnum.OPEN: 'OPEN',
+  LeaderboardPeriodDtoStatusEnum.CLOSED: 'CLOSED',
   LeaderboardPeriodDtoStatusEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

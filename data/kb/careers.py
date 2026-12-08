@@ -22,6 +22,8 @@ class Spell:
     from_year: int | None
     to_year: int | None
     loan: bool
+    league_goals: int | None = None
+    league_apps: int | None = None
 
 
 NATIONAL_TEAM_CLASSES = frozenset(

@@ -1,6 +1,7 @@
 # Licences of the art in `assets/`
 
-Fonts keep their own OFL licence files in `fonts/`. Everything else is listed here.
+Fonts keep their own OFL licence files in `fonts/` (the games' wordmark fonts in
+`fonts/wordmarks/`: Latin-capital subsets served by the Google Fonts CSS API, all SIL OFL 1.1). Everything else is listed here.
 Rule for any file added later (UI overhaul TEAM-RULES §5): CC0, MIT, ISC or Apache-2.0 only, with
 the source URL, the author and the licence recorded below. Anything else is refused in review.
 
@@ -30,3 +31,4 @@ file in `icons/` that does not start with a `<!-- lucide` comment.
 | `circle-check.svg` | `circle-check` | `Icons.check_circle` |
 | `info.svg` | `info` | the info icon on a game card (not drawn on the canvas yet) |
 | `game-who-holds.svg` | `square-user` | the WHO_HOLDS (مين معاه؟) game icon in room setup and game guide |
+| `swap.svg` | `arrow-left-right` (lucide-static 0.460.0) | the substitute button on a Bluff bench player |

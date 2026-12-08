@@ -2,7 +2,8 @@ import { createPrivateKey, createPublicKey } from 'node:crypto';
 import { z } from 'zod';
 
 /** Endpoints limited per signed-in user, each with its own window (API.md §7). */
-export type PerUserRateLimitName = 'userSearch' | 'friendRequests' | 'roomJoins' | 'roomCreates' | 'roomInvites';
+export type PerUserRateLimitName =
+  'userSearch' | 'friendRequests' | 'roomJoins' | 'roomCreates' | 'roomInvites' | 'avatarUpload' | 'avatarReport';
 
 // .env files hold the PEM on one line with literal \n.
 const list = z.string().transform((value) =>
@@ -127,6 +128,7 @@ const configSchema = z
     FOOTBALL_DATA_ORG_MIN_REQUEST_INTERVAL_MS: z.coerce.number().int().min(0).max(60_000).default(6_500),
     BATTLE_CONFIG_PATH: z.string().min(1).default('config/battles.dev.json'),
     LEADERBOARD_CONFIG_PATH: z.string().min(1).default('config/leaderboards.dev.json'),
+    PREDICTION_OFFER_RULES_PATH: z.string().min(1).default('config/predictions/offered-matches.json'),
 
     RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(20),
     RATE_LIMIT_USER_SEARCH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
@@ -135,6 +137,8 @@ const configSchema = z
     RATE_LIMIT_ROOM_JOINS_PER_MINUTE: z.coerce.number().int().min(1).default(10),
     RATE_LIMIT_ROOM_CREATES_PER_HOUR: z.coerce.number().int().min(1).default(20),
     RATE_LIMIT_ROOM_INVITES_PER_HOUR: z.coerce.number().int().min(1).default(30),
+    RATE_LIMIT_AVATAR_UPLOAD_PER_10_MIN: z.coerce.number().int().min(1).default(5),
+    RATE_LIMIT_AVATAR_REPORT_PER_HOUR: z.coerce.number().int().min(1).default(10),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 
     USERNAME_PATTERN: regex.default('^[A-Za-z0-9_]{3,20}$'),
@@ -165,6 +169,26 @@ const configSchema = z
       .url({ protocol: /^https?$/ })
       .refine((value) => !value.endsWith('/'), 'no trailing slash')
       .default('https://the-game22027.github.io'),
+
+    // Object storage for uploaded media (ADR-0041): local disk in dev, S3/R2 in production.
+    STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+    STORAGE_LOCAL_DIR: z.string().min(1).default('var/media'),
+    STORAGE_PUBLIC_BASE_URL: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+      z
+        .url({ protocol: /^https?$/ })
+        .refine((value) => !value.endsWith('/'), 'no trailing slash')
+        .optional(),
+    ),
+    STORAGE_S3_BUCKET: optionalNonEmptyEnvString,
+    STORAGE_S3_REGION: z.string().min(1).default('auto'),
+    STORAGE_S3_ENDPOINT: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+      z.url({ protocol: /^https?$/ }).optional(),
+    ),
+    STORAGE_S3_ACCESS_KEY_ID: optionalNonEmptyEnvString,
+    STORAGE_S3_SECRET_ACCESS_KEY: optionalNonEmptyEnvString,
+    AVATAR_MAX_UPLOAD_BYTES: z.coerce.number().int().min(1024).max(20_971_520).default(5_242_880),
   })
   .refine((env) => env.OUTBOX_LEASE_MS > 2 * env.OUTBOX_PUBLISH_TIMEOUT_MS, {
     message: 'must be more than twice OUTBOX_PUBLISH_TIMEOUT_MS, so a publish always ends inside its lease',
@@ -189,6 +213,31 @@ const configSchema = z
   .refine((env) => env.FOOTBALL_PROVIDER !== 'football-data-org' || env.FOOTBALL_DATA_ORG_KEY !== undefined, {
     message: 'required when FOOTBALL_PROVIDER is football-data-org',
     path: ['FOOTBALL_DATA_ORG_KEY'],
+  })
+  .refine((env) => env.STORAGE_DRIVER !== 's3' || env.STORAGE_S3_BUCKET !== undefined, {
+    message: 'required when STORAGE_DRIVER is s3',
+    path: ['STORAGE_S3_BUCKET'],
+  })
+  .refine((env) => env.STORAGE_DRIVER !== 's3' || env.STORAGE_S3_ENDPOINT !== undefined, {
+    message: 'required when STORAGE_DRIVER is s3',
+    path: ['STORAGE_S3_ENDPOINT'],
+  })
+  .refine((env) => env.STORAGE_DRIVER !== 's3' || env.STORAGE_S3_ACCESS_KEY_ID !== undefined, {
+    message: 'required when STORAGE_DRIVER is s3',
+    path: ['STORAGE_S3_ACCESS_KEY_ID'],
+  })
+  .refine((env) => env.STORAGE_DRIVER !== 's3' || env.STORAGE_S3_SECRET_ACCESS_KEY !== undefined, {
+    message: 'required when STORAGE_DRIVER is s3',
+    path: ['STORAGE_S3_SECRET_ACCESS_KEY'],
+  })
+  .refine((env) => env.STORAGE_DRIVER !== 's3' || (env.STORAGE_PUBLIC_BASE_URL?.startsWith('https://') ?? false), {
+    message: 'must be an https URL when STORAGE_DRIVER is s3',
+    path: ['STORAGE_PUBLIC_BASE_URL'],
+  })
+  // A local disk is lost on every deploy and its URLs point at localhost (ADR-0041).
+  .refine((env) => env.NODE_ENV !== 'production' || env.STORAGE_DRIVER === 's3', {
+    message: 'must be s3 in production',
+    path: ['STORAGE_DRIVER'],
   });
 
 type ConfigEnv = z.infer<typeof configSchema>;
@@ -281,9 +330,24 @@ export class AppConfig {
     };
   };
   readonly accountDeletion: { readonly recentSignInSeconds: number };
-  readonly predictions: { readonly maxGoals: number };
+  /** `offerRulesPath`: which matches are offered for prediction (03 §1.6, DEC-102). */
+  readonly predictions: { readonly maxGoals: number; readonly offerRulesPath: string };
   /** Where room links point (03 §3.6, ADR-0029). */
   readonly roomLinks: { readonly baseUrl: string };
+  /** Object storage for uploaded media (ADR-0041). */
+  readonly storage: {
+    readonly driver: ConfigEnv['STORAGE_DRIVER'];
+    readonly localDir: string;
+    readonly publicBaseUrl: string;
+    readonly avatarMaxUploadBytes: number;
+    readonly s3: {
+      readonly bucket: string | undefined;
+      readonly region: string;
+      readonly endpoint: string | undefined;
+      readonly accessKeyId: string | undefined;
+      readonly secretAccessKey: string | undefined;
+    };
+  };
   /** The battle config file (ADR-0018); its contents are validated by the battles module. */
   readonly battleConfigPath: string;
   readonly leaderboardConfigPath: string;
@@ -350,6 +414,8 @@ export class AppConfig {
         roomJoins: { limit: env.RATE_LIMIT_ROOM_JOINS_PER_MINUTE, windowMs: 60_000 },
         roomCreates: { limit: env.RATE_LIMIT_ROOM_CREATES_PER_HOUR, windowMs: 60 * 60_000 },
         roomInvites: { limit: env.RATE_LIMIT_ROOM_INVITES_PER_HOUR, windowMs: 60 * 60_000 },
+        avatarUpload: { limit: env.RATE_LIMIT_AVATAR_UPLOAD_PER_10_MIN, windowMs: 10 * 60_000 },
+        avatarReport: { limit: env.RATE_LIMIT_AVATAR_REPORT_PER_HOUR, windowMs: 60 * 60_000 },
       },
     };
     this.trustProxyHops = env.TRUST_PROXY_HOPS;
@@ -380,8 +446,21 @@ export class AppConfig {
       },
     };
     this.accountDeletion = { recentSignInSeconds: env.ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS };
-    this.predictions = { maxGoals: env.PREDICTION_MAX_GOALS };
+    this.predictions = { maxGoals: env.PREDICTION_MAX_GOALS, offerRulesPath: env.PREDICTION_OFFER_RULES_PATH };
     this.roomLinks = { baseUrl: env.ROOM_LINK_BASE_URL };
+    this.storage = {
+      driver: env.STORAGE_DRIVER,
+      localDir: env.STORAGE_LOCAL_DIR,
+      publicBaseUrl: env.STORAGE_PUBLIC_BASE_URL ?? `http://localhost:${env.API_PORT}/media`,
+      avatarMaxUploadBytes: env.AVATAR_MAX_UPLOAD_BYTES,
+      s3: {
+        bucket: env.STORAGE_S3_BUCKET,
+        region: env.STORAGE_S3_REGION,
+        endpoint: env.STORAGE_S3_ENDPOINT,
+        accessKeyId: env.STORAGE_S3_ACCESS_KEY_ID,
+        secretAccessKey: env.STORAGE_S3_SECRET_ACCESS_KEY,
+      },
+    };
     this.battleConfigPath = env.BATTLE_CONFIG_PATH;
     this.leaderboardConfigPath = env.LEADERBOARD_CONFIG_PATH;
     this.refreshToken = { slidingDays: env.REFRESH_TOKEN_SLIDING_DAYS, absoluteDays: env.REFRESH_TOKEN_ABSOLUTE_DAYS };

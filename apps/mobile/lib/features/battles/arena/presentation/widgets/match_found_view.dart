@@ -44,7 +44,9 @@ class _MatchFoundViewState extends ConsumerState<MatchFoundView> {
               children: [
                 const SizedBox(height: MatchSpacing.huge),
                 Text(
-                  l10n.battleMatchFoundTitle,
+                  widget.battle.isRoomBattle
+                      ? l10n.battleRoomReadyTitle
+                      : l10n.battleMatchFoundTitle,
                   style: context.matchText.headline,
                 ),
                 const SizedBox(height: MatchSpacing.huge),

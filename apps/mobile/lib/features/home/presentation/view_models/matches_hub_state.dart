@@ -36,8 +36,53 @@ abstract class MatchesHubState with _$MatchesHubState {
     required List<HubCompetition> competitions,
     required List<HubMatch> dayMatches,
     required Map<String, HubOwnPrediction> ownPredictions,
+
+    /// When the server sent the week; locks and countdowns are read against it.
+    required DateTime serverTime,
     @Default(false) bool isShowingSavedToast,
   }) = _MatchesHubState;
+
+  /// Chosen competition ids restricted to leagues playing on the selected day.
+  Set<String> activeFilterFor(Set<String> chosen) {
+    final counts = dayMatchesPerCompetition;
+    return {
+      for (final id in chosen)
+        if (counts.containsKey(id)) id,
+    };
+  }
+
+  /// Match counts per competition on the selected day only (never a static list of all leagues).
+  Map<String, int> get dayMatchesPerCompetition {
+    final counts = <String, int>{};
+    for (final match in dayMatches) {
+      counts.update(match.competitionId, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return counts;
+  }
+
+  /// Competitions that actually have matches on the selected day, in the server's order.
+  List<HubCompetition> get dayCompetitions {
+    final counts = dayMatchesPerCompetition;
+    if (counts.isEmpty) return const [];
+    final listed = <HubCompetition>[
+      for (final competition in competitions)
+        if (counts.containsKey(competition.id)) competition,
+    ];
+    final seen = {for (final competition in listed) competition.id};
+    for (final match in dayMatches) {
+      if (seen.add(match.competitionId)) {
+        listed.add(
+          HubCompetition(
+            id: match.competitionId,
+            name: match.competitionName,
+            code: '',
+            emblemUrl: match.competitionEmblemUrl,
+          ),
+        );
+      }
+    }
+    return listed;
+  }
 
   /// The day's matches that [competitionIds] allow (none chosen = all), grouped by competition.
   /// Leagues with a live match appear first, then in the server's competition order.

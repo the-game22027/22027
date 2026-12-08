@@ -1,6 +1,7 @@
 """Wikidata SPARQL client with a database cache and polite retries (07 §4.2 etiquette)."""
 
 import hashlib
+import http.client
 import json
 import time
 import urllib.error
@@ -84,7 +85,7 @@ class WikidataClient:
                     raise
                 retry_after = error.headers.get("Retry-After")
                 self._sleep(float(retry_after) if retry_after and retry_after.isdigit() else 2**attempt)
-            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            except (urllib.error.URLError, http.client.HTTPException, TimeoutError, json.JSONDecodeError):
                 # A query-service timeout returns a truncated or HTML body.
                 if attempt == self._max_attempts:
                     raise

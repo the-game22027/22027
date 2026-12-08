@@ -7,6 +7,7 @@ import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/engine/data/parsers/battle_event_header.dart';
 import 'package:the_game/features/battles/engine/data/parsers/battle_readers.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_flow_events.dart';
+import 'package:the_game/features/battles/engine/domain/events/battle_hold_event.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_lifecycle_events.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_results.dart';
@@ -94,6 +95,13 @@ BattleServerEvent parseBattleServerEvent(String eventName, Object? payload) {
         seq: sequence,
         startedAt: data.readTimestamp('startedAt'),
         players: readPlayersOfEventData(data),
+      );
+    case 'battle:hold':
+      return BattleHeld(
+        serverTime: serverTime,
+        battleId: id,
+        seq: sequence,
+        hold: readBattleHold(data),
       );
     case 'battle:rps-start':
       return RockPaperScissorsStarted(

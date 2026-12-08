@@ -54,6 +54,7 @@ class IncomingFriendRequestRow extends StatelessWidget {
                     request.from.displayName,
                     isRtl: isRtl,
                   ),
+                  avatarUrl: request.from.avatarUrl,
                   size: 38,
                 ),
                 const SizedBox(width: MatchSpacing.small + 2),

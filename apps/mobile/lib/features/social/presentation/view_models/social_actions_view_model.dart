@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/features/social/domain/models/avatar_report_reason.dart';
 import 'package:the_game/features/social/domain/models/friend_request.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
 import 'package:the_game/features/social/presentation/view_models/social_queries.dart';
@@ -84,6 +85,16 @@ class SocialActionsViewModel extends Notifier<bool> {
     ref.invalidate(userProfileProvider(userId));
     ref.invalidate(userSearchProvider);
   });
+
+  Future<String> reportAvatar(
+    String userId, {
+    required AvatarReportReason reason,
+    String? note,
+  }) => _runAction(
+    () => ref
+        .read(userDirectoryRepositoryProvider)
+        .reportAvatar(userId, reason: reason, note: note),
+  );
 
   Future<T> _runAction<T>(Future<T> Function() action) async {
     state = true;

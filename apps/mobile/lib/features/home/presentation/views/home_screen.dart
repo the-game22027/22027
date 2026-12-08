@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
+import 'package:the_game/core/design/components/tab_title.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
@@ -34,23 +35,25 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final nowUtc = ref.watch(homeClockProvider)();
-    final todayUtc = DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day);
     final dayOffset = ref.watch(matchesDayOffsetProvider);
     final hub = ref.watch(matchesHubViewModelProvider);
     final chosen = ref.watch(matchesCompetitionFilterProvider);
+    // The server's today (Cairo, 03 §1.6); the phone's date only until the week arrives.
     final overview =
         ref.watch(matchesWeekOverviewProvider).value ??
-        MatchesWeekOverview.empty;
+        MatchesWeekOverview.placeholderFor(
+          DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day),
+        );
+    final todayUtc =
+        overview.today ?? DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day);
+    final hubState = hub.value;
+    final effectiveChosen = hubState?.activeFilterFor(chosen) ?? chosen;
     final groups =
-        hub.value?.competitionGroupsFor(chosen) ??
+        hubState?.competitionGroupsFor(effectiveChosen) ??
         const <MatchesCompetitionGroup>[];
-    final top = math.max(
-      MediaQuery.paddingOf(context).top + MatchSpacing.tiny,
-      56.0,
-    );
+    final top = TabTitle.topPaddingOf(context);
     final navBottom = MediaQuery.paddingOf(context).bottom;
     final bottomPadding = math.max(navBottom + 14, 132.0);
-    final hubState = hub.value;
     ref.listen(
       matchesHubViewModelProvider.select(
         (hub) => hub.value?.isShowingSavedToast ?? false,
@@ -79,8 +82,8 @@ class HomeScreen extends ConsumerWidget {
                 ..read(
                   playerProfileReloadRequestProvider.notifier,
                 ).requestReload()
-                ..invalidate(matchesHubViewModelProvider)
-                ..invalidate(matchesWeekOverviewProvider);
+                ..invalidate(predictionWeekProvider)
+                ..invalidate(matchesHubViewModelProvider);
               await ref.read(matchesHubViewModelProvider.future);
             },
             child: CustomScrollView(
@@ -95,13 +98,17 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   sliver: SliverList.list(
                     children: [
-                      const SizedBox(height: MatchSpacing.medium),
                       MatchesTitleRow(
-                        chosenCount: chosen.length,
-                        onOpenFilter: hubState == null
+                        chosenCount: effectiveChosen.length,
+                        onOpenFilter:
+                            hubState == null || hubState.dayCompetitions.isEmpty
                             ? null
-                            : () =>
-                                  _openFilter(context, ref, hubState, overview),
+                            : () => _openFilter(
+                                context,
+                                ref,
+                                hubState,
+                                effectiveChosen,
+                              ),
                       ),
                       const SizedBox(height: MatchSpacing.medium),
                       MatchesWeekBar(
@@ -175,13 +182,13 @@ class HomeScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     MatchesHubState hubState,
-    MatchesWeekOverview overview,
+    Set<String> chosen,
   ) async {
     final result = await showMatchesCompetitionSheet(
       context,
-      competitions: hubState.competitions,
-      matchesPerCompetition: overview.matchesPerCompetition,
-      chosen: ref.read(matchesCompetitionFilterProvider),
+      competitions: hubState.dayCompetitions,
+      matchesPerCompetition: hubState.dayMatchesPerCompetition,
+      chosen: chosen,
     );
     if (result != null) {
       ref.read(matchesCompetitionFilterProvider.notifier).choose(result);

@@ -82,14 +82,18 @@ function writeBattleConfig(
         typingDelayMs: { min: 20, max: 20 },
       },
     };
-    // CAREER is off in the dev config (DEC-88) but its code stays, so these tests switch it back on.
+    // CAREER (DEC-88) and WHO_IS_PLAYER (DEC-98) are off in the dev config but their code stays, so these tests
+    // switch them back on.
     if (config.gameTypes['CAREER']) config.gameTypes['CAREER']['enabled'] = true;
+    if (config.gameTypes['WHO_IS_PLAYER']) config.gameTypes['WHO_IS_PLAYER']['enabled'] = true;
     // Rooms only (08 §18.1), tested in rooms.e2e-spec.ts; left out so the reveal overrides below skip it.
     delete config.gameTypes['IMPOSTER'];
     // Rooms only too (08 §23), tested in rooms.e2e-spec.ts.
     delete config.gameTypes['EXCLUSIVE'];
     // Rooms only too (08 §24), tested in who-holds.e2e-spec.ts.
     delete config.gameTypes['WHO_HOLDS'];
+    // Tested in forged.e2e-spec.ts (08 §26); left out so the reveal overrides below skip it.
+    delete config.gameTypes['FORGED'];
     const {
       GRID: grid,
       MINES: mines,
@@ -102,8 +106,10 @@ function writeBattleConfig(
       THREAD: thread,
       HIGH_PRESS: highPress,
       RADAR: radar,
+      SIEGE: siege,
       ...revealGames
     } = config.gameTypes;
+    void siege;
     if (grid) {
       Object.assign(grid, {
         roundCount: 1,
@@ -905,6 +911,12 @@ describe('battles over WebSocket (e2e)', () => {
       const start = await player.waitFor('round:start');
       const nameOf = (index: number) => lineup.starters[index]?.names.ar ?? '';
       expect(start.data).toMatchObject({ gameType: 'LINEUP', title: expect.stringContaining('أمام المنافس') });
+      // Both teams side by side on the screen, in the viewer's language, with their logos (08 §14.4).
+      expect(start.data).toMatchObject({
+        matchLine: 'النهائي (1–0)',
+        team: { name: expect.stringContaining('فريق'), logoUrl: 'https://upload.wikimedia.org/team.png' },
+        opponent: { name: 'المنافس', logoUrl: null },
+      });
       expect(start.data['slots']).toHaveLength(11);
       // What each move is worth comes with the round: the app keeps no copy of the scoring rules.
       expect(start.data['pointValues']).toEqual({ correct: 1, captain: 2, accuseRight: 3, accuseWrong: -2 });
@@ -962,6 +974,7 @@ describe('battles over WebSocket (e2e)', () => {
       expect(result.data['winnerParticipantIds']).toEqual([me]);
       expect(result.data['reveal']).toMatchObject({
         title: expect.stringContaining('أمام المنافس'),
+        opponent: { name: 'المنافس', logoUrl: null },
         pointValues: { correct: 1, captain: 2, accuseRight: 3, accuseWrong: -2 },
         slots: expect.arrayContaining([
           expect.objectContaining({ slot: 5, line: 'MID', captain: true, shirtNumber: 6, placedBy: me }),

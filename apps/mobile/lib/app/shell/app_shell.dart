@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -80,64 +82,83 @@ class _AppShellState extends ConsumerState<AppShell> {
     // Measured out here, not inside the scaffold: with `extendBody` the scaffold already adds the
     // nav bar's height to its body's bottom padding, and it would be counted twice.
     final navBarCovered = MatchNavBar.coveredHeightOf(context);
-    return Scaffold(
-      extendBody: true,
-      extendBodyBehindAppBar: true,
-      endDrawer: const SideMenuFrame(content: SideMenuContent()),
-      // A swipe from the end edge opens the menu, as the avatar does. The default strip is 20 px,
-      // which a thumb rarely hits; 56 px is a real edge, past the phone's own back gesture.
-      endDrawerEnableOpenDragGesture: true,
-      drawerEdgeDragWidth: 56,
-      body: Builder(
-        builder: (context) => Stack(
-          children: [
-            MediaQuery(
-              data: media.copyWith(
-                // The tabs start under the top bar and end above the floating nav bar.
-                padding: media.padding.copyWith(
-                  top: AppTopBar.heightOf(context),
-                  bottom: navBarCovered,
+    // Back from any other tab's first page returns to the first tab; only the first tab leaves
+    // the app. A page pushed inside a tab pops first, because the tab's own navigator handles
+    // back before this scope sees it.
+    return PopScope(
+      canPop: navigationShell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _showFullNavBar();
+        navigationShell.goBranch(0);
+      },
+      child: Scaffold(
+        // Each tab's WorldScaffold handles keyboard insets itself while keeping its world
+        // stationary; letting the shell resize too would squish the world and double-inset tabs.
+        resizeToAvoidBottomInset: false,
+        extendBody: true,
+        extendBodyBehindAppBar: true,
+        endDrawer: const SideMenuFrame(content: SideMenuContent()),
+        // A swipe from the end edge opens the menu, as the avatar does. The default strip is 20 px,
+        // which a thumb rarely hits; 56 px is a real edge, past the phone's own back gesture.
+        endDrawerEnableOpenDragGesture: true,
+        drawerEdgeDragWidth: 56,
+        body: Builder(
+          builder: (context) => Stack(
+            children: [
+              MediaQuery(
+                data: media.copyWith(
+                  // The tabs start under the top bar and end above the floating nav bar (or the
+                  // keyboard once it rises above the nav bar, matching MediaQuery.padding rules).
+                  padding: media.padding.copyWith(
+                    top: AppTopBar.heightOf(context),
+                    bottom: math.max(
+                      0,
+                      navBarCovered - media.viewInsets.bottom,
+                    ),
+                  ),
                 ),
-              ),
-              child: SwipeToOpenMenu(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: _followScroll,
-                  child: RoomLinkOutcomeListener(
-                    child: RoomInviteBannerHost(child: navigationShell),
+                child: SwipeToOpenMenu(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _followScroll,
+                    child: RoomLinkOutcomeListener(
+                      child: RoomInviteBannerHost(child: navigationShell),
+                    ),
                   ),
                 ),
               ),
-            ),
-            PositionedDirectional(
-              top: 0,
-              start: 0,
-              end: 0,
-              child: AppTopBar(
-                initials: AppShell._initialsOf(profile?.displayName),
-                onAvatarPressed: () => Scaffold.of(context).openEndDrawer(),
-                // Placeholder until the notifications work (PO, 2026-11-30).
-                onNotificationsPressed: () => TopNotice.show(
-                  context,
-                  AppLocalizations.of(context).notificationsSoon,
+              PositionedDirectional(
+                top: 0,
+                start: 0,
+                end: 0,
+                child: AppTopBar(
+                  initials: AppShell._initialsOf(profile?.displayName),
+                  avatarUrl: profile?.avatarUrl,
+                  onAvatarPressed: () => Scaffold.of(context).openEndDrawer(),
+                  // Placeholder until the notifications work (PO, 2026-11-30).
+                  onNotificationsPressed: () => TopNotice.show(
+                    context,
+                    AppLocalizations.of(context).notificationsSoon,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: MatchNavBar(
-        currentTab: tabs[navigationShell.currentIndex],
-        isCompact: isNavBarCompact,
-        onTabSelected: (tab) {
-          final index = tabs.indexOf(tab);
-          if (index != navigationShell.currentIndex) _showFullNavBar();
-          // A second tap on the current tab goes back to its root.
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-        onPlayPressed: () => context.push(AppRoutes.play),
+        bottomNavigationBar: MatchNavBar(
+          currentTab: tabs[navigationShell.currentIndex],
+          isCompact: isNavBarCompact,
+          onTabSelected: (tab) {
+            final index = tabs.indexOf(tab);
+            if (index != navigationShell.currentIndex) _showFullNavBar();
+            // A second tap on the current tab goes back to its root.
+            navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
+            );
+          },
+          onPlayPressed: () => context.push(AppRoutes.play),
+        ),
       ),
     );
   }

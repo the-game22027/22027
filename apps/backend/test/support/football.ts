@@ -2,7 +2,24 @@ import { randomUUID } from 'node:crypto';
 import type { PrismaService } from '../../src/shared/infrastructure/persistence';
 
 const team = (prisma: PrismaService, en: string, ar?: string) =>
-  prisma.team.create({ data: { id: randomUUID(), names: { en, ...(ar ? { ar } : {}) }, type: 'CLUB' } });
+  prisma.team.create({
+    data: {
+      id: randomUUID(),
+      names: { en, ...(ar ? { ar } : {}) },
+      type: 'CLUB',
+      externalRefs: { test: randomUUID() },
+    },
+  });
+
+/** An hour from now: always inside the prediction window, which runs to the end of tomorrow (03 §1.6). */
+export const soon = (minutesLater = 0): string => new Date(Date.now() + (60 + minutesLater) * 60_000).toISOString();
+
+export interface FixtureMatchOptions {
+  readonly status?: 'SCHEDULED' | 'FINISHED' | 'POSTPONED';
+  /** Offered for prediction (`prediction_offered_matches`); true unless a test checks the offer rules. */
+  readonly offered?: boolean;
+  readonly roundLabel?: string;
+}
 
 export async function createFixtureWorld(prisma: PrismaService) {
   const code = `T-${randomUUID()}`;
@@ -27,8 +44,12 @@ export async function createFixtureWorld(prisma: PrismaService) {
   const home = await team(prisma, 'Liverpool', 'ليفربول');
   const away = await team(prisma, 'Everton');
 
-  const createMatch = (kickoffAt: string, status: 'SCHEDULED' | 'FINISHED' | 'POSTPONED' = 'SCHEDULED') =>
-    prisma.match.create({
+  const createMatch = async (
+    kickoffAt: string,
+    statusOrOptions: FixtureMatchOptions['status'] | FixtureMatchOptions = 'SCHEDULED',
+  ) => {
+    const options = typeof statusOrOptions === 'object' ? statusOrOptions : { status: statusOrOptions };
+    const match = await prisma.match.create({
       data: {
         id: randomUUID(),
         competitionId: competition.id,
@@ -36,11 +57,17 @@ export async function createFixtureWorld(prisma: PrismaService) {
         homeTeamId: home.id,
         awayTeamId: away.id,
         kickoffAt: new Date(kickoffAt),
-        status,
+        status: options.status ?? 'SCHEDULED',
+        roundLabel: options.roundLabel ?? null,
         provider: 'test',
         providerMatchId: randomUUID(),
       },
     });
+    if (options.offered ?? true) {
+      await prisma.predictionOfferedMatch.create({ data: { matchId: match.id, reason: 'BIG_TEAM' } });
+    }
+    return match;
+  };
 
   return { competition, season, home, away, createMatch };
 }

@@ -23,6 +23,8 @@ abstract class HubFriendPick with _$HubFriendPick {
 /// provider has no such data; the screen leaves those sections out.
 @freezed
 abstract class HubMatchDetailsBundle with _$HubMatchDetailsBundle {
+  const HubMatchDetailsBundle._();
+
   const factory HubMatchDetailsBundle({
     required HubMatch match,
     required DateTime serverTime,
@@ -38,4 +40,15 @@ abstract class HubMatchDetailsBundle with _$HubMatchDetailsBundle {
     HubMatchPreview? preview,
     HubMotmStanding? motm,
   }) = _HubMatchDetailsBundle;
+
+  /// A player's name from either lineup, starters or bench; null when the lineups do not have them.
+  String? findPlayerName(String? playerId) {
+    if (playerId == null) return null;
+    for (final lineup in lineups) {
+      for (final player in [...lineup.starters, ...lineup.bench]) {
+        if (player.playerId == playerId) return player.name;
+      }
+    }
+    return null;
+  }
 }

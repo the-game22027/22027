@@ -5,7 +5,7 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
-/// One team line inside [MatchCard]: compact circular crest, single-line team name, and an
+/// One team line inside [MatchCard]: compact circular crest, the team name (wraps, never cut), and an
 /// optional score or inline prediction stepper on the trailing side.
 class MatchCardTeamRow extends StatelessWidget {
   const MatchCardTeamRow({
@@ -31,8 +31,6 @@ class MatchCardTeamRow extends StatelessWidget {
       Expanded(
         child: Text(
           name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: context.matchText.label.copyWith(
             fontSize: 13.5,
             fontWeight: FontWeight.w500,

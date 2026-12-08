@@ -15,9 +15,31 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'ReadexPro-600',
   ]);
   await _loadFontFamily('Oswald', ['Oswald-600', 'Oswald-700']);
+  for (final family in _wordmarkFamilies) {
+    await _loadFontFamily(family, ['wordmarks/$family']);
+  }
   await _loadMaterialIcons();
   await testMain();
 }
+
+const _wordmarkFamilies = [
+  'Bungee',
+  'BlackOpsOne',
+  'RubikMonoOne',
+  'SairaStencilOne',
+  'AbrilFatface',
+  'VT323',
+  'RussoOne',
+  'Anton',
+  'Righteous',
+  'ArchivoBlack',
+  'BungeeOutline',
+  'BebasNeue',
+  'Orbitron',
+  'Monoton',
+  'AlfaSlabOne',
+  'Cinzel',
+];
 
 /// Icons come from the Flutter SDK (`FLUTTER_ROOT`, set by `flutter test`); without it the
 /// goldens would show empty boxes.

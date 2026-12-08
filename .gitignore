@@ -41,8 +41,9 @@ apps/mobile/build/
 # local claude settings
 .claude/settings.local.json
 
-# backend generated code
+# backend generated code & local dev media
 apps/backend/src/generated/
 apps/backend/*.tsbuildinfo
 apps/backend/dist-worker/
 apps/backend/dist-cli/
+apps/backend/var/

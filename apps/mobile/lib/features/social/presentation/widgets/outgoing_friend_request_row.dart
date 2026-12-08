@@ -47,6 +47,7 @@ class OutgoingFriendRequestRow extends StatelessWidget {
                     request.to.displayName,
                     isRtl: isRtl,
                   ),
+                  avatarUrl: request.to.avatarUrl,
                   size: 38,
                 ),
                 const SizedBox(width: MatchSpacing.small + 2),

@@ -18,6 +18,10 @@ abstract final class PlayPaths {
       '${AppRoutes.play}/games/${convertGameTypeToCode(gameType)}';
   static const searching = '${AppRoutes.play}/searching';
 
+  /// One game's own queue, with a bot after a few seconds: the development demo of a game.
+  static String searchingFor(GameType gameType) =>
+      '$searching?game=${convertGameTypeToCode(gameType)}';
+
   /// The live battle: match found, segment intros, the game, the end (one host screen).
   static const battle = '${AppRoutes.play}/battle';
   static const newRoom = '${AppRoutes.play}/rooms/new';
@@ -40,11 +44,17 @@ final List<RouteBase> battlesRoutes = [
         path: 'games/:gameType',
         builder: (context, state) => GameSetupScreen(
           gameType: findGameTypeByCode(state.pathParameters['gameType'] ?? ''),
+          initialInviteUserIds: _extractInviteUserIds(state.extra),
         ),
       ),
       GoRoute(
         path: 'searching',
-        builder: (context, state) => const SearchingScreen(),
+        builder: (context, state) {
+          final code = state.uri.queryParameters['game'];
+          return SearchingScreen(
+            gameType: code == null ? null : findGameTypeByCode(code),
+          );
+        },
       ),
       GoRoute(
         path: 'battle',
@@ -68,7 +78,10 @@ final List<RouteBase> battlesRoutes = [
       ),
       GoRoute(
         path: 'rooms/new',
-        builder: (context, state) => const RoomSetupScreen(isEditing: false),
+        builder: (context, state) => RoomSetupScreen(
+          isEditing: false,
+          initialInviteUserIds: _extractInviteUserIds(state.extra),
+        ),
       ),
       GoRoute(
         path: 'room/edit',
@@ -82,3 +95,6 @@ final List<RouteBase> battlesRoutes = [
     redirect: (context, state) => AppRoutes.home,
   ),
 ];
+
+List<String> _extractInviteUserIds(Object? extra) =>
+    extra is List<String> ? extra : const [];

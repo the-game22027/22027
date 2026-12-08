@@ -9,7 +9,7 @@ import { bearer, devSignIn, type SignedIn } from '../support/sign-in';
 import { createApiTestApp, testConfig } from '../support/test-app';
 
 const ids = new UuidV7Generator();
-const SCORED_AT = new Date('2025-03-05T10:00:00Z'); // 2025-W10, March 2025
+const SCORED_AT = new Date('2025-03-05T10:00:00Z'); // 2025-W09, March 2025
 
 describe('leaderboards API (e2e)', () => {
   let app: NestExpressApplication;
@@ -30,7 +30,7 @@ describe('leaderboards API (e2e)', () => {
   const rowsOf = (res: request.Response) =>
     (res.body as { items: Row[] }).items.map((row) => [row.rank, row.user.id, row.points]);
 
-  /** Four players with 50, 30, 30 and 10 battle points in 2025-W10, put on the boards by the projection. */
+  /** Four players with 50, 30, 30 and 10 battle points in 2025-W09, put on the boards by the projection. */
   beforeAll(async () => {
     app = await createApiTestApp();
     for (const name of ['top', 'secondA', 'secondB', 'fourth', 'none'] as const) players[name] = await devSignIn(app);
@@ -93,16 +93,16 @@ describe('leaderboards API (e2e)', () => {
     expect(items).toHaveLength(12);
     expect(items[0]?.status).toBe('OPEN');
     expect(items.slice(1).every((period) => period.status === 'CLOSED')).toBe(true);
-    // Monday 00:00 in Cairo is 21:00 or 22:00 UTC on Sunday.
-    expect(new Date(items[0]?.startsAt ?? '').getUTCDay()).toBe(0);
+    // Saturday 00:00 in Cairo is 21:00 or 22:00 UTC on Friday (DEC-15).
+    expect(new Date(items[0]?.startsAt ?? '').getUTCDay()).toBe(5);
   });
 
   it('pages the board with shared ranks and marks the viewer', async () => {
     const [first, second] = secondPlace();
-    const page1 = await get('/v1/leaderboards/WEEKLY/2025-W10?category=BATTLES&limit=2', first).expect(200);
+    const page1 = await get('/v1/leaderboards/WEEKLY/2025-W09?category=BATTLES&limit=2', first).expect(200);
 
     expect(page1.body).toMatchObject({
-      period: { kind: 'WEEKLY', key: '2025-W10', startsAt: '2025-03-02T22:00:00.000Z', status: 'CLOSED' },
+      period: { kind: 'WEEKLY', key: '2025-W09', startsAt: '2025-02-28T22:00:00.000Z', status: 'CLOSED' },
       category: 'BATTLES',
     });
     expect(rowsOf(page1)).toEqual([
@@ -112,7 +112,7 @@ describe('leaderboards API (e2e)', () => {
     expect((page1.body as { items: Row[] }).items.map((row) => row.isMe)).toEqual([false, true]);
 
     const cursor = (page1.body as { nextCursor: string }).nextCursor;
-    const page2 = await get(`/v1/leaderboards/WEEKLY/2025-W10?category=BATTLES&limit=2&cursor=${cursor}`).expect(200);
+    const page2 = await get(`/v1/leaderboards/WEEKLY/2025-W09?category=BATTLES&limit=2&cursor=${cursor}`).expect(200);
     expect(rowsOf(page2)).toEqual([
       [2, second.userId, 30],
       [4, players.fourth.userId, 10],
@@ -125,7 +125,7 @@ describe('leaderboards API (e2e)', () => {
 
   it("gives a player's rank with two neighbours on each side", async () => {
     const [first, second] = secondPlace();
-    const res = await get('/v1/leaderboards/WEEKLY/2025-W10/me?category=BATTLES', second).expect(200);
+    const res = await get('/v1/leaderboards/WEEKLY/2025-W09/me?category=BATTLES', second).expect(200);
 
     expect(res.body).toMatchObject({ rank: 2, points: 30 });
     expect((res.body as { around: Row[] }).around.map((row) => [row.rank, row.user.id, row.isMe])).toEqual([
@@ -135,12 +135,12 @@ describe('leaderboards API (e2e)', () => {
       [4, players.fourth.userId, false],
     ]);
 
-    const nobody = await get('/v1/leaderboards/WEEKLY/2025-W10/me?category=BATTLES').expect(200);
+    const nobody = await get('/v1/leaderboards/WEEKLY/2025-W09/me?category=BATTLES').expect(200);
     expect(nobody.body).toEqual({ rank: null, points: 0, around: [] });
   });
 
   it('shows an empty board for a period or category without points', async () => {
-    const predictions = await get('/v1/leaderboards/WEEKLY/2025-W10?category=PREDICTIONS').expect(200);
+    const predictions = await get('/v1/leaderboards/WEEKLY/2025-W09?category=PREDICTIONS').expect(200);
     expect(predictions.body).toMatchObject({ items: [], nextCursor: null });
     const current = await get('/v1/leaderboards/SEASONAL/2025-26?category=PREDICTIONS').expect(200);
     expect(current.body).toMatchObject({ period: { kind: 'SEASONAL', key: '2025-26' }, items: [] });
@@ -153,7 +153,7 @@ describe('leaderboards API (e2e)', () => {
     );
     expect(codeOf(await get('/v1/leaderboards/WEEKLY/current').expect(400))).toBe('VALIDATION_FAILED');
     expect(codeOf(await get('/v1/leaderboards/DAILY/current?category=BATTLES').expect(400))).toBe('VALIDATION_FAILED');
-    expect(codeOf(await get('/v1/leaderboards/WEEKLY/2025-W10?category=BATTLES&cursor=abc').expect(400))).toBe(
+    expect(codeOf(await get('/v1/leaderboards/WEEKLY/2025-W09?category=BATTLES&cursor=abc').expect(400))).toBe(
       'INVALID_CURSOR',
     );
   });

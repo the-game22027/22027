@@ -2,6 +2,7 @@ import 'package:the_game/core/json/json_object_reader.dart';
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_teams.dart';
 
 /// One slot of a `LINEUP` formation: where the app draws it. Names stay on the server until placed.
 class LineupSlotSpec {
@@ -64,9 +65,13 @@ class LineupRound extends CurrentRound {
     this.fakeUnmaskedBy,
     this.yourLockedUntil,
     this.hasUsedYourAccusation = false,
+    this.teams,
   }) : super(roundNo);
 
   final String title;
+
+  /// Both teams with their logos and the match line; null from an older bundle.
+  final LineupTeams? teams;
   final List<LineupSlotView> slots;
   final List<EntityRef> shown;
   final LineupPointValues pointValues;
@@ -100,6 +105,7 @@ class LineupRound extends CurrentRound {
   }) => LineupRound(
     roundNo: roundNo,
     title: title,
+    teams: teams,
     slots: slots ?? this.slots,
     shown: shown,
     pointValues: pointValues,

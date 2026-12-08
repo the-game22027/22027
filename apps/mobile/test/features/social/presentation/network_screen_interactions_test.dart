@@ -13,6 +13,7 @@ import 'package:the_game/features/social/domain/models/friend_request.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
 import 'package:the_game/features/social/domain/models/social_page.dart';
 import 'package:the_game/features/social/presentation/view_models/social_queries.dart';
+import 'package:the_game/features/social/presentation/view_models/squad_bench_selection.dart';
 import 'package:the_game/features/social/presentation/views/network_screen.dart';
 import 'package:the_game/features/social/social_providers.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -44,12 +45,8 @@ class _TestFriendsRepository extends FakeFriendsRepository {
 
 const _me = PublicUser(id: 'me', displayName: 'Me');
 
-FriendRequest _req(String id, String userId, String name, {bool out = false}) {
-  final other = PublicUser(
-    id: userId,
-    displayName: name,
-    username: 'u_$userId',
-  );
+FriendRequest _req(String id, String uid, String name, {bool out = false}) {
+  final other = PublicUser(id: uid, displayName: name, username: 'u_$uid');
   return FriendRequest(
     id: id,
     from: out ? _me : other,
@@ -65,6 +62,7 @@ void main() {
     required _TestFriendsRepository friendsRepo,
     FakeUserDirectoryRepository? directoryRepo,
     ValueNotifier<EdgeInsets>? viewInsets,
+    VoidCallback? onOpenSquad,
   }) async {
     final container = ProviderContainer(
       retry: (_, _) => null,
@@ -77,7 +75,6 @@ void main() {
     addTearDown(container.dispose);
     final insets = viewInsets ?? ValueNotifier(EdgeInsets.zero);
     if (viewInsets == null) addTearDown(insets.dispose);
-
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -88,13 +85,13 @@ void main() {
             locale: const Locale('ar'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            builder: (context, appChild) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(viewInsets: value),
-              child: appChild!,
+            builder: (ctx, c) => MediaQuery(
+              data: MediaQuery.of(ctx).copyWith(viewInsets: value),
+              child: c!,
             ),
             home: child,
           ),
-          child: const NetworkScreen(),
+          child: NetworkScreen(onOpenSquad: onOpenSquad),
         ),
       ),
     );
@@ -102,30 +99,37 @@ void main() {
     return container;
   }
 
-  testWidgets('accept moves person to friends; decline and cancel call repo', (
+  testWidgets('accept keeps row with play CTA; decline and cancel call repo', (
     tester,
   ) async {
+    var openedSquad = false;
     final repo = _TestFriendsRepository(
       incoming: [_req('in-1', 'u-1', 'كريم'), _req('in-2', 'u-2', 'يوسف')],
       outgoing: [_req('out-1', 'u-3', 'هشام', out: true)],
     );
-    final container = await pumpScreen(tester, friendsRepo: repo);
-
+    final container = await pumpScreen(
+      tester,
+      friendsRepo: repo,
+      onOpenSquad: () => openedSquad = true,
+    );
     await tester.tap(find.byKey(const Key('network-accept-in-1')));
     await tester.pumpAndSettle();
     expect(repo.acceptedIds, ['in-1']);
-    expect(find.byKey(const Key('network-incoming-in-1')), findsNothing);
+    expect(find.byKey(const Key('network-play-with-u-1')), findsOneWidget);
+    expect(find.byKey(const Key('network-squad-summary-card')), findsOneWidget);
     final friends = await container.read(friendsProvider.future);
     expect(friends.items.map((f) => f.user.id), ['u-1']);
-
+    await tester.tap(find.byKey(const Key('network-play-with-u-1')));
+    await tester.pumpAndSettle();
+    expect(openedSquad, isTrue);
+    expect(container.read(squadBenchSelectionProvider), {'u-1'});
     await tester.tap(find.byKey(const Key('network-decline-in-2')));
     await tester.pumpAndSettle();
-    expect(repo.declinedIds, ['in-2']);
-
     await tester.tap(find.byKey(const Key('network-cancel-out-1')));
     await tester.pumpAndSettle();
+    expect(repo.declinedIds, ['in-2']);
     expect(repo.cancelledIds, ['out-1']);
-    expect(find.byKey(const Key('network-empty-view')), findsOneWidget);
+    expect(find.byKey(const Key('network-incoming-in-1')), findsOneWidget);
   });
 
   testWidgets('search finds players, sends request, and surfaces refusal', (
@@ -147,7 +151,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 260));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('search-user-u-9')), findsOneWidget);
-
     repo.actionError = const KnownProblemError(
       SocialFailureReason.friendRequestExists,
       ApiProblem(status: 409, code: 'FRIEND_REQUEST_EXISTS'),
@@ -155,12 +158,10 @@ void main() {
     await tester.tap(find.byKey(const Key('search-action-u-9')));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(TopNotice.cardKey), findsOneWidget);
-
     repo.actionError = null;
     await tester.tap(find.byKey(const Key('search-action-u-9')));
     await tester.pumpAndSettle();
     expect(repo.sentToUserIds, ['u-9']);
-
     await tester.tap(find.byKey(const Key('network-search-clear')));
     await tester.pumpAndSettle();
     expect(
@@ -176,15 +177,12 @@ void main() {
       ..listError = const UnexpectedResponseError('server failure');
     final insets = ValueNotifier<EdgeInsets>(EdgeInsets.zero);
     addTearDown(insets.dispose);
-
     await pumpScreen(tester, friendsRepo: repo, viewInsets: insets);
     final closedRect = tester.getRect(find.byType(WorldArt));
     expect(find.byType(ErrorCard), findsOneWidget);
-
     insets.value = const EdgeInsets.only(bottom: 300);
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(WorldArt)), closedRect);
-
     insets.value = EdgeInsets.zero;
     await tester.pumpAndSettle();
     repo.listError = null;

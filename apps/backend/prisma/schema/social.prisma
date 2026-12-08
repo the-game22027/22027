@@ -52,3 +52,40 @@ model UserBlock {
   @@index([blockedId])
   @@map("user_blocks")
 }
+
+enum AvatarReportReason {
+  INAPPROPRIATE
+  OFFENSIVE
+  IMPERSONATION
+  OTHER
+
+  @@map("avatar_report_reason")
+}
+
+enum AvatarReportStatus {
+  OPEN
+  ACTIONED
+  DISMISSED
+
+  @@map("avatar_report_status")
+}
+
+/// Player report on another user's profile photo (ADR-0041, store UGC compliance).
+model AvatarReport {
+  id             String             @id @db.Uuid
+  reporterId     String             @map("reporter_id") @db.Uuid
+  reportedUserId String             @map("reported_user_id") @db.Uuid
+  avatarUrl      String             @map("avatar_url")
+  reason         AvatarReportReason
+  note           String?
+  status         AvatarReportStatus @default(OPEN)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  reviewedAt     DateTime?          @map("reviewed_at") @db.Timestamptz(3)
+
+  reporter     User @relation("AvatarReportsSent", fields: [reporterId], references: [id])
+  reportedUser User @relation("AvatarReportsReceived", fields: [reportedUserId], references: [id])
+
+  @@index([reportedUserId, status])
+  @@index([reporterId, reportedUserId, status])
+  @@map("avatar_reports")
+}

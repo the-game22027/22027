@@ -5,7 +5,8 @@
     "latencyGraceMs": 300,
     "betweenRoundsMs": 3000,
     "betweenSegmentsMs": 5000,
-    "reconnectGraceMs": 20000
+    "reconnectGraceMs": 20000,
+    "continueTimeoutMs": 60000
   },
   "segments": {
     "pointsPerPlayerBeaten": 1
@@ -112,7 +113,7 @@
       "firstMover": "NONE",
       "enabled": true,
       "roundCount": 5,
-      "revealIntervalMs": 2500,
+      "revealIntervalMs": 1800,
       "resumeDelayMs": 1500,
       "answerWindowMs": 8000,
       "finalWindowMs": 5000,
@@ -157,7 +158,7 @@
     },
     "WHO_IS_PLAYER": {
       "firstMover": "NONE",
-      "enabled": true,
+      "enabled": false,
       "roundCount": 5,
       "revealIntervalMs": 3500,
       "resumeDelayMs": 1500,
@@ -592,6 +593,51 @@
         }
       },
       "selection": { "difficulties": null, "followsRoomLevel": false }
+    },
+    "FORGED": {
+      "enabled": true,
+      "firstMover": "NONE",
+      "roundCount": 3,
+      "forgeMs": 25000,
+      "investigateMs": 35000,
+      "points": { "foundAndNamed": 3, "foundOnly": 1, "fooled": 2, "cleanCalled": 3 },
+      "autoForgeWeights": { "GOALS": 4, "LINEUP": 5, "CAPTAIN": 1 },
+      "tools": { "cleanBluff": 1, "lens": 1 },
+      "bot": {
+        "forgeWeights": { "GOALS": 0.4, "LINEUP": 0.5, "CAPTAIN": 0.1 },
+        "findChance": { "GOALS": 0.65, "LINEUP": 0.55, "CAPTAIN": 0.6 },
+        "cleanBluffChance": 0.3
+      },
+      "selection": { "difficulties": null }
+    },
+    "SIEGE": {
+      "enabled": true,
+      "roundCount": 1,
+      "targetScore": null,
+      "players": { "min": 2, "max": 2 },
+      "firstMover": "RPS",
+      "firstMoverAfterRound1": "ALTERNATE",
+      "rps": {
+        "pickMs": 5000,
+        "maxReplays": 2,
+        "revealMs": 2000,
+        "botPickDelayMs": {
+          "min": 800,
+          "max": 2500
+        }
+      },
+      "turnMs": 20000,
+      "maxTurns": 25,
+      "showWrongAnswers": true,
+      "revealAnswersAtEnd": true,
+      "revealAnswersPerCell": 2,
+      "points": {
+        "roundWin": 10,
+        "roundDraw": 3
+      },
+      "selection": {
+        "difficulties": null
+      }
     }
   }
 }

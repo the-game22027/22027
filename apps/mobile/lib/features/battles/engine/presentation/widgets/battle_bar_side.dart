@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
@@ -14,14 +15,18 @@ class BattleBarSide {
     required this.name,
     required this.score,
     this.isBot = false,
+    this.avatarUrl,
   });
 
   final String initials;
   final String name;
   final int score;
   final bool isBot;
+  final String? avatarUrl;
 }
 
+/// A player in the top bar: the avatar with the name under it, and the score beside the avatar,
+/// on the inner side, with the bot badge under a bot's score.
 class BattleBarSideView extends StatelessWidget {
   const BattleBarSideView({
     super.key,
@@ -34,57 +39,71 @@ class BattleBarSideView extends StatelessWidget {
   final Color color;
   final bool isMe;
 
+  /// The avatar's column; a long name wraps inside it, never cut.
+  static const _personWidth = 64.0;
+
   @override
   Widget build(BuildContext context) {
-    final avatar = Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: NightMatchColors.raisedHigh,
-        shape: BoxShape.circle,
-        border: Border.all(color: color.withValues(alpha: 0.6), width: 1.5),
-      ),
-      child: Text(
-        side.initials,
-        style: context.matchText.caption.copyWith(color: color),
-      ),
-    );
-    final texts = Column(
-      crossAxisAlignment: isMe
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.end,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (side.isBot) ...[
-              _BotBadge(label: AppLocalizations.of(context).battleBotBadge),
-              const SizedBox(width: 4),
-            ],
-            Flexible(
-              child: Text(
-                side.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.matchText.caption.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
+    final person = SizedBox(
+      width: _personWidth,
+      child: Column(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: NightMatchColors.raisedHigh,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: color.withValues(alpha: 0.6),
+                width: 1.5,
               ),
             ),
-          ],
-        ),
-        Text(
-          '${side.score}',
-          style: context.matchText.digits.copyWith(fontSize: 24, color: color),
-        ),
-      ],
+            child: AvatarPhoto(
+              url: side.avatarUrl,
+              size: 37,
+              fallback: Text(
+                side.initials,
+                style: context.matchText.caption.copyWith(color: color),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            side.name,
+            textAlign: TextAlign.center,
+            style: context.matchText.caption.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              height: 1.2,
+            ),
+          ),
+        ],
+      ),
+    );
+    final score = Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Column(
+        children: [
+          Text(
+            '${side.score}',
+            style: context.matchText.digits.copyWith(
+              fontSize: 28,
+              color: color,
+            ),
+          ),
+          if (side.isBot)
+            _BotBadge(label: AppLocalizations.of(context).battleBotBadge),
+        ],
+      ),
     );
     return Row(
-      mainAxisAlignment: isMe ? MainAxisAlignment.start : MainAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: isMe
-          ? [avatar, const SizedBox(width: 10), Flexible(child: texts)]
-          : [Flexible(child: texts), const SizedBox(width: 10), avatar],
+          ? [person, const SizedBox(width: 6), score]
+          : [score, const SizedBox(width: 6), person],
     );
   }
 }
@@ -113,25 +132,46 @@ class _BotBadge extends StatelessWidget {
   );
 }
 
+/// The way out: a round button the size of a touch target, with a border and a bright icon so it
+/// is seen at once.
 class BattleBarExitButton extends StatelessWidget {
   const BattleBarExitButton({super.key, required this.onPressed});
 
   final VoidCallback onPressed;
 
+  static const size = 36.0;
+
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: AppLocalizations.of(context).battleExitTooltip,
-    child: PressableSurface(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(6),
-      child: const SizedBox.square(
-        dimension: 20,
-        child: AppIcon(
-          AppIcons.logOut,
-          size: 15,
-          color: NightMatchColors.muted,
+  Widget build(BuildContext context) {
+    final label = AppLocalizations.of(context).battleExitTooltip;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: PressableSurface(
+          onTap: onPressed,
+          isCircle: true,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: NightMatchColors.card,
+              shape: BoxShape.circle,
+              border: Border.all(color: NightMatchColors.line),
+            ),
+            child: const SizedBox.square(
+              dimension: size,
+              child: Center(
+                child: AppIcon(
+                  AppIcons.logOut,
+                  size: 17,
+                  color: NightMatchColors.ink,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

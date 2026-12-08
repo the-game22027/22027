@@ -1,4 +1,5 @@
 import 'package:api_client/src/model/auth_tokens_dto.dart';
+import 'package:api_client/src/model/avatar_report_created_dto.dart';
 import 'package:api_client/src/model/battle_room_dto.dart';
 import 'package:api_client/src/model/battle_room_member_dto.dart';
 import 'package:api_client/src/model/battle_topic_counts_dto.dart';
@@ -52,10 +53,14 @@ import 'package:api_client/src/model/play_state_dto.dart';
 import 'package:api_client/src/model/prediction_dto.dart';
 import 'package:api_client/src/model/prediction_pick_dto.dart';
 import 'package:api_client/src/model/prediction_score_dto.dart';
+import 'package:api_client/src/model/prediction_week_day_dto.dart';
+import 'package:api_client/src/model/prediction_week_dto.dart';
+import 'package:api_client/src/model/prediction_week_match_dto.dart';
 import 'package:api_client/src/model/privacy_dto.dart';
 import 'package:api_client/src/model/public_user_dto.dart';
 import 'package:api_client/src/model/refresh_dto.dart';
 import 'package:api_client/src/model/register_dto.dart';
+import 'package:api_client/src/model/report_avatar_dto.dart';
 import 'package:api_client/src/model/report_question_dto.dart';
 import 'package:api_client/src/model/room_battle_started_dto.dart';
 import 'package:api_client/src/model/room_invite_dto.dart';
@@ -105,6 +110,9 @@ ReturnType deserialize<ReturnType, BaseType>(
       return (value is double ? value : double.parse('$value')) as ReturnType;
     case 'AuthTokensDto':
       return AuthTokensDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'AvatarReportCreatedDto':
+      return AvatarReportCreatedDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'BattleRoomDto':
       return BattleRoomDto.fromJson(value as Map<String, dynamic>)
@@ -254,6 +262,15 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'PredictionScoreDto':
       return PredictionScoreDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'PredictionWeekDayDto':
+      return PredictionWeekDayDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PredictionWeekDto':
+      return PredictionWeekDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PredictionWeekMatchDto':
+      return PredictionWeekMatchDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'PrivacyDto':
       return PrivacyDto.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'PublicUserDto':
@@ -263,6 +280,9 @@ ReturnType deserialize<ReturnType, BaseType>(
       return RefreshDto.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'RegisterDto':
       return RegisterDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportAvatarDto':
+      return ReportAvatarDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'ReportQuestionDto':
       return ReportQuestionDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;

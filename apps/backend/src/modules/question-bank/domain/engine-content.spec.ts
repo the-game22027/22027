@@ -55,11 +55,32 @@ describe('the engine view of stored content', () => {
     expect(toEngineBody(lineup, idOf, ['ar'])).toEqual({
       gameType: 'LINEUP',
       title: { ar: 'البرتغال أمام إسبانيا' },
+      matchLine: null,
+      team: null,
+      opponent: null,
       slots: [{ line: 'FWD', role: 'LW', shirtNumber: 7, captain: true, playerEntityId: 'id-ronaldo' }],
       shownEntityIds: ['id-sporting', 'id-ronaldo'],
       fakeEntityId: 'id-sporting',
     });
     expect(listEntityReferencesOfBody(lineup)).toEqual(['wd:ronaldo', 'wd:sporting']);
+  });
+
+  it("keeps the lineup teams and match line in the battle's languages, logos as they are", () => {
+    const lineup: GameBody = {
+      gameType: 'LINEUP',
+      title: { en: 'Portugal against Spain', ar: 'البرتغال أمام إسبانيا' },
+      matchLine: { en: 'final (1–0)', ar: 'النهائي (1–0)' },
+      team: { names: { en: 'Portugal', ar: 'البرتغال' }, logoUrl: 'https://upload.wikimedia.org/pt.png' },
+      opponent: { names: { en: 'Spain', ar: 'إسبانيا' }, logoUrl: null },
+      slots: [],
+      shown: [],
+      fake: 'wd:sporting',
+    };
+    expect(toEngineBody(lineup, idOf, ['ar'])).toMatchObject({
+      matchLine: { ar: 'النهائي (1–0)' },
+      team: { names: { ar: 'البرتغال' }, logoUrl: 'https://upload.wikimedia.org/pt.png' },
+      opponent: { names: { ar: 'إسبانيا' }, logoUrl: null },
+    });
   });
 
   it('turns a ONE_TWO seed into its entity id', () => {
@@ -180,5 +201,47 @@ describe('the engine view of stored content', () => {
   it('lists the references a body points at, so they load in one query', () => {
     expect(listEntityReferencesOfBody(career)).toEqual(['wd:ronaldo', 'wd:sporting', 'wd:united']);
     expect(listEntityReferencesOfBody(buzzer)).toEqual([]);
+  });
+
+  it('turns SIEGE cell clubs into entity ids and keeps only the battle locales', () => {
+    const siege: GameBody = {
+      gameType: 'SIEGE',
+      size: 3,
+      cells: [
+        {
+          club: { id: 'wd:sporting', name: { en: 'Sporting CP', ar: 'سبورتنج' } },
+          kind: 'UCL_WINNER',
+          title: { en: 'Played for Sporting CP and won the UCL', ar: 'لعب في سبورتنج وفاز بدوري الأبطال' },
+          threshold: null,
+        },
+        {
+          club: { id: 'wd:united', name: { en: 'Man Utd', ar: 'مان يونايتد' } },
+          kind: 'LEAGUE_GOALS',
+          title: { en: 'Scored 100+ league goals for Man Utd', ar: 'سجل 100+ هدف في الدوري مع مان يونايتد' },
+          threshold: 100,
+        },
+      ],
+    };
+    expect(toEngineBody(siege, idOf, ['ar'])).toEqual({
+      gameType: 'SIEGE',
+      size: 3,
+      cells: [
+        {
+          clubEntityId: 'id-sporting',
+          clubName: { ar: 'سبورتنج' },
+          kind: 'UCL_WINNER',
+          title: { ar: 'لعب في سبورتنج وفاز بدوري الأبطال' },
+          threshold: null,
+        },
+        {
+          clubEntityId: 'id-united',
+          clubName: { ar: 'مان يونايتد' },
+          kind: 'LEAGUE_GOALS',
+          title: { ar: 'سجل 100+ هدف في الدوري مع مان يونايتد' },
+          threshold: 100,
+        },
+      ],
+    });
+    expect(listEntityReferencesOfBody(siege)).toEqual(['wd:sporting', 'wd:united']);
   });
 });

@@ -8,7 +8,17 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
 /// Every state of a match card on the matches tab and onboarding.
-enum MatchCardState { open, predicted, live, finished, postponed, cancelled }
+enum MatchCardState {
+  open,
+  predicted,
+
+  /// Kickoff has passed and no live update has arrived yet: nothing can change.
+  locked,
+  live,
+  finished,
+  postponed,
+  cancelled,
+}
 
 /// Compact match card: kickoff + status pill, two sleek team rows with inline steppers or scores,
 /// and the prediction/status footer. Takes plain values and callbacks (ADR-0030).
@@ -27,6 +37,7 @@ class MatchCard extends StatelessWidget {
     this.awayCrestUrl,
     required this.pillLabel,
     required this.footerText,
+    this.footerColor,
     this.homeScoreText = '–',
     this.awayScoreText = '–',
     this.versusLabel = 'ضد',
@@ -53,6 +64,7 @@ class MatchCard extends StatelessWidget {
   final String kickoffLabel;
   final String pillLabel;
   final String footerText;
+  final Color? footerColor;
   final String homeScoreText;
   final String awayScoreText;
   final String versusLabel;
@@ -74,16 +86,19 @@ class MatchCard extends StatelessWidget {
       MatchCardState.live => NightMatchColors.wrong,
       MatchCardState.postponed => NightMatchColors.yellowCard,
       MatchCardState.open ||
+      MatchCardState.locked ||
       MatchCardState.finished ||
       MatchCardState.cancelled => NightMatchColors.muted,
     };
     final hasDot =
         state == MatchCardState.predicted || state == MatchCardState.live;
-    final footerColor = switch (state) {
-      MatchCardState.finished => NightMatchColors.accent,
-      MatchCardState.postponed => NightMatchColors.yellowCard,
-      _ => NightMatchColors.muted,
-    };
+    final resolvedFooterColor =
+        footerColor ??
+        switch (state) {
+          MatchCardState.finished => NightMatchColors.accent,
+          MatchCardState.postponed => NightMatchColors.yellowCard,
+          _ => NightMatchColors.muted,
+        };
     final content = Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 10),
       child: Column(
@@ -96,8 +111,6 @@ class MatchCard extends StatelessWidget {
               Flexible(
                 child: Text(
                   kickoffLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: context.matchText.caption.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -118,12 +131,10 @@ class MatchCard extends StatelessWidget {
           const SizedBox(height: MatchSpacing.small),
           Text(
             footerText,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: context.matchText.caption.copyWith(
               fontSize: 11.5,
               height: 1.35,
-              color: footerColor,
+              color: resolvedFooterColor,
             ),
           ),
         ],

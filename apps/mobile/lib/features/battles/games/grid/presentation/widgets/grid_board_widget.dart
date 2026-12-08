@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'package:the_game/core/design/match_typography.dart';
@@ -45,49 +47,61 @@ class GridBoardWidget extends StatelessWidget {
     return Semantics(
       label: l10n.gridBoardSemanticsLabel,
       child: Center(
-        child: SizedBox(
-          width: 342,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
+        // The board is 342 wide at most; on a narrower screen the cells shrink to fit, never overflow.
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final boardWidth = constraints.maxWidth.isFinite
+                ? math.min(342.0, constraints.maxWidth)
+                : 342.0;
+            final cellSize = math.min(
+              86.0,
+              (boardWidth - 64 - 6 * cols.length) / cols.length,
+            );
+            return SizedBox(
+              width: boardWidth,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SizedBox(width: 64, height: 64),
-                  for (var c = 0; c < cols.length; c++) ...[
-                    const SizedBox(width: 6),
-                    SizedBox(
-                      width: 86,
-                      height: 64,
-                      child: _CriterionHeader(entity: cols[c].entity),
+                  Row(
+                    children: [
+                      const SizedBox(width: 64, height: 64),
+                      for (var c = 0; c < cols.length; c++) ...[
+                        const SizedBox(width: 6),
+                        SizedBox(
+                          width: cellSize,
+                          height: 64,
+                          child: _CriterionHeader(entity: cols[c].entity),
+                        ),
+                      ],
+                    ],
+                  ),
+                  for (var r = 0; r < rows.length; r++) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 64,
+                          height: cellSize,
+                          child: _CriterionHeader(entity: rows[r].entity),
+                        ),
+                        for (var c = 0; c < cols.length; c++) ...[
+                          const SizedBox(width: 6),
+                          SizedBox(
+                            width: cellSize,
+                            height: cellSize,
+                            child: _buildTile(
+                              GridCell(row: r, col: c),
+                              isResultStage,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ],
                 ],
               ),
-              for (var r = 0; r < rows.length; r++) ...[
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 64,
-                      height: 86,
-                      child: _CriterionHeader(entity: rows[r].entity),
-                    ),
-                    for (var c = 0; c < cols.length; c++) ...[
-                      const SizedBox(width: 6),
-                      SizedBox(
-                        width: 86,
-                        height: 86,
-                        child: _buildTile(
-                          GridCell(row: r, col: c),
-                          isResultStage,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -146,9 +160,8 @@ class _CriterionHeader extends StatelessWidget {
       const SizedBox(height: 4),
       Text(
         entity.name,
-        maxLines: 1,
+        maxLines: 2,
         textAlign: TextAlign.center,
-        overflow: TextOverflow.ellipsis,
         style: context.matchText.label.copyWith(
           fontSize: 11,
           fontWeight: FontWeight.w500,

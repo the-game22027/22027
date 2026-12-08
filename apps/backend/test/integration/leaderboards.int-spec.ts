@@ -6,7 +6,7 @@ import { WorkerModule } from '../../src/worker.module';
 import { testConfig } from '../support/test-app';
 
 const ids = new UuidV7Generator();
-const ENDED_AT = '2025-03-05T10:00:00.000Z'; // Wednesday of 2025-W10, before the first dev season
+const ENDED_AT = '2025-03-05T10:00:00.000Z'; // Wednesday of the week 2025-W09 (Saturday 1 March), before the first dev season
 
 describe('leaderboards in the worker', () => {
   let moduleRef: TestingModule;
@@ -77,15 +77,15 @@ describe('leaderboards in the worker', () => {
     // No SEASONAL row: March 2025 is before the first dev season.
     expect(rows.map((row) => [row.period.kind, row.period.category, row.period.periodKey, Number(row.points)])).toEqual(
       [
-        ['WEEKLY', 'BATTLES', '2025-W10', 30],
+        ['WEEKLY', 'BATTLES', '2025-W09', 30],
         ['MONTHLY', 'BATTLES', '2025-03', 30],
         ['ALL_TIME', 'BATTLES', 'all', expect.any(Number)],
       ],
     );
     expect(rows[0]?.period).toMatchObject({
       timezone: 'Africa/Cairo',
-      startsAt: new Date('2025-03-02T22:00:00Z'),
-      endsAt: new Date('2025-03-09T22:00:00Z'),
+      startsAt: new Date('2025-02-28T22:00:00Z'),
+      endsAt: new Date('2025-03-07T22:00:00Z'),
     });
     expect(await rowsOf(loser)).toEqual([]);
   }, 30_000);

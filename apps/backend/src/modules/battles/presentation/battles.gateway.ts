@@ -38,11 +38,16 @@ import {
   pressProveCommand,
   pressStackCommand,
   radarGuessCommand,
+  forgedAccuseCommand,
+  forgedCleanCommand,
+  forgedForgeCommand,
+  forgedLensCommand,
   radarHideCommand,
   radarScoutCommand,
   exclusiveClearCommand,
   exclusiveLockCommand,
   exclusivePickCommand,
+  siegeMoveCommand,
   exclusiveReadCommand,
   exclusiveWriteCommand,
   whoHoldsEndCommand,
@@ -130,6 +135,14 @@ export class BattlesGateway
   ready(socket: Socket, body: unknown): Promise<Ack> {
     return this.withPayload(readyCommand, body, (command) =>
       this.engine.ready(command.battleId, userIdOf(socket), socket.id, command.clientMsgId),
+    );
+  }
+
+  /** «نكمل» between rounds and segments (WEBSOCKET.md §3, 08 §2.5). */
+  @SubscribeMessage('battle:continue')
+  continueToNext(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(readyCommand, body, (command) =>
+      this.engine.continueToNext(command.battleId, userIdOf(socket), socket.id, command.clientMsgId),
     );
   }
 
@@ -457,6 +470,78 @@ export class BattlesGateway
     );
   }
 
+  @SubscribeMessage('forged:forge')
+  forgeForgedName(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(forgedForgeCommand, body, (command) =>
+      this.engine.sendForgedCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        'clean' in command
+          ? { type: 'FORGED_FORGE', slotId: '', clean: true, lie: { text: '' } }
+          : {
+              type: 'FORGED_FORGE',
+              slotId: command.slotId,
+              clean: false,
+              lie:
+                'score' in command.lie
+                  ? { score: command.lie.score }
+                  : 'entityId' in command.lie
+                    ? { entityId: command.lie.entityId }
+                    : { text: command.lie.text },
+            },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('forged:lens')
+  useForgedLens(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(forgedLensCommand, body, (command) =>
+      this.engine.sendForgedCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'FORGED_LENS' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('forged:accuse')
+  accuseForgedName(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(forgedAccuseCommand, body, (command) =>
+      this.engine.sendForgedCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        {
+          type: 'FORGED_ACCUSE',
+          slotId: command.slotId,
+          truth: 'score' in command.truth ? { score: command.truth.score } : { text: command.truth.text },
+        },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('forged:clean')
+  callForgedCardClean(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(forgedCleanCommand, body, (command) =>
+      this.engine.sendForgedCommand(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        { type: 'FORGED_CLEAN' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
   @SubscribeMessage('exclusive:pick')
   pickExclusiveList(socket: Socket, body: unknown): Promise<Ack> {
     return this.withPayload(exclusivePickCommand, body, (command) =>
@@ -578,6 +663,21 @@ export class BattlesGateway
         socket.id,
         command.roundNo,
         { type: 'WHO_HOLDS_END' },
+        command.clientMsgId,
+      ),
+    );
+  }
+
+  @SubscribeMessage('siege:move')
+  moveInSiege(socket: Socket, body: unknown): Promise<Ack> {
+    return this.withPayload(siegeMoveCommand, body, (command) =>
+      this.engine.sendSiegeMove(
+        command.battleId,
+        userIdOf(socket),
+        socket.id,
+        command.roundNo,
+        command.cell,
+        command.answer.text,
         command.clientMsgId,
       ),
     );

@@ -37,7 +37,7 @@ import { ACTIVITY_GUARD, type Activity, type ActivityGuard } from './ports/activ
 import { BATTLE_NOTIFIER, type BattleNotifier } from './ports/battle-notifier';
 import { BATTLE_REPOSITORY, type BattleRepository } from './ports/battle-repository';
 import { TIMER_SCHEDULER, type TimerScheduler } from './ports/timer-scheduler';
-import type { PlayerAnswer, PlayerCommand } from './rounds/round-runner';
+import type { ForgedScore, PlayerAnswer, PlayerCommand } from './rounds/round-runner';
 
 export class NoPlayableContentError extends Error {
   /** `gameType` null: no game of the random pool had content left (08 §19.3). */
@@ -393,6 +393,11 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `battle:continue` («نكمل», 08 §2.5). */
+  continueToNext(battleId: string, userId: string, socketId: string, clientMsgId: string): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) => battle.continueToNext(userId, socketId, clientMsgId));
+  }
+
   pickRockPaperScissors(
     battleId: string,
     userId: string,
@@ -550,6 +555,29 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
     );
   }
 
+  /** `forged:forge`, `lens`, `accuse` and `clean` (08 §26, WEBSOCKET.md §3). */
+  sendForgedCommand(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    command:
+      | {
+          type: 'FORGED_FORGE';
+          slotId: string;
+          clean: boolean;
+          lie: { text: string } | ForgedScore | { entityId: string };
+        }
+      | { type: 'FORGED_LENS' }
+      | { type: 'FORGED_ACCUSE'; slotId: string; truth: { text: string } | ForgedScore }
+      | { type: 'FORGED_CLEAN' },
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
   /** `exclusive:pick`, `write`, `clear`, `read` and `lock` (08 §23.3, WEBSOCKET.md §3). */
   sendExclusiveCommand(
     battleId: string,
@@ -584,6 +612,21 @@ export class BattleEngine implements OnApplicationBootstrap, BeforeApplicationSh
   ): Promise<Ack> {
     return this.withBattle(battleId, clientMsgId, (battle) =>
       battle.roundCommand(userId, socketId, roundNo, command, clientMsgId),
+    );
+  }
+
+  /** `siege:move` (08 §25.5, WEBSOCKET.md §3). */
+  sendSiegeMove(
+    battleId: string,
+    userId: string,
+    socketId: string,
+    roundNo: number,
+    cell: { row: number; col: number },
+    text: string,
+    clientMsgId: string,
+  ): Promise<Ack> {
+    return this.withBattle(battleId, clientMsgId, (battle) =>
+      battle.roundCommand(userId, socketId, roundNo, { type: 'SIEGE_MOVE', cell, answer: { text } }, clientMsgId),
     );
   }
 

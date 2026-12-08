@@ -12,6 +12,7 @@ import {
   ENTITY_KINDS,
   type GameBody,
   LINEUP_LINES,
+  SIEGE_CELL_KINDS,
 } from '../domain/question-content';
 import { findQuestionProblems, findRepeatedValues } from '../domain/question-rules';
 
@@ -20,6 +21,12 @@ const locale = z.enum(LOCALES);
 const checksum = z.string().regex(/^sha256:[0-9a-f]{64}$/, 'expected sha256:<64 hex characters>');
 const externalRef = z.string().regex(/^[a-z]+:[A-Za-z0-9_-]+$/, 'expected <source>:<id>, e.g. wikidata:Q11571');
 const localizedText = z.partialRecord(locale, z.string());
+// 08 §14.4: a team's logo is an https image (a Commons thumbnail or a hand-kept override), or null.
+const logoUrl = z.string().regex(/^https:\/\//);
+const lineupTeam = z.strictObject({
+  names: localizedText,
+  logoUrl: logoUrl.nullable(),
+});
 
 const manifestSchema = z.strictObject({
   bundleVersion: z.string().regex(/^[A-Za-z0-9._-]{1,64}$/, 'use 1-64 letters, digits, dots, dashes or underscores'),
@@ -113,6 +120,8 @@ const BUNDLE_GAME_TYPES = [
   'HIGH_PRESS',
   'RADAR',
   'EXCLUSIVE',
+  'FORGED',
+  'SIEGE',
 ] as const;
 
 const gameLineSchema = z.strictObject({
@@ -121,6 +130,50 @@ const gameLineSchema = z.strictObject({
   gameType: z.enum(BUNDLE_GAME_TYPES),
   content: z.record(z.string(), z.unknown()),
   answers: z.array(z.strictObject({ slot: z.number().int(), entities: z.array(externalRef) })).default([]),
+});
+
+const forgedLineup = z.strictObject({
+  starters: z.array(
+    z.strictObject({
+      player: externalRef,
+      shirtNumber: z.number().int().nullable(),
+      line: z.enum(LINEUP_LINES),
+      captain: z.boolean(),
+    }),
+  ),
+  otherStarters: z.array(externalRef).default([]),
+  bench: z.array(externalRef),
+  /** Each bench player's line, in `bench` order: a swapped starter is replaced in his own line (08 §26.3). */
+  benchLines: z.array(z.enum(LINEUP_LINES).nullable()).optional(),
+  /** Each bench player's short role (CB, LW, ...), in `bench` order, for the app to write on his chip. */
+  benchRoles: z.array(z.string().max(4).nullable()).optional(),
+});
+
+const forgedCard = z.strictObject({
+  title: localizedText,
+  date: z.iso.date().nullable(),
+  home: externalRef,
+  away: externalRef,
+  // The two clubs' logos (08 §26.2); optional so a bundle without them still imports.
+  homeLogoUrl: logoUrl.nullable().optional(),
+  awayLogoUrl: logoUrl.nullable().optional(),
+  score: z.strictObject({
+    home: z.number().int().nonnegative(),
+    away: z.number().int().nonnegative(),
+    extraTime: z.boolean(),
+    shootout: z.strictObject({ home: z.number().int(), away: z.number().int() }).nullable(),
+  }),
+  goals: z.array(
+    z.strictObject({
+      minute: z.number().int().nonnegative(),
+      team: z.enum(['HOME', 'AWAY']),
+      scorer: externalRef,
+      assist: externalRef.nullable(),
+      penalty: z.boolean(),
+      ownGoal: z.boolean(),
+    }),
+  ),
+  lineups: z.strictObject({ home: forgedLineup, away: forgedLineup }),
 });
 
 const gameBodySchemas = {
@@ -159,6 +212,9 @@ const gameBodySchemas = {
   }),
   LINEUP: z.strictObject({
     title: localizedText,
+    matchLine: localizedText.optional(),
+    team: lineupTeam.optional(),
+    opponent: lineupTeam.optional(),
     slots: z.array(
       z.strictObject({
         line: z.enum(LINEUP_LINES),
@@ -177,6 +233,7 @@ const gameBodySchemas = {
   HIGH_PRESS: z.strictObject({ baseCardId: nonEmpty }),
   EXCLUSIVE: z.strictObject({ lists: z.array(z.strictObject({ kind: nonEmpty, title: localizedText })) }),
   RADAR: z.strictObject({ pool: z.strictObject({ topic: nonEmpty.nullable() }) }),
+  FORGED: z.strictObject({ cards: z.array(forgedCard) }),
   THREAD: z.strictObject({
     rooms: z.array(
       z.strictObject({
@@ -189,6 +246,17 @@ const gameBodySchemas = {
   }),
   VAULT: z.strictObject({
     questions: z.array(z.strictObject({ template: nonEmpty, text: localizedText, answerNumber: z.number().int() })),
+  }),
+  SIEGE: z.strictObject({
+    size: z.number().int(),
+    cells: z.array(
+      z.strictObject({
+        club: z.strictObject({ id: externalRef, name: localizedText }),
+        kind: z.enum(SIEGE_CELL_KINDS),
+        title: localizedText,
+        threshold: z.number().int().nullish(),
+      }),
+    ),
   }),
 } as const;
 
@@ -390,6 +458,21 @@ const toGameBody = (gameType: GameBody['gameType'], content: unknown): { body: G
     case 'RADAR': {
       const result = gameBodySchemas.RADAR.safeParse(content);
       return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
+    }
+    case 'FORGED': {
+      const result = gameBodySchemas.FORGED.safeParse(content);
+      return result.success ? { body: { gameType, ...result.data } } : { issues: describeIssues(result.error) };
+    }
+    case 'SIEGE': {
+      const result = gameBodySchemas.SIEGE.safeParse(content);
+      if (!result.success) return { issues: describeIssues(result.error) };
+      return {
+        body: {
+          gameType,
+          size: result.data.size,
+          cells: result.data.cells.map(({ threshold, ...cell }) => ({ ...cell, threshold: threshold ?? null })),
+        },
+      };
     }
   }
 };

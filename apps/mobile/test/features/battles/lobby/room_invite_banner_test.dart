@@ -87,7 +87,7 @@ void main() {
     );
     await settle(tester);
     expect(find.text('Alice بيعزمك على أوضة'), findsOneWidget);
-    expect(find.text('الخزنة · 2 لاعيبة مستنيينك'), findsOneWidget);
+    expect(find.text('ڤولت · 2 لاعيبة مستنيينك'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/room_invite_banner_ar.png'),

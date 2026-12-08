@@ -32,6 +32,17 @@
         ],
         "type": "object"
       },
+      "AvatarReportCreatedDto": {
+        "properties": {
+          "reportId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reportId"
+        ],
+        "type": "object"
+      },
       "BattleRoomDto": {
         "properties": {
           "code": {
@@ -75,7 +86,9 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "FORGED",
+              "SIEGE"
             ],
             "type": "string"
           },
@@ -337,7 +350,9 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "FORGED",
+              "SIEGE"
             ],
             "type": "string"
           }
@@ -657,7 +672,9 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "FORGED",
+              "SIEGE"
             ],
             "type": "string"
           }
@@ -718,8 +735,8 @@
           },
           "status": {
             "enum": [
-              "CLOSED",
-              "OPEN"
+              "OPEN",
+              "CLOSED"
             ],
             "type": "string"
           }
@@ -1210,7 +1227,9 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "FORGED",
+              "SIEGE"
             ],
             "nullable": true,
             "type": "string"
@@ -1456,6 +1475,10 @@
           "id": {
             "type": "string"
           },
+          "isDouble": {
+            "description": "The week's double sits on this prediction (DEC-104).",
+            "type": "boolean"
+          },
           "locked": {
             "type": "boolean"
           },
@@ -1489,7 +1512,8 @@
           "revision",
           "status",
           "updatedAt",
-          "locked"
+          "locked",
+          "isDouble"
         ],
         "type": "object"
       },
@@ -1503,9 +1527,9 @@
           },
           "outcome": {
             "enum": [
-              "DRAW",
               "HOME",
-              "AWAY"
+              "AWAY",
+              "DRAW"
             ],
             "type": "string"
           },
@@ -1534,6 +1558,88 @@
         },
         "required": [
           "points"
+        ],
+        "type": "object"
+      },
+      "PredictionWeekDayDto": {
+        "properties": {
+          "date": {
+            "description": "Local date in the week's time zone, e.g. `2026-12-09`.",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionWeekMatchDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "matches"
+        ],
+        "type": "object"
+      },
+      "PredictionWeekDto": {
+        "properties": {
+          "days": {
+            "description": "Every day from `weekStartsOn` to `lastDay`, empty days included; matches in kickoff order.",
+            "items": {
+              "$ref": "#/components/schemas/PredictionWeekDayDto"
+            },
+            "type": "array"
+          },
+          "doubleMatchId": {
+            "description": "The match holding the double of the week that holds today.",
+            "nullable": true,
+            "type": "string"
+          },
+          "lastDay": {
+            "description": "Tomorrow: nothing after it is shown or predictable.",
+            "type": "string"
+          },
+          "serverTime": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string"
+          },
+          "weekStartsOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "weekStartsOn",
+          "today",
+          "lastDay",
+          "timezone",
+          "serverTime",
+          "doubleMatchId",
+          "days"
+        ],
+        "type": "object"
+      },
+      "PredictionWeekMatchDto": {
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/MatchSummaryDto"
+          },
+          "prediction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PredictionDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "match",
+          "prediction"
         ],
         "type": "object"
       },
@@ -1606,6 +1712,27 @@
         "required": [
           "username",
           "password"
+        ],
+        "type": "object"
+      },
+      "ReportAvatarDto": {
+        "properties": {
+          "note": {
+            "maxLength": 300,
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "INAPPROPRIATE",
+              "OFFENSIVE",
+              "IMPERSONATION",
+              "OTHER"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
         ],
         "type": "object"
       },
@@ -1714,7 +1841,9 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "FORGED",
+              "SIEGE"
             ],
             "type": "string"
           },
@@ -1748,7 +1877,9 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "FORGED",
+              "SIEGE"
             ],
             "type": "string"
           },
@@ -1868,6 +1999,10 @@
       },
       "SubmitPredictionDto": {
         "properties": {
+          "isDouble": {
+            "description": "true: this match is the week's double; false: take the double off it; omitted: no change (DEC-104).",
+            "type": "boolean"
+          },
           "picks": {
             "items": {
               "$ref": "#/components/schemas/SubmittedPickDto"
@@ -2071,7 +2206,9 @@
               "HIGH_PRESS",
               "RADAR",
               "EXCLUSIVE",
-              "WHO_HOLDS"
+              "WHO_HOLDS",
+              "FORGED",
+              "SIEGE"
             ],
             "type": "string"
           },
@@ -2099,8 +2236,7 @@
       "UpdateMeDto": {
         "properties": {
           "avatarUrl": {
-            "format": "uri",
-            "maxLength": 2048,
+            "description": "Only `null` is accepted (clears the avatar); avatar URLs are populated server-side from verified sign-in identities.",
             "nullable": true,
             "type": "string"
           },
@@ -2907,7 +3043,9 @@
                 "HIGH_PRESS",
                 "RADAR",
                 "EXCLUSIVE",
-                "WHO_HOLDS"
+                "WHO_HOLDS",
+                "FORGED",
+                "SIEGE"
               ],
               "type": "string"
             }
@@ -3895,6 +4033,77 @@
         ]
       }
     },
+    "/v1/me/avatar": {
+      "delete": {
+        "operationId": "MeController_deleteAvatar_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Clears the profile photo and deletes any managed storage object (ADR-0041).",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "MeController_uploadAvatar_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Uploads a new profile photo (ADR-0041): validated, EXIF-stripped, and cropped to 256×256 WebP.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/v1/me/blocks": {
       "get": {
         "operationId": "MyConnectionsController_blocks_v1",
@@ -4186,6 +4395,32 @@
         ]
       }
     },
+    "/v1/prediction-week": {
+      "get": {
+        "operationId": "PredictionWeekController_getWeek_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionWeekDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "predictions"
+        ]
+      }
+    },
     "/v1/questions/{questionId}/reports": {
       "post": {
         "operationId": "QuestionReportsController_report_v1",
@@ -4311,6 +4546,52 @@
             "bearer": []
           }
         ],
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/v1/users/{userId}/avatar-report": {
+      "post": {
+        "operationId": "UserDirectoryController_reportAvatar_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportAvatarDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarReportCreatedDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reports another player's current profile photo for moderation (ADR-0041).",
         "tags": [
           "social"
         ]

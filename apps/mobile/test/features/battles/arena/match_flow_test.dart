@@ -109,7 +109,7 @@ void main() {
         'firstRoundNo': 1,
         'config': {'roundCount': 3},
       });
-      expect(find.text('البازر'), findsWidgets);
+      expect(find.text('باز'), findsWidgets);
 
       await receive(tester, 'round:start', 4, {
         'roundNo': 1,

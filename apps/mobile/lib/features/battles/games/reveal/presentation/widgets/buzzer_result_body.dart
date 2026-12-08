@@ -10,8 +10,8 @@ import 'package:the_game/features/battles/games/reveal/presentation/view_models/
 import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_round_result.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The round is over (artboards `BuzzerResult`, `BuzzerRoundLost`): who got it, the answer, the
-/// points the server gave, and when the next round starts.
+/// The round is over (artboards `BuzzerResult`, `BuzzerRoundLost`): who got it, the answer,
+/// each player's submitted answer and points, and when the next round starts.
 class BuzzerResultBody extends StatelessWidget {
   const BuzzerResultBody({
     required this.battle,
@@ -27,20 +27,25 @@ class BuzzerResultBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final result = moment.result;
     final me = findMyPlayer(battle);
-    final rival = findRivalPlayer(battle);
-    final rivalWon =
-        rival != null &&
-        result.winnerParticipantIds.contains(rival.participantId);
+    final others = [
+      for (final player in battle.players)
+        if (player.participantId != battle.youParticipantId) player,
+    ];
+    final winner = others
+        .where((p) => result.winnerParticipantIds.contains(p.participantId))
+        .firstOrNull;
     final (headline, color) = moment.didIWin
         ? (l10n.battleBuzzerRight, NightMatchColors.right)
-        : rivalWon
+        : winner != null
         ? (
-            l10n.battleBuzzerRivalGotIt(rival.displayName),
+            l10n.battleBuzzerRivalGotIt(winner.displayName),
             NightMatchColors.rival,
           )
         : (l10n.battleBuzzerNobodyGotIt, NightMatchColors.muted);
     int pointsOf(String? id) => result.pointsByParticipant[id] ?? 0;
+    final playerAnswers = readBuzzerPlayerAnswers(result.reveal);
     final myPoints = pointsOf(me?.participantId);
+    final myAnswer = playerAnswers[me?.participantId];
     final nextRoundAt = _findNextRoundAt(battle);
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 34),
@@ -76,17 +81,26 @@ class BuzzerResultBody extends StatelessWidget {
         const SizedBox(height: MatchSpacing.large),
         BuzzerPointsLine(
           name: l10n.battleYou,
+          answerNote: myAnswer == null
+              ? null
+              : l10n.battleBuzzerYouSaid(myAnswer),
           points: myPoints,
           color: myPoints > 0
               ? NightMatchColors.accent
               : NightMatchColors.muted,
         ),
-        if (rival != null) ...[
+        for (final other in others) ...[
           const SizedBox(height: MatchSpacing.small),
           BuzzerPointsLine(
-            name: rival.displayName,
-            points: pointsOf(rival.participantId),
-            color: rivalWon ? NightMatchColors.rival : NightMatchColors.muted,
+            name: other.displayName,
+            answerNote: switch (playerAnswers[other.participantId]) {
+              final said? => l10n.battleBuzzerPlayerSaid(said),
+              null => null,
+            },
+            points: pointsOf(other.participantId),
+            color: result.winnerParticipantIds.contains(other.participantId)
+                ? NightMatchColors.rival
+                : NightMatchColors.muted,
           ),
         ],
         if (nextRoundAt != null) ...[

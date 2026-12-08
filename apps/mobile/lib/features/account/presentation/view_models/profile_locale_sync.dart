@@ -4,6 +4,7 @@ import 'package:the_game/core/errors/app_error.dart';
 import 'package:the_game/core/l10n/app_language_controller.dart';
 import 'package:the_game/features/account/account_providers.dart';
 import 'package:the_game/features/account/domain/models/player_account_profile.dart';
+import 'package:the_game/features/account/presentation/view_models/profile_view_model.dart';
 
 /// TODO(DEC-63): recommended default. When a signed-in player changes the app language, the
 /// profile `locale` follows, so the server answers in the same language on every device.
@@ -18,6 +19,7 @@ final profileLocaleSyncProvider = Provider<void>((ref) {
       await ref
           .read(profileRepositoryProvider)
           .updatePlayerAccountProfile(ProfileChanges(locale: next.code));
+      if (ref.mounted) ref.invalidate(profileViewModelProvider);
     } on AppError {
       // The next language change sends it again.
     }

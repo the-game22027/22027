@@ -5,8 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/home_providers.dart';
 import 'package:the_game/features/home/presentation/view_models/matches_hub_state.dart';
+import 'package:the_game/features/home/presentation/view_models/matches_week_overview.dart';
 
-/// Selected day offset (`-2..2` around today) on `HomeScreen`.
+/// Selected day on `HomeScreen`, as its distance from today (the week's days, 03 §1.6).
 class MatchesDayOffsetNotifier extends Notifier<int> {
   @override
   int build() => 0;
@@ -21,7 +22,7 @@ final matchesDayOffsetProvider =
       MatchesDayOffsetNotifier.new,
     );
 
-/// Loads matches, competitions, total prediction points, and own picks for the selected day.
+/// The selected day's offered matches with my picks, the competitions and my total points.
 class MatchesHubViewModel extends AsyncNotifier<MatchesHubState> {
   Timer? _toastTimer;
 
@@ -29,32 +30,14 @@ class MatchesHubViewModel extends AsyncNotifier<MatchesHubState> {
   Future<MatchesHubState> build() async {
     ref.onDispose(() => _toastTimer?.cancel());
     final dayOffset = ref.watch(matchesDayOffsetProvider);
-    final nowUtc = ref.watch(homeClockProvider)();
-    final todayStart = DateTime.utc(nowUtc.year, nowUtc.month, nowUtc.day);
-    final dayStart = todayStart.add(Duration(days: dayOffset));
-    final dayEnd = dayStart.add(const Duration(days: 1));
-
     final repository = ref.read(matchesHubRepositoryProvider);
-    final results = await (
-      repository.fetchMatchesForRange(fromUtc: dayStart, toUtc: dayEnd),
+    final (week, competitions, totalPoints) = await (
+      ref.watch(predictionWeekProvider.future),
       repository.fetchActiveCompetitions(),
       repository.fetchPredictionPointsTotal(),
     ).wait;
-
-    final matches = results.$1;
-    final competitions = results.$2;
-    final totalPoints = results.$3;
-
-    final ownEntries = await [
-      for (final match in matches)
-        repository
-            .fetchOwnPrediction(match.id)
-            .then((pred) => (match.id, pred)),
-    ].wait;
-
-    final ownPredictions = <String, HubOwnPrediction>{
-      for (final (matchId, pred) in ownEntries) matchId: ?pred,
-    };
+    final matches = week.dayAtOffset(dayOffset)?.matches ?? const <HubMatch>[];
+    final ownPredictions = week.ownPredictions;
 
     return MatchesHubState(
       selectedDayOffset: dayOffset,
@@ -62,6 +45,7 @@ class MatchesHubViewModel extends AsyncNotifier<MatchesHubState> {
       competitions: competitions,
       dayMatches: matches,
       ownPredictions: ownPredictions,
+      serverTime: week.serverTime,
     );
   }
 
@@ -88,6 +72,7 @@ class MatchesHubViewModel extends AsyncNotifier<MatchesHubState> {
       homeGoals: nextHome,
       awayGoals: nextAway,
       isLocked: false,
+      isDouble: existing?.isDouble ?? false,
     );
     final updatedMap = {...current.ownPredictions, match.id: optimistic};
     state = AsyncData(

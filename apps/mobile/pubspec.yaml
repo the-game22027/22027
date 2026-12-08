@@ -9,9 +9,11 @@ environment:
 dependencies:
   api_client:
     path: packages/api_client
+  cached_network_image: ^3.4.1
   dio: ^5.11.1
   flutter:
     sdk: flutter
+  flutter_cache_manager: ^3.5.0
   flutter_localizations:
     sdk: flutter
   flutter_riverpod: ^3.3.2
@@ -20,6 +22,7 @@ dependencies:
   freezed_annotation: ^3.1.0
   go_router: ^17.5.0
   google_sign_in: ^7.2.0
+  image_picker: ^1.2.3
   intl: ^0.20.2
   share_plus: ^13.3.1
   shared_preferences: ^2.5.5
@@ -28,6 +31,8 @@ dependencies:
   vector_graphics: 1.2.3
 
 dev_dependencies:
+  # An in-memory file system for the fake image cache of the tests.
+  file: ^7.0.1
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -68,3 +73,54 @@ flutter:
           weight: 600
         - asset: assets/fonts/Oswald-700.ttf
           weight: 700
+    # The games' wordmarks (assets/LICENSES.md): Latin capitals only.
+    - family: Bungee
+      fonts:
+        - asset: assets/fonts/wordmarks/Bungee.ttf
+    - family: BlackOpsOne
+      fonts:
+        - asset: assets/fonts/wordmarks/BlackOpsOne.ttf
+    - family: RubikMonoOne
+      fonts:
+        - asset: assets/fonts/wordmarks/RubikMonoOne.ttf
+    - family: SairaStencilOne
+      fonts:
+        - asset: assets/fonts/wordmarks/SairaStencilOne.ttf
+    - family: AbrilFatface
+      fonts:
+        - asset: assets/fonts/wordmarks/AbrilFatface.ttf
+    - family: VT323
+      fonts:
+        - asset: assets/fonts/wordmarks/VT323.ttf
+    - family: RussoOne
+      fonts:
+        - asset: assets/fonts/wordmarks/RussoOne.ttf
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/wordmarks/Anton.ttf
+    - family: Righteous
+      fonts:
+        - asset: assets/fonts/wordmarks/Righteous.ttf
+    - family: ArchivoBlack
+      fonts:
+        - asset: assets/fonts/wordmarks/ArchivoBlack.ttf
+    - family: BungeeOutline
+      fonts:
+        - asset: assets/fonts/wordmarks/BungeeOutline.ttf
+    - family: BebasNeue
+      fonts:
+        - asset: assets/fonts/wordmarks/BebasNeue.ttf
+    - family: Orbitron
+      fonts:
+        - asset: assets/fonts/wordmarks/Orbitron.ttf
+          weight: 800
+    - family: Monoton
+      fonts:
+        - asset: assets/fonts/wordmarks/Monoton.ttf
+    - family: AlfaSlabOne
+      fonts:
+        - asset: assets/fonts/wordmarks/AlfaSlabOne.ttf
+    - family: Cinzel
+      fonts:
+        - asset: assets/fonts/wordmarks/Cinzel.ttf
+          weight: 900

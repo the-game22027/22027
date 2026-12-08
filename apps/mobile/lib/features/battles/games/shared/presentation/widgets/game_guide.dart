@@ -121,6 +121,16 @@ GameGuide describeGameGuide(
       l10n.playWhoHoldsStep3,
     ],
   ),
+  GameType.forged => GameGuide(
+    name: l10n.playForgedName,
+    tagline: l10n.playForgedTagline,
+    steps: [l10n.playForgedStep1, l10n.playForgedStep2, l10n.playForgedStep3],
+  ),
+  GameType.siege => GameGuide(
+    name: l10n.playSiegeName,
+    tagline: l10n.playSiegeTagline,
+    steps: [l10n.playSiegeStep1, l10n.playSiegeStep2, l10n.playSiegeStep3],
+  ),
   GameType.imposter || GameType.unknown => GameGuide(
     name: l10n.playImposterName,
     tagline: l10n.playImposterTagline,
@@ -163,7 +173,7 @@ Widget buildGameIcon(
 IconData _legacyGameIcon(GameType gameType) => switch (gameType) {
   GameType.buzzer => Icons.campaign_outlined,
   GameType.whoIsPlayer || GameType.career => Icons.person_search_outlined,
-  GameType.grid => Icons.grid_3x3_rounded,
+  GameType.grid || GameType.siege => Icons.grid_3x3_rounded,
   GameType.vault => Icons.lock_outline_rounded,
   GameType.mines => Icons.dangerous_outlined,
   GameType.auction => Icons.gavel_rounded,
@@ -175,6 +185,7 @@ IconData _legacyGameIcon(GameType gameType) => switch (gameType) {
   GameType.highPress => Icons.layers_outlined,
   GameType.radar => Icons.radar_rounded,
   GameType.exclusive => Icons.groups_outlined,
+  GameType.forged => Icons.find_in_page_outlined,
   GameType.whoHolds ||
   GameType.imposter ||
   GameType.unknown => Icons.theater_comedy_outlined,

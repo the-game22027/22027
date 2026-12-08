@@ -27,8 +27,13 @@ String _describeApiProblem(ApiProblem problem, AppLocalizations l10n) {
     'RECENT_SIGN_IN_REQUIRED' => l10n.errorRecentSignInRequired,
     'PREDICTION_LOCKED' => l10n.errorPredictionLocked,
     'MATCH_NOT_PREDICTABLE' => l10n.errorMatchNotPredictable,
+    'MATCH_NOT_OFFERED' => l10n.errorMatchNotOffered,
+    'DOUBLE_ALREADY_USED' => l10n.errorDoubleAlreadyUsed,
     'PREDICTION_INVALID_PICKS' => l10n.errorPredictionInvalidPicks,
     'TEAM_NOT_FOUND' => l10n.errorTeamNotFound,
+    'AVATAR_IMAGE_INVALID' => l10n.errorAvatarImageInvalid,
+    'AVATAR_TOO_LARGE' => l10n.errorAvatarTooLarge,
+    'USER_HAS_NO_AVATAR' => l10n.errorUserHasNoAvatar,
     'INTERNAL' => l10n.errorServerProblem,
     _ => _describeHttpStatus(problem.status, l10n),
   };

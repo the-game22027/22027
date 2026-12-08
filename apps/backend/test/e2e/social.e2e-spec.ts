@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
+import { PrismaService } from '../../src/shared/infrastructure/persistence';
 import { bearer, type SignedIn } from '../support/sign-in';
 import { createApiTestApp, testConfig } from '../support/test-app';
 
@@ -178,5 +179,60 @@ describe('friends, blocks and search (e2e)', () => {
     expect(codeOf(limited)).toBe('RATE_LIMITED');
     expect(limited.headers['retry-after']).toBeDefined();
     await call(other).get(`/v1/users?query=${tag}`).expect(200);
+  });
+
+  it('reports another player avatar idempotently and refuses self, missing-avatar, or blocked reports', async () => {
+    const [reporter, target, noAvatar] = [
+      await signIn(`Reporter ${tag}`),
+      await signIn(`Target ${tag}`),
+      await signIn(`Plain ${tag}`),
+    ];
+
+    // Give target a photo directly in the DB (mirrors Google sign-in or upload).
+    await app.get(PrismaService).userProfile.update({
+      where: { userId: target.userId },
+      data: { avatarUrl: 'https://lh3.googleusercontent.com/a/reported-photo' },
+    });
+
+    // Self-report is rejected.
+    expect(
+      codeOf(
+        await call(target)
+          .post(`/v1/users/${target.userId}/avatar-report`)
+          .send({ reason: 'INAPPROPRIATE' })
+          .expect(422),
+      ),
+    ).toBe('CANNOT_TARGET_YOURSELF');
+
+    // Target with no avatar returns 409.
+    expect(
+      codeOf(
+        await call(reporter)
+          .post(`/v1/users/${noAvatar.userId}/avatar-report`)
+          .send({ reason: 'OFFENSIVE' })
+          .expect(409),
+      ),
+    ).toBe('USER_HAS_NO_AVATAR');
+
+    // First report creates one; repeating for the same photo returns the same reportId.
+    const first = await call(reporter)
+      .post(`/v1/users/${target.userId}/avatar-report`)
+      .send({ reason: 'INAPPROPRIATE', note: '  bad image  ' })
+      .expect(201);
+    expect(first.body.reportId).toEqual(expect.any(String));
+
+    const duplicate = await call(reporter)
+      .post(`/v1/users/${target.userId}/avatar-report`)
+      .send({ reason: 'OFFENSIVE' })
+      .expect(201);
+    expect(duplicate.body.reportId).toBe(first.body.reportId);
+
+    // Blocking hides the target (404).
+    await call(reporter).put(`/v1/me/blocks/${target.userId}`).expect(204);
+    expect(
+      codeOf(
+        await call(reporter).post(`/v1/users/${target.userId}/avatar-report`).send({ reason: 'OTHER' }).expect(404),
+      ),
+    ).toBe('USER_NOT_FOUND');
   });
 });

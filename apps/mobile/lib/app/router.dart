@@ -11,6 +11,7 @@ import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/core/routing/root_navigator_key.dart';
 import 'package:the_game/core/session/session_controller.dart';
 import 'package:the_game/features/account/account_routes.dart';
+import 'package:the_game/features/battles/arena/presentation/widgets/game_guide_dialog.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_link.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/room_link_view_model.dart';
@@ -105,7 +106,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: matchesTabRoutes),
           StatefulShellBranch(routes: rankingTabRoutes),
           StatefulShellBranch(
-            routes: buildSquadTabRoutes(playWithFriend: playWithFriend),
+            routes: buildSquadTabRoutes(
+              playWithFriend: playWithFriend,
+              openSquadGame: (context, gameType, inviteUserIds) => context.push(
+                PlayPaths.gameSetup(gameType),
+                extra: inviteUserIds,
+              ),
+              showSquadGameGuide: showGameGuideDialog,
+              createSquadRoom: (context, inviteUserIds) =>
+                  context.push(PlayPaths.newRoom, extra: inviteUserIds),
+              joinRoomByCode: (context) => context.push(PlayPaths.joinWithCode),
+            ),
           ),
           StatefulShellBranch(
             routes: buildNetworkTabRoutes(playWithFriend: playWithFriend),

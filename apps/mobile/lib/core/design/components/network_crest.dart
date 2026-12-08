@@ -1,8 +1,11 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/storage/media_cache.dart';
 
 /// A team crest or league emblem from the server's image URL, on a round disc. The short [code]
 /// shows while the image loads, when there is no URL, and when the image fails, so a slow or
@@ -14,6 +17,7 @@ class NetworkCrest extends StatelessWidget {
     required this.size,
     this.codeColor = NightMatchColors.muted,
     this.codeStyle,
+    this.cacheManager,
     super.key,
   });
 
@@ -25,13 +29,19 @@ class NetworkCrest extends StatelessWidget {
   /// Replaces the default code style, for a caller whose fallback disc already had its own look.
   final TextStyle? codeStyle;
 
+  /// Optional override for tests; defaults to [MediaCache.crests].
+  final BaseCacheManager? cacheManager;
+
   @override
   Widget build(BuildContext context) {
-    final url = imageUrl?.trim();
+    final url = MediaCache.safeHttpsUrl(imageUrl);
     final fallback = _buildCodeDisc(context);
-    if (url == null || url.isEmpty) return fallback;
+    if (url == null) return fallback;
 
     final imageSize = size * 0.72;
+    final cachePx = (imageSize * MediaQuery.devicePixelRatioOf(context))
+        .ceil()
+        .clamp(1, 512);
     final image = _isSvgUrl(url)
         ? SvgPicture.network(
             url,
@@ -40,14 +50,18 @@ class NetworkCrest extends StatelessWidget {
             placeholderBuilder: (_) => fallback,
             errorBuilder: (_, _, _) => fallback,
           )
-        : Image.network(
-            url,
+        : CachedNetworkImage(
+            imageUrl: url,
+            cacheManager: cacheManager ?? MediaCache.crests,
             width: imageSize,
             height: imageSize,
+            // Width only: giving both sides would stretch a crest that is not square.
+            memCacheWidth: cachePx,
             fit: BoxFit.contain,
-            frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
-                frame == null && !wasSynchronouslyLoaded ? fallback : child,
-            errorBuilder: (_, _, _) => fallback,
+            fadeInDuration: Duration.zero,
+            fadeOutDuration: Duration.zero,
+            placeholder: (_, _) => fallback,
+            errorWidget: (_, _, _) => fallback,
           );
     return Semantics(
       label: code,

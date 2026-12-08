@@ -39,6 +39,7 @@ List<RoomBarSeat> buildRoomBarSeats(
   for (final player in listPlayersWithMeFirst(battle))
     RoomBarSeat(
       initials: findInitialsOfName(player.displayName).replaceAll(' ', ''),
+      avatarUrl: player.avatarUrl,
       name: player.participantId == battle.youParticipantId
           ? youLabel
           : player.displayName,

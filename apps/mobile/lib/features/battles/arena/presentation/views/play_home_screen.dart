@@ -37,69 +37,74 @@ class PlayHomeScreen extends StatelessWidget {
           children: [
             const PositionedDirectional(top: 58, start: 24, child: LampBank()),
             const PositionedDirectional(top: 58, end: 24, child: LampBank()),
-            SingleChildScrollView(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                16,
-                FloodlightSafeArea.topPaddingOf(context),
-                16,
-                40,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: BackIconButton(
-                      onPressed: () => _leaveArena(context),
-                    ),
+            // Slivers, so the game rows far from the screen are not built and their scenes stop.
+            CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    16,
+                    FloodlightSafeArea.topPaddingOf(context),
+                    16,
+                    40,
                   ),
-                  const SizedBox(height: 40),
-                  Text(
-                    l10n.playTitle,
-                    textAlign: TextAlign.center,
-                    style: context.matchText.pageTitle.copyWith(
-                      shadows: [
-                        Shadow(
-                          blurRadius: 20,
-                          color: NightMatchColors.pitchNight.withValues(
-                            alpha: 0.6,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  RandomMatchCard(
-                    onPlay: () => context.push(PlayPaths.searching),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SecondaryButton(
-                          label: l10n.playFriendsRoomButton,
-                          onPressed: () => context.push(PlayPaths.newRoom),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: SecondaryButton(
-                          label: l10n.playHaveCodeButton,
-                          onPressed: () => context.push(PlayPaths.joinWithCode),
-                        ),
-                      ),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(child: _buildTop(context, l10n)),
+                      const PlayGamesGrid(),
                     ],
                   ),
-                  const SizedBox(height: 22),
-                  const PlayGamesGrid(),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _buildTop(BuildContext context, AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: BackIconButton(onPressed: () => _leaveArena(context)),
+      ),
+      const SizedBox(height: 40),
+      Text(
+        l10n.playTitle,
+        textAlign: TextAlign.center,
+        style: context.matchText.pageTitle.copyWith(
+          shadows: [
+            Shadow(
+              blurRadius: 20,
+              color: NightMatchColors.pitchNight.withValues(alpha: 0.6),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 18),
+      RandomMatchCard(onPlay: () => context.push(PlayPaths.searching)),
+      const SizedBox(height: 18),
+      Row(
+        children: [
+          Expanded(
+            child: SecondaryButton(
+              label: l10n.playFriendsRoomButton,
+              onPressed: () => context.push(PlayPaths.newRoom),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SecondaryButton(
+              label: l10n.playHaveCodeButton,
+              onPressed: () => context.push(PlayPaths.joinWithCode),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 22),
+    ],
+  );
 
   static void _leaveArena(BuildContext context) =>
       context.canPop() ? context.pop() : context.go(AppRoutes.home);

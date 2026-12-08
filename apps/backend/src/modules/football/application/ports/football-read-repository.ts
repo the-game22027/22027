@@ -11,6 +11,7 @@ import type {
   MatchTeamStatRecord,
   SquadPlayerRecord,
   TeamResult,
+  ProviderTeamRef,
   TeamStandingRecord,
 } from '../football-records';
 
@@ -32,6 +33,10 @@ export interface FootballReadRepository {
   listTeamResults(teamId: string, before: Date, limit: number): Promise<TeamResult[]>;
   findTeamStanding(competitionId: string, teamId: string): Promise<TeamStandingRecord | null>;
   isPlayerInLineup(matchId: string, playerId: string): Promise<boolean>;
+  /** Teams whose `externalRefs[provider]` is one of these refs. */
+  findTeamIdsByProviderRefs(refs: readonly ProviderTeamRef[]): Promise<string[]>;
+  /** Teams at `positions` or better in the stored table of the competition with this code. */
+  findTeamIdsInTopOfTable(competitionCode: string, positions: number): Promise<string[]>;
 }
 
 export const FOOTBALL_READ_REPOSITORY = Symbol('FOOTBALL_READ_REPOSITORY');

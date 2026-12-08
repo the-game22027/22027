@@ -262,6 +262,9 @@ export const lineupFixture = () => {
     gameType: 'LINEUP',
     content: {
       title: { en: `Team ${id} against Rivals, final`, ar: `فريق ${id} أمام المنافس، النهائي` },
+      matchLine: { en: 'final (1–0)', ar: 'النهائي (1–0)' },
+      team: { names: { en: `Team ${id}`, ar: `فريق ${id}` }, logoUrl: 'https://upload.wikimedia.org/team.png' },
+      opponent: { names: { en: 'Rivals', ar: 'المنافس' }, logoUrl: null },
       slots: starters.map((starter, index) => ({
         line: lines[index],
         role: null,
@@ -771,6 +774,133 @@ export const whoHoldsFixture = () => {
     clubB,
     leagueA,
     leagueB,
+    line,
+  };
+};
+
+/** Two FORGED cards (08 §26.6) of made-up teams: 11 starters a side (captain at 0), two bench players, two goals. */
+export const forgedFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const entity = (label: string, kind: string) => ({
+    externalRef: `test:forged-${label}-${id}`,
+    kind,
+    names: { en: `${label} ${id}`, ar: `${label} ${id}` },
+    aliases: { en: [], ar: [] },
+    popularity: 1,
+    search: [`${label.toLowerCase()} ${id}`],
+  });
+  const side = (card: number, team: string) => ({
+    club: entity(`club${String(card)}${team}`, 'CLUB'),
+    starters: Array.from({ length: 4 }, (_, index) => entity(`p${String(card)}${team}${String(index)}`, 'PLAYER')),
+    otherStarters: [entity(`o${String(card)}${team}0`, 'PLAYER')],
+    bench: [entity(`b${String(card)}${team}0`, 'PLAYER'), entity(`b${String(card)}${team}1`, 'PLAYER')],
+  });
+  const cards = [0, 1].map((card) => ({ home: side(card, 'h'), away: side(card, 'a') }));
+  const lines = ['GK', 'DEF', 'MID', 'FWD'];
+  const cardContent = (card: (typeof cards)[number], index: number) => ({
+    title: { en: `Final ${String(index)} ${id}`, ar: `نهائي ${String(index)} ${id}` },
+    date: '2019-06-01',
+    home: card.home.club.externalRef,
+    away: card.away.club.externalRef,
+    score: { home: 0, away: 2, extraTime: false, shootout: null },
+    goals: [
+      {
+        minute: 2,
+        team: 'AWAY',
+        scorer: card.away.starters[3]?.externalRef,
+        assist: null,
+        penalty: true,
+        ownGoal: false,
+      },
+      {
+        minute: 87,
+        team: 'AWAY',
+        scorer: card.away.bench[0]?.externalRef,
+        assist: card.away.starters[1]?.externalRef,
+        penalty: false,
+        ownGoal: false,
+      },
+    ],
+    lineups: Object.fromEntries(
+      (['home', 'away'] as const).map((key) => [
+        key,
+        {
+          starters: card[key].starters.map((starter, n) => ({
+            player: starter.externalRef,
+            shirtNumber: n + 1,
+            line: lines[n],
+            captain: n === 0,
+          })),
+          otherStarters: card[key].otherStarters.map((player) => player.externalRef),
+          bench: card[key].bench.map((player) => player.externalRef),
+        },
+      ]),
+    ),
+  });
+  const refs = (players: { externalRef: string }[]) => players.map((player) => player.externalRef);
+  const answers = cards.flatMap((card, index) => [
+    { slot: index * 6, entities: refs([...card.home.starters, ...card.home.otherStarters, ...card.home.bench]) },
+    { slot: index * 6 + 1, entities: refs([...card.away.starters, ...card.away.otherStarters, ...card.away.bench]) },
+    { slot: index * 6 + 2, entities: refs(card.home.bench) },
+    { slot: index * 6 + 3, entities: refs(card.away.bench) },
+    { slot: index * 6 + 4, entities: refs(card.home.starters) },
+    { slot: index * 6 + 5, entities: refs(card.away.starters) },
+  ]);
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'FORGED',
+    content: { cards: cards.map(cardContent) },
+    answers,
+  });
+  const entities = cards.flatMap((card) =>
+    (['home', 'away'] as const).flatMap((key) => [
+      card[key].club,
+      ...card[key].starters,
+      ...card[key].otherStarters,
+      ...card[key].bench,
+    ]),
+  );
+  return { entities, cards, line };
+};
+/** A 3×3 SIEGE board with 9 distinct (club, kind) cells and 10 players (every cell accepts all 10, plus 1 decoy). */
+export const siegeFixture = () => {
+  const id = randomUUID().slice(0, 8);
+  const entity = (name: string, kind: string, popularity: number) => ({
+    externalRef: `test:siege-${name}-${id}`,
+    kind,
+    names: { en: `${name} ${id}`, ar: `${name} ${id}` },
+    aliases: { en: [], ar: [] },
+    popularity,
+    search: [`${name.toLowerCase()} ${id}`],
+    nameWords: [{ form: `${name.toLowerCase()}${id}`, sharedBy: 1 }],
+  });
+  const kinds = ['LEAGUE_GOALS', 'BALLON_DOR', 'UCL_WINNER', 'WORLD_CUP_WINNER'] as const;
+  const clubs = Array.from({ length: 9 }, (_, index) => entity(`club${String(index)}`, 'CLUB', 50 + index));
+  const players = Array.from({ length: 10 }, (_, index) => entity(`striker${String(index)}`, 'PLAYER', 100 - index));
+  const decoy = entity('decoy', 'PLAYER', 20);
+  const cells = clubs.map((club, index) => {
+    const kind = kinds[index % kinds.length];
+    return {
+      club: { id: club.externalRef, name: club.names },
+      kind,
+      title: { en: `Cell ${String(index)} (${kind})`, ar: `خانة ${String(index)} (${kind})` },
+      ...(kind === 'LEAGUE_GOALS' ? { threshold: 100 } : {}),
+    };
+  });
+  const line = (key: string) => ({
+    ...common(key),
+    gameType: 'SIEGE',
+    content: { size: 3, cells },
+    answers: Array.from({ length: 9 }, (_, slot) => ({
+      slot,
+      entities: players.map((player) => player.externalRef),
+    })),
+  });
+  return {
+    entities: [...clubs, ...players, decoy],
+    clubs,
+    players,
+    decoy,
     line,
   };
 };

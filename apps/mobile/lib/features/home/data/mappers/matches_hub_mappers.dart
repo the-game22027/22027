@@ -100,6 +100,7 @@ HubOwnPrediction? convertHubOwnPrediction(PredictionDto dto) {
         awayGoals: away.toInt(),
         isLocked: dto.locked,
         motmPlayerId: motmPlayerId,
+        isDouble: dto.isDouble,
       );
     }
   }

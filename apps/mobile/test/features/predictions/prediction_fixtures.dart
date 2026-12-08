@@ -17,6 +17,7 @@ Map<String, Object?> predictionJson({int home = 2, int away = 1}) => {
   'status': 'ACTIVE',
   'updatedAt': '2026-11-14T12:00:00Z',
   'locked': false,
+  'isDouble': false,
 };
 
 const bobJson = {

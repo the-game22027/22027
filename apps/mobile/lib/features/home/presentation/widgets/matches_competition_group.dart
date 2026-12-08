@@ -71,8 +71,6 @@ class MatchesCompetitionGroupSection extends StatelessWidget {
                           ),
                       ],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: MatchSpacing.small),

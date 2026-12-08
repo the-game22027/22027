@@ -7,8 +7,11 @@ import type { BridgeWrongLine } from '../domain/games/bridge-rules';
 import type { GridConfig } from '../domain/games/grid-rules';
 import type { OneTwoPassType } from '../domain/games/one-two-rules';
 import type { ExclusivePoints } from '../domain/games/exclusive-score';
+import type { ForgedBotSettings } from '../domain/bots/forged-bot';
+import type { ForgedConfig } from '../domain/games/forged-rules';
 import type { RadarConfig } from '../domain/games/radar-rules';
 import type { RevealAndBuzzConfig } from '../domain/games/reveal-and-buzz-rules';
+import type { SiegeConfig } from '../domain/games/siege-rules';
 import type { ThreadTimeUp } from '../domain/games/thread-rules';
 import type { WhoHoldsConditionConfig } from '../domain/games/who-holds-conditions';
 
@@ -71,6 +74,12 @@ export interface GridGameSettings extends CommonGameSettings, Omit<GridConfig, '
   minAnswersPerCell: number;
   /** Show one valid player per empty cell when the round ends. */
   revealAnswersAtEnd: boolean;
+}
+
+/** The `SIEGE` section of the battle config (08 §25.8, DEC-100). Exactly 2 players. */
+export interface SiegeGameSettings extends CommonGameSettings, Omit<SiegeConfig, 'latencyGraceMs'> {
+  revealAnswersAtEnd: boolean;
+  revealAnswersPerCell: number;
 }
 
 /** The `MINES` section of the battle config (08 §10.6). */
@@ -245,6 +254,13 @@ export interface RadarGameSettings extends CommonGameSettings, Omit<RadarConfig,
   };
 }
 
+/** The `FORGED` section of the battle config (08 §26.8). The cards come with the content, two per line. */
+export interface ForgedGameSettings extends CommonGameSettings, Omit<ForgedConfig, 'latencyGraceMs'> {
+  /** Uses of each tool per battle (DEC-99 f). */
+  tools: { cleanBluff: number; lens: number };
+  bot: ForgedBotSettings;
+}
+
 /** The `THREAD` section of the battle config (08 §17.6). The rooms come with the content. */
 export interface ThreadGameSettings extends CommonGameSettings {
   /** DEC-86. */
@@ -287,6 +303,11 @@ export interface BattleSettings {
     /** The pause after `segment:end` before the next segment starts (08 §19.1). */
     betweenSegmentsMs: number;
     reconnectGraceMs: number;
+    /**
+     * How long the battle waits for every player's «نكمل» between rounds and segments (08 §2.5, DEC-107). Absent:
+     * the fixed pause only.
+     */
+    continueTimeoutMs?: number;
   };
   /** How a segment's places become place points (08 §19.2, DEC-87 b). */
   segments: { pointsPerPlayerBeaten: number };
@@ -322,6 +343,8 @@ export interface BattleSettings {
     RADAR?: RadarGameSettings;
     EXCLUSIVE?: ExclusiveGameSettings;
     WHO_HOLDS?: WhoHoldsGameSettings;
+    FORGED?: ForgedGameSettings;
+    SIEGE?: SiegeGameSettings;
   };
 }
 
@@ -340,7 +363,9 @@ export type GameSettings =
   | HighPressGameSettings
   | RadarGameSettings
   | ExclusiveGameSettings
-  | WhoHoldsGameSettings;
+  | WhoHoldsGameSettings
+  | ForgedGameSettings
+  | SiegeGameSettings;
 
 /** How many players a game type takes in a room (08 §18.1): a duel unless its config says otherwise. */
 export function findPlayerCount(game: GameSettings): PlayerCount {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -17,11 +18,13 @@ class MeenStandingRow extends StatelessWidget {
     required this.stars,
     required this.stats,
     required this.isMe,
+    this.avatarUrl,
     super.key,
   });
 
   final int place;
   final String name;
+  final String? avatarUrl;
   final int stars;
   final WhoHoldsPlayerSummary? stats;
   final bool isMe;
@@ -67,11 +70,15 @@ class MeenStandingRow extends StatelessWidget {
               color: NightMatchColors.raisedHigh,
               border: Border.all(color: seatColor, width: 1.5),
             ),
-            child: Text(
-              meenInitials(name),
-              style: context.matchText.label.copyWith(
-                fontSize: 11,
-                color: seatColor,
+            child: AvatarPhoto(
+              url: avatarUrl,
+              size: 31,
+              fallback: Text(
+                meenInitials(name),
+                style: context.matchText.label.copyWith(
+                  fontSize: 11,
+                  color: seatColor,
+                ),
               ),
             ),
           ),

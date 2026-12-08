@@ -6,12 +6,12 @@ import { SocialModule } from '../../src/modules/social';
 import { CoreModule } from '../../src/shared/infrastructure/core.module';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
 import { UuidV7Generator } from '../../src/shared/kernel';
-import { createFixtureWorld } from '../support/football';
+import { createFixtureWorld, soon } from '../support/football';
 import { testConfig } from '../support/test-app';
 
 const ids = new UuidV7Generator();
 const PAST = '2020-01-01T20:00:00Z';
-const FUTURE = '2040-01-01T20:00:00Z';
+const FUTURE = soon();
 
 /** The P7 exit matrix (ROADMAP): owner, friend before/after kickoff, stranger, blocked, on every read path. */
 describe('prediction visibility (DEC-21)', () => {

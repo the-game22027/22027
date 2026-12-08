@@ -164,6 +164,7 @@ class _FriendList extends ConsumerWidget {
         final friend = shown[index];
         return InviteFriendRow(
           name: friend.displayName,
+          avatarUrl: friend.avatarUrl,
           isPicked: state.pickedIds.contains(friend.id),
           result: state.outcomes?[friend.id],
           onTap: () => viewModel.toggleFriend(friend.id),

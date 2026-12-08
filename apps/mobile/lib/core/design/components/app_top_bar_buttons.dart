@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
@@ -49,9 +50,11 @@ class TopBarAvatarButton extends StatelessWidget {
     required this.hasNews,
     required this.tooltip,
     required this.onPressed,
+    this.avatarUrl,
   });
 
   final String initials;
+  final String? avatarUrl;
   final bool hasNews;
   final String tooltip;
   final VoidCallback onPressed;
@@ -78,10 +81,14 @@ class TopBarAvatarButton extends StatelessWidget {
               child: SizedBox.square(
                 dimension: 38,
                 child: Center(
-                  child: Text(
-                    initials,
-                    style: context.matchText.label.copyWith(
-                      color: NightMatchColors.accent,
+                  child: AvatarPhoto(
+                    url: avatarUrl,
+                    size: 34,
+                    fallback: Text(
+                      initials,
+                      style: context.matchText.label.copyWith(
+                        color: NightMatchColors.accent,
+                      ),
                     ),
                   ),
                 ),

@@ -19,6 +19,8 @@ export const GAME_TYPES = [
   'RADAR',
   'EXCLUSIVE',
   'WHO_HOLDS',
+  'FORGED',
+  'SIEGE',
 ] as const;
 export type GameType = (typeof GAME_TYPES)[number];
 
@@ -94,6 +96,17 @@ export interface HexCell {
 export const LINEUP_LINES = ['GK', 'DEF', 'MID', 'FWD'] as const;
 export type LineupLine = (typeof LINEUP_LINES)[number];
 
+export const SIEGE_CELL_KINDS = ['UCL_WINNER', 'BALLON_DOR', 'WORLD_CUP_WINNER', 'LEAGUE_GOALS'] as const;
+export type SiegeCellKind = (typeof SIEGE_CELL_KINDS)[number];
+
+/** One cell of a SIEGE board (08 §25.4): a club plus a career condition, answered by a player. */
+export interface SiegeCell {
+  club: { id: string; name: LocalizedText };
+  kind: SiegeCellKind;
+  title: LocalizedText;
+  threshold: number | null;
+}
+
 /** One slot of a LINEUP formation (08 §14.4): where it is drawn and who started there. */
 export interface LineupSlot {
   line: LineupLine;
@@ -102,6 +115,54 @@ export interface LineupSlot {
   shirtNumber: number | null;
   captain: boolean;
   player: string;
+}
+
+/** A team of a LINEUP round (08 §14.4): its names and its logo (a club logo or a national flag), null when none. */
+export interface LineupTeam {
+  names: LocalizedText;
+  logoUrl: string | null;
+}
+
+export type ForgedSide = 'HOME' | 'AWAY';
+
+/** One starter on a FORGED card (08 §26.2), in drawing order. */
+export interface ForgedStarter {
+  player: string;
+  shirtNumber: number | null;
+  line: LineupLine;
+  captain: boolean;
+}
+
+/** One goal on a FORGED card: `team` is the side it counts for; an own goal's scorer is from the other side. */
+export interface ForgedGoal {
+  minute: number;
+  team: ForgedSide;
+  scorer: string;
+  assist: string | null;
+  penalty: boolean;
+  ownGoal: boolean;
+}
+
+/** One real match as a FORGED card shows it (08 §26.2): 4 starters (1 per line) + unshown starters + bench. */
+export interface ForgedCardContent {
+  title: LocalizedText;
+  date: string | null;
+  home: string;
+  away: string;
+  homeLogoUrl?: string | null;
+  awayLogoUrl?: string | null;
+  score: { home: number; away: number; extraTime: boolean; shootout: { home: number; away: number } | null };
+  goals: ForgedGoal[];
+  lineups: Record<
+    'home' | 'away',
+    {
+      starters: ForgedStarter[];
+      otherStarters?: string[];
+      bench: string[];
+      benchLines?: (LineupLine | null)[];
+      benchRoles?: (string | null)[];
+    }
+  >;
 }
 
 /** The game-specific part of a round (08 §4). Entities are referenced by catalog `externalRef`. */
@@ -124,7 +185,17 @@ export type GameBody =
   | { gameType: 'AUCTION'; lists: AuctionList[] }
   | { gameType: 'VAULT'; questions: VaultQuestion[] }
   | { gameType: 'HEX'; size: number; cells: HexCell[] }
-  | { gameType: 'LINEUP'; title: LocalizedText; slots: LineupSlot[]; shown: string[]; fake: string }
+  | {
+      gameType: 'LINEUP';
+      title: LocalizedText;
+      /** The match without its teams; with `team` and `opponent`, absent from bundles built before them. */
+      matchLine?: LocalizedText;
+      team?: LineupTeam;
+      opponent?: LineupTeam;
+      slots: LineupSlot[];
+      shown: string[];
+      fake: string;
+    }
   /** A rally seed (08 §15.4): accepted answers come from the link graph, not from the question (ADR-0024). */
   | { gameType: 'ONE_TWO'; seed: string }
   /** Dots and boxes on clubs, row by row (08 §16.4): a line's answers are the two clubs' common scorers in the link graph. */
@@ -138,7 +209,11 @@ export type GameBody =
   /** Hide and hunt (08 §22.4): the round is its pool of players; the readings come from the radar profiles. */
   | { gameType: 'RADAR'; pool: { topic: string | null } }
   /** Secret entries scored when nobody else wrote them (08 §23.4): the same three lists as AUCTION. */
-  | { gameType: 'EXCLUSIVE'; lists: AuctionList[] };
+  | { gameType: 'EXCLUSIVE'; lists: AuctionList[] }
+  /** Two real match cards, one per player (08 §26.6): card k's squads, benches and starters are slots 6k..6k+5. */
+  | { gameType: 'FORGED'; cards: ForgedCardContent[] }
+  /** A club × condition grid of size² cells (08 §25.4): slot `row * size + col` holds that cell's players. */
+  | { gameType: 'SIEGE'; size: number; cells: SiegeCell[] };
 
 /** Accepted answers of one slot: slot 0 for reveal games, 0..8 for grid cells (row * 3 + col). */
 export interface AnswerSlot {
@@ -197,6 +272,8 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
       return LOCALES.filter((locale) => body.questions.every((question) => question.text[locale] !== undefined)).sort();
     case 'LINEUP':
       return LOCALES.filter((locale) => body.title[locale] !== undefined).sort();
+    case 'FORGED':
+      return LOCALES.filter((locale) => body.cards.every((card) => card.title[locale] !== undefined)).sort();
     case 'THREAD':
       return LOCALES.filter((locale) =>
         body.rooms.every(
@@ -210,6 +287,10 @@ export function localesOfQuestion(content: QuestionContent): Locale[] {
             cell.letter[locale] !== undefined &&
             cell.questions.every((question) => question.title[locale] !== undefined),
         ),
+      ).sort();
+    case 'SIEGE':
+      return LOCALES.filter((locale) =>
+        body.cells.every((cell) => cell.title[locale] !== undefined && cell.club.name[locale] !== undefined),
       ).sort();
     case 'CAREER':
     case 'GRID':
@@ -244,8 +325,12 @@ export function summaryTextOfQuestion(content: QuestionContent, locale: Locale):
       return body.cells.map((cell) => cell.letter[locale] ?? '').join(' ');
     case 'LINEUP':
       return body.title[locale] ?? '';
+    case 'FORGED':
+      return body.cards.map((card) => card.title[locale] ?? '').join(' · ');
     case 'THREAD':
       return body.rooms.map((room) => room.text[locale] ?? '').join(' · ');
+    case 'SIEGE':
+      return body.cells.map((cell) => cell.title[locale] ?? '').join(' · ');
     case 'CAREER':
     case 'GRID':
     case 'MINES':

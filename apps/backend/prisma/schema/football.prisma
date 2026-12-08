@@ -123,6 +123,7 @@ model Match {
   awayTeam    Team               @relation("AwayTeam", fields: [awayTeamId], references: [id])
   squad       MatchSquadPlayer[]
   predictions Prediction[]
+  offeredForPrediction PredictionOfferedMatch?
   lineups     MatchLineup[]
   events      MatchEvent[]
   teamStats   MatchTeamStat[]

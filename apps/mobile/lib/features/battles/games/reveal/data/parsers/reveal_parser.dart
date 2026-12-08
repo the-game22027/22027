@@ -74,5 +74,8 @@ ShownAnswer? _readShownAnswer(JsonObjectReader? answer) {
   if (answer.json.containsKey('number')) {
     return ShownAnswer(number: answer.readNumber('number'));
   }
+  if (answer.json.containsKey('text')) {
+    return ShownAnswer(text: answer.readString('text'));
+  }
   return ShownAnswer(entity: readEntityRef(answer));
 }

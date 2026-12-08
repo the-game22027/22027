@@ -115,6 +115,9 @@ export class ShowcaseSeeder {
     const views = await Promise.all(matchIds.map((id) => this.football.getMatch(id)));
     let predicted = 0;
     for (const [index, slot] of MATCH_SLOTS.entries()) {
+      // Only offered matches inside the prediction window take predictions (03 §1.6): bring each one in first.
+      await this.predictions.offerMatchByHand(matchIds[index]);
+      await this.simulator.reschedule(matchIds[index], new Date(this.clock.now().getTime() + HOUR));
       predicted += await this.submitPredictions(showcaseId, ids, matchIds[index], index);
       await this.moveMatchToItsSlot(matchIds[index], slot);
     }

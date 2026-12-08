@@ -244,3 +244,31 @@ export function listRecentPeriods(kind: PeriodKind, now: Date, calendar: Leaderb
 export function findPeriodStatus(period: Period, now: Date): 'OPEN' | 'CLOSED' {
   return period.endsAt === null || now < period.endsAt ? 'OPEN' : 'CLOSED';
 }
+
+/** One local day: its date (`2026-12-09`) and the instants it starts and ends at. */
+export interface CalendarDay {
+  date: string;
+  startsAt: Date;
+  endsAt: Date;
+}
+
+const formatLocalDate = (day: CivilDay): string => new Date(day.utcMidnight).toISOString().slice(0, 10);
+
+/**
+ * The prediction window (03 §1.6, DEC-103): every day from the start of the week that holds `now` to the end
+ * of tomorrow. On the last day of a week, tomorrow is the first day of the next one.
+ */
+export function listDaysOfWeekSoFarAndTomorrow(now: Date, calendar: LeaderboardCalendar): CalendarDay[] {
+  const today = findLocalDay(now, calendar.timezone);
+  const daysSinceWeekStart = (weekdayIndexOf(today) - WEEKDAYS.indexOf(calendar.weekStartsOn) + 7) % 7;
+  const days: CalendarDay[] = [];
+  for (let offset = -daysSinceWeekStart; offset <= 1; offset++) {
+    const day = addDays(today, offset);
+    days.push({
+      date: formatLocalDate(day),
+      startsAt: findStartOfLocalDay(day, calendar.timezone),
+      endsAt: findStartOfLocalDay(addDays(day, 1), calendar.timezone),
+    });
+  }
+  return days;
+}

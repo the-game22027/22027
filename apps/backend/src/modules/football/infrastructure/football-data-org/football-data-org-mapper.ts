@@ -17,6 +17,14 @@ const STATUS_BY_SOURCE_STATUS: Readonly<Record<string, MatchStatus>> = {
 };
 
 /** Maps a football-data.org status to ours; `null` for a status we do not know, so callers skip it. */
+const LEAGUE_STAGES = new Set(['REGULAR_SEASON', 'LEAGUE_STAGE', 'GROUP_STAGE']);
+
+/** `Matchday 5` in a league phase; the stage (`LAST_16`, `FINAL`) in a knockout one, which has matchdays too. */
+function findRoundLabel(matchday: number | null, stage: string | null): string | null {
+  if (matchday !== null && (stage === null || LEAGUE_STAGES.has(stage))) return `Matchday ${String(matchday)}`;
+  return stage;
+}
+
 export function mapFootballDataOrgStatusToMatchStatus(sourceStatus: string, hasScores: boolean): MatchStatus | null {
   const normalized = sourceStatus.trim().toUpperCase();
   if (normalized === 'AWARDED') return hasScores ? 'FINISHED' : 'CANCELLED';
@@ -73,7 +81,7 @@ export function mapFootballDataOrgMatchToProviderMatch(
   return {
     providerMatchId: String(item.id),
     competitionCode: competition.code,
-    roundLabel: item.matchday !== null ? `Matchday ${item.matchday}` : item.stage,
+    roundLabel: findRoundLabel(item.matchday, item.stage),
     homeTeam: mapTeam(item.homeTeam, competition),
     awayTeam: mapTeam(item.awayTeam, competition),
     status,

@@ -65,8 +65,6 @@ class CompetitionSheetRow extends StatelessWidget {
                   Expanded(
                     child: Text(
                       competition.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: text.body.copyWith(
                         fontSize: 13,
                         height: 1.2,

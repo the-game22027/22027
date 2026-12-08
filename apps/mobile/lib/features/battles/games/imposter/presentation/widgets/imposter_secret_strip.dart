@@ -5,7 +5,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// The strip under the bar (`ImposterPlay`): the secret player, or "إنت · المندس" for the
+/// The strip under the bar (`ImposterPlay`): the secret player, or "إنت · الإمبوستر" for the
 /// imposter, and the server's clock of the current phase.
 class ImposterSecretStrip extends StatelessWidget {
   const ImposterSecretStrip({

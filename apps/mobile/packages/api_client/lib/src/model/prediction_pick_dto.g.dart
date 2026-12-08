@@ -141,9 +141,9 @@ Map<String, dynamic> _$PredictionPickDtoToJson(PredictionPickDto instance) =>
     };
 
 const _$PredictionPickDtoOutcomeEnumEnumMap = {
-  PredictionPickDtoOutcomeEnum.DRAW: 'DRAW',
   PredictionPickDtoOutcomeEnum.HOME: 'HOME',
   PredictionPickDtoOutcomeEnum.AWAY: 'AWAY',
+  PredictionPickDtoOutcomeEnum.DRAW: 'DRAW',
   PredictionPickDtoOutcomeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

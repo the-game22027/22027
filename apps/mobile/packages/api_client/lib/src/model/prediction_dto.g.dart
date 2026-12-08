@@ -9,6 +9,8 @@ part of 'prediction_dto.dart';
 abstract class _$PredictionDtoCWProxy {
   PredictionDto id(String id);
 
+  PredictionDto isDouble(bool isDouble);
+
   PredictionDto locked(bool locked);
 
   PredictionDto matchId(String matchId);
@@ -29,6 +31,7 @@ abstract class _$PredictionDtoCWProxy {
   /// ````
   PredictionDto call({
     String id,
+    bool isDouble,
     bool locked,
     String matchId,
     List<PredictionPickDto> picks,
@@ -46,6 +49,9 @@ class _$PredictionDtoCWProxyImpl implements _$PredictionDtoCWProxy {
 
   @override
   PredictionDto id(String id) => this(id: id);
+
+  @override
+  PredictionDto isDouble(bool isDouble) => this(isDouble: isDouble);
 
   @override
   PredictionDto locked(bool locked) => this(locked: locked);
@@ -74,6 +80,7 @@ class _$PredictionDtoCWProxyImpl implements _$PredictionDtoCWProxy {
   /// ````
   PredictionDto call({
     Object? id = const $CopyWithPlaceholder(),
+    Object? isDouble = const $CopyWithPlaceholder(),
     Object? locked = const $CopyWithPlaceholder(),
     Object? matchId = const $CopyWithPlaceholder(),
     Object? picks = const $CopyWithPlaceholder(),
@@ -86,6 +93,10 @@ class _$PredictionDtoCWProxyImpl implements _$PredictionDtoCWProxy {
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as String,
+      isDouble: isDouble == const $CopyWithPlaceholder()
+          ? _value.isDouble
+          // ignore: cast_nullable_to_non_nullable
+          : isDouble as bool,
       locked: locked == const $CopyWithPlaceholder()
           ? _value.locked
           // ignore: cast_nullable_to_non_nullable
@@ -130,6 +141,7 @@ PredictionDto _$PredictionDtoFromJson(Map<String, dynamic> json) =>
         json,
         requiredKeys: const [
           'id',
+          'isDouble',
           'locked',
           'matchId',
           'picks',
@@ -140,6 +152,7 @@ PredictionDto _$PredictionDtoFromJson(Map<String, dynamic> json) =>
       );
       final val = PredictionDto(
         id: $checkedConvert('id', (v) => v as String),
+        isDouble: $checkedConvert('isDouble', (v) => v as bool),
         locked: $checkedConvert('locked', (v) => v as bool),
         matchId: $checkedConvert('matchId', (v) => v as String),
         picks: $checkedConvert(
@@ -165,6 +178,7 @@ PredictionDto _$PredictionDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$PredictionDtoToJson(PredictionDto instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'isDouble': instance.isDouble,
       'locked': instance.locked,
       'matchId': instance.matchId,
       'picks': instance.picks.map((e) => e.toJson()).toList(),

@@ -2,16 +2,16 @@ import 'package:flutter/widgets.dart';
 
 import 'package:the_game/core/design/components/pill.dart';
 import 'package:the_game/core/design/components/player_avatar.dart';
-import 'package:the_game/core/design/components/solid_card.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/home/domain/models/hub_detail_models.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
+import 'package:the_game/features/home/presentation/widgets/details/details_card.dart';
 import 'package:the_game/features/home/presentation/widgets/matches_formatters.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Friends' predictions card on `Details.dc.html`.
+/// Friends' predictions after kickoff (DEC-21), in the same section card as the rest of the screen.
 class FriendsPredictionsSection extends StatelessWidget {
   const FriendsPredictionsSection({
     required this.match,
@@ -23,34 +23,15 @@ class FriendsPredictionsSection extends StatelessWidget {
   final List<HubFriendPick> friends;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => DetailsCard(
+    title: AppLocalizations.of(context).matchDetailsFriendsTitle,
+    child: Column(
       children: [
-        Text(
-          l10n.predictionsFriendsHeading,
-          style: context.matchText.caption.copyWith(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: MatchSpacing.large),
-        SolidCard(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: MatchSpacing.large,
-            vertical: MatchSpacing.small,
-          ),
-          child: Column(
-            children: [
-              for (final friend in friends)
-                _FriendPickRow(match: match, friend: friend),
-            ],
-          ),
-        ),
+        for (final friend in friends)
+          _FriendPickRow(match: match, friend: friend),
       ],
-    );
-  }
+    ),
+  );
 }
 
 class _FriendPickRow extends StatelessWidget {
@@ -86,6 +67,7 @@ class _FriendPickRow extends StatelessWidget {
         children: [
           PlayerAvatar(
             initials: extractDisplayInitials(friend.user.displayName),
+            avatarUrl: friend.user.avatarUrl,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -94,8 +76,6 @@ class _FriendPickRow extends StatelessWidget {
               children: [
                 Text(
                   friend.user.displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: context.matchText.label.copyWith(fontSize: 15),
                 ),
                 Text(pickLabel, style: context.matchText.caption),

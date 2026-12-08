@@ -18,7 +18,11 @@ part 'submit_prediction_dto.g.dart';
 )
 class SubmitPredictionDto {
   /// Returns a new [SubmitPredictionDto] instance.
-  SubmitPredictionDto({required this.picks});
+  SubmitPredictionDto({this.isDouble, required this.picks});
+
+  /// true: this match is the week's double; false: take the double off it; omitted: no change (DEC-104).
+  @JsonKey(name: r'isDouble', required: false, includeIfNull: false)
+  final bool? isDouble;
 
   @JsonKey(name: r'picks', required: true, includeIfNull: false)
   final List<SubmittedPickDto> picks;
@@ -26,10 +30,12 @@ class SubmitPredictionDto {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is SubmitPredictionDto && other.picks == picks;
+      other is SubmitPredictionDto &&
+          other.isDouble == isDouble &&
+          other.picks == picks;
 
   @override
-  int get hashCode => picks.hashCode;
+  int get hashCode => isDouble.hashCode + picks.hashCode;
 
   factory SubmitPredictionDto.fromJson(Map<String, dynamic> json) =>
       _$SubmitPredictionDtoFromJson(json);

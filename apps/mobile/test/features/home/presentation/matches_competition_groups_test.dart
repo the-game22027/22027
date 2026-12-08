@@ -37,6 +37,7 @@ void main() {
         totalPoints: 0,
         competitions: competitions,
         ownPredictions: const {},
+        serverTime: DateTime.utc(2026, 11, 24),
         dayMatches: [
           _match(
             id: 'pl-late',
@@ -98,6 +99,7 @@ void main() {
         totalPoints: 0,
         competitions: competitions,
         ownPredictions: const {},
+        serverTime: DateTime.utc(2026, 11, 24),
         dayMatches: [
           _match(
             id: 'pl-1',

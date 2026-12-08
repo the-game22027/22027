@@ -1,9 +1,12 @@
 import type { KnownEntity } from './answer-catalog';
 import {
   type AnswerKind,
+  type AnswerSlot,
   answerKindOfSlot,
   type BundleQuestion,
   type EntityKind,
+  type ForgedCardContent,
+  type GameBody,
   type GameContent,
   type GridCriterion,
   localesOfQuestion,
@@ -42,6 +45,10 @@ export const MAX_BRIDGE_SIZE = 5;
 export const MIN_THREAD_ROOMS = 3;
 export const MAX_THREAD_ROOMS = 7;
 export const MAX_THREAD_TEXT_LENGTH = 300;
+export const MIN_SIEGE_SIZE = 3;
+export const MAX_SIEGE_SIZE = 7;
+export const MAX_SIEGE_TITLE_LENGTH = 200;
+export const MAX_SIEGE_CLUB_NAME_LENGTH = 100;
 
 /**
  * The two clubs of every line of a bridge board, numbered as the battle numbers them (08 §16.1): horizontal lines
@@ -304,6 +311,9 @@ function findGameShapeProblems(content: GameContent): string[] {
       }
       break;
     }
+    case 'FORGED':
+      problems.push(...findForgedCardProblems(body, answers));
+      break;
     case 'ONE_TWO': {
       if (answers.length > 0) problems.push('a one-two seed has no answer slots: its answers come from the link graph');
       break;
@@ -399,6 +409,50 @@ function findGameShapeProblems(content: GameContent): string[] {
       problems.push(...findSingleSlotProblems(answers));
       break;
     }
+    case 'SIEGE': {
+      if (!Number.isInteger(body.size) || body.size < MIN_SIEGE_SIZE || body.size > MAX_SIEGE_SIZE) {
+        problems.push(`a siege board is ${MIN_SIEGE_SIZE} to ${MAX_SIEGE_SIZE} cells wide`);
+        break;
+      }
+      const cellCount = body.size * body.size;
+      if (body.cells.length !== cellCount) {
+        problems.push(`a siege board of size ${body.size} has ${cellCount} cells`);
+      }
+      const locales = Object.keys(body.cells[0]?.title ?? {})
+        .sort()
+        .join();
+      body.cells.forEach((cell, index) => {
+        if (Object.keys(cell.title).sort().join() !== locales) {
+          problems.push(`siege cell ${index + 1} must have a title in exactly the locales of cell 1`);
+        }
+        if (Object.keys(cell.club.name).sort().join() !== locales) {
+          problems.push(`siege cell ${index + 1} must have a club name in exactly the locales of cell 1`);
+        }
+        for (const [locale, title] of Object.entries(cell.title)) {
+          checkText(problems, `siege cell ${index + 1} ${locale} title`, title, MAX_SIEGE_TITLE_LENGTH);
+        }
+        for (const [locale, name] of Object.entries(cell.club.name)) {
+          checkText(problems, `siege cell ${index + 1} ${locale} club name`, name, MAX_SIEGE_CLUB_NAME_LENGTH);
+        }
+        if (cell.kind === 'LEAGUE_GOALS') {
+          if (cell.threshold === null || !Number.isInteger(cell.threshold) || cell.threshold <= 0) {
+            problems.push(`siege cell ${index + 1} LEAGUE_GOALS needs a positive integer threshold`);
+          }
+        } else if (cell.threshold !== null) {
+          problems.push(`siege cell ${index + 1} threshold is only for LEAGUE_GOALS`);
+        }
+        const answer = answers.find((slot) => slot.slot === index);
+        if (!answer || answer.entities.length === 0) problems.push(`siege cell ${index} has no valid player`);
+      });
+      const pairs = body.cells.map((cell) => `${cell.club.id}:${cell.kind}`);
+      for (const repeated of findRepeatedValues(pairs)) {
+        problems.push(`siege cell ${repeated} appears twice on the board`);
+      }
+      if (answers.some((answer) => answer.slot < 0 || answer.slot >= cellCount)) {
+        problems.push(`siege answer slots must be 0 to ${cellCount - 1}`);
+      }
+      break;
+    }
   }
   return problems;
 }
@@ -492,6 +546,9 @@ export function findCatalogReferenceProblems(
     case 'BRIDGE':
       body.clubs.forEach((club, index) => expect(club, 'CLUB', `board club ${index + 1}`));
       break;
+    case 'SIEGE':
+      body.cells.forEach((cell, index) => expect(cell.club.id, 'CLUB', `siege cell ${index + 1} club`));
+      break;
   }
   return problems;
 }
@@ -505,4 +562,83 @@ export function findRepeatedValues(values: readonly string[]): string[] {
     seen.add(value);
   }
   return [...repeated];
+}
+
+/** A FORGED line holds two cards; card k owns slots 6k..6k+5 (08 §26.6). */
+export const FORGED_CARDS_PER_LINE = 2;
+export const FORGED_SLOTS_PER_CARD = 6;
+/** One starter per line (GK, DEF, MID, FWD) per side on a FORGED card (08 §26.2). */
+export const FORGED_LINES = ['GK', 'DEF', 'MID', 'FWD'] as const;
+export const FORGED_STARTERS_PER_SIDE = FORGED_LINES.length;
+
+/** The answer slots inside one FORGED card (add 6k for card k): squads, benches, shown starters, home then away. */
+export const FORGED_SLOTS = {
+  squad: { HOME: 0, AWAY: 1 },
+  bench: { HOME: 2, AWAY: 3 },
+  starters: { HOME: 4, AWAY: 5 },
+} as const;
+
+function findForgedCardProblems(body: Extract<GameBody, { gameType: 'FORGED' }>, answers: AnswerSlot[]): string[] {
+  const problems: string[] = [];
+  if (body.cards.length !== FORGED_CARDS_PER_LINE) problems.push(`a forged line has ${FORGED_CARDS_PER_LINE} cards`);
+  const lastSlot = body.cards.length * FORGED_SLOTS_PER_CARD - 1;
+  if (answers.some((answer) => answer.slot < 0 || answer.slot > lastSlot)) {
+    problems.push(`forged answer slots are 0 to ${lastSlot}`);
+  }
+  body.cards.forEach((card, index) => {
+    for (const problem of findOneForgedCardProblems(card, answers, index * FORGED_SLOTS_PER_CARD)) {
+      problems.push(`card ${index}: ${problem}`);
+    }
+  });
+  return problems;
+}
+
+function findOneForgedCardProblems(body: ForgedCardContent, answers: AnswerSlot[], offset: number): string[] {
+  const problems: string[] = [];
+  for (const [locale, title] of Object.entries(body.title)) {
+    checkText(problems, `forged ${locale} title`, title, MAX_QUESTION_TEXT_LENGTH);
+  }
+  if (body.home === body.away) problems.push('a forged card needs two different teams');
+  const squads: Record<'HOME' | 'AWAY', string[]> = { HOME: [], AWAY: [] };
+  for (const [side, key] of [
+    ['HOME', 'home'],
+    ['AWAY', 'away'],
+  ] as const) {
+    const { starters, bench } = body.lineups[key];
+    const otherStarters = body.lineups[key].otherStarters ?? [];
+    const starterRefs = starters.map((starter) => starter.player);
+    if (starters.length !== FORGED_STARTERS_PER_SIDE) {
+      problems.push(`the ${key} side has ${FORGED_STARTERS_PER_SIDE} starters`);
+    } else if (FORGED_LINES.some((line, index) => starters[index]?.line !== line)) {
+      problems.push(`the ${key} side has one starter per line (${FORGED_LINES.join(', ')})`);
+    }
+    if (starters.filter((starter) => starter.captain).length !== 1) problems.push(`the ${key} side has one captain`);
+    if (bench.length === 0) problems.push(`the ${key} side has a bench`);
+    for (const repeated of findRepeatedValues([...starterRefs, ...otherStarters, ...bench])) {
+      problems.push(`${repeated} is twice in the ${key} squad`);
+    }
+    squads[side] = [...starterRefs, ...otherStarters, ...bench];
+    const expected: [string, number, string[]][] = [
+      ['squad', FORGED_SLOTS.squad[side], squads[side]],
+      ['bench', FORGED_SLOTS.bench[side], bench],
+      ['starters', FORGED_SLOTS.starters[side], starterRefs],
+    ];
+    for (const [what, slot, refs] of expected) {
+      const held = answers.find((answer) => answer.slot === offset + slot)?.entities ?? [];
+      if (held.length !== refs.length || refs.some((ref) => !held.includes(ref))) {
+        problems.push(`slot ${offset + slot} must hold exactly the ${key} ${what}`);
+      }
+    }
+  }
+  const homeGoals = body.goals.filter((goal) => goal.team === 'HOME').length;
+  if (homeGoals !== body.score.home || body.goals.length - homeGoals !== body.score.away) {
+    problems.push('the goals add up to the score');
+  }
+  for (const goal of body.goals) {
+    const squad = squads[goal.team];
+    if (!goal.ownGoal && !squad.includes(goal.scorer)) problems.push(`scorer ${goal.scorer} is not in his squad`);
+    if (goal.assist !== null && !squad.includes(goal.assist))
+      problems.push(`assister ${goal.assist} is not in his squad`);
+  }
+  return problems;
 }

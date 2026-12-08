@@ -1,0 +1,168 @@
+{
+  "competitions": [
+    {
+      "code": "UEFA-CL",
+      "offers": "KNOCKOUT_OR_BIG_TEAMS"
+    },
+    {
+      "code": "ENG-PL",
+      "offers": "BIG_TEAMS",
+      "topOfTable": 6
+    },
+    {
+      "code": "ESP-LL",
+      "offers": "BIG_TEAMS"
+    },
+    {
+      "code": "ITA-SA",
+      "offers": "BIG_TEAMS"
+    },
+    {
+      "code": "EGY-PL",
+      "offers": "BIG_TEAMS"
+    }
+  ],
+  "bigTeams": [
+    {
+      "name": "Al Ahly",
+      "country": "EG",
+      "refs": {}
+    },
+    {
+      "name": "Zamalek",
+      "country": "EG",
+      "refs": {}
+    },
+    {
+      "name": "Pyramids",
+      "country": "EG",
+      "refs": {}
+    },
+    {
+      "name": "Liverpool",
+      "country": "GB",
+      "refs": {
+        "football-data-org": "64",
+        "api-football": "40",
+        "mock": "liverpool"
+      }
+    },
+    {
+      "name": "Manchester City",
+      "country": "GB",
+      "refs": {
+        "football-data-org": "65",
+        "api-football": "50",
+        "mock": "man-city"
+      }
+    },
+    {
+      "name": "Manchester United",
+      "country": "GB",
+      "refs": {
+        "football-data-org": "66",
+        "api-football": "33",
+        "mock": "man-united"
+      }
+    },
+    {
+      "name": "Arsenal",
+      "country": "GB",
+      "refs": {
+        "football-data-org": "57",
+        "api-football": "42",
+        "mock": "arsenal"
+      }
+    },
+    {
+      "name": "Chelsea",
+      "country": "GB",
+      "refs": {
+        "football-data-org": "61",
+        "api-football": "49",
+        "mock": "chelsea"
+      }
+    },
+    {
+      "name": "Tottenham",
+      "country": "GB",
+      "refs": {
+        "football-data-org": "73",
+        "api-football": "47",
+        "mock": "tottenham"
+      }
+    },
+    {
+      "name": "Real Madrid",
+      "country": "ES",
+      "refs": {
+        "football-data-org": "86",
+        "api-football": "541",
+        "mock": "real-madrid"
+      }
+    },
+    {
+      "name": "Barcelona",
+      "country": "ES",
+      "refs": {
+        "football-data-org": "81",
+        "api-football": "529",
+        "mock": "barcelona"
+      }
+    },
+    {
+      "name": "Atlético Madrid",
+      "country": "ES",
+      "refs": {
+        "football-data-org": "78",
+        "api-football": "530",
+        "mock": "atletico"
+      }
+    },
+    {
+      "name": "Juventus",
+      "country": "IT",
+      "refs": {
+        "football-data-org": "109",
+        "api-football": "496",
+        "mock": "juventus"
+      }
+    },
+    {
+      "name": "Roma",
+      "country": "IT",
+      "refs": {
+        "football-data-org": "100",
+        "api-football": "497",
+        "mock": "roma"
+      }
+    },
+    {
+      "name": "Inter",
+      "country": "IT",
+      "refs": {
+        "football-data-org": "108",
+        "api-football": "505",
+        "mock": "inter"
+      }
+    },
+    {
+      "name": "Napoli",
+      "country": "IT",
+      "refs": {
+        "football-data-org": "113",
+        "api-football": "492",
+        "mock": "napoli"
+      }
+    },
+    {
+      "name": "Milan",
+      "country": "IT",
+      "refs": {
+        "football-data-org": "98",
+        "api-football": "489",
+        "mock": "milan"
+      }
+    }
+  ]
+}

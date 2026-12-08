@@ -2,12 +2,15 @@ import type { Locale } from '@shared/kernel';
 import type {
   AnswerKind,
   EntityKind,
+  ForgedCardContent,
+  ForgedSide,
   GameBody,
   GameType,
   GridCriterion,
   LineupLine,
   LocalizedText,
   MinesCriterion,
+  SiegeCellKind,
 } from './question-content';
 
 export interface EngineGridCriterion {
@@ -17,6 +20,37 @@ export interface EngineGridCriterion {
 
 export type EngineMinesCriterion =
   { kind: 'CLUB' | 'NATIONALITY'; entityId: string } | { kind: 'DECADE'; fromYear: number };
+
+/** One side of a FORGED card with entity ids (08 §26.2): 4 shown starters, unshown starters, and bench. */
+export interface EngineForgedLineup {
+  starters: { playerEntityId: string; shirtNumber: number | null; line: LineupLine; captain: boolean }[];
+  otherStarterEntityIds: string[];
+  benchEntityIds: string[];
+  /** Each bench player's line, in `benchEntityIds` order; null when the source has none. */
+  benchLines: (LineupLine | null)[];
+  /** Each bench player's short role (CB, LW, ...), in `benchEntityIds` order; null when unknown. */
+  benchRoles: (string | null)[];
+}
+
+/** A FORGED card as the engine reads it (08 §26.2). */
+export interface EngineForgedCard {
+  title: LocalizedText;
+  date: string | null;
+  homeEntityId: string;
+  awayEntityId: string;
+  homeLogoUrl: string | null;
+  awayLogoUrl: string | null;
+  score: { home: number; away: number; extraTime: boolean; shootout: { home: number; away: number } | null };
+  goals: {
+    minute: number;
+    team: ForgedSide;
+    scorerEntityId: string;
+    assistEntityId: string | null;
+    penalty: boolean;
+    ownGoal: boolean;
+  }[];
+  lineups: Record<'home' | 'away', EngineForgedLineup>;
+}
 
 /** A round's game-specific part as the engine reads it: catalog references are entity ids (08 §5.4). */
 export type EngineGameBody =
@@ -46,6 +80,10 @@ export type EngineGameBody =
   | {
       gameType: 'LINEUP';
       title: LocalizedText;
+      matchLine: LocalizedText | null;
+      /** Names in the battle's languages and the logo URL; null when the bundle had no teams (08 §14.4). */
+      team: { names: LocalizedText; logoUrl: string | null } | null;
+      opponent: { names: LocalizedText; logoUrl: string | null } | null;
       slots: {
         line: LineupLine;
         role: string | null;
@@ -61,9 +99,21 @@ export type EngineGameBody =
   | { gameType: 'IMPOSTER'; secretEntityId: string }
   | { gameType: 'HIGH_PRESS'; baseCardId: string }
   | { gameType: 'RADAR'; poolTopic: string | null }
+  | { gameType: 'FORGED'; cards: EngineForgedCard[] }
   | {
       gameType: 'THREAD';
       rooms: { hop: string; answerKind: EntityKind; text: LocalizedText; jumpText: LocalizedText | null }[];
+    }
+  | {
+      gameType: 'SIEGE';
+      size: number;
+      cells: {
+        clubEntityId: string;
+        clubName: LocalizedText;
+        kind: SiegeCellKind;
+        title: LocalizedText;
+        threshold: number | null;
+      }[];
     };
 
 /** Everything the engine needs to play one round. Server side only: never sent to a client as is. */
@@ -106,6 +156,19 @@ export function listEntityReferencesOfBody(body: GameBody): string[] {
       return [];
     case 'IMPOSTER':
       return [body.secret];
+    case 'FORGED':
+      return body.cards.flatMap((card) => [
+        card.home,
+        card.away,
+        ...(['home', 'away'] as const).flatMap((side) => [
+          ...card.lineups[side].starters.map((starter) => starter.player),
+          ...(card.lineups[side].otherStarters ?? []),
+          ...card.lineups[side].bench,
+        ]),
+        ...card.goals.flatMap((goal) => (goal.assist ? [goal.scorer, goal.assist] : [goal.scorer])),
+      ]);
+    case 'SIEGE':
+      return body.cells.map((cell) => cell.club.id);
   }
 }
 
@@ -186,6 +249,11 @@ export function toEngineBody(
       return {
         gameType: 'LINEUP',
         title: keepLocales(body.title, locales),
+        matchLine: body.matchLine ? keepLocales(body.matchLine, locales) : null,
+        team: body.team ? { names: keepLocales(body.team.names, locales), logoUrl: body.team.logoUrl } : null,
+        opponent: body.opponent
+          ? { names: keepLocales(body.opponent.names, locales), logoUrl: body.opponent.logoUrl }
+          : null,
         slots: body.slots.map(({ player, ...slot }) => ({ ...slot, playerEntityId: idOf(player) })),
         shownEntityIds: body.shown.map(idOf),
         fakeEntityId: idOf(body.fake),
@@ -200,6 +268,8 @@ export function toEngineBody(
       return { gameType: 'HIGH_PRESS', baseCardId: body.baseCardId };
     case 'RADAR':
       return { gameType: 'RADAR', poolTopic: body.pool.topic };
+    case 'FORGED':
+      return { gameType: 'FORGED', cards: body.cards.map((card) => toEngineForgedCard(card, idOf, locales)) };
     case 'THREAD':
       return {
         gameType: 'THREAD',
@@ -220,7 +290,51 @@ export function toEngineBody(
         criterion.kind === 'DECADE' ? criterion : { kind: criterion.kind, entityId: idOf(criterion.entity) };
       return { gameType: 'MINES', criteria: body.criteria.map(criterionOf) };
     }
+    case 'SIEGE':
+      return {
+        gameType: 'SIEGE',
+        size: body.size,
+        cells: body.cells.map((cell) => ({
+          clubEntityId: idOf(cell.club.id),
+          clubName: keepLocales(cell.club.name, locales),
+          kind: cell.kind,
+          title: keepLocales(cell.title, locales),
+          threshold: cell.threshold,
+        })),
+      };
   }
+}
+
+function toEngineForgedCard(
+  card: ForgedCardContent,
+  idOf: (externalRef: string) => string,
+  locales: readonly Locale[],
+): EngineForgedCard {
+  const sideOf = (side: 'home' | 'away'): EngineForgedLineup => ({
+    starters: card.lineups[side].starters.map(({ player, ...starter }) => ({
+      ...starter,
+      playerEntityId: idOf(player),
+    })),
+    otherStarterEntityIds: (card.lineups[side].otherStarters ?? []).map(idOf),
+    benchEntityIds: card.lineups[side].bench.map(idOf),
+    benchLines: card.lineups[side].benchLines ?? card.lineups[side].bench.map(() => null),
+    benchRoles: card.lineups[side].benchRoles ?? card.lineups[side].bench.map(() => null),
+  });
+  return {
+    title: keepLocales(card.title, locales),
+    date: card.date,
+    homeEntityId: idOf(card.home),
+    awayEntityId: idOf(card.away),
+    homeLogoUrl: card.homeLogoUrl ?? null,
+    awayLogoUrl: card.awayLogoUrl ?? null,
+    score: card.score,
+    goals: card.goals.map(({ scorer, assist, ...goal }) => ({
+      ...goal,
+      scorerEntityId: idOf(scorer),
+      assistEntityId: assist === null ? null : idOf(assist),
+    })),
+    lineups: { home: sideOf('home'), away: sideOf('away') },
+  };
 }
 
 // An explanation is optional per locale, so a missing one is left out instead of failing.

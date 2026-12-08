@@ -223,6 +223,70 @@ describe('parseBundle with a ONE_TWO link graph', () => {
     expect(problemsOf(files([boardLine({ size: 3, clubs, seed: 'wikidata:Q1' })]))).toContain('seed');
   });
 
+  it('reads a SIEGE board line, normalizes missing threshold to null, and refuses unknown kinds', () => {
+    const cells = Array.from({ length: 9 }, (_, index) => ({
+      club: { id: `wikidata:Q${100 + index}`, name: { en: `Club ${String(index)}`, ar: `نادي ${String(index)}` } },
+      kind: index === 0 ? 'LEAGUE_GOALS' : 'UCL_WINNER',
+      title: { en: `Cell ${String(index)}`, ar: `خانة ${String(index)}` },
+      ...(index === 0 ? { threshold: 100 } : {}),
+    }));
+    const answers = Array.from({ length: 9 }, (_, slot) => ({ slot, entities: ['wikidata:Q10'] }));
+    const siegeLine = (content: Record<string, unknown>) =>
+      JSON.stringify({ ...JSON.parse(seedLine()), externalKey: 'siege:1', gameType: 'SIEGE', content, answers });
+    const parsed = parseBundle(files([siegeLine({ size: 3, cells })])).questions[0].content;
+    expect(parsed).toMatchObject({
+      body: {
+        gameType: 'SIEGE',
+        size: 3,
+        cells: [
+          expect.objectContaining({ kind: 'LEAGUE_GOALS', threshold: 100 }),
+          expect.objectContaining({ threshold: null }),
+          ...Array(7).fill(expect.anything()),
+        ],
+      },
+    });
+    expect(
+      problemsOf(files([siegeLine({ size: 3, cells: [{ ...cells[0], kind: 'UNKNOWN_KIND' }, ...cells.slice(1)] })])),
+    ).toContain('content.cells.0.kind');
+  });
+
+  it('reads a LINEUP line with both teams and refuses a logo that is not https', () => {
+    const team = (logoUrl: string | null) => ({ names: { en: 'Liverpool', ar: 'ليفربول' }, logoUrl });
+    const lineupLine = (logoUrl: string | null) =>
+      JSON.stringify({
+        ...JSON.parse(seedLine()),
+        externalKey: 'lineup:1',
+        gameType: 'LINEUP',
+        content: {
+          title: { en: 'Liverpool against Spurs', ar: 'ليفربول أمام توتنهام' },
+          matchLine: { en: 'final (2–0)', ar: 'النهائي (2–0)' },
+          team: team(logoUrl),
+          opponent: team(null),
+          slots: Array.from({ length: 11 }, (_, index) => ({
+            line: index === 0 ? 'GK' : 'MID',
+            role: null,
+            shirtNumber: index + 1,
+            captain: false,
+            player: `wikidata:Q${String(100 + index)}`,
+          })),
+          shown: ['wikidata:Q101', 'wikidata:Q1', 'wikidata:Q102'],
+          fake: 'wikidata:Q1',
+        },
+        answers: [
+          { slot: 0, entities: Array.from({ length: 11 }, (_, index) => `wikidata:Q${String(100 + index)}`) },
+          { slot: 1, entities: ['wikidata:Q1'] },
+        ],
+      });
+    expect(parseBundle(files([lineupLine('https://upload.wikimedia.org/l.png')])).questions[0].content).toMatchObject({
+      body: {
+        gameType: 'LINEUP',
+        team: { logoUrl: 'https://upload.wikimedia.org/l.png' },
+        opponent: { logoUrl: null },
+      },
+    });
+    expect(problemsOf(files([lineupLine('http://example.test/l.png')]))).toContain('content.team.logoUrl');
+  });
+
   it('reads an IMPOSTER line with its secret and refuses round text', () => {
     const imposterLine = (content: Record<string, unknown>) =>
       JSON.stringify({

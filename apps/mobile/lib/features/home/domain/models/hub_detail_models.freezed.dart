@@ -531,8 +531,8 @@ return $default(_that.match,_that.serverTime,_that.friendsPredictions,_that.ende
 /// @nodoc
 
 
-class _HubMatchDetailsBundle implements HubMatchDetailsBundle {
-  const _HubMatchDetailsBundle({required this.match, required this.serverTime, required final  List<HubFriendPick> friendsPredictions, this.endedAt, this.ownPrediction, this.venue, this.liveMinute, this.hasLineups = false, final  List<HubMatchEvent> events = const <HubMatchEvent>[], final  List<HubTeamStat> stats = const <HubTeamStat>[], final  List<HubLineup> lineups = const <HubLineup>[], this.preview, this.motm}): _friendsPredictions = friendsPredictions,_events = events,_stats = stats,_lineups = lineups;
+class _HubMatchDetailsBundle extends HubMatchDetailsBundle {
+  const _HubMatchDetailsBundle({required this.match, required this.serverTime, required final  List<HubFriendPick> friendsPredictions, this.endedAt, this.ownPrediction, this.venue, this.liveMinute, this.hasLineups = false, final  List<HubMatchEvent> events = const <HubMatchEvent>[], final  List<HubTeamStat> stats = const <HubTeamStat>[], final  List<HubLineup> lineups = const <HubLineup>[], this.preview, this.motm}): _friendsPredictions = friendsPredictions,_events = events,_stats = stats,_lineups = lineups,super._();
   
 
 @override final  HubMatch match;

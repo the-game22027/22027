@@ -4,6 +4,7 @@ import 'package:the_game/features/battles/engine/domain/models/current_round.dar
 import 'package:the_game/features/battles/engine/domain/models/round_context.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_point_values.dart';
 import 'package:the_game/features/battles/games/lineup/domain/models/lineup_round.dart';
+import 'package:the_game/features/battles/games/lineup/domain/models/lineup_teams.dart';
 import 'package:the_game/features/battles/games/lineup/domain/reducers/lineup_reducer.dart';
 
 /// Every `LINEUP` event; each applies itself through [applyLineupEvent].
@@ -28,12 +29,16 @@ class LineupRoundStarted extends LineupEvent implements GameRoundStarted {
     required this.pointValues,
     required this.roundDeadlineAt,
     this.hintsAt,
+    this.teams,
   });
 
   final int roundNo;
 
   /// The match and the team, in the viewer's language.
   final String title;
+
+  /// Both teams with their logos and the match line; null from an older bundle.
+  final LineupTeams? teams;
   final List<LineupSlotSpec> slots;
 
   /// Three names beside the pitch; one of them was on the bench (the fake).

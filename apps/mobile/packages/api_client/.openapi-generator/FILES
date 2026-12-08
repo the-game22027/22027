@@ -4,6 +4,7 @@ analysis_options.yaml
 build.yaml
 doc/AuthApi.md
 doc/AuthTokensDto.md
+doc/AvatarReportCreatedDto.md
 doc/BattleRoomDto.md
 doc/BattleRoomMemberDto.md
 doc/BattleRoomsApi.md
@@ -64,12 +65,16 @@ doc/PlayStateDto.md
 doc/PredictionDto.md
 doc/PredictionPickDto.md
 doc/PredictionScoreDto.md
+doc/PredictionWeekDayDto.md
+doc/PredictionWeekDto.md
+doc/PredictionWeekMatchDto.md
 doc/PredictionsApi.md
 doc/PrivacyDto.md
 doc/PublicUserDto.md
 doc/QuestionsApi.md
 doc/RefreshDto.md
 doc/RegisterDto.md
+doc/ReportAvatarDto.md
 doc/ReportQuestionDto.md
 doc/RoomBattleStartedDto.md
 doc/RoomInviteDto.md
@@ -115,6 +120,7 @@ lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/auth_tokens_dto.dart
+lib/src/model/avatar_report_created_dto.dart
 lib/src/model/battle_room_dto.dart
 lib/src/model/battle_room_member_dto.dart
 lib/src/model/battle_topic_counts_dto.dart
@@ -168,10 +174,14 @@ lib/src/model/play_state_dto.dart
 lib/src/model/prediction_dto.dart
 lib/src/model/prediction_pick_dto.dart
 lib/src/model/prediction_score_dto.dart
+lib/src/model/prediction_week_day_dto.dart
+lib/src/model/prediction_week_dto.dart
+lib/src/model/prediction_week_match_dto.dart
 lib/src/model/privacy_dto.dart
 lib/src/model/public_user_dto.dart
 lib/src/model/refresh_dto.dart
 lib/src/model/register_dto.dart
+lib/src/model/report_avatar_dto.dart
 lib/src/model/report_question_dto.dart
 lib/src/model/room_battle_started_dto.dart
 lib/src/model/room_invite_dto.dart

@@ -16,6 +16,11 @@ export type PlayerAnswer = { text: string } | { number: number };
 export type BotAnswer = { entityId: string };
 
 /** Every round command a player (or a bot) can send, whatever the game (WEBSOCKET.md §3). */
+/** A forged score (08 §26.3): two numbers, never text. */
+export interface ForgedScore {
+  score: { home: number; away: number };
+}
+
 export type PlayerCommand =
   | { type: 'BUZZ' }
   | { type: 'ANSWER'; answer: PlayerAnswer | BotAnswer }
@@ -56,7 +61,12 @@ export type PlayerCommand =
   | { type: 'WHO_HOLDS_PICK'; text: string }
   | { type: 'WHO_HOLDS_SHOW'; condition: number }
   | { type: 'WHO_HOLDS_GUESS'; targetId: ParticipantId; cardNo: number; text: string }
-  | { type: 'WHO_HOLDS_END' };
+  | { type: 'WHO_HOLDS_END' }
+  | { type: 'FORGED_FORGE'; slotId: string; clean: boolean; lie: { text: string } | ForgedScore | BotAnswer }
+  | { type: 'FORGED_LENS' }
+  | { type: 'FORGED_ACCUSE'; slotId: string; truth: { text: string } | ForgedScore | BotAnswer }
+  | { type: 'FORGED_CLEAN' }
+  | { type: 'SIEGE_MOVE'; cell: { row: number; col: number }; answer: { text: string } | BotAnswer };
 
 /** null when accepted, a string for an error code, or an explicit accepted/rejected ack with data. */
 export type RoundCommandOutcome =

@@ -128,13 +128,14 @@ class _PlayerMark extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 2),
-      Text(
-        player.name.split(' ').last,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: context.matchText.caption.copyWith(
-          fontSize: 10,
-          color: NightMatchColors.chalk,
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          player.name.split(' ').last,
+          style: context.matchText.caption.copyWith(
+            fontSize: 10,
+            color: NightMatchColors.chalk,
+          ),
         ),
       ),
     ],

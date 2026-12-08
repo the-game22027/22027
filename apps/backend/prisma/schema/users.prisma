@@ -37,6 +37,8 @@ model User {
   friendshipsAsHigh      Friendship[]        @relation("FriendshipsAsHigh")
   blocksMade             UserBlock[]         @relation("BlocksMade")
   blocksReceived         UserBlock[]         @relation("BlocksReceived")
+  avatarReportsSent      AvatarReport[]      @relation("AvatarReportsSent")
+  avatarReportsReceived  AvatarReport[]      @relation("AvatarReportsReceived")
 
   @@map("users")
 }

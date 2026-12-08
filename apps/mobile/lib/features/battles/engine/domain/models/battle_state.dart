@@ -6,6 +6,7 @@ library;
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_flow_events.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_lifecycle_events.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_hold.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_player.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_results.dart';
 import 'package:the_game/features/battles/engine/domain/models/current_round.dart';
@@ -49,6 +50,7 @@ class BattleState {
     this.cancellationReason,
     this.completion,
     this.needsResync = false,
+    this.hold,
   });
 
   final String battleId;
@@ -95,6 +97,9 @@ class BattleState {
   /// until then.
   final bool needsResync;
 
+  /// Between rounds: waiting for every player's «نكمل» (`08` §2.5).
+  final BattleHold? hold;
+
   BattlePlayer? findPlayer(String participantId) => players
       .where((player) => player.participantId == participantId)
       .firstOrNull;
@@ -134,6 +139,7 @@ class BattleState {
     BattleCompleted? completion,
     int? lastSeq,
     bool? needsResync,
+    BattleHold? Function()? hold,
   }) => BattleState(
     battleId: battleId,
     gameType: gameType ?? this.gameType,
@@ -160,5 +166,6 @@ class BattleState {
     completion: completion ?? this.completion,
     lastSeq: lastSeq ?? this.lastSeq,
     needsResync: needsResync ?? this.needsResync,
+    hold: hold == null ? this.hold : hold(),
   );
 }

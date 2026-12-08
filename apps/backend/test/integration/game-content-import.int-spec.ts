@@ -19,6 +19,7 @@ import {
   highPressFixture,
   radarFixture,
   oneTwoFixture,
+  siegeFixture,
 } from '../support/question-bundles';
 import { testConfig } from '../support/test-app';
 
@@ -380,5 +381,25 @@ describe('importing a bundle with an answer catalog and game content', () => {
         }),
       ),
     ).rejects.toThrow(/test:nobody-at-all is not in the answer catalog/);
+  });
+
+  it('stores a SIEGE board with all 9 cell answer slots and resolves cell club references', async () => {
+    const siege = siegeFixture();
+    const key = newKey();
+    const summary = await importer.importBundle(bundle(newVersion(), [siege.line(key)], siege.entities));
+    expect(summary.counts.inserted).toBe(1);
+
+    const row = await prisma.question.findFirstOrThrow({
+      where: { externalKey: key },
+      include: { answers: true },
+    });
+    expect(row).toMatchObject({
+      type: 'GAME',
+      gameType: 'SIEGE',
+      answerKind: 'PLAYER',
+      status: 'APPROVED',
+      availableLocales: ['ar', 'en'],
+    });
+    expect(row.answers).toHaveLength(9 * siege.players.length);
   });
 });

@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, IsUUID, Length, MaxLength, Min } from 'class-validator';
 import { PublicUserDto } from '@modules/users';
+import { AVATAR_REPORT_REASONS, type AvatarReportReason } from '../../application/ports/avatar-report-repository';
 
 export class PageQueryDto {
   @IsOptional()
@@ -66,4 +67,18 @@ export class UserProfileDto extends PublicUserDto {
   relationship!: 'SELF' | 'NONE' | 'FRIENDS' | 'REQUEST_SENT' | 'REQUEST_RECEIVED';
   /** Set for REQUEST_SENT and REQUEST_RECEIVED, so the app can cancel or accept. */
   requestId!: string | null;
+}
+
+export class ReportAvatarDto {
+  @IsIn(AVATAR_REPORT_REASONS)
+  reason!: AvatarReportReason;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  note?: string;
+}
+
+export class AvatarReportCreatedDto {
+  reportId!: string;
 }

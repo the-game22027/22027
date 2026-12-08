@@ -32,12 +32,14 @@ import type {
   MatchRecord,
   MatchTeamStatRecord,
   MatchView,
+  ProviderTeamRef,
   TeamStandingRecord,
   SquadPlayerRecord,
 } from './football-records';
 import { FOOTBALL_READ_REPOSITORY, type FootballReadRepository } from './ports/football-read-repository';
 
 const FORM_LENGTH = 5;
+const MATCHES_IN_RANGE_LIMIT = 1000;
 
 export interface TeamForm {
   readonly results: FormResult[];
@@ -95,6 +97,20 @@ export class FootballQuery {
    */
   findMatchIdsPastKickoff(matchIds: readonly string[]): Promise<string[]> {
     return this.football.findMatchIdsPastKickoff(matchIds);
+  }
+
+  /** Every match with its kickoff in [from, to), in kickoff order. Meant for short ranges like a week. */
+  async listMatchesKickingOffBetween(from: Date, to: Date): Promise<MatchView[]> {
+    const rows = await this.football.listMatches({ from, to }, undefined, MATCHES_IN_RANGE_LIMIT);
+    return rows.filter((match) => match.kickoffAt < to).map((match) => this.view(match));
+  }
+
+  findTeamIdsByProviderRefs(refs: readonly ProviderTeamRef[]): Promise<string[]> {
+    return this.football.findTeamIdsByProviderRefs(refs);
+  }
+
+  findTeamIdsInTopOfTable(competitionCode: string, positions: number): Promise<string[]> {
+    return this.football.findTeamIdsInTopOfTable(competitionCode, positions);
   }
 
   async getMatch(matchId: string): Promise<MatchView & MatchFactsSummary & { serverTime: Date }> {

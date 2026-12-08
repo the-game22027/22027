@@ -27,18 +27,9 @@ class MatchesHubService {
   Future<CompetitionListDto> fetchActiveCompetitions() =>
       sendRequestAndReadData(_footballApi.footballControllerCompetitionsV1);
 
-  Future<MatchPageDto> fetchMatches({
-    required String from,
-    required String to,
-    String? competitionId,
-  }) => sendRequestAndReadData(
-    () => _footballApi.footballControllerMatchesV1(
-      from: from,
-      to: to,
-      competitionId: competitionId,
-      limit: 50,
-    ),
-  );
+  /// The offered matches from the start of this week to the end of tomorrow (03 §1.6).
+  Future<PredictionWeekDto> fetchPredictionWeek() =>
+      sendRequestAndReadData(_predictionsApi.predictionWeekControllerGetWeekV1);
 
   Future<MatchDetailDto> fetchMatchDetail(String matchId) =>
       sendRequestAndReadData(
