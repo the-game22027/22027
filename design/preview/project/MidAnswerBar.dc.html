@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Answer bar · منتصف الليل</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; box-sizing: border-box; padding: 14px 24px 34px; background: #0F1529; border-top: 1px solid rgba(226,233,250,0.16); display: flex; flex-direction: column; gap: 10px; font-family: 'Readex Pro', sans-serif; color: #F2F5FB">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+    <span style="font-size: 14px; font-weight: 500">{{ prompt }}</span>
+    <span style="flex: none; font-family: Oswald, sans-serif; font-weight: 700; font-size: 18px; color: {{ timerColor }}">{{ timerText }}</span>
+  </div>
+  <div aria-hidden="true" style="height: 4px; border-radius: 2px; background: rgba(226,233,250,0.10); overflow: hidden">
+    <div style="height: 4px; width: {{ timerWidth }}; background: {{ timerColor }}"></div>
+  </div>
+  <div style="display: flex; gap: 8px">
+    <label style="flex: 1; display: flex">
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ prompt }}</span>
+      <input type="text" defaultValue="{{ value }}" onInput="{{ onInput }}" placeholder="{{ placeholder }}" autocomplete="off" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 14px; background: #161E36; border: {{ inputBorder }}; color: #F2F5FB; font: 400 17px 'Readex Pro', sans-serif; text-align: right; outline: none">
+    </label>
+    <sc-if value="{{ hasLink }}" hint-placeholder-val="{{ true }}">
+      <a href="{{ sendHref }}" style="flex: none; width: 76px; height: 52px; border-radius: 14px; background: {{ accent }}; color: #04140E; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; text-decoration: none">{{ buttonLabel }}</a>
+    </sc-if>
+    <sc-if value="{{ noLink }}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{ onSend }}" style="flex: none; width: 76px; height: 52px; border-radius: 14px; border: 0; background: {{ accent }}; color: #04140E; font: 600 16px 'Readex Pro', sans-serif; cursor: pointer">{{ buttonLabel }}</button>
+    </sc-if>
+  </div>
+  <sc-if value="{{ showSkip }}" hint-placeholder-val="{{ false }}">
+    <button type="button" onClick="{{ onSkip }}" style="align-self: center; min-height: 44px; padding: 0 12px; background: none; border: 0; color: #8F9AB6; font: 500 13px 'Readex Pro', sans-serif; cursor: pointer">{{ skipLabel }}</button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"prompt":{"editor":null},"value":{"editor":null},"placeholder":{"editor":null},"timerText":{"editor":null},"timerShare":{"editor":null},"showSkip":{"editor":"boolean","default":false},"sendHref":{"editor":null},"buttonLabel":{"editor":null},"accent":{"editor":null},"skipLabel":{"editor":null},"onSend":{"editor":null},"onInput":{"editor":null},"onSkip":{"editor":null},"$preview":{"width":390,"height":190}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const share = Math.max(0, Math.min(100, Number(this.props.timerShare ?? 70)));
+    const sendHref = this.props.sendHref ?? '';
+    const accent = this.props.accent ?? '#2EF2A6';
+    return {
+      prompt: this.props.prompt ?? 'لاعب لعب في يوفنتوس ومن الأرجنتين',
+      value: this.props.value ?? '',
+      placeholder: this.props.placeholder ?? 'اكتب اسم اللاعب',
+      timerText: this.props.timerText ?? '00:14',
+      timerWidth: share + '%',
+      timerColor: share <= 25 ? '#FF4D6A' : accent,
+      accent,
+      inputBorder: '1.5px solid ' + accent,
+      buttonLabel: this.props.buttonLabel ?? 'ابعت',
+      skipLabel: this.props.skipLabel ?? 'عدّي الدور',
+      showSkip: !!(this.props.showSkip ?? false),
+      hasLink: sendHref !== '',
+      noLink: sendHref === '',
+      sendHref,
+      onSend: this.props.onSend,
+      onInput: this.props.onInput,
+      onSkip: this.props.onSkip,
+    };
+  }
+}
+</script>
+</body>
+</html>

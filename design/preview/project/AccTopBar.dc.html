@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Top bar · أكسنت</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&amp;family=Oswald:wght@600;700&amp;family=Readex+Pro:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 132px; position: relative; font-family: 'Readex Pro', sans-serif; color: #F2F5FB">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{ glass }}; border-bottom: 1px solid {{ edge }}"></div>
+
+  <div aria-hidden="true" style="position: absolute; top: {{ lampTop }}; right: 24px; display: flex; gap: 4px">
+    <sc-for list="{{ lamps }}" as="lamp" hint-placeholder-count="5">
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: #E8F0FF; box-shadow: 0 0 8px rgba(196,218,255,0.9)"></span>
+    </sc-for>
+  </div>
+  <div aria-hidden="true" style="position: absolute; top: {{ lampTop }}; left: 24px; display: flex; gap: 4px">
+    <sc-for list="{{ lamps }}" as="lamp" hint-placeholder-count="5">
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: #E8F0FF; box-shadow: 0 0 8px rgba(196,218,255,0.9)"></span>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: {{ rowInset }}; right: {{ rowInset }}; top: {{ rowTop }}; height: 44px; display: flex; justify-content: space-between; align-items: center">
+    <a href="Main.dc.html" aria-label="ذا جيم، الرئيسية" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #F2F5FB">
+      <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 12px; background: {{ acc.main }}; color: {{ acc.ink }}; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 14px rgba({{ acc.rgb }},0.35)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.6l3.7 2.7-1.4 4.4H9.7l-1.4-4.4z"></path><path d="M12 3v4.6M15.7 10.3l4.8-1.4M14.3 14.7l2.9 4M9.7 14.7l-2.9 4M8.3 10.3 3.5 8.9"></path></svg>
+      </span>
+      <span style="font-family: Lalezar, sans-serif; font-size: 26px; line-height: 1">ذا جيم</span>
+    </a>
+    <a href="SideMenu.dc.html" aria-label="القايمة وحسابك" style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none">
+      <span style="width: 38px; height: 38px; box-sizing: border-box; border-radius: 19px; background: #1F2944; border: 2px solid {{ acc.main }}; color: {{ acc.main }}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">م ع</span>
+      <sc-if value="{{ hasNews }}" hint-placeholder-val="{{ true }}">
+        <span aria-label="فيه جديد" style="position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 5px; background: #FF4D6A; border: 2px solid #080D1C"></span>
+      </sc-if>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2EF2A6"},"accentInk":{"editor":"color","default":"#04140E"},"layout":{"editor":"enum","options":["UnderLamps","LampsInBar"],"default":"UnderLamps"},"scrolled":{"editor":"boolean","default":false},"news":{"editor":"boolean","default":true},"$preview":{"width":390,"height":132}}'>
+class Component extends DCLogic {
+  accentColors() {
+    // Only the accent changes between the options: its main colour, the text drawn on it, and two shades for the play button.
+    const main = this.props.accent ?? '#2EF2A6';
+    const ink = this.props.accentInk ?? '#04140E';
+    const channels = [1, 3, 5].map((i) => parseInt(main.slice(i, i + 2), 16));
+    const mix = (target, share) => '#' + channels.map((c) => Math.round(c + (target - c) * share).toString(16).padStart(2, '0')).join('');
+    return { main, ink, rgb: channels.join(','), light: mix(255, 0.4), dark: mix(0, 0.22) };
+  }
+  renderVals() {
+    const acc = this.accentColors();
+    // The bar owns the floodlight band: the two lamp banks are drawn here, and nothing else in the app may sit
+    // on them. UnderLamps: lamps at the corners, the row of logo and avatar under them. LampsInBar: the lamps sit
+    // in the same row, at the far edges, and the logo and avatar move inward. Scrolled: content went under the
+    // bar, which turns into dark glass so text never runs over the lamps.
+    const underLamps = (this.props.layout ?? 'UnderLamps') === 'UnderLamps';
+    const scrolled = !!(this.props.scrolled ?? false);
+    return {
+      acc,
+      lamps: [1, 2, 3, 4, 5],
+      lampTop: underLamps ? '58px' : '97px',
+      rowTop: underLamps ? '78px' : '78px',
+      rowInset: underLamps ? '16px' : '78px',
+      glass: scrolled ? 'rgba(8,13,28,0.82)' : 'rgba(8,13,28,0)',
+      edge: scrolled ? 'rgba(226,233,250,0.10)' : 'rgba(226,233,250,0)',
+      hasNews: !!(this.props.news ?? true),
+    };
+  }
+}
+</script>
+</body>
+</html>

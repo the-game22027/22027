@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عالم تفاصيل الماتش</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" dir="ltr" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #050D09; opacity: {{ presence }}">
+  <svg width="390" height="844" viewBox="0 0 390 844" fill="none" style="position: absolute; inset: 0">
+    <defs>
+      <linearGradient id="mdw-home" x1="1" y1="0" x2="0.35" y2="1">
+        <stop offset="0" stop-color="{{ homeColor }}" stop-opacity="{{ beam }}"></stop>
+        <stop offset="1" stop-color="{{ homeColor }}" stop-opacity="0"></stop>
+      </linearGradient>
+      <linearGradient id="mdw-away" x1="0" y1="0" x2="0.65" y2="1">
+        <stop offset="0" stop-color="{{ awayColor }}" stop-opacity="{{ beam }}"></stop>
+        <stop offset="1" stop-color="{{ awayColor }}" stop-opacity="0"></stop>
+      </linearGradient>
+      <radialGradient id="mdw-pitch" cx="0.5" cy="0.25" r="0.75">
+        <stop offset="0" stop-color="#1E4A2E" stop-opacity="{{ pitch }}"></stop>
+        <stop offset="1" stop-color="#0A1F14" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+
+    <path d="M-20 300 Q195 196 410 300 L410 372 Q195 276 -20 372 Z" fill="#0B1710"></path>
+    <path d="M-20 350 Q195 248 410 350" stroke="rgba(238,243,234,0.07)" stroke-width="1"></path>
+    <g fill="#FFF4D6" opacity="0.2">
+      <circle cx="44" cy="312" r="1"></circle><circle cx="78" cy="298" r="1"></circle><circle cx="114" cy="287" r="1"></circle>
+      <circle cx="152" cy="280" r="1"></circle><circle cx="195" cy="277" r="1"></circle><circle cx="238" cy="280" r="1"></circle>
+      <circle cx="276" cy="287" r="1"></circle><circle cx="312" cy="298" r="1"></circle><circle cx="346" cy="312" r="1"></circle>
+      <circle cx="96" cy="320" r="1"></circle><circle cx="170" cy="300" r="1"></circle><circle cx="222" cy="300" r="1"></circle><circle cx="296" cy="320" r="1"></circle>
+    </g>
+
+    <path d="M330 61 L360 61 L250 560 L60 560 Z" fill="url(#mdw-home)"></path>
+    <path d="M30 61 L60 61 L330 560 L140 560 Z" fill="url(#mdw-away)"></path>
+
+    <path d="M-40 844 L76 410 L314 410 L430 844 Z" fill="url(#mdw-pitch)"></path>
+    <g stroke="rgba(238,243,234,0.09)" stroke-width="1.5">
+      <path d="M-40 844 L76 410 L314 410 L430 844"></path>
+      <path d="M22 640 L368 640"></path>
+      <ellipse cx="195" cy="640" rx="84" ry="28"></ellipse>
+      <path d="M136 410 L122 462 L268 462 L254 410"></path>
+    </g>
+  </svg>
+  <div style="position: absolute; left: 0; right: 0; top: 420px; bottom: 0; background: linear-gradient(to bottom, rgba(5,13,9,0), #050D09 45%)"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["pre","live","done"],"default":"pre"},"presence":{"editor":"enum","options":["Full","Faint"],"default":"Full"},"homeColor":{"editor":"color","default":"#E8D9A0"},"awayColor":{"editor":"color","default":"#F0443A"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The bar's two lamp banks light the pitch in the teams' colours: the right bank (home, as cards put the home
+    // team on the right) and the left bank (away). Live turns the light up; a finished match dims it.
+    const mode = this.props.mode ?? 'pre';
+    return {
+      homeColor: this.props.homeColor ?? '#E8D9A0',
+      awayColor: this.props.awayColor ?? '#F0443A',
+      beam: { pre: '0.16', live: '0.26', done: '0.10' }[mode] ?? '0.16',
+      pitch: mode === 'live' ? '0.65' : '0.45',
+      presence: (this.props.presence ?? 'Full') === 'Faint' ? '0.45' : '1',
+    };
+  }
+}
+</script>
+</body>
+</html>
