@@ -4,6 +4,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_card.dart';
 import 'package:the_game/features/battles/games/forged/domain/models/forged_slot.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_bench_swap.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_name_chip.dart';
 
 /// How a card is shown in a phase: the slot being typed for, names shown instead of the card's
@@ -19,6 +20,7 @@ class ForgedCardMarks {
     this.focusPart,
     this.tappableSlotIds,
     this.onTapSlot,
+    this.benchSwap,
   });
 
   final String? selectedSlotId;
@@ -37,6 +39,9 @@ class ForgedCardMarks {
   /// Null: every name can be tapped while [onTapSlot] is set.
   final Set<String>? tappableSlotIds;
   final ValueChanged<String>? onTapSlot;
+
+  /// Set while you forge: the bench can be dragged onto a starter of the same line.
+  final ForgedBenchSwap? benchSwap;
 
   EntityRef? nameOn(ForgedCard card, String slotId) =>
       shownNames[slotId] ?? card.findNameOfSlot(slotId);

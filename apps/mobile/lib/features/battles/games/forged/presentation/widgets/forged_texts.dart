@@ -70,6 +70,7 @@ class ForgedTexts {
         _ => l10n.forgedErrorNotInMatch(team),
       },
       ForgedForgeOutcome.lieIsTheTruth => l10n.forgedErrorIsTruth,
+      ForgedForgeOutcome.wrongPosition => l10n.forgedErrorWrongPosition,
       ForgedForgeOutcome.notForgeable => l10n.forgedErrorNotForgeable,
       ForgedForgeOutcome.noToolLeft => l10n.forgedErrorNoTool,
       ForgedForgeOutcome.refused => l10n.forgedErrorRefused,

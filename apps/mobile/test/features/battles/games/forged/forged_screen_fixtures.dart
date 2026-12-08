@@ -26,7 +26,7 @@ ForgedLineup _lineup(
   bool isAr,
   List<(String, String, int)> starters,
   int captain,
-  List<(String, String)> bench,
+  List<(String, String, String)> bench,
 ) => ForgedLineup(
   starters: [
     for (final (index, entry) in starters.indexed)
@@ -39,9 +39,10 @@ ForgedLineup _lineup(
       ),
   ],
   bench: [
-    for (final (index, name) in bench.indexed)
-      forgedName('$prefix-bench-$index', isAr, name),
+    for (final (index, entry) in bench.indexed)
+      forgedName('$prefix-bench-$index', isAr, (entry.$1, entry.$2)),
   ],
+  benchLines: [for (final entry in bench) entry.$3],
 );
 
 /// The artboard's 2014 final: Real Madrid 4-1 Atlético after extra time (1 starter per line).
@@ -56,7 +57,11 @@ ForgedCard forgedSampleCard(bool isAr) {
       ('رونالدو', 'Ronaldo', 7),
     ],
     0,
-    const [('مارسيلو', 'Marcelo'), ('إيسكو', 'Isco'), ('موراتا', 'Morata')],
+    const [
+      ('مارسيلو', 'Marcelo', 'DEF'),
+      ('إيسكو', 'Isco', 'MID'),
+      ('موراتا', 'Morata', 'FWD'),
+    ],
   );
   final away = _lineup(
     'A',
@@ -68,7 +73,7 @@ ForgedCard forgedSampleCard(bool isAr) {
       ('دييجو كوستا', 'Diego Costa', 19),
     ],
     2,
-    const [('أدريان', 'Adrián'), ('سوسا', 'Sosa')],
+    const [('أدريان', 'Adrián', 'FWD'), ('سوسا', 'Sosa', 'MID')],
   );
   EntityRef starter(ForgedLineup side, int index) =>
       side.starters[index].player;

@@ -101,6 +101,19 @@ void main() {
       await matches('forge_score');
     });
 
+    testWidgets('ForgedSwap: a bench player picked to come on ($lang)', (
+      tester,
+    ) async {
+      final harness = await pumpLiveForgedScreen(tester, locale: locale);
+      await startForgedSampleRound(tester, harness, isArabic: isAr);
+      final isco = find.bySemanticsLabel(isAr ? 'نزّل إيسكو' : 'Bring on Isco');
+      await tester.ensureVisible(isco);
+      await tester.pump();
+      await tester.tap(isco);
+      await tester.pump();
+      await matches('forge_swap');
+    });
+
     testWidgets('ForgedForge after you forged ($lang)', (tester) async {
       await pump(
         tester,

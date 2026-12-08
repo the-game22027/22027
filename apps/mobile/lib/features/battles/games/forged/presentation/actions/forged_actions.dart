@@ -1,5 +1,6 @@
 import 'package:the_game/core/json/entity_ref_reader.dart';
 import 'package:the_game/core/json/json_object_reader.dart';
+import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/ports/round_command_sender.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
@@ -17,6 +18,9 @@ enum ForgedForgeOutcome {
   /// Not a player of that team in that match (or not on the bench for a starter).
   lieNotInMatch,
   lieIsTheTruth,
+
+  /// A bench player of another line: a starter is replaced in his own line.
+  wrongPosition,
   notForgeable,
   noToolLeft,
 
@@ -63,6 +67,11 @@ class ForgedActions {
     }
     return _readForgeOutcome(result);
   }
+
+  /// `forged:forge` for a starter: the bench player who comes on instead, by id (dragged or
+  /// picked with the substitute button), never typed.
+  Future<ForgedForgeOutcome> forgeFromBench(String slotId, EntityRef bench) =>
+      _forgeWith(slotId, {'entityId': bench.entityId});
 
   /// `forged:forge` for the score (slot `SC`): two whole numbers, the fake result of the match.
   Future<ForgedForgeOutcome> forgeScore(int home, int away) =>
@@ -150,6 +159,7 @@ class ForgedActions {
             ForgedForgeOutcome.captainCannotBeSwapped,
           'LIE_NOT_IN_MATCH' => ForgedForgeOutcome.lieNotInMatch,
           'LIE_IS_THE_TRUTH' => ForgedForgeOutcome.lieIsTheTruth,
+          'WRONG_POSITION' => ForgedForgeOutcome.wrongPosition,
           'NOT_FORGEABLE' => ForgedForgeOutcome.notForgeable,
           'NO_TOOL_LEFT' => ForgedForgeOutcome.noToolLeft,
           _ => ForgedForgeOutcome.refused,

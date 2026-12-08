@@ -58,10 +58,20 @@ class ForgedStarter {
 }
 
 class ForgedLineup {
-  const ForgedLineup({required this.starters, required this.bench});
+  const ForgedLineup({
+    required this.starters,
+    required this.bench,
+    this.benchLines = const [],
+  });
 
   final List<ForgedStarter> starters;
   final List<EntityRef> bench;
+
+  /// Each bench player's line (`GK`, `DEF`, `MID`, `FWD`), in [bench] order; null when unknown.
+  final List<String?> benchLines;
+
+  String? findBenchLineAt(int index) =>
+      index < benchLines.length ? benchLines[index] : null;
 }
 
 /// A real match card as the server sent it, in the viewer's language (`WEBSOCKET.md` §4.3). The

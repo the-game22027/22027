@@ -10,6 +10,7 @@ import 'package:the_game/features/battles/games/forged/presentation/widgets/forg
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_captain_badge.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_card_marks.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_lineup_row.dart';
+import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_swap_target.dart';
 import 'package:the_game/features/battles/games/forged/presentation/widgets/forged_team_switch.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -83,28 +84,33 @@ class ForgedLineupSection extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         for (final (line, starter) in rows)
-          ForgedLineupRow(
-            lineLabel: labels[line]!,
-            number: starter.shirtNumber,
-            name:
-                marks.chipOf(
-                  card,
-                  starter.slotId,
-                  describe: describe,
-                  fontSize: 15,
-                  isPlain: true,
-                ) ??
-                const SizedBox.shrink(),
-            badge: marks.nameOn(card, starter.slotId)?.name == captainName
-                ? ForgedCaptainBadge(
-                    marks: marks,
-                    slotId: captainSlotId,
-                    semanticLabel: describe(
-                      ForgedSlotKind.captain,
-                      captainName ?? '',
-                    ),
-                  )
-                : null,
+          ForgedSwapTarget(
+            starter: starter,
+            swap: marks.benchSwap,
+            canSwap: !starter.isCaptain,
+            child: ForgedLineupRow(
+              lineLabel: labels[line]!,
+              number: starter.shirtNumber,
+              name:
+                  marks.chipOf(
+                    card,
+                    starter.slotId,
+                    describe: describe,
+                    fontSize: 15,
+                    isPlain: true,
+                  ) ??
+                  const SizedBox.shrink(),
+              badge: marks.nameOn(card, starter.slotId)?.name == captainName
+                  ? ForgedCaptainBadge(
+                      marks: marks,
+                      slotId: captainSlotId,
+                      semanticLabel: describe(
+                        ForgedSlotKind.captain,
+                        captainName ?? '',
+                      ),
+                    )
+                  : null,
+            ),
           ),
         if (!hasCaptainRow && captainName != null)
           ForgedLineupRow(
@@ -123,7 +129,7 @@ class ForgedLineupSection extends StatelessWidget {
               semanticLabel: describe(ForgedSlotKind.captain, captainName),
             ),
           ),
-        ForgedBenchRow(bench: card.lineupOf(shownTeam).bench),
+        ForgedBenchRow(lineup: card.lineupOf(shownTeam), swap: marks.benchSwap),
       ],
     );
   }

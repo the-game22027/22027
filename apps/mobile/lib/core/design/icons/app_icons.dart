@@ -79,6 +79,7 @@ enum AppIcons {
   shirtSolid('shirt-solid'),
   smartphone('smartphone'),
   stadium('stadium'),
+  swap('swap'),
   tick('tick'),
   tickHeavy('tick-heavy'),
   trash('trash'),
