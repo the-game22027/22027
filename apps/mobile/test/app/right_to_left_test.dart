@@ -25,7 +25,7 @@ void main() {
     await pumpAppInLanguage(tester, 'ar');
 
     expect(readTextDirectionOfScreen(tester), TextDirection.rtl);
-    expect(find.text('تسجيل الدخول'), findsOneWidget);
+    expect(find.text('حساب جديد'), findsOneWidget);
   });
 
   testWidgets('English renders left-to-right', (tester) async {
@@ -35,20 +35,15 @@ void main() {
     expect(find.text('Sign in'), findsOneWidget);
   });
 
-  testWidgets('switching language in settings flips the direction at once', (
+  testWidgets('the language button on sign-in flips the direction at once', (
     tester,
   ) async {
     await pumpAppInLanguage(tester, 'en');
 
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('language-ar')));
+    await tester.tap(find.byKey(const Key('app-language-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('الإعدادات'), findsOneWidget);
-    expect(
-      Directionality.of(tester.element(find.text('الإعدادات'))),
-      TextDirection.rtl,
-    );
+    expect(readTextDirectionOfScreen(tester), TextDirection.rtl);
+    expect(find.text('حساب جديد'), findsOneWidget);
   });
 }
