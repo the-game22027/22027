@@ -1,0 +1,46 @@
+# Render Blueprint for free zero-card dev/staging hosting (Render Free Web Service + Aiven Free Postgres & Valkey).
+# Connect this repo on https://dashboard.render.com/blueprints to provision the service with one click.
+#
+# Notes:
+# - Uses NODE_ENV=development so devOnly configs (battles.dev.json, leaderboards.dev.json),
+#   Swagger (/docs), Bull Board (/admin/queues), and local ephemeral /media stay enabled on the free tier.
+# - Database and Redis live on Aiven Free (1 GB Postgres + 1 GB Valkey, no credit card, never expires).
+# - Free Render web services sleep after 15 minutes of inactivity (~50s cold start).
+
+services:
+  - type: web
+    name: the-game-api
+    runtime: docker
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./apps/backend/Dockerfile
+    dockerContext: ./apps/backend
+    healthCheckPath: /health/ready
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: development
+      - key: LOG_LEVEL
+        value: info
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: OUTBOX_POLL_INTERVAL_MS
+        value: "2000"
+      - key: STORAGE_DRIVER
+        value: local
+      - key: FOOTBALL_PROVIDER
+        value: mock
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_CA_CERT
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: REDIS_CA_CERT
+        sync: false
+      - key: JWT_PRIVATE_KEY
+        sync: false
+      - key: JWT_KEY_ID
+        sync: false
+      - key: STORAGE_PUBLIC_BASE_URL
+        sync: false

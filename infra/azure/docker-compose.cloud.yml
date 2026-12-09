@@ -1,0 +1,125 @@
+# Single-VM cloud deployment stack (Azure Ubuntu VM / any Linux VPS).
+# Runs Postgres 17 + Redis 7 + NestJS combined (API + WebSocket + Worker) + Caddy auto-HTTPS.
+#
+# Memory tuned so the entire stack runs comfortably even inside a 1 GB RAM free-tier VM (with 2 GB swap):
+#   - postgres: shared_buffers=64MB, max_connections=40 (~60 MB RAM)
+#   - redis:    maxmemory=64mb, noeviction (required by BullMQ) (~15 MB RAM)
+#   - backend:  single combined process, NODE_OPTIONS=--max-old-space-size=384 (~165 MB RAM)
+#   - caddy:    automatic Let's Encrypt HTTPS + WSS reverse proxy (~25 MB RAM)
+#
+# Usage on the VM (from repo root):
+#   docker compose -f infra/azure/docker-compose.cloud.yml --env-file .env.cloud up -d --build
+
+name: the-game-cloud
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-game}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - max_connections=40
+    volumes:
+      - postgres-cloud-data:/var/lib/postgresql/data
+    ports:
+      # Localhost-only binding so remote bootstrap / psql works over an SSH tunnel without public exposure.
+      - "127.0.0.1:5440:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-game} -d ${POSTGRES_DB:-app}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # noeviction is required by BullMQ (docs/architecture/05-background-jobs.md §6).
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 64mb
+      - --maxmemory-policy
+      - noeviction
+      - --requirepass
+      - ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    volumes:
+      - redis-cloud-data:/data
+    ports:
+      # Localhost-only binding for SSH-tunneled admin/bootstrap scripts.
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    image: ${BACKEND_IMAGE:-the-game-backend-cloud:latest}
+    build:
+      context: ../../apps/backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      NODE_OPTIONS: "--max-old-space-size=384"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: "3000"
+      TRUST_PROXY_HOPS: "1"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-game}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-app}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
+      JWT_KEY_ID: ${JWT_KEY_ID:?JWT_KEY_ID is required}
+      OUTBOX_POLL_INTERVAL_MS: ${OUTBOX_POLL_INTERVAL_MS:-1500}
+      FOOTBALL_PROVIDER: ${FOOTBALL_PROVIDER:-mock}
+      FOOTBALL_DATA_ORG_KEY: ${FOOTBALL_DATA_ORG_KEY:-}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      STORAGE_LOCAL_DIR: var/media
+      STORAGE_PUBLIC_BASE_URL: https://${PUBLIC_DOMAIN:?PUBLIC_DOMAIN is required}/media
+    volumes:
+      - media-cloud-data:/app/var/media
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?PUBLIC_DOMAIN is required}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  postgres-cloud-data:
+  redis-cloud-data:
+  media-cloud-data:
+  caddy-data:
+  caddy-config:

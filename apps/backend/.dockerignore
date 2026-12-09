@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-worker
+dist-cli
+coverage
+var
+test
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+src/generated

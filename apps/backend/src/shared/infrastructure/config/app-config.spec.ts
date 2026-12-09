@@ -171,4 +171,41 @@ describe('loadConfig', () => {
       'API_FOOTBALL_BASE_URL',
     );
   });
+
+  it('uses PORT as apiPort when API_PORT is unset, while letting explicit API_PORT win', () => {
+    const fromPort = loadConfig({ ...valid, PORT: '10000' });
+    expect(fromPort.apiPort).toBe(10000);
+    expect(fromPort.storage.publicBaseUrl).toBe('http://localhost:10000/media');
+
+    const explicitWins = loadConfig({ ...valid, PORT: '10000', API_PORT: '4000' });
+    expect(explicitWins.apiPort).toBe(4000);
+  });
+
+  it('accepts optional PEM X.509 CA certificates for Postgres and Redis and rejects invalid ones', () => {
+    const testCa = [
+      '-----BEGIN CERTIFICATE-----',
+      'MIIBgzCCASmgAwIBAgIUUnZ9rawAhh/fiZwOYoSelK6bLEkwCgYIKoZIzj0EAwIw',
+      'FzEVMBMGA1UEAwwMdGVzdC5pbnZhbGlkMB4XDTI2MTIwODIzMTQwNVoXDTM2MTIw',
+      'NTIzMTQwNVowFzEVMBMGA1UEAwwMdGVzdC5pbnZhbGlkMFkwEwYHKoZIzj0CAQYI',
+      'KoZIzj0DAQcDQgAE6U+aJe6lMOswLpiz4hJsrsAudBazDgjGdZ0WtZyVWmKjlxC1',
+      'ekhbwKqKpKtwvbwfPZYWa/gcDSA4E3pGriq0laNTMFEwHQYDVR0OBBYEFOdsCIuD',
+      '6WwvYT2chhLvcGK1G/BdMB8GA1UdIwQYMBaAFOdsCIuD6WwvYT2chhLvcGK1G/Bd',
+      'MA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDSAAwRQIhAIeM8tmvJPaKX93k',
+      '97kvolPREnF25kqFB3NFeQHIoxwzAiAw3gHKeO7chQEIpQnlYZOSZUCsQCZTUDmx',
+      'LySG1RssAg==',
+      '-----END CERTIFICATE-----',
+    ].join('\n');
+
+    const oneLine = testCa.replaceAll('\n', '\\n');
+    const config = loadConfig({ ...valid, DATABASE_CA_CERT: oneLine, REDIS_CA_CERT: testCa });
+    expect(config.databaseCaCert).toBe(testCa);
+    expect(config.redisCaCert).toBe(testCa);
+
+    const blank = loadConfig({ ...valid, DATABASE_CA_CERT: '   ', REDIS_CA_CERT: '' });
+    expect(blank.databaseCaCert).toBeUndefined();
+    expect(blank.redisCaCert).toBeUndefined();
+
+    expect(issuesOf({ ...valid, DATABASE_CA_CERT: 'not-a-cert' })).toContain('DATABASE_CA_CERT');
+    expect(issuesOf({ ...valid, REDIS_CA_CERT: 'not-a-cert' })).toContain('REDIS_CA_CERT');
+  });
 });

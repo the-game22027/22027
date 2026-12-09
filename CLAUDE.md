@@ -125,9 +125,10 @@ Mobile (from `apps/mobile`; Flutter version pinned in `.fvmrc`, details in `apps
 dart pub global activate fvm && fvm install  # installs the pinned Flutter
 fvm flutter pub get                          # also generates lib/l10n/generated
 
-# run (backend running on :3000; Android: forward the port first)
-adb reverse tcp:3000 tcp:3000
+# run (config/dev.json points to the hosted Azure dev backend — no local backend or adb reverse needed)
 fvm flutter run --flavor dev --dart-define-from-file=config/dev.json
+# or against a local backend on :3000:
+# adb reverse tcp:3000 tcp:3000 && fvm flutter run --flavor dev --dart-define-from-file=config/local.json
 # config/dev.json: "useSampleLeaderboard": true shows made-up players in the ranking (dev flavor only); false uses the API
 
 # quality

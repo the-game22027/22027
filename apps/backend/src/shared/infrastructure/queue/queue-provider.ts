@@ -1,6 +1,7 @@
 import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { AppConfig } from '../config';
+import { buildBullConnectionOptions } from '../redis';
 import { DEFAULT_JOB_OPTIONS } from './job-defaults';
 
 /**
@@ -17,7 +18,7 @@ export class QueueProvider implements OnApplicationShutdown {
     let queue = this.queues.get(name);
     if (!queue) {
       queue = new Queue(name, {
-        connection: { url: this.config.redisUrl },
+        connection: buildBullConnectionOptions(this.config),
         defaultJobOptions: DEFAULT_JOB_OPTIONS,
       });
       this.queues.set(name, queue);

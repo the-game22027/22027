@@ -1,4 +1,4 @@
-import { createPrivateKey, createPublicKey } from 'node:crypto';
+import { createPrivateKey, createPublicKey, X509Certificate } from 'node:crypto';
 import { z } from 'zod';
 
 /** Endpoints limited per signed-in user, each with its own window (API.md §7). */
@@ -43,6 +43,25 @@ const regex = z.string().refine((value) => {
 
 const pem = z.string().transform((value) => value.replace(/\\n/g, '\n'));
 
+function isPemCertificate(value: string): boolean {
+  try {
+    new X509Certificate(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const optionalPemCertificate = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  pem.refine(isPemCertificate, 'must be a valid PEM X.509 certificate').optional(),
+);
+
+const optionalPort = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.coerce.number().int().min(1).max(65535).optional(),
+);
+
 function isKey(parse: (pem: string) => { asymmetricKeyType?: string; asymmetricKeyDetails?: { namedCurve?: string } }) {
   return (value: string): boolean => {
     try {
@@ -65,10 +84,14 @@ const configSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-    API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    // PaaS platforms (Render, Fly, Koyeb, Railway) inject PORT; explicit API_PORT still takes precedence.
+    PORT: optionalPort,
+    API_PORT: optionalPort,
     WORKER_PORT: z.coerce.number().int().min(1).max(65535).default(3100),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    DATABASE_CA_CERT: optionalPemCertificate,
     REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+    REDIS_CA_CERT: optionalPemCertificate,
     HTTP_BODY_LIMIT: z
       .string()
       .regex(/^\d+(b|kb|mb)$/i, 'e.g. 100kb')
@@ -248,7 +271,9 @@ export class AppConfig {
   readonly apiPort: number;
   readonly workerPort: number;
   readonly databaseUrl: string;
+  readonly databaseCaCert: string | undefined;
   readonly redisUrl: string;
+  readonly redisCaCert: string | undefined;
   readonly httpBodyLimit: string;
   readonly outbox: {
     readonly pollIntervalMs: number;
@@ -355,10 +380,12 @@ export class AppConfig {
   constructor(env: ConfigEnv) {
     this.nodeEnv = env.NODE_ENV;
     this.logLevel = env.LOG_LEVEL;
-    this.apiPort = env.API_PORT;
+    this.apiPort = env.API_PORT ?? env.PORT ?? 3000;
     this.workerPort = env.WORKER_PORT;
     this.databaseUrl = env.DATABASE_URL;
+    this.databaseCaCert = env.DATABASE_CA_CERT;
     this.redisUrl = env.REDIS_URL;
+    this.redisCaCert = env.REDIS_CA_CERT;
     this.httpBodyLimit = env.HTTP_BODY_LIMIT;
     this.outbox = {
       pollIntervalMs: env.OUTBOX_POLL_INTERVAL_MS,
@@ -451,7 +478,7 @@ export class AppConfig {
     this.storage = {
       driver: env.STORAGE_DRIVER,
       localDir: env.STORAGE_LOCAL_DIR,
-      publicBaseUrl: env.STORAGE_PUBLIC_BASE_URL ?? `http://localhost:${env.API_PORT}/media`,
+      publicBaseUrl: env.STORAGE_PUBLIC_BASE_URL ?? `http://localhost:${this.apiPort}/media`,
       avatarMaxUploadBytes: env.AVATAR_MAX_UPLOAD_BYTES,
       s3: {
         bucket: env.STORAGE_S3_BUCKET,

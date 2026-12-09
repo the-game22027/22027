@@ -1,6 +1,7 @@
 import { Global, Inject, Logger, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { AppConfig } from '../config';
+import { buildRedisClientOptions } from './redis-connection-options';
 
 /** General-purpose Redis client (health checks, matchmaking and rate limits later). BullMQ has its own connections. */
 export const REDIS_CLIENT = Symbol('REDIS_CLIENT');
@@ -12,11 +13,7 @@ export const REDIS_CLIENT = Symbol('REDIS_CLIENT');
       provide: REDIS_CLIENT,
       inject: [AppConfig],
       useFactory: (config: AppConfig): Redis => {
-        const client = new Redis(config.redisUrl, {
-          // Fail fast instead of queueing commands while Redis is down (readiness must report it).
-          enableOfflineQueue: false,
-          maxRetriesPerRequest: 1,
-        });
+        const client = new Redis(config.redisUrl, buildRedisClientOptions(config));
         // Without a listener ioredis reports connection errors as unhandled; log them and keep reconnecting.
         const logger = new Logger('Redis');
         client.on('error', (error: Error) => logger.warn(`Redis connection error: ${error.message}`));

@@ -1,0 +1,136 @@
+# Automatic cloud deployment to the Azure VM on pushes to main (or manual dispatch).
+# Builds the Docker image on the runner so the 1 GB RAM VM never OOMs during builds,
+# streams the image over SSH, swaps the container, and verifies /health/ready over HTTPS.
+# Runner: GitHub-hosted by default; the repo variable CI_RUNNER=self-hosted moves it to the owner's machine (CLAUDE.md §5).
+name: deploy-azure
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/backend/**'
+      - 'infra/azure/**'
+      - '.node-version'
+      - '.github/workflows/deploy-azure.yml'
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: build and deploy backend to Azure VM
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify required deployment secrets
+        env:
+          AZURE_VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          AZURE_VM_USER: ${{ secrets.AZURE_VM_USER }}
+          AZURE_VM_SSH_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
+          AZURE_VM_KNOWN_HOSTS: ${{ secrets.AZURE_VM_KNOWN_HOSTS }}
+          AZURE_VM_HEALTH_URL: ${{ secrets.AZURE_VM_HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          for name in AZURE_VM_HOST AZURE_VM_USER AZURE_VM_SSH_KEY AZURE_VM_KNOWN_HOSTS AZURE_VM_HEALTH_URL; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required repository secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Build cloud backend Docker image
+        run: |
+          docker build \
+            -t the-game-backend-cloud:latest \
+            -f apps/backend/Dockerfile \
+            apps/backend
+
+      - name: Prepare ephemeral SSH credentials
+        env:
+          AZURE_VM_SSH_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
+          AZURE_VM_KNOWN_HOSTS: ${{ secrets.AZURE_VM_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 600 /dev/null "$RUNNER_TEMP/azure_vm_key"
+          printf '%s\n' "$AZURE_VM_SSH_KEY" > "$RUNNER_TEMP/azure_vm_key"
+          printf '%s\n' "$AZURE_VM_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          chmod 644 "$RUNNER_TEMP/known_hosts"
+
+      - name: Sync compose stack and deploy image to Azure VM
+        env:
+          AZURE_VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          AZURE_VM_USER: ${{ secrets.AZURE_VM_USER }}
+        run: |
+          set -euo pipefail
+          SSH_OPTS=(
+            -i "$RUNNER_TEMP/azure_vm_key"
+            -o "UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
+            -o StrictHostKeyChecking=yes
+            -o BatchMode=yes
+            -o ConnectTimeout=15
+          )
+          TARGET="${AZURE_VM_USER}@${AZURE_VM_HOST}"
+
+          ssh "${SSH_OPTS[@]}" "$TARGET" '
+            set -euo pipefail
+            mkdir -p /opt/the-game/infra/azure
+            if docker image inspect the-game-backend-cloud:latest >/dev/null 2>&1; then
+              docker tag the-game-backend-cloud:latest the-game-backend-cloud:previous
+            fi
+          '
+
+          scp "${SSH_OPTS[@]}" \
+            infra/azure/docker-compose.cloud.yml \
+            infra/azure/Caddyfile \
+            "${TARGET}:/opt/the-game/infra/azure/"
+
+          docker save the-game-backend-cloud:latest \
+            | gzip -1 \
+            | ssh "${SSH_OPTS[@]}" "$TARGET" 'gunzip | docker load'
+
+          ssh "${SSH_OPTS[@]}" "$TARGET" '
+            set -euo pipefail
+            cd /opt/the-game
+            docker compose -f infra/azure/docker-compose.cloud.yml --env-file .env.cloud up -d --no-build --remove-orphans
+            docker compose -f infra/azure/docker-compose.cloud.yml --env-file .env.cloud exec -T caddy caddy reload --config /etc/caddy/Caddyfile || true
+            docker image prune -f
+            docker compose -f infra/azure/docker-compose.cloud.yml --env-file .env.cloud ps
+          '
+
+      - name: Verify live HTTPS readiness
+        env:
+          AZURE_VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          AZURE_VM_USER: ${{ secrets.AZURE_VM_USER }}
+          AZURE_VM_HEALTH_URL: ${{ secrets.AZURE_VM_HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if body="$(curl -fsS --max-time 5 "$AZURE_VM_HEALTH_URL" 2>/dev/null)" && grep -q '"status":"ok"' <<< "$body"; then
+              echo "Health check passed on attempt $attempt: $body"
+              exit 0
+            fi
+            echo "Waiting for backend readiness ($attempt/30)..."
+            sleep 2
+          done
+
+          echo "::error::Backend failed readiness check at $AZURE_VM_HEALTH_URL"
+          ssh \
+            -i "$RUNNER_TEMP/azure_vm_key" \
+            -o "UserKnownHostsFile=$RUNNER_TEMP/known_hosts" \
+            -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=15 \
+            "${AZURE_VM_USER}@${AZURE_VM_HOST}" \
+            'cd /opt/the-game && docker compose -f infra/azure/docker-compose.cloud.yml --env-file .env.cloud logs --tail=80 backend' || true
+          exit 1
+
+      - name: Clean up ephemeral SSH credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/azure_vm_key" "$RUNNER_TEMP/known_hosts"

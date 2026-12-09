@@ -16,17 +16,23 @@ fvm install                            # installs the version in .fvmrc
 fvm flutter pub get                    # also generates lib/l10n/generated
 ```
 
-## Run against the local backend
+## Run against the dev backend
 
-The backend runs from the backend worktree (`npm run start:api:dev`, port 3000). Do not start a second one from here.
+By default, `config/dev.json` points to the hosted Azure dev server (`https://api.158-158-49-110.sslip.io`), so no local Docker or `adb reverse` is needed:
+
+```bash
+fvm flutter run --flavor dev --dart-define-from-file=config/dev.json
+```
+
+To run against a **local** backend (`npm run start:api:dev`, port 3000) instead, use `config/local.json`:
 
 ```bash
 # Android emulator or USB device: make the phone's localhost:3000 reach this machine's port 3000
 adb reverse tcp:3000 tcp:3000
-fvm flutter run --flavor dev --dart-define-from-file=config/dev.json
+fvm flutter run --flavor dev --dart-define-from-file=config/local.json
 ```
 
-Without `adb reverse`, an Android emulator reaches the host at `10.0.2.2`: copy `config/dev.json` to an untracked file with `"apiBaseUrl": "http://10.0.2.2:3000"` and pass that file instead. Cleartext HTTP is allowed only in the dev flavor (`android/app/src/dev/AndroidManifest.xml`).
+Without `adb reverse`, an Android emulator reaches the host at `10.0.2.2`: copy `config/local.json` to an untracked file with `"apiBaseUrl": "http://10.0.2.2:3000"` and pass that file instead. Cleartext HTTP is allowed only in the dev flavor (`android/app/src/dev/AndroidManifest.xml`).
 
 Check the connection on the **Server status** screen (icon in the app bar): it calls `GET /health/ready`. Then, on the sign-in screen, open **Dev sign-in** and use any subject (for example `alice`). **Continue with Google** needs the setup below.
 
@@ -34,7 +40,7 @@ Check the connection on the **Server status** screen (icon in the app bar): it c
 
 | Flavor | Android id | App label | Config | Sign-in |
 |---|---|---|---|---|
-| `dev` | `com.example.thegame.dev` | The Game (dev) | `config/dev.json` (`http://localhost:3000`) | Google, plus dev sign-in (`POST /v1/_dev/auth/sign-in`) |
+| `dev` | `com.example.thegame.dev` | The Game (dev) | `config/dev.json` (Azure dev HTTPS) or `config/local.json` (`http://localhost:3000`) | Google, plus dev sign-in (`POST /v1/_dev/auth/sign-in`) |
 | `prod` | `com.example.thegame` | The Game | `config/prod.json` (placeholder URL) | Google |
 
 - Config is passed with `--dart-define-from-file`; `AppConfig` validates it at startup and stops the app if a value is missing. Config files hold only URLs, flags and public client ids, never secrets.

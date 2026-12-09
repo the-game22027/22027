@@ -1,6 +1,6 @@
 {
   "flavor": "dev",
-  "apiBaseUrl": "http://localhost:3000",
+  "apiBaseUrl": "https://api.158-158-49-110.sslip.io",
   "googleServerClientId": "",
   "useSampleLeaderboard": true
 }
