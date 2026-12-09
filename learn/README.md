@@ -256,3 +256,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [database/wikidata-qualifiers](database/wikidata-qualifiers.md) | N16 | Qualifiers (`pq:P1351`, `pq:P1350`) hang league goals and appearances on one club spell; filter missing or impossible values before summing |
 | [mobile/consume-keyboard-insets-once](mobile/consume-keyboard-insets-once.md) | M2 | Only one layer should subtract `viewInsets.bottom`, then call `MediaQuery.removeViewInsets` for descendants |
 | [devops/single-process-paas-and-custom-ca-tls](devops/single-process-paas-and-custom-ca-tls.md) | Ops | Combine API + worker inside a 512 MB PaaS container and strip `sslmode` when passing a custom CA cert to `pg` |
+| [devops/build-in-ci-stream-to-small-vm](devops/build-in-ci-stream-to-small-vm.md) | Ops | Build the Docker image in CI, stream it over SSH to a 1 GB VM, swap only `backend`, and check HTTPS readiness |
