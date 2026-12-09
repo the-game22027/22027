@@ -7,6 +7,7 @@ import { QuestionBankJobsModule } from '@modules/question-bank';
 import { AppConfig } from '@shared/infrastructure/config';
 import { CoreModule } from '@shared/infrastructure/core.module';
 import { OutboxPublisherModule } from '@shared/infrastructure/outbox';
+import { buildBullConnectionOptions } from '@shared/infrastructure/redis';
 
 /**
  * Root module of the worker process: outbox publisher, BullMQ processors (`*JobsModule` of each
@@ -22,7 +23,7 @@ export class WorkerModule {
         OutboxPublisherModule,
         BullModule.forRootAsync({
           inject: [AppConfig],
-          useFactory: (appConfig: AppConfig) => ({ connection: { url: appConfig.redisUrl } }),
+          useFactory: (appConfig: AppConfig) => ({ connection: buildBullConnectionOptions(appConfig) }),
         }),
         FootballJobsModule,
         PointsJobsModule,
