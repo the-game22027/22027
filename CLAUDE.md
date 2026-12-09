@@ -62,9 +62,9 @@ the-game/
 ├── data/                     # Python: football knowledge DB ingestion + question generation
 │   ├── ingest/  generate/  kb_migrations/  bundles/
 ├── docker-compose.yml        # postgres, redis, (optional) ollama, prometheus, grafana
-├── .claude/skills/           # project skills: new-module, adr, agent-prompt
+├── .claude/skills/           # project skills: new-module, adr, agent-prompt, offload-worker
 ├── .claude/agents/           # subagents for the orchestrator (§7.2)
-└── scripts/ask-external.sh   # send a task to a non-Claude model through the Cursor CLI (§7.2)
+└── scripts/                  # ask-external.sh, check-opencode-workers.sh, set-colab-url.sh (§7.2)
 ```
 
 ## 5. Coding conventions
@@ -291,6 +291,13 @@ The main session is the **orchestrator**. It knows this codebase, keeps the conv
 - Only for tasks the user explicitly routes there.
 - `external-worker` returns the raw answer. `reviewer` checks it before anything is applied, and the orchestrator applies it.
 - Cursor must be logged in (`cursor-agent login`); `scripts/ask-external.sh --list-models` lists the models.
+
+**Quota-saving offload (OpenCode workers in T3 Code, product owner 2026-12-10):**
+- Keep **Claude** and **Antigravity** for planning, architecture, complex feature builds, tricky multi-layer bugs, creative Egyptian Arabic copy, and final review.
+- Offload well-scoped mechanical tasks (unit/widget/pytest tests with a reference file, splitting Dart files over 200 lines, lint/analyze fixes, pattern-following boilerplate, `data/` helper scripts, `learn/` and PR drafts) via T3 Code `delegate_task` to an enabled `driverKind: "opencode"` provider instance (from `orchestrator_capabilities`, currently `deepseek_colab`):
+  1. **Primary (default):** `opencode/deepseek-v4.1-flash-free` (200k context, reasoning, tool calling, $0).
+  2. **Secondary (fallback on rate limit or parallel batch work):** the active Colab GPU model (e.g. `qwen2.5-coder:32b`) — run `scripts/check-opencode-workers.sh` first (3 s timeout) and delegate to Colab only when it reports `ONLINE`. Update Colab's tunnel URL with `scripts/set-colab-url.sh <url>`.
+- Read the `offload-worker` skill (`.claude/skills/offload-worker/SKILL.md` / `.agents/skills/offload-worker/SKILL.md`) for the exact brief rules and review gate: keep scope tight (1–4 files), always inspect `git diff` and check exit codes before accepting.
 
 ## 8. Where things are documented
 
