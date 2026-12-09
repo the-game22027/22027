@@ -12,7 +12,8 @@ RUN npm ci
 COPY tsconfig*.json nest-cli*.json ./
 COPY src ./src
 COPY config ./config
-RUN npm run build
+# Allow TypeScript compilation to spill into swap on 1 GB RAM VMs (Node defaults V8 heap to 50% of physical RAM).
+RUN NODE_OPTIONS="--max-old-space-size=1536" npm run build
 
 # Strip devDependencies while preserving compiled native addons (argon2, sharp),
 # then reinstall only the pinned Prisma CLI (with its schema-engine binary baked into the image)
