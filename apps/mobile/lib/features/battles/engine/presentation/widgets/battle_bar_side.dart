@@ -39,7 +39,7 @@ class BattleBarSideView extends StatelessWidget {
   final Color color;
   final bool isMe;
 
-  /// The avatar's column; a long name wraps inside it, never cut.
+  /// The avatar's column; a long name stays crisp on a single line inside the scoreboard.
   static const _personWidth = 64.0;
 
   @override
@@ -47,31 +47,41 @@ class BattleBarSideView extends StatelessWidget {
     final person = SizedBox(
       width: _personWidth,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 36,
+            height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: NightMatchColors.raisedHigh,
               shape: BoxShape.circle,
               border: Border.all(
-                color: color.withValues(alpha: 0.6),
+                color: color.withValues(alpha: 0.65),
                 width: 1.5,
               ),
             ),
             child: AvatarPhoto(
               url: side.avatarUrl,
-              size: 37,
-              fallback: Text(
-                side.initials,
-                style: context.matchText.caption.copyWith(color: color),
+              size: 33,
+              fallback: Padding(
+                padding: const EdgeInsets.all(4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    side.initials,
+                    maxLines: 1,
+                    style: context.matchText.caption.copyWith(color: color),
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           Text(
             side.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: context.matchText.caption.copyWith(
               fontSize: 11,
@@ -82,28 +92,29 @@ class BattleBarSideView extends StatelessWidget {
         ],
       ),
     );
-    final score = Padding(
-      padding: const EdgeInsets.only(top: 2),
-      child: Column(
-        children: [
-          Text(
-            '${side.score}',
-            style: context.matchText.digits.copyWith(
-              fontSize: 28,
-              color: color,
-            ),
+    final score = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '${side.score}',
+          style: context.matchText.digits.copyWith(
+            fontSize: 26,
+            height: 1.05,
+            color: color,
           ),
-          if (side.isBot)
-            _BotBadge(label: AppLocalizations.of(context).battleBotBadge),
+        ),
+        if (side.isBot) ...[
+          const SizedBox(height: 2),
+          _BotBadge(label: AppLocalizations.of(context).battleBotBadge),
         ],
-      ),
+      ],
     );
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: isMe
-          ? [person, const SizedBox(width: 6), score]
-          : [score, const SizedBox(width: 6), person],
+          ? [person, const SizedBox(width: 8), score]
+          : [score, const SizedBox(width: 8), person],
     );
   }
 }
