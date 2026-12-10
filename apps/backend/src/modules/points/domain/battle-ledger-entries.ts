@@ -1,8 +1,4 @@
-/**
- * Which kind of points a ledger entry holds, and so which game a rule set scores (02 §2 `game_type`). Each
- * leaderboard reads one category only: battle and prediction points never mix (DEC-18).
- */
-export type LedgerCategory = 'PREDICTION' | 'MOTM' | 'BATTLE';
+import type { NewPointEntry } from './point-entry';
 
 /** What the points module reads from a `BattleCompleted` event (01 §6). */
 export interface CompletedBattle {
@@ -17,18 +13,6 @@ export interface CompletedBattle {
   participants: { participantId: string; kind: 'HUMAN' | 'BOT'; userId: string | null; points: number }[];
 }
 
-export interface NewPointEntry {
-  userId: string;
-  category: LedgerCategory;
-  sourceType: 'BATTLE_PARTICIPANT';
-  /** The battle participant id: one entry per player per battle. */
-  sourceId: string;
-  ruleSetId: string;
-  points: number;
-  occurredAt: Date;
-  context: { battleId: string; battleMode: string; gameType: string | null; hasBot: boolean; roomId: string | null };
-}
-
 /**
  * The ledger entries of a finished battle (02 §4.9): one per human who earned points. Bots never get
  * entries, and entries of 0 points are not written.
@@ -40,6 +24,7 @@ export function listLedgerEntriesOfBattle(battle: CompletedBattle): NewPointEntr
   if (earners.length === 0) return [];
   const { ruleSetId } = battle;
   if (ruleSetId === null) throw new Error(`Battle ${battle.battleId} gave points without a rule set`);
+  // One entry per player per battle: the source is the battle participant.
   return earners.map(({ participantId, userId, points }) => ({
     userId,
     category: 'BATTLE',

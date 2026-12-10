@@ -3,7 +3,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { isDeepStrictEqual } from 'node:util';
 import { OutboxWriter } from '@shared/infrastructure/outbox';
 import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator } from '@shared/kernel';
-import type { LedgerCategory } from '../domain/battle-ledger-entries';
+import type { LedgerCategory } from '../domain/point-entry';
 import {
   type ActiveRuleSet,
   SCORING_RULE_SET_REPOSITORY,
@@ -29,6 +29,10 @@ export class ScoringRuleSets {
 
   findActiveRuleSet(game: LedgerCategory): Promise<ActiveRuleSet | null> {
     return this.ruleSets.findActiveRuleSet(game);
+  }
+
+  findRuleSetById(ruleSetId: string): Promise<ActiveRuleSet | null> {
+    return this.ruleSets.findRuleSetById(ruleSetId);
   }
 
   /** Stores the config as the next version and retires the active one, in one transaction. */

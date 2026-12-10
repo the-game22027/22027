@@ -1,4 +1,4 @@
-import type { LedgerCategory } from '../../domain/battle-ledger-entries';
+import type { LedgerCategory } from '../../domain/point-entry';
 
 export const SCORING_RULE_SET_REPOSITORY = Symbol('SCORING_RULE_SET_REPOSITORY');
 
@@ -23,6 +23,8 @@ export interface NewActiveRuleSet {
 
 export interface ScoringRuleSetRepository {
   findActiveRuleSet(game: LedgerCategory): Promise<ActiveRuleSet | null>;
+  /** Any rule set by id, active or retired: a rescoring keeps the rule set it started with. */
+  findRuleSetById(ruleSetId: string): Promise<ActiveRuleSet | null>;
   /** Holds until the transaction ends, so two activations of one game run one after the other. */
   waitForOtherActivations(game: LedgerCategory): Promise<void>;
   findHighestVersion(game: LedgerCategory): Promise<number>;
