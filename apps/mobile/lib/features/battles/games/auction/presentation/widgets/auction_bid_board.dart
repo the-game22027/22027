@@ -81,32 +81,35 @@ class AuctionBidBoard extends StatelessWidget {
                 : l10n.auctionBidHeaderTop,
             style: context.matchText.caption.copyWith(fontSize: 13),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '${bid ?? '–'}',
-                style: context.matchText.digits.copyWith(
-                  fontSize: 64,
-                  height: 1,
-                  color: bid == null
-                      ? NightMatchColors.muted
-                      : holderIsMe
-                      ? NightMatchColors.accent
-                      : NightMatchColors.rival,
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '${bid ?? '–'}',
+                  style: context.matchText.digits.copyWith(
+                    fontSize: 64,
+                    height: 1,
+                    color: bid == null
+                        ? NightMatchColors.muted
+                        : holderIsMe
+                        ? NightMatchColors.accent
+                        : NightMatchColors.rival,
+                  ),
                 ),
-              ),
-              const SizedBox(width: MatchSpacing.small),
-              Text(
-                '/ $listSize',
-                style: context.matchText.digits.copyWith(
-                  fontSize: 22,
-                  color: NightMatchColors.muted,
+                const SizedBox(width: MatchSpacing.small),
+                Text(
+                  '/ $listSize',
+                  style: context.matchText.digits.copyWith(
+                    fontSize: 22,
+                    color: NightMatchColors.muted,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           Text(

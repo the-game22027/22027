@@ -85,7 +85,7 @@ class SquadRoomInviteBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  invite.summary,
+                  _isolateLatinTokens(invite.summary),
                   style: context.matchText.caption,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -149,3 +149,9 @@ class SquadRoomInviteBanner extends StatelessWidget {
     );
   }
 }
+
+final _latinTokenPattern = RegExp(r'[A-Za-z][A-Za-z0-9._-]*');
+
+/// Wraps Latin tokens (e.g. "SUS") in Unicode First-Strong Isolate marks so they stay ordered in RTL.
+String _isolateLatinTokens(String text) =>
+    text.replaceAllMapped(_latinTokenPattern, (m) => '\u2068${m[0]}\u2069');

@@ -97,6 +97,28 @@ class MinefieldLook implements WorldLook<MinefieldLook> {
         blastStroke: blendColor(blastStroke, target.blastStroke, progress),
         tint: blendColor(tint, target.tint, progress),
       );
+
+  @override
+  bool operator ==(Object other) =>
+      other is MinefieldLook &&
+      other.topGlow == topGlow &&
+      other.centerGlow == centerGlow &&
+      other.pitchLine == pitchLine &&
+      other.radarRing == radarRing &&
+      other.mineStroke == mineStroke &&
+      other.blastStroke == blastStroke &&
+      other.tint == tint;
+
+  @override
+  int get hashCode => Object.hash(
+    topGlow,
+    centerGlow,
+    pitchLine,
+    radarRing,
+    mineStroke,
+    blastStroke,
+    tint,
+  );
 }
 
 /// Animated night-pitch minefield backdrop (`Minefield.dc.html`).

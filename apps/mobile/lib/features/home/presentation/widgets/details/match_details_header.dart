@@ -8,10 +8,11 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/routing/app_routes.dart';
+import 'package:the_game/features/home/domain/models/competition_badge_code.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 
 /// The details screen's top line (`DetailsNext*`): only the back button, so nothing sits beside it
-/// or over the floodlight lamps under it.
+/// or over it.
 class MatchDetailsHeader extends StatelessWidget {
   const MatchDetailsHeader({super.key});
 
@@ -25,7 +26,7 @@ class MatchDetailsHeader extends StatelessWidget {
   );
 }
 
-/// The competition and its round on one line in a glass card, under the lamps and above the hero.
+/// The competition and its round on one line in a glass card, above the hero.
 /// A long name shrinks to fit; it is never cut.
 class MatchLeagueCard extends StatelessWidget {
   const MatchLeagueCard({required this.match, super.key});
@@ -49,7 +50,9 @@ class MatchLeagueCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 NetworkCrest(
-                  code: match.competitionName.characters.take(3).toString(),
+                  code: resolveCompetitionBadge(
+                    competitionName: match.competitionName,
+                  ),
                   imageUrl: match.competitionEmblemUrl,
                   size: 24,
                   codeColor: NightMatchColors.accent,
