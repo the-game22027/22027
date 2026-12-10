@@ -1,10 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import type { UserPointsSum } from '@modules/points';
 import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastructure/persistence';
 import { ID_GENERATOR, type IdGenerator } from '@shared/kernel';
 import { Prisma } from '@generated/prisma/client';
-import type { LeaderboardRepository, RankedRow, RowPosition } from '../application/ports/leaderboard-repository';
+import type {
+  LeaderboardRepository,
+  PlayerTotal,
+  RankedRow,
+  RowPosition,
+} from '../application/ports/leaderboard-repository';
 import type { Board } from '../domain/boards';
 import type { Period, PeriodKind } from '../domain/period-calendar';
 
@@ -77,16 +81,17 @@ export class PrismaLeaderboardRepository implements LeaderboardRepository {
 
   async replacePlayerTotals(
     periodId: string,
-    sums: UserPointsSum[],
+    totals: PlayerTotal[],
     playersWithoutPoints: string[],
     at: Date,
   ): Promise<void> {
     const tx = this.txHost.tx;
-    for (const { userId, points, lastScoredAt } of sums) {
+    for (const { userId, points, lastScoredAt, tiebreak1, tiebreak2 } of totals) {
+      const values = { points, lastScoredAt, tiebreak1, tiebreak2, updatedAt: at };
       await tx.leaderboardEntry.upsert({
         where: { periodId_userId: { periodId, userId } },
-        create: { periodId, userId, points, lastScoredAt, updatedAt: at },
-        update: { points, lastScoredAt, updatedAt: at },
+        create: { periodId, userId, ...values },
+        update: values,
       });
     }
     if (playersWithoutPoints.length > 0) {

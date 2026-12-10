@@ -1,0 +1,9 @@
+{
+  "devOnly": false,
+  "name": "Prediction points: exact 10, winner and goal difference 4, winner 2, wrong 0 (DEC-01); weekly double x2 (DEC-104); right MOTM +5 (DEC-95)",
+  "config": {
+    "tiers": { "exactScore": 10, "winnerAndGoalDifference": 4, "winnerOnly": 2, "wrong": 0 },
+    "doubleMultiplier": 2,
+    "motmPick": 5
+  }
+}

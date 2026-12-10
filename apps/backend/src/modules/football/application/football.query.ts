@@ -30,6 +30,7 @@ import type {
   MatchLockInfo,
   MatchPosition,
   MatchRecord,
+  MatchScoringState,
   MatchTeamStatRecord,
   MatchView,
   ProviderTeamRef,
@@ -111,6 +112,23 @@ export class FootballQuery {
 
   findTeamIdsInTopOfTable(competitionCode: string, positions: number): Promise<string[]> {
     return this.football.findTeamIdsInTopOfTable(competitionCode, positions);
+  }
+
+  /** What prediction scoring needs from a match, or null when the match does not exist (03 §1.7). */
+  async getMatchScoringState(matchId: string): Promise<MatchScoringState | null> {
+    const result = await this.football.findMatchResult(matchId);
+    if (!result) return null;
+    const { status, homeScore, awayScore } = result;
+    const isFinishedWithScore = status === 'FINISHED' && homeScore !== null && awayScore !== null;
+    const isMotmDecided = isFinishedWithScore && result.hasFinalFacts;
+    const players = isMotmDecided ? (await this.football.listLineups(matchId)).flatMap((lineup) => lineup.players) : [];
+    return {
+      matchId,
+      finalScore: isFinishedWithScore ? { home: homeScore, away: awayScore } : null,
+      resultVersion: result.resultVersion,
+      endedAt: result.endedAt,
+      motmWinnerIds: isMotmDecided ? findMotmWinners(players).map((player) => player.playerId) : null,
+    };
   }
 
   async getMatch(matchId: string): Promise<MatchView & MatchFactsSummary & { serverTime: Date }> {

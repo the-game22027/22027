@@ -52,6 +52,7 @@ import 'package:api_client/src/model/play_state_battle_dto.dart';
 import 'package:api_client/src/model/play_state_dto.dart';
 import 'package:api_client/src/model/prediction_dto.dart';
 import 'package:api_client/src/model/prediction_pick_dto.dart';
+import 'package:api_client/src/model/prediction_score_breakdown_dto.dart';
 import 'package:api_client/src/model/prediction_score_dto.dart';
 import 'package:api_client/src/model/prediction_week_day_dto.dart';
 import 'package:api_client/src/model/prediction_week_dto.dart';
@@ -258,6 +259,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'PredictionPickDto':
       return PredictionPickDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PredictionScoreBreakdownDto':
+      return PredictionScoreBreakdownDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'PredictionScoreDto':
       return PredictionScoreDto.fromJson(value as Map<String, dynamic>)

@@ -8,10 +8,11 @@ import type {
   MatchEventRecord,
   MatchFactsSummary,
   MatchFilter,
-  MatchPreviewFacts,
   MatchLockFacts,
   MatchPosition,
+  MatchPreviewFacts,
   MatchRecord,
+  MatchResultRecord,
   MatchTeamStatRecord,
   ProviderTeamRef,
   SquadPlayerRecord,
@@ -94,6 +95,23 @@ export class PrismaFootballReadRepository implements FootballReadRepository {
   async findMatch(matchId: string): Promise<MatchRecord | null> {
     const row = await this.txHost.tx.match.findUnique({ where: { id: matchId }, include: MATCH_WITH_RELATIONS });
     return row && matchOf(row);
+  }
+
+  async findMatchResult(matchId: string): Promise<MatchResultRecord | null> {
+    const row = await this.txHost.tx.match.findUnique({
+      where: { id: matchId },
+      select: {
+        status: true,
+        homeScore: true,
+        awayScore: true,
+        resultVersion: true,
+        endedAt: true,
+        factsFinalAt: true,
+      },
+    });
+    if (!row) return null;
+    const { factsFinalAt, ...result } = row;
+    return { ...result, hasFinalFacts: factsFinalAt !== null };
   }
 
   findLockFacts(matchId: string): Promise<MatchLockFacts | null> {

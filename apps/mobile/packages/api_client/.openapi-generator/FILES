@@ -64,6 +64,7 @@ doc/PlayStateBattleDto.md
 doc/PlayStateDto.md
 doc/PredictionDto.md
 doc/PredictionPickDto.md
+doc/PredictionScoreBreakdownDto.md
 doc/PredictionScoreDto.md
 doc/PredictionWeekDayDto.md
 doc/PredictionWeekDto.md
@@ -173,6 +174,7 @@ lib/src/model/play_state_battle_dto.dart
 lib/src/model/play_state_dto.dart
 lib/src/model/prediction_dto.dart
 lib/src/model/prediction_pick_dto.dart
+lib/src/model/prediction_score_breakdown_dto.dart
 lib/src/model/prediction_score_dto.dart
 lib/src/model/prediction_week_day_dto.dart
 lib/src/model/prediction_week_dto.dart

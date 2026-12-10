@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { PointsQuery } from '@modules/points';
 import { CLOCK, type Clock } from '@shared/kernel';
-import { findBoardOfLedgerCategory, findLedgerCategoryOfBoard } from '../domain/boards';
+import { findBoardOfLedgerCategory, findLedgerCategoryOfBoard, findTiebreakersOfRow } from '../domain/boards';
 import { type LeaderboardCalendar, listPeriodsBetween, PERIOD_KINDS } from '../domain/period-calendar';
 import {
   LEADERBOARD_CALENDAR,
@@ -52,7 +52,12 @@ export class UpdateLeaderboards {
           const scored = new Set(sums.map((sum) => sum.userId));
           await this.leaderboards.replacePlayerTotals(
             periodId,
-            sums,
+            sums.map(({ userId, points, lastScoredAt, exactScoreCount }) => ({
+              userId,
+              points,
+              lastScoredAt,
+              ...findTiebreakersOfRow(board, { exactScoreCount, lastScoredAt }),
+            })),
             players.filter((userId) => !scored.has(userId)),
             this.clock.now(),
           );

@@ -7,7 +7,7 @@ import type {
   NewActiveRuleSet,
   ScoringRuleSetRepository,
 } from '../application/ports/scoring-rule-set-repository';
-import type { LedgerCategory } from '../domain/battle-ledger-entries';
+import type { LedgerCategory } from '../domain/point-entry';
 
 @Injectable()
 export class PrismaScoringRuleSetRepository implements ScoringRuleSetRepository {
@@ -15,6 +15,11 @@ export class PrismaScoringRuleSetRepository implements ScoringRuleSetRepository 
 
   async findActiveRuleSet(game: LedgerCategory): Promise<ActiveRuleSet | null> {
     const row = await this.txHost.tx.scoringRuleSet.findFirst({ where: { gameType: game, status: 'ACTIVE' } });
+    return row && { id: row.id, game: row.gameType, version: row.version, name: row.name, config: row.config };
+  }
+
+  async findRuleSetById(ruleSetId: string): Promise<ActiveRuleSet | null> {
+    const row = await this.txHost.tx.scoringRuleSet.findUnique({ where: { id: ruleSetId } });
     return row && { id: row.id, game: row.gameType, version: row.version, name: row.name, config: row.config };
   }
 

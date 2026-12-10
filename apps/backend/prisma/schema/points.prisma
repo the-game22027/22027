@@ -30,8 +30,9 @@ model ScoringRuleSet {
   createdAt     DateTime      @map("created_at") @db.Timestamptz(3)
   createdBy     String        @map("created_by")
 
-  pointEntries PointEntry[]
-  battles      Battle[]
+  pointEntries     PointEntry[]
+  battles          Battle[]
+  predictionScores PredictionScore[]
 
   @@unique([gameType, version])
   @@map("scoring_rule_sets")

@@ -46,8 +46,11 @@ export interface MatchFactsRepository {
     provider: string,
     window: { readonly lineupsFrom: Date; readonly staleScheduledFrom: Date; readonly finishedFrom: Date },
   ): Promise<MatchNeedingFacts[]>;
-  /** Replaces lineups, events and stats of the match with these, in one transaction. */
-  saveMatchFacts(matchId: string, facts: MatchFactsToStore): Promise<void>;
+  /**
+   * Replaces lineups, events and stats of the match with these, in one transaction. `becameFinal` is true when
+   * this call stored the match's final facts for the first time.
+   */
+  saveMatchFacts(matchId: string, facts: MatchFactsToStore): Promise<{ becameFinal: boolean }>;
   /** Upcoming matches with no head-to-head stored yet, soonest first. */
   listMatchesWithoutHeadToHead(
     provider: string,

@@ -3,6 +3,7 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { FootballJobsModule } from '@modules/football';
 import { LeaderboardsJobsModule } from '@modules/leaderboards';
 import { PointsJobsModule } from '@modules/points';
+import { PredictionsJobsModule } from '@modules/predictions';
 import { QuestionBankJobsModule } from '@modules/question-bank';
 import { AppConfig } from '@shared/infrastructure/config';
 import { CoreModule } from '@shared/infrastructure/core.module';
@@ -27,6 +28,7 @@ export class WorkerModule {
         }),
         FootballJobsModule,
         PointsJobsModule,
+        PredictionsJobsModule,
         LeaderboardsJobsModule,
         QuestionBankJobsModule,
       ],

@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **matchId** | **String** |  | 
 **picks** | [**List&lt;PredictionPickDto&gt;**](PredictionPickDto.md) |  | 
-**score** | [**PredictionScoreDto**](PredictionScoreDto.md) | null until prediction scoring exists (P3.2). | 
+**score** | [**PredictionScoreDto**](PredictionScoreDto.md) | null until the match is scored after the final whistle (03 §1.7). | 
 **status** | **String** |  | 
 **updatedAt** | **String** |  | 
 

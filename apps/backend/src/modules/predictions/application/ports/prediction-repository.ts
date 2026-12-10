@@ -1,4 +1,5 @@
 import type { ExactScore } from '../../domain/exact-score';
+import type { PredictionPoints } from '../../domain/prediction-scoring';
 
 export type PredictionStatus = 'ACTIVE' | 'VOID';
 
@@ -13,6 +14,8 @@ export interface StoredPrediction {
   readonly motmPlayerId: string | null;
   /** The week's double sits on this prediction (DEC-104). */
   readonly isDouble: boolean;
+  /** The points for the newest result version of the match, or null before the match is scored (03 §1.7). */
+  readonly points: PredictionPoints | null;
 }
 
 /** A prediction with its owner, for the read paths that show other players' predictions. */

@@ -89,6 +89,42 @@ describe('predictions API (e2e)', () => {
     expect(codeOf(await put(matchId, exact(4, 3)).expect(409))).toBe('PREDICTION_LOCKED');
   });
 
+  it('shows the newest score of a scored prediction, null before (03 §1.7)', async () => {
+    const matchId = await futureMatch();
+    const saved = await put(matchId, exact(2, 0)).expect(200);
+    expect(saved.body).toMatchObject({ score: null });
+
+    const prisma = app.get(PrismaService);
+    const ruleSet = await prisma.scoringRuleSet.create({
+      data: {
+        id: randomUUID(),
+        gameType: 'PREDICTION',
+        version: 900,
+        name: 'e2e',
+        config: {},
+        createdAt: new Date(),
+        createdBy: 'e2e',
+      },
+    });
+    const score = (matchResultVersion: number, tier: 'WINNER_ONLY' | 'EXACT_SCORE', scorePoints: number) => ({
+      predictionId: (saved.body as { id: string }).id,
+      matchResultVersion,
+      matchId,
+      ruleSetId: ruleSet.id,
+      tier,
+      scorePoints,
+      motmPoints: 5,
+      points: scorePoints + 5,
+      isDouble: false,
+      calculatedAt: new Date(),
+    });
+    await prisma.predictionScore.createMany({ data: [score(1, 'WINNER_ONLY', 2), score(2, 'EXACT_SCORE', 10)] });
+
+    expect((await get(matchId).expect(200)).body).toMatchObject({
+      score: { points: 15, tier: 'EXACT_SCORE', scorePoints: 10, motmPoints: 5 },
+    });
+  });
+
   it('answers 409 for a postponed match', async () => {
     const match = await world.createMatch(FUTURE, 'POSTPONED');
     expect(codeOf(await put(match.id, exact(1, 0)).expect(409))).toBe('MATCH_NOT_PREDICTABLE');

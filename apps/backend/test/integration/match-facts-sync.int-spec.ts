@@ -60,4 +60,11 @@ describe('match facts sync with the mock provider', () => {
     const goals = finished.events.filter((event) => event.type === 'GOAL').length;
     expect(goals).toBe((finished.homeScore ?? 0) + (finished.awayScore ?? 0));
   });
+
+  it('announces final facts once per match, so Man of the Match picks get scored (03 §1.7)', async () => {
+    await factsSync.run();
+    const finals = await prisma.match.findMany({ where: { provider: 'mock', factsFinalAt: { not: null } } });
+    const announced = await prisma.outboxEvent.findMany({ where: { type: 'MatchFinalFactsStored' } });
+    expect(announced.map((event) => event.aggregateId).sort()).toEqual(finals.map((match) => match.id).sort());
+  }, 60_000);
 });

@@ -422,7 +422,7 @@
                 "$ref": "#/components/schemas/PredictionScoreDto"
               }
             ],
-            "description": "null until prediction scoring exists (P3.2).",
+            "description": "null until the match is scored after the final whistle (03 §1.7).",
             "nullable": true,
             "type": "object"
           },
@@ -1494,6 +1494,16 @@
           "revision": {
             "type": "number"
           },
+          "score": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PredictionScoreBreakdownDto"
+              }
+            ],
+            "description": "null until the match is scored after the final whistle (03 §1.7). Optional, so clients built against an older backend still read it.",
+            "nullable": true,
+            "type": "object"
+          },
           "status": {
             "enum": [
               "ACTIVE",
@@ -1547,6 +1557,39 @@
         },
         "required": [
           "type"
+        ],
+        "type": "object"
+      },
+      "PredictionScoreBreakdownDto": {
+        "properties": {
+          "motmPoints": {
+            "description": "Man of the Match points (DEC-95); null until the Man of the Match is decided.",
+            "nullable": true,
+            "type": "number"
+          },
+          "points": {
+            "type": "number"
+          },
+          "scorePoints": {
+            "description": "Score points, doubled on the week's double (DEC-104).",
+            "type": "number"
+          },
+          "tier": {
+            "description": "How the predicted score matched the final one (DEC-01).",
+            "enum": [
+              "WRONG",
+              "EXACT_SCORE",
+              "WINNER_AND_GOAL_DIFFERENCE",
+              "WINNER_ONLY"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "scorePoints",
+          "motmPoints",
+          "points"
         ],
         "type": "object"
       },
@@ -2343,7 +2386,7 @@
                 "$ref": "#/components/schemas/PredictionScoreDto"
               }
             ],
-            "description": "null until prediction scoring exists (P3.2).",
+            "description": "null until the match is scored after the final whistle (03 §1.7).",
             "nullable": true,
             "type": "object"
           },

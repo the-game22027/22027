@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { LedgerCategory } from '../domain/battle-ledger-entries';
+import type { LedgerCategory } from '../domain/point-entry';
 import {
   POINT_LEDGER_REPOSITORY,
   type PointLedgerRepository,

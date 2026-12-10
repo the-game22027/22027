@@ -186,6 +186,7 @@ Class | Method | HTTP request | Description
  - [PlayStateDto](doc/PlayStateDto.md)
  - [PredictionDto](doc/PredictionDto.md)
  - [PredictionPickDto](doc/PredictionPickDto.md)
+ - [PredictionScoreBreakdownDto](doc/PredictionScoreBreakdownDto.md)
  - [PredictionScoreDto](doc/PredictionScoreDto.md)
  - [PredictionWeekDayDto](doc/PredictionWeekDayDto.md)
  - [PredictionWeekDto](doc/PredictionWeekDto.md)
