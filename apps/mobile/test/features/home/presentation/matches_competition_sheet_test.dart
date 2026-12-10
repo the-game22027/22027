@@ -80,7 +80,7 @@ void main() {
       expect(find.text('برشلونة'), findsNothing);
 
       // Re-open and tap "مسح": sheet closes at once and shows all leagues again.
-      await tester.tap(find.text('1 دوريات'));
+      await tester.tap(find.text('دوري واحد'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('مسح'));
       await tester.pumpAndSettle();

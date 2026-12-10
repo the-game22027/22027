@@ -60,7 +60,7 @@ class StageLook implements WorldLook<StageLook> {
   ) =>
       StageLook(light: light, haze: haze, floor: floor, ring: ring, tint: tint);
 
-  /// The colour of the lamps, the floor glow and the ring.
+  /// The colour of the top haze, the floor glow and the ring.
   final Color light;
 
   /// Opacities, 0..1.

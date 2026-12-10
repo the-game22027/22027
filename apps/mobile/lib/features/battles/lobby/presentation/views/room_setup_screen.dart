@@ -7,7 +7,6 @@ import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/worlds/arena_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/lamp_bank.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_limits.dart';
 import 'package:the_game/features/battles/lobby/presentation/view_models/room_setup_view_model.dart';
@@ -49,69 +48,63 @@ class RoomSetupScreen extends ConsumerWidget {
     return WorldScaffold(
       world: const ArenaWorld(),
       reservesFloodlightBand: false,
-      body: Stack(
+      body: Column(
         children: [
-          const PositionedDirectional(top: 58, start: 24, child: LampBank()),
-          const PositionedDirectional(top: 58, end: 24, child: LampBank()),
-          Column(
-            children: [
-              ScreenHeader(title: l10n.roomLobbyTitle),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    MatchSpacing.screenGutter,
-                    MatchSpacing.small,
-                    MatchSpacing.screenGutter,
-                    MatchSpacing.huge + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  children: [
-                    RoomSetupSection(
-                      title: l10n.roomSetupGamesTitle,
-                      note: l10n.roomSetupGamesCount(
-                        draft.segments.length,
-                        maxRoomSegments,
-                      ),
-                      child: RoomSegmentList(
-                        segments: draft.segments,
-                        onChangeRounds: viewModel.changeRounds,
-                        onRemove: viewModel.removeGame,
-                      ),
-                    ),
-                    const SizedBox(height: MatchSpacing.large),
-                    RoomSetupSection(
-                      title: draft.isFull
-                          ? l10n.roomSetupAddFull(maxRoomSegments)
-                          : l10n.roomSetupAddTitle,
-                      child: RoomGameRow(
-                        isFull: draft.isFull,
-                        onAdd: viewModel.addGame,
-                      ),
-                    ),
-                    const SizedBox(height: MatchSpacing.large),
-                    RoomSetupSection(
-                      title: l10n.roomSetupTopicsTitle,
-                      note: l10n.roomSetupTopicsLimit(maxRoomTopics),
-                      child: RoomTopicRow(
-                        topics: setup.topics,
-                        pickedSlugs: draft.topics,
-                        onPickGeneral: viewModel.pickGeneralTopic,
-                        onToggle: viewModel.toggleTopic,
-                      ),
-                    ),
-                    const SizedBox(height: MatchSpacing.large),
-                    RoomSetupOptions(
-                      draft: draft,
-                      isEditing: isEditing,
-                      isSaving: setup.isSaving,
-                      onPickLength: viewModel.pickLength,
-                      onPickLevel: viewModel.pickLevel,
-                      onSave: () =>
-                          viewModel.save(inviteUserIds: initialInviteUserIds),
-                    ),
-                  ],
-                ),
+          ScreenHeader(title: l10n.roomLobbyTitle),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                MatchSpacing.screenGutter,
+                MatchSpacing.small,
+                MatchSpacing.screenGutter,
+                MatchSpacing.huge + MediaQuery.paddingOf(context).bottom,
               ),
-            ],
+              children: [
+                RoomSetupSection(
+                  title: l10n.roomSetupGamesTitle,
+                  note: l10n.roomSetupGamesCount(
+                    draft.segments.length,
+                    maxRoomSegments,
+                  ),
+                  child: RoomSegmentList(
+                    segments: draft.segments,
+                    onChangeRounds: viewModel.changeRounds,
+                    onRemove: viewModel.removeGame,
+                  ),
+                ),
+                const SizedBox(height: MatchSpacing.large),
+                RoomSetupSection(
+                  title: draft.isFull
+                      ? l10n.roomSetupAddFull(maxRoomSegments)
+                      : l10n.roomSetupAddTitle,
+                  child: RoomGameRow(
+                    isFull: draft.isFull,
+                    onAdd: viewModel.addGame,
+                  ),
+                ),
+                const SizedBox(height: MatchSpacing.large),
+                RoomSetupSection(
+                  title: l10n.roomSetupTopicsTitle,
+                  note: l10n.roomSetupTopicsLimit(maxRoomTopics),
+                  child: RoomTopicRow(
+                    topics: setup.topics,
+                    pickedSlugs: draft.topics,
+                    onPickGeneral: viewModel.pickGeneralTopic,
+                    onToggle: viewModel.toggleTopic,
+                  ),
+                ),
+                const SizedBox(height: MatchSpacing.large),
+                RoomSetupOptions(
+                  draft: draft,
+                  isEditing: isEditing,
+                  isSaving: setup.isSaving,
+                  onPickLength: viewModel.pickLength,
+                  onPickLevel: viewModel.pickLevel,
+                  onSave: () =>
+                      viewModel.save(inviteUserIds: initialInviteUserIds),
+                ),
+              ],
+            ),
           ),
         ],
       ),

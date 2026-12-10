@@ -163,17 +163,18 @@ class _TileFace extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: context.matchText.caption.copyWith(
-              fontSize: 8.5,
-              height: 1.1,
-              color: isOpen
-                  ? NightMatchColors.muted
-                  : NightMatchColors.muted.withValues(alpha: 0.7),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: context.matchText.caption.copyWith(
+                fontSize: 8.5,
+                height: 1.1,
+                color: isOpen
+                    ? NightMatchColors.muted
+                    : NightMatchColors.muted.withValues(alpha: 0.7),
+              ),
             ),
           ),
           const SizedBox(height: 2),

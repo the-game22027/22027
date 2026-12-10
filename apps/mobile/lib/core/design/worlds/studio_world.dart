@@ -115,7 +115,7 @@ class StudioLook implements WorldLook<StudioLook> {
   int get hashCode => Object.hash(tint, beam, wall, led, ring);
 }
 
-/// Draws [look]: back wall glow, lamp rail with its soft haze, floor rings, LED floor.
+/// Draws [look]: back wall glow, a soft haze from above, floor rings, LED floor.
 class StudioPainter extends CustomPainter {
   StudioPainter(this.look);
 
@@ -129,12 +129,8 @@ class StudioPainter extends CustomPainter {
       space.rect(-80, -160, 550, 560),
       colors: [look.tintAt(look.wall), look.tint.withValues(alpha: 0)],
     );
-    canvas.drawRect(
-      Rect.fromLTWH(0, space.y(40), size.width, space.length(2)),
-      Paint()..color = NightMatchColors.chalk.withValues(alpha: 0.08),
-    );
-    _paintLampRail(canvas, space);
-    // No light beams in the app (PO, 2026-11-29): the lamp rail spreads a soft haze downwards.
+    // No light beams and no lamps (PO, 2026-11-29 and 2026-12-11): only a soft haze from above,
+    // so nothing behind the battle bar competes with it.
     paintRadialGlow(
       canvas,
       space.rect(-110, -260, 610, 640),
@@ -155,23 +151,6 @@ class StudioPainter extends CustomPainter {
       spacing: space.length(14),
       dotRadius: space.length(1.5),
       color: look.tintAt(look.led),
-    );
-  }
-
-  /// Seven lamps spread evenly between 28 px margins (CSS `space-around`).
-  void _paintLampRail(Canvas canvas, DesignSpace space) {
-    const lampCount = 7;
-    const slot = (DesignSpace.artboardWidth - 56) / lampCount;
-    paintLamps(
-      canvas,
-      [
-        for (var index = 0; index < lampCount; index++)
-          space.point(28 + slot * (index + 0.5), 39),
-      ],
-      radius: space.length(5),
-      color: look.tintAt(look.beam * 5),
-      glowColor: look.tintAt(look.beam * 4),
-      glowBlur: space.length(10),
     );
   }
 

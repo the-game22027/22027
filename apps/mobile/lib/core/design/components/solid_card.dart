@@ -31,9 +31,23 @@ class SolidCard extends StatelessWidget {
       color: NightMatchColors.card,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(
-        color: isHighlighted ? NightMatchColors.accent : NightMatchColors.line,
+        color: isHighlighted
+            ? NightMatchColors.accent
+            : NightMatchColors.faintLine,
         width: isHighlighted ? 1.5 : 1,
       ),
+      boxShadow: [
+        BoxShadow(
+          color: NightMatchColors.pitchNight.withValues(alpha: 0.42),
+          blurRadius: 16,
+          offset: const Offset(0, 6),
+        ),
+        if (isHighlighted)
+          BoxShadow(
+            color: NightMatchColors.accent.withValues(alpha: 0.14),
+            blurRadius: 18,
+          ),
+      ],
     ),
     child: Material(
       type: MaterialType.transparency,

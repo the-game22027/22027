@@ -8,7 +8,6 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/arena_world.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/core/routing/app_routes.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/lamp_bank.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/play_games_grid.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/random_match_card.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
@@ -33,28 +32,22 @@ class PlayHomeScreen extends StatelessWidget {
       child: WorldScaffold(
         world: const ArenaWorld(),
         reservesFloodlightBand: false,
-        body: Stack(
-          children: [
-            const PositionedDirectional(top: 58, start: 24, child: LampBank()),
-            const PositionedDirectional(top: 58, end: 24, child: LampBank()),
-            // Slivers, so the game rows far from the screen are not built and their scenes stop.
-            CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    16,
-                    FloodlightSafeArea.topPaddingOf(context),
-                    16,
-                    40,
-                  ),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(child: _buildTop(context, l10n)),
-                      const PlayGamesGrid(),
-                    ],
-                  ),
-                ),
-              ],
+        // Slivers, so the game rows far from the screen are not built and their scenes stop.
+        body: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                16,
+                FloodlightSafeArea.topPaddingOf(context),
+                16,
+                40,
+              ),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(child: _buildTop(context, l10n)),
+                  const PlayGamesGrid(),
+                ],
+              ),
             ),
           ],
         ),
@@ -69,7 +62,7 @@ class PlayHomeScreen extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         child: BackIconButton(onPressed: () => _leaveArena(context)),
       ),
-      const SizedBox(height: 40),
+      const SizedBox(height: 12),
       Text(
         l10n.playTitle,
         textAlign: TextAlign.center,

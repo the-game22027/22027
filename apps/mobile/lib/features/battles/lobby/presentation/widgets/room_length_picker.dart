@@ -38,7 +38,9 @@ class RoomLengthPicker extends StatelessWidget {
                 onTap: () => onSelected(length),
                 constraints: const BoxConstraints(minHeight: 48),
                 decoration: BoxDecoration(
-                  color: NightMatchColors.card,
+                  color: length == selected
+                      ? NightMatchColors.accent.withValues(alpha: 0.14)
+                      : NightMatchColors.card,
                   borderRadius: BorderRadius.circular(MatchRadius.medium),
                   border: Border.all(
                     color: length == selected
@@ -50,7 +52,14 @@ class RoomLengthPicker extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(name, style: context.matchText.label),
+                    Text(
+                      name,
+                      style: context.matchText.label.copyWith(
+                        color: length == selected
+                            ? NightMatchColors.accent
+                            : NightMatchColors.ink,
+                      ),
+                    ),
                     Text(
                       hint,
                       style: context.matchText.caption.copyWith(

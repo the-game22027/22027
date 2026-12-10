@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Top of the content on a screen with floodlights: the lamps are drawn at y 58 to 64 of the
-/// artboard, and nothing may cover them (PO, 2026-11-29). Content starts below this line.
-const floodlightBandHeight = 78.0;
+/// Top breathing room above screen content when no status bar inset is present.
+const floodlightBandHeight = 24.0;
 
-/// Pads [child] so it starts under the floodlight band (and under the status bar on a phone
-/// with a tall notch). Use it for anything near the top of a screen: back buttons, titles.
+/// Pads [child] below the system status bar with clean breathing room.
 class FloodlightSafeArea extends StatelessWidget {
   const FloodlightSafeArea({required this.child, super.key});
 
@@ -14,8 +12,8 @@ class FloodlightSafeArea extends StatelessWidget {
   /// The padding from the top edge of the screen to the first content.
   static double topPaddingOf(BuildContext context) {
     final statusBar = MediaQuery.paddingOf(context).top;
-    return statusBar + 31 > floodlightBandHeight
-        ? statusBar + 31
+    return statusBar + 12 > floodlightBandHeight
+        ? statusBar + 12
         : floodlightBandHeight;
   }
 

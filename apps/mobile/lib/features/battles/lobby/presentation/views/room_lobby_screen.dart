@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:the_game/core/design/components/screen_header.dart';
 import 'package:the_game/core/design/components/top_notice.dart';
+import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/pitch_world.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/battles_routes.dart';
@@ -25,7 +26,6 @@ class RoomLobbyScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final lobby = ref.watch(lobbyViewModelProvider);
-    final viewModel = ref.read(lobbyViewModelProvider.notifier);
     ref
       ..listen(lobbyViewModelProvider.select((state) => state.room), (_, room) {
         if (room == null) _leaveLobby(context, ref);
@@ -60,7 +60,10 @@ class RoomLobbyScreen extends ConsumerWidget {
                 onBack: () => _goBack(context, ref),
                 action: lobby.isHost
                     ? TextButton(
-                        onPressed: viewModel.closeRoom,
+                        style: TextButton.styleFrom(
+                          foregroundColor: NightMatchColors.wrong,
+                        ),
+                        onPressed: () => unawaited(_goBack(context, ref)),
                         child: Text(l10n.roomCloseButton),
                       )
                     : null,

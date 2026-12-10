@@ -8,10 +8,10 @@ import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar
 export 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_side.dart'
     show BattleBarSide;
 
-/// The top of every battle screen (artboard `BattleBar`), one line: me on the start side in accent,
-/// the opponent on the end side in orange, each an avatar with the name written under it and the
-/// score beside it. The middle has the room for the way out, the game, the round and the segment
-/// dots. It starts under the floodlight band.
+/// Two-tier broadcast top bar for every 1v1 battle screen (`BattleBar.dc.html`):
+/// - Tier 1: exit button on the start corner, centered game title + round label.
+/// - Tier 2: scoreboard capsule with me on the start edge, segment progress dots centered,
+///   and the opponent on the end edge.
 class BattleBar extends StatelessWidget {
   const BattleBar({
     required this.me,
@@ -33,60 +33,97 @@ class BattleBar extends StatelessWidget {
   /// 1-based: earlier segments show accent, later ones dim.
   final int segmentNo;
 
-  /// The way out of the battle, a round button beside the game's name in the middle; null when
-  /// there is none (the battle is over).
+  /// Way out of the battle in the start corner; null when the battle is over.
   final VoidCallback? onExit;
 
   @override
   Widget build(BuildContext context) => Padding(
-    // Under the floodlight band, like every pushed screen: no player or score sits on a lamp.
     padding: EdgeInsetsDirectional.fromSTEB(
       MatchSpacing.screenGutter,
       FloodlightSafeArea.topPaddingOf(context),
       MatchSpacing.screenGutter,
       MatchSpacing.small,
     ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        BattleBarSideView(side: me, color: NightMatchColors.accent, isMe: true),
-        Expanded(
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (onExit != null) ...[
-                    BattleBarExitButton(onPressed: onExit!),
-                    const SizedBox(width: MatchSpacing.small),
-                  ],
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          gameName,
-                          style: context.matchText.label.copyWith(
-                            fontSize: 14,
-                            height: 1.2,
-                          ),
-                        ),
-                        Text(roundLabel, style: context.matchText.caption),
-                      ],
+        Row(
+          children: [
+            SizedBox(
+              width: BattleBarExitButton.size,
+              child: onExit == null
+                  ? null
+                  : BattleBarExitButton(onPressed: onExit!),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MatchSpacing.small,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      gameName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: context.matchText.label.copyWith(
+                        fontSize: 14,
+                        height: 1.2,
+                      ),
                     ),
-                  ),
-                ],
+                    Text(
+                      roundLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: context.matchText.caption,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
-              _SegmentDots(count: segmentCount, number: segmentNo),
+            ),
+            const SizedBox(width: BattleBarExitButton.size),
+          ],
+        ),
+        const SizedBox(height: MatchSpacing.small),
+        Container(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: MatchSpacing.medium,
+            vertical: MatchSpacing.small,
+          ),
+          decoration: BoxDecoration(
+            color: NightMatchColors.card,
+            borderRadius: BorderRadius.circular(MatchRadius.large),
+            border: Border.all(color: NightMatchColors.faintLine),
+            boxShadow: [
+              BoxShadow(
+                color: NightMatchColors.pitchNight.withValues(alpha: 0.36),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
             ],
           ),
-        ),
-        BattleBarSideView(
-          side: rival,
-          color: NightMatchColors.rival,
-          isMe: false,
+          child: Row(
+            children: [
+              BattleBarSideView(
+                side: me,
+                color: NightMatchColors.accent,
+                isMe: true,
+              ),
+              Expanded(
+                child: Center(
+                  child: _SegmentDots(count: segmentCount, number: segmentNo),
+                ),
+              ),
+              BattleBarSideView(
+                side: rival,
+                color: NightMatchColors.rival,
+                isMe: false,
+              ),
+            ],
+          ),
         ),
       ],
     ),
@@ -101,11 +138,12 @@ class _SegmentDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       for (var dot = 1; dot <= count; dot++)
         Container(
-          width: 16,
+          width: 12,
           height: 4,
           margin: const EdgeInsetsDirectional.symmetric(horizontal: 2),
           decoration: BoxDecoration(

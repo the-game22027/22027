@@ -127,7 +127,7 @@ void main() {
         minesStateOf(rivalTurnEvents()),
       ], locale: locale);
       if (ar) {
-        expect(find.text('الوقت خلص عليك.. خسرت قلب'), findsOneWidget);
+        expect(find.text('الوقت خلص عليك… خسرت قلب'), findsOneWidget);
         expect(find.text('Bot Karim بيكتب إجابته…'), findsOneWidget);
         expect(find.byType(TextField), findsNothing);
       }

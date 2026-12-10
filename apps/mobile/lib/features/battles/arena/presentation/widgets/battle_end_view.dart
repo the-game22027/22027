@@ -103,21 +103,9 @@ class BattleEndView extends StatelessWidget {
                       ),
                       const SizedBox(height: MatchSpacing.small),
                     ],
-                    TextButton(
+                    SecondaryButton(
+                      label: l10n.battleBackButton,
                       onPressed: () => context.go(AppRoutes.play),
-                      style: TextButton.styleFrom(
-                        foregroundColor: NightMatchColors.muted,
-                        minimumSize: const Size.fromHeight(
-                          MatchSizes.touchTarget,
-                        ),
-                      ),
-                      child: Text(
-                        l10n.battleBackButton,
-                        style: context.matchText.label.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: NightMatchColors.muted,
-                        ),
-                      ),
                     ),
                   ],
                 ),

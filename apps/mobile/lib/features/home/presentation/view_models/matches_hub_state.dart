@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:the_game/features/home/domain/models/competition_badge_code.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 
 part 'matches_hub_state.freezed.dart';
@@ -145,16 +146,14 @@ abstract class MatchesHubState with _$MatchesHubState {
         if (match.roundLabel?.trim().isNotEmpty ?? false)
           match.roundLabel!.trim(),
     };
-    final fallbackCode = first.competitionName.trim().toUpperCase();
-    final code = (knownCode != null && knownCode.trim().isNotEmpty)
-        ? knownCode.trim()
-        : (fallbackCode.length <= 3
-              ? fallbackCode
-              : fallbackCode.substring(0, 3));
+    final code = resolveCompetitionBadge(
+      rawCode: knownCode,
+      competitionName: first.competitionName,
+    );
     return MatchesCompetitionGroup(
       competitionId: competitionId,
       competitionName: first.competitionName,
-      competitionCode: code.isEmpty ? '—' : code,
+      competitionCode: code,
       competitionEmblemUrl:
           knownCompetition?.emblemUrl ?? first.competitionEmblemUrl,
       roundLabel: rounds.length == 1 ? rounds.first : null,

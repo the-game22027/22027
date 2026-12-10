@@ -127,39 +127,54 @@ class _MatchButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(MatchRadius.medium),
       side: BorderSide(color: edge),
     );
-    return SizedBox(
-      height: MatchSizes.buttonHeight,
-      width: double.infinity,
-      child: Material(
-        color: background,
-        shape: shape,
-        child: InkWell(
-          onTap: isEnabled ? onPressed : null,
-          customBorder: shape,
-          child: Center(
-            child: isBusy
-                ? SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: foreground,
-                    ),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (icon != null) ...[
-                        AppIcon(icon!, size: 18, color: foreground),
-                        const SizedBox(width: MatchSpacing.small),
-                      ],
-                      Text(
-                        label,
-                        style: context.matchText.button.copyWith(
-                          color: foreground,
-                        ),
+    final showAccentGlow = look == _ButtonLook.accent && (isEnabled || isBusy);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(MatchRadius.medium),
+        boxShadow: showAccentGlow
+            ? [
+                BoxShadow(
+                  color: NightMatchColors.accent.withValues(alpha: 0.24),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
+      ),
+      child: SizedBox(
+        height: MatchSizes.buttonHeight,
+        width: double.infinity,
+        child: Material(
+          color: background,
+          shape: shape,
+          child: InkWell(
+            onTap: isEnabled ? onPressed : null,
+            customBorder: shape,
+            child: Center(
+              child: isBusy
+                  ? SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: foreground,
                       ),
-                    ],
-                  ),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null) ...[
+                          AppIcon(icon!, size: 18, color: foreground),
+                          const SizedBox(width: MatchSpacing.small),
+                        ],
+                        Text(
+                          label,
+                          style: context.matchText.button.copyWith(
+                            color: foreground,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
           ),
         ),
       ),

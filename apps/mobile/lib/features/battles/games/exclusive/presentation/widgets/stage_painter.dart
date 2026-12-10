@@ -7,8 +7,8 @@ import 'package:the_game/core/design/worlds/design_space.dart';
 import 'package:the_game/core/design/worlds/world_layers.dart';
 import 'package:the_game/features/battles/games/exclusive/presentation/widgets/stage_world.dart';
 
-/// Paints [StageLook]: a soft haze under each lamp (no light beams in the app, PO 2026-11-29),
-/// the floor glow and ring, two floor lines, the two lamps and the fade at the bottom.
+/// Paints [StageLook]: a soft haze from each top corner (no light beams and no lamp fixtures in the
+/// app, PO 2026-11-29 and 2026-12-11), the floor glow and ring, two floor lines and the bottom fade.
 class StagePainter extends CustomPainter {
   StagePainter(this.look);
 
@@ -53,20 +53,6 @@ class StagePainter extends CustomPainter {
       ..color = NightMatchColors.chalk.withValues(alpha: 0.05);
     for (final y in [700.0, 744.0]) {
       canvas.drawLine(space.point(0, y), space.point(390, y), line);
-    }
-    final lamp = Paint()..color = NightMatchColors.raised;
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = space.length(1.5)
-      ..color = NightMatchColors.chalk.withValues(alpha: 0.10);
-    for (final left in [20.0, 344.0]) {
-      final lampBox = RRect.fromRectAndRadius(
-        space.rect(left, 22, 26, 14),
-        Radius.circular(space.length(4)),
-      );
-      canvas
-        ..drawRRect(lampBox, lamp)
-        ..drawRRect(lampBox, edge);
     }
     final fade = space.rect(0, 544, 390, 300);
     canvas.drawRect(

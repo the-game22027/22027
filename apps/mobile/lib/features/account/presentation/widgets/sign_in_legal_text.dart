@@ -15,7 +15,11 @@ class SignInLegalText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const linkStyle = TextStyle(color: NightMatchColors.ink);
+    const linkStyle = TextStyle(
+      color: NightMatchColors.ink,
+      decoration: TextDecoration.underline,
+      decorationColor: NightMatchColors.muted,
+    );
     return Text.rich(
       TextSpan(
         children: [

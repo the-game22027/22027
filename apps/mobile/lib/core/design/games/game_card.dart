@@ -97,19 +97,25 @@ class _GameCardState extends State<GameCard> {
                           showsLogo: false,
                         ),
                       ),
-                      Flexible(
+                      Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            12,
+                            2,
+                            12,
+                            0,
+                          ),
                           child: Text(
                             describeGameCardHook(widget.gameType, l10n),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: context.matchText.caption.copyWith(
                               fontSize: 11.5,
-                              height: 1.45,
+                              height: 1.4,
                             ),
                           ),
                         ),
                       ),
-                      const Spacer(),
                       Padding(
                         padding: const EdgeInsetsDirectional.fromSTEB(
                           12,
@@ -150,9 +156,7 @@ class _GameCardState extends State<GameCard> {
   }
 }
 
-/// The logo on its own line (shrunk to fit, never cut) and the game's name under it. A wide card
-/// gives the logo a bigger [logoScale] and [logoHeight]. A game whose scene is its moving word
-/// shows the name alone.
+/// Logo on its own line (shrunk to fit) and the game's name under it.
 class GameCardTitle extends StatelessWidget {
   const GameCardTitle({
     required this.gameType,
@@ -167,8 +171,6 @@ class GameCardTitle extends StatelessWidget {
   final String name;
   final double logoScale;
   final double logoHeight;
-
-  /// False where the logo is part of the card's scene and only the name goes under it.
   final bool showsLogo;
 
   @override
@@ -183,14 +185,7 @@ class GameCardTitle extends StatelessWidget {
             child: GameWordmark(gameType: gameType, scale: logoScale),
           ),
         ),
-      Text(
-        name,
-        style: context.matchText.label.copyWith(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: NightMatchColors.ink,
-        ),
-      ),
+      Text(name, style: context.matchText.label.copyWith(fontSize: 13)),
     ],
   );
 }

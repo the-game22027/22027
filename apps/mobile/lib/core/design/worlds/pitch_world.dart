@@ -36,55 +36,32 @@ class PitchWorld extends StatelessWidget {
 /// The pitch with its floodlights off or on.
 @immutable
 class PitchLook implements WorldLook<PitchLook> {
-  const PitchLook({
-    required this.glow,
-    required this.markings,
-    required this.lamp,
-    required this.lampGlow,
-  });
+  const PitchLook({required this.glow, required this.markings});
 
   factory PitchLook.forLights({required bool lightsOn}) =>
       lightsOn ? lightsOnLook : lightsOffLook;
 
-  static const lightsOnLook = PitchLook(
-    glow: 1,
-    markings: 1,
-    lamp: Color(0xFFE8F0FF),
-    lampGlow: Color(0xE6C4DAFF),
-  );
-  static const lightsOffLook = PitchLook(
-    glow: 0,
-    markings: 0.3,
-    lamp: Color(0xFF404C71),
-    lampGlow: Color(0x00C4DAFF),
-  );
+  static const lightsOnLook = PitchLook(glow: 1, markings: 1);
+  static const lightsOffLook = PitchLook(glow: 0, markings: 0.3);
 
   /// Strength of the floodlight wash over the top half (0–1).
   final double glow;
 
   /// Strength of the chalk markings (0–1).
   final double markings;
-  final Color lamp;
-  final Color lampGlow;
 
   @override
   PitchLook blendTowards(PitchLook target, double progress) => PitchLook(
     glow: blendNumber(glow, target.glow, progress),
     markings: blendNumber(markings, target.markings, progress),
-    lamp: blendColor(lamp, target.lamp, progress),
-    lampGlow: blendColor(lampGlow, target.lampGlow, progress),
   );
 
   @override
   bool operator ==(Object other) =>
-      other is PitchLook &&
-      other.glow == glow &&
-      other.markings == markings &&
-      other.lamp == lamp &&
-      other.lampGlow == lampGlow;
+      other is PitchLook && other.glow == glow && other.markings == markings;
 
   @override
-  int get hashCode => Object.hash(glow, markings, lamp, lampGlow);
+  int get hashCode => Object.hash(glow, markings);
 }
 
 /// Draws [look] with the artboard's numbers.
@@ -107,26 +84,7 @@ class PitchPainter extends CustomPainter {
       ],
       stops: const [0, 0.55, 1],
     );
-    _paintLampBanks(canvas, space);
     _paintMarkings(canvas, space, size.width);
-  }
-
-  /// Five lamps in the top corners, 6 px wide with 4 px between them.
-  void _paintLampBanks(Canvas canvas, DesignSpace space) {
-    final centers = [
-      for (var index = 0; index < 5; index++) ...[
-        space.point(27 + index * 10.0, 61),
-        space.point(DesignSpace.artboardWidth - 27 - index * 10.0, 61),
-      ],
-    ];
-    paintLamps(
-      canvas,
-      centers,
-      radius: space.length(3),
-      color: look.lamp,
-      glowColor: look.lampGlow,
-      glowBlur: space.length(8),
-    );
   }
 
   /// Centre circle, halfway line, centre spot, penalty arc and box (the box runs off the bottom).

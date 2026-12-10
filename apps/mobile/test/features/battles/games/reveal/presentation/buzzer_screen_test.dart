@@ -123,7 +123,7 @@ void main() {
 
   testWidgets('the rival holds the buzz: mine is off', (tester) async {
     await pumpBuzzer(tester, buzzedBy('p-bot'));
-    expect(find.text('Bot Karim داس بازر.. بيكتب'), findsOneWidget);
+    expect(find.text('Bot Karim داس بازر… بيكتب'), findsOneWidget);
     await tester.tap(find.text('بازر!'));
     await tester.pump();
     expect(harness.socket.sentEventNames, isNot(contains('round:buzz')));
@@ -132,14 +132,14 @@ void main() {
 
   testWidgets('the rival was wrong: the buzzer is mine again', (tester) async {
     await pumpBuzzer(tester, wrongBy('p-bot'));
-    expect(find.text('Bot Karim داس وقال بيليه.. غلط'), findsOneWidget);
+    expect(find.text('Bot Karim داس وقال بيليه… غلط'), findsOneWidget);
     expect(find.text('14'), findsOneWidget);
     await expectGolden('rival_wrong_ar');
   });
 
   testWidgets('I was wrong: locked out for the round', (tester) async {
     await pumpBuzzer(tester, wrongBy('p-human'));
-    expect(find.text('قلت بيليه.. غلط'), findsOneWidget);
+    expect(find.text('قلت بيليه… غلط'), findsOneWidget);
     await expectGolden('locked_out_ar');
   });
 

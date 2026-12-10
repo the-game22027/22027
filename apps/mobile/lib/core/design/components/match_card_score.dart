@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/match_card.dart';
 import 'package:the_game/core/design/components/match_card_team_row.dart';
-import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 
@@ -25,34 +24,19 @@ class MatchCardScoreBody extends StatelessWidget {
       MatchCardState.live || MatchCardState.finished => _buildScoreboard(),
       MatchCardState.locked ||
       MatchCardState.postponed ||
-      MatchCardState.cancelled => Row(
+      MatchCardState.cancelled => Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                MatchCardTeamRow(
-                  code: card.homeCode,
-                  name: card.homeName,
-                  crestUrl: card.homeCrestUrl,
-                ),
-                const SizedBox(height: 6),
-                MatchCardTeamRow(
-                  code: card.awayCode,
-                  name: card.awayName,
-                  crestUrl: card.awayCrestUrl,
-                ),
-              ],
-            ),
+          MatchCardTeamRow(
+            code: card.homeCode,
+            name: card.homeName,
+            crestUrl: card.homeCrestUrl,
           ),
-          const SizedBox(width: MatchSpacing.small),
-          Text(
-            card.versusLabel,
-            style: context.matchText.caption.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: NightMatchColors.muted,
-            ),
+          const SizedBox(height: 6),
+          MatchCardTeamRow(
+            code: card.awayCode,
+            name: card.awayName,
+            crestUrl: card.awayCrestUrl,
           ),
         ],
       ),

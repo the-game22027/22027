@@ -64,12 +64,20 @@ class PlayerAvatar extends StatelessWidget {
       color: NightMatchColors.raisedHigh,
       shape: BoxShape.circle,
     ),
-    child: Center(
-      child: Text(
-        initials,
-        style: context.matchText.label.copyWith(
-          fontSize: size * 0.36,
-          color: isMe ? NightMatchColors.accent : NightMatchColors.ink,
+    child: Padding(
+      padding: EdgeInsets.all(size * 0.14),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            initials,
+            maxLines: 1,
+            style: context.matchText.label.copyWith(
+              fontSize: size * 0.36,
+              height: 1.1,
+              color: isMe ? NightMatchColors.accent : NightMatchColors.ink,
+            ),
+          ),
         ),
       ),
     ),

@@ -31,14 +31,24 @@ class NavPlayButton extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              color: NightMatchColors.card,
+              color: NightMatchColors.accent,
               shape: BoxShape.circle,
-              border: Border.all(color: NightMatchColors.line, width: 1.5),
+              border: Border.all(
+                color: NightMatchColors.pitchNight.withValues(alpha: 0.45),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: NightMatchColors.accent.withValues(alpha: 0.36),
+                  blurRadius: 18,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: const AppIcon(
               AppIcons.ball,
               size: 26,
-              color: NightMatchColors.muted,
+              color: NightMatchColors.onAccent,
             ),
           ),
         ],
@@ -80,8 +90,8 @@ class NavPlayLabel extends StatelessWidget {
                 label,
                 style: context.matchText.caption.copyWith(
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                  color: NightMatchColors.muted,
+                  fontWeight: FontWeight.w600,
+                  color: NightMatchColors.ink,
                 ),
               ),
             ),

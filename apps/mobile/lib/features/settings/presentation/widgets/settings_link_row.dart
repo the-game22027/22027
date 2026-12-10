@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:the_game/core/design/icons/app_icon.dart';
+import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -11,12 +13,14 @@ class SettingsLinkRow extends StatelessWidget {
     required this.onTap,
     this.detail,
     this.labelColor,
+    this.showChevron = true,
     super.key,
   });
 
   final String label;
   final String? detail;
   final Color? labelColor;
+  final bool showChevron;
   final VoidCallback onTap;
 
   @override
@@ -47,9 +51,17 @@ class SettingsLinkRow extends StatelessWidget {
                   text,
                   style: context.matchText.caption.copyWith(fontSize: 13),
                 ),
-                const SizedBox(width: MatchSpacing.small),
+                if (showChevron) const SizedBox(width: MatchSpacing.small),
               ],
-              const Icon(Icons.chevron_right, color: NightMatchColors.muted),
+              if (showChevron)
+                Transform.flip(
+                  flipX: true,
+                  child: const AppIcon(
+                    AppIcons.chevronStart,
+                    size: 18,
+                    color: NightMatchColors.muted,
+                  ),
+                ),
             ],
           ),
         ),
