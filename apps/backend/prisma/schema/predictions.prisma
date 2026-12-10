@@ -35,6 +35,7 @@ model Prediction {
   picks     PredictionPick[]
   revisions PredictionRevision[]
   doubles   PredictionDouble[]
+  scores    PredictionScore[]
 
   @@unique([userId, matchId])
   @@index([matchId])
@@ -103,4 +104,41 @@ model PredictionDouble {
   @@id([userId, weekStartsAt])
   @@index([userId, matchId])
   @@map("prediction_doubles")
+}
+
+/**
+ * How a predicted score matched the final one (DEC-01); only the highest tier counts.
+ */
+enum ScoreTier {
+  EXACT_SCORE
+  WINNER_AND_GOAL_DIFFERENCE
+  WINNER_ONLY
+  WRONG
+
+  @@map("score_tier")
+}
+
+/**
+ * The points of one prediction for one result version of its match (03 §1.7). Absolute values: a rerun writes the
+ * same row, and a corrected result adds a row for the new version.
+ */
+model PredictionScore {
+  predictionId       String    @map("prediction_id") @db.Uuid
+  matchResultVersion Int       @map("match_result_version")
+  matchId            String    @map("match_id") @db.Uuid
+  ruleSetId          String    @map("rule_set_id") @db.Uuid
+  tier               ScoreTier
+  scorePoints        Int       @map("score_points")
+  /// Null while the Man of the Match is not decided.
+  motmPoints         Int?      @map("motm_points")
+  points             Int
+  isDouble           Boolean   @map("is_double")
+  calculatedAt       DateTime  @map("calculated_at") @db.Timestamptz(3)
+
+  prediction Prediction     @relation(fields: [predictionId], references: [id], onDelete: Cascade)
+  ruleSet    ScoringRuleSet @relation(fields: [ruleSetId], references: [id])
+
+  @@id([predictionId, matchResultVersion])
+  @@index([matchId, matchResultVersion])
+  @@map("prediction_scores")
 }

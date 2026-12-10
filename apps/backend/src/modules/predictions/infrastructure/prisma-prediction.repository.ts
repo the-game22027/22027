@@ -40,7 +40,7 @@ const toOwnedPrediction = ({ userId, createdAt, ...row }: OwnedPredictionRow): O
   createdAt,
 });
 
-const IS_DOUBLE = Prisma.sql`EXISTS (
+export const IS_DOUBLE = Prisma.sql`EXISTS (
     SELECT 1 FROM prediction_doubles d WHERE d.user_id = p.user_id AND d.match_id = p.match_id
   ) AS "isDouble"`;
 
@@ -54,7 +54,7 @@ const OWNED_PREDICTION_COLUMNS = Prisma.sql`
   motm.player_id::text AS "motmPlayerId", ${IS_DOUBLE}`;
 
 /** Every prediction has its score pick; the MOTM pick is optional (ADR-0037). */
-const PICK_JOINS = Prisma.sql`
+export const PICK_JOINS = Prisma.sql`
   JOIN prediction_picks pick ON pick.prediction_id = p.id AND pick.pick_type = 'EXACT_SCORE'
   LEFT JOIN prediction_picks motm ON motm.prediction_id = p.id AND motm.pick_type = 'MOTM'`;
 

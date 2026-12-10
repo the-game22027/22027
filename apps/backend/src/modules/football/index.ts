@@ -1,4 +1,5 @@
 export { FootballModule } from './football.module';
+export { FootballQueryModule } from './football-query.module';
 export { FootballJobsModule } from './football-jobs.module';
 export { FootballSimulatorModule } from './football-simulator.module';
 export { FootballQuery } from './application/football.query';
