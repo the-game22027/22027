@@ -1,6 +1,6 @@
 # ADR-0001: Modular monolith with separate API and worker entrypoints
 
-- **Status:** Accepted
+- **Status:** Accepted Amended by ADR-0043 (2026-12-11): scale-out (several API instances, Redis-owned battles, Redis rank index) is built now, not after a measured bottleneck.
 - **Date:** 2026-11-07
 - **Related:** docs/architecture/00-overview.md §6, 01-modules.md
 

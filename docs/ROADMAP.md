@@ -206,6 +206,16 @@ Split in three PRs (2026-11-21), in this order:
 - Rate limit tuning, app attestation for sign-in and battles (optional), backups, metrics dashboards, load test of leaderboard pages, matchmaking and concurrent battles, deployment scripts, licence/attribution screen, account deletion end-to-end, security review.
 - **Exit:** checklist in `06-cross-cutting.md` §1.1 fully satisfied; restore-from-backup drill done.
 
+### H — Hardening for 300k players (product owner, 2026-12-11; ADR-0043)
+
+From the code and data audit of 2026-12-10. Each wave is one or more PRs; agents work in disjoint folders (CLAUDE.md §7.2).
+
+- **H1 correctness (wave 1):** backend fixes (Egyptian big teams offered, `account.status` checked on HTTP and sockets, bad cursors → 400, missing indexes, no scan or write per `GET /prediction-week`, one account read per request); data fixes (UCL winners 2014–2025, footballers only by occupation, clean Arabic labels and aliases, RADAR gaps, bundle `dev-0026`); mobile runtime fixes (Mines shader loop, PlayHome `saveLayer`, clock ticker scope, prediction stepper debounce and errors, socket events after close) and removal of the unused `predictions/` and `football/` features.
+- **H2 leaderboards at scale (wave 2):** bulk projection writes, the Redis rank index with rebuild and drift check, k6 load test; next to P3.3 and the M2 points screens.
+- **H3 battles on several instances (wave 3):** checkpoint per round and drain on deploy, Socket.IO Redis adapter with owner leases and command forwarding, matchmaking in Redis with Lua, k6 with 10k sockets; then round-runner tests before removing their duplication; remove the unused `SINGLE_CHOICE` (tables and parser; `CAREER` and `WHO_IS_PLAYER` stay switched off, DEC-88, DEC-98).
+- **H4 content (wave 4):** every prompt in Egyptian Arabic, Arabic plurals, short club names, HEX letters, LINEUP and FORGED topics, bigger GRID and IMPOSTER pools; `bundle.py` split.
+- **Repo:** golden PNGs move to Git LFS after H1's mobile PR.
+
 ## Mobile track (Flutter, `apps/mobile`)
 
 Each mobile phase starts once the backend phase it consumes is merged. The API contract is already written, so screens can be built against it with mocked responses even earlier.

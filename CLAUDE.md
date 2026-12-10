@@ -23,7 +23,7 @@ Current phase: **Phases 0-2, P3.1 (prediction submit), P3.1b (prediction week: o
 ## 2. Hard constraints (do not violate)
 
 1. **Stack is fixed:** Node.js + TypeScript + NestJS, PostgreSQL + Prisma, Redis + BullMQ (only where justified), WebSockets (Socket.IO via `@nestjs/websockets`), Python for football data ingestion, Ollama for local AI, Docker Compose, OpenAPI/Swagger, Jest. Do **not** switch language, ORM, or framework. Mobile app: **Flutter** in `apps/mobile` with **Riverpod** (state) and **go_router** (navigation), Flutter latest stable pinned with **fvm** (ADR-0014). Do not switch the mobile framework, state library or router.
-2. **Modular monolith.** No microservices, no Kafka, no event sourcing, no distributed real-time cluster until a measured bottleneck justifies it (`docs/adr/0001-modular-monolith.md`).
+2. **Modular monolith, built to scale out.** No microservices, no Kafka, no event sourcing (`docs/adr/0001-modular-monolith.md`). Design every path for **hundreds of thousands of players**: the API runs as 2+ instances, battles have one owner instance with a Redis lease and checkpoints, Socket.IO uses the Redis adapter, leaderboard ranks come from a Redis sorted set rebuilt from Postgres (ADR-0043).
 3. **Zero budget.** No paid service may be *required* for development: no paid LLM APIs, paid football APIs, paid SMS, paid hosting, paid monitoring. Paid things are allowed only as optional production adapters behind a port, clearly labeled.
 4. **Mock football data first.** Real data replaces mocks later through the `FootballDataProvider` port.
 5. **The LLM is never on the gameplay request path.** Question generation is offline. The API must work with Ollama switched off.
