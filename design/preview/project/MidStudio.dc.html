@@ -15,12 +15,6 @@ body{margin:0}
 <div aria-hidden="true" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #070C1A">
   <div style="position: absolute; left: -80px; right: -80px; top: -160px; height: 560px; border-radius: 50%; background: radial-gradient(closest-side, {{ wall }}, rgba(7,12,26,0) 100%)"></div>
 
-  <div style="position: absolute; left: 0; right: 0; top: 40px; height: 2px; background: rgba(226,233,250,0.08)"></div>
-  <div style="position: absolute; left: 0; right: 0; top: 34px; display: flex; justify-content: space-around; padding: 0 28px">
-    <sc-for list="{{ lamps }}" as="lamp" hint-placeholder-count="7">
-      <span style="width: 10px; height: 10px; border-radius: 5px; background: {{ lampColor }}; box-shadow: {{ lampGlow }}"></span>
-    </sc-for>
-  </div>
 
   <div style="position: absolute; left: -110px; right: -110px; top: -260px; height: 640px; border-radius: 50%; background: radial-gradient(closest-side, {{ beam }}, rgba(7,12,26,0) 100%)"></div>
 
@@ -47,9 +41,6 @@ class Component extends DCLogic {
       beam: rgba(look.beam),
       led: rgba(look.led),
       ring: rgba(look.ring),
-      lampColor: rgba(Math.min(1, look.beam * 5)),
-      lampGlow: '0 0 10px ' + rgba(Math.min(1, look.beam * 4)),
-      lamps: [1, 2, 3, 4, 5, 6, 7],
     };
   }
 }

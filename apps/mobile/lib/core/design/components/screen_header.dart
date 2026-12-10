@@ -23,7 +23,7 @@ class ScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Starts under the floodlight band, so the title and its action never cover a lamp.
+    // Starts under the status bar with the shared top breathing room.
     return Padding(
       padding: EdgeInsets.only(top: FloodlightSafeArea.topPaddingOf(context)),
       child: Padding(

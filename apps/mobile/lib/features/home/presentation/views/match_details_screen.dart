@@ -85,8 +85,7 @@ class MatchDetailsScreen extends ConsumerWidget {
               ),
               children: [
                 const MatchDetailsHeader(),
-                // The league card and the hero start under the floodlight lamps; nothing covers a
-                // lamp (PO, 2026-11-29).
+                // Breathing room between the back button and the league card.
                 const SizedBox(height: MatchSpacing.huge + MatchSpacing.medium),
                 if (match != null) ...[
                   MatchLeagueCard(match: match),

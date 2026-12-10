@@ -29,7 +29,7 @@ class PlayerCardSetupScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final profile = ref.watch(profileViewModelProvider);
-    // Keep the headline below the floodlight lamp banks (`y = 61` in `PitchPainter`).
+    // The headline sits well below the status bar, in the pitch's floodlight wash.
     final topClearance = math.max(
       MediaQuery.paddingOf(context).top + MatchSpacing.large,
       MatchSpacing.huge * 2 + MatchSpacing.medium,

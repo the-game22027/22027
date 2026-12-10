@@ -60,25 +60,6 @@ void paintFadingDotGrid(
   }
 }
 
-/// Round lamps at [centers], each with a soft halo of [glowColor] spread by [glowBlur].
-void paintLamps(
-  Canvas canvas,
-  List<Offset> centers, {
-  required double radius,
-  required Color color,
-  required Color glowColor,
-  required double glowBlur,
-}) {
-  final glow = Paint()
-    ..color = glowColor
-    ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowBlur / 2);
-  final lamp = Paint()..color = color;
-  for (final center in centers) {
-    if (glowColor.a > 0) canvas.drawCircle(center, radius * 1.6, glow);
-    canvas.drawCircle(center, radius, lamp);
-  }
-}
-
 /// [path] stroked with [paint] in dashes of [on] and gaps of [off] (SVG `stroke-dasharray`); a
 /// solid line when [on] is 0.
 void paintDashedPath(

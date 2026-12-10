@@ -15,19 +15,12 @@ class MatchDetailsWorldPainter extends CustomPainter {
   static const _designHeight = 844.0;
   static const _stand = Color(0xFF0C1224);
   static const _pitchGlow = Color(0xFF0C4A3F);
-  static const _lamp = Color(0xFFE8F0FF);
-  static const _lampGlow = Color(0xE6C4DAFF);
 
-  /// The two lamp banks sit under the back button; the beams start right under them.
-  static const _lampTop = 106.0;
-  static const _beamTop = _lampTop + 6;
-  static const _lampSize = 6.0;
-  static const _lampGap = 4.0;
-  static const _lampCount = 5;
-  static const _bankWidth =
-      _lampCount * _lampSize + (_lampCount - 1) * _lampGap;
-  static const _leftBankStart = 24.0;
-  static const _rightBankStart = _designWidth - 24 - _bankWidth;
+  /// Soft stadium floodlight beams sweeping cleanly from the upper corners.
+  static const _beamTop = 0.0;
+  static const _bankWidth = 56.0;
+  static const _leftBankStart = 16.0;
+  static const _rightBankStart = _designWidth - 16 - _bankWidth;
 
   final MatchDetailsWorldMode mode;
   final Color rightBeamColor;
@@ -98,9 +91,6 @@ class MatchDetailsWorldPainter extends CustomPainter {
       Alignment.bottomRight,
     );
 
-    _paintLampBank(canvas, _leftBankStart);
-    _paintLampBank(canvas, _rightBankStart);
-
     final pitch = Path()
       ..addPolygon(const [
         Offset(-40, 844),
@@ -152,23 +142,6 @@ class MatchDetailsWorldPainter extends CustomPainter {
         Rect.fromLTRB(0, height * scale, size.width, size.height),
         Paint()..color = NightMatchColors.pitchNight,
       );
-    }
-  }
-
-  /// Five floodlight lamps in a row, each a bright dot in a soft glow (`MidDetailsNextUpcoming`).
-  void _paintLampBank(Canvas canvas, double start) {
-    final glow = Paint()
-      ..color = _lampGlow
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    final lamp = Paint()..color = _lamp;
-    for (var index = 0; index < _lampCount; index++) {
-      final center = Offset(
-        start + _lampSize / 2 + index * (_lampSize + _lampGap),
-        _lampTop + _lampSize / 2,
-      );
-      canvas
-        ..drawCircle(center, _lampSize / 2 + 1, glow)
-        ..drawCircle(center, _lampSize / 2, lamp);
     }
   }
 
