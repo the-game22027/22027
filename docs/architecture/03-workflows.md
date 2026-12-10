@@ -424,6 +424,19 @@ New categories (e.g., MOTM accuracy) = new enum value + contribution mapping. Le
 - **Status:** `OPEN` until `endsAt`, then `CLOSED`, derived from the server clock on read. Closing jobs, `FINALIZED`, snapshots and prizes come with the prize work (DEC-28/47); until then `leaderboard_periods.status` stays `OPEN`.
 - **Endpoints** (`docs/api/API.md` §6.8): `category` is required (`BATTLES` or `PREDICTIONS`); the `PREDICTIONS` board stays empty until prediction scoring (P3.2). `periods` is computed from the calendar (the current period and up to 11 before it), so it needs no database. A malformed key or an unknown season is `404 PERIOD_NOT_FOUND`; a well-formed key with no points yet is an empty page. `/me` returns the player's rank and two rows on each side.
 
+### 5.7 Live provisional board (deferred, DEC-108)
+
+Not in v1.0: points appear after the final whistle. Kept here so the later build starts from a settled shape.
+
+- **Three layers.** The ledger (`point_entries`, final points only, the source of prizes) and the final board (`leaderboard_entries`) stay as above. The live board is a third, provisional layer in Redis: the final board plus points from matches that are `LIVE`, or `FINISHED` and not yet in the ledger. It is never written to the ledger and never feeds a snapshot or a prize. Losing it costs one rebuild.
+- **Buckets, not predictions.** A prediction's points depend only on its scoreline and the current score, and one match has a few dozen distinct predicted scorelines. On a score change the `PredictionScorer` scores each scoreline once (about 40 values per live match), not every prediction.
+- **Ticks, not events.** A score change marks the board dirty; a worker rebuilds it at most once every few seconds (config), so several goals close together cost one rebuild. One SQL statement sums the final board's row and each live match's bucket points (times the weekly double) per user.
+- **Absolute values, double buffered.** The result is written with `ZADD` (never `ZINCRBY`) into a new key, then `RENAME`d over the live key, so a reader never sees half a board and a retried tick changes nothing. A disallowed goal is just a new score: the next tick recomputes, nothing is undone.
+- **Handoff to final.** A match carries the result version its ledger entries were written for; the tick counts the match as live until that is set, and reads the final board and the list of live matches in one `REPEATABLE READ` snapshot, so no point is counted twice.
+- **Reads.** Clients on the ranking screen join a Socket.IO room per board and receive only `{ version }`; they refetch with a short random delay, and each version's first page is computed once and cached. The match screen gets the server's points per scoreline with the score event and shows the row for the player's own prediction.
+- **Scope when built:** weekly and monthly boards only; seasonal and all-time update after the final whistle. MOTM is never live (ratings arrive after the match).
+- **Needs:** a results feed polled about once a minute (a paid production adapter), an ADR, and a `WEBSOCKET.md` event.
+
 ---
 
 ## 6. Private league workflow
