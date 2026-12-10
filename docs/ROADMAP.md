@@ -88,8 +88,8 @@ Changes vs the original proposed order, and why:
 |---|---|---|
 | P3.1 Submit | `predictions`, `prediction_picks`, `prediction_revisions`; `PUT` and `GET /v1/matches/{id}/prediction`; database-clock lock; kickoff concurrency tests | Database clock for deadlines, shared vs exclusive locks |
 | P3.1b Prediction week | Offered matches by config rules (`prediction_offered_matches`), the week window (Saturday, Cairo; up to tomorrow), `GET /v1/prediction-week`, `MATCH_NOT_OFFERED`, the weekly double (`prediction_doubles`, `isDouble`); 03 §1.6, ADR-0039 | Lazy offering, one slot under a lock (**Done 2026-12-06**) |
-| P3.2 Scoring | `scoring_rule_sets`, `PredictionScorer`, scoring job on `MatchFinished` and `MatchResultCorrected`, `prediction_scores`, `GET /v1/me/predictions` | To be named with the PR |
-| P3.3 Ledger + voiding | `points` module, recording and superseding, void and carry-over policies, P3 exit e2e | To be named with the PR |
+| P3.2 Scoring | 03 §1.7: the `PREDICTION` rule set, the pure scorer (score tiers, weekly double, MOTM +5), one scoring job per match on `MatchFinished`, `MatchResultCorrected` and `MatchFinalFactsStored`, `prediction_scores`, ledger entries with supersession, PREDICTIONS tie-breakers (DEC-23), `score` on the prediction | Idempotent recompute by version, paging, pull-based handlers |
+| P3.3 Voiding + history | Void and carry-over policies (DEC-24, 7 days), `GET /v1/me/predictions`, P3 exit e2e | To be named with the PR |
 
 ### P4 — Leaderboards
 - Period calculator (timezone + season calendar config), periods lifecycle job, incremental recompute per (period, user), rebuild command, keyset pagination, my-rank endpoint, snapshots at finalization.

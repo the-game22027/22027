@@ -65,8 +65,8 @@ Format per module: **Purpose · Responsibilities · Owned tables · Public inter
 - **Owned tables:** `predictions`, `prediction_picks`, `prediction_revisions`, `prediction_scores`.
 - **Public interface:** `PredictionsFacade.submit()`, `PredictionQuery.getOwn()`, `getVisibleForViewer()`, `PredictionScoreQuery.listForMatch(matchId, ruleSetId, cursor)`.
 - **Depends on:** `football` (match + lock info), `social` (are friends), `points` (active rule set), `users` (public profiles for display).
-- **Publishes:** `PredictionSubmitted` (internal analytics), `PredictionsScored {matchId, ruleSetId}`, `PredictionsVoided {matchId}`.
-- **Consumes:** `MatchFinished`, `MatchResultCorrected`, `MatchCancelled`, `MatchPostponed`, `MatchKickoffChanged`, `MotmResultFinalized` (only if MOTM picks are enabled, DEC-08), `ScoringRuleSetActivated`.
+- **Publishes:** `PredictionSubmitted` (internal analytics), `PredictionsVoided {matchId}`. Scoring records ledger points through the points facade `RecordPredictionPoints` in its own transaction instead of an event (03 §1.7).
+- **Consumes:** `MatchFinished`, `MatchResultCorrected`, `MatchFinalFactsStored` (Man of the Match picks, ADR-0037), `MatchCancelled`, `MatchPostponed`, `MatchKickoffChanged`, `ScoringRuleSetActivated`.
 - **Must not:** write leaderboard rows; trust client time; expose other users' predictions without the policy.
 
 ### 2.5 `motm`
@@ -191,7 +191,7 @@ flowchart TD
 Rules:
 
 1. **No cycles.** The graph above is the whitelist; dependency-cruiser enforces it in CI.
-2. `points → predictions` is the only "pull" edge: the `PredictionsScored` handler pages through `PredictionScoreQuery` instead of carrying thousands of scores in one event payload. (`question-bank` gets answer statistics from the `BattleCompleted` event, never by calling `battles`, because `battles → question-bank` already exists and the reverse edge would be a cycle.)
+2. There is no `points → predictions` edge: `predictions → points` exists for the rule set, so prediction scoring calls `RecordPredictionPoints` directly in the scoring transaction (03 §1.7). (`question-bank` gets answer statistics from the `BattleCompleted` event, never by calling `battles`, because `battles → question-bank` already exists and the reverse edge would be a cycle.)
 3. Reverse reactions go through **events**, never through a new synchronous edge. Example: when a match finishes, `football` does not call `predictions`; it emits `MatchFinished`.
 
 ## 4. Layering and dependency direction
@@ -275,9 +275,10 @@ src/modules/predictions/
 | `MatchFinished` | football | matchId, endedAt, score | predictions (score), motm (open poll) |
 | `MatchResultCorrected` | football | matchId, score, correctedAt | predictions (rescore) |
 | `MatchEndTimeCorrected` | football | matchId, endedAt | motm (adjust window if still open) |
+| `MatchFinalFactsStored` | football | matchId | predictions (score the Man of the Match picks, 03 §1.7) |
 | `MatchPostponed` / `MatchCancelled` | football | matchId, reason | predictions (DEC-24), motm (cancel poll) |
 | `MatchAbandoned` | football | matchId, reason | none yet: predictions wait for a replay, then void (DEC-24) |
-| `PredictionsScored` | predictions | matchId, ruleSetId | points (pull scores, record/supersede) |
+| `PredictionsScored` | predictions | matchId, ruleSetId | not published: the scoring job records ledger points through `RecordPredictionPoints` in the same transaction (03 §1.7) |
 | `PredictionsVoided` | predictions | matchId | points (supersede with zero) |
 | `MotmResultFinalized` | motm | matchId, pollId, winnerPlayerIds | predictions (MOTM picks, DEC-08), points |
 | `QuestionsPublished` | question-bank | batchId, publishedCount | none yet |

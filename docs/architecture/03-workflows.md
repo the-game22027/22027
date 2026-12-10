@@ -136,6 +136,20 @@ Past days of the window show results and the player's own predictions; today and
 
 ---
 
+### 1.7 What P3.2 builds: scoring and ledger points (design 2026-12-11)
+
+Rules (decided): exact score 10, right winner and goal difference 4, right winner only 2, wrong 0; only the highest tier counts and a draw is a winner (DEC-01). The weekly double multiplies the score points by 2 (DEC-104). A right Man of the Match pick adds 5, co-winners included, never doubled (DEC-95). The score is regular time plus extra time, penalty shootouts excluded (DEC-02); `matches.home_score` and `away_score` already hold exactly that.
+
+- **Rule set `PREDICTION`** in `scoring_rule_sets`, written with `predictions:activate-rule-set config/scoring/prediction.json` (same shape as the battle command). The predictions module validates the config: `{ tiers: { exactScore, winnerAndGoalDifference, winnerOnly, wrong }, doubleMultiplier, motmPick }`. No active rule set: nothing is scored and a warning is logged; `predictions:score-match <matchId>` scores it later.
+- **Pure scorer** (`predictions/domain`): `scorePrediction(predicted, finalScore, motmWinnerIds | null, isDouble, rules) → { tier, scorePoints, motmPoints | null, points }`. `motmPoints` is null while the Man of the Match is not decided, 0 for a wrong or missing pick or `NO_RESULT`.
+- **One job scores a match at its current state:** `ScoreMatchPredictions(matchId)`, on queue `predictions`, triggered by `MatchFinished`, `MatchResultCorrected` and `MatchFinalFactsStored` (new football event, written once when the finished match's final facts are stored, so the ratings are final), and by `predictions:score-match <matchId>`. It reads the match from `FootballQuery`, never from the event payload, so events arriving out of order score the latest state. A match that is not `FINISHED` with a score scores nothing. Corrections reuse the rule set of the match's first scoring, so a rule change never rescores silently.
+- **One transaction per page of 1,000 `ACTIVE` predictions** does both writes: it upserts `prediction_scores` (`prediction_id, match_result_version` → `match_id, rule_set_id, tier, score_points, motm_points, points, is_double, calculated_at`) and records the ledger through the points facade `RecordPredictionPoints`. So a score and its points are never out of step. (No `PredictionsScored` event and no pull handler: predictions already depends on points for the rule set, and `points → predictions` would be a module cycle, which `depcheck:boundaries` refuses.)
+- **Ledger entries:** one per non-zero part, category `PREDICTION` (the MOTM points feed the PREDICTIONS board too, so category `MOTM` stays unused): source `PREDICTION_SCORE` or `PREDICTION_MOTM`, `source_id` = the prediction, `source_revision` = the match result version, `occurred_at` = the match's `ended_at`, `context` = `{ matchId, tier, isDouble }`. Current entries of older result versions of the same predictions are superseded in the same transaction, then `PointsRecorded` names the affected users and the existing projection updates the boards. A rerun inserts nothing (unique source key).
+- **Why rescoring is safe:** every run writes absolute values keyed by the result version, so retries, duplicates and late events change nothing, and the newest version always wins.
+- **Ties (DEC-23):** `tiebreak_1` on the PREDICTIONS board = the number of current `EXACT_SCORE` entries in the period; `tiebreak_2` = the earlier `last_scored_at` ranks higher.
+- **API:** the prediction returned by `GET /v1/matches/{id}/prediction` and the prediction week gains `score: { points, breakdown: { tier, scorePoints, motmPoints, isDouble }, ruleSetVersion } | null`.
+- **Not in P3.2:** voiding and carry-over (P3.3, DEC-24), `GET /v1/me/predictions` history (P3.3), rescoring after a rule set change, `MatchEndTimeCorrected` moving points to another period.
+
 ## 2. MOTM workflow
 
 ### 2.1 Poll state machine
