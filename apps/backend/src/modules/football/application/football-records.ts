@@ -36,6 +36,27 @@ export interface MatchRecord {
   readonly awayPenalties: number | null;
 }
 
+/** The stored result of a match as prediction scoring reads it (03 §1.7). */
+export interface MatchResultRecord {
+  readonly status: MatchStatus;
+  readonly homeScore: number | null;
+  readonly awayScore: number | null;
+  readonly resultVersion: number;
+  readonly endedAt: Date | null;
+  readonly hasFinalFacts: boolean;
+}
+
+/** A match ready to score: its final score, result version and Man of the Match winners (03 §1.7). */
+export interface MatchScoringState {
+  readonly matchId: string;
+  /** Null unless the match is FINISHED with a score: then there is nothing to score. */
+  readonly finalScore: { readonly home: number; readonly away: number } | null;
+  readonly resultVersion: number;
+  readonly endedAt: Date | null;
+  /** Null until the final facts are stored; empty when no player has a rating (`NO_RESULT`, ADR-0037). */
+  readonly motmWinnerIds: string[] | null;
+}
+
 /** A team as one provider names it, e.g. `{ provider: 'football-data-org', ref: '64' }`. */
 export interface ProviderTeamRef {
   readonly provider: string;

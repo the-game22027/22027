@@ -1,5 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Transactional } from '@nestjs-cls/transactional';
 import { AppConfig } from '@shared/infrastructure/config';
+import { OutboxWriter } from '@shared/infrastructure/outbox';
 import { CLOCK, type Clock } from '@shared/kernel';
 import { ApplyProviderMatchUpdate } from './apply-provider-match-update';
 import {
@@ -43,6 +45,7 @@ export class MatchFactsSyncService {
     private readonly matches: ApplyProviderMatchUpdate,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly config: AppConfig,
+    private readonly outbox: OutboxWriter,
   ) {}
 
   async run(): Promise<FactsSyncStats> {
@@ -71,14 +74,28 @@ export class MatchFactsSyncService {
     const isFinished = (facts?.match?.status ?? match.status) === 'FINISHED';
     if (facts === null) {
       // No facts from this provider: mark a finished match done so it is not asked again.
-      if (isFinished) await this.facts.saveMatchFacts(match.matchId, emptyFacts(this.clock.now()));
+      if (isFinished) await this.storeFacts(match.matchId, emptyFacts(this.clock.now()));
       return false;
     }
     if (facts.match) {
       await this.matches.apply({ ...facts.match, provider: this.provider.name, refs: match.refs });
     }
-    await this.facts.saveMatchFacts(match.matchId, await this.toStored(match, facts, isFinished));
+    await this.storeFacts(match.matchId, await this.toStored(match, facts, isFinished));
     return true;
+  }
+
+  /** Stores the facts and, the first time they are final, announces it so the Man of the Match picks get scored. */
+  @Transactional()
+  private async storeFacts(matchId: string, facts: MatchFactsToStore): Promise<void> {
+    const { becameFinal } = await this.facts.saveMatchFacts(matchId, facts);
+    if (!becameFinal) return;
+    await this.outbox.write({
+      type: 'MatchFinalFactsStored',
+      version: 1,
+      aggregateType: 'match',
+      aggregateId: matchId,
+      payload: { matchId },
+    });
   }
 
   private async toStored(

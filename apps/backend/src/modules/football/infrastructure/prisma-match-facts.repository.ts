@@ -113,8 +113,9 @@ export class PrismaMatchFactsRepository implements MatchFactsRepository {
   }
 
   @Transactional()
-  async saveMatchFacts(matchId: string, facts: MatchFactsToStore): Promise<void> {
+  async saveMatchFacts(matchId: string, facts: MatchFactsToStore): Promise<{ becameFinal: boolean }> {
     const tx = this.txHost.tx;
+    const before = await tx.match.findUnique({ where: { id: matchId }, select: { factsFinalAt: true } });
     await tx.match.update({
       where: { id: matchId },
       data: {
@@ -143,5 +144,6 @@ export class PrismaMatchFactsRepository implements MatchFactsRepository {
     });
     await tx.matchTeamStat.deleteMany({ where: { matchId } });
     await tx.matchTeamStat.createMany({ data: facts.teamStats.map((stat) => ({ matchId, ...stat })) });
+    return { becameFinal: facts.finalAt !== null && before?.factsFinalAt == null };
   }
 }
