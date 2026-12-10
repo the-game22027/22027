@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import type { Prisma } from '@generated/prisma/client';
+import { Prisma } from '@generated/prisma/client';
 import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastructure/persistence';
 import { ID_GENERATOR, type IdGenerator } from '@shared/kernel';
 import type {
@@ -54,19 +54,14 @@ export class PrismaPointLedgerRepository implements PointLedgerRepository {
     { from, to }: TimeWindow,
   ): Promise<UserPointsSum[]> {
     if (userIds.length === 0) return [];
-    const sums = await this.txHost.tx.pointEntry.groupBy({
-      by: ['userId'],
-      where: {
-        userId: { in: [...userIds] },
-        category,
-        supersededAt: null,
-        occurredAt: { gte: from, ...(to ? { lt: to } : {}) },
-      },
-      _sum: { points: true },
-      _max: { occurredAt: true },
-    });
-    return sums.flatMap(({ userId, _sum, _max }) =>
-      _max.occurredAt ? [{ userId, points: _sum.points ?? 0, lastScoredAt: _max.occurredAt }] : [],
-    );
+    const before = to ? Prisma.sql`AND occurred_at < ${to}` : Prisma.empty;
+    return this.txHost.tx.$queryRaw<UserPointsSum[]>`
+      SELECT user_id::text AS "userId", sum(points)::int AS points, max(occurred_at) AS "lastScoredAt",
+             (count(*) FILTER (WHERE source_type = 'PREDICTION_SCORE' AND context->>'tier' = 'EXACT_SCORE'))::int
+               AS "exactScoreCount"
+      FROM point_entries
+      WHERE user_id = ANY(${[...userIds]}::uuid[]) AND category = ${category}::game_type
+        AND superseded_at IS NULL AND occurred_at >= ${from} ${before}
+      GROUP BY user_id`;
   }
 }

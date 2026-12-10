@@ -137,6 +137,60 @@ describe('leaderboards in the worker', () => {
     expect(await weeklyPoints()).toEqual([]);
   });
 
+  it('orders equal PREDICTIONS totals by exact scores, then by who got there first (DEC-23)', async () => {
+    const [early, late, noExact] = [await createUser(), await createUser(), await createUser()];
+    const ruleSet = await prisma.scoringRuleSet.create({
+      data: {
+        id: ids.next(),
+        gameType: 'PREDICTION',
+        version: 202,
+        name: 'test',
+        config: {},
+        createdAt: new Date(),
+        createdBy: 'test',
+      },
+    });
+    const later = new Date(new Date(ENDED_AT).getTime() + 3_600_000);
+    const entry = (userId: string, points: number, tier: string, occurredAt: Date) => ({
+      id: ids.next(),
+      userId,
+      category: 'PREDICTION' as const,
+      sourceType: 'PREDICTION_SCORE',
+      sourceId: ids.next(),
+      sourceRevision: 1,
+      ruleSetId: ruleSet.id,
+      points,
+      occurredAt,
+      context: { tier },
+    });
+    await prisma.pointEntry.createMany({
+      data: [
+        entry(early, 10, 'EXACT_SCORE', new Date(ENDED_AT)),
+        entry(late, 10, 'EXACT_SCORE', later),
+        entry(noExact, 4, 'WINNER_AND_GOAL_DIFFERENCE', new Date(ENDED_AT)),
+        entry(noExact, 4, 'WINNER_AND_GOAL_DIFFERENCE', new Date(ENDED_AT)),
+        entry(noExact, 2, 'WINNER_ONLY', new Date(ENDED_AT)),
+      ],
+    });
+    await moduleRef.get(UpdateLeaderboards).updateLeaderboardsForRecordedPoints({
+      userIds: [early, late, noExact],
+      categories: ['PREDICTION'],
+      occurredAtMin: new Date(ENDED_AT),
+      occurredAtMax: later,
+    });
+
+    const weekly = await prisma.leaderboardEntry.findMany({
+      where: { userId: { in: [early, late, noExact] }, period: { kind: 'WEEKLY', category: 'PREDICTIONS' } },
+      orderBy: [{ points: 'desc' }, { tiebreak1: 'desc' }, { tiebreak2: 'desc' }, { userId: 'asc' }],
+    });
+    expect(weekly.map((row) => row.userId)).toEqual([early, late, noExact]);
+    expect(weekly.map((row) => [Number(row.points), Number(row.tiebreak1)])).toEqual([
+      [10, 1],
+      [10, 1],
+      [10, 0],
+    ]);
+  });
+
   it('gives MOTM points no board (DEC-08)', async () => {
     const player = await createUser();
     await moduleRef.get(UpdateLeaderboards).updateLeaderboardsForRecordedPoints({

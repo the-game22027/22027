@@ -43,12 +43,17 @@ describe('scoring rule sets', () => {
   });
 
   it('lets only one of two parallel activations take a version', async () => {
+    const { _max } = await prisma.scoringRuleSet.aggregate({
+      where: { gameType: 'PREDICTION' },
+      _max: { version: true },
+    });
+    const highest = _max.version ?? 0;
     const results = await Promise.all([
       ruleSets.activateRuleSet('PREDICTION', 'a', { points: 'a' }, 'test'),
       ruleSets.activateRuleSet('PREDICTION', 'b', { points: 'b' }, 'test'),
     ]);
 
-    expect(results.map((result) => result.version).sort()).toEqual([1, 2]);
+    expect(results.map((result) => result.version).sort((a, b) => a - b)).toEqual([highest + 1, highest + 2]);
     expect(await prisma.scoringRuleSet.count({ where: { gameType: 'PREDICTION', status: 'ACTIVE' } })).toBe(1);
   });
 });

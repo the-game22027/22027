@@ -32,4 +32,6 @@ export interface UserPointsSum {
   userId: string;
   points: number;
   lastScoredAt: Date;
+  /** Current entries for an exact score prediction: the PREDICTIONS board's first tie-breaker (DEC-23). */
+  exactScoreCount: number;
 }
