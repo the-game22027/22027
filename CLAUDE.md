@@ -183,6 +183,7 @@ Scoring rule sets (from `apps/backend`; a battle keeps the rule set active when 
 
 ```bash
 npm run cli -- battles:activate-rule-set config/scoring/battle.dev.json   # BATTLE leaderboard points; same config again = no-op; devOnly refused in production
+npm run cli -- predictions:activate-rule-set config/scoring/prediction.json   # PREDICTION points (DEC-01, DEC-95, DEC-104); a match keeps the rule set of its first scoring (03 §1.7)
 ```
 
 Knowledge base pipeline (from `data/`; Python 3.12+, writes to the `football_kb` database, `FOOTBALL_KB_URL` overrides the default local URL):
