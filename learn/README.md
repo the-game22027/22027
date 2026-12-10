@@ -257,3 +257,5 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/consume-keyboard-insets-once](mobile/consume-keyboard-insets-once.md) | M2 | Only one layer should subtract `viewInsets.bottom`, then call `MediaQuery.removeViewInsets` for descendants |
 | [devops/single-process-paas-and-custom-ca-tls](devops/single-process-paas-and-custom-ca-tls.md) | Ops | Combine API + worker inside a 512 MB PaaS container and strip `sslmode` when passing a custom CA cert to `pg` |
 | [devops/build-in-ci-stream-to-small-vm](devops/build-in-ci-stream-to-small-vm.md) | Ops | Build the Docker image in CI, stream it over SSH to a 1 GB VM, swap only `backend`, and check HTTPS readiness |
+| [backend/score-the-current-state](backend/score-the-current-state.md) | P3.2 | The job reads the latest state and writes absolute rows per version; newer versions supersede older ones |
+| [database/stale-run-guard](database/stale-run-guard.md) | P3.2 | Advisory lock per key + "a newer version is already written" check, so a slow run cannot overwrite a newer one |
