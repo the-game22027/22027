@@ -22,8 +22,8 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
       <h2 style="margin: 0; font-size: 15px; font-weight: 600">طول الماتش</h2>
       <div role="radiogroup" aria-label="طول الماتش" style="display: flex; gap: 8px">
         <sc-for list="{{ lengths }}" as="length" hint-placeholder-count="3">
-          <button type="button" role="radio" aria-checked="{{ length.selected }}" onClick="{{ length.pick }}" style="flex: 1; min-height: 64px; border-radius: 14px; border: 1.5px solid {{ length.edge }}; background: #0E1B14; color: #F3F6EF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: inherit; cursor: pointer">
-            <span style="font-size: 14px; font-weight: 600">{{ length.name }}</span>
+          <button type="button" role="radio" aria-checked="{{ length.selected }}" onClick="{{ length.pick }}" style="flex: 1; min-height: 64px; border-radius: 14px; border: 1.5px solid {{ length.edge }}; background: {{ length.background }}; color: #F3F6EF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: inherit; cursor: pointer">
+            <span style="font-size: 14px; font-weight: 600; color: {{ length.titleColor }}">{{ length.name }}</span>
             <span style="font-size: 12px; color: #93A89A">{{ length.hint }}</span>
           </button>
         </sc-for>
@@ -86,7 +86,7 @@ a{color:#FFB21A}a:hover{color:#FFC54D}
 
     <section aria-label="المستوى" style="display: flex; flex-direction: column; gap: 10px">
       <h2 style="margin: 0; font-size: 15px; font-weight: 600">المستوى</h2>
-      <div role="radiogroup" aria-label="المستوى" style="display: flex; padding: 4px; border-radius: 999px; background: #15261C">
+      <div role="radiogroup" aria-label="المستوى" style="display: flex; padding: 4px; border-radius: 999px; background: #0E1B14; border: 1px solid rgba(238,243,234,0.10)">
         <sc-for list="{{ levels }}" as="level" hint-placeholder-count="4">
           <button type="button" role="radio" aria-checked="{{ level.selected }}" onClick="{{ level.pick }}" style="flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: {{ level.background }}; color: {{ level.color }}; font: 600 13px 'Readex Pro', sans-serif; cursor: pointer">{{ level.name }}</button>
         </sc-for>
@@ -164,6 +164,8 @@ class Component extends DCLogic {
         hint: lengthNames[key][1],
         selected: key === now.length ? 'true' : 'false',
         edge: key === now.length ? '#FFB21A' : 'rgba(238,243,234,0.10)',
+        background: key === now.length ? 'rgba(255,178,26,0.14)' : '#0E1B14',
+        titleColor: key === now.length ? '#FFB21A' : '#F3F6EF',
         pick: () => set({ length: key, segments: now.segments.map((s) => ({ game: s.game, rounds: this.roundsFor(s.game, key) })) }),
       })),
       segments,

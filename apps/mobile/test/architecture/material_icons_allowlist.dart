@@ -33,7 +33,6 @@ const materialIconAllowlist = <String, Set<String>>{
   'lib/features/server_status/presentation/views': {
     'server_status_screen.dart',
   },
-  'lib/features/settings/presentation/widgets': {'settings_link_row.dart'},
   'lib/features/social/presentation/widgets': {
     'friend_search_input.dart',
     'incoming_friend_request_row.dart',

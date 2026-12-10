@@ -159,6 +159,7 @@ class _AccountGroup extends StatelessWidget {
                 SettingsLinkRow(
                   key: const Key('settings-sign-out'),
                   label: l10n.settingsSignOutRow,
+                  showChevron: false,
                   onTap: onSignOut,
                 ),
                 const _SettingsRowDivider(),
@@ -166,6 +167,7 @@ class _AccountGroup extends StatelessWidget {
                   key: const Key('settings-delete-account'),
                   label: l10n.settingsDeleteAccountRow,
                   labelColor: NightMatchColors.wrong,
+                  showChevron: false,
                   onTap: onDeleteAccount,
                 ),
               ],
