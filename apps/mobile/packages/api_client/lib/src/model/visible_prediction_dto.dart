@@ -37,7 +37,7 @@ class VisiblePredictionDto {
   @JsonKey(name: r'picks', required: true, includeIfNull: false)
   final List<PredictionPickDto> picks;
 
-  /// null until prediction scoring exists (P3.2).
+  /// null until the match is scored after the final whistle (03 §1.7).
   @JsonKey(name: r'score', required: true, includeIfNull: true)
   final PredictionScoreDto? score;
 

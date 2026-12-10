@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:api_client/src/model/prediction_pick_dto.dart';
+import 'package:api_client/src/model/prediction_score_breakdown_dto.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -31,6 +32,8 @@ class PredictionDto {
 
     required this.revision,
 
+    this.score,
+
     required this.status,
 
     required this.updatedAt,
@@ -55,6 +58,10 @@ class PredictionDto {
   @JsonKey(name: r'revision', required: true, includeIfNull: false)
   final num revision;
 
+  /// null until the match is scored after the final whistle (03 §1.7). Optional, so clients built against an older backend still read it.
+  @JsonKey(name: r'score', required: false, includeIfNull: false)
+  final PredictionScoreBreakdownDto? score;
+
   @JsonKey(
     name: r'status',
     required: true,
@@ -76,6 +83,7 @@ class PredictionDto {
           other.matchId == matchId &&
           other.picks == picks &&
           other.revision == revision &&
+          other.score == score &&
           other.status == status &&
           other.updatedAt == updatedAt;
 
@@ -87,6 +95,7 @@ class PredictionDto {
       matchId.hashCode +
       picks.hashCode +
       revision.hashCode +
+      (score == null ? 0 : score.hashCode) +
       status.hashCode +
       updatedAt.hashCode;
 

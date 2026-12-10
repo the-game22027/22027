@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **matchId** | **String** |  | 
 **picks** | [**List&lt;PredictionPickDto&gt;**](PredictionPickDto.md) |  | 
 **revision** | **num** |  | 
+**score** | [**PredictionScoreBreakdownDto**](PredictionScoreBreakdownDto.md) | null until the match is scored after the final whistle (03 §1.7). Optional, so clients built against an older backend still read it. | [optional] 
 **status** | **String** |  | 
 **updatedAt** | **String** |  | 
 

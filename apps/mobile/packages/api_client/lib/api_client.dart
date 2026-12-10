@@ -74,6 +74,7 @@ export 'package:api_client/src/model/play_state_battle_dto.dart';
 export 'package:api_client/src/model/play_state_dto.dart';
 export 'package:api_client/src/model/prediction_dto.dart';
 export 'package:api_client/src/model/prediction_pick_dto.dart';
+export 'package:api_client/src/model/prediction_score_breakdown_dto.dart';
 export 'package:api_client/src/model/prediction_score_dto.dart';
 export 'package:api_client/src/model/prediction_week_day_dto.dart';
 export 'package:api_client/src/model/prediction_week_dto.dart';

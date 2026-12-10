@@ -19,6 +19,8 @@ abstract class _$PredictionDtoCWProxy {
 
   PredictionDto revision(num revision);
 
+  PredictionDto score(PredictionScoreBreakdownDto? score);
+
   PredictionDto status(PredictionDtoStatusEnum status);
 
   PredictionDto updatedAt(String updatedAt);
@@ -36,6 +38,7 @@ abstract class _$PredictionDtoCWProxy {
     String matchId,
     List<PredictionPickDto> picks,
     num revision,
+    PredictionScoreBreakdownDto? score,
     PredictionDtoStatusEnum status,
     String updatedAt,
   });
@@ -66,6 +69,9 @@ class _$PredictionDtoCWProxyImpl implements _$PredictionDtoCWProxy {
   PredictionDto revision(num revision) => this(revision: revision);
 
   @override
+  PredictionDto score(PredictionScoreBreakdownDto? score) => this(score: score);
+
+  @override
   PredictionDto status(PredictionDtoStatusEnum status) => this(status: status);
 
   @override
@@ -85,6 +91,7 @@ class _$PredictionDtoCWProxyImpl implements _$PredictionDtoCWProxy {
     Object? matchId = const $CopyWithPlaceholder(),
     Object? picks = const $CopyWithPlaceholder(),
     Object? revision = const $CopyWithPlaceholder(),
+    Object? score = const $CopyWithPlaceholder(),
     Object? status = const $CopyWithPlaceholder(),
     Object? updatedAt = const $CopyWithPlaceholder(),
   }) {
@@ -113,6 +120,10 @@ class _$PredictionDtoCWProxyImpl implements _$PredictionDtoCWProxy {
           ? _value.revision
           // ignore: cast_nullable_to_non_nullable
           : revision as num,
+      score: score == const $CopyWithPlaceholder()
+          ? _value.score
+          // ignore: cast_nullable_to_non_nullable
+          : score as PredictionScoreBreakdownDto?,
       status: status == const $CopyWithPlaceholder()
           ? _value.status
           // ignore: cast_nullable_to_non_nullable
@@ -162,6 +173,12 @@ PredictionDto _$PredictionDtoFromJson(Map<String, dynamic> json) =>
               .toList(),
         ),
         revision: $checkedConvert('revision', (v) => v as num),
+        score: $checkedConvert(
+          'score',
+          (v) => v == null
+              ? null
+              : PredictionScoreBreakdownDto.fromJson(v as Map<String, dynamic>),
+        ),
         status: $checkedConvert(
           'status',
           (v) => $enumDecode(
@@ -183,6 +200,7 @@ Map<String, dynamic> _$PredictionDtoToJson(PredictionDto instance) =>
       'matchId': instance.matchId,
       'picks': instance.picks.map((e) => e.toJson()).toList(),
       'revision': instance.revision,
+      'score': ?instance.score?.toJson(),
       'status': _$PredictionDtoStatusEnumEnumMap[instance.status]!,
       'updatedAt': instance.updatedAt,
     };
