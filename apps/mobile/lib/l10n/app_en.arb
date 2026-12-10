@@ -62,7 +62,7 @@
   "unknownDevice": "Unknown device",
   "revokeSessionTooltip": "Sign out this device",
   "revokeSessionConfirmTitle": "Sign out this device?",
-  "revokeSessionConfirmBody": "It will have to sign in again.",
+  "revokeSessionConfirmBody": "This device will need to sign in again.",
   "cancelButton": "Cancel",
   "deleteAccountTitle": "Delete account",
   "deleteAccountConfirmBody": "This signs you out on every device. Your account is deleted after a waiting period; signing in again before then cancels the deletion.",
@@ -133,7 +133,7 @@
   "accountLinkedAccountsLabel": "Linked accounts",
   "accountLinkedAccountsNone": "None",
   "accountManageSectionTitle": "Account",
-  "accountOfflineBanner": "Offline.. trying to reconnect",
+  "accountOfflineBanner": "Offline… trying to reconnect",
   "accountSessionsEmptyMessage": "There are no active signed-in devices to show right now.",
   "accountSessionsEmptyTitle": "No devices",
   "accountSettingsTooltip": "Settings",
@@ -168,7 +168,7 @@
       }
     }
   },
-  "friendsOfflineBanner": "Offline.. trying to reconnect",
+  "friendsOfflineBanner": "Offline… trying to reconnect",
   "friendsPendingReply": "Waiting for reply",
   "friendsPlayWithButton": "Play with",
   "friendsRemoveButton": "Remove friend",
@@ -289,7 +289,7 @@
   "@playAuctionName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playAuctionStep1": "A list of players, and you take turns bidding: I know 4.. 5..",
+  "playAuctionStep1": "A list of players, and you take turns bidding: I know 4… 5…",
   "@playAuctionStep1": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -301,7 +301,7 @@
   "@playAuctionStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playAuctionTagline": "Bid how many names you know.. then prove it",
+  "playAuctionTagline": "Bid how many names you know… then prove it",
   "@playAuctionTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -329,7 +329,7 @@
   "@playBridgeStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playBridgeTagline": "A line between two clubs.. for a player who scored against both",
+  "playBridgeTagline": "A line between two clubs… for a player who scored against both",
   "@playBridgeTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -349,11 +349,11 @@
   "@playBuzzerStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playBuzzerTagline": "Clues appear one by one.. buzz first and type the player",
+  "playBuzzerTagline": "Clues appear one by one… buzz first and type the player",
   "@playBuzzerTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playCardHookAuction": "Bid on how many names.. then prove it",
+  "playCardHookAuction": "Bid on how many names… then prove it",
   "@playCardHookAuction": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
@@ -361,7 +361,7 @@
   "@playCardHookBridge": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
-  "playCardHookBuzzer": "Clues appear one by one.. buzz first",
+  "playCardHookBuzzer": "Clues appear one by one… buzz first",
   "@playCardHookBuzzer": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
@@ -369,23 +369,23 @@
   "@playCardHookExclusive": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playCardHookGrid": "Each cell is two clubs.. a player for both",
+  "playCardHookGrid": "Each cell is two clubs… a player for both",
   "@playCardHookGrid": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
-  "playCardHookHex": "A cell, a letter.. reach the other side",
+  "playCardHookHex": "A cell, a letter… reach the other side",
   "@playCardHookHex": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
-  "playCardHookHighPress": "Condition cards pile up.. raise or challenge",
+  "playCardHookHighPress": "Condition cards pile up… raise or challenge",
   "@playCardHookHighPress": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
-  "playCardHookImposter": "Everyone knows the player.. except one",
+  "playCardHookImposter": "Everyone knows the player… except one",
   "@playCardHookImposter": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
-  "playCardHookLineup": "A famous lineup.. with a fake in it",
+  "playCardHookLineup": "A famous lineup… with a fake in it",
   "@playCardHookLineup": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
@@ -405,7 +405,7 @@
   "@playCardHookThread": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
-  "playCardHookVault": "4 numbers = the code.. open it first",
+  "playCardHookVault": "4 numbers = the code… open it first",
   "@playCardHookVault": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
@@ -413,7 +413,7 @@
   "@playCardHookWhoHolds": {
     "description": "Play home: short hook under Who Holds."
   },
-  "playCardHookWhoIsPlayer": "Facts one by one.. guess before your rival",
+  "playCardHookWhoIsPlayer": "Facts one by one… guess before your rival",
   "@playCardHookWhoIsPlayer": {
     "description": "Play home: the short line on a game card (artboard PlayHomeNext)."
   },
@@ -447,7 +447,7 @@
   "@playExclusiveStep2": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playExclusiveStep3": "«Got you»: guess a name a friend wrote and burn their exclusive.",
+  "playExclusiveStep3": "\"Got you\": guess a name a friend wrote and burn their exclusive.",
   "@playExclusiveStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -487,7 +487,7 @@
   "@playGridStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playGridTagline": "Each square is two clubs.. name a player of both",
+  "playGridTagline": "Each square is two clubs… name a player of both",
   "@playGridTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -511,7 +511,7 @@
   "@playHexStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playHexTagline": "A letter in each cell.. answer to take it and cross the board",
+  "playHexTagline": "A letter in each cell… answer to take it and cross the board",
   "@playHexTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -519,7 +519,7 @@
   "@playHighPressName": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playHighPressStep1": "On your turn add a condition card: \"African\", \"played for Chelsea\".. and the pot grows.",
+  "playHighPressStep1": "On your turn add a condition card: \"African\", \"played for Chelsea\"… and the pot grows.",
   "@playHighPressStep1": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -531,7 +531,7 @@
   "@playHighPressStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playHighPressTagline": "Condition cards stack up.. add one or call the bluff",
+  "playHighPressTagline": "Condition cards stack up… add one or call the bluff",
   "@playHighPressTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -555,7 +555,7 @@
   "@playImposterStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playImposterTagline": "Everyone knows the player.. except one",
+  "playImposterTagline": "Everyone knows the player… except one",
   "@playImposterTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -575,7 +575,7 @@
   "@playLineupStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playLineupTagline": "A famous lineup.. with a fake in it",
+  "playLineupTagline": "A famous lineup… with a fake in it",
   "@playLineupTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -595,7 +595,7 @@
   "@playMinesStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playMinesTagline": "Bury mines in the list.. then take turns naming",
+  "playMinesTagline": "Bury mines in the list… then take turns naming",
   "@playMinesTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -644,7 +644,7 @@
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
   "playRandomRankedChip": "Counts for the ranking",
-  "playRandomMatchBody": "3 segments from the games below, against a real player.. or a bot if nobody is around.",
+  "playRandomMatchBody": "3 segments from the games below, against a real player… or a bot if nobody is around.",
   "@playRandomMatchBody": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -724,7 +724,7 @@
   "@playVaultStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playVaultTagline": "4 questions with number answers = the code.. open it first",
+  "playVaultTagline": "4 questions with number answers = the code… open it first",
   "@playVaultTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -764,7 +764,7 @@
   "@playWhoIsPlayerStep3": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
-  "playWhoIsPlayerTagline": "Facts about a player, bit by bit.. name him before your opponent",
+  "playWhoIsPlayerTagline": "Facts about a player, bit by bit… name him before your opponent",
   "@playWhoIsPlayerTagline": {
     "description": "Arena (orchestrator's play block, screens-plan §4)."
   },
@@ -819,7 +819,7 @@
       "pot": { "type": "int" }
     }
   },
-  "highPressExamplesEmpty": "Nobody else fitted.. razor-thin stack",
+  "highPressExamplesEmpty": "Nobody else fitted… razor-thin stack",
   "highPressExamplesTitle": "Could also fit",
   "highPressGroupClub": "Club",
   "highPressGroupEra": "Era",
@@ -874,7 +874,7 @@
   "@highPressProveChallengedTitle": {
     "placeholders": { "rival": { "type": "String" } }
   },
-  "highPressProveClaimTitle": "You claimed it.. show us",
+  "highPressProveClaimTitle": "You claimed it… show us",
   "highPressProvePlaceholder": "Type player name",
   "highPressProvePrompt": "A player who fits every card",
   "highPressProveSend": "Prove",
@@ -888,7 +888,7 @@
   "highPressResultMyTimeoutWhy": "Didn't stack or challenge in time",
   "highPressResultNoNameWhy": "Time ran out without a name",
   "highPressResultProvenByMe": "Proven! Pot is yours",
-  "highPressResultProvenByRival": "{rival} proved it.. takes the pot",
+  "highPressResultProvenByRival": "{rival} proved it… takes the pot",
   "@highPressResultProvenByRival": {
     "placeholders": { "rival": { "type": "String" } }
   },
@@ -896,11 +896,11 @@
   "@highPressResultRivalClaimWon": {
     "placeholders": { "rival": { "type": "String" } }
   },
-  "highPressResultRivalFailed": "{rival} missed.. pot is yours",
+  "highPressResultRivalFailed": "{rival} missed… pot is yours",
   "@highPressResultRivalFailed": {
     "placeholders": { "rival": { "type": "String" } }
   },
-  "highPressResultRivalTimeout": "{rival} froze.. pot is yours",
+  "highPressResultRivalTimeout": "{rival} froze… pot is yours",
   "@highPressResultRivalTimeout": {
     "placeholders": { "rival": { "type": "String" } }
   },
@@ -909,7 +909,7 @@
   "@highPressRivalProveChallengedTitle": {
     "placeholders": { "rival": { "type": "String" } }
   },
-  "highPressRivalProveClaimTitle": "{rival} claimed they know",
+  "highPressRivalProveClaimTitle": "{rival} claimed they know one",
   "@highPressRivalProveClaimTitle": {
     "placeholders": { "rival": { "type": "String" } }
   },
@@ -921,7 +921,7 @@
     }
   },
   "highPressRivalTurnBody": "Either stacks a card to raise the pot or calls \"Prove it!\" on yours. Their hand is hidden.",
-  "highPressRivalTurnTitle": "{rival} is choosing from their cards..",
+  "highPressRivalTurnTitle": "{rival} is choosing from their cards…",
   "@highPressRivalTurnTitle": {
     "placeholders": { "rival": { "type": "String" } }
   },
@@ -945,7 +945,7 @@
     "placeholders": { "name": { "type": "String" } }
   },
   "lineupFakeTag": "Fake",
-  "lineupFeedAccusedWrongByMe": "Wrong accusation.. real starter · −{penalty}",
+  "lineupFeedAccusedWrongByMe": "Wrong accusation… real starter · −{penalty}",
   "@lineupFeedAccusedWrongByMe": {
     "placeholders": { "penalty": { "type": "int" } }
   },
@@ -959,8 +959,8 @@
   "lineupFeedAlreadyTaken": "Already placed",
   "lineupFeedAlreadyTried": "You already tried that name",
   "lineupFeedHintsOut": "First letter of every empty slot revealed",
-  "lineupFeedLockedOut": "Still locked out.. wait a moment",
-  "lineupFeedOpening": "Type any starter from the XI.. first to name them takes the spot",
+  "lineupFeedLockedOut": "Still locked out… wait a moment",
+  "lineupFeedOpening": "Type any starter from the XI… first to name them takes the spot",
   "lineupFeedPlacedByMe": "You placed {player} · +{points}",
   "@lineupFeedPlacedByMe": {
     "placeholders": {
@@ -1022,7 +1022,7 @@
   "lineupHintsOut": "Letters shown",
   "lineupHintsScheduled": "Letters at 0:30",
   "lineupLockedButton": "Locked",
-  "lineupLockedPrompt": "Locked out.. wrong name",
+  "lineupLockedPrompt": "Locked out… wrong name",
   "lineupMissedNames": "Missed: {names}",
   "@lineupMissedNames": {
     "placeholders": { "names": { "type": "String" } }
@@ -1069,7 +1069,7 @@
   },
   "lineupSegmentWon": "Won segment",
   "lineupSendButton": "Send",
-  "lineupShownHeading": "Two starters.. and one fake",
+  "lineupShownHeading": "Two starters… and one fake",
   "lineupStarterTag": "Starter",
   "lineupTeamHeading": "{team} XI",
   "@lineupTeamHeading": {
@@ -1108,7 +1108,7 @@
   "@lineupListSeparator": {
     "description": "Between the entries of a list written in one line."
   },
-  "matchesCardCancelledFooter": "Match cancelled.. prediction voided",
+  "matchesCardCancelledFooter": "Match cancelled… prediction voided",
   "@matchesCardCancelledFooter": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."
   },
@@ -1147,7 +1147,7 @@
       }
     }
   },
-  "matchesCardOpenFooter": "Tap + to predict.. saves automatically",
+  "matchesCardOpenFooter": "Tap + to predict… saves automatically",
   "@matchesCardOpenFooter": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."
   },
@@ -1216,7 +1216,7 @@
   "@matchesDetailsBackTooltip": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."
   },
-  "matchesEmptyDayBody": "You can still play.. a quick trivia battle.",
+  "matchesEmptyDayBody": "You can still play… a quick trivia battle.",
   "@matchesEmptyDayBody": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."
   },
@@ -1234,7 +1234,7 @@
   },
   "matchesFilterAll": "All",
   "matchesFilterPillAll": "All leagues",
-  "matchesFilterPillMany": "{count} leagues",
+  "matchesFilterPillMany": "{count, plural, =1{1 league} other{{count} leagues}}",
   "@matchesFilterPillMany": {"placeholders": {"count": {"type": "int"}}},
   "matchesFilterPillLabel": "Filter leagues",
   "matchesWeekBarLabel": "The week",
@@ -1246,7 +1246,7 @@
   "matchesSheetHint": "Pick one league or more. The numbers are the matches on this day.",
   "matchesSheetApplyAll": "Show all leagues",
   "matchesSheetApplyOne": "Show 1 league",
-  "matchesSheetApplyMany": "Show {count} leagues",
+  "matchesSheetApplyMany": "{count, plural, =1{Show 1 league} other{Show {count} leagues}}",
   "@matchesSheetApplyMany": {"placeholders": {"count": {"type": "int"}}},
   "@matchesFilterAll": {
     "description": "Matches (Carbon's matches block, screens-plan §4)."
@@ -1317,7 +1317,7 @@
       "col": { "type": "String" }
     }
   },
-  "gridMissHeadline": "{who} said {answer}.. wrong",
+  "gridMissHeadline": "{who} said {answer}… wrong",
   "@gridMissHeadline": {
     "placeholders": {
       "who": { "type": "String" },
@@ -1332,7 +1332,7 @@
   "@gridMissTimeoutHeadline": {
     "placeholders": { "who": { "type": "String" } }
   },
-  "gridMyMissHeadline": "Your answer {answer}.. wrong",
+  "gridMyMissHeadline": "Your answer {answer}… wrong",
   "@gridMyMissHeadline": {
     "placeholders": { "answer": { "type": "String" } }
   },
@@ -1441,7 +1441,7 @@
       }
     }
   },
-  "minesBannerOwnMineBody": "The server rejected it silently.. your clock is still running, name another player.",
+  "minesBannerOwnMineBody": "The server rejected it silently… your clock is still running, name another player.",
   "@minesBannerOwnMineBody": {
     "description": "Body of banner when you name your own live mine."
   },
@@ -1523,7 +1523,7 @@
       }
     }
   },
-  "minesBannerTimeoutTitle": "Time's up.. you lost a heart",
+  "minesBannerTimeoutTitle": "Time's up… you lost a heart",
   "@minesBannerTimeoutTitle": {
     "description": "Headline of timeout banner."
   },
@@ -1551,7 +1551,7 @@
   "@minesBuryAllDoneTitle": {
     "description": "Headline shown after you finish burying all your mines."
   },
-  "minesBuryBadge": "Bury {count} mines in secret",
+  "minesBuryBadge": "{count, plural, =1{Bury 1 mine in secret} other{Bury {count} mines in secret}}",
   "@minesBuryBadge": {
     "description": "Top pill during Mines burying phase.",
     "placeholders": {
@@ -1586,7 +1586,7 @@
   "@minesBuryHiddenTag": {
     "description": "Lock caption on the buried mines card."
   },
-  "minesBuryHint": "Pick tricky names.. if your rival says one, boom",
+  "minesBuryHint": "Pick tricky names… if your rival says one, boom",
   "@minesBuryHint": {
     "description": "Subtitle under the category during burying."
   },
@@ -1644,7 +1644,7 @@
   "@minesBuryWrongBody": {
     "description": "Alert body when a buried name is not in the category."
   },
-  "minesBuryWrongTries": "Wrong left: {left}",
+  "minesBuryWrongTries": "Mistakes left: {left}",
   "@minesBuryWrongTries": {
     "description": "Remaining wrong bury attempts pill.",
     "placeholders": {
@@ -1653,7 +1653,7 @@
       }
     }
   },
-  "minesBuryWrongTriesOfMax": "Wrong left: {left}/{max}",
+  "minesBuryWrongTriesOfMax": "Mistakes left: {left}/{max}",
   "@minesBuryWrongTriesOfMax": {
     "description": "Wrong bury tries left out of the server's maximum (burying.maxWrongTries).",
     "placeholders": {
@@ -1805,7 +1805,7 @@
   "@minesFeedTitle": {
     "description": "Header of the Mines round answers feed."
   },
-  "minesFeedUnknownPlayer": "Unaccepted name",
+  "minesFeedUnknownPlayer": "Name not accepted",
   "@minesFeedUnknownPlayer": {
     "description": "Feed row title when server hides the wrong player's name."
   },
@@ -2008,7 +2008,7 @@
   "@networkSearchPlaceholder": {
     "description": "Placeholder text inside the Discover tab search field."
   },
-  "networkSubtitle": "New people to play with.. accept them and they join your Squad",
+  "networkSubtitle": "New people to play with… accept them and they join your Squad",
   "@networkSubtitle": {
     "description": "Subtitle under the Discover tab headline."
   },
@@ -2096,7 +2096,7 @@
   "@onboardingBattleVerdictRight": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingBattleVerdictWrong": "Wrong.. try again. (Typos are accepted too)",
+  "onboardingBattleVerdictWrong": "Wrong… try again. (Typos are accepted too)",
   "@onboardingBattleVerdictWrong": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
@@ -2160,7 +2160,7 @@
   "@onboardingPredictHintOpen": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
-  "onboardingPredictHintSaved": "Saved.. hidden from friends until kickoff",
+  "onboardingPredictHintSaved": "Saved… hidden from friends until kickoff",
   "@onboardingPredictHintSaved": {
     "description": "Onboarding (Carbon's onboarding block, screens-plan §4)."
   },
@@ -2342,7 +2342,7 @@
   "battleExitStayButton": "Keep playing",
   "battleExitGoButton": "Leave",
   "rpsTitle": "Who starts?",
-  "rpsSubtitle": "Rock, paper, scissors.. the winner plays first.",
+  "rpsSubtitle": "Rock, paper, scissors… the winner plays first.",
   "rpsRock": "Rock",
   "rpsPaper": "Paper",
   "rpsScissors": "Scissors",
@@ -2618,7 +2618,7 @@
   "@roomLobbyTitle": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
-  "roomNoPointsNote": "Rooms earn no ranking points.. just play with friends.",
+  "roomNoPointsNote": "Rooms earn no ranking points… just play with friends.",
   "@roomNoPointsNote": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
@@ -2647,7 +2647,7 @@
       }
     }
   },
-  "roomRoundsCount": "{count} rounds",
+  "roomRoundsCount": "{count, plural, =1{1 round} other{{count} rounds}}",
   "@roomRoundsCount": {
     "description": "Arena (orchestrator's room block, screens-plan §4).",
     "placeholders": {
@@ -2814,7 +2814,7 @@
   "@roomUnitWhoIsPlayer": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
-  "roomWaitingForHost": "Waiting for {name} to start the match..",
+  "roomWaitingForHost": "Waiting for {name} to start the match…",
   "@roomWaitingForHost": {
     "description": "Arena (orchestrator's room block, screens-plan §4).",
     "placeholders": {
@@ -2863,7 +2863,7 @@
   "@battleBuzzerMyTimedOut": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
-  "battleBuzzerMyWrong": "You said {answer}.. wrong",
+  "battleBuzzerMyWrong": "You said {answer}… wrong",
   "@battleBuzzerMyWrong": {
     "description": "Arena (orchestrator's room block, screens-plan §4).",
     "placeholders": {
@@ -2916,7 +2916,7 @@
   "@battleBuzzerRight": {
     "description": "Arena (orchestrator's room block, screens-plan §4)."
   },
-  "battleBuzzerRivalBuzzed": "{name} buzzed.. typing",
+  "battleBuzzerRivalBuzzed": "{name} buzzed… typing",
   "@battleBuzzerRivalBuzzed": {
     "description": "Arena (orchestrator's room block, screens-plan §4).",
     "placeholders": {
@@ -2947,7 +2947,7 @@
       }
     }
   },
-  "battleBuzzerRivalTimedOut": "{name} buzzed.. and ran out of time",
+  "battleBuzzerRivalTimedOut": "{name} buzzed… and ran out of time",
   "@battleBuzzerRivalTimedOut": {
     "description": "Arena (orchestrator's room block, screens-plan §4).",
     "placeholders": {
@@ -2956,7 +2956,7 @@
       }
     }
   },
-  "battleBuzzerRivalWrong": "{name} buzzed and said {answer}.. wrong",
+  "battleBuzzerRivalWrong": "{name} buzzed and said {answer}… wrong",
   "@battleBuzzerRivalWrong": {
     "description": "Arena (orchestrator's room block, screens-plan §4).",
     "placeholders": {
@@ -2968,7 +2968,7 @@
       }
     }
   },
-  "battleBuzzerRivalWrongNoAnswer": "{name} buzzed.. and got it wrong",
+  "battleBuzzerRivalWrongNoAnswer": "{name} buzzed… and got it wrong",
   "@battleBuzzerRivalWrongNoAnswer": {
     "description": "Arena (orchestrator's room block, screens-plan §4).",
     "placeholders": {
@@ -3129,7 +3129,7 @@
       }
     }
   },
-  "battleSearchingBotNow": "Nobody around right now.. a bot is ready",
+  "battleSearchingBotNow": "Nobody around right now… a bot is ready",
   "@battleSearchingBotNow": {
     "description": "Match flow (orchestrator's battle block, screens-plan §4)."
   },
@@ -3247,7 +3247,7 @@
     }
   },
   "vaultLockedHint": "No hint tells you which number is wrong. The next lockout is longer.",
-  "vaultLockedTitle": "Wrong code.. the vault locked",
+  "vaultLockedTitle": "Wrong code… the vault locked",
   "vaultMoreLeakIn": "Another digit reveals in {time}",
   "@vaultMoreLeakIn": {
     "placeholders": {
@@ -3448,7 +3448,7 @@
   "@exclusiveEndRoundLabel": {
     "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
   },
-  "exclusiveEndSubtitle": "After {rounds} rounds · everyone was captain once",
+  "exclusiveEndSubtitle": "{rounds, plural, =1{After 1 round · everyone was captain once} other{After {rounds} rounds · everyone was captain once}}",
   "@exclusiveEndSubtitle": {
     "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
     "placeholders": {
@@ -3482,7 +3482,7 @@
   "@exclusiveLocked": {
     "description": "N13 EXCLUSIVE (Neon, screens-plan §4)."
   },
-  "exclusiveMomentClash": "Most clashed: «{name}» ({count} times)",
+  "exclusiveMomentClash": "{count, plural, =1{Most clashed: \"{name}\" (1 time)} other{Most clashed: \"{name}\" ({count} times)}}",
   "@exclusiveMomentClash": {
     "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
     "placeholders": {
@@ -3639,7 +3639,7 @@
       }
     }
   },
-  "exclusiveReadRowOther": "{reader} read {target}: «{name}»",
+  "exclusiveReadRowOther": "{reader} read {target}: \"{name}\"",
   "@exclusiveReadRowOther": {
     "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
     "placeholders": {
@@ -3654,7 +3654,7 @@
       }
     }
   },
-  "exclusiveReadRowYou": "You read {target}: «{name}»",
+  "exclusiveReadRowYou": "You read {target}: \"{name}\"",
   "@exclusiveReadRowYou": {
     "description": "N13 EXCLUSIVE (Neon, screens-plan §4).",
     "placeholders": {
@@ -4096,7 +4096,7 @@
   "@threadPathLabel": {
     "description": "N7 THREAD screens (orchestrator)."
   },
-  "threadPathEmpty": "Empty for now.. your first answer pulls the thread",
+  "threadPathEmpty": "Empty for now… your first answer pulls the thread",
   "@threadPathEmpty": {
     "description": "N7 THREAD screens (orchestrator)."
   },
@@ -4238,7 +4238,7 @@
       }
     }
   },
-  "threadFeedLockedOut": "Still locked.. wait",
+  "threadFeedLockedOut": "Still locked… wait",
   "@threadFeedLockedOut": {
     "description": "N7 THREAD screens (orchestrator)."
   },
@@ -4276,7 +4276,7 @@
       }
     }
   },
-  "threadBarPromptLocked": "Locked.. wait",
+  "threadBarPromptLocked": "Locked… wait",
   "@threadBarPromptLocked": {
     "description": "N7 THREAD screens (orchestrator)."
   },
@@ -4507,7 +4507,7 @@
       }
     }
   },
-  "oneTwoRivalPicking": "{name} is choosing your pass..",
+  "oneTwoRivalPicking": "{name} is choosing your pass…",
   "@oneTwoRivalPicking": {
     "description": "N8 ONE_TWO screens (orchestrator).",
     "placeholders": {
@@ -4525,7 +4525,7 @@
       }
     }
   },
-  "oneTwoPassedToYouRandom": "{name} ran out of time.. it passed itself",
+  "oneTwoPassedToYouRandom": "{name} ran out of time… it passed itself",
   "@oneTwoPassedToYouRandom": {
     "description": "N8 ONE_TWO screens (orchestrator).",
     "placeholders": {
@@ -4696,7 +4696,7 @@
     "description": "ONE_TWO: the question of the CONCEDED_IN_FINAL_TO pass.",
     "placeholders": { "ball": { "type": "String" } }
   },
-  "oneTwoRivalMissed": "{name} dropped it.. the rally is yours!",
+  "oneTwoRivalMissed": "{name} dropped it… the rally is yours!",
   "@oneTwoRivalMissed": {
     "description": "N8 ONE_TWO screens (orchestrator).",
     "placeholders": {
@@ -4705,7 +4705,7 @@
       }
     }
   },
-  "oneTwoYouMissed": "You dropped it.. the rally goes to {name}",
+  "oneTwoYouMissed": "You dropped it… the rally goes to {name}",
   "@oneTwoYouMissed": {
     "description": "N8 ONE_TWO screens (orchestrator).",
     "placeholders": {
@@ -4714,7 +4714,7 @@
       }
     }
   },
-  "oneTwoYouBurned": "Burned.. the rally goes to {name}",
+  "oneTwoYouBurned": "Burned… the rally goes to {name}",
   "@oneTwoYouBurned": {
     "description": "N8 ONE_TWO screens (orchestrator).",
     "placeholders": {
@@ -4727,7 +4727,7 @@
   "@oneTwoDeadEnd": {
     "description": "N8 ONE_TWO screens (orchestrator)."
   },
-  "oneTwoMaxPasses": "{count} passes.. a historic rally",
+  "oneTwoMaxPasses": "{count} passes… a historic rally",
   "@oneTwoMaxPasses": {
     "description": "N8 ONE_TWO screens (orchestrator).",
     "placeholders": {
@@ -4749,7 +4749,7 @@
       }
     }
   },
-  "oneTwoYouPassed": "You passed «{question}»",
+  "oneTwoYouPassed": "You passed \"{question}\"",
   "@oneTwoYouPassed": {
     "description": "N8 ONE_TWO screens (orchestrator).",
     "placeholders": {
@@ -4758,7 +4758,7 @@
       }
     }
   },
-  "oneTwoRivalPassed": "{name} passed you «{question}»",
+  "oneTwoRivalPassed": "{name} passed you \"{question}\"",
   "@oneTwoRivalPassed": {
     "description": "N8 ONE_TWO screens (orchestrator).",
     "placeholders": {
@@ -4880,7 +4880,7 @@
   "@oneTwoExamplesTitle": {
     "description": "N8 ONE_TWO screens (orchestrator)."
   },
-  "oneTwoExamplesNone": "No name was left.. a hard pass",
+  "oneTwoExamplesNone": "No name was left… a hard pass",
   "@oneTwoExamplesNone": {
     "description": "N8 ONE_TWO screens (orchestrator)."
   },
@@ -5098,7 +5098,7 @@
       }
     }
   },
-  "hexRivalPicking": "{name} is picking a cell..",
+  "hexRivalPicking": "{name} is picking a cell…",
   "@hexRivalPicking": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5111,7 +5111,7 @@
   "@hexRivalPickingNote": {
     "description": "N4 HEX screens (orchestrator)."
   },
-  "hexRaceLetter": "An answer starting with «{letter}» · the first right one takes the cell",
+  "hexRaceLetter": "An answer starting with \"{letter}\" · the first right one takes the cell",
   "@hexRaceLetter": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5120,7 +5120,7 @@
       }
     }
   },
-  "hexRaceCleared": "Cleared · a new question with «{letter}»",
+  "hexRaceCleared": "Cleared · a new question with \"{letter}\"",
   "@hexRaceCleared": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5129,7 +5129,7 @@
       }
     }
   },
-  "hexNoticeWrongLetter": "«{answer}» is right but doesn't start with «{letter}» · try again, no lockout",
+  "hexNoticeWrongLetter": "\"{answer}\" is right but doesn't start with \"{letter}\" · try again, no lockout",
   "@hexNoticeWrongLetter": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5145,7 +5145,7 @@
   "@hexBadgeWrongLetter": {
     "description": "N4 HEX screens (orchestrator)."
   },
-  "hexNoticeWrong": "«{answer}» is wrong · locked {seconds} s",
+  "hexNoticeWrong": "\"{answer}\" is wrong · locked {seconds} s",
   "@hexNoticeWrong": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5208,7 +5208,7 @@
       }
     }
   },
-  "hexBarPrompt": "Type a name starting with «{letter}»",
+  "hexBarPrompt": "Type a name starting with \"{letter}\"",
   "@hexBarPrompt": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5271,7 +5271,7 @@
   "@hexOutcomeExpired": {
     "description": "N4 HEX screens (orchestrator)."
   },
-  "hexOutcomeYouTookLine": "You beat {name} to «{question}».",
+  "hexOutcomeYouTookLine": "You beat {name} to \"{question}\".",
   "@hexOutcomeYouTookLine": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5283,7 +5283,7 @@
       }
     }
   },
-  "hexOutcomeRivalTookLine": "{name} took the «{letter}» cell on «{question}».",
+  "hexOutcomeRivalTookLine": "{name} took the \"{letter}\" cell on \"{question}\".",
   "@hexOutcomeRivalTookLine": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5307,7 +5307,7 @@
       }
     }
   },
-  "hexLetterPill": "Letter «{letter}»",
+  "hexLetterPill": "Letter \"{letter}\"",
   "@hexLetterPill": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5316,7 +5316,7 @@
       }
     }
   },
-  "hexOtherNamesTitle": "Other names that worked with «{letter}»",
+  "hexOtherNamesTitle": "Other names that worked with \"{letter}\"",
   "@hexOtherNamesTitle": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5414,7 +5414,7 @@
   "@hexKeyMomentTitle": {
     "description": "N4 HEX screens (orchestrator)."
   },
-  "hexKeyMomentYou": "You took the «{letter}» cell with «{answer}» and closed the way.",
+  "hexKeyMomentYou": "You took the \"{letter}\" cell with \"{answer}\" and closed the way.",
   "@hexKeyMomentYou": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5426,7 +5426,7 @@
       }
     }
   },
-  "hexKeyMomentRival": "{name} beat you to the «{letter}» cell with «{answer}» and closed the way.",
+  "hexKeyMomentRival": "{name} beat you to the \"{letter}\" cell with \"{answer}\" and closed the way.",
   "@hexKeyMomentRival": {
     "description": "N4 HEX screens (orchestrator).",
     "placeholders": {
@@ -5636,7 +5636,7 @@
   "@auctionBidderNone": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
-  "auctionBidderYou": "Your bid.. waiting for your rival",
+  "auctionBidderYou": "Your bid… waiting for your rival",
   "@auctionBidderYou": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
@@ -5717,7 +5717,7 @@
       }
     }
   },
-  "auctionTimeoutHintCall": "If time runs out, it counts as «prove it»",
+  "auctionTimeoutHintCall": "If time runs out, it counts as \"prove it\"",
   "@auctionTimeoutHintCall": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
@@ -5739,7 +5739,7 @@
       }
     }
   },
-  "auctionProofMine": "Prove it ({count} names)",
+  "auctionProofMine": "{count, plural, =1{Prove it (1 name)} other{Prove it ({count} names)}}",
   "@auctionProofMine": {
     "description": "N2 AUCTION screens (orchestrator).",
     "placeholders": {
@@ -5748,7 +5748,7 @@
       }
     }
   },
-  "auctionProofRival": "{name} is proving {count} names",
+  "auctionProofRival": "{count, plural, =1{{name} is proving 1 name} other{{name} is proving {count} names}}",
   "@auctionProofRival": {
     "description": "N2 AUCTION screens (orchestrator).",
     "placeholders": {
@@ -5903,7 +5903,7 @@
   "@auctionBarSend": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
-  "auctionRivalProving": "{name} is proving the bid.. if they bust, you can steal the round",
+  "auctionRivalProving": "{name} is proving the bid… if they bust, you can steal the round",
   "@auctionRivalProving": {
     "description": "N2 AUCTION screens (orchestrator).",
     "placeholders": {
@@ -6120,7 +6120,7 @@
   "@auctionPointsNone": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
-  "auctionRevealTitle": "Every name is out.. see who you forgot!",
+  "auctionRevealTitle": "Every name is out… see who you forgot!",
   "@auctionRevealTitle": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
@@ -6128,7 +6128,7 @@
   "@auctionTagYou": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
-  "auctionTagYouStole": "You · the steal!",
+  "auctionTagYouStole": "You · stolen!",
   "@auctionTagYouStole": {
     "description": "N2 AUCTION screens (orchestrator)."
   },
@@ -6153,7 +6153,7 @@
       }
     }
   },
-  "auctionBarAllInPrompt": "All in! {count} names to go",
+  "auctionBarAllInPrompt": "{count, plural, =1{All in! 1 name to go} other{All in! {count} names to go}}",
   "@auctionBarAllInPrompt": {
     "description": "N2 AUCTION screens (orchestrator).",
     "placeholders": {
@@ -6194,7 +6194,7 @@
   "@imposterRoleKickerSecret": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
-  "imposterRoleKickerImposter": "This round..",
+  "imposterRoleKickerImposter": "This round…",
   "@imposterRoleKickerImposter": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
@@ -6206,7 +6206,7 @@
   "@imposterRoleLineImposter": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
-  "imposterRoleLineSecret": "Everyone sees the same name.. but one. Give a clue that shows you know, without making it easy for the imposter.",
+  "imposterRoleLineSecret": "Everyone sees the same name… but one. Give a clue that shows you know, without making it easy for the imposter.",
   "@imposterRoleLineSecret": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
@@ -6258,11 +6258,11 @@
   "@imposterTag": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
-  "imposterYourTurnChip": "Your turn..",
+  "imposterYourTurnChip": "Your turn…",
   "@imposterYourTurnChip": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
-  "imposterTypingChip": "Typing..",
+  "imposterTypingChip": "Typing…",
   "@imposterTypingChip": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
@@ -6270,7 +6270,7 @@
   "@imposterNoClue": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
-  "imposterSpeakerTyping": "{name} is writing a clue..",
+  "imposterSpeakerTyping": "{name} is writing a clue…",
   "@imposterSpeakerTyping": {
     "description": "P8b IMPOSTER screens (orchestrator).",
     "placeholders": {
@@ -6304,7 +6304,7 @@
   "@imposterFeedRule": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
-  "imposterFeedRefused": "There's a player's name in the clue.. say something else (you keep your turn)",
+  "imposterFeedRefused": "There's a player's name in the clue… say something else (you keep your turn)",
   "@imposterFeedRefused": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
@@ -6317,7 +6317,7 @@
       }
     }
   },
-  "imposterFeedSaid": "Said: «{clue}»",
+  "imposterFeedSaid": "Said: \"{clue}\"",
   "@imposterFeedSaid": {
     "description": "P8b IMPOSTER screens (orchestrator).",
     "placeholders": {
@@ -6410,7 +6410,7 @@
   "@imposterYouEscapedLine": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
-  "imposterGuessWaiting": "Writing the guess.. if it's right, the round goes back to them",
+  "imposterGuessWaiting": "Writing the guess… if it's right, the round goes back to them",
   "@imposterGuessWaiting": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
@@ -6461,7 +6461,7 @@
       }
     }
   },
-  "imposterHeadCaughtRight": "Caught.. but guessed right",
+  "imposterHeadCaughtRight": "Caught… but guessed right",
   "@imposterHeadCaughtRight": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
@@ -6473,7 +6473,7 @@
   "@imposterHeadEscaped": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
-  "imposterHeadYouCaughtRight": "Caught.. but you guessed right",
+  "imposterHeadYouCaughtRight": "Caught… but you guessed right",
   "@imposterHeadYouCaughtRight": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
@@ -6527,7 +6527,7 @@
       }
     }
   },
-  "imposterGuessLineRight": "The last guess: «{secret}» · right, +{points} for the imposter and the round goes back to them",
+  "imposterGuessLineRight": "The last guess: \"{secret}\" · right, +{points} for the imposter and the round goes back to them",
   "@imposterGuessLineRight": {
     "description": "P8b IMPOSTER screens (orchestrator).",
     "placeholders": {
@@ -6539,7 +6539,7 @@
       }
     }
   },
-  "imposterGuessLineWrong": "The last guess: wrong",
+  "imposterGuessLineWrong": "Final guess: wrong",
   "@imposterGuessLineWrong": {
     "description": "P8b IMPOSTER screens (orchestrator)."
   },
@@ -7349,11 +7349,11 @@
       }
     }
   },
-  "squadGameUndercoverHook": "Everyone hides behind a player card.. uncover your friends before they get you",
+  "squadGameUndercoverHook": "Everyone hides behind a player card… uncover your friends before they get you",
   "@squadGameUndercoverHook": {
     "description": "Short pitch on the Undercover card in Squad."
   },
-  "squadGameImposterHook": "Everyone knows the player except one.. clue after clue, then vote",
+  "squadGameImposterHook": "Everyone knows the player except one… clue after clue, then vote",
   "@squadGameImposterHook": {
     "description": "Short pitch on the Imposter card in Squad."
   },
@@ -7390,7 +7390,7 @@
   "@networkPlayWithAcceptedButton": {
     "description": "Action button on an accepted incoming request row on Discover."
   },
-  "networkSquadSummaryTitle": "Squad: {count} friends",
+  "networkSquadSummaryTitle": "{count, plural, =1{Squad: 1 friend} other{Squad: {count} friends}}",
   "@networkSquadSummaryTitle": {
     "description": "Title on the bottom Squad summary link card on Discover.",
     "placeholders": {
@@ -7517,9 +7517,9 @@
   "@forgedConfirmUndo": {"description": "N15 FORGED, confirming a move before it is sent."},
   "forgedArmbandPicked": "The armband is on {name}. Tap the starter who takes it, or drag the C onto him.",
   "@forgedArmbandPicked": {"description": "N15 FORGED, moving the captain armband.", "placeholders": {"name": {"type": "String"}}},
-  "forgedBenchHint": "Drag a bench player onto a starter of his line, or tap the swap button",
+  "forgedBenchHint": "Drag a bench player onto a starter from the same line, or tap the swap button",
   "@forgedBenchHint": {"description": "N15 FORGED, swapping a starter from the bench."},
-  "forgedBenchPicked": "{name} is ready to come on. Tap the starter of his line who goes off.",
+  "forgedBenchPicked": "{name} is ready to come on. Tap the starter from the same line who goes off.",
   "@forgedBenchPicked": {"description": "N15 FORGED, swapping a starter from the bench.", "placeholders": {"name": {"type": "String"}}},
   "forgedStarterPicked": "Who comes on for {name}? Drag him from the bench or tap his swap button.",
   "@forgedStarterPicked": {"description": "N15 FORGED, swapping a starter from the bench.", "placeholders": {"name": {"type": "String"}}},
@@ -7695,7 +7695,7 @@
   "@matchesFooterWaitingResult": {"description": "Prediction states on the matches tab and match details (03 §1.6).", "placeholders": {"ownPick": {"type": "String"}}},
   "matchesFooterPointsPending": "{ownPick} · points on the way",
   "@matchesFooterPointsPending": {"description": "Prediction states on the matches tab and match details (03 §1.6).", "placeholders": {"ownPick": {"type": "String"}}},
-  "matchesCardPostponedNoPickFooter": "Postponed.. a new date will follow",
+  "matchesCardPostponedNoPickFooter": "Postponed… a new date will follow",
   "@matchesCardPostponedNoPickFooter": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},
   "matchesCardCancelledNoPickFooter": "Match called off",
   "@matchesCardCancelledNoPickFooter": {"description": "Prediction states on the matches tab and match details (03 §1.6)."},

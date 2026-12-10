@@ -82,7 +82,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('onboarding-answer-submit')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('غلط.. جرّب تاني'), findsOneWidget);
+      expect(find.textContaining('غلط… جرّب تاني'), findsOneWidget);
 
       await tester.tap(find.text('التالي'));
       await tester.pumpAndSettle();
@@ -92,7 +92,7 @@ void main() {
       await tester.tap(find.text('+').first);
       await tester.pumpAndSettle();
       expect(find.text('اتحفظ'), findsOneWidget);
-      expect(find.text('اتحفظ.. ومستخبي عن صحابك لحد البداية'), findsOneWidget);
+      expect(find.text('اتحفظ… ومستخبي عن صحابك لحد البداية'), findsOneWidget);
 
       await tester.tap(find.text('التالي'));
       await tester.pumpAndSettle();

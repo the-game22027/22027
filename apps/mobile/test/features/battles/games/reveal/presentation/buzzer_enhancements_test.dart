@@ -133,7 +133,7 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Bot Karim داس وقال ابو تريكة.. غلط'), findsOneWidget);
+      expect(find.text('Bot Karim داس وقال ابو تريكة… غلط'), findsOneWidget);
 
       final resultBattle = applyAll(found, [
         for (final (type, seq, data) in revealingEvents())

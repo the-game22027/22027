@@ -156,10 +156,10 @@ void main() {
     final repository = _ScriptedLeaderboardsRepository()
       ..failNextPageFetch = true;
     await _pumpScreen(tester, repository);
-    expect(find.text('حاول مرة أخرى'), findsOneWidget);
+    expect(find.text('جرّب تاني'), findsOneWidget);
 
     repository.failNextPageFetch = false;
-    await tester.tap(find.text('حاول مرة أخرى'));
+    await tester.tap(find.text('جرّب تاني'));
     await tester.pumpAndSettle();
 
     expect(find.text('User 1'), findsOneWidget);

@@ -105,7 +105,7 @@ void main() {
 
     await _pumpScreen(tester, repo: repo, picker: picker);
 
-    expect(find.text('أضف صورة'), findsOneWidget);
+    expect(find.text('حط صورة'), findsOneWidget);
     expect(find.byKey(const Key('remove-avatar-button')), findsNothing);
 
     await tester.tap(find.byKey(const Key('change-avatar-button')));
@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.deleteCount, 1);
-    expect(find.text('أضف صورة'), findsOneWidget);
+    expect(find.text('حط صورة'), findsOneWidget);
     expect(find.byKey(const Key('remove-avatar-button')), findsNothing);
   });
 
