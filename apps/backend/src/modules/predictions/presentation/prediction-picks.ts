@@ -19,4 +19,10 @@ export const toPredictionDto = (prediction: StoredPrediction, locked: boolean): 
   updatedAt: prediction.updatedAt.toISOString(),
   locked,
   isDouble: prediction.isDouble,
+  score: prediction.points && {
+    points: prediction.points.points,
+    tier: prediction.points.tier,
+    scorePoints: prediction.points.scorePoints,
+    motmPoints: prediction.points.motmPoints,
+  },
 });

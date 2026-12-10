@@ -21,7 +21,7 @@ const toVisibleDto = (prediction: OwnedPrediction): VisiblePredictionDto => ({
   picks: picksOf(prediction),
   status: prediction.status,
   updatedAt: prediction.updatedAt.toISOString(),
-  score: null,
+  score: prediction.points && { points: prediction.points.points },
 });
 
 /** Other players' predictions (03 §7.1): friends only, after kickoff by the database clock (DEC-21). */
@@ -43,7 +43,7 @@ export class VisiblePredictionsController {
         user,
         picks: picksOf(prediction),
         status: prediction.status,
-        score: null,
+        score: prediction.points && { points: prediction.points.points },
       })),
       nextCursor: page.nextCursor,
     };

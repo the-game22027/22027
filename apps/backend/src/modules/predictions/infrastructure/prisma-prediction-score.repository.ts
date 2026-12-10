@@ -7,7 +7,7 @@ import type {
   PredictionScoreWrite,
   PredictionToScoreRecord,
 } from '../application/ports/prediction-score-repository';
-import { IS_DOUBLE, PICK_JOINS } from './prisma-prediction.repository';
+import { IS_DOUBLE } from './prisma-prediction.repository';
 
 interface PredictionToScoreRow {
   predictionId: string;
@@ -53,7 +53,8 @@ export class PrismaPredictionScoreRepository implements PredictionScoreRepositor
       SELECT p.id::text AS "predictionId", p.user_id::text AS "userId", pick.home_score AS home,
              pick.away_score AS away, motm.player_id::text AS "motmPlayerId", ${IS_DOUBLE}
       FROM predictions p
-      ${PICK_JOINS}
+      JOIN prediction_picks pick ON pick.prediction_id = p.id AND pick.pick_type = 'EXACT_SCORE'
+      LEFT JOIN prediction_picks motm ON motm.prediction_id = p.id AND motm.pick_type = 'MOTM'
       WHERE p.match_id = ${matchId}::uuid AND p.status = 'ACTIVE' ${after}
       ORDER BY p.id
       LIMIT ${take}`;

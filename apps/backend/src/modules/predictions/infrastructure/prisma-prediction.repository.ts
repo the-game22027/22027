@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { PrismaService, TransactionalAdapterPrisma } from '@shared/infrastructure/persistence';
 import { Prisma } from '@generated/prisma/client';
+import type { ScoreTier } from '../domain/prediction-scoring';
 import type {
   OwnedPrediction,
   PredictionKey,
@@ -22,11 +23,25 @@ interface PredictionRow {
   away: number;
   motmPlayerId: string | null;
   isDouble: boolean;
+  scoredTier: ScoreTier | null;
+  scorePoints: number | null;
+  motmPoints: number | null;
+  points: number | null;
 }
 
-const toPrediction = ({ home, away, ...prediction }: PredictionRow): StoredPrediction => ({
+const toPrediction = ({
+  home,
+  away,
+  scoredTier,
+  scorePoints,
+  motmPoints,
+  points,
+  ...prediction
+}: PredictionRow): StoredPrediction => ({
   ...prediction,
   score: { home, away },
+  points:
+    scoredTier === null ? null : { tier: scoredTier, scorePoints: scorePoints ?? 0, motmPoints, points: points ?? 0 },
 });
 
 interface OwnedPredictionRow extends PredictionRow {
@@ -40,23 +55,32 @@ const toOwnedPrediction = ({ userId, createdAt, ...row }: OwnedPredictionRow): O
   createdAt,
 });
 
+/** The newest scored result version of the prediction, through the `scored` join of PICK_JOINS (03 §1.7). */
+const SCORED_COLUMNS = Prisma.sql`scored.tier::text AS "scoredTier", scored.score_points AS "scorePoints",
+  scored.motm_points AS "motmPoints", scored.points`;
+
 export const IS_DOUBLE = Prisma.sql`EXISTS (
     SELECT 1 FROM prediction_doubles d WHERE d.user_id = p.user_id AND d.match_id = p.match_id
   ) AS "isDouble"`;
 
 const PREDICTION_COLUMNS = Prisma.sql`
   p.id::text, p.match_id::text AS "matchId", p.status::text, p.revision, p.updated_at AS "updatedAt",
-  pick.home_score AS home, pick.away_score AS away, motm.player_id::text AS "motmPlayerId", ${IS_DOUBLE}`;
+  pick.home_score AS home, pick.away_score AS away, motm.player_id::text AS "motmPlayerId", ${IS_DOUBLE},
+  ${SCORED_COLUMNS}`;
 
 const OWNED_PREDICTION_COLUMNS = Prisma.sql`
   p.id::text, p.user_id::text AS "userId", p.match_id::text AS "matchId", p.status::text, p.revision,
   p.created_at AS "createdAt", p.updated_at AS "updatedAt", pick.home_score AS home, pick.away_score AS away,
-  motm.player_id::text AS "motmPlayerId", ${IS_DOUBLE}`;
+  motm.player_id::text AS "motmPlayerId", ${IS_DOUBLE}, ${SCORED_COLUMNS}`;
 
 /** Every prediction has its score pick; the MOTM pick is optional (ADR-0037). */
-export const PICK_JOINS = Prisma.sql`
+const PICK_JOINS = Prisma.sql`
   JOIN prediction_picks pick ON pick.prediction_id = p.id AND pick.pick_type = 'EXACT_SCORE'
-  LEFT JOIN prediction_picks motm ON motm.prediction_id = p.id AND motm.pick_type = 'MOTM'`;
+  LEFT JOIN prediction_picks motm ON motm.prediction_id = p.id AND motm.pick_type = 'MOTM'
+  LEFT JOIN LATERAL (
+    SELECT s.tier, s.score_points, s.motm_points, s.points FROM prediction_scores s
+    WHERE s.prediction_id = p.id ORDER BY s.match_result_version DESC LIMIT 1
+  ) scored ON true`;
 
 @Injectable()
 export class PrismaPredictionRepository implements PredictionRepository {

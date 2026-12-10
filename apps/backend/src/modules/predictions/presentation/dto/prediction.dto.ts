@@ -53,6 +53,21 @@ export class PredictionPickDto {
   playerId?: string;
 }
 
+// A named class, not an inline `{ points }` type: only then does the Swagger plugin mark `score` nullable.
+export class PredictionScoreDto {
+  points!: number;
+}
+
+/** How the points were earned (03 §1.7); only the owner sees this breakdown. */
+export class PredictionScoreBreakdownDto extends PredictionScoreDto {
+  /** How the predicted score matched the final one (DEC-01). */
+  tier!: 'EXACT_SCORE' | 'WINNER_AND_GOAL_DIFFERENCE' | 'WINNER_ONLY' | 'WRONG';
+  /** Score points, doubled on the week's double (DEC-104). */
+  scorePoints!: number;
+  /** Man of the Match points (DEC-95); null until the Man of the Match is decided. */
+  motmPoints!: number | null;
+}
+
 export class PredictionDto {
   id!: string;
   matchId!: string;
@@ -63,6 +78,8 @@ export class PredictionDto {
   locked!: boolean;
   /** The week's double sits on this prediction (DEC-104). */
   isDouble!: boolean;
+  /** null until the match is scored after the final whistle (03 §1.7). Optional, so clients built against an older backend still read it. */
+  score?: PredictionScoreBreakdownDto | null;
 }
 
 export class PredictionWeekMatchDto {
@@ -103,18 +120,13 @@ export class PredictionPageQueryDto {
   cursor?: string;
 }
 
-// A named class, not an inline `{ points }` type: only then does the Swagger plugin mark `score` nullable.
-export class PredictionScoreDto {
-  points!: number;
-}
-
 /** Another player's prediction, shown only when the visibility policy allows it (DEC-21). */
 export class VisiblePredictionDto {
   matchId!: string;
   picks!: PredictionPickDto[];
   status!: 'ACTIVE' | 'VOID';
   updatedAt!: string;
-  /** null until prediction scoring exists (P3.2). */
+  /** null until the match is scored after the final whistle (03 §1.7). */
   score!: PredictionScoreDto | null;
 }
 
@@ -127,7 +139,7 @@ export class FriendPredictionDto {
   user!: PublicUserDto;
   picks!: PredictionPickDto[];
   status!: 'ACTIVE' | 'VOID';
-  /** null until prediction scoring exists (P3.2). */
+  /** null until the match is scored after the final whistle (03 §1.7). */
   score!: PredictionScoreDto | null;
 }
 
