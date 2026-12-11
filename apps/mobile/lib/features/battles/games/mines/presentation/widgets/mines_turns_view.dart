@@ -85,13 +85,13 @@ class MinesTurnsView extends StatelessWidget {
             : MinefieldMode.rival,
     };
 
-    return ServerClockTicker(
-      builder: (context, serverNow) {
-        final turnClock = formatClock(
-          round.turnDeadlineAt == null
-              ? 0
-              : countSecondsLeft(round.turnDeadlineAt!, serverNow),
-        );
+    return ServerClockSelector<String>(
+      select: (serverNow) => formatClock(
+        round.turnDeadlineAt == null
+            ? 0
+            : countSecondsLeft(round.turnDeadlineAt!, serverNow),
+      ),
+      builder: (context, turnClock) {
         return BattleScaffold(
           world: MinefieldWorld(mode: worldMode),
           bar: BattleBarOfState(battle: battle),

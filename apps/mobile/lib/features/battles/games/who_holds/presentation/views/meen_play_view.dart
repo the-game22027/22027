@@ -83,10 +83,10 @@ class _MeenPlayViewState extends State<MeenPlayView> {
     final showRepickInBar =
         needsRepick && (_preferRepickInput || validTarget == null);
 
-    return ServerClockTicker(
-      builder: (context, now) {
-        final isLocked =
-            round.lockedUntil != null && round.lockedUntil!.isAfter(now);
+    return ServerClockSelector<bool>(
+      select: (now) =>
+          round.lockedUntil != null && round.lockedUntil!.isAfter(now),
+      builder: (context, isLocked) {
         final (bannerText, bannerTone, worldMode) = describeMeenPlayStatus(
           l10n: l10n,
           battle: widget.battle,
