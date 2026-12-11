@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/reduced_motion.dart';
 import 'package:the_game/features/battles/games/reveal/domain/models/reveal_round.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/view_models/buzzer_moment.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/view_models/buzzer_word_schedule.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_question_header.dart';
 import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_question_text.dart';
 
-/// Whether the reveal is running, stopped by a buzz, or going on after a wrong answer.
-enum BuzzerRevealFlow { running, paused, goingOn }
-
-/// The question streaming smoothly character by character as each server clue arrives,
-/// with grey bars for the remaining steps. Pauses in place when someone buzzes.
+/// The question as the server reveals it (`BuzzerReveal`): each new clue's words fade in one
+/// after another on a layout that never moves, with grey bars for the steps still hidden. When
+/// someone holds the buzz the text completes within 150 ms instead of pausing, because the
+/// server already counted every clue it sent (`games-ux-pass.md` §2.1). Reduced motion shows
+/// whole clues at once.
 class BuzzerQuestionCard extends StatefulWidget {
   const BuzzerQuestionCard({
     required this.round,
@@ -22,6 +27,8 @@ class BuzzerQuestionCard extends StatefulWidget {
   final RevealRound round;
   final BuzzerRevealFlow flow;
   final bool isHighlighted;
+
+  /// The server's pause between clues (`revealIntervalMs`), to pace the words.
   final int? revealIntervalMs;
 
   @override
@@ -30,120 +37,95 @@ class BuzzerQuestionCard extends StatefulWidget {
 
 class _BuzzerQuestionCardState extends State<BuzzerQuestionCard>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late int _fromChars;
-  late int _targetChars;
+  late final Ticker _ticker;
+  final _schedule = BuzzerWordSchedule();
+  bool _isMotionReduced = false;
+  bool _hasStarted = false;
 
-  String get _fullText => widget.round.revealedClues.join(' ');
-  int get _fullCharCount => _fullText.characters.length;
+  /// The time of the frame being drawn, in ms: a clue's words are timed from the frame that
+  /// showed the server's event, not from the ticker's first tick one frame later.
+  double get _nowMs =>
+      SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds /
+      1000;
 
-  int get _visibleCharCount {
-    if (_fromChars >= _targetChars) return _targetChars;
-    return (_fromChars + ((_targetChars - _fromChars) * _controller.value))
-        .floor()
-        .clamp(0, _targetChars);
-  }
-
-  bool get _animationsOff => WidgetsBinding
-      .instance
-      .platformDispatcher
-      .accessibilityFeatures
-      .disableAnimations;
+  /// Whether a frame is being drawn, so [_nowMs] is the moment it shows on screen.
+  bool get _isDrawingFrame =>
+      SchedulerBinding.instance.schedulerPhase != SchedulerPhase.idle;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this);
-    final total = _fullCharCount;
-    // Animate clue 1 from zero on live start; static/resync mounts with 2+ clues show at once.
-    final shouldAnimateFirst =
-        widget.round.revealedClues.length == 1 &&
-        widget.flow != BuzzerRevealFlow.paused &&
-        !_animationsOff;
-    if (shouldAnimateFirst) {
-      _fromChars = 0;
-      _targetChars = total;
-      _startTyping(total);
-    } else {
-      _fromChars = total;
-      _targetChars = total;
-      _controller.value = 1;
-    }
+    _ticker = createTicker(_handleTick);
   }
 
   @override
-  void didUpdateWidget(covariant BuzzerQuestionCard oldWidget) {
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _isMotionReduced = isReducedMotionOn(context);
+    if (_hasStarted) return;
+    _hasStarted = true;
+    // Clue 1 that just arrived flows in; a screen opened later shows what is out at once.
+    final isLiveStart =
+        widget.round.revealedClues.length == 1 &&
+        widget.flow != BuzzerRevealFlow.paused;
+    _takeNewClues(canFlow: isLiveStart);
+  }
+
+  @override
+  void didUpdateWidget(BuzzerQuestionCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final newTotal = _fullCharCount;
-    if (widget.round.roundNo != oldWidget.round.roundNo) {
-      _controller.stop();
-      _fromChars = 0;
-      _targetChars = newTotal;
-      if (newTotal > 0 &&
-          widget.flow != BuzzerRevealFlow.paused &&
-          !_animationsOff) {
-        _startTyping(newTotal);
-      } else {
-        _fromChars = newTotal;
-        _controller.value = 1;
-      }
-      return;
+    final clueCount = widget.round.revealedClues.length;
+    if (widget.round.roundNo != oldWidget.round.roundNo ||
+        clueCount < _schedule.clueCount) {
+      _schedule.clear();
     }
-
-    if (widget.round.revealedClues.length >
-        oldWidget.round.revealedClues.length) {
-      final current = _visibleCharCount;
-      _fromChars = current;
-      _targetChars = newTotal;
-      if (_animationsOff) {
-        _fromChars = newTotal;
-        _controller.value = 1;
-      } else if (widget.flow != BuzzerRevealFlow.paused) {
-        _startTyping(newTotal - current);
-      }
-      return;
-    }
-
-    if (widget.flow == BuzzerRevealFlow.paused &&
-        oldWidget.flow != BuzzerRevealFlow.paused) {
-      _fromChars = _visibleCharCount;
-      _controller
-        ..stop()
-        ..value = 0;
-    } else if (widget.flow != BuzzerRevealFlow.paused &&
-        oldWidget.flow == BuzzerRevealFlow.paused &&
-        _fromChars < _targetChars) {
-      _startTyping(_targetChars - _fromChars);
+    if (clueCount > _schedule.clueCount) _takeNewClues(canFlow: true);
+    final isNewlyHeld =
+        widget.flow == BuzzerRevealFlow.paused &&
+        oldWidget.flow != BuzzerRevealFlow.paused;
+    if (isNewlyHeld) {
+      _schedule.completeAllWords(nowMs: _nowMs);
+      _startTicking();
     }
   }
 
-  void _startTyping(int charsToReveal) {
-    if (charsToReveal <= 0) {
-      _fromChars = _targetChars;
-      _controller.value = 1;
+  void _takeNewClues({required bool canFlow}) {
+    final clues = widget.round.revealedClues;
+    if (!canFlow || _isMotionReduced || !_isDrawingFrame) {
+      _schedule.showNewCluesAtOnce(clues);
       return;
     }
-    final intervalMs = widget.revealIntervalMs;
-    final targetMs = intervalMs != null
-        ? (intervalMs * 0.88).round().clamp(
-            charsToReveal * 28,
-            charsToReveal * 75,
-          )
-        : charsToReveal * 45;
-    _controller
-      ..duration = Duration(milliseconds: targetMs.clamp(220, 2200))
-      ..forward(from: 0);
+    _schedule.flowNewClues(
+      clues,
+      nowMs: _nowMs,
+      revealIntervalMs: widget.revealIntervalMs,
+    );
+    if (widget.flow == BuzzerRevealFlow.paused) {
+      _schedule.completeAllWords(nowMs: _nowMs);
+    }
+    _startTicking();
+  }
+
+  /// Draws a frame for as long as a word is still fading, then rests.
+  void _startTicking() {
+    if (!_ticker.isActive && !_schedule.isSettledAt(_nowMs)) _ticker.start();
+  }
+
+  void _handleTick(Duration _) {
+    setState(() {});
+    if (_schedule.isSettledAt(_nowMs)) _ticker.stop();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ticker.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final shown = widget.round.revealedClues.length;
+    final nowMs = _nowMs;
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -168,17 +150,19 @@ class _BuzzerQuestionCardState extends State<BuzzerQuestionCard>
               totalSteps: widget.round.stepCount,
             ),
             const SizedBox(height: MatchSpacing.large),
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) => BuzzerStreamingText(
-                visibleText: _fullText.characters
-                    .take(_visibleCharCount)
-                    .toString(),
-                isTyping:
-                    _controller.isAnimating && _visibleCharCount < _targetChars,
-                shownSteps: shown,
-                totalSteps: widget.round.stepCount,
-              ),
+            BuzzerQuestionText(
+              words: [
+                for (final word in _schedule.words)
+                  (word.text, word.findOpacityAt(nowMs)),
+              ],
+              hiddenSteps: [
+                for (var step = shown; step < widget.round.stepCount; step++)
+                  step,
+              ],
+              fadingBars: [
+                for (final clue in _schedule.fadingBarClues)
+                  (clue, _schedule.findBarOpacityOfClue(clue, nowMs)),
+              ],
             ),
           ],
         ),

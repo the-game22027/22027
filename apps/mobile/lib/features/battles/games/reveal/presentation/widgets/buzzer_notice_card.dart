@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/verdict_badge.dart';
 
-/// A short notice under the question: a wrong answer (red card, artboards `BuzzerRivalWrong`,
+/// A short notice under the question: a wrong answer (artboards `BuzzerRivalWrong`,
 /// `BuzzerLockedOut`) or the rival typing (orange, `BuzzerRivalAnswering`).
 class BuzzerNoticeCard extends StatelessWidget {
   const BuzzerNoticeCard({
@@ -16,7 +17,7 @@ class BuzzerNoticeCard extends StatelessWidget {
     super.key,
   });
 
-  /// A red card for a wrong answer, so it reads before the text.
+  /// The rival's wrong answer: a red card, so it reads before the text.
   factory BuzzerNoticeCard.wrong({
     required String title,
     required String body,
@@ -37,6 +38,20 @@ class BuzzerNoticeCard extends StatelessWidget {
         ),
       ),
     ),
+  );
+
+  /// My wrong answer (`BuzzerLockedOut`): the card pops in with a red ✕ that turns into place
+  /// (`games-ux-pass.md` §2.3).
+  factory BuzzerNoticeCard.myWrong({
+    required String title,
+    required String body,
+    Key? key,
+  }) => BuzzerNoticeCard(
+    key: key,
+    title: title,
+    body: body,
+    edge: NightMatchColors.wrong,
+    leading: const VerdictBadge(isRight: false, size: 28),
   );
 
   final String title;

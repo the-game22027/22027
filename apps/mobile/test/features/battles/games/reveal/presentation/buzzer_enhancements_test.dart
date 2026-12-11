@@ -6,9 +6,7 @@ import 'package:the_game/features/battles/arena/presentation/widgets/match_found
 import 'package:the_game/features/battles/engine/domain/events/battle_lifecycle_events.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/domain/reducers/battle_reducer.dart';
-import 'package:the_game/features/battles/games/reveal/domain/models/reveal_round.dart';
 import 'package:the_game/features/battles/games/reveal/presentation/views/buzzer_screen.dart';
-import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_question_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../../../support/battle_session_harness.dart';
@@ -24,57 +22,6 @@ Widget _app(Widget child, {Locale locale = const Locale('ar')}) => MaterialApp(
 );
 
 void main() {
-  testWidgets(
-    'BuzzerQuestionCard streams text char-by-char and pauses on buzz',
-    (tester) async {
-      const clue1 = 'كم مرة فاز ميسي';
-      const round1 = RevealRound(
-        roundNo: 1,
-        answerKind: RoundAnswerKind('NUMBER'),
-        stepCount: 3,
-        revealedClues: [clue1],
-      );
-
-      String readCardText() => tester
-          .widget<RichText>(find.byType(RichText).last)
-          .text
-          .toPlainText()
-          .replaceAll('\uFFFC', '')
-          .trim();
-
-      await tester.pumpWidget(_app(const BuzzerQuestionCard(round: round1)));
-      // Mid-way through animation: partial prefix shown, not the full clue yet.
-      await tester.pump(const Duration(milliseconds: 200));
-      final midText = readCardText();
-      expect(midText.length, greaterThan(0));
-      expect(midText.length, lessThan(clue1.length));
-
-      // Pause on buzz: text freezes at the exact current character.
-      await tester.pumpWidget(
-        _app(
-          const BuzzerQuestionCard(
-            round: round1,
-            flow: BuzzerRevealFlow.paused,
-          ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(readCardText(), midText);
-
-      // Resume after wrong answer: finishes typing smoothly.
-      await tester.pumpWidget(
-        _app(
-          const BuzzerQuestionCard(
-            round: round1,
-            flow: BuzzerRevealFlow.goingOn,
-          ),
-        ),
-      );
-      await tester.pump(const Duration(seconds: 2));
-      expect(readCardText(), clue1);
-    },
-  );
-
   testWidgets(
     'MatchFoundView says room ready for rooms, opponent found for random',
     (tester) async {
