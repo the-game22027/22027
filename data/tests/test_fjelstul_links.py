@@ -11,6 +11,7 @@ from kb.fjelstul_links import (
     group_article_matches_from_rows,
     normalize_wikipedia_article_url,
     plan_wikipedia_links,
+    read_player_overrides,
 )
 from kb.linking import can_link_to_entity_of_kind, load_competition_tiers
 
@@ -224,6 +225,7 @@ def test_fjelstul_links_players_teams_and_coaches_through_wikipedia(tmp_path: Pa
             review_dir=tmp_path,
             tiers=tiers,
             wikipedia_client=NoWikipediaFallback(),
+            players_path=tmp_path / "no-overrides.csv",
         )
 
         links = connection.execute(
@@ -283,6 +285,7 @@ def test_fjelstul_links_players_teams_and_coaches_through_wikipedia(tmp_path: Pa
             review_dir=tmp_path,
             tiers=tiers,
             wikipedia_client=NoWikipediaFallback(),
+            players_path=tmp_path / "no-overrides.csv",
         )
         assert again.new_entities == 0
         assert (
@@ -292,3 +295,51 @@ def test_fjelstul_links_players_teams_and_coaches_through_wikipedia(tmp_path: Pa
             ).fetchall()
             == links
         )
+
+
+@pytest.mark.parametrize("link", ["not applicable", WIKI + "Xavi"])
+def test_a_reviewed_player_override_wins_over_every_lookup(link: str) -> None:
+    matches = matches_for(("Xavi", "Q21621995", "Q4167410"))  # the article is now a disambiguation page
+    plan = plan_wikipedia_links(
+        [LinkCandidate("PLAYER", "P-29415", 1, "Xavi", link)],
+        matches,
+        existing_kinds={},
+        player_overrides={"P-29415": "wikidata:Q17500"},
+        override_sitelinks={"Q17500": 96},
+    )
+    assert plan.links == [("PLAYER", "P-29415", "wikidata:Q17500")]
+    assert plan.new_entities == {"wikidata:Q17500": {"kind": "PLAYER", "sitelinks": 96, "birth_year": None}}
+    assert plan.report.review_rows == []
+
+
+def test_a_known_entity_is_never_duplicated_by_an_override() -> None:
+    plan = plan_wikipedia_links(
+        [LinkCandidate("PLAYER", "P-30486", 1, "Luis Suárez", "not applicable")],
+        matches_for(),
+        existing_kinds={"wikidata:Q26517": "PLAYER"},
+        player_overrides={"P-30486": "wikidata:Q26517"},
+    )
+    assert plan.links == [("PLAYER", "P-30486", "wikidata:Q26517")]
+    assert plan.new_entities == {}
+
+
+def test_player_overrides_are_read_from_the_csv(tmp_path: Path) -> None:
+    path = tmp_path / "fjelstul_players.csv"
+    path.write_text(
+        "fjelstul_player_id,wikidata_ref,name_en,reason,reviewed_by\n"
+        "P-20372,wikidata:Q170452,Adriano,Brazilian striker born 1982-02-17,proposed\n",
+        encoding="utf-8",
+    )
+    assert read_player_overrides(path) == {"P-20372": "wikidata:Q170452"}
+    assert read_player_overrides(tmp_path / "missing.csv") == {}
+
+
+def test_a_player_override_needs_one_wikidata_ref(tmp_path: Path) -> None:
+    path = tmp_path / "fjelstul_players.csv"
+    path.write_text(
+        "fjelstul_player_id,wikidata_ref,name_en,reason,reviewed_by\n"
+        "P-1,wikidata:Q1,X,first,proposed\nP-1,wikidata:Q2,X,second,proposed\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError):
+        read_player_overrides(path)
