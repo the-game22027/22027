@@ -254,6 +254,7 @@ A bundle is a directory `data/bundles/<bundleVersion>/` with two files:
 ```
 
   The pipeline adds the `normalized` form of every name and alias (§5.7) in a derived field, so the app never re-implements normalization for stored names.
+  `logoUrl` (optional, from `dev-0026`): the crest of a `CLUB` or the flag of a `NATIONAL_TEAM` or `COUNTRY`, as an `https` Commons thumbnail or override URL (§5.11). The server sends it with the entity's `EntityRef`; no other kind carries one.
 - `questions.jsonl` lines get `"type": "GAME"` and a `gameType`; answers point at catalog entities by `externalRef`:
 
 ```json
@@ -574,6 +575,7 @@ The `LINEUP` screen shows both teams' crests (08 §14.4). They come from Wikidat
 - **Override:** `kb_overrides/team_logos.csv` (`team_ref,logo_url,source`) fills or replaces a team's logo by hand, for a club Commons does not carry; each row names its source, so its licence can be checked. An override wins over Wikidata.
 - **URL:** the bundle writes the Commons thumbnail URL (`upload.wikimedia.org/wikipedia/commons/thumb/…/250px-…png`), built from the file name, so the app loads a small PNG with no redirect. Commons serves only its standard thumbnail widths (120, 250, …): any other width is a 400.
 - **Coverage measured 2026-12-07** on the 31 teams of the `dev-0020` LINEUP rounds: 18 have a logo: the 9 national teams (flags) and 9 of 22 clubs (Milan, Juventus, Bayern, Liverpool, Napoli, Roma, Dortmund, Schalke, Wolfsburg). Real Madrid, Barcelona, Atlético, Arsenal, Chelsea, both Manchester clubs, Tottenham, PSG, Monaco, Leverkusen, PSV and Sevilla have none on Commons (their logos are not under a free licence); the app shows their short code until an override is added.
+- **Answer catalog (2026-12-11, games UX pass §4):** the same logos go to the catalog, so an answer that is a club shows its crest (البازر first). `kb logos:fetch` also covers every catalog `CLUB` (P154) and every catalog `COUNTRY` and `NATIONAL_TEAM` (the flag, P41), not only the teams of `core.match`; `catalog.jsonl` carries `logoUrl` (§5.4); the backend stores it on `answer_entities.logo_url` and adds it to `EntityRef` (`WEBSOCKET.md`). Bundle `dev-0026`.
 
 ### 5.8 D.2a: first generators (`CAREER`, `BUZZER`) and the `dev-0002` bundle
 

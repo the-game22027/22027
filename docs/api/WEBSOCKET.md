@@ -74,7 +74,8 @@ type GameType = 'BUZZER' | 'CAREER' | 'WHO_IS_PLAYER' | 'GRID' | 'MINES' | 'AUCT
   | 'ONE_TWO' | 'BRIDGE' | 'THREAD' | 'IMPOSTER' | 'HIGH_PRESS' | 'RADAR' | 'EXCLUSIVE' | 'WHO_HOLDS' | 'SIEGE'; // clients must tolerate unknown values
 type AnswerKind = 'PLAYER' | 'CLUB' | 'NATIONAL_TEAM' | 'COUNTRY' | 'COMPETITION' | 'COACH' | 'NUMBER';
 type Answer = { text: string } | { number: number };                     // text: at most answers.maxLength characters (DEC-55, ADR-0021)
-interface EntityRef { entityId: string; name: string }                   // name in the viewer's locale
+interface EntityRef { entityId: string; name: string; logoUrl?: string } // name in the viewer's locale; logoUrl (https) only for a
+                                                                         // club, national team or country that has one (07 §5.11, added 2026-12-11)
 interface GridCriterion { kind: 'CLUB' | 'NATIONALITY' | 'COMPETITION_WON'; entity: EntityRef }
 interface PressCard {                // HIGH_PRESS constraint card (08 §20.2)
   cardId: string;                    // stable: 'club:Q8682', 'league:premier-league', 'origin:country:Q79', 'era:1985-1990'
