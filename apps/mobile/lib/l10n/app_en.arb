@@ -1308,15 +1308,6 @@
   "gridCellMissedTop": "Wrong",
   "gridCellSampleTop": "e.g.",
   "gridCellSelectedTop": "Selected",
-  "gridContinueButton": "Continue",
-  "gridMissEmptyCellBody": "{answer} doesn't fit {row} × {col}. The square is still open.",
-  "@gridMissEmptyCellBody": {
-    "placeholders": {
-      "answer": { "type": "String" },
-      "row": { "type": "String" },
-      "col": { "type": "String" }
-    }
-  },
   "gridMissHeadline": "{who} said {answer}… wrong",
   "@gridMissHeadline": {
     "placeholders": {
@@ -1343,10 +1334,6 @@
   "gridMyTurnHint": "Pick a square and type a player who fits both",
   "gridMyTurnPill": "Your turn",
   "gridNoRepeatRule": "One player cannot be named twice on the same board.",
-  "gridPointsAdded": "+{points}",
-  "@gridPointsAdded": {
-    "placeholders": { "points": { "type": "int" } }
-  },
   "gridPromptPair": "{row} × {col}",
   "@gridPromptPair": {
     "placeholders": {
@@ -1354,9 +1341,18 @@
       "col": { "type": "String" }
     }
   },
+  "gridPromptCountryClub": "From {country}, played for {club}",
+  "@gridPromptCountryClub": {"description": "Grid answer prompt for a nationality cell of a club row (games UX pass §11.1).", "placeholders": {"country": {"type": "String"}, "club": {"type": "String"}}},
+  "gridPromptTwoClubs": "Played for {first} and {second}",
+  "@gridPromptTwoClubs": {"description": "Grid answer prompt for a cell of two clubs (games UX pass §11.2).", "placeholders": {"first": {"type": "String"}, "second": {"type": "String"}}},
+  "gridPromptClubHonour": "Played for {club} and won {honour}",
+  "@gridPromptClubHonour": {"description": "Grid answer prompt for a club and a competition or award won, such as the World Cup or the Ballon d'Or (games UX pass §11.2).", "placeholders": {"club": {"type": "String"}, "honour": {"type": "String"}}},
+  "gridPromptCountryHonour": "From {country}, won {honour}",
+  "@gridPromptCountryHonour": {"description": "Grid answer prompt for a nationality and a competition or award won (games UX pass §11.2).", "placeholders": {"country": {"type": "String"}, "honour": {"type": "String"}}},
+  "gridMissNotThisCell": "{answer} isn't «{cell}»",
+  "@gridMissNotThisCell": {"description": "Grid: a wrong answer, with the cell's sentence (games UX pass §11.1).", "placeholders": {"answer": {"type": "String"}, "cell": {"type": "String"}}},
   "gridReportLink": "Does a square look wrong? Report",
   "gridReportedConfirmation": "Report received, thank you",
-  "gridResultBreakdown": "Round bonus + claimed squares. Open squares show sample valid players.",
   "gridResultDrawHeadline": "Draw",
   "gridResultLinePlayers": "Three in a row: {players}",
   "@gridResultLinePlayers": {

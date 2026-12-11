@@ -7,6 +7,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/grid/domain/events/grid_events.dart';
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
+import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_prompt.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Red-card alert box when the previous turn missed (`GridRivalMissed.dc.html`).
@@ -56,10 +57,9 @@ class GridMissedAlertCard extends StatelessWidget {
         cell.col >= 0 &&
         cell.col < cols.length;
     final detail = answerName != null && hasCellNames
-        ? l10n.gridMissEmptyCellBody(
+        ? l10n.gridMissNotThisCell(
             answerName,
-            rows[cell.row].entity.name,
-            cols[cell.col].entity.name,
+            describeGridCellPrompt(l10n, rows[cell.row], cols[cell.col]),
           )
         : null;
 

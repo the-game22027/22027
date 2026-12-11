@@ -98,7 +98,8 @@ void main() {
       expect(find.byType(GridScreen), findsOneWidget);
       await tester.tap(find.byKey(const Key('grid-cell-2-1')));
       await tester.pump();
-      expect(find.text('يوفنتوس × فرنسا'), findsOneWidget);
+      // One sentence per pair of kinds (games UX pass §11.1).
+      expect(find.text('من فرنسا ولعب في يوفنتوس'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'بوجبا');
       await tester.pump();
@@ -158,6 +159,9 @@ void main() {
     await tester.tap(find.byKey(const Key('grid-report-question')));
     await tester.pump();
     expect(reported, ['q-grid-1']);
-    expect(find.text('وصلنا البلاغ، شكرًا'), findsOneWidget);
+    expect(find.byTooltip('وصلنا البلاغ، شكرًا'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('grid-report-question')));
+    await tester.pump();
+    expect(reported, ['q-grid-1'], reason: 'one report per question');
   });
 }

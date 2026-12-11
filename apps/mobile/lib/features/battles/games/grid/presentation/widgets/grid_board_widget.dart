@@ -2,16 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/games/grid/domain/events/grid_events.dart';
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
-import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_painters.dart';
+import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_moments.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_tile.dart';
+import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_criterion_header.dart';
+import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_winning_line.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Shared 3×3 football tic-tac-toe board (`GridBoard.dc.html`).
+/// Shared 3×3 football tic-tac-toe board (`GridBoard.dc.html`), with the moments of games UX
+/// pass §11.1 on its cells and the winning line drawn over them.
 class GridBoardWidget extends StatelessWidget {
   const GridBoardWidget({
     required this.rows,
@@ -21,8 +23,9 @@ class GridBoardWidget extends StatelessWidget {
     required this.rivalName,
     this.claimedNames = const {},
     this.selectedCell,
+    this.justClaimedCell,
     this.lastMiss,
-    this.winningLine = const {},
+    this.winningLine = const [],
     this.sampleAnswers = const {},
     this.onSelectCell,
     super.key,
@@ -35,15 +38,23 @@ class GridBoardWidget extends StatelessWidget {
   final String rivalName;
   final Map<GridCell, String> claimedNames;
   final GridCell? selectedCell;
+
+  /// The cell the last `grid:claimed` took: it wears a ✓.
+  final GridCell? justClaimedCell;
   final GridTurnMissed? lastMiss;
-  final Set<GridCell> winningLine;
+
+  /// The three winning cells in line order, or empty.
+  final List<GridCell> winningLine;
   final Map<GridCell, EntityRef> sampleAnswers;
   final ValueChanged<GridCell>? onSelectCell;
+
+  static const _headerSize = 64.0;
+  static const _gap = 6.0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isResultStage = winningLine.isNotEmpty || sampleAnswers.isNotEmpty;
+    final isRightToLeft = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       label: l10n.gridBoardSemanticsLabel,
       child: Center(
@@ -55,49 +66,42 @@ class GridBoardWidget extends StatelessWidget {
                 : 342.0;
             final cellSize = math.min(
               86.0,
-              (boardWidth - 64 - 6 * cols.length) / cols.length,
+              (boardWidth - _headerSize - _gap * cols.length) / cols.length,
             );
+            Offset centreOf(GridCell cell) {
+              final along =
+                  _headerSize +
+                  _gap +
+                  cell.col * (cellSize + _gap) +
+                  cellSize / 2;
+              return Offset(
+                isRightToLeft ? boardWidth - along : along,
+                _headerSize +
+                    _gap +
+                    cell.row * (cellSize + _gap) +
+                    cellSize / 2,
+              );
+            }
+
+            final winner = winningLine.isEmpty
+                ? null
+                : cellOwners[winningLine.first];
             return SizedBox(
               width: boardWidth,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              child: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  Row(
-                    children: [
-                      const SizedBox(width: 64, height: 64),
-                      for (var c = 0; c < cols.length; c++) ...[
-                        const SizedBox(width: 6),
-                        SizedBox(
-                          width: cellSize,
-                          height: 64,
-                          child: _CriterionHeader(entity: cols[c].entity),
-                        ),
-                      ],
-                    ],
-                  ),
-                  for (var r = 0; r < rows.length; r++) ...[
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 64,
-                          height: cellSize,
-                          child: _CriterionHeader(entity: rows[r].entity),
-                        ),
-                        for (var c = 0; c < cols.length; c++) ...[
-                          const SizedBox(width: 6),
-                          SizedBox(
-                            width: cellSize,
-                            height: cellSize,
-                            child: _buildTile(
-                              GridCell(row: r, col: c),
-                              isResultStage,
-                            ),
-                          ),
-                        ],
-                      ],
+                  _buildGrid(cellSize),
+                  if (winningLine.length >= 2 && winner != null)
+                    Positioned.fill(
+                      child: GridWinningLine(
+                        from: centreOf(winningLine.first),
+                        to: centreOf(winningLine.last),
+                        color: winner == youId
+                            ? NightMatchColors.accent
+                            : NightMatchColors.rival,
+                      ),
                     ),
-                  ],
                 ],
               ),
             );
@@ -107,66 +111,83 @@ class GridBoardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTile(GridCell cell, bool isResultStage) {
-    final owner = cellOwners[cell];
-    final isSelected = owner == null && selectedCell == cell;
-    return GridCellTile(
-      cell: cell,
-      owner: owner,
-      youId: youId,
-      rivalName: rivalName,
-      isSelected: isSelected,
-      isWin: winningLine.contains(cell),
-      isMissed: isGridCellMissed(
-        cell: cell,
-        owner: owner,
-        isSelected: isSelected,
-        lastMiss: lastMiss,
-        isResultStage: isResultStage,
-      ),
-      claimedName: claimedNames[cell],
-      missedName: lastMiss?.answer?.name,
-      sample: owner == null ? sampleAnswers[cell] : null,
-      onTap: onSelectCell == null ? null : () => onSelectCell!(cell),
+  Widget _buildGrid(double cellSize) {
+    final isResultStage = winningLine.isNotEmpty || sampleAnswers.isNotEmpty;
+    final samples = sampleAnswers.keys.toList();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            const SizedBox(width: _headerSize, height: _headerSize),
+            for (final col in cols) ...[
+              const SizedBox(width: _gap),
+              SizedBox(
+                width: cellSize,
+                height: _headerSize,
+                child: GridCriterionHeader(criterion: col),
+              ),
+            ],
+          ],
+        ),
+        for (var r = 0; r < rows.length; r++) ...[
+          const SizedBox(height: _gap),
+          Row(
+            children: [
+              SizedBox(
+                width: _headerSize,
+                height: cellSize,
+                child: GridCriterionHeader(criterion: rows[r]),
+              ),
+              for (var c = 0; c < cols.length; c++) ...[
+                const SizedBox(width: _gap),
+                SizedBox.square(
+                  dimension: cellSize,
+                  child: _buildTile(
+                    GridCell(row: r, col: c),
+                    isResultStage,
+                    samples,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ],
     );
   }
-}
 
-class _CriterionHeader extends StatelessWidget {
-  const _CriterionHeader({required this.entity});
-
-  final EntityRef entity;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Container(
-        width: 32,
-        height: 32,
-        decoration: const BoxDecoration(
-          color: NightMatchColors.raisedHigh,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          shortGridCriterionCode(entity),
-          style: context.matchText.caption.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+  Widget _buildTile(GridCell cell, bool isResultStage, List<GridCell> samples) {
+    final owner = cellOwners[cell];
+    final isSelected = owner == null && selectedCell == cell;
+    final isMissed = isGridCellMissed(
+      cell: cell,
+      owner: owner,
+      isSelected: isSelected,
+      lastMiss: lastMiss,
+      isResultStage: isResultStage,
+    );
+    final sample = owner == null ? sampleAnswers[cell] : null;
+    return GridCellMoments(
+      isSelected: isSelected,
+      claimColor: owner != null && cell == justClaimedCell && !isResultStage
+          ? (owner == youId ? NightMatchColors.accent : NightMatchColors.rival)
+          : null,
+      missSignal: isMissed ? lastMiss : null,
+      sampleOrder: sample == null ? null : samples.indexOf(cell),
+      child: GridCellTile(
+        cell: cell,
+        owner: owner,
+        youId: youId,
+        rivalName: rivalName,
+        isSelected: isSelected,
+        isWin: winningLine.contains(cell),
+        isMissed: isMissed,
+        claimedName: claimedNames[cell],
+        missedName: lastMiss?.answer?.name,
+        sample: sample,
+        onTap: onSelectCell == null ? null : () => onSelectCell!(cell),
       ),
-      const SizedBox(height: 4),
-      Text(
-        entity.name,
-        maxLines: 2,
-        textAlign: TextAlign.center,
-        style: context.matchText.label.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    ],
-  );
+    );
+  }
 }
