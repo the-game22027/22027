@@ -1,0 +1,89 @@
+{
+  "afcon": {
+    "page": "https://commons.wikimedia.org/wiki/File:Coppa_Africa.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Coppa_Africa.svg",
+    "licence": "Public domain",
+    "bytes": 8145
+  },
+  "bundesliga": {
+    "page": "https://en.wikipedia.org/wiki/File:Bundesliga_logo_(2017).svg",
+    "file": "https://upload.wikimedia.org/wikipedia/en/d/df/Bundesliga_logo_%282017%29.svg",
+    "licence": "non-free logo (en.wikipedia), development only",
+    "bytes": 3548
+  },
+  "champions-league": {
+    "page": "https://en.wikipedia.org/wiki/File:UEFA_Champions_League.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/en/f/f5/UEFA_Champions_League.svg",
+    "licence": "PD",
+    "bytes": 10654
+  },
+  "copa-america": {
+    "page": "https://commons.wikimedia.org/wiki/File:Trofeo_de_Copa_America_Centenario.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/5/50/Trofeo_de_Copa_America_Centenario.svg",
+    "licence": "Public domain",
+    "bytes": 31804
+  },
+  "egyptian-premier-league": {
+    "page": "https://commons.wikimedia.org/wiki/File:Egyptian_Premier_League_logo_2026.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/9/98/Egyptian_Premier_League_logo_2026.svg",
+    "licence": "Public domain",
+    "bytes": 7738
+  },
+  "eredivisie": {
+    "page": "https://commons.wikimedia.org/wiki/File:Eredivisie_nieuw_logo_2017-.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Eredivisie_nieuw_logo_2017-.svg",
+    "licence": "Public domain",
+    "bytes": 3207
+  },
+  "euro": {
+    "page": "https://commons.wikimedia.org/wiki/File:UEFA_Euro_2028_Logo.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/c/c1/UEFA_Euro_2028_Logo.svg",
+    "licence": "Public domain",
+    "bytes": 4143
+  },
+  "la-liga": {
+    "page": "https://commons.wikimedia.org/wiki/File:LaLiga_EA_Sports_2023_Vertical_Logo.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/5/54/LaLiga_EA_Sports_2023_Vertical_Logo.svg",
+    "licence": "Public domain",
+    "bytes": 4942
+  },
+  "ligue-1": {
+    "page": "https://commons.wikimedia.org/wiki/File:Logo_Ligue_1_McDonald%27s_2024.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Logo_Ligue_1_McDonald%27s_2024.svg",
+    "licence": "Public domain",
+    "bytes": 2425,
+    "note": "sponsor name removed"
+  },
+  "premier-league": {
+    "page": "https://en.wikipedia.org/wiki/File:Premier_League_Logo.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/en/f/f2/Premier_League_Logo.svg",
+    "licence": "non-free logo (en.wikipedia), development only",
+    "bytes": 4594
+  },
+  "primeira-liga": {
+    "page": "https://commons.wikimedia.org/wiki/File:Liga_Portugal_Betclic_logo.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Liga_Portugal_Betclic_logo.svg",
+    "licence": "Public domain",
+    "bytes": 3030,
+    "note": "sponsor name removed"
+  },
+  "saudi-pro-league": {
+    "page": "https://commons.wikimedia.org/wiki/File:Saudi_Pro_League_Logo.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/4/42/Saudi_Pro_League_Logo.svg",
+    "licence": "Commons file, licence to check before release (DEC-110); CSS classes inlined as attributes",
+    "bytes": 70263
+  },
+  "serie-a": {
+    "page": "https://commons.wikimedia.org/wiki/File:Serie_A_logo_2022.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Serie_A_logo_2022.svg",
+    "licence": "Public domain",
+    "bytes": 4608,
+    "note": "sponsor name removed"
+  },
+  "world-cup": {
+    "page": "https://commons.wikimedia.org/wiki/File:FIFA_World_Cup_Icon_%28Campionato_mondiale_di_calcio%29.svg",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/b/ba/FIFA_World_Cup_Icon_%28Campionato_mondiale_di_calcio%29.svg",
+    "licence": "Public domain",
+    "bytes": 6139
+  }
+}
