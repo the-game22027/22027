@@ -98,7 +98,9 @@ export class PredictionsFacade {
   private async edit(current: StoredPrediction, submitted: SubmittedPrediction): Promise<void> {
     // A submit without MOTM keeps the stored pick: the match cards save the score alone (ADR-0037).
     const next = { ...submitted, motmPlayerId: submitted.motmPlayerId ?? current.motmPlayerId };
-    if (sameSubmittedPrediction(current, next)) return;
+    // A voided prediction submitted again becomes ACTIVE and records a revision, even when the picks are
+    // unchanged (03 §1.8). An unchanged open prediction still adds no revision.
+    if (current.status !== 'VOID' && sameSubmittedPrediction(current, next)) return;
     await this.saveRevision(current.id, current.revision + 1, next);
   }
 

@@ -1,5 +1,5 @@
 import { Test, type TestingModule } from '@nestjs/testing';
-import { PointsModule, RecordPredictionPoints, ScoringRuleSets } from '../../src/modules/points';
+import { PointsModule, RecordPredictionPoints, ScoringRuleSets, VoidPredictionPoints } from '../../src/modules/points';
 import { RecordBattlePoints } from '../../src/modules/points/application/record-battle-points';
 import { CoreModule } from '../../src/shared/infrastructure/core.module';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
@@ -167,6 +167,7 @@ describe('prediction points (03 §1.7)', () => {
   let moduleRef: TestingModule;
   let prisma: PrismaService;
   let record: RecordPredictionPoints;
+  let voidPoints: VoidPredictionPoints;
 
   beforeAll(async () => {
     moduleRef = await Test.createTestingModule({
@@ -175,6 +176,7 @@ describe('prediction points (03 §1.7)', () => {
     await moduleRef.init();
     prisma = moduleRef.get(PrismaService);
     record = moduleRef.get(RecordPredictionPoints);
+    voidPoints = moduleRef.get(VoidPredictionPoints);
   });
 
   afterAll(() => moduleRef.close());
@@ -235,5 +237,78 @@ describe('prediction points (03 §1.7)', () => {
     for (const event of announced) {
       expect(event.payload).toMatchObject({ categories: ['PREDICTION'], occurredAtMin: matchEndedAt.toISOString() });
     }
+  });
+
+  it('supersedes the current score and MOTM entries once, and leaves other points alone', async () => {
+    const alice = uuidv7();
+    await prisma.user.create({ data: { id: alice } });
+    const predictionRuleSet = await prisma.scoringRuleSet.create({
+      data: {
+        id: uuidv7(),
+        gameType: 'PREDICTION',
+        version: 10_000 + Math.floor(Math.random() * 1_000_000),
+        name: 'void-test',
+        config: {},
+        createdAt: new Date(),
+        createdBy: 'test',
+      },
+    });
+    const battleRuleSet = await prisma.scoringRuleSet.create({
+      data: {
+        id: uuidv7(),
+        gameType: 'BATTLE',
+        version: 10_000 + Math.floor(Math.random() * 1_000_000),
+        name: 'void-test',
+        config: {},
+        createdAt: new Date(),
+        createdBy: 'test',
+      },
+    });
+    const matchId = uuidv7();
+    const predictionId = uuidv7();
+    const matchEndedAt = new Date('2026-12-12T21:50:00Z');
+    await record.recordPointsOfScoredPredictions([
+      {
+        predictionId,
+        userId: alice,
+        matchId,
+        ruleSetId: predictionRuleSet.id,
+        matchResultVersion: 1,
+        matchEndedAt,
+        tier: 'EXACT_SCORE',
+        isDouble: false,
+        scorePoints: 10,
+        motmPoints: 5,
+      },
+    ]);
+    await prisma.pointEntry.create({
+      data: {
+        id: uuidv7(),
+        userId: alice,
+        category: 'BATTLE',
+        sourceType: 'BATTLE_PARTICIPANT',
+        sourceId: uuidv7(),
+        ruleSetId: battleRuleSet.id,
+        points: 30,
+        occurredAt: matchEndedAt,
+      },
+    });
+    const current = async (category: 'PREDICTION' | 'BATTLE') =>
+      (
+        await prisma.pointEntry.aggregate({
+          where: { userId: alice, category, supersededAt: null },
+          _sum: { points: true },
+        })
+      )._sum.points ?? 0;
+
+    expect(await voidPoints.voidPointsOfPredictions(matchId, [predictionId])).toEqual({ superseded: 2 });
+    expect(await voidPoints.voidPointsOfPredictions(matchId, [predictionId])).toEqual({ superseded: 0 });
+    expect([await current('PREDICTION'), await current('BATTLE')]).toEqual([0, 30]);
+    const announced = await prisma.outboxEvent.findMany({
+      where: { type: 'PointsRecorded', aggregateId: matchId },
+      orderBy: { id: 'asc' },
+    });
+    expect(announced).toHaveLength(2);
+    expect(announced[1]?.payload).toMatchObject({ userIds: [alice], categories: ['PREDICTION'] });
   });
 });

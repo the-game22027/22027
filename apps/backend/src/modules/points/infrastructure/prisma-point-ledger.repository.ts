@@ -48,6 +48,19 @@ export class PrismaPointLedgerRepository implements PointLedgerRepository {
       RETURNING user_id::text AS "userId", occurred_at AS "occurredAt"`;
   }
 
+  async supersedeCurrentEntries(
+    sourceTypes: readonly PointSourceType[],
+    sourceIds: readonly string[],
+  ): Promise<SupersededEntry[]> {
+    if (sourceTypes.length === 0 || sourceIds.length === 0) return [];
+    return this.txHost.tx.$queryRaw<SupersededEntry[]>`
+      UPDATE point_entries SET superseded_at = now()
+      WHERE source_type = ANY(${[...sourceTypes]}::text[])
+        AND source_id = ANY(${[...sourceIds]}::uuid[])
+        AND superseded_at IS NULL
+      RETURNING user_id::text AS "userId", occurred_at AS "occurredAt"`;
+  }
+
   async sumPointsOfUsers(
     userIds: readonly string[],
     category: LedgerCategory,

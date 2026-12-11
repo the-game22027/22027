@@ -7,11 +7,12 @@ import {
   PredictionsEventsProcessor,
   SCORING_EVENT_TYPES,
 } from './presentation/predictions-events.processor';
+import { PredictionsVoidScheduler } from './presentation/predictions-void.scheduler';
 
-/** Scores matches when football says their result or final facts changed (worker only). */
+/** Scores matches when football says their result or final facts changed, and voids them (worker only, 03 §1.8). */
 @Module({
   imports: [PredictionsScoringModule, BullModule.registerQueue({ name: PREDICTIONS_QUEUE })],
-  providers: [PredictionsEventsProcessor],
+  providers: [PredictionsEventsProcessor, PredictionsVoidScheduler],
 })
 export class PredictionsJobsModule implements OnModuleInit {
   constructor(private readonly subscriptions: OutboxSubscriptionRegistry) {}
@@ -20,5 +21,10 @@ export class PredictionsJobsModule implements OnModuleInit {
     for (const eventType of SCORING_EVENT_TYPES) {
       this.subscriptions.register({ eventType, subscriber: 'predictions.score-match', queue: PREDICTIONS_QUEUE });
     }
+    this.subscriptions.register({
+      eventType: 'MatchCancelled',
+      subscriber: 'predictions.void-cancelled-match',
+      queue: PREDICTIONS_QUEUE,
+    });
   }
 }

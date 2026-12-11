@@ -14,6 +14,14 @@ export interface PointLedgerRepository {
     sourceIds: readonly string[],
     currentRevision: number,
   ): Promise<SupersededEntry[]>;
+  /**
+   * Supersedes every current entry of these sources, whatever the revision, and returns who owned them and when
+   * they occurred. A second call finds nothing (03 §1.8).
+   */
+  supersedeCurrentEntries(
+    sourceTypes: readonly PointSourceType[],
+    sourceIds: readonly string[],
+  ): Promise<SupersededEntry[]>;
   sumPointsOfUsers(userIds: readonly string[], category: LedgerCategory, window: TimeWindow): Promise<UserPointsSum[]>;
 }
 
