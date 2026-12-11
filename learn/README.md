@@ -46,7 +46,7 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 5. [set-nx-claims-and-locks](redis/set-nx-claims-and-locks.md): one winner, release only what you own
 6. [multi-exec-pipelines-and-scripts](redis/multi-exec-pipelines-and-scripts.md): batch, transaction or script
 7. [atomic-redis-scripts](database/atomic-redis-scripts.md): read, decide and change in one Lua script
-8. [sorted-sets-for-queues-and-rankings](redis/sorted-sets-for-queues-and-rankings.md): matchmaking queue; why boards stayed in Postgres
+8. [sorted-sets-for-queues-and-rankings](redis/sorted-sets-for-queues-and-rankings.md): matchmaking queue, and board ranks from a sorted set rebuilt from Postgres (ADR-0043)
 9. [client-connections-and-outages](redis/client-connections-and-outages.md): fail fast, fail open or pause, per feature
 10. [bullmq-on-redis](redis/bullmq-on-redis.md): queues, jobs, workers, retries, schedulers
 11. [persistence-rdb-and-aof](redis/persistence-rdb-and-aof.md): surviving a restart; persistence is not a backup
@@ -264,3 +264,5 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [database/partial-index-for-live-rows](database/partial-index-for-live-rows.md) | H1 | An index that holds only the unpublished outbox rows, so it stays as small as the backlog |
 | [mobile/rebuild-only-when-the-value-changes](mobile/rebuild-only-when-the-value-changes.md) | H1 | `ServerClockSelector` and scoped tickers: rebuild only the widgets that show time, only when the shown value changes |
 | [mobile/debounce-saves-and-ignore-stale-responses](mobile/debounce-saves-and-ignore-stale-responses.md) | H1 | One save after the taps stop, request numbers so an old answer never overwrites a newer pick, a top notice on failure |
+| [redis/leaderboard-rank-index](redis/leaderboard-rank-index.md) | H2 | Ranks from a rebuildable sorted set; Postgres stays the truth |
+| [backend/voiding-with-supersession](backend/voiding-with-supersession.md) | P3.3 | Take prediction points back by superseding the ledger rows |

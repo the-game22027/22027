@@ -187,6 +187,7 @@ Scoring rule sets (from `apps/backend`; a battle keeps the rule set active when 
 npm run cli -- battles:activate-rule-set config/scoring/battle.dev.json   # BATTLE leaderboard points; same config again = no-op; devOnly refused in production
 npm run cli -- predictions:activate-rule-set config/scoring/prediction.json   # PREDICTION points (DEC-01, DEC-95, DEC-104); a match keeps the rule set of its first scoring (03 §1.7)
 npm run cli -- predictions:score-match <matchId>   # score a finished match at its current state and record its points; the worker does it on MatchFinished, MatchResultCorrected, MatchFinalFactsStored
+npm run cli -- leaderboards:rebuild-index [periodId]   # rebuild a Redis rank index from leaderboard_entries (03 §5.8); omit the id to rebuild every period
 ```
 
 Knowledge base pipeline (from `data/`; Python 3.12+, writes to the `football_kb` database, `FOOTBALL_KB_URL` overrides the default local URL):

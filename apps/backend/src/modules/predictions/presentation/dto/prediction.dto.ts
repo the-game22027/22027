@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -11,6 +12,10 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import {
+  PREDICTION_HISTORY_STATUSES,
+  type PredictionHistoryStatus,
+} from '../../application/ports/prediction-repository';
 import { MatchSummaryDto } from '@modules/football';
 import { PublicUserDto } from '@modules/users';
 
@@ -145,5 +150,31 @@ export class FriendPredictionDto {
 
 export class FriendPredictionPageDto {
   items!: FriendPredictionDto[];
+  nextCursor!: string | null;
+}
+
+export class MyPredictionsQueryDto {
+  @IsIn(PREDICTION_HISTORY_STATUSES)
+  status!: PredictionHistoryStatus;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  limit?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  cursor?: string;
+}
+
+export class MyPredictionItemDto {
+  match!: MatchSummaryDto;
+  prediction!: PredictionDto;
+}
+
+export class MyPredictionPageDto {
+  items!: MyPredictionItemDto[];
   nextCursor!: string | null;
 }

@@ -57,6 +57,8 @@ doc/MeApi.md
 doc/MeDto.md
 doc/MeetingDto.md
 doc/MotmPlayerDto.md
+doc/MyPredictionItemDto.md
+doc/MyPredictionPageDto.md
 doc/MyRankDto.md
 doc/OpsApi.md
 doc/PenaltiesDto.md
@@ -168,6 +170,8 @@ lib/src/model/matchmaking_ticket_dto.dart
 lib/src/model/me_dto.dart
 lib/src/model/meeting_dto.dart
 lib/src/model/motm_player_dto.dart
+lib/src/model/my_prediction_item_dto.dart
+lib/src/model/my_prediction_page_dto.dart
 lib/src/model/my_rank_dto.dart
 lib/src/model/penalties_dto.dart
 lib/src/model/play_state_battle_dto.dart

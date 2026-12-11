@@ -3,6 +3,51 @@ import type { PredictionPoints } from '../../domain/prediction-scoring';
 
 export type PredictionStatus = 'ACTIVE' | 'VOID';
 
+/** `GET /v1/me/predictions` (03 §1.8). */
+export const PREDICTION_HISTORY_STATUSES = ['upcoming', 'settled'] as const;
+export type PredictionHistoryStatus = (typeof PREDICTION_HISTORY_STATUSES)[number];
+
+/** Keyset position: the match kickoff and the prediction id. */
+export interface PredictionHistoryPosition {
+  readonly kickoffAt: Date;
+  readonly predictionId: string;
+}
+
+/** A match as the history list returns it, before `predictable` is filled in for display. */
+export interface PredictionHistoryMatch {
+  readonly id: string;
+  readonly competition: {
+    readonly id: string;
+    readonly code: string;
+    readonly names: { readonly en: string; readonly ar?: string };
+    readonly emblemUrl: string | null;
+  };
+  readonly roundLabel: string | null;
+  readonly homeTeam: PredictionHistoryTeam;
+  readonly awayTeam: PredictionHistoryTeam;
+  readonly kickoffAt: Date;
+  readonly status: 'SCHEDULED' | 'LIVE' | 'FINISHED' | 'POSTPONED' | 'CANCELLED' | 'ABANDONED';
+  readonly endedAt: Date | null;
+  readonly homeScore: number | null;
+  readonly awayScore: number | null;
+  readonly decidedBy: string | null;
+  readonly homePenalties: number | null;
+  readonly awayPenalties: number | null;
+}
+
+export interface PredictionHistoryTeam {
+  readonly id: string;
+  readonly names: { readonly en: string; readonly ar?: string };
+  readonly shortName: string | null;
+  readonly crestUrl: string | null;
+  readonly type: string;
+}
+
+export interface PredictionHistoryRow {
+  readonly prediction: StoredPrediction;
+  readonly match: PredictionHistoryMatch;
+}
+
 export interface StoredPrediction {
   readonly id: string;
   readonly matchId: string;
@@ -76,6 +121,27 @@ export interface PredictionRepository {
     after: { createdAt: Date; id: string } | null,
     limit: number,
   ): Promise<OwnedPrediction[]>;
+  /** ACTIVE prediction ids of one match, in id order, after `afterPredictionId`. */
+  listActivePredictionIdsOfMatch(matchId: string, afterPredictionId: string | null, take: number): Promise<string[]>;
+  /** Sets these predictions to VOID. Already-void rows are left unchanged. */
+  markPredictionsVoid(predictionIds: readonly string[]): Promise<void>;
+  /**
+   * Matches still POSTPONED or ABANDONED N days after kickoff that have an ACTIVE prediction.
+   * The comparison uses the database clock.
+   */
+  listMatchIdsReadyToVoid(voidAfterDays: number): Promise<string[]>;
+  /** The same deadline as `listMatchIdsReadyToVoid`, for one match, with the database clock. */
+  isMatchReadyToVoid(matchId: string, voidAfterDays: number): Promise<boolean>;
+  /**
+   * One page of the caller's history. `upcoming`: ACTIVE and the match is not finished, kickoff ascending.
+   * `settled`: a finished match or a VOID prediction, kickoff descending. At most `take` rows.
+   */
+  listOwnPredictionHistory(
+    userId: string,
+    status: PredictionHistoryStatus,
+    after: PredictionHistoryPosition | null,
+    take: number,
+  ): Promise<PredictionHistoryRow[]>;
 }
 
 export const PREDICTION_REPOSITORY = Symbol('PREDICTION_REPOSITORY');

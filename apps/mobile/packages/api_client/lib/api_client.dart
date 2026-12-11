@@ -68,6 +68,8 @@ export 'package:api_client/src/model/matchmaking_ticket_dto.dart';
 export 'package:api_client/src/model/me_dto.dart';
 export 'package:api_client/src/model/meeting_dto.dart';
 export 'package:api_client/src/model/motm_player_dto.dart';
+export 'package:api_client/src/model/my_prediction_item_dto.dart';
+export 'package:api_client/src/model/my_prediction_page_dto.dart';
 export 'package:api_client/src/model/my_rank_dto.dart';
 export 'package:api_client/src/model/penalties_dto.dart';
 export 'package:api_client/src/model/play_state_battle_dto.dart';

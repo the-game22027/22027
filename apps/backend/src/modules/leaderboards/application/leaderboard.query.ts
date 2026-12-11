@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type PublicUser, UsersFacade } from '@modules/users';
 import {
   CLOCK,
@@ -21,6 +21,12 @@ import {
   type Period,
   type PeriodKind,
 } from '../domain/period-calendar';
+import {
+  LEADERBOARD_INDEX_REBUILD_QUEUE,
+  LEADERBOARD_RANK_INDEX,
+  type LeaderboardIndexRebuildQueue,
+  type LeaderboardRankIndex,
+} from './ports/leaderboard-rank-index';
 import {
   LEADERBOARD_CALENDAR,
   LEADERBOARD_REPOSITORY,
@@ -67,8 +73,12 @@ const isRowPosition = (value: Record<string, unknown>): value is Record<string, 
 /** Reads the boards (docs/api/API.md §6.8). */
 @Injectable()
 export class LeaderboardQuery {
+  private readonly logger = new Logger(LeaderboardQuery.name);
+
   constructor(
     @Inject(LEADERBOARD_REPOSITORY) private readonly leaderboards: LeaderboardRepository,
+    @Inject(LEADERBOARD_RANK_INDEX) private readonly rankIndex: LeaderboardRankIndex,
+    @Inject(LEADERBOARD_INDEX_REBUILD_QUEUE) private readonly rebuilds: LeaderboardIndexRebuildQueue,
     @Inject(LEADERBOARD_CALENDAR) private readonly calendar: LeaderboardCalendar,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly users: UsersFacade,
@@ -91,7 +101,7 @@ export class LeaderboardQuery {
     const after = page.cursor === undefined ? null : this.positionFrom(page.cursor);
     const periodId = await this.leaderboards.findPeriodId(kind, board, period.key);
     // One extra row tells whether another page exists without a COUNT.
-    const rows = periodId ? await this.leaderboards.listRowsAfter(periodId, after, limit + 1) : [];
+    const rows = periodId ? await this.rowsAfter(periodId, after, limit + 1) : [];
     const items = rows.slice(0, limit);
     const last = items.at(-1);
     return {
@@ -105,13 +115,63 @@ export class LeaderboardQuery {
   async getMyRank(kind: PeriodKind, periodKey: string, board: Board, userId: string): Promise<MyRankView> {
     const period = this.findPeriod(kind, periodKey);
     const periodId = await this.leaderboards.findPeriodId(kind, board, period.key);
-    const mine = periodId ? await this.leaderboards.findRowOfPlayer(periodId, userId) : null;
-    if (!periodId || !mine) return { rank: null, points: 0, around: [] };
+    if (!periodId) return { rank: null, points: 0, around: [] };
+    const fromIndex = await this.neighbourhoodFromIndex(periodId, userId);
+    if (fromIndex) return { ...fromIndex, around: await this.withUsers(fromIndex.around, userId) };
+    if (fromIndex === null) return { rank: null, points: 0, around: [] };
+    const mine = await this.leaderboards.findRowOfPlayer(periodId, userId);
+    if (!mine) return { rank: null, points: 0, around: [] };
     const [above, below] = await Promise.all([
       this.leaderboards.listRowsBefore(periodId, mine, NEIGHBOURS_EACH_SIDE),
       this.leaderboards.listRowsAfter(periodId, mine, NEIGHBOURS_EACH_SIDE),
     ]);
     return { rank: mine.rank, points: mine.points, around: await this.withUsers([...above, mine, ...below], userId) };
+  }
+
+  /**
+   * Redis when the period's index is ready. A missing index falls back to Postgres and asks for a
+   * rebuild. A cursor whose row moved also falls back, for that request only (03 §5.8).
+   * Redis being down falls back too: losing it loses speed, not the board. No rebuild is asked for then:
+   * BullMQ lives in the same Redis and would keep the request waiting; the hourly check repairs the index.
+   */
+  private async rowsAfter(periodId: string, after: RowPosition | null, rowCount: number): Promise<RankedRow[]> {
+    try {
+      if (await this.rankIndex.isReady(periodId)) {
+        const indexed = await this.rankIndex.readPage(periodId, after, rowCount);
+        if (indexed !== 'cursor-moved') return indexed;
+      } else {
+        void this.askForRebuild(periodId);
+      }
+    } catch (error) {
+      this.logger.warn(`Leaderboard index read failed, using Postgres: ${errorText(error)}`);
+    }
+    return this.leaderboards.listRowsAfter(periodId, after, rowCount);
+  }
+
+  /** `undefined` means the index was not used. `null` means the player is not on a ready board. */
+  private async neighbourhoodFromIndex(
+    periodId: string,
+    userId: string,
+  ): Promise<{ rank: number; points: number; around: RankedRow[] } | null | undefined> {
+    try {
+      if (!(await this.rankIndex.isReady(periodId))) {
+        void this.askForRebuild(periodId);
+        return undefined;
+      }
+      return await this.rankIndex.readAround(periodId, userId);
+    } catch (error) {
+      this.logger.warn(`Leaderboard index read failed, using Postgres: ${errorText(error)}`);
+      return undefined;
+    }
+  }
+
+  /** Never awaited and never rejects: a request does not wait for the queue. */
+  private async askForRebuild(periodId: string): Promise<void> {
+    try {
+      await this.rebuilds.enqueue(periodId);
+    } catch (error) {
+      this.logger.warn(`Could not enqueue a leaderboard index rebuild: ${errorText(error)}`);
+    }
   }
 
   private findPeriod(kind: PeriodKind, periodKey: string): Period {
@@ -148,3 +208,5 @@ export class LeaderboardQuery {
     });
   }
 }
+
+const errorText = (error: unknown): string => (error instanceof Error ? error.message : 'unknown error');

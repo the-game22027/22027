@@ -46,6 +46,8 @@ import 'package:api_client/src/model/matchmaking_ticket_dto.dart';
 import 'package:api_client/src/model/me_dto.dart';
 import 'package:api_client/src/model/meeting_dto.dart';
 import 'package:api_client/src/model/motm_player_dto.dart';
+import 'package:api_client/src/model/my_prediction_item_dto.dart';
+import 'package:api_client/src/model/my_prediction_page_dto.dart';
 import 'package:api_client/src/model/my_rank_dto.dart';
 import 'package:api_client/src/model/penalties_dto.dart';
 import 'package:api_client/src/model/play_state_battle_dto.dart';
@@ -244,6 +246,12 @@ ReturnType deserialize<ReturnType, BaseType>(
       return MeetingDto.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'MotmPlayerDto':
       return MotmPlayerDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'MyPredictionItemDto':
+      return MyPredictionItemDto.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'MyPredictionPageDto':
+      return MyPredictionPageDto.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'MyRankDto':
       return MyRankDto.fromJson(value as Map<String, dynamic>) as ReturnType;

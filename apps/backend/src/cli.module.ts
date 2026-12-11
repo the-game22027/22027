@@ -1,6 +1,7 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { BattlesCliModule } from '@modules/battles';
 import { FootballSimulatorModule } from '@modules/football';
+import { LeaderboardsCliModule } from '@modules/leaderboards';
 import { PredictionsCliModule } from '@modules/predictions';
 import { QuestionBankCliModule } from '@modules/question-bank';
 import { ShowcaseCliModule } from '@modules/showcase';
@@ -17,6 +18,7 @@ export class CliModule {
         QuestionBankCliModule,
         BattlesCliModule,
         PredictionsCliModule,
+        LeaderboardsCliModule,
         ShowcaseCliModule.register(config),
         ...(config.devToolsEnabled ? [FootballSimulatorModule] : []),
       ],
