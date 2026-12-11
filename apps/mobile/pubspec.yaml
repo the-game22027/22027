@@ -53,6 +53,10 @@ flutter:
     - path: assets/worlds/
       transformers:
         - package: vector_graphics_compiler
+    # Competition logos in their own colours, one per topic slug (docs/design/games-ux-pass.md §3.1).
+    - path: assets/leagues/
+      transformers:
+        - package: vector_graphics_compiler
   # Night match type (docs/design/README.md), bundled so the app works offline. Static weights cut from
   # the Google Fonts variable files (OFL licences next to them).
   fonts:
