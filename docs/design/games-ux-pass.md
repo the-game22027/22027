@@ -156,12 +156,13 @@ Both level pickers use the same tiles: the game setup's `GameSetupLevelTiles`, w
 | 1 | §4 data: catalog `logoUrl`, `logos:fetch` scope, `dev-0026` | Claude `data` (Sonnet 5.5) | `data/` |
 | 2 | §4 backend: `logo_url`, import, `EntityRef.logoUrl` | Claude `backend` (Sonnet 5.5) | `apps/backend/` |
 | 3 | §2 Buzz, the shared feedback widgets, `AnswerBar` autofocus | Claude `mobile` (Opus 5.5) | `games/reveal/`, `engine/presentation/widgets/feedback/` (new), `engine/presentation/widgets/answer_bar.dart` |
-| 4 | §1 hold strip, top bar, commentator, match found | ChatGPT (Codex · GPT-6.2 Sol) | `arena/`, `engine/presentation/widgets/battle_bar*.dart`, `battle_scaffold.dart`, `engine/presentation/commentator/` (new) |
-| 5 | §3 logo widget, General logo, level icons, setup and lobby | ChatGPT (Codex · GPT-6.2 Sol) | `lobby/`, `lib/core/design/leagues/` (new), `assets/leagues/general.svg`, `assets/leagues/national-teams.svg`, `assets/icons/level-*.svg`, `app_icons.dart` |
+| 4 | §1 hold strip, top bar, commentator, match found | Claude Opus 5.5 (was ChatGPT, see below) | `arena/`, `engine/presentation/widgets/battle_bar*.dart`, `battle_scaffold.dart`, `engine/presentation/commentator/` (new) |
+| 5 | §3 logo widget, General logo, level icons, setup and lobby | Claude Opus 5.5 (was ChatGPT, see below) | `lobby/`, `lib/core/design/leagues/` (new), `assets/leagues/general.svg`, `assets/leagues/national-teams.svg`, `assets/icons/level-*.svg`, `app_icons.dart` |
 | 6 | §3.1 league logo files: source, clean, compile check | OpenCode (DeepSeek V4.1 Flash) | `assets/leagues/` (the 14 competitions), `assets/LICENSES.md`, `tool/svg/league_logos.json` (new) |
 | 7 | Learn cards for the concepts below | OpenCode (DeepSeek V4.1 Flash) | `learn/mobile/`, `learn/backend/` |
 | 8 | Review of the whole diff against this plan | Claude `reviewer` (Opus) | read-only |
 
+- **ChatGPT did not answer (2026-12-11):** both Codex tasks failed with "Connection failed: error sending request" (twice for #4), and a one-word test task got no reply in 45 s. The product owner moved #4 and #5 to Claude Opus.
 - Folders are disjoint. Agents 4, 5 and 6 work in their own git worktrees and are merged back by the orchestrator. The others share the main checkout.
 - **ARB files belong to the orchestrator.** All copy for this pass is written before the agents start (`battleHold*`, `battleBanter*`, `battleMatchFound*`, `battleBuzzer*`, `battleAnswer*`, `roomLevel*Hint`, `roomTicket*`, `roomLineup*`, `roomCaptain*`, `roomProgram*`). An agent that needs one more line adds it right after one of its own keys, in both files.
 - **Goldens:** each agent updates only the goldens in its own test folders. A change to the shared top bar changes every game's goldens; the orchestrator regenerates and checks them once after the merge.
