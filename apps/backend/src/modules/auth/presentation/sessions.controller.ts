@@ -1,4 +1,5 @@
 import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { AllowDisabledAccount } from '@shared/infrastructure/http/allow-disabled-account.decorator';
 import { AllowWithoutProfile } from '@shared/infrastructure/http/allow-without-profile.decorator';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthRateLimitGuard } from '@shared/infrastructure/rate-limit/auth-rate-limit.guard';
@@ -14,6 +15,7 @@ import { SessionInfoDto } from './dto/session-info.dto';
 export class SessionsController {
   constructor(private readonly sessions: SessionsService) {}
 
+  @AllowDisabledAccount()
   @UseGuards(AuthRateLimitGuard)
   @Post('logout')
   @HttpCode(204)

@@ -6,6 +6,7 @@ import {
   decodeCursor,
   encodeCursor,
   InvalidCursorError,
+  isUuid,
   type Page,
   type PageRequest,
 } from '@shared/kernel';
@@ -245,8 +246,4 @@ function positionFrom(cursor: string): MatchPosition {
     throw new InvalidCursorError();
   }
   return { kickoffAt, id: position.i };
-}
-
-function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }

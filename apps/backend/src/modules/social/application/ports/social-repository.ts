@@ -40,6 +40,8 @@ export interface SocialRepository {
   findBlockedPairs(userIds: readonly string[]): Promise<[string, string][]>;
   listUserIdsBlockedEitherWay(userId: string): Promise<string[]>;
   listFriendIds(userId: string): Promise<string[]>;
+  /** The ones among `candidateIds` who are friends of `userId`, in one query. */
+  findFriendIdsAmong(userId: string, candidateIds: readonly string[]): Promise<string[]>;
   listPendingRequests(
     userId: string,
     direction: 'incoming' | 'outgoing',

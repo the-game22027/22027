@@ -3,7 +3,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { UpdateLeaderboards } from '../../src/modules/leaderboards/application/update-leaderboards';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
-import { UuidV7Generator } from '../../src/shared/kernel';
+import { encodeCursor, UuidV7Generator } from '../../src/shared/kernel';
 import { WorkerModule } from '../../src/worker.module';
 import { bearer, devSignIn, type SignedIn } from '../support/sign-in';
 import { createApiTestApp, testConfig } from '../support/test-app';
@@ -154,6 +154,13 @@ describe('leaderboards API (e2e)', () => {
     expect(codeOf(await get('/v1/leaderboards/WEEKLY/current').expect(400))).toBe('VALIDATION_FAILED');
     expect(codeOf(await get('/v1/leaderboards/DAILY/current?category=BATTLES').expect(400))).toBe('VALIDATION_FAILED');
     expect(codeOf(await get('/v1/leaderboards/WEEKLY/2025-W09?category=BATTLES&cursor=abc').expect(400))).toBe(
+      'INVALID_CURSOR',
+    );
+  });
+
+  it('answers 400 for a cursor whose user id is not a UUID, not a 500', async () => {
+    const cursor = encodeCursor({ points: 10, tiebreak1: 0, tiebreak2: 0, userId: 'not-a-uuid' });
+    expect(codeOf(await get(`/v1/leaderboards/WEEKLY/2025-W09?category=BATTLES&cursor=${cursor}`).expect(400))).toBe(
       'INVALID_CURSOR',
     );
   });

@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ExtendedError, Socket } from 'socket.io';
 import { UsersFacade } from '@modules/users';
 import { ACCESS_TOKENS, type AccessTokens } from '../application/ports/access-tokens';
-import { ProfileSetupRequiredError } from '../domain/auth-errors';
+import { AccountDisabledError, ProfileSetupRequiredError } from '../domain/auth-errors';
 
 export type SocketMiddleware = (socket: Socket, next: (error?: ExtendedError) => void) => void;
 
@@ -21,12 +21,15 @@ export class SocketAuthenticator {
         .verify(typeof token === 'string' ? token : '')
         .then(async (auth) => {
           const account = await this.users.getAccount(auth.userId);
-          if (account && account.username === null) throw new ProfileSetupRequiredError();
+          if (account === null || account.status !== 'ACTIVE') throw new AccountDisabledError();
+          if (account.username === null) throw new ProfileSetupRequiredError();
           (socket.data as { auth?: unknown }).auth = auth;
           next();
         })
         .catch((error: unknown) => {
-          const code = error instanceof ProfileSetupRequiredError ? error.code : 'UNAUTHENTICATED';
+          const isRefusedWithOwnCode =
+            error instanceof ProfileSetupRequiredError || error instanceof AccountDisabledError;
+          const code = isRefusedWithOwnCode ? error.code : 'UNAUTHENTICATED';
           next(Object.assign(new Error(code), { data: { code } }));
         });
     };
