@@ -129,13 +129,18 @@ export class RoomInviteService {
     const now = this.clock.now();
     await this.invites.expireOverdueInvitesOfRoom(roomId, now);
     const pending = await this.invites.findInviteeIdsWithPendingInvite(roomId, inviteeIds);
+    const friendIds = new Set(await this.social.findFriendIdsAmong(inviterId, inviteeIds));
+    const blockedPairs = await this.social.findBlockedPairs([
+      ...room.members.map((member) => member.userId),
+      ...inviteeIds,
+    ]);
     const results: InviteResultView[] = [];
     const sent: StoredInvite[] = [];
     for (const inviteeId of inviteeIds) {
       const result = decideInviteResult(factsOf(room), inviterId, {
         inviteeId,
-        isFriendOfInviter: inviteeId !== inviterId && (await this.social.areFriends(inviterId, inviteeId)),
-        isBlockedWithAnyMember: await this.isBlockedWithAnyMember(inviteeId, room),
+        isFriendOfInviter: friendIds.has(inviteeId),
+        isBlockedWithAnyMember: isBlockedWithAnyMember(inviteeId, room, blockedPairs),
         hasPendingInvite: pending.has(inviteeId),
       });
       results.push({ userId: inviteeId, result });
@@ -151,11 +156,6 @@ export class RoomInviteService {
     }
     await this.invites.insertInvites(sent);
     return { room, results, sent };
-  }
-
-  private async isBlockedWithAnyMember(userId: string, room: StoredRoom): Promise<boolean> {
-    const others = room.members.map((member) => member.userId).filter((memberId) => memberId !== userId);
-    return (await this.social.findBlockedPairs([userId, ...others])).some((pair) => pair.includes(userId));
   }
 
   private viewOf(invite: StoredInvite, room: StoredRoom, inviter: PublicUser): RoomInviteView {
@@ -198,4 +198,13 @@ export class RoomInviteService {
       data,
     });
   }
+}
+
+/** `blockedPairs` come from one query for the whole room and all invitees; only pairs of this player and a member count. */
+function isBlockedWithAnyMember(userId: string, room: StoredRoom, blockedPairs: readonly [string, string][]): boolean {
+  const memberIds = new Set(room.members.map((member) => member.userId));
+  return blockedPairs.some(([first, second]) => {
+    const other = first === userId ? second : second === userId ? first : null;
+    return other !== null && other !== userId && memberIds.has(other);
+  });
 }

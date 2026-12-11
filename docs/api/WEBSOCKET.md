@@ -17,6 +17,7 @@ io("wss://<host>/battles", { auth: { token: "<accessToken>" }, transports: ["web
 
 - The token goes in the handshake `auth`, never in the query string. Outside production, namespace `/_dev/socket` (`whoami`) exercises this check until `/battles` exists.
 - Invalid/expired token → connection refused with `connect_error` `{ code: "UNAUTHENTICATED" }`.
+- Account suspended, deleted or pending deletion (or no username yet: `PROFILE_SETUP_REQUIRED`) → refused with `{ code: "ACCOUNT_DISABLED" }`.
 - On connect, the server reads the user's current activity (queue, room, battle) and joins the socket to the matching channels (`room:{roomId}`, `battle:{battleId}`). The client then sends `room:resync` / `battle:resync` to get a snapshot.
 - **P8e (designed, 03 §3.6):** the app keeps this socket open while signed in and in the foreground, not only on battle screens. Open sockets make the player `ONLINE` to friends (unless hidden) and deliver `room:invite`.
 - One user may have several sockets (devices). Events go to every socket of the user, but only one socket may send answers for a battle: the *active socket*. It is the first that emitted `battle:ready`, and it moves to the socket that most recently sent `battle:resync` (a reconnecting device takes over).

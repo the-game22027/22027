@@ -41,7 +41,8 @@ describe('the prediction week', () => {
       bigTeams: [{ name: 'Liverpool', country: 'GB', refs: { test: refOf(cup.home) } }],
     };
     moduleRef = await Test.createTestingModule({
-      imports: [CoreModule.register(testConfig()), PredictionsModule],
+      // No cache: the test changes the table and reads the week again at once.
+      imports: [CoreModule.register(testConfig({ PREDICTION_BIG_TEAM_CACHE_SECONDS: '0' })), PredictionsModule],
     })
       .overrideProvider(OFFER_RULES)
       .useValue(rules)

@@ -152,6 +152,8 @@ const configSchema = z
     BATTLE_CONFIG_PATH: z.string().min(1).default('config/battles.dev.json'),
     LEADERBOARD_CONFIG_PATH: z.string().min(1).default('config/leaderboards.dev.json'),
     PREDICTION_OFFER_RULES_PATH: z.string().min(1).default('config/predictions/offered-matches.json'),
+    // How long one instance reuses the big-team ids of the offer rules; 0 reads them on every request.
+    PREDICTION_BIG_TEAM_CACHE_SECONDS: z.coerce.number().int().min(0).max(3600).default(60),
 
     RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(20),
     RATE_LIMIT_USER_SEARCH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
@@ -356,7 +358,11 @@ export class AppConfig {
   };
   readonly accountDeletion: { readonly recentSignInSeconds: number };
   /** `offerRulesPath`: which matches are offered for prediction (03 §1.6, DEC-102). */
-  readonly predictions: { readonly maxGoals: number; readonly offerRulesPath: string };
+  readonly predictions: {
+    readonly maxGoals: number;
+    readonly offerRulesPath: string;
+    readonly bigTeamCacheMs: number;
+  };
   /** Where room links point (03 §3.6, ADR-0029). */
   readonly roomLinks: { readonly baseUrl: string };
   /** Object storage for uploaded media (ADR-0041). */
@@ -473,7 +479,11 @@ export class AppConfig {
       },
     };
     this.accountDeletion = { recentSignInSeconds: env.ACCOUNT_DELETION_RECENT_SIGN_IN_SECONDS };
-    this.predictions = { maxGoals: env.PREDICTION_MAX_GOALS, offerRulesPath: env.PREDICTION_OFFER_RULES_PATH };
+    this.predictions = {
+      maxGoals: env.PREDICTION_MAX_GOALS,
+      offerRulesPath: env.PREDICTION_OFFER_RULES_PATH,
+      bigTeamCacheMs: env.PREDICTION_BIG_TEAM_CACHE_SECONDS * 1000,
+    };
     this.roomLinks = { baseUrl: env.ROOM_LINK_BASE_URL };
     this.storage = {
       driver: env.STORAGE_DRIVER,

@@ -15,6 +15,14 @@ export class SocialQuery {
     return this.social.listFriendIds(userId);
   }
 
+  /** The ones among `candidateIds` who are friends of `userId`, in one query. */
+  findFriendIdsAmong(userId: string, candidateIds: readonly string[]): Promise<string[]> {
+    return this.social.findFriendIdsAmong(
+      userId,
+      candidateIds.filter((candidateId) => candidateId !== userId),
+    );
+  }
+
   /** A block in either direction. */
   isBlocked(userA: string, userB: string): Promise<boolean> {
     return this.social.isBlockedEitherWay(userA, userB);

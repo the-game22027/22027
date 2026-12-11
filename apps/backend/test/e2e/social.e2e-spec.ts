@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
+import { encodeCursor } from '../../src/shared/kernel';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
 import { bearer, type SignedIn } from '../support/sign-in';
 import { createApiTestApp, testConfig } from '../support/test-app';
@@ -169,6 +170,23 @@ describe('friends, blocks and search (e2e)', () => {
     expect(idsOf(dina)).toEqual([found[0]?.userId]);
     expect(codeOf(await call(searcher).get('/v1/users?query=%20a%20').expect(400))).toBe('VALIDATION_FAILED');
     expect(codeOf(await call(searcher).get(`/v1/users?query=${tag}&cursor=abc`).expect(400))).toBe('INVALID_CURSOR');
+  });
+
+  it('answers 400 INVALID_CURSOR for cursors whose id is not a UUID', async () => {
+    const player = await signIn(`Cursor ${tag}`);
+    const at = new Date().toISOString();
+    const badCursors = [
+      [`/v1/users?query=${tag}`, { displayName: 'Abc', id: 'not-a-uuid' }],
+      ['/v1/me/friends?', { at, id: 'not-a-uuid' }],
+      ['/v1/friend-requests?direction=incoming', { at, id: 'not-a-uuid' }],
+    ] as const;
+    for (const [path, position] of badCursors) {
+      const separator = path.includes('?') && !path.endsWith('?') ? '&' : '';
+      const res = await call(player)
+        .get(`${path}${separator}cursor=${encodeCursor(position)}`)
+        .expect(400);
+      expect(codeOf(res)).toBe('INVALID_CURSOR');
+    }
   });
 
   it('limits searches per player and answers 429 with Retry-After', async () => {

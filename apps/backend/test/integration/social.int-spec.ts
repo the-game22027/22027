@@ -1,5 +1,5 @@
 import { Test, type TestingModule } from '@nestjs/testing';
-import { SocialModule } from '../../src/modules/social';
+import { SocialModule, SocialQuery } from '../../src/modules/social';
 import { SocialFacade } from '../../src/modules/social/application/social.facade';
 import { CoreModule } from '../../src/shared/infrastructure/core.module';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
@@ -86,5 +86,22 @@ describe('social under concurrency', () => {
       ['UserBlocked', { blockerId: a, blockedId: b }],
     ]);
     await expect(social.sendFriendRequest(b, a)).rejects.toMatchObject({ code: 'USER_NOT_FOUND' });
+  });
+
+  it('finds which of several players are friends in one query, from either side of the pair', async () => {
+    const [a, b, c, d] = [await createPlayer(), await createPlayer(), await createPlayer(), await createPlayer()];
+    for (const [from, to] of [
+      [a, b],
+      [c, a],
+    ] as const) {
+      const { request } = await social.sendFriendRequest(from, to);
+      await social.acceptFriendRequest(request.id, to);
+    }
+
+    const query = moduleRef.get(SocialQuery);
+
+    expect((await query.findFriendIdsAmong(a, [a, b, c, d])).sort()).toEqual([b, c].sort());
+    expect(await query.findFriendIdsAmong(a, [])).toEqual([]);
+    expect(await query.findFriendIdsAmong(d, [a, b, c])).toEqual([]);
   });
 });

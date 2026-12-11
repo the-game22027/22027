@@ -549,7 +549,7 @@ battle_round_actions (                  -- everything players did in a round, in
 
 "First buzz wins" is not a database constraint: the engine processes one battle's commands one at a time (`08` §2.1), and `action_no` records the order it decided. The table is the history, the engine is the referee.
 
-Not in the database: the matchmaking queue and tickets (Redis `mm:*`) and the "one activity per user" guard (Redis `act:{userId}`, set with `NX`, holding `QUEUE:<ticketId>`, `ROOM:<roomId>` or `BATTLE:<battleId>`). Postgres stays the source of truth for rooms and battles; on boot the guard is rebuilt from open rooms and live battles.
+Not in the database: the matchmaking queue, tickets and ghost deadlines (Redis `mm:*`), the "one activity per user" guard (Redis `act:{userId}`, set with `NX`, holding `QUEUE:<ticketId>`, `ROOM:<roomId>` or `BATTLE:<battleId>`), and under multi-instance scale (ADR-0043, `03` §4.4) instance heartbeats (`inst:hb:{instanceId}`), battle ownership leases (`battle:owner:{battleId}`), per-round checkpoints (`battle:cp:{battleId}`), and command forwarding channels (`battle:cmd:{instanceId}`). Postgres stays the source of truth for rooms and battles.
 
 Seen-questions lookup for question selection (DEC-44), using the participant index and the `battle_rounds` primary key:
 
@@ -625,6 +625,8 @@ leaderboard_snapshots (                -- created with the prize work (DEC-28/47
 )
   IX (period_id, rank)
 ```
+
+Not in the database (ADR-0043, `03` §5.8): rebuildable Redis rank indexes (`lb:zset:{periodId}`, `lb:member:{periodId}`, `lb:ready:{periodId}`), synced post-commit from `leaderboard_entries` and verified hourly.
 
 ### 4.11 `leagues`
 

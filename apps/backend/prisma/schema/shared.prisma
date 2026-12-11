@@ -18,7 +18,7 @@ model OutboxEvent {
   claimedBy      String?   @map("claimed_by") @db.Uuid
   deadLetteredAt DateTime? @map("dead_lettered_at") @db.Timestamptz(3)
 
-  // Serves the claim: not published, not dead-lettered, due now, oldest first.
-  @@index([publishedAt, deadLetteredAt, availableAt, id])
+  // The claim (not published, due now, oldest first) is served by the partial index outbox_events_unpublished_idx,
+  // declared in SQL only: Prisma cannot express `WHERE published_at IS NULL`.
   @@map("outbox_events")
 }

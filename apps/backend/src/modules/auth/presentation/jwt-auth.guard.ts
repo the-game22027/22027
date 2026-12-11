@@ -1,12 +1,15 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
+import type { UserAccount } from '@modules/users';
 import { IS_PUBLIC } from '@shared/infrastructure/http/public.decorator';
 import { ACCESS_TOKENS, type AccessTokens, type AuthContext } from '../application/ports/access-tokens';
 import { InvalidAccessTokenError } from '../domain/auth-errors';
 
 export interface AuthenticatedRequest extends Request {
   auth?: AuthContext;
+  /** Loaded once per request by `ProfileSetupGuard`; later readers reuse it. */
+  account?: UserAccount | null;
 }
 
 @Injectable()
