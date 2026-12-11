@@ -2,20 +2,30 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { PointsModule } from '@modules/points';
 import { OutboxSubscriptionRegistry } from '@shared/infrastructure/outbox';
-import { LEADERBOARD_REPOSITORY } from './application/ports/leaderboard-repository';
+import { LEADERBOARD_INDEX_QUEUE } from './application/leaderboard-index-jobs';
+import { ReplaceLeaderboardTotals } from './application/replace-leaderboard-totals';
 import { UpdateLeaderboards } from './application/update-leaderboards';
-import { PrismaLeaderboardRepository } from './infrastructure/prisma-leaderboard.repository';
+import { LeaderboardIndexModule } from './leaderboard-index.module';
 import { leaderboardCalendarProvider } from './leaderboard-calendar.provider';
+import { LeaderboardIndexProcessor } from './presentation/leaderboard-index.processor';
+import { LeaderboardIndexScheduler } from './presentation/leaderboard-index.scheduler';
 import { LEADERBOARDS_QUEUE, LeaderboardsEventsProcessor } from './presentation/leaderboards-events.processor';
 
 /** The ledger → board projection (worker only). */
 @Module({
-  imports: [PointsModule, BullModule.registerQueue({ name: LEADERBOARDS_QUEUE })],
+  imports: [
+    PointsModule,
+    LeaderboardIndexModule,
+    BullModule.registerQueue({ name: LEADERBOARDS_QUEUE }),
+    BullModule.registerQueue({ name: LEADERBOARD_INDEX_QUEUE }),
+  ],
   providers: [
+    ReplaceLeaderboardTotals,
     UpdateLeaderboards,
     LeaderboardsEventsProcessor,
+    LeaderboardIndexProcessor,
+    LeaderboardIndexScheduler,
     leaderboardCalendarProvider,
-    { provide: LEADERBOARD_REPOSITORY, useClass: PrismaLeaderboardRepository },
   ],
   exports: [UpdateLeaderboards],
 })
