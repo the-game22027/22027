@@ -213,11 +213,11 @@ A user is in at most one of: the matchmaking queue, a room, a battle. The guard 
 ### 3.3 Random matchmaking with bot fallback
 
 1. **Join:** `POST /v1/battles/matchmaking { gameType }` or WS `matchmaking:join { gameType }`. Acquire the activity guard; add a ticket to the Redis sorted set `mm:queue:{gameType}` (score = server enqueue time) with details in `mm:ticket:{ticketId}` (`userId`, `gameType`, `locale`, `enqueuedAt`). Reply `matchmaking:queued { queuedAt, botFallbackAt }`. A game type that is switched off in config answers `GAME_TYPE_UNAVAILABLE`.
-2. **Matcher loop** (API process, every `matchmaking.tickMs`, once per game type queue): it reads the oldest tickets, pairs them oldest first while skipping players who blocked each other (from P7), and takes each pair in one Lua script only if both are still queued (03 §7.1; compatibility rules: DEC-37; MVP = any). The two players' content must be available in both their locales. **Single API instance until a measured need (ADR-0001):** the matcher runs in the one API process, which also owns the battles it creates; several instances need battle ownership and the Socket.IO Redis adapter first.
+2. **Matcher loop** (API process, every `matchmaking.tickMs`, once per game type queue): it reads the oldest tickets, pairs them oldest first while skipping players who blocked each other (from P7), and takes each pair in one Lua script only if both are still queued (03 §7.1; compatibility rules: DEC-37; MVP = any). The two players' content must be available in both their locales. **Multi-instance (ADR-0043, §4.5):** API instances coordinate through a short-TTL Redis leader lock (`mm:matcher:lock`) so normally one instance drives the tick, while the atomic Lua scripts (`TAKE_PAIR_IF_BOTH_QUEUED`, `TAKE_QUEUED_BEFORE`) guarantee a ticket can never be paired twice even across a lock handover. Startup MUST NOT wipe `mm:*` or `act:QUEUE:*`, because live peers hold active tickets during a rolling deploy.
 3. **Bot fallback:** a ticket waiting `≥ botFallbackAfterMs` is removed atomically and gets a battle with a bot (§3.5).
 4. **Bots disabled** (DEC-39 option): after `queueTimeoutMs`, emit `matchmaking:timeout` and release the guard.
 5. **Leave:** `DELETE /v1/battles/matchmaking` or `matchmaking:leave` removes the ticket. If the Lua removal returns 0, the ticket was already matched and the client receives `battle:found` instead (leave and match race; the atomic removal decides).
-6. **Ghost tickets:** when the user's last socket disconnects while queued, the ticket is removed after `queueDisconnectGraceMs`, so nobody is matched with an absent player.
+6. **Ghost tickets:** when a user's last socket disconnects while queued, their ticket id is added to a Redis sorted set `mm:ghosts` with score `now + queueDisconnectGraceMs` (removed if they reconnect on any instance). The matcher sweeps expired ghost tickets atomically, so ghost expiry survives restarts and works across instances without in-memory timers.
 7. **Battle creation:** §4.3 step 1.
 
 ### 3.4 Private rooms
@@ -310,7 +310,7 @@ A friend gets into a room in one of three ways, and all three end in the same jo
 
 1. **What a friend sees:** `ONLINE` when the player has the app open in the foreground with a connected socket, otherwise `OFFLINE`. No "last seen" time, and no "playing now" in step one (DEC-91).
 2. **App behaviour:** the app keeps the `/battles` socket open while the player is signed in and the app is in the foreground, not only on battle screens. It closes the socket after `backgroundDisconnectAfter` in the background. This open socket also delivers in-app invites. An idle Socket.IO connection costs one small heartbeat every 25 s.
-3. **Recording:** the gateway's `handleConnection` and `handleDisconnect` call `PresenceFacade.recordSocketConnected(userId, socketId)` and `recordSocketDisconnected(userId, socketId)` on `social`. This uses the existing `battles → social` edge, so no new dependency is added. The Redis set `presence:{userId}` holds the open socket ids, and a user is online while the set is not empty. The API clears `presence:*` on boot, because a restart drops every socket. This is enough for a single instance (ADR-0001); several instances would need one set per instance.
+3. **Recording:** the gateway's `handleConnection` and `handleDisconnect` call `PresenceFacade.recordSocketConnected(userId, socketId)` and `recordSocketDisconnected(userId, socketId)` on `social`. This uses the existing `battles → social` edge, so no new dependency is added. Under multi-instance deployment (ADR-0043), each socket is tagged with its owning `instanceId` (`presence:{userId}` stores `instanceId:socketId` members, indexed in `inst:sockets:{instanceId}`), and each API instance refreshes a heartbeat key `inst:hb:{instanceId}`. Boot never runs a global `presence:*` wipe; instead, a dead instance's stale entries are ignored/reaped once its heartbeat expires.
 4. **Reading:** `GET /v1/me/friends/online` → `{ items: PublicUser[] }` lists the caller's friends who are online and do not hide it. The app calls it when the invite sheet opens and on pull to refresh. Nothing is pushed live (DEC-91), so a connect does not fan out to every friend.
 5. **The setting:** `user_privacy_settings.show_online_status`, default `true`, changed with `PATCH /v1/me/privacy { showOnlineStatus }` (owned by `users`, read through `UsersFacade`). Off: the player always looks offline to everyone. Recommended (DEC-91): the rule works both ways, like WhatsApp. A player who hides their status does not see their friends' status either, and gets `{ items: [], hidden: true }`, so the app can explain why the list is empty.
 6. **Blocks:** never visible, because a block removes the friendship (§7.1) and only friends are listed.
@@ -326,7 +326,7 @@ A friend gets into a room in one of three ways, and all three end in the same jo
 | **WebSocket (Socket.IO)** | Low-latency delivery of commands/events, presence, acks, lobby pushes | Durability, ordering guarantees, exactly-once |
 | **Battle engine (in-memory, API process)** | Authoritative state machine and timers for the battles it owns, including bot timers | Survival across restarts on its own |
 | **PostgreSQL** | Durable record of rooms, battles, participants, rounds, answers, results; recovery source | Real-time fan-out |
-| **Redis** | Matchmaking queue and tickets, activity guard, battle ownership lock and Socket.IO adapter (multi-instance, future) | Source of truth for rooms or results |
+| **Redis** | Matchmaking queue and tickets, ghost deadlines, activity guard, battle ownership leases, per-round checkpoints, Socket.IO Redis adapter and owner command forwarding (ADR-0043) | Source of truth for rooms or results |
 
 ### 4.2 Battle state machine
 
@@ -366,10 +366,26 @@ In a 1v1, "≥ 2 ready" means both, so a missing player cancels the battle. A bo
 10. **Duplicate, late, out-of-order messages:** a duplicate gets the same ack as the first (looked up by `clientMsgId`); a late command (after the round closed) gets `accepted: false, code: ROUND_CLOSED`; a late answer inside an open round gets `ANSWER_WINDOW_CLOSED` / `TURN_CLOSED`; a command for a future round is rejected (`ROUND_NOT_CURRENT`); a buzz while someone else holds it gets `BUZZ_TAKEN`.
 11. **Client/server time sync:** `time:sync` returns `serverTime`; the client estimates `offset = serverTime − (t0 + rtt/2)` and renders countdowns from `deadlineAt`. The server never uses client timestamps for scoring.
 
-### 4.4 Server restart / crash
+### 4.4 Server restart / crash and multi-instance battles (H3, design 2026-12-11, ADR-0043)
 
-- Single instance (MVP): on boot, `IN_PROGRESS` battles with no owner heartbeat are marked `ABANDONED` (no points); clients learn on reconnect. Rooms survive because they are in Postgres: a room whose battle was abandoned returns to `LOBBY`, and members reconnect and resync. Matchmaking tickets survive in Redis; tickets without a live socket expire through the ghost-ticket rule (§3.3). Full mid-battle recovery is a future improvement (the DB already holds everything needed to resume a round).
-- Multi-instance (future): Redis ownership lock `battle:owner:{id}` with a TTL heartbeat; Socket.IO Redis adapter for cross-instance channels; sticky sessions at the load balancer; one matcher leader (Redis lock) so two instances never pop the same queue.
+ADR-0043 replaces the MVP single-process restart rule with multi-instance ownership, per-round checkpoints, and rolling deploys so a deploy or single-instance crash does not kill running battles:
+
+1. **Instance identity and heartbeat.** Each API process generates an `instanceId` (UUID) at boot and refreshes `inst:hb:{instanceId}` in Redis (TTL `15s`, heartbeat every `5s`, configurable). Startup never wipes global Redis state (`mm:*`, `presence:*`, active battles owned by healthy peers).
+2. **Battle ownership lease.** Every live battle has exactly one owner instance holding `battle:owner:{battleId} = instanceId` (TTL `15s`, renewed every `5s` alongside the instance heartbeat). `battles.owner_instance_id` stores the current owner for diagnostics. Renewals, releases, and handoffs use compare-and-set / compare-and-delete Lua scripts so a stalled process can never delete or overwrite a lease that another instance has taken over.
+3. **Socket.IO Redis adapter (`@socket.io/redis-adapter`).** Every API instance attaches the Redis adapter using dedicated pub/sub clients. Emits to `battle:{id}`, `room:{id}`, and `user:{id}` cross instances transparently. Sticky sessions at the load balancer stay recommended for handshake efficiency, not for correctness.
+4. **Command forwarding.** When a player's socket lands on instance A and emits a battle command (`battle:ready`, `round:*`, `grid:*`, `battle:resync`, …) for a battle whose lease belongs to instance B:
+   - Instance A reads `battle:owner:{battleId}` and forwards `{ battleId, userId, socketId, event, payload, clientMsgId, replyChannel, correlationId }` to `battle:cmd:{instanceB}` over Redis pub/sub, awaiting an ack up to `battle.commandForwardTimeoutMs` (default `3000ms`).
+   - Instance B runs the command through its serialized per-battle queue and publishes the ack back on `replyChannel`; instance A delivers that ack to the socket.
+   - If the owner lease is absent (crash window), instance A either triggers immediate takeover (§4.4 step 6) or returns a retryable error code so the client resyncs without losing state.
+5. **Per-round checkpoints.** At each durable boundary (`WAITING_READY → IN_PROGRESS`, `round:start`, `round:result`, segment switch, disconnect grace start, forfeit), the owner writes a versioned JSON snapshot to `battle:cp:{battleId}` (TTL `2h`) holding `seq`, segment/round indices, scores, participant active/forfeit/disconnect timestamps, deterministic bot RNG cursor, and the active round's resume payload. Individual keystrokes/buzzes are not round-tripped to Redis; the database (`battle_rounds`, `battle_round_actions`) remains the durable fallback if Redis is flushed.
+6. **Crash takeover.** A sweeper guarded by a short Redis lock scans `WAITING_READY` / `IN_PROGRESS` battles in Postgres whose `battle:owner:{battleId}` key is absent. A healthy instance claims the lease (`SET battle:owner:{battleId} instanceId NX PX 15000`), updates `owner_instance_id`, restores `LiveBattle` from `battle:cp:{battleId}` (or Postgres fallback), resumes timers from the server clock, and broadcasts a fresh snapshot to `battle:{battleId}`. Battles that exceed their maximum wall-clock lifetime with no active humans are still marked `ABANDONED`.
+7. **Rolling deploy drain (`SIGTERM`).** On `SIGTERM`:
+   - `/health/ready` flips unhealthy immediately so the load balancer stops sending new traffic; the instance releases `mm:matcher:lock` and refuses new battle creations.
+   - Existing owned battles continue running for up to `BATTLE_DRAIN_TIMEOUT_MS` (config, default `120000ms`, kept inside the orchestrator's `terminationGracePeriodSeconds`).
+   - If battles remain active near the end of the drain budget, the instance writes a final checkpoint for each, releases `battle:owner:{battleId}` via compare-and-delete, and publishes `battle:handoff` so a healthy peer takes over immediately.
+   - Connected sockets are closed cleanly so clients reconnect to a live peer and resync. Production runs at least 2 API instances; development still works unchanged with 1 instance.
+8. **Room idle timers.** With 2+ instances, the worker's periodic sweeper closes overdue rooms in Postgres (`status <> 'CLOSED' AND expires_at <= now()`) and broadcasts `room:closed { reason: "IDLE" }` via `@socket.io/redis-emitter` (replacing in-memory per-API timers).
+9. **Scale verification.** A k6 load test simulates 10,000 concurrent Socket.IO connections across 2–3 API instances with active battles and a rolling restart, asserting zero dropped battles and bounded command ack latency.
 
 ---
 
@@ -397,7 +413,7 @@ Options considered:
 | C. Redis sorted sets as primary | Very fast ranks | Second source of truth, persistence/rebuild complexity, memory |
 | D. Event-sourced leaderboards | Full history | Complexity with no requirement behind it |
 
-**Choose B.** Optionally add Redis ZSET as a cache in front of hot global boards later (measured need only).
+**Choose B + Redis rank index (§5.8, ADR-0043).** Postgres (`point_entries` → `leaderboard_entries`) stays the single source of truth; a rebuildable Redis sorted set per period serves O(log N) ranks and pages at 300k+ players.
 
 Incremental update: on `PointsRecorded` (batch of entries), for each entry determine `periodKey`s for all kinds × categories it contributes to (Decided, DEC-18: `PREDICTIONS` and `BATTLES` only; prediction points feed the first, battle points the second), then:
 
@@ -421,8 +437,7 @@ Supersession sends a negative delta (old) and a positive delta (new). Idempotenc
 
 - Tie-breaks are configured (DEC-23) and mapped into `tiebreak_1`, `tiebreak_2` (e.g., exact-score count, earliest `last_scored_at` inverted). Final fallback `user_id` keeps ordering deterministic.
 - Rank display: dense or standard competition ranking is a product choice; computed with a window function on the page being read, or stored in snapshots.
-- Pagination: **keyset** on `(points DESC, tiebreak_1 DESC, tiebreak_2 DESC, user_id)`; cursor = base64 of the last row's tuple. `GET /leaderboards/.../me` returns the user's rank (`COUNT(*)` of rows ahead using the same index) plus neighbours.
-- Cache the first page of each global board for ~30-60s (in-memory or Redis) only when traffic justifies it.
+- Pagination: **keyset** on `(points DESC, tiebreak_1 DESC, tiebreak_2 DESC, user_id)`; cursor = base64 of the last row's tuple. At 300k+ players, rank counts and page slices are served from the Redis sorted set index (§5.8, ADR-0043), falling back to this Postgres index only when a period's Redis index is cold or a cursor row moved.
 
 ### 5.5 Future expansion
 
@@ -450,6 +465,27 @@ Not in v1.0: points appear after the final whistle. Kept here so the later build
 - **Reads.** Clients on the ranking screen join a Socket.IO room per board and receive only `{ version }`; they refetch with a short random delay, and each version's first page is computed once and cached. The match screen gets the server's points per scoreline with the score event and shows the row for the player's own prediction.
 - **Scope when built:** weekly and monthly boards only; seasonal and all-time update after the final whistle. MOTM is never live (ratings arrive after the match).
 - **Needs:** a results feed polled about once a minute (a paid production adapter), an ADR, and a `WEBSOCKET.md` event.
+
+### 5.8 Leaderboards at 300k scale: bulk writes and Redis rank index (H2, design 2026-12-11, ADR-0043)
+
+Row-by-row upserts and correlated `COUNT(*)` subqueries fail at 300k players (a 200k-prediction match produces ~800k upsert queries, and a 50-row page around rank 200k scans ~10M index entries per request). H2 fixes both while keeping Postgres as the sole source of truth:
+
+1. **Bulk projection writes (`UpdateLeaderboards` + `PrismaLeaderboardRepository`).**
+   - Advisory locks for a batch of players are taken in one SQL round-trip in sorted user-id order: `SELECT pg_advisory_xact_lock(hashtext(k)) FROM unnest($1::text[]) AS k`.
+   - `replacePlayerTotals` writes every updated player for a period in one bulk upsert (`INSERT INTO leaderboard_entries (...) SELECT * FROM unnest(...) ON CONFLICT (period_id, user_id) DO UPDATE SET points = EXCLUDED.points, tiebreak_1 = EXCLUDED.tiebreak_1, tiebreak_2 = EXCLUDED.tiebreak_2, last_scored_at = EXCLUDED.last_scored_at, updated_at = EXCLUDED.updated_at`) and removes zero-point players in one bulk `DELETE ... WHERE period_id = $1 AND user_id = ANY($2::uuid[])`. A 1,000-player batch costs 1–2 writes per period instead of 1,000.
+2. **Redis sorted set index (`lb:zset:{periodId}`, `lb:member:{periodId}`, `lb:ready:{periodId}`).**
+   - **Score:** `points` (exact integer within IEEE 754 safe-integer range).
+   - **Member encoding** (fixed 66 bytes, lossless round-trip): `${encodeSigned14(tiebreak1)}:${encodeSigned14(tiebreak2)}:${invertUuidHex(userId)}`, where `encodeSigned14(v)` adds bias `10_000_000_000_000` (`1e13`) and zero-pads to 14 decimal digits (preserving signed descending order, including negative `-epochSec` in `tiebreak2`), and `invertUuidHex` maps each hex nibble `x → 15 - x` so ascending `userId` sorts descending in Redis. Under `ZREVRANGE`, Redis orders entries in exact `(points DESC, tiebreak_1 DESC, tiebreak_2 DESC, user_id ASC)` board order.
+   - **Atomic post-commit sync:** after the Postgres transaction commits, the worker executes one Lua script per affected period that reads the player's previous member from hash `lb:member:{periodId}`, removes the old ZSET member if it changed, writes the new absolute score and member (`ZADD`, never `ZINCRBY`), and updates `lb:member:{periodId}` (or deletes both for zero-point rows). Because updates are absolute, retried BullMQ jobs are idempotent. If `lb:ready:{periodId}` is absent when a write arrives, the incremental sync is skipped (or triggers a full rebuild) so a partial key is never marked ready.
+3. **O(log N) reads (`LeaderboardQuery`).**
+   - Reads check `lb:ready:{periodId}`. If present, Redis serves the query; if absent (cold Redis or flushed cache), the query falls back to Postgres and enqueues an async rebuild (single-flight lock per period).
+   - **First page (`after == null`):** `ZREVRANGE lb:zset:{periodId} 0 limit WITHSCORES` (fetching `limit + 1` to compute `nextCursor`). Row 0 has `rank = 1`; each subsequent row keeps the previous rank when `points` equals the previous row's `points`, otherwise `rank = rowIndex + 1`.
+   - **Cursor page (`after != null`):** encode `afterMember` from the validated cursor tuple. If `ZSCORE lb:zset:{periodId} afterMember == after.points`, read `idx = ZREVRANK lb:zset:{periodId} afterMember`, slice `ZREVRANGE (idx + 1) (idx + 1 + limit) WITHSCORES`, and run **one** `ZCOUNT lb:zset:{periodId} (firstRowPoints +inf` for row 0's standard competition rank (`1 + count`). Every later row on the page whose `points` drops below the previous row gets exact rank `(idx + 1) + offset + 1` with zero additional `ZCOUNT` calls. If the cursor row moved or vanished since the cursor was issued, fall back to the Postgres keyset query for that single request (read-only, replica-safe).
+   - **Player rank (`/me`):** `HGET lb:member:{periodId} userId` → `ZREVRANK` → `ZREVRANGE max(0, idx - 2) (idx + 2) WITHSCORES` + one `ZCOUNT` for the top neighbour's points; all ≤ 5 rows get exact standard competition ranks in one pipeline.
+4. **Rebuild and hourly drift check.**
+   - **CLI rebuild (`leaderboards:rebuild-index [periodId]`):** streams `leaderboard_entries` by keyset into temporary keys `lb:zset:{periodId}:tmp:{runId}` and `lb:member:{periodId}:tmp:{runId}`, then atomically swaps them over the live keys (`RENAME`) and sets `lb:ready:{periodId} = "1"`. Readers never observe a half-built board.
+   - **Hourly verification job (`leaderboards:verify-index`):** checks every active `OPEN` period (and recently updated `CLOSED` periods) by comparing Postgres `COUNT(*)` against `ZCARD`, plus checking top-N rows and a deterministic sample of ranks/totals. Any mismatch increments `leaderboard_index_drift_total`, logs structured details, and triggers an atomic rebuild for that period.
+5. **Scale verification.** A k6 load test against a 300,000-row board measures p95 latency for page 1, deep pages around rank 200,000, and `/me`, plus a 10,000-player scoring burst through bulk projection writes.
 
 ---
 
