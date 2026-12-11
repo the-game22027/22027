@@ -261,3 +261,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [backend/score-the-current-state](backend/score-the-current-state.md) | P3.2 | The job reads the latest state and writes absolute rows per version; newer versions supersede older ones |
 | [database/stale-run-guard](database/stale-run-guard.md) | P3.2 | Advisory lock per key + "a newer version is already written" check, so a slow run cannot overwrite a newer one |
 | [mobile/rebuild-only-when-the-value-changes](mobile/rebuild-only-when-the-value-changes.md) | H1 | `ServerClockSelector` and scoped tickers: rebuild only the widgets that show time, only when the shown value changes |
+| [mobile/debounce-saves-and-ignore-stale-responses](mobile/debounce-saves-and-ignore-stale-responses.md) | H1 | One save after the taps stop, request numbers so an old answer never overwrites a newer pick, a top notice on failure |

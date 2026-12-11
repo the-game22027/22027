@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:the_game/core/design/components/pull_to_refresh.dart';
 import 'package:the_game/core/design/components/tab_title.dart';
-import 'package:the_game/core/design/components/top_notice.dart';
 import 'package:the_game/core/design/icons/world_arts.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/worlds/art_world.dart';
@@ -24,6 +23,7 @@ import 'package:the_game/features/home/presentation/widgets/matches_day_header.d
 import 'package:the_game/features/home/presentation/widgets/matches_day_slivers.dart';
 import 'package:the_game/features/home/presentation/widgets/matches_title_row.dart';
 import 'package:the_game/features/home/presentation/widgets/matches_week_bar.dart';
+import 'package:the_game/features/home/presentation/widgets/prediction_notices.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Root of the Matches tab (`AppRoutes.home`): week bar, sticky day header, matches grouped by
@@ -54,20 +54,7 @@ class HomeScreen extends ConsumerWidget {
     final top = TabTitle.topPaddingOf(context);
     final navBottom = MediaQuery.paddingOf(context).bottom;
     final bottomPadding = math.max(navBottom + 14, 132.0);
-    ref.listen(
-      matchesHubViewModelProvider.select(
-        (hub) => hub.value?.isShowingSavedToast ?? false,
-      ),
-      (was, isShowing) {
-        if (isShowing && !(was ?? false)) {
-          TopNotice.show(
-            context,
-            l10n.predictionsSavedToastTitle,
-            detail: l10n.predictionsSavedToastBody,
-          );
-        }
-      },
-    );
+    listenToPredictionNotices(context, ref, l10n);
 
     return WorldScaffold(
       reservesFloodlightBand: false,
@@ -154,15 +141,13 @@ class HomeScreen extends ConsumerWidget {
                     nowUtc: nowUtc,
                     onAdjustPrediction:
                         (match, {required isHome, required delta}) {
-                          unawaited(
-                            ref
-                                .read(matchesHubViewModelProvider.notifier)
-                                .adjustPrediction(
-                                  match,
-                                  isHome: isHome,
-                                  delta: delta,
-                                ),
-                          );
+                          ref
+                              .read(matchesHubViewModelProvider.notifier)
+                              .adjustPrediction(
+                                match,
+                                isHome: isHome,
+                                delta: delta,
+                              );
                         },
                     onOpenMatch: (match) =>
                         context.push(HomePaths.matchDetails(match.id)),

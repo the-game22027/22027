@@ -650,6 +650,7 @@
   "predictionsFriendsHeading": "صحابك توقعوا",
   "predictionsNoPickYet": "لسه متوقعتش الماتش ده",
   "predictionsPointsEarnedPill": "‎+{points} نقطة",
+  "predictionsSaveFailedTitle": "معرفناش نحفظ توقعك",
   "predictionsSavedToastBody": "تقدر تغيّره لحد ما الماتش يبدأ",
   "predictionsSavedToastTitle": "اتحفظ توقعك",
   "predictionsTeamWinsOutcome": "{team} يكسب ‎{winnerGoals}-{loserGoals}‎",
