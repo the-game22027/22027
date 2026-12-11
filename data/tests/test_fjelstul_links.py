@@ -126,6 +126,13 @@ def test_kind_clash_wrong_type_ambiguous_and_missing_links_are_left_for_review()
     assert plan.report.seen[("PLAYER", 1)] == 4
 
 
+class NoWikipediaFallback:
+    """The Wikipedia API fallback resolves nothing in these tests; the SPARQL doubles answer everything."""
+
+    def find_wikidata_items_for_titles(self, titles: list[str]) -> dict[str, str]:
+        return {}
+
+
 def fjelstul_wikidata() -> FakeWikidata:
     return FakeWikidata(
         articles={
@@ -210,7 +217,14 @@ def test_fjelstul_links_players_teams_and_coaches_through_wikipedia(tmp_path: Pa
 
         client = fjelstul_wikidata()
         tiers = {"WC-1998": 1, "WC-2019": 1, "WC-2022": 1}
-        report = link_fjelstul(connection, client, log=lambda _: None, review_dir=tmp_path, tiers=tiers)
+        report = link_fjelstul(
+            connection,
+            client,
+            log=lambda _: None,
+            review_dir=tmp_path,
+            tiers=tiers,
+            wikipedia_client=NoWikipediaFallback(),
+        )
 
         links = connection.execute(
             """SELECT source_kind, source_id, entity_ref, method FROM core.entity_xref
@@ -262,7 +276,14 @@ def test_fjelstul_links_players_teams_and_coaches_through_wikipedia(tmp_path: Pa
         }
 
         # A rerun gives the same links and adds nothing.
-        again = link_fjelstul(connection, client, log=lambda _: None, review_dir=tmp_path, tiers=tiers)
+        again = link_fjelstul(
+            connection,
+            client,
+            log=lambda _: None,
+            review_dir=tmp_path,
+            tiers=tiers,
+            wikipedia_client=NoWikipediaFallback(),
+        )
         assert again.new_entities == 0
         assert (
             connection.execute(

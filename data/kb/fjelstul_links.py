@@ -34,6 +34,7 @@ from kb.linking import (
     year_from_date_text,
 )
 from kb.wikidata import Row, WikidataClient, external_ref_from_qid, qid_from_uri
+from kb.wikipedia_articles import WikipediaArticleClient, english_wikipedia_title_from_article_url
 
 SOURCE = "fjelstul"
 # The squads of the men's World Cups 1930-1998 are linked for RADAR only (08 §22.4), as a source of their own, so
@@ -200,6 +201,69 @@ def find_wikidata_items_by_wikipedia_article(
     return group_article_matches_from_rows(rows)
 
 
+def find_item_classes_and_sitelinks(
+    client: WikidataClient, qids: Iterable[str]
+) -> tuple[dict[str, int], dict[str, set[str]]]:
+    """Sitelinks and P31 classes for items the Wikipedia API named but `schema:about` never returned."""
+    rows: list[Row] = []
+    for batch in split_into_batches(sorted(qids)):
+        values = " ".join(f"wd:{qid}" for qid in batch)
+        rows.extend(
+            client.select_rows(
+                f"""SELECT ?item ?sitelinks ?class WHERE {{
+                  VALUES ?item {{ {values} }}
+                  OPTIONAL {{ ?item wikibase:sitelinks ?sitelinks }}
+                  OPTIONAL {{ ?item wdt:P31 ?class }}
+                }}"""
+            )
+        )
+    sitelinks_by_qid: dict[str, int] = {}
+    classes_by_qid: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        qid = qid_from_uri(row["item"])
+        if "sitelinks" in row:
+            sitelinks_by_qid[qid] = int(row["sitelinks"])
+        if "class" in row:
+            classes_by_qid[qid].add(qid_from_uri(row["class"]))
+    return sitelinks_by_qid, dict(classes_by_qid)
+
+
+def add_items_resolved_through_wikipedia(
+    client: WikidataClient,
+    wikipedia_client: WikipediaArticleClient,
+    articles: Iterable[str],
+    matches: ArticleMatches,
+) -> ArticleMatches:
+    """Resolve the articles SPARQL missed through the Wikipedia API, then fetch their classes and sitelinks."""
+    unresolved = sorted(
+        article
+        for article in articles
+        if article not in matches.qid_by_article and article not in matches.ambiguous_articles
+    )
+    titles_by_article = {
+        article: title
+        for article in unresolved
+        if (title := english_wikipedia_title_from_article_url(article)) is not None
+    }
+    if not titles_by_article:
+        return matches
+    qid_by_title = wikipedia_client.find_wikidata_items_for_titles(titles_by_article.values())
+    qid_by_article = dict(matches.qid_by_article)
+    for article, title in titles_by_article.items():
+        if qid := qid_by_title.get(title):
+            qid_by_article[article] = qid
+    new_qids = set(qid_by_article.values()) - set(matches.qid_by_article.values())
+    if not new_qids:
+        return matches
+    sitelinks_by_qid, classes_by_qid = find_item_classes_and_sitelinks(client, new_qids)
+    return ArticleMatches(
+        qid_by_article,
+        {**matches.sitelinks_by_qid, **sitelinks_by_qid},
+        {**matches.classes_by_qid, **classes_by_qid},
+        matches.ambiguous_articles,
+    )
+
+
 def group_article_matches_from_rows(rows: Iterable[Row]) -> ArticleMatches:
     rows = list(rows)
     by_id = group_external_id_matches_from_rows({**row, "id": row["article"]} for row in rows)
@@ -272,6 +336,7 @@ def link_fjelstul(
     tiers: dict[str, int] | None = None,
     source: str = SOURCE,
     candidates: list[LinkCandidate] | None = None,
+    wikipedia_client: WikipediaArticleClient | None = None,
 ) -> LinkReport:
     """Replace every link of `source`, adding the linked entities the knowledge base does not have yet."""
     if candidates is None:
@@ -284,6 +349,9 @@ def link_fjelstul(
     log(f"{source} ids: {dict(per_kind)}")
     articles = {a for c in candidates if (a := normalize_wikipedia_article_url(c.wikipedia_link))}
     matches = find_wikidata_items_by_wikipedia_article(client, articles)
+    if wikipedia_client is None:
+        wikipedia_client = WikipediaArticleClient(connection)
+    matches = add_items_resolved_through_wikipedia(client, wikipedia_client, articles, matches)
     existing_kinds, existing_birth_years = load_existing_entities(connection)
 
     plan = plan_wikipedia_links(candidates, matches, existing_kinds)
