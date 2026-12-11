@@ -2235,6 +2235,10 @@
       }
     }
   },
+  "predictionsSaveFailedTitle": "Couldn't save your prediction",
+  "@predictionsSaveFailedTitle": {
+    "description": "Top notice when saving a prediction pick fails; the detail line is the reason."
+  },
   "predictionsSavedToastBody": "You can change it until kickoff",
   "@predictionsSavedToastBody": {
     "description": "Predictions (Carbon's predictions block, screens-plan §4)."

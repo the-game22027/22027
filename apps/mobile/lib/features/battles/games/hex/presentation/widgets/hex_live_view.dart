@@ -44,90 +44,122 @@ class HexLiveView extends StatelessWidget {
   final HexNotice? notice;
 
   @override
-  Widget build(BuildContext context) => ServerClockTicker(
-    builder: (context, serverNow) {
-      final l10n = AppLocalizations.of(context);
-      final youId = battle.youParticipantId;
-      final rivalName = findRivalPlayer(battle)?.displayName ?? '';
-      final status = HexLiveStatus.of(round, youId, isClearMode, serverNow);
-      final config = battle.publicConfig;
-      final answerMs = config['answerMs'];
-      final lockouts = config['lockoutMs'];
-      final lockMs = lockouts is List && lockouts.isNotEmpty
-          ? (lockouts.first as num).toDouble()
-          : 0.0;
-      final segment = battle.segments
-          .where((each) => each.segmentNo == battle.currentSegmentNo)
-          .firstOrNull;
-      final letter = round.letter ?? '';
-      return BattleScaffold(
-        world: HexFieldWorld(
-          mode: status.worldMode,
-          presence: WorldPresence.faint,
-        ),
-        bar: BattleBarOfState(
-          battle: battle,
-          roundLabel: segment == null
-              ? null
-              : l10n.hexRoundLabel(round.roundNo, segment.roundCount),
-        ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            MatchSpacing.screenGutter,
-            0,
-            MatchSpacing.screenGutter,
-            MatchSpacing.medium,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              status.buildStrip(
-                context,
-                rivalName,
-                config['pickMs'] is num ? (config['pickMs'] as num) ~/ 1000 : 0,
-              ),
-              const SizedBox(height: 6),
-              HexLiveBoard(
-                round: round,
-                youId: youId,
-                rivalName: rivalName,
-                status: status,
-                isClearMode: isClearMode,
-                onCellTap: onCellTap,
-                geometry: HexBoardGeometry.play,
-              ),
-              const SizedBox(height: MatchSpacing.small),
-              HexTurnPanel(
-                battle: battle,
-                round: round,
-                serverNow: serverNow,
-                isClearMode: isClearMode,
-                onToggleClear: onToggleClear,
-                notice: notice,
-              ),
-            ],
-          ),
-        ),
-        answerBar: !status.isRacing
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final youId = battle.youParticipantId;
+    final rival = findRivalPlayer(battle);
+    final rivalId = rival?.participantId ?? '';
+    final rivalName = rival?.displayName ?? '';
+    final myLock = round.lockedUntil[youId];
+    final rivalLock = round.lockedUntil[rivalId];
+    final isRacing = round.phase == HexPhase.racing && round.racingCell != null;
+    int lockSeconds(DateTime? lock, DateTime now) =>
+        lock == null ? 0 : countSecondsLeft(lock, now);
+    final config = battle.publicConfig;
+    final answerMs = config['answerMs'];
+    final lockouts = config['lockoutMs'];
+    final lockMs = lockouts is List && lockouts.isNotEmpty
+        ? (lockouts.first as num).toDouble()
+        : 0.0;
+    final segment = battle.segments
+        .where((each) => each.segmentNo == battle.currentSegmentNo)
+        .firstOrNull;
+    final letter = round.letter ?? '';
+    return BattleScaffold(
+      world: ServerClockSelector<HexFieldMode>(
+        select: (now) =>
+            HexLiveStatus.of(round, youId, isClearMode, now).worldMode,
+        builder: (context, mode) =>
+            HexFieldWorld(mode: mode, presence: WorldPresence.faint),
+      ),
+      bar: BattleBarOfState(
+        battle: battle,
+        roundLabel: segment == null
             ? null
-            : status.myLockSeconds > 0
-            ? HexLockedBar(
-                secondsLeft: status.myLockSeconds,
-                share: lockMs <= 0 ? 0 : status.myLockSeconds * 1000 / lockMs,
-                rivalName: rivalName,
-              )
-            : AnswerBar(
-                prompt: l10n.hexBarPrompt(letter),
-                placeholder: l10n.hexBarPlaceholder(letter),
-                sendLabel: l10n.hexBarSend,
-                accent: NightMatchColors.accent,
-                deadline: round.deadline,
-                totalTime: answerMs is num
-                    ? Duration(milliseconds: answerMs.toInt())
-                    : null,
-                onSubmitted: onAnswer,
-              ),
-      );
-    },
-  );
+            : l10n.hexRoundLabel(round.roundNo, segment.roundCount),
+      ),
+      body: ServerClockSelector<(int, int, int)>(
+        select: (now) => (
+          countSecondsLeft(round.deadline, now),
+          lockSeconds(myLock, now),
+          lockSeconds(rivalLock, now),
+        ),
+        builder: (context, clocks) {
+          final (secondsLeft, myLockSeconds, rivalLockSeconds) = clocks;
+          final status = HexLiveStatus.fromSeconds(
+            round,
+            youId,
+            isClearMode,
+            secondsLeft: secondsLeft,
+            myLockSeconds: myLockSeconds,
+          );
+          return SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              MatchSpacing.screenGutter,
+              0,
+              MatchSpacing.screenGutter,
+              MatchSpacing.medium,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                status.buildStrip(
+                  context,
+                  rivalName,
+                  config['pickMs'] is num
+                      ? (config['pickMs'] as num) ~/ 1000
+                      : 0,
+                ),
+                const SizedBox(height: 6),
+                HexLiveBoard(
+                  round: round,
+                  youId: youId,
+                  rivalName: rivalName,
+                  status: status,
+                  isClearMode: isClearMode,
+                  onCellTap: onCellTap,
+                  geometry: HexBoardGeometry.play,
+                ),
+                const SizedBox(height: MatchSpacing.small),
+                HexTurnPanel(
+                  battle: battle,
+                  round: round,
+                  isMyLocked: myLockSeconds > 0,
+                  rivalLockSeconds: rivalLockSeconds,
+                  isClearMode: isClearMode,
+                  onToggleClear: onToggleClear,
+                  notice: notice,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+      answerBar: !isRacing
+          ? null
+          : ServerClockSelector<int>(
+              select: (now) => lockSeconds(myLock, now),
+              builder: (context, myLockSeconds) {
+                if (myLockSeconds > 0) {
+                  return HexLockedBar(
+                    secondsLeft: myLockSeconds,
+                    share: lockMs <= 0 ? 0 : myLockSeconds * 1000 / lockMs,
+                    rivalName: rivalName,
+                  );
+                }
+                return AnswerBar(
+                  prompt: l10n.hexBarPrompt(letter),
+                  placeholder: l10n.hexBarPlaceholder(letter),
+                  sendLabel: l10n.hexBarSend,
+                  accent: NightMatchColors.accent,
+                  deadline: round.deadline,
+                  totalTime: answerMs is num
+                      ? Duration(milliseconds: answerMs.toInt())
+                      : null,
+                  onSubmitted: onAnswer,
+                );
+              },
+            ),
+    );
+  }
 }

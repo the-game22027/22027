@@ -9,6 +9,7 @@ import 'package:the_game/core/routing/root_navigator_key.dart';
 import 'package:the_game/features/home/domain/models/hub_match_models.dart';
 import 'package:the_game/features/home/home_providers.dart';
 import 'package:the_game/features/home/home_routes.dart';
+import 'package:the_game/features/home/presentation/view_models/matches_hub_view_model.dart';
 import 'package:the_game/features/home/presentation/views/match_details_screen.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -68,6 +69,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('زوّد أهداف برشلونة'));
+      await tester.pump(predictionSaveDebounce);
       await tester.pump();
       expect(find.text('اتحفظ توقعك'), findsOneWidget);
       expect(repo.submittedPredictions.single, (

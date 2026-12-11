@@ -48,11 +48,11 @@ class MinesBuryView extends StatelessWidget {
         : (buried.length + 1).clamp(1, total);
     final wrongLeft = round.wrongTriesLeft;
 
-    return ServerClockTicker(
-      builder: (context, serverNow) {
-        final leftSec = round.buryDeadlineAt == null
-            ? 0
-            : countSecondsLeft(round.buryDeadlineAt!, serverNow);
+    return ServerClockSelector<int>(
+      select: (serverNow) => round.buryDeadlineAt == null
+          ? 0
+          : countSecondsLeft(round.buryDeadlineAt!, serverNow),
+      builder: (context, leftSec) {
         final clockColor = leftSec <= 5
             ? NightMatchColors.wrong
             : NightMatchColors.accent;

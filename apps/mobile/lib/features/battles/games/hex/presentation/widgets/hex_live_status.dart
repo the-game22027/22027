@@ -26,8 +26,24 @@ class HexLiveStatus {
     bool isClearMode,
     DateTime serverNow,
   ) {
-    final isPicking = round.phase == HexPhase.picking;
     final myLock = round.lockedUntil[youId];
+    return HexLiveStatus.fromSeconds(
+      round,
+      youId,
+      isClearMode,
+      secondsLeft: countSecondsLeft(round.deadline, serverNow),
+      myLockSeconds: myLock == null ? 0 : countSecondsLeft(myLock, serverNow),
+    );
+  }
+
+  factory HexLiveStatus.fromSeconds(
+    HexRound round,
+    String youId,
+    bool isClearMode, {
+    required int secondsLeft,
+    required int myLockSeconds,
+  }) {
+    final isPicking = round.phase == HexPhase.picking;
     return HexLiveStatus._(
       round: round,
       youId: youId,
@@ -35,8 +51,8 @@ class HexLiveStatus {
       isMyPick: isPicking && round.turnParticipantId == youId,
       isRivalPick: isPicking && round.turnParticipantId != youId,
       isRacing: round.phase == HexPhase.racing && round.racingCell != null,
-      secondsLeft: countSecondsLeft(round.deadline, serverNow),
-      myLockSeconds: myLock == null ? 0 : countSecondsLeft(myLock, serverNow),
+      secondsLeft: secondsLeft,
+      myLockSeconds: myLockSeconds,
     );
   }
 

@@ -46,11 +46,11 @@ class LineupLiveRoundView extends StatelessWidget {
     final youId = battle.youParticipantId;
     final rival = findRivalPlayer(battle);
     final rivalName = rival?.displayName ?? '';
-    return ServerClockTicker(
-      builder: (context, serverNow) {
-        final isLocked =
-            round.yourLockedUntil != null &&
-            serverNow.isBefore(round.yourLockedUntil!);
+    return ServerClockSelector<bool>(
+      select: (serverNow) =>
+          round.yourLockedUntil != null &&
+          serverNow.isBefore(round.yourLockedUntil!),
+      builder: (context, isLocked) {
         final mineCount = round.slots.where((s) => s.placedBy == youId).length;
         final rivalCount = round.slots
             .where((s) => s.placedBy != null && s.placedBy != youId)

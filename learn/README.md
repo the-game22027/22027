@@ -262,3 +262,5 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [database/stale-run-guard](database/stale-run-guard.md) | P3.2 | Advisory lock per key + "a newer version is already written" check, so a slow run cannot overwrite a newer one |
 | [backend/short-lived-cache-with-one-lookup](backend/short-lived-cache-with-one-lookup.md) | H1 | A per-instance TTL cache whose concurrent readers share one lookup |
 | [database/partial-index-for-live-rows](database/partial-index-for-live-rows.md) | H1 | An index that holds only the unpublished outbox rows, so it stays as small as the backlog |
+| [mobile/rebuild-only-when-the-value-changes](mobile/rebuild-only-when-the-value-changes.md) | H1 | `ServerClockSelector` and scoped tickers: rebuild only the widgets that show time, only when the shown value changes |
+| [mobile/debounce-saves-and-ignore-stale-responses](mobile/debounce-saves-and-ignore-stale-responses.md) | H1 | One save after the taps stop, request numbers so an old answer never overwrites a newer pick, a top notice on failure |

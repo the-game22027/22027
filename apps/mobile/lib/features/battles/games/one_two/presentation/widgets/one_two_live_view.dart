@@ -39,134 +39,136 @@ class OneTwoLiveView extends StatelessWidget {
   final ValueChanged<String> onAnswer;
 
   @override
-  Widget build(BuildContext context) => ServerClockTicker(
-    builder: (context, serverNow) {
-      final l10n = AppLocalizations.of(context);
-      final youId = battle.youParticipantId;
-      final rivalName = findRivalPlayer(battle)?.displayName ?? '';
-      final turn = findOneTwoTurn(round, youId);
-      final deadline = round.deadline;
-      final target = battle.publicConfig['targetScore'];
-      final answerMs = battle.publicConfig['answerMs'];
-      final pickMs = battle.publicConfig['pickMs'];
-      final question = describePassQuestion(
-        round.passType ?? '',
-        round.ball.name,
-        l10n,
-      );
-      final secondsLeft = deadline == null
-          ? 0
-          : countSecondsLeft(deadline, serverNow);
-      final totalMs = switch (turn) {
-        OneTwoTurn.myPass || OneTwoTurn.rivalPass => pickMs,
-        _ => answerMs,
-      };
-      final shareLeft = deadline != null && totalMs is num && totalMs > 0
-          ? deadline.difference(serverNow).inMilliseconds / totalMs
-          : null;
-      Widget turnCard(String label, Color color, Widget child) =>
-          OneTwoTurnCard(
-            label: label,
-            color: color,
-            secondsLeft: secondsLeft,
-            shareLeft: shareLeft,
-            child: child,
-          );
-      final mode = switch (turn) {
-        OneTwoTurn.myPass => RallyMode.iPass,
-        OneTwoTurn.rivalPass => RallyMode.rivalPass,
-        OneTwoTurn.myReceive => RallyMode.iReceive,
-        OneTwoTurn.rivalReceive => RallyMode.rivalReceive,
-        OneTwoTurn.done when round.missedParticipantId == youId =>
-          RallyMode.missed,
-        OneTwoTurn.done => RallyMode.win,
-      };
-      return BattleScaffold(
-        world: RallyPitchWorld(
-          mode: mode,
-          passes: round.chain.length,
-          presence: WorldPresence.faint,
-        ),
-        bar: BattleBarOfState(
-          battle: battle,
-          roundLabel: target is num
-              ? l10n.oneTwoRoundLabel(round.roundNo, target.toInt())
-              : null,
-        ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            MatchSpacing.screenGutter,
-            MatchSpacing.tiny,
-            MatchSpacing.screenGutter,
-            MatchSpacing.medium,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OneTwoRallyStrip(round: round, youId: youId),
-              const SizedBox(height: MatchSpacing.medium),
-              OneTwoBallCard(
-                round: round,
-                youId: youId,
-                isBallMine:
-                    turn == OneTwoTurn.myPass || turn == OneTwoTurn.myReceive,
-              ),
-              const SizedBox(height: MatchSpacing.medium),
-              switch (turn) {
-                OneTwoTurn.myPass => turnCard(
-                  l10n.oneTwoPickTitle(rivalName),
-                  NightMatchColors.accent,
-                  OneTwoOfferList(
-                    offer: round.offer,
-                    ballName: round.ball.name,
-                    onPass: onPass,
-                  ),
-                ),
-                OneTwoTurn.rivalPass => turnCard(
-                  l10n.oneTwoRivalPicking(rivalName),
-                  NightMatchColors.rival,
-                  OneTwoOfferList(
-                    offer: round.offer,
-                    ballName: round.ball.name,
-                  ),
-                ),
-                OneTwoTurn.myReceive => turnCard(
-                  round.isPassRandom
-                      ? l10n.oneTwoPassedToYouRandom(rivalName)
-                      : l10n.oneTwoPassedToYou(rivalName),
-                  NightMatchColors.accent,
-                  OneTwoPassQuestion(
-                    question: question,
-                    isRivalAnswering: false,
-                  ),
-                ),
-                OneTwoTurn.rivalReceive => turnCard(
-                  l10n.oneTwoChipRivalReceive(rivalName),
-                  NightMatchColors.rival,
-                  OneTwoPassQuestion(
-                    question: question,
-                    isRivalAnswering: true,
-                  ),
-                ),
-                OneTwoTurn.done => const SizedBox.shrink(),
-              },
-            ],
-          ),
-        ),
-        answerBar: turn == OneTwoTurn.myReceive
-            ? AnswerBar(
-                prompt: question,
-                placeholder: l10n.oneTwoBarPlaceholder,
-                sendLabel: l10n.oneTwoBarSend,
-                accent: NightMatchColors.accent,
-                deadline: deadline,
-                totalTime: answerMs is num
-                    ? Duration(milliseconds: answerMs.toInt())
-                    : null,
-                onSubmitted: onAnswer,
-              )
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final youId = battle.youParticipantId;
+    final rivalName = findRivalPlayer(battle)?.displayName ?? '';
+    final turn = findOneTwoTurn(round, youId);
+    final deadline = round.deadline;
+    final target = battle.publicConfig['targetScore'];
+    final answerMs = battle.publicConfig['answerMs'];
+    final pickMs = battle.publicConfig['pickMs'];
+    final question = describePassQuestion(
+      round.passType ?? '',
+      round.ball.name,
+      l10n,
+    );
+    final mode = switch (turn) {
+      OneTwoTurn.myPass => RallyMode.iPass,
+      OneTwoTurn.rivalPass => RallyMode.rivalPass,
+      OneTwoTurn.myReceive => RallyMode.iReceive,
+      OneTwoTurn.rivalReceive => RallyMode.rivalReceive,
+      OneTwoTurn.done when round.missedParticipantId == youId =>
+        RallyMode.missed,
+      OneTwoTurn.done => RallyMode.win,
+    };
+    return BattleScaffold(
+      world: RallyPitchWorld(
+        mode: mode,
+        passes: round.chain.length,
+        presence: WorldPresence.faint,
+      ),
+      bar: BattleBarOfState(
+        battle: battle,
+        roundLabel: target is num
+            ? l10n.oneTwoRoundLabel(round.roundNo, target.toInt())
             : null,
-      );
-    },
-  );
+      ),
+      body: ServerClockTicker(
+        builder: (context, serverNow) {
+          final secondsLeft = deadline == null
+              ? 0
+              : countSecondsLeft(deadline, serverNow);
+          final totalMs = switch (turn) {
+            OneTwoTurn.myPass || OneTwoTurn.rivalPass => pickMs,
+            _ => answerMs,
+          };
+          final shareLeft = deadline != null && totalMs is num && totalMs > 0
+              ? deadline.difference(serverNow).inMilliseconds / totalMs
+              : null;
+          Widget turnCard(String label, Color color, Widget child) =>
+              OneTwoTurnCard(
+                label: label,
+                color: color,
+                secondsLeft: secondsLeft,
+                shareLeft: shareLeft,
+                child: child,
+              );
+          return SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              MatchSpacing.screenGutter,
+              MatchSpacing.tiny,
+              MatchSpacing.screenGutter,
+              MatchSpacing.medium,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OneTwoRallyStrip(round: round, youId: youId),
+                const SizedBox(height: MatchSpacing.medium),
+                OneTwoBallCard(
+                  round: round,
+                  youId: youId,
+                  isBallMine:
+                      turn == OneTwoTurn.myPass || turn == OneTwoTurn.myReceive,
+                ),
+                const SizedBox(height: MatchSpacing.medium),
+                switch (turn) {
+                  OneTwoTurn.myPass => turnCard(
+                    l10n.oneTwoPickTitle(rivalName),
+                    NightMatchColors.accent,
+                    OneTwoOfferList(
+                      offer: round.offer,
+                      ballName: round.ball.name,
+                      onPass: onPass,
+                    ),
+                  ),
+                  OneTwoTurn.rivalPass => turnCard(
+                    l10n.oneTwoRivalPicking(rivalName),
+                    NightMatchColors.rival,
+                    OneTwoOfferList(
+                      offer: round.offer,
+                      ballName: round.ball.name,
+                    ),
+                  ),
+                  OneTwoTurn.myReceive => turnCard(
+                    round.isPassRandom
+                        ? l10n.oneTwoPassedToYouRandom(rivalName)
+                        : l10n.oneTwoPassedToYou(rivalName),
+                    NightMatchColors.accent,
+                    OneTwoPassQuestion(
+                      question: question,
+                      isRivalAnswering: false,
+                    ),
+                  ),
+                  OneTwoTurn.rivalReceive => turnCard(
+                    l10n.oneTwoChipRivalReceive(rivalName),
+                    NightMatchColors.rival,
+                    OneTwoPassQuestion(
+                      question: question,
+                      isRivalAnswering: true,
+                    ),
+                  ),
+                  OneTwoTurn.done => const SizedBox.shrink(),
+                },
+              ],
+            ),
+          );
+        },
+      ),
+      answerBar: turn == OneTwoTurn.myReceive
+          ? AnswerBar(
+              prompt: question,
+              placeholder: l10n.oneTwoBarPlaceholder,
+              sendLabel: l10n.oneTwoBarSend,
+              accent: NightMatchColors.accent,
+              deadline: deadline,
+              totalTime: answerMs is num
+                  ? Duration(milliseconds: answerMs.toInt())
+                  : null,
+              onSubmitted: onAnswer,
+            )
+          : null,
+    );
+  }
 }

@@ -60,26 +60,25 @@ class VaultActivePlayView extends StatelessWidget {
         slots.length == round.slotCount &&
         slots.every((s) => int.tryParse(s) != null);
 
-    return ServerClockTicker(
-      builder: (context, serverNow) {
-        final lockedLeft = round.yourLockedUntil == null
+    return ServerClockSelector<(int, int, int?)>(
+      select: (serverNow) => (
+        round.yourLockedUntil == null
             ? 0
-            : countSecondsLeft(round.yourLockedUntil!, serverNow);
+            : countSecondsLeft(round.yourLockedUntil!, serverNow),
+        countSecondsLeft(round.roundDeadlineAt, serverNow),
+        round.nextLeakAt == null
+            ? null
+            : countSecondsLeft(round.nextLeakAt!, serverNow),
+      ),
+      builder: (context, seconds) {
+        final (lockedLeft, roundLeft, leakLeft) = seconds;
         final isLocked = lockedLeft > 0;
-        final roundClock = formatClock(
-          countSecondsLeft(round.roundDeadlineAt, serverNow),
-        );
-        final leakLine = switch (round.nextLeakAt) {
-          final at? =>
-            round.leakedAnswers.isEmpty
-                ? l10n.vaultNextLeakIn(
-                    formatClock(countSecondsLeft(at, serverNow)),
-                  )
-                : l10n.vaultMoreLeakIn(
-                    formatClock(countSecondsLeft(at, serverNow)),
-                  ),
-          null => l10n.vaultAllLeaksShown,
-        };
+        final roundClock = formatClock(roundLeft);
+        final leakLine = leakLeft == null
+            ? l10n.vaultAllLeaksShown
+            : round.leakedAnswers.isEmpty
+            ? l10n.vaultNextLeakIn(formatClock(leakLeft))
+            : l10n.vaultMoreLeakIn(formatClock(leakLeft));
 
         return BattleScaffold(
           world: VaultWorld(mode: isLocked ? VaultMode.locked : VaultMode.play),

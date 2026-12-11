@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
-import 'package:the_game/features/battles/engine/presentation/widgets/server_clock_ticker.dart';
 import 'package:the_game/features/battles/games/hex/domain/models/hex_round.dart';
 import 'package:the_game/features/battles/games/hex/presentation/widgets/hex_outcome_card.dart';
 import 'package:the_game/features/battles/games/hex/presentation/widgets/hex_pick_cards.dart';
@@ -16,7 +15,8 @@ class HexTurnPanel extends StatelessWidget {
   const HexTurnPanel({
     required this.battle,
     required this.round,
-    required this.serverNow,
+    required this.isMyLocked,
+    required this.rivalLockSeconds,
     required this.isClearMode,
     required this.onToggleClear,
     this.notice,
@@ -25,7 +25,8 @@ class HexTurnPanel extends StatelessWidget {
 
   final BattleState battle;
   final HexRound round;
-  final DateTime serverNow;
+  final bool isMyLocked;
+  final int rivalLockSeconds;
   final bool isClearMode;
   final VoidCallback onToggleClear;
 
@@ -62,10 +63,6 @@ class HexTurnPanel extends StatelessWidget {
     final racingCell = round.racingCell;
     if (round.phase == HexPhase.racing && racingCell != null) {
       final letter = round.letter ?? round.board[racingCell];
-      final rivalLock = round.lockedUntil[rivalId];
-      final rivalLockLeft = rivalLock == null
-          ? 0
-          : countSecondsLeft(rivalLock, serverNow);
       final byYou = round.turnParticipantId == youId;
       final raceNotice = round.wasRaceCleared
           ? HexNotice(
@@ -82,18 +79,17 @@ class HexTurnPanel extends StatelessWidget {
               badge: l10n.hexBadgeAuto,
             )
           : null;
-      final myLock = round.lockedUntil[youId];
       return HexRaceCard(
         letter: letter,
         subLabel: round.wasRaceCleared
             ? l10n.hexRaceCleared(letter)
             : l10n.hexRaceLetter(letter),
         question: round.question ?? '',
-        isLocked: myLock != null && countSecondsLeft(myLock, serverNow) > 0,
+        isLocked: isMyLocked,
         isCleared: round.wasRaceCleared,
         notice: notice ?? raceNotice,
-        rivalLockLine: rivalLockLeft > 0
-            ? l10n.hexRivalLocked(rivalName, rivalLockLeft)
+        rivalLockLine: rivalLockSeconds > 0
+            ? l10n.hexRivalLocked(rivalName, rivalLockSeconds)
             : null,
       );
     }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as socket_io;
 
 import 'package:the_game/features/battles/engine/data/parsers/battle_event_parser.dart';
@@ -42,7 +43,7 @@ class SocketIoBattleConnection implements BattleSocketConnection {
       ..onConnect((_) => _changeStatus(BattleSocketStatus.connected))
       ..onDisconnect((_) => _changeStatus(BattleSocketStatus.disconnected))
       ..onConnectError(_handleConnectError)
-      ..onAny(_handleServerEvent);
+      ..onAny(handleServerEvent);
   }
 
   final socket_io.Socket _socket;
@@ -113,7 +114,10 @@ class SocketIoBattleConnection implements BattleSocketConnection {
     unawaited(_statuses.close());
   }
 
-  void _handleServerEvent(String eventName, Object? payload) {
+  @visibleForTesting
+  void handleServerEvent(String eventName, Object? payload) {
+    // A late socket callback after dispose must not throw on the closed stream.
+    if (_events.isClosed) return;
     try {
       _events.add(parseBattleServerEvent(eventName, payload));
     } on FormatException catch (error) {
