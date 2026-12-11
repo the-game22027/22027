@@ -10,6 +10,20 @@ famous_sitelinks = 60
 # A relaxed floor for facts where the player is only context (the assist giver, a scorer among ten).
 known_sitelinks = 40
 
+# Stub inflation (2026-12-11): some players reach a floor through mass-created stubs on small Wikipedias (Percy
+# Liza: 83 sitelinks, articles in only 21 of the editions below; every other player at 60+ has 28 or more). A player
+# must also have an article in this many of these 30 large, well-established editions to pass a floor; otherwise his
+# popularity is capped just under it (kb/fame.py). Egyptian Arabic (arz) is left out on purpose: bots create most of
+# its football articles. Measured on wikidata-2026-12-05: at 60+ only Percy Liza misses 26, at 40+ only Jesús
+# Castillo (16) misses 20; the next lowest are 28 and 23. Players of kb_overrides/famous_players.csv are raised to
+# famous_sitelinks instead.
+established_editions = [
+  "en", "de", "fr", "es", "it", "ja", "ru", "pt", "zh", "pl", "nl", "ar", "fa", "uk", "sv",
+  "he", "tr", "id", "ko", "cs", "hu", "fi", "vi", "no", "ca", "ro", "da", "el", "bg", "sr",
+]
+famous_min_established_editions = 26
+known_min_established_editions = 20
+
 [clubs]
 # Clubs named in a question or answering it. West Ham has 86, Getafe 67, Lens 60; lower divisions have under 20.
 famous_sitelinks = 40

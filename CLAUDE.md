@@ -162,6 +162,7 @@ Question bank (from `apps/backend`; available in every environment, not only dev
 
 ```bash
 npm run cli -- questions:import ../../data/bundles/dev-0001   # validate + import a bundle; re-import is a no-op
+npm run cli -- questions:import ../../data/bundles/dev-0026   # dev-0025 rebuilt after the H1 data fixes: UCL winners 2014-2025, footballers only, clean Arabic names and aliases, stub fame capped, World Cup players linked through redirects and kb_overrides/fjelstul_players.csv; run `kb ingest:matches` before rebuilding; then questions:publish dev-0026 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0025   # dev-0024 plus the ONE_TWO links from finals (won together, beat / lost to, scored for / against, 08 §15.4); run prisma:deploy first (nine new pass types); then questions:publish dev-0025 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0024   # dev-0023 plus each FORGED bench player's line (`benchLines`): a starter is swapped only within his line (08 §26.3); then questions:publish dev-0024 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0023   # dev-0022 plus both clubs' crest on every FORGED card (`homeLogoUrl`, `awayLogoUrl`; the 24 clubs Wikidata has no logo for come from `kb_overrides/team_logos.csv`, football-data.org crests, development only, ADR-0036); then questions:publish dev-0023 --include-drafts, and disable the older FORGED questions (11 starters) in the dev database
@@ -218,6 +219,7 @@ FORGED (مضروبة) cards (from `data/`, 08 §26.6):
 .venv/bin/python -m kb forged:measure                            # read-only: complete match cards per competition and stage, and why the rest fail
 .venv/bin/python -m kb bundle --version dev-0020 --out bundles/dev-0020 --careers 60 --buzzers 20 --who 120 --grids 30 --mines 40 --auctions 120 --vaults 300 --hexes 60 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --radar-min-pool 60 --exclusives 120 --exclusive-min-answers 8 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40 --sieges 60 --forged-cards 0   # dev-0019 plus every FORGED card (08 §26.6; --forged-competitions, --forged-min-famous-share)
 # dev-0021: the same command with --version dev-0021 --out bundles/dev-0021, after `kb logos:fetch`: LINEUP rounds carry team, opponent and matchLine (07 §5.11)
+# dev-0026: the same command with --version dev-0026 --out bundles/dev-0026, after `kb link --source fjelstul`, `--source fjelstul_squads` and `kb ingest:matches` (H1 data fixes)
 # dev-0025: the same command with --version dev-0025 --out bundles/dev-0025: links.jsonl gains the five link types from finals (08 §15.4)
 # dev-0023: the same command with --version dev-0023 --out bundles/dev-0023 (after `kb logos:fetch`): FORGED cards carry `homeLogoUrl` and `awayLogoUrl`
 # dev-0022: the same command with --version dev-0022 --out bundles/dev-0022: FORGED cards carry 4 starters per side (1 per line: GK, DEF, MID, FWD) + otherStarters (08 §26.2, 236 cards / 118 lines)
