@@ -255,4 +255,121 @@ describe('predictions API (e2e)', () => {
     const match = await world.createMatch(FUTURE, { offered: false });
     expect(codeOf(await put(match.id, exact(1, 0)).expect(409))).toBe('MATCH_NOT_OFFERED');
   });
+
+  it('lists upcoming and settled predictions, page by page, and rejects a bad cursor (03 §1.8)', async () => {
+    const player = await devSignIn(app);
+    const prisma = app.get(PrismaService);
+    const earlier = await world.createMatch(soon(30));
+    const later = await world.createMatch(soon(180));
+    const finished = await world.createMatch(soon(10));
+    const cancelled = await world.createMatch(soon(20));
+    const save = (matchId: string, home: number) => put(matchId, exact(home, 0), player).expect(200);
+    const first = await save(earlier.id, 1);
+    await save(later.id, 2);
+    const finishedPrediction = await save(finished.id, 3);
+    const voided = await save(cancelled.id, 4);
+    const other = await devSignIn(app);
+    await prisma.prediction.create({
+      data: {
+        id: randomUUID(),
+        userId: other.userId,
+        matchId: earlier.id,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        picks: { create: { pickType: 'EXACT_SCORE', homeScore: 9, awayScore: 9 } },
+      },
+    });
+    await prisma.match.update({
+      where: { id: finished.id },
+      data: {
+        status: 'FINISHED',
+        kickoffAt: new Date('2024-06-01T18:00:00Z'),
+        homeScore: 3,
+        awayScore: 0,
+        endedAt: new Date('2024-06-01T20:00:00Z'),
+      },
+    });
+    const ruleSet = await prisma.scoringRuleSet.create({
+      data: {
+        id: randomUUID(),
+        gameType: 'PREDICTION',
+        version: 20_000 + Math.floor(Math.random() * 1_000_000),
+        name: 'e2e-history',
+        config: {},
+        createdAt: new Date(),
+        createdBy: 'e2e',
+      },
+    });
+    await prisma.predictionScore.create({
+      data: {
+        predictionId: (finishedPrediction.body as { id: string }).id,
+        matchResultVersion: 1,
+        matchId: finished.id,
+        ruleSetId: ruleSet.id,
+        tier: 'EXACT_SCORE',
+        scorePoints: 10,
+        motmPoints: null,
+        points: 10,
+        isDouble: false,
+        calculatedAt: new Date(),
+      },
+    });
+    await prisma.prediction.update({ where: { id: (voided.body as { id: string }).id }, data: { status: 'VOID' } });
+    await prisma.match.update({
+      where: { id: cancelled.id },
+      data: { status: 'CANCELLED', kickoffAt: new Date('2024-05-01T18:00:00Z') },
+    });
+
+    const list = (query: string) =>
+      request(app.getHttpServer())
+        .get(`/v1/me/predictions?${query}`)
+        .set(...bearer(player));
+    const upcoming = await list('status=upcoming&limit=1').expect(200);
+    const upcomingBody = upcoming.body as {
+      items: { match: { id: string }; prediction: { status: string } }[];
+      nextCursor: string | null;
+    };
+    expect(upcomingBody.items).toEqual([
+      expect.objectContaining({
+        match: expect.objectContaining({ id: earlier.id }),
+        prediction: expect.objectContaining({ status: 'ACTIVE' }),
+      }),
+    ]);
+    const upcomingNext = await list(`status=upcoming&limit=1&cursor=${upcomingBody.nextCursor}`).expect(200);
+    expect(upcomingNext.body).toMatchObject({
+      items: [{ match: { id: later.id } }],
+      nextCursor: null,
+    });
+    expect((upcoming.body as { items: unknown[] }).items).toHaveLength(1);
+
+    const settled = await list('status=settled&limit=1').expect(200);
+    expect(settled.body).toMatchObject({
+      items: [
+        {
+          match: { id: finished.id, status: 'FINISHED' },
+          prediction: {
+            id: (finishedPrediction.body as { id: string }).id,
+            score: { points: 10, tier: 'EXACT_SCORE' },
+          },
+        },
+      ],
+    });
+    const settledNext = await list(
+      `status=settled&limit=1&cursor=${(settled.body as { nextCursor: string }).nextCursor}`,
+    ).expect(200);
+    expect(settledNext.body).toMatchObject({
+      items: [
+        {
+          match: { id: cancelled.id },
+          prediction: { id: (voided.body as { id: string }).id, status: 'VOID', score: null },
+        },
+      ],
+      nextCursor: null,
+    });
+
+    expect(codeOf(await list('limit=1').expect(400))).toBe('VALIDATION_FAILED');
+    expect(
+      codeOf(await list(`status=upcoming&cursor=${encodeCursor({ k: 'tuesday', i: first.body.id })}`).expect(400)),
+    ).toBe('INVALID_CURSOR');
+  });
 });

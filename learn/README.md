@@ -265,3 +265,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/rebuild-only-when-the-value-changes](mobile/rebuild-only-when-the-value-changes.md) | H1 | `ServerClockSelector` and scoped tickers: rebuild only the widgets that show time, only when the shown value changes |
 | [mobile/debounce-saves-and-ignore-stale-responses](mobile/debounce-saves-and-ignore-stale-responses.md) | H1 | One save after the taps stop, request numbers so an old answer never overwrites a newer pick, a top notice on failure |
 | [redis/leaderboard-rank-index](redis/leaderboard-rank-index.md) | H2 | Ranks from a rebuildable sorted set; Postgres stays the truth |
+| [backend/voiding-with-supersession](backend/voiding-with-supersession.md) | P3.3 | Take prediction points back by superseding the ledger rows |

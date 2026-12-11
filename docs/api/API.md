@@ -298,7 +298,7 @@ Legend: **Auth** P = public, U = authenticated user. **MVP** ✅ / Future 🔜.
 | ✅ | GET | `/v1/prediction-week` | U | **P3.1b (design 2026-12-06, 03 §1.6):** `PredictionWeek`: the offered matches from the start of this week (Saturday, Cairo) to the end of tomorrow, each with my prediction |
 | ✅ | PUT | `/v1/matches/{matchId}/prediction` | U | Create/replace own prediction (score + optional MOTM pick + optional `isDouble`); `409 PREDICTION_LOCKED` / `MATCH_NOT_PREDICTABLE` / `MATCH_NOT_OFFERED` / `DOUBLE_ALREADY_USED` / `MOTM_PICK_NOT_OPEN`, `422 MOTM_PLAYER_NOT_IN_LINEUP`; optional `If-Match` |
 | ✅ | GET | `/v1/matches/{matchId}/prediction` | U | Own prediction (`404` if none) |
-| 🔜 | GET | `/v1/me/predictions?status=upcoming\|settled&cursor=` | U | Own history with scores (P3.3) |
+| ✅ | GET | `/v1/me/predictions?status=upcoming\|settled&limit=&cursor=` | U | **P3.3 (03 §1.8):** `MyPredictionPage { items: { match: MatchSummary; prediction: Prediction }[]; nextCursor: string \| null }`. `upcoming`: ACTIVE predictions of unfinished matches, kickoff ascending; `settled`: finished or VOID, kickoff descending; `400 INVALID_CURSOR` |
 | ✅ | GET | `/v1/matches/{matchId}/predictions/friends?cursor=` | U | `FriendPrediction[]` filtered by `PredictionVisibilityPolicy` |
 | ✅ | GET | `/v1/users/{userId}/predictions?cursor=` | U | Another user's predictions, visible items only (`404` if not friends) |
 | 🔜 | DELETE | `/v1/matches/{matchId}/prediction` | U | Withdraw before kickoff (whether allowed is a product choice; not in DEC list yet) |
