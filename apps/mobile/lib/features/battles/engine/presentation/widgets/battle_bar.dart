@@ -3,6 +3,8 @@ import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/world_scaffold.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_centre.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_score.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_side.dart';
 
 export 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_side.dart'
@@ -10,8 +12,8 @@ export 'package:the_game/features/battles/engine/presentation/widgets/battle_bar
 
 /// Two-tier broadcast top bar for every 1v1 battle screen (`BattleBar.dc.html`):
 /// - Tier 1: exit button on the start corner, centered game title + round label.
-/// - Tier 2: scoreboard capsule with me on the start edge, segment progress dots centered,
-///   and the opponent on the end edge.
+/// - Tier 2: a mirrored scoreboard, `[person 64][score 52][centre][score 52][person 64]`,
+///   me on the start edge and the rival on the end edge.
 class BattleBar extends StatelessWidget {
   const BattleBar({
     required this.me,
@@ -106,53 +108,19 @@ class BattleBar extends StatelessWidget {
             ],
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              BattleBarSideView(
-                side: me,
-                color: NightMatchColors.accent,
-                isMe: true,
-              ),
+              BattleBarSideView(side: me, color: NightMatchColors.accent),
+              BattleBarScore(score: me.score, color: NightMatchColors.accent),
               Expanded(
-                child: Center(
-                  child: _SegmentDots(count: segmentCount, number: segmentNo),
-                ),
+                child: BattleBarCentre(count: segmentCount, number: segmentNo),
               ),
-              BattleBarSideView(
-                side: rival,
-                color: NightMatchColors.rival,
-                isMe: false,
-              ),
+              BattleBarScore(score: rival.score, color: NightMatchColors.rival),
+              BattleBarSideView(side: rival, color: NightMatchColors.rival),
             ],
           ),
         ),
       ],
     ),
-  );
-}
-
-class _SegmentDots extends StatelessWidget {
-  const _SegmentDots({required this.count, required this.number});
-
-  final int count;
-  final int number;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      for (var dot = 1; dot <= count; dot++)
-        Container(
-          width: 12,
-          height: 4,
-          margin: const EdgeInsetsDirectional.symmetric(horizontal: 2),
-          decoration: BoxDecoration(
-            color: dot <= number
-                ? NightMatchColors.accent
-                : NightMatchColors.track,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-    ],
   );
 }

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:the_game/core/design/components/avatar_photo.dart';
 import 'package:the_game/core/design/components/pressable_surface.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
-import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_avatar.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// One side of the top bar: a player, their score, and whether they are a bot.
@@ -25,120 +24,44 @@ class BattleBarSide {
   final String? avatarUrl;
 }
 
-/// A player in the top bar: the avatar with the name under it, and the score beside the avatar,
-/// on the inner side, with the bot badge under a bot's score.
+/// The person zone of one side: avatar (with the bot tag on a bot) and the name under it.
+/// Fixed at 64 so a long name ellipsizes instead of pushing the score.
 class BattleBarSideView extends StatelessWidget {
-  const BattleBarSideView({
-    super.key,
-    required this.side,
-    required this.color,
-    required this.isMe,
-  });
+  const BattleBarSideView({super.key, required this.side, required this.color});
 
   final BattleBarSide side;
   final Color color;
-  final bool isMe;
 
-  /// The avatar's column; a long name stays crisp on a single line inside the scoreboard.
-  static const _personWidth = 64.0;
+  /// Avatar plus the name under it. Both sides use this width, so the scores stay mirrored.
+  static const personWidth = 64.0;
 
   @override
-  Widget build(BuildContext context) {
-    final person = SizedBox(
-      width: _personWidth,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: NightMatchColors.raisedHigh,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: color.withValues(alpha: 0.65),
-                width: 1.5,
-              ),
-            ),
-            child: AvatarPhoto(
-              url: side.avatarUrl,
-              size: 33,
-              fallback: Padding(
-                padding: const EdgeInsets.all(4),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    side.initials,
-                    maxLines: 1,
-                    style: context.matchText.caption.copyWith(color: color),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            side.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: context.matchText.caption.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              height: 1.2,
-            ),
-          ),
-        ],
-      ),
-    );
-    final score = Column(
+  Widget build(BuildContext context) => SizedBox(
+    width: personWidth,
+    child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        BattleBarAvatar(
+          initials: side.initials,
+          avatarUrl: side.avatarUrl,
+          isBot: side.isBot,
+          color: color,
+          columnWidth: personWidth,
+        ),
+        // Room for a bot's «بوت» tag under the circle, on both sides so the names stay level.
+        const SizedBox(height: 11),
         Text(
-          '${side.score}',
-          style: context.matchText.digits.copyWith(
-            fontSize: 26,
-            height: 1.05,
-            color: color,
+          side.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: context.matchText.caption.copyWith(
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            height: 1.2,
           ),
         ),
-        if (side.isBot) ...[
-          const SizedBox(height: 2),
-          _BotBadge(label: AppLocalizations.of(context).battleBotBadge),
-        ],
       ],
-    );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: isMe
-          ? [person, const SizedBox(width: 8), score]
-          : [score, const SizedBox(width: 8), person],
-    );
-  }
-}
-
-class _BotBadge extends StatelessWidget {
-  const _BotBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsetsDirectional.symmetric(horizontal: 5, vertical: 1),
-    decoration: BoxDecoration(
-      color: NightMatchColors.raised,
-      borderRadius: BorderRadius.circular(MatchRadius.pill),
-      border: Border.all(color: NightMatchColors.rival.withValues(alpha: 0.45)),
-    ),
-    child: Text(
-      label,
-      style: context.matchText.caption.copyWith(
-        fontSize: 9,
-        fontWeight: FontWeight.w600,
-        color: NightMatchColors.rival,
-      ),
     ),
   );
 }
