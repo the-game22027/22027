@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { FootballQuery, isKnockoutRound, type MatchView, type ProviderTeamRef } from '@modules/football';
 import { type CalendarDay, WeekCalendarQuery } from '@modules/leaderboards';
+import { AppConfig } from '@shared/infrastructure/config';
 import { CLOCK, type Clock } from '@shared/kernel';
 import { findOfferReason, type OfferedCompetition } from '../domain/offered-matches';
 import {
@@ -25,6 +26,8 @@ export interface OfferedWindow {
 export class OfferedMatchesService {
   private readonly competitions: ReadonlyMap<string, OfferedCompetition>;
   private readonly bigTeamRefs: ProviderTeamRef[];
+  private cachedBigTeamIds: { readonly ids: Set<string>; readonly expiresAt: number } | null = null;
+  private pendingBigTeamIds: Promise<Set<string>> | null = null;
 
   constructor(
     @Inject(OFFERED_MATCH_REPOSITORY) private readonly offered: OfferedMatchRepository,
@@ -32,6 +35,7 @@ export class OfferedMatchesService {
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly football: FootballQuery,
     private readonly calendar: WeekCalendarQuery,
+    private readonly config: AppConfig,
   ) {
     this.competitions = new Map(rules.competitions.map((competition) => [competition.code, competition]));
     this.bigTeamRefs = rules.bigTeams.flatMap((team) =>
@@ -67,7 +71,7 @@ export class OfferedMatchesService {
       (match) => !offered.has(match.id) && this.competitions.has(match.competition.code),
     );
     if (candidates.length === 0) return offered;
-    const bigTeamIds = await this.findBigTeamIds();
+    const bigTeamIds = await this.findBigTeamIdsCached();
     const offers: MatchOffer[] = [];
     for (const match of candidates) {
       const reason = findOfferReason(
@@ -82,9 +86,24 @@ export class OfferedMatchesService {
       );
       if (reason) offers.push({ matchId: match.id, reason });
     }
-    await this.offered.offerMatches(offers);
+    if (offers.length > 0) await this.offered.offerMatches(offers);
     for (const offer of offers) offered.add(offer.matchId);
     return offered;
+  }
+
+  /** Kept in memory per instance for a short time; concurrent readers share one lookup. */
+  private async findBigTeamIdsCached(): Promise<Set<string>> {
+    const nowMs = this.clock.now().getTime();
+    if (this.cachedBigTeamIds && this.cachedBigTeamIds.expiresAt > nowMs) return this.cachedBigTeamIds.ids;
+    this.pendingBigTeamIds ??= this.findBigTeamIds()
+      .then((ids) => {
+        this.cachedBigTeamIds = { ids, expiresAt: nowMs + this.config.predictions.bigTeamCacheMs };
+        return ids;
+      })
+      .finally(() => {
+        this.pendingBigTeamIds = null;
+      });
+    return this.pendingBigTeamIds;
   }
 
   /** The fixed list plus the top of each table where the rules set `topOfTable`, as it stands now. */
