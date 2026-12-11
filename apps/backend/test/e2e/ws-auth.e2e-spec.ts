@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { AddressInfo } from 'node:net';
 import { io, type Socket } from 'socket.io-client';
+import { PrismaService } from '../../src/shared/infrastructure/persistence';
 import { devSignIn } from '../support/sign-in';
 import { createApiTestApp } from '../support/test-app';
 
@@ -35,6 +36,13 @@ describe('WebSocket handshake (e2e)', () => {
     const reply = (await socket.emitWithAck('whoami')) as { userId: string };
 
     expect(reply.userId).toBe(session.userId);
+  });
+
+  it.each(['SUSPENDED', 'PENDING_DELETION', 'DELETED'] as const)('refuses an account that is %s', async (status) => {
+    const session = await devSignIn(app);
+    await app.get(PrismaService).user.update({ where: { id: session.userId }, data: { status } });
+    const error = await refusal(connect({ token: session.accessToken }));
+    expect(error.data).toEqual({ code: 'ACCOUNT_DISABLED' });
   });
 
   it.each([{}, { token: 'not-a-jwt' }, { token: 42 }])('refuses the handshake with auth %j', async (auth) => {

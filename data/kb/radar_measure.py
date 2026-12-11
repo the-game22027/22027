@@ -11,10 +11,12 @@ from pathlib import Path
 import psycopg
 
 from kb.bundle import load_player_facts
+from kb.fame import load_fame_rules
 from kb.generate import PlayerFacts
 from kb.linking import REVIEW_DIR
 from kb.radar_data import load_radar_inputs
 from kb.radar_profile import ProfileNotes, RadarInputs, RadarProfile, build_radar_profile
+from kb.vetted_catalog import load_vetted_catalog
 from kb.wikidata import WikidataClient
 
 SPREAD_KEYS = ("continent", "line", "born decade", "world cup", "ballon d'or", "ucl titles")
@@ -137,11 +139,19 @@ def report_radar_pool_from_database(
     played_needs_match_record: bool = False,
 ) -> str:
     """Load the knowledge base, build every profile, write the review file and return the text report."""
-    players = load_player_facts(connection)
+    client = WikidataClient(connection)
+    # The same players and popularity as the bundle (kb/vetted_catalog.py).
+    vetted = load_vetted_catalog(connection, client, load_fame_rules(), review_dir=None)
+    catalog = vetted.by_ref()
+    players = [
+        player
+        for player in load_player_facts(connection, vetted.names, vetted.popularity_overrides)
+        if catalog.get(player.external_ref, {}).get("kind") == "PLAYER"
+    ]
     candidates = [p.external_ref for p in players if p.sitelinks >= min_player_sitelinks]
     inputs = load_radar_inputs(
         connection,
-        WikidataClient(connection),
+        client,
         candidates,
         played_needs_match_record=played_needs_match_record,
     )

@@ -260,3 +260,5 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [devops/build-in-ci-stream-to-small-vm](devops/build-in-ci-stream-to-small-vm.md) | Ops | Build the Docker image in CI, stream it over SSH to a 1 GB VM, swap only `backend`, and check HTTPS readiness |
 | [backend/score-the-current-state](backend/score-the-current-state.md) | P3.2 | The job reads the latest state and writes absolute rows per version; newer versions supersede older ones |
 | [database/stale-run-guard](database/stale-run-guard.md) | P3.2 | Advisory lock per key + "a newer version is already written" check, so a slow run cannot overwrite a newer one |
+| [backend/short-lived-cache-with-one-lookup](backend/short-lived-cache-with-one-lookup.md) | H1 | A per-instance TTL cache whose concurrent readers share one lookup |
+| [database/partial-index-for-live-rows](database/partial-index-for-live-rows.md) | H1 | An index that holds only the unpublished outbox rows, so it stays as small as the backlog |

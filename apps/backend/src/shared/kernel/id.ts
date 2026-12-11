@@ -55,6 +55,13 @@ function format(ms: number, counter: number, random: Buffer): string {
 
 const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Any UUID version; for ids read from a client before they reach a `::uuid` cast. */
+export function isUuid(value: string): boolean {
+  return UUID.test(value);
+}
+
 export function isUuidV7(value: string): boolean {
   return UUID_V7.test(value);
 }

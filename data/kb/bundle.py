@@ -3,7 +3,7 @@
 import hashlib
 import json
 from collections import Counter, defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from kb.auctions import auction_rounds, build_goal_lists
 from kb.bridges import bridge_rounds
 from kb.buzzer import pick_buzzer_rounds
 from kb.careers import Spell
-from kb.catalog import load_catalog_entries, write_catalog_file
+from kb.catalog import write_catalog_file
 from kb.fame import FAME_FILE, load_fame_rules
 from kb.forged_cards import DEFAULT_COMPETITIONS as FORGED_COMPETITIONS
 from kb.forged_cards import DEFAULT_MIN_FAMOUS_SHARE as FORGED_MIN_FAMOUS_SHARE
@@ -33,6 +33,7 @@ from kb.links import LinkGraph, LinkMatch, build_link_graph, one_two_rounds
 from kb.lists_more import extra_player_lists, goal_lists_from
 from kb.match_resolution import winner_ref_of_result
 from kb.mines import mines_rounds
+from kb.name_cleaning import EntityNames, load_clean_entity_names
 from kb.press import (
     PRESS_CONFIG_FILE,
     HonourWin,
@@ -51,9 +52,11 @@ from kb.threads import FinalGoal, collect_thread_facts, thread_rounds
 from kb.topics import TOPIC_PIECES_KEY, TopicFacts, load_topics, tag_line_topics
 from kb.vault_more import more_vault_facts
 from kb.vaults import KNOCKOUT_STAGES, VaultMatch, vault_facts, vault_rounds
+from kb.vetted_catalog import load_vetted_catalog
 from kb.who_clues import extra_clues_by_player, load_player_profiles, merge_clues
+from kb.wikidata import WikidataClient
 
-GENERATOR_VERSION = "kb-generate-6"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027); 5: RADAR, EXCLUSIVE; 6: FORGED cards, SIEGE boards
+GENERATOR_VERSION = "kb-generate-7"  # 2: nameWords; 3: link graph; 4: HIGH_PRESS cards & player facts (ADR-0027); 5: RADAR, EXCLUSIVE; 6: FORGED cards, SIEGE boards; 7: clean names, footballers only, corrected popularity
 CATEGORIES = [
     {"slug": "careers", "names": {"en": "Careers", "ar": "المسيرة"}},
     {"slug": "transfers", "names": {"en": "Transfers", "ar": "الانتقالات"}},
@@ -95,6 +98,8 @@ class BundleSummary:
     rounds_by_topic: dict[str, int] = field(default_factory=dict)
     # RADAR (08 §22.4): profiles written, radar-eligible players, pool size per topic, UCL source of eligible players.
     radar: "RadarBundle | None" = None
+    # The catalog vetting (kb/vetted_catalog.py): left-out people, corrected popularity, name fixes.
+    vetting_lines: tuple[str, ...] = ()
 
 
 def build_bundle(
@@ -156,17 +161,17 @@ def build_bundle(
     fame_path: Path = FAME_FILE,
 ) -> BundleSummary:
     """`forged_card_count`: None writes no FORGED card, 0 every qualifying one (08 §26.6)."""
-    catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
+    fame = load_fame_rules(fame_path)
+    vetted = load_vetted_catalog(connection, WikidataClient(connection), fame)
+    catalog = vetted.by_ref()
     kb_version = _kb_version(connection)
     players = [
         player
-        for player in load_player_facts(connection)
+        for player in load_player_facts(connection, vetted.names, vetted.popularity_overrides)
         if catalog.get(player.external_ref, {}).get("kind") == "PLAYER"
     ]
     club_names_of = _names_lookup(catalog, "CLUB")
-    context = build_question_context(
-        connection, catalog, load_fame_rules(fame_path), load_label_lookup(connection)
-    )
+    context = build_question_context(connection, catalog, fame, load_label_lookup(connection, vetted.names))
 
     def player_popularity_of(ref: str) -> int | None:
         return catalog[ref]["popularity"] if catalog.get(ref, {}).get("kind") == "PLAYER" else None
@@ -418,7 +423,6 @@ def build_bundle(
         # Imported here: kb.radar_data reads loaders from this module.
         from kb.radar_bundle import build_radar_bundle
         from kb.radar_data import load_radar_inputs
-        from kb.wikidata import WikidataClient
 
         by_ref = {player.external_ref: player for player in players}
         fact_rows = press_dataset.player_facts
@@ -516,7 +520,7 @@ def build_bundle(
     summary = _write_bundle(
         out_dir, bundle_version, kb_version, lines, entries, graph, listed, press_dataset, press_measurement
     )
-    return replace(summary, radar=radar)
+    return replace(summary, radar=radar, vetting_lines=tuple(vetted.report_lines))
 
 
 def _famous_first_clubs(players: list[PlayerFacts], context) -> dict[str, str]:
@@ -833,15 +837,15 @@ def report_forged_cards_from_database(
     fame_path: Path = FAME_FILE,
 ) -> str:
     """`kb forged:measure`: the qualifying FORGED cards per competition and stage, read-only (08 §26.6)."""
-    catalog = {entry["externalRef"]: entry for entry in load_catalog_entries(connection)}
+    fame = load_fame_rules(fame_path)
+    vetted = load_vetted_catalog(connection, WikidataClient(connection), fame, review_dir=None)
+    catalog = vetted.by_ref()
     players = [
         player
-        for player in load_player_facts(connection)
+        for player in load_player_facts(connection, vetted.names, vetted.popularity_overrides)
         if catalog.get(player.external_ref, {}).get("kind") == "PLAYER"
     ]
-    context = build_question_context(
-        connection, catalog, load_fame_rules(fame_path), load_label_lookup(connection)
-    )
+    context = build_question_context(connection, catalog, fame, load_label_lookup(connection, vetted.names))
     _, report = forged_cards_from_database(
         connection, catalog, context, players, _kb_version(connection), competitions, min_famous_share
     )
@@ -925,28 +929,33 @@ def load_covered_international_editions(connection: psycopg.Connection) -> list[
     ).fetchall()
 
 
-def load_label_lookup(connection: psycopg.Connection) -> Callable[[str], dict[str, str] | None]:
-    """External ref → {en, ar} labels of any entity (national teams are not catalog entities yet), or None
+def load_label_lookup(
+    connection: psycopg.Connection, names: EntityNames | None = None
+) -> Callable[[str], dict[str, str] | None]:
+    """External ref → {en, ar} clean labels of any entity (national teams are not catalog entities yet), or None
     when a language is missing."""
-    labels: dict[str, dict[str, str]] = {}
-    for external_ref, locale, name in connection.execute(
-        "SELECT external_ref, locale, name FROM core.entity_name WHERE name_kind = 'LABEL' AND locale IN ('en', 'ar')"
-    ):
-        labels.setdefault(external_ref, {})[locale] = name
-    return lambda ref: labels[ref] if len(labels.get(ref, {})) == 2 else None
+    names = names if names is not None else load_clean_entity_names(connection)
+    return names.both_labels_of
 
 
-def load_player_facts(connection: psycopg.Connection) -> list[PlayerFacts]:
-    """Every player with spells, most popular first (ties by Wikidata number, so the order is stable)."""
-    players = connection.execute(
-        "SELECT external_ref, sitelinks, birth_year FROM core.entity WHERE kind = 'PLAYER'"
-    ).fetchall()
-    labels: dict[str, dict[str, str]] = {}
-    for external_ref, locale, name in connection.execute(
-        """SELECT n.external_ref, n.locale, n.name FROM core.entity_name n
-           JOIN core.entity e USING (external_ref) WHERE e.kind = 'PLAYER' AND n.name_kind = 'LABEL'"""
-    ):
-        labels.setdefault(external_ref, {})[locale] = name
+def load_player_facts(
+    connection: psycopg.Connection,
+    names: EntityNames | None = None,
+    popularity_overrides: Mapping[str, int] | None = None,
+) -> list[PlayerFacts]:
+    """Every player with spells, most popular first (ties by Wikidata number, so the order is stable).
+
+    Labels are the clean ones (kb/name_cleaning.py); `popularity_overrides` replace sitelinks (kb/fame.py).
+    """
+    popularity_overrides = popularity_overrides or {}
+    players = [
+        (external_ref, popularity_overrides.get(external_ref, sitelinks), birth_year)
+        for external_ref, sitelinks, birth_year in connection.execute(
+            "SELECT external_ref, sitelinks, birth_year FROM core.entity WHERE kind = 'PLAYER'"
+        )
+    ]
+    names = names if names is not None else load_clean_entity_names(connection)
+    labels = names.labels
     spells: dict[str, list[Spell]] = {}
     for row in connection.execute(
         """SELECT statement_id, player_ref, team_ref, from_year, to_year, loan, league_goals, league_apps

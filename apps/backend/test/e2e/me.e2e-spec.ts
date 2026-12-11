@@ -36,6 +36,26 @@ describe('/v1/me (e2e)', () => {
     });
   });
 
+  describe('account status (04 §7)', () => {
+    it.each(['SUSPENDED', 'PENDING_DELETION', 'DELETED'] as const)(
+      'answers 403 ACCOUNT_DISABLED for a %s account, and still lets it sign out',
+      async (status) => {
+        const session = await devSignIn(app);
+        await app.get(PrismaService).user.update({ where: { id: session.userId }, data: { status } });
+
+        const res = await request(app.getHttpServer())
+          .get('/v1/me')
+          .set(...bearer(session))
+          .expect(403);
+        expect(res.body).toMatchObject({ code: 'ACCOUNT_DISABLED', status: 403 });
+        await request(app.getHttpServer())
+          .post('/v1/auth/logout')
+          .set(...bearer(session))
+          .expect(204);
+      },
+    );
+  });
+
   it('returns the signed-in user', async () => {
     const session = await devSignIn(app);
     const res = await request(app.getHttpServer())

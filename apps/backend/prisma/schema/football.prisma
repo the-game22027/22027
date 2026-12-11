@@ -132,6 +132,8 @@ model Match {
   @@index([kickoffAt])
   @@index([status, kickoffAt])
   @@index([competitionId, kickoffAt])
+  @@index([homeTeamId, kickoffAt])
+  @@index([awayTeamId, kickoffAt])
   @@map("matches")
 }
 

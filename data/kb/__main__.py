@@ -8,7 +8,7 @@ from kb.bundle import build_bundle, report_forged_cards_from_database
 from kb.catalog import load_catalog_entries, write_catalog_file, write_entities_missing_a_name
 from kb.config import load_scope
 from kb.db import apply_pending_migrations, connect_to_knowledge_base
-from kb.fame import FAME_FILE
+from kb.fame import FAME_FILE, load_fame_rules
 from kb.fjelstul_links import OLD_SQUADS_SOURCE, link_fjelstul, link_old_world_cup_squads
 from kb.forged_cards import DEFAULT_COMPETITIONS as FORGED_COMPETITIONS
 from kb.forged_cards import DEFAULT_MIN_FAMOUS_SHARE as FORGED_MIN_FAMOUS_SHARE
@@ -30,6 +30,7 @@ from kb.sieges import (
 from kb.sources import download_source_file, load_file_into_raw, load_source_registry
 from kb.store import replace_knowledge_base_contents
 from kb.team_logos import fetch_and_store_logos_of_match_teams_and_catalog
+from kb.vetted_catalog import load_vetted_catalog
 from kb.wikidata import WikidataClient
 from kb.wikipedia_logos import write_wikipedia_logo_overrides
 
@@ -331,7 +332,9 @@ def main(argv: list[str] | None = None) -> int:
             count = write_entities_missing_a_name(connection, args.locale, args.out)
             print(f"{count} entities without a '{args.locale}' name → {args.out}")
         elif args.command == "catalog":
-            entries = load_catalog_entries(connection)
+            vetted = load_vetted_catalog(connection, WikidataClient(connection), load_fame_rules())
+            print("\n".join(vetted.report_lines))
+            entries = vetted.entries
             checksum = write_catalog_file(entries, args.out)
             print(f"{len(entries)} entities → {args.out / 'catalog.jsonl'} ({checksum})")
         elif args.command == "bundle":
@@ -393,6 +396,7 @@ def main(argv: list[str] | None = None) -> int:
                 topic_board_share=args.topic_board_share,
                 fame_path=args.fame,
             )
+            print("\n".join(summary.vetting_lines))
             print(
                 f"{args.version}: {summary.question_count} rounds {summary.by_game_type}, "
                 f"catalog {summary.catalog_size} entities, {summary.link_count} links → {args.out}"

@@ -47,7 +47,9 @@ Do not promise "cheat-proof"; design so cheating is unrewarding for prizes (priz
 
 One API process (HTTP + WS), one worker process, one Postgres, one Redis, on one machine. This comfortably serves the assumed launch scale if queries are indexed and transactions are short.
 
-### 2.2 Evolution path (do each step only when a metric demands it)
+### 2.2 Evolution path
+
+**ADR-0043 (2026-12-11):** steps 1, 2, 4 and 5 are built before launch, for hundreds of thousands of players; the rest still wait for a metric. Step 5 becomes the Redis rank index of 03 §5 (Postgres stays the truth).
 
 | Step | Trigger metric | Change |
 |---|---|---|

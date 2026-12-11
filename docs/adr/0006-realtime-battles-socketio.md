@@ -1,6 +1,6 @@
 # ADR-0006: Socket.IO with a single-owner in-memory battle engine and PostgreSQL durability
 
-- **Status:** Proposed. Amended by ADR-0010: battles have 2..N participants (humans and bots), plus private rooms. The transport and engine decisions below are unchanged.
+- **Status:** Proposed. Amended by ADR-0010: battles have 2..N participants (humans and bots), plus private rooms. Amended by ADR-0043 (2026-12-11): the multi-instance steps (owner lease, Redis adapter, checkpoints, drain on deploy) are built now; restarts no longer abandon battles.
 - **Date:** 2026-11-07
 - **Related:** ADR-0010, 03-workflows.md §3-4, api/WEBSOCKET.md, 06-cross-cutting.md §2
 

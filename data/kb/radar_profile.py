@@ -6,13 +6,15 @@ are set.
 
 import csv
 from collections import Counter
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 from kb.generate import PlayerFacts
 from kb.normalize import matching_form_of_name
 from kb.press import COUNTRY_CONTINENT, dominant_position_line
+from kb.radar_dates import SpellDates
 from kb.radar_facts import (
     WORLD_CUP_NEVER,
     WorldCupFacts,
@@ -42,6 +44,13 @@ class RadarInputs:
     played_needs_match_record: bool = False
     # Historical country -> its modern country, or None when the successor is ambiguous (Soviet Union, Yugoslavia).
     historical_nations: Mapping[str, str | None] = field(default_factory=dict)
+    # Precise dates (kb/radar_dates.py): final year -> date of the final; P54 statement id -> start and end.
+    ucl_final_dates: Mapping[int, date] = field(default_factory=dict)
+    spell_dates: Mapping[str, SpellDates] = field(default_factory=dict)
+    # Reviewed counts (kb_overrides/ucl_titles.csv) that win over the spells.
+    ucl_title_overrides: Mapping[str, int] = field(default_factory=dict)
+    # Player ref -> club ref -> dates of his matchday squads for that club (our lineups, 2012-13 on).
+    club_appearances: Mapping[str, Mapping[str, Sequence[date]]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -142,10 +151,14 @@ def build_radar_profile(player: PlayerFacts, inputs: RadarInputs) -> tuple[Radar
         inputs.ucl_winners,
         inputs.ucl_lineup_title_years.get(player.external_ref, ()),
         inputs.ucl_lineup_final_years,
+        final_dates=inputs.ucl_final_dates,
+        spell_dates=inputs.spell_dates,
+        club_appearances=inputs.club_appearances.get(player.external_ref, {}),
     )
     ucl = resolve_ucl_titles(
         seasons,
         has_dated_spells=has_dated_spell(player.spells),
+        reviewed_titles=inputs.ucl_title_overrides.get(player.external_ref),
     )
     status = world_cup_status_of_player(
         player.external_ref, inputs.world_cup, played_needs_match_record=inputs.played_needs_match_record

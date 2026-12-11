@@ -2,7 +2,8 @@
 
 import re
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import date
 
 import psycopg
 
@@ -10,9 +11,10 @@ from kb.bundle import load_final_honour_wins, load_player_position_counts
 from kb.ingest import split_into_batches
 from kb.match_resolution import winner_ref_of_result
 from kb.normalize import matching_form_of_name
+from kb.radar_dates import fetch_spell_dates, fetch_ucl_final_dates, final_dates_with_lineup_matches
 from kb.radar_facts import WorldCupFacts, load_ballon_dor_counts
 from kb.radar_profile import RadarInputs, load_historical_nations
-from kb.radar_ucl import load_ucl_winners
+from kb.radar_ucl import load_ucl_title_overrides, load_ucl_winners
 from kb.wikidata import WikidataClient, external_ref_from_qid, qid_from_uri, values_block
 
 CHAMPIONS_LEAGUE_KEY = "champions-league"
@@ -105,6 +107,7 @@ class UclLineupFinals:
 
     winners_by_year: dict[int, str]
     title_years_by_player: dict[str, frozenset[int]]
+    match_dates_by_year: dict[int, date] = field(default_factory=dict)
 
     @property
     def final_years(self) -> frozenset[int]:
@@ -114,9 +117,11 @@ class UclLineupFinals:
 def load_ucl_lineup_finals(connection: psycopg.Connection) -> UclLineupFinals:
     """Finals with linked lineups (single match, so a winner), by year, with each winning-squad player."""
     winners: dict[int, str] = {}
+    match_dates: dict[int, date] = {}
     years_by_player: dict[str, set[int]] = defaultdict(set)
     for (
         year,
+        match_date,
         team_ref,
         player_ref,
         home_ref,
@@ -125,7 +130,7 @@ def load_ucl_lineup_finals(connection: psycopg.Connection) -> UclLineupFinals:
         away_goals,
         shootout_winner_ref,
     ) in connection.execute(
-        """SELECT DISTINCT e.final_year, s.team_ref, s.player_ref, m.home_team_ref, m.away_team_ref,
+        """SELECT DISTINCT e.final_year, m.match_date, s.team_ref, s.player_ref, m.home_team_ref, m.away_team_ref,
                   m.home_goals, m.away_goals, m.shootout_winner_ref
            FROM core.match m JOIN core.edition e ON e.id = m.edition_id
            JOIN core.competition co ON co.competition_ref = e.competition_ref
@@ -137,9 +142,12 @@ def load_ucl_lineup_finals(connection: psycopg.Connection) -> UclLineupFinals:
         if winner_ref is None:
             continue
         winners[year] = winner_ref
+        match_dates[year] = match_date
         if team_ref == winner_ref:
             years_by_player[player_ref].add(year)
-    return UclLineupFinals(winners, {ref: frozenset(years) for ref, years in years_by_player.items()})
+    return UclLineupFinals(
+        winners, {ref: frozenset(years) for ref, years in years_by_player.items()}, match_dates
+    )
 
 
 _NATIONAL_TEAM_SUFFIX = re.compile(
@@ -237,6 +245,24 @@ def load_wikidata_lines(client: WikidataClient, player_refs: list[str]) -> dict[
     return lines
 
 
+def load_club_appearance_dates(
+    connection: psycopg.Connection, player_refs: list[str]
+) -> dict[str, dict[str, tuple[date, ...]]]:
+    """Player -> club -> sorted dates of his matchday squads for that club (any competition, usable matches)."""
+    dates: dict[str, dict[str, set[date]]] = defaultdict(lambda: defaultdict(set))
+    for player_ref, club_ref, match_date in connection.execute(
+        """SELECT s.player_ref, s.team_ref, m.match_date
+           FROM core.lineup_slot s JOIN core.match m ON m.id = s.match_id
+           JOIN core.entity t ON t.external_ref = s.team_ref AND t.kind = 'CLUB'
+           WHERE m.usable AND s.player_ref = ANY(%s)""",
+        (player_refs,),
+    ):
+        dates[player_ref][club_ref].add(match_date)
+    return {
+        player: {club: tuple(sorted(days)) for club, days in clubs.items()} for player, clubs in dates.items()
+    }
+
+
 def load_radar_inputs(
     connection: psycopg.Connection,
     client: WikidataClient,
@@ -261,4 +287,10 @@ def load_radar_inputs(
         ballon_dor=load_ballon_dor_counts(),
         played_needs_match_record=played_needs_match_record,
         historical_nations=load_historical_nations(),
+        ucl_final_dates=final_dates_with_lineup_matches(
+            fetch_ucl_final_dates(client), lineup_finals.match_dates_by_year
+        ),
+        spell_dates=fetch_spell_dates(client, line_candidates),
+        club_appearances=load_club_appearance_dates(connection, line_candidates),
+        ucl_title_overrides=load_ucl_title_overrides(),
     )

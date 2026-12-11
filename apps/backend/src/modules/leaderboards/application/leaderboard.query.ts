@@ -7,6 +7,7 @@ import {
   decodeCursor,
   encodeCursor,
   InvalidCursorError,
+  isUuid,
   type PageRequest,
 } from '@shared/kernel';
 import type { Board } from '../domain/boards';
@@ -60,7 +61,8 @@ const isRowPosition = (value: Record<string, unknown>): value is Record<string, 
   Number.isSafeInteger(value['points']) &&
   Number.isSafeInteger(value['tiebreak1']) &&
   Number.isSafeInteger(value['tiebreak2']) &&
-  typeof value['userId'] === 'string';
+  typeof value['userId'] === 'string' &&
+  isUuid(value['userId']);
 
 /** Reads the boards (docs/api/API.md §6.8). */
 @Injectable()

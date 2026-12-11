@@ -5,10 +5,12 @@ import hashlib
 import json
 import re
 from collections import Counter
+from collections.abc import Collection, Mapping
 from pathlib import Path
 
 import psycopg
 
+from kb.name_cleaning import EntityNames, load_clean_entity_names
 from kb.normalize import matching_form_of_name
 from kb.team_logos import add_logo_urls, load_team_logo_lookup
 
@@ -19,38 +21,43 @@ NAME_WORD_MIN_LETTERS = 3
 _PARENTHESES = re.compile(r"\([^)]*\)")
 
 
-def load_catalog_entries(connection: psycopg.Connection) -> list[dict]:
+def load_catalog_entries(
+    connection: psycopg.Connection,
+    names: EntityNames | None = None,
+    excluded_refs: Collection[str] = frozenset(),
+    popularity_overrides: Mapping[str, int] | None = None,
+) -> list[dict]:
     """Every D.1 scope entity with both an English and an Arabic label, ready to write as catalog lines.
+
+    Names are cleaned where they are read (kb/name_cleaning.py); pass `names` to reuse a load. `excluded_refs` stay
+    out (people who are not known for football, kb/football_people.py) and `popularity_overrides` replace an entity's
+    sitelinks as its popularity (kb/fame.py): both before `sharedBy` is counted.
 
     Entities added by linking (origin LINKED) stay out for now: they would raise `sharedBy` and change which
     typed answers are accepted (DEC-55, ADR-0021).
     """
+    names = names if names is not None else load_clean_entity_names(connection)
+    popularity_overrides = popularity_overrides or {}
     rows = connection.execute(
-        """SELECT e.external_ref, e.kind, e.sitelinks, n.locale, n.name, n.name_kind
-           FROM core.entity e JOIN core.entity_name n USING (external_ref)
-           WHERE e.kind = ANY(%s) AND e.origin = 'SCOPE'
-           ORDER BY e.external_ref, n.locale, n.name_kind DESC, n.name""",
+        """SELECT external_ref, kind, sitelinks FROM core.entity
+           WHERE kind = ANY(%s) AND origin = 'SCOPE' ORDER BY external_ref""",
         (list(CATALOG_KINDS),),
     ).fetchall()
-    entries: dict[str, dict] = {}
-    for external_ref, kind, sitelinks, locale, name, name_kind in rows:
-        entry = entries.setdefault(
-            external_ref,
-            {
-                "externalRef": external_ref,
-                "kind": kind,
-                "names": {},
-                "aliases": {"en": [], "ar": []},
-                "popularity": sitelinks,
-            },
-        )
-        if name_kind == "LABEL":
-            entry["names"][locale] = name
-        else:
-            entry["aliases"][locale].append(name)
-    complete = [entry for entry in entries.values() if {"en", "ar"} <= entry["names"].keys()]
-    for entry in complete:
+    complete = []
+    for external_ref, kind, sitelinks in rows:
+        labels = names.both_labels_of(external_ref)
+        if labels is None or external_ref in excluded_refs:
+            continue
+        aliases = names.aliases.get(external_ref, {})
+        entry = {
+            "externalRef": external_ref,
+            "kind": kind,
+            "names": dict(labels),
+            "aliases": {"en": list(aliases.get("en", [])), "ar": list(aliases.get("ar", []))},
+            "popularity": popularity_overrides.get(external_ref, sitelinks),
+        }
         entry["search"] = search_forms_of_entry(entry)
+        complete.append(entry)
     add_name_words(complete)
     for warning in add_logo_urls(complete, load_team_logo_lookup(connection)):
         print(warning)

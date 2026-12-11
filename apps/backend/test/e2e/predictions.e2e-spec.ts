@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
+import { encodeCursor } from '../../src/shared/kernel';
 import { PrismaService } from '../../src/shared/infrastructure/persistence';
 import { createFixtureWorld, soon } from '../support/football';
 import { bearer, devSignIn, type SignedIn } from '../support/sign-in';
@@ -232,6 +233,22 @@ describe('predictions API (e2e)', () => {
       isDouble: true,
       picks: [{ type: 'EXACT_SCORE', home: 1, away: 1 }, expect.anything()],
     });
+  });
+
+  it('answers 400 INVALID_CURSOR for a prediction cursor whose id is not a UUID', async () => {
+    const as = (path: string) =>
+      request(app.getHttpServer())
+        .get(path)
+        .set(...bearer(session));
+    const matchId = await futureMatch();
+    const own = await as(
+      `/v1/users/${session.userId}/predictions?cursor=${encodeCursor({ createdAt: PAST, id: 'x' })}`,
+    );
+    const friends = await as(`/v1/matches/${matchId}/predictions/friends?cursor=${encodeCursor({ userId: 'x' })}`);
+    for (const res of [own, friends]) {
+      expect(res.status).toBe(400);
+      expect(codeOf(res)).toBe('INVALID_CURSOR');
+    }
   });
 
   it('refuses a match that is not offered (MATCH_NOT_OFFERED)', async () => {
