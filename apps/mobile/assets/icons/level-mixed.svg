@@ -1,0 +1,7 @@
+<!-- drawn by us, games UX pass -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 7h3.5c1.2 0 2.2.5 2.9 1.4l5.2 7.2c.7.9 1.7 1.4 2.9 1.4H21"/>
+  <path d="M3 17h3.5c1.2 0 2.2-.5 2.9-1.4l5.2-7.2c.7-.9 1.7-1.4 2.9-1.4H21"/>
+  <path d="M18 4l3 3-3 3"/>
+  <path d="M18 14l3 3-3 3"/>
+</svg>

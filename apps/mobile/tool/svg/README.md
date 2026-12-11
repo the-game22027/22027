@@ -37,7 +37,10 @@ AppIcon(AppIcons.chevronStart, size: 20, color: NightMatchColors.ink)
    unpack it into a new folder outside the repo, then
    `python3 -I tool/svg/add_lucide_icon.py <folder>/package/icons <lucide-name> [<our-name>]`.
    Record it in `assets/LICENSES.md`.
-3. `AppIcons` needs one line; `test/core/design/icons/app_icons_test.dart` fails when the enum and
+3. **Drawn for the app, not on the canvas**: write the SVG by hand in `assets/icons/`. The first line
+   is `<!-- drawn by us, … -->` (the marker is `<!-- drawn `, the same idea as `<!-- lucide `).
+   The extract script never overwrites or deletes that file. Record it in `assets/LICENSES.md`.
+4. `AppIcons` needs one line; `test/core/design/icons/app_icons_test.dart` fails when the enum and
    the folder disagree. Run `fvm flutter test --update-goldens test/core/design/icons` and look at
    the gallery PNGs.
 

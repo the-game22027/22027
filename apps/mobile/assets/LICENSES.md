@@ -9,7 +9,17 @@ the source URL, the author and the licence recorded below. Anything else is refu
 
 Icons extracted from the inline SVGs of the canvas (`design/preview/project/*.dc.html`) by
 `tool/svg/extract_canvas_icons.py`: the project's own work, no third-party licence. They are every
-file in `icons/` that does not start with a `<!-- lucide` comment.
+file in `icons/` that does not start with a `<!-- lucide` or `<!-- drawn` comment.
+
+## `icons/` drawn by us for a screen (not on the canvas)
+
+These four are original drawings for the match-level tiles. Each file starts with
+`<!-- drawn by us, games UX pass -->`. The project's own work, no third-party licence.
+
+- `level-mixed.svg` — a football with two crossing shuffle arrows
+- `level-easy.svg` — a training cone
+- `level-medium.svg` — a football boot with studs
+- `level-hard.svg` — a football with flames
 
 ## `icons/` from Lucide (ISC)
 
