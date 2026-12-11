@@ -20,7 +20,7 @@ import type {
   TopicRoundCount,
 } from '../application/ports/question-read-repository';
 
-const CATALOG_ENTITY_COLUMNS = { id: true, kind: true, names: true, popularity: true } as const;
+const CATALOG_ENTITY_COLUMNS = { id: true, kind: true, names: true, popularity: true, logoUrl: true } as const;
 
 type CatalogEntityRow = Prisma.AnswerEntityGetPayload<{ select: typeof CATALOG_ENTITY_COLUMNS }>;
 
@@ -29,6 +29,7 @@ const catalogEntityOf = (row: CatalogEntityRow): CatalogEntityView => ({
   kind: row.kind as EntityKind,
   names: row.names as unknown as CatalogEntityView['names'],
   popularity: row.popularity,
+  ...(row.logoUrl ? { logoUrl: row.logoUrl } : {}),
 });
 
 @Injectable()

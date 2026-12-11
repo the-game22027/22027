@@ -115,16 +115,25 @@ export interface RoundRunner {
   snapshotFor(viewer: LiveParticipant): Record<string, unknown>;
 }
 
-export type EntityNames = Map<string, { en: string; ar: string }>;
+export type EntityNames = Map<string, { en: string; ar: string; logoUrl?: string }>;
 
 /** Names of catalog entities in one query, for events in each viewer's language. */
 export async function loadEntityNames(catalog: AnswerCatalogQuery, ids: readonly string[]): Promise<EntityNames> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return new Map();
-  return new Map((await catalog.findEntitiesByIds(unique)).map((entity) => [entity.id, entity.names]));
+  return new Map(
+    (await catalog.findEntitiesByIds(unique)).map((entity) => [
+      entity.id,
+      { ...entity.names, ...(entity.logoUrl ? { logoUrl: entity.logoUrl } : {}) },
+    ]),
+  );
 }
 
-export const entityRef = (names: EntityNames, entityId: string, viewer: LiveParticipant) => ({
-  entityId,
-  name: names.get(entityId)?.[viewer.locale] ?? '',
-});
+export const entityRef = (names: EntityNames, entityId: string, viewer: LiveParticipant) => {
+  const entity = names.get(entityId);
+  return {
+    entityId,
+    name: entity?.[viewer.locale] ?? '',
+    ...(entity?.logoUrl ? { logoUrl: entity.logoUrl } : {}),
+  };
+};

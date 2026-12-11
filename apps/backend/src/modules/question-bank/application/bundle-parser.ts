@@ -260,16 +260,29 @@ const gameBodySchemas = {
   }),
 } as const;
 
-const catalogLineSchema = z.strictObject({
-  externalRef,
-  kind: z.enum(ENTITY_KINDS),
-  names: z.strictObject({ en: nonEmpty, ar: nonEmpty }),
-  aliases: z.strictObject({ en: z.array(nonEmpty), ar: z.array(nonEmpty) }),
-  popularity: z.number().int().nonnegative(),
-  search: z.array(nonEmpty).min(1),
-  // Optional: bundles made before ADR-0021 have none, and then only full names and aliases count.
-  nameWords: z.array(z.strictObject({ form: nonEmpty, sharedBy: z.number().int().positive() })).default([]),
-});
+const LOGO_KINDS: readonly string[] = ['CLUB', 'NATIONAL_TEAM', 'COUNTRY'];
+
+const catalogLineSchema = z
+  .strictObject({
+    externalRef,
+    kind: z.enum(ENTITY_KINDS),
+    names: z.strictObject({ en: nonEmpty, ar: nonEmpty }),
+    aliases: z.strictObject({ en: z.array(nonEmpty), ar: z.array(nonEmpty) }),
+    popularity: z.number().int().nonnegative(),
+    search: z.array(nonEmpty).min(1),
+    // Optional: bundles made before ADR-0021 have none, and then only full names and aliases count.
+    nameWords: z.array(z.strictObject({ form: nonEmpty, sharedBy: z.number().int().positive() })).default([]),
+    // Optional (bundle dev-0026 on): the crest or flag of a club, national team or country.
+    logoUrl: z
+      .string()
+      .max(500, 'logoUrl must be at most 500 characters')
+      .regex(/^https:\/\/\S+$/, 'logoUrl must be an https:// URL')
+      .optional(),
+  })
+  .refine((line) => line.logoUrl === undefined || LOGO_KINDS.includes(line.kind), {
+    message: 'logoUrl is only allowed on CLUB, NATIONAL_TEAM and COUNTRY entities',
+    path: ['logoUrl'],
+  });
 
 const linkLineSchema = z.strictObject({
   from: externalRef,

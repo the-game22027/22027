@@ -203,6 +203,8 @@ model AnswerEntity {
   searchForms    String[]   @map("search_forms")
   /// [{form, sharedBy}]: single words of the names that may count alone as an answer (ADR-0021).
   nameWords      Json       @default("[]") @map("name_words")
+  /// Crest or flag of a club, national team or country (https, at most 500 characters); null when the bundle has none.
+  logoUrl        String?    @map("logo_url")
   /// The bundle version that last changed this entity.
   catalogVersion String     @map("catalog_version")
   /// ACTIVE, or HIDDEN when a newer catalog dropped it (kept because battle history points at it).

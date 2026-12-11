@@ -44,6 +44,8 @@ export interface CatalogEntityView {
   kind: EntityKind;
   names: { en: string; ar: string };
   popularity: number;
+  /** Crest or flag; absent when the entity has none. */
+  logoUrl?: string;
 }
 
 /** A neighbour of a ONE_TWO ball for one pass type, with what judging needs and the evidence match (08 §15.7). */

@@ -140,6 +140,18 @@ describe('importing a bundle with an answer catalog and game content', () => {
     expect(spain.aliases.map((alias) => [alias.locale, alias.alias])).toEqual([['ar', 'لاروخا']]);
   });
 
+  it('stores a club logo, and clears it when a later catalog lists the club without one', async () => {
+    const e = entitySet();
+    const logoUrl = 'https://example.com/sporting.svg';
+    const withLogo = { ...e.sporting, logoUrl };
+    const others = Object.values(e).filter((entity) => entity !== e.sporting);
+    await importer.importBundle(bundle(newVersion(), [careerLine(newKey(), e)], [...others, withLogo]));
+    expect((await entityByRef(e.sporting.externalRef)).logoUrl).toBe(logoUrl);
+
+    await importer.importBundle(bundle(newVersion(), [careerLine(newKey(), e)], Object.values(e)));
+    expect((await entityByRef(e.sporting.externalRef)).logoUrl).toBeNull();
+  });
+
   it('versions a published career whose content changed, with the answers on the new version', async () => {
     const e = entitySet();
     const key = newKey();

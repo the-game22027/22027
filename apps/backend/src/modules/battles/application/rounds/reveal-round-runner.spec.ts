@@ -36,6 +36,13 @@ const BASE_SETTINGS: RevealGameSettings = {
 
 const ENTITIES: Record<string, CatalogEntityView> = {
   e_messi: { id: 'e_messi', kind: 'PLAYER', names: { en: 'Lionel Messi', ar: 'ليونيل ميسي' }, popularity: 310 },
+  e_real: {
+    id: 'e_real',
+    kind: 'CLUB',
+    names: { en: 'Real Madrid', ar: 'ريال مدريد' },
+    popularity: 400,
+    logoUrl: 'https://example.com/real.svg',
+  },
   e_nani: { id: 'e_nani', kind: 'PLAYER', names: { en: 'Nani', ar: 'ناني' }, popularity: 140 },
 };
 
@@ -55,24 +62,24 @@ function makeParticipant(id: string, locale: 'ar' | 'en', seat: number): LivePar
   };
 }
 
-function makeContent(): EngineContent {
+function makeContent(answerEntityId = 'e_messi', answerKind: 'PLAYER' | 'CLUB' = 'PLAYER'): EngineContent {
   return {
     contentId: 'content-buzzer-1',
     gameType: 'BUZZER',
-    answerKind: 'PLAYER',
+    answerKind,
     difficulty: 2,
     body: {
       gameType: 'BUZZER',
-      answerKind: 'PLAYER',
+      answerKind,
       steps: { ar: ['سجل هاتريك', 'في النهائي'], en: ['Scored a hat-trick', 'in the final'] },
       explanation: null,
       answerNumber: null,
     },
-    acceptedAnswers: [{ slot: 0, entityIds: ['e_messi'] }],
+    acceptedAnswers: [{ slot: 0, entityIds: [answerEntityId] }],
   };
 }
 
-function makeHarness(settings: RevealGameSettings = BASE_SETTINGS) {
+function makeHarness(settings: RevealGameSettings = BASE_SETTINGS, content: EngineContent = makeContent()) {
   const participants = [makeParticipant('p1', 'ar', 0), makeParticipant('p2', 'en', 1)];
   const emitted: { type: string; ar: Record<string, unknown>; en: Record<string, unknown> }[] = [];
   let ended: { result: RoundResult; ar: Record<string, unknown>; en: Record<string, unknown> } | null = null;
@@ -127,7 +134,7 @@ function makeHarness(settings: RevealGameSettings = BASE_SETTINGS) {
     },
   };
 
-  const runner = new RevealRoundRunner(1, makeContent(), settings, 300, host);
+  const runner = new RevealRoundRunner(1, content, settings, 300, host);
   return { runner, emitted, getEnded: () => ended };
 }
 
@@ -172,5 +179,23 @@ describe('RevealRoundRunner answer visibility', () => {
     expect(getEnded()?.ar['playerAnswers']).toEqual({
       p2: { entityId: 'e_messi', name: 'ليونيل ميسي' },
     });
+  });
+
+  it('sends the logo with a club answer in round:result, and none with a player answer', async () => {
+    const club = makeHarness(BASE_SETTINGS, makeContent('e_real', 'CLUB'));
+    await club.runner.start();
+    await club.runner.handleCommand('p1', { type: 'BUZZ' });
+    await club.runner.handleCommand('p1', { type: 'ANSWER', answer: { text: 'ميسي' } });
+    expect(club.getEnded()?.ar['answer']).toEqual({
+      entityId: 'e_real',
+      name: 'ريال مدريد',
+      logoUrl: 'https://example.com/real.svg',
+    });
+
+    const player = makeHarness();
+    await player.runner.start();
+    await player.runner.handleCommand('p1', { type: 'BUZZ' });
+    await player.runner.handleCommand('p1', { type: 'ANSWER', answer: { text: 'ميسي' } });
+    expect(player.getEnded()?.ar['answer']).toEqual({ entityId: 'e_messi', name: 'ليونيل ميسي' });
   });
 });
