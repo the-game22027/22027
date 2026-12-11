@@ -12,6 +12,7 @@ import 'package:the_game/features/battles/arena/presentation/widgets/match_found
 import 'package:the_game/features/battles/arena/presentation/widgets/segment_intro_view.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/points_flight_overlay.dart';
 import 'package:the_game/features/battles/games/game_screens.dart';
 
 /// One screen for the whole battle, switching on what the server says (CLAUDE.md §2.6): the
@@ -33,27 +34,30 @@ class BattleHostScreen extends ConsumerWidget {
     return PopScope(
       // Leaving a live battle forfeits it: only the end screen lets the player out.
       canPop: battle.isFinished,
-      child: switch (battle.phase) {
-        BattlePhase.waitingReady => MatchFoundView(battle: battle),
-        BattlePhase.pickingFirst => FirstMoverView(battle: battle),
-        BattlePhase.inProgress
-            when battle.roundsStartedInSegment == 0 &&
-                battle.gameType == GameType.whoHolds =>
-          _withHold(battle, buildGameScreen(battle)),
-        BattlePhase.inProgress when battle.roundsStartedInSegment == 0 =>
-          SegmentIntroView(battle: battle),
-        BattlePhase.inProgress => _withHold(battle, buildGameScreen(battle)),
-        // انفرادة ومين معاه؟ end on their own screens, keeping the same exits.
-        BattlePhase.completed
-            when battle.gameType == GameType.exclusive ||
-                battle.gameType == GameType.whoHolds =>
-          buildGameScreen(battle),
-        BattlePhase.completed ||
-        BattlePhase.cancelled ||
-        BattlePhase.endedWhileAway => BattleEndView(battle: battle),
-      },
+      // One overlay for every phase, so a round's points keep flying while the screen changes.
+      child: PointsFlightOverlay(battle: battle, child: _buildPhase(battle)),
     );
   }
+
+  Widget _buildPhase(BattleState battle) => switch (battle.phase) {
+    BattlePhase.waitingReady => MatchFoundView(battle: battle),
+    BattlePhase.pickingFirst => FirstMoverView(battle: battle),
+    BattlePhase.inProgress
+        when battle.roundsStartedInSegment == 0 &&
+            battle.gameType == GameType.whoHolds =>
+      _withHold(battle, buildGameScreen(battle)),
+    BattlePhase.inProgress when battle.roundsStartedInSegment == 0 =>
+      SegmentIntroView(battle: battle),
+    BattlePhase.inProgress => _withHold(battle, buildGameScreen(battle)),
+    // انفرادة ومين معاه؟ end on their own screens, keeping the same exits.
+    BattlePhase.completed
+        when battle.gameType == GameType.exclusive ||
+            battle.gameType == GameType.whoHolds =>
+      buildGameScreen(battle),
+    BattlePhase.completed ||
+    BattlePhase.cancelled ||
+    BattlePhase.endedWhileAway => BattleEndView(battle: battle),
+  };
 
   /// Between rounds the «نكمل» strip sits over the game's result (`08` §2.5).
   Widget _withHold(BattleState battle, Widget screen) =>

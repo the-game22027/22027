@@ -15,6 +15,7 @@ class BattleBarSide {
     required this.score,
     this.isBot = false,
     this.avatarUrl,
+    this.participantId,
   });
 
   final String initials;
@@ -22,6 +23,9 @@ class BattleBarSide {
   final int score;
   final bool isBot;
   final String? avatarUrl;
+
+  /// The player this side shows; their points fly to this score (games UX pass §10.1).
+  final String? participantId;
 }
 
 /// The person zone of one side: avatar (with the bot tag on a bot) and the name under it.

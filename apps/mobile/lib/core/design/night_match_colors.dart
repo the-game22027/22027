@@ -30,6 +30,9 @@ abstract final class NightMatchColors {
   /// A solid card on the pitch (everything read or tapped sits on one).
   static const card = Color(0xFF0F1529);
 
+  /// [card] as frosted glass: the world behind shows through it, blurred (`GlassEdge.frosted`).
+  static const glassCard = Color(0x9E0F1529);
+
   /// Fields, tabs and secondary buttons, one step above a card.
   static const raised = Color(0xFF161E36);
 
