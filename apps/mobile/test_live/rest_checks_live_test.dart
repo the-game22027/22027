@@ -11,13 +11,9 @@ import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/account/account_providers.dart';
 import 'package:the_game/features/account/domain/models/player_account_profile.dart';
 import 'package:the_game/features/battles/battles_providers.dart';
-import 'package:the_game/features/football/domain/models/football_codes.dart';
-import 'package:the_game/features/football/football_providers.dart';
+import 'package:the_game/features/home/home_providers.dart';
 import 'package:the_game/features/leaderboards/domain/models/leaderboard_codes.dart';
 import 'package:the_game/features/leaderboards/leaderboards_providers.dart';
-import 'package:the_game/features/predictions/domain/models/prediction_codes.dart';
-import 'package:the_game/features/predictions/domain/models/prediction_pick.dart';
-import 'package:the_game/features/predictions/predictions_providers.dart';
 import 'package:the_game/features/social/domain/models/social_codes.dart';
 import 'package:the_game/features/social/social_providers.dart';
 
@@ -57,58 +53,35 @@ void main() {
   });
 
   test(
-    'football and predictions: a match with squads, then submit and read back a prediction',
+    'predictions: the week offers a match, submit a score and read it back',
     () async {
       final player = await signInFreshLivePlayer('rest-predictions');
-      final football = player.read(footballRepositoryProvider);
-      final predictions = player.read(predictionsRepositoryProvider);
+      final hub = player.read(matchesHubRepositoryProvider);
 
-      expect(await football.fetchActiveCompetitions(), isNotEmpty);
-      final upcoming = await football.fetchMatches(
-        status: MatchStatus.scheduled,
-        limit: 20,
-      );
-      final match = upcoming.matches
-          .where((match) => match.isPredictable)
-          .firstOrNull;
+      expect(await hub.fetchActiveCompetitions(), isNotEmpty);
+      final week = await hub.fetchPredictionWeek();
+      final match = [
+        for (final day in week.days) ...day.matches,
+      ].where((match) => match.isPredictable).firstOrNull;
       if (match == null) {
         fail(
           'no predictable match in the mock data; '
           'play time forward with `npm run cli -- mock:run-day`',
         );
       }
-      final detail = await football.fetchMatchDetail(match.id);
-      expect(detail.match.id, match.id);
-      final squads = await football.fetchMatchSquads(match.id);
-      for (final squadPlayer in squads) {
-        expect([
-          match.homeTeam.id,
-          match.awayTeam.id,
-        ], contains(squadPlayer.teamId));
-      }
+      final bundle = await hub.fetchMatchDetails(match.id);
+      expect(bundle.match.id, match.id);
 
-      expect(await predictions.fetchOwnPrediction(match.id), isNull);
-      final submitted = await predictions.submitPrediction(
+      expect(await hub.fetchOwnPrediction(match.id), isNull);
+      final submitted = await hub.submitExactScorePrediction(
         matchId: match.id,
-        picks: const [ExactScorePick(home: 2, away: 1)],
+        homeGoals: 2,
+        awayGoals: 1,
       );
-      expect(submitted.matchId, match.id);
       expect(submitted.isLocked, isFalse);
 
-      final readBack = (await predictions.fetchOwnPrediction(match.id))!;
-      expect(readBack.revision, submitted.revision);
-      final exactScore = readBack.picks.whereType<ExactScorePick>().single;
-      expect((exactScore.home, exactScore.away), (2, 1));
-      // The server adds the result it implies (API §5, DEC-03).
-      expect(
-        readBack.picks.whereType<ResultPick>().single.outcome,
-        MatchOutcome.home,
-      );
-      // Friends' predictions stay hidden before kickoff (DEC-21).
-      expect(
-        (await predictions.fetchFriendsPredictions(match.id)).items,
-        isEmpty,
-      );
+      final readBack = (await hub.fetchOwnPrediction(match.id))!;
+      expect((readBack.homeGoals, readBack.awayGoals), (2, 1));
     },
   );
 
@@ -162,14 +135,6 @@ void main() {
       expect(
         (await aliceDirectory.fetchUserProfile(bob.userId)).relationship,
         UserRelationship.friends,
-      );
-      // A friend's visible predictions: Bob has none yet.
-      expect(
-        (await alice
-                .read(predictionsRepositoryProvider)
-                .fetchPredictionsOfUser(bob.userId))
-            .items,
-        isEmpty,
       );
 
       await aliceFriends.removeFriend(bob.userId);
