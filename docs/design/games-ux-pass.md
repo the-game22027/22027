@@ -143,7 +143,7 @@ Both level pickers use the same tiles: the game setup's `GameSetupLevelTiles`, w
 
 ## 4. Crests in answers: data and contract (extends DEC-106)
 
-- **Data** (`data/`): `catalog.jsonl` lines gain an optional `logoUrl` for `CLUB`, `NATIONAL_TEAM` and `COUNTRY` entities: the club's logo (P154), a national team's or country's flag (P41), or the override in `kb_overrides/team_logos.csv`, written as the Commons thumbnail URL like the LINEUP crests (07 §5.11). `kb logos:fetch` covers every catalog club and country, not only the teams of `core.match`. New bundle `dev-0026`.
+- **Data** (`data/`): `catalog.jsonl` lines gain an optional `logoUrl` for `CLUB`, `NATIONAL_TEAM` and `COUNTRY` entities: the club's logo (P154), a national team's or country's flag (P41), or the override in `kb_overrides/team_logos.csv`, written as the Commons thumbnail URL like the LINEUP crests (07 §5.11). `kb logos:fetch` covers every catalog club and country, not only the teams of `core.match`. New bundle `dev-0027` (`main` took `dev-0026` for the H1 data fixes first).
 - **Backend:** `answer_entities.logo_url` (nullable text, migration), written on import (upsert; a missing `logoUrl` clears it) and checked by the bundle parser (an `https` URL, at most 500 characters, only on those three kinds). Every `EntityRef` the engine sends gains `logoUrl` when the entity has one. Nothing is revealed early: a logo travels only with a name the server is already sending.
 - **Contract** (`docs/api/WEBSOCKET.md`): `interface EntityRef { entityId: string; name: string; logoUrl?: string }`. Additive: older apps ignore it.
 - **Mobile:** Buzz reads it first (§2.5); the other games pick it up in their own passes.
@@ -153,7 +153,7 @@ Both level pickers use the same tiles: the game setup's `GameSetupLevelTiles`, w
 | # | Work | Agent (provider · model) | Folders it may change |
 |---|---|---|---|
 | 0 | This plan, contract and data docs, ARB copy, pubspec entry, integration, goldens, commits | Orchestrator (Claude Opus 5.5) | `docs/`, `apps/mobile/lib/l10n/*.arb`, `apps/mobile/pubspec.yaml` |
-| 1 | §4 data: catalog `logoUrl`, `logos:fetch` scope, `dev-0026` | Claude `data` (Sonnet 5.5) | `data/` |
+| 1 | §4 data: catalog `logoUrl`, `logos:fetch` scope, `dev-0027` | Claude `data` (Sonnet 5.5) | `data/` |
 | 2 | §4 backend: `logo_url`, import, `EntityRef.logoUrl` | Claude `backend` (Sonnet 5.5) | `apps/backend/` |
 | 3 | §2 Buzz, the shared feedback widgets, `AnswerBar` autofocus | Claude `mobile` (Opus 5.5) | `games/reveal/`, `engine/presentation/widgets/feedback/` (new), `engine/presentation/widgets/answer_bar.dart` |
 | 4 | §1 hold strip, top bar, commentator, match found | Claude Opus 5.5 (was ChatGPT, see below) | `arena/`, `engine/presentation/widgets/battle_bar*.dart`, `battle_scaffold.dart`, `engine/presentation/commentator/` (new) |
