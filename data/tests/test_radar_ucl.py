@@ -1,3 +1,5 @@
+from collections import Counter
+
 import pytest
 
 from kb.careers import Spell
@@ -90,11 +92,25 @@ def test_certain_seasons_alone_give_a_count_including_zero():
     assert resolve_ucl_titles(UclSeasons(frozenset(), frozenset()), has_dated_spells=True).titles == 0
 
 
-def test_the_winners_table_has_a_final_for_every_year_1956_to_2013_and_2026():
+def test_the_winners_table_has_no_gap_between_its_first_and_last_final():
     winners = load_ucl_winners()
-    assert all(year in winners for year in range(1956, 2014))
+    first, last = min(winners), max(winners)
+    assert first == 1956
+    assert [year for year in range(first, last + 1) if year not in winners] == []
     assert winners[2026] == "wikidata:Q483020"
-    assert len([year for year in winners if year <= 2013]) == 58
+
+
+def test_the_winners_table_gives_the_title_counts_checked_against_wikidata():
+    # Wikidata P1346 of each UEFA Champions League season (P3450 = Q18756), up to the 2026 final.
+    titles = Counter(load_ucl_winners().values())
+    assert titles["wikidata:Q8682"] == 15  # Real Madrid
+    assert titles["wikidata:Q1543"] == 7  # AC Milan
+    assert titles["wikidata:Q1130849"] == 6  # Liverpool
+    assert titles["wikidata:Q15789"] == 6  # Bayern Munich
+    assert titles["wikidata:Q7156"] == 5  # Barcelona
+    assert titles["wikidata:Q9616"] == 2  # Chelsea
+    assert titles["wikidata:Q50602"] == 1  # Manchester City
+    assert titles["wikidata:Q483020"] == 2  # Paris Saint-Germain
 
 
 def test_the_winners_table_refuses_a_repeated_year(tmp_path):
