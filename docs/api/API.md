@@ -69,7 +69,7 @@ Content-Type: application/problem+json
 | `VALIDATION_FAILED` | 400 | DTO validation |
 | `UNAUTHENTICATED` / `TOKEN_EXPIRED` | 401 | Missing/invalid/expired access token |
 | `PROVIDER_TOKEN_INVALID` | 401 | Google/Facebook/X credential rejected (forged, expired, other app) |
-| `ACCOUNT_DISABLED` | 403 | Suspended or deleted account tried to sign in |
+| `ACCOUNT_DISABLED` | 403 | A suspended, deleted or pending-deletion account tried to sign in, or used a still-valid access token on any route except `POST /v1/auth/logout` (a pending deletion is cancelled by signing in again). The socket handshake is refused with the same code |
 | `REFRESH_TOKEN_INVALID` | 401 | Refresh token unknown, expired or revoked: sign in again |
 | `PROFILE_SETUP_REQUIRED` | 403 | The player has no username yet (first social sign-in). Only `/v1/me*`, `/v1/auth/*` sessions and the football catalogue work until `PATCH /v1/me {username}`; the socket handshake is refused with the same code |
 | `FORBIDDEN` | 403 | Authenticated but not allowed (only when existence is not secret) |
