@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:the_game/core/design/icons/app_icon.dart';
-import 'package:the_game/core/design/icons/app_icons.dart';
+import 'package:the_game/core/design/leagues/league_logo.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_choice_card.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -17,6 +16,9 @@ class RoomTopicRow extends StatelessWidget {
     super.key,
   });
 
+  /// About 70 % of the card's round mark, so the logo breathes inside the light disc.
+  static const _logoSize = 25.0;
+
   final List<BattleTopic> topics;
   final List<String> pickedSlugs;
   final VoidCallback onPickGeneral;
@@ -29,8 +31,8 @@ class RoomTopicRow extends StatelessWidget {
       cards: [
         RoomChoiceCard(
           actionKey: const Key('topic-general'),
-          buildMark: (color) =>
-              AppIcon(AppIcons.stadium, color: color, size: 19),
+          markOnLightDisc: true,
+          buildMark: (_) => const LeagueLogo(slug: 'general', size: _logoSize),
           label: l10n.roomTopicsGeneral,
           actionLabel: l10n.roomPickTopicLabel(l10n.roomTopicsGeneral),
           isPicked: pickedSlugs.isEmpty,
@@ -39,8 +41,8 @@ class RoomTopicRow extends StatelessWidget {
         for (final topic in topics)
           RoomChoiceCard(
             actionKey: Key('topic-${topic.slug}'),
-            buildMark: (color) =>
-                AppIcon(AppIcons.ball, color: color, size: 19),
+            markOnLightDisc: true,
+            buildMark: (_) => LeagueLogo(slug: topic.slug, size: _logoSize),
             label: topic.name,
             actionLabel: l10n.roomPickTopicLabel(topic.name),
             isPicked: pickedSlugs.contains(topic.slug),

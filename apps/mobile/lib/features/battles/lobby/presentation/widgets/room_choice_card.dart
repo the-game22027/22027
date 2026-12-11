@@ -40,6 +40,7 @@ class RoomChoiceCard extends StatelessWidget {
     this.tag,
     this.accent = NightMatchColors.accent,
     this.isPicked = false,
+    this.markOnLightDisc = false,
     super.key,
     this.actionKey,
   });
@@ -54,6 +55,10 @@ class RoomChoiceCard extends StatelessWidget {
   final String? tag;
   final Color accent;
   final bool isPicked;
+
+  /// Paints the round mark on a light disc, so a dark competition logo stays readable. Picking
+  /// is still shown by the card's accent ring, never by recolouring the logo.
+  final bool markOnLightDisc;
 
   /// Null makes the button unavailable (the room is full).
   final VoidCallback? onPressed;
@@ -80,7 +85,11 @@ class RoomChoiceCard extends StatelessWidget {
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
             child: Row(
               children: [
-                _Circle(color: accent, child: buildMark(accent)),
+                _Circle(
+                  color: markOnLightDisc ? NightMatchColors.chalk : accent,
+                  isFilled: markOnLightDisc,
+                  child: buildMark(accent),
+                ),
                 const SizedBox(width: MatchSpacing.small),
                 Expanded(
                   child: Text(

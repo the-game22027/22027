@@ -61,3 +61,4 @@ These are trademarks of their owners, used in development only, to be cleared or
 - `primeira-liga.svg` — <https://commons.wikimedia.org/wiki/File:Liga_Portugal_Betclic_logo.svg> — Public domain; sponsor name removed
 - `saudi-pro-league.svg` — <https://commons.wikimedia.org/wiki/File:Saudi_Pro_League_Logo.svg> — Commons file, licence to check before release (DEC-110); CSS classes inlined as attributes
 - `serie-a.svg` — <https://commons.wikimedia.org/wiki/File:Serie_A_logo_2022.svg> — Public domain; sponsor name removed
+- `general.svg`, `national-teams.svg` — drawn by us (docs/design/games-ux-pass.md §3.1, §3.2)

@@ -29,7 +29,7 @@ void main() {
       return jsonResponse({
         'items': [
           {
-            'slug': 'ucl',
+            'slug': 'champions-league',
             'name': 'أبطال أوروبا',
             'counts': {'MIXED': 6, 'EASY': 3, 'MEDIUM': 2, 'HARD': 1},
           },
