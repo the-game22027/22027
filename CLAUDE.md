@@ -258,6 +258,8 @@ The user may run two Claude Code sessions at once, each in its own **git worktre
 
 ### 7.2 Orchestrator and subagents
 
+**No Claude subagents (product owner, 2026-12-11), so the quota is not burned.** Never start a subagent that runs on Claude: not through the `Agent` tool, not the roles in `.claude/agents/` (`backend`, `data`, `mobile`, `reviewer`, `quick` and the `-heavy` ones), not any Claude provider in T3 Code. When the owner asks for subagents or parallel workers, the only allowed workers are the OpenCode ones in the quota-saving section below (`delegate_task`, `opencode/deepseek-v4.1-flash-free`, Colab when `scripts/check-opencode-workers.sh` says ONLINE). If no OpenCode worker is available, do the work in the main session and say so; never fall back to a Claude subagent. The role table below describes what each role would do and stays for reference. The review loop is done by the orchestrator itself reading the diff.
+
 The main session is the **orchestrator**. It knows this codebase, keeps the conversation with the user, and delegates to the subagents in `.claude/agents/`. Subagents cannot start other subagents: the hierarchy is one level deep.
 
 | Agent | Model | Owns | Use for |
