@@ -49,8 +49,9 @@ def logos_from_rows(rows: Iterable[Row]) -> dict[str, tuple[str, str]]:
         ref = f"wikidata:{qid_from_uri(row['team'])}"
         if "logo" in row:
             candidates.setdefault(ref, set()).add(("P154", commons_file_of(row["logo"])))
-        if "flag" in row:
-            candidates.setdefault(ref, set()).add(("FLAG", commons_file_of(row["flag"])))
+        for flag_column in ("flag", "ownFlag"):
+            if flag_column in row:
+                candidates.setdefault(ref, set()).add(("FLAG", commons_file_of(row[flag_column])))
     picked = {}
     for ref, options in candidates.items():
         via, file_name = min(options, key=lambda option: (option[0] != "P154", option[1]))
@@ -58,20 +59,24 @@ def logos_from_rows(rows: Iterable[Row]) -> dict[str, tuple[str, str]]:
     return picked
 
 
-def fetch_team_logos(client: WikidataClient, team_refs: list[str]) -> dict[str, tuple[str, str]]:
-    qids = sorted({ref.removeprefix("wikidata:") for ref in team_refs if ref.startswith("wikidata:")})
-    rows: list[Row] = []
-    for batch in split_into_batches(qids):
-        rows += client.select_rows(
-            f"""SELECT ?team ?logo ?flag WHERE {{
+def build_logo_query(batch: list[str]) -> str:
+    """One batch of team or country ids: a P154 logo, the flag of a national team's country, or the entity's own P41."""
+    return f"""SELECT ?team ?logo ?flag ?ownFlag WHERE {{
           {values_block("team", batch)}
           OPTIONAL {{ ?team wdt:P154 ?logo }}
+          OPTIONAL {{ ?team wdt:P41 ?ownFlag }}
           OPTIONAL {{
             ?team wdt:P31/wdt:P279* wd:{_NATIONAL_TEAM_CLASS} ; wdt:P1532|wdt:P17 ?country .
             ?country wdt:P41 ?flag
           }}
         }}"""
-        )
+
+
+def fetch_team_logos(client: WikidataClient, team_refs: list[str]) -> dict[str, tuple[str, str]]:
+    qids = sorted({ref.removeprefix("wikidata:") for ref in team_refs if ref.startswith("wikidata:")})
+    rows: list[Row] = []
+    for batch in split_into_batches(qids):
+        rows += client.select_rows(build_logo_query(batch))
     return logos_from_rows(rows)
 
 
@@ -84,20 +89,45 @@ def store_team_logos(connection: psycopg.Connection, logos: dict[str, tuple[str,
         )
 
 
-def fetch_and_store_logos_of_match_teams(connection: psycopg.Connection, client: WikidataClient) -> list[str]:
-    """`kb logos:fetch`: the logo of every team of core.match. Returns the report lines."""
+LOGO_CATALOG_KINDS = ("CLUB", "COUNTRY", "NATIONAL_TEAM")
+
+
+def count_logos_by_kind(logos: dict[str, tuple[str, str]], kind_of_ref: dict[str, str]) -> dict[str, int]:
+    counts = dict.fromkeys(LOGO_CATALOG_KINDS, 0)
+    for ref in logos:
+        if kind_of_ref.get(ref) in counts:
+            counts[kind_of_ref[ref]] += 1
+    return counts
+
+
+def fetch_and_store_logos_of_match_teams_and_catalog(
+    connection: psycopg.Connection, client: WikidataClient
+) -> list[str]:
+    """`kb logos:fetch`: the logo of every team of core.match and of every catalog club, country and national
+    team. Returns the report lines."""
     teams = [
         ref
         for (ref,) in connection.execute(
             "SELECT home_team_ref FROM core.match UNION SELECT away_team_ref FROM core.match"
         )
     ]
-    logos = fetch_team_logos(client, teams)
+    kind_of_ref = dict(
+        connection.execute(
+            "SELECT external_ref, kind FROM core.entity WHERE origin = 'SCOPE' AND kind = ANY(%s)",
+            (list(LOGO_CATALOG_KINDS),),
+        ).fetchall()
+    )
+    logos = fetch_team_logos(client, sorted({*teams, *kind_of_ref}))
     store_team_logos(connection, logos)
     flags = sum(via == "FLAG" for _, via in logos.values())
+    total = dict.fromkeys(LOGO_CATALOG_KINDS, 0)
+    for kind in kind_of_ref.values():
+        total[kind] += 1
+    got = count_logos_by_kind(logos, kind_of_ref)
     return [
         f"teams of core.match: {len(teams)}",
         f"with a logo: {len(logos)} ({len(logos) - flags} club logos, {flags} flags)",
+        *(f"catalog {kind}: {got[kind]} of {total[kind]} have a logo" for kind in LOGO_CATALOG_KINDS),
     ]
 
 
@@ -124,3 +154,30 @@ def load_team_logo_lookup(
     }
     logos |= read_logo_overrides(overrides_path)
     return logos.get
+
+
+LOGO_URL_MAX_LENGTH = 500
+LOGO_URL_KINDS = frozenset(LOGO_CATALOG_KINDS)
+
+
+def is_valid_logo_url(url: str) -> bool:
+    return url.startswith("https://") and len(url) <= LOGO_URL_MAX_LENGTH
+
+
+def add_logo_urls(entries: list[dict], logo_of: Callable[[str], str | None]) -> list[str]:
+    """Set `logoUrl` on CLUB, NATIONAL_TEAM and COUNTRY entries that have a valid one (07 §5.4). Returns a warning
+    line for every logo dropped as not https or too long."""
+    warnings = []
+    for entry in entries:
+        if entry["kind"] not in LOGO_URL_KINDS:
+            continue
+        url = logo_of(entry["externalRef"])
+        if url is None:
+            continue
+        if is_valid_logo_url(url):
+            entry["logoUrl"] = url
+        else:
+            warnings.append(
+                f"warning: logo of {entry['externalRef']} dropped (not https or over 500 characters)"
+            )
+    return warnings

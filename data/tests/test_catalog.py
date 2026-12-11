@@ -137,3 +137,43 @@ def test_a_linked_entity_changes_neither_the_catalog_nor_shared_by() -> None:
     assert after == before
     assert [entry["externalRef"] for entry in after] == ["wikidata:Q1354960"]
     assert {"form": "صلاح", "sharedBy": 1} in after[0]["nameWords"]
+
+
+@pytest.mark.db
+def test_catalog_lines_carry_a_logo_only_for_clubs_that_have_one() -> None:
+    url = os.environ.get("FOOTBALL_KB_TEST_URL")
+    if not url:
+        pytest.skip("FOOTBALL_KB_TEST_URL not set")
+    from kb.db import apply_pending_migrations, connect_to_knowledge_base
+    from kb.store import replace_knowledge_base_contents
+
+    snapshot = Snapshot(
+        entities={
+            "wikidata:Q11571": {"kind": "PLAYER", "sitelinks": 400, "birth_year": 1985},
+            "wikidata:Q999001": {"kind": "CLUB", "sitelinks": 200, "birth_year": None},
+            "wikidata:Q1130849": {"kind": "CLUB", "sitelinks": 100, "birth_year": None},
+        },
+        names=[
+            (ref, locale, name, "LABEL")
+            for ref, en, ar in [
+                ("wikidata:Q11571", "Cristiano Ronaldo", "كريستيانو رونالدو"),
+                ("wikidata:Q999001", "Real Madrid", "ريال مدريد"),
+                ("wikidata:Q1130849", "Some Club", "نادي"),
+            ]
+            for locale, name in (("en", en), ("ar", ar))
+        ],
+        spells=[],
+    )
+    with connect_to_knowledge_base(url) as connection:
+        apply_pending_migrations(connection)
+        replace_knowledge_base_contents(connection, snapshot)
+        connection.execute("DELETE FROM core.team_logo")
+        connection.execute(
+            "INSERT INTO core.team_logo (team_ref, commons_file, via) VALUES "
+            "('wikidata:Q999001', 'Real Madrid CF.svg', 'P154'), ('wikidata:Q11571', 'Not a team.svg', 'P154')"
+        )
+        by_ref = {item["externalRef"]: item for item in load_catalog_entries(connection)}
+        connection.execute("DELETE FROM core.team_logo")
+    assert by_ref["wikidata:Q999001"]["logoUrl"].startswith("https://upload.wikimedia.org/")
+    assert "logoUrl" not in by_ref["wikidata:Q1130849"]
+    assert "logoUrl" not in by_ref["wikidata:Q11571"]

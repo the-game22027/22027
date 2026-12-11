@@ -29,8 +29,9 @@ from kb.sieges import (
 )
 from kb.sources import download_source_file, load_file_into_raw, load_source_registry
 from kb.store import replace_knowledge_base_contents
-from kb.team_logos import fetch_and_store_logos_of_match_teams
+from kb.team_logos import fetch_and_store_logos_of_match_teams_and_catalog
 from kb.wikidata import WikidataClient
+from kb.wikipedia_logos import write_wikipedia_logo_overrides
 
 # Source id → its linker, in the order a plain `kb link` runs them.
 LINKERS = {
@@ -262,9 +263,19 @@ def main(argv: list[str] | None = None) -> int:
     link.add_argument("--refresh", action="store_true", help="ignore the SPARQL cache and fetch again")
     logos = commands.add_parser(
         "logos:fetch",
-        help="the logo of every team of core.match: a club's P154 or a national team's flag (07 §5.11)",
+        help="the logo of every team of core.match and every catalog club, country and national team (07 §5.11)",
     )
     logos.add_argument("--refresh", action="store_true", help="ignore the SPARQL cache and fetch again")
+    overrides = commands.add_parser(
+        "logos:overrides",
+        help="find missing club logos on English Wikipedia and add them to kb_overrides/team_logos.csv",
+    )
+    overrides.add_argument("--from-wikipedia", action="store_true", required=True)
+    overrides.add_argument(
+        "--bundle", type=Path, required=True, help="bundle folder: its answers count as needed"
+    )
+    overrides.add_argument("--min-popularity", type=int, default=60)
+    overrides.add_argument("--dry-run", action="store_true")
     commands.add_parser(
         "ingest:matches",
         help="rebuild match claims, competitions, editions and matches from raw.* and links, offline (07 §5.10)",
@@ -459,7 +470,20 @@ def main(argv: list[str] | None = None) -> int:
             )
         elif args.command == "logos:fetch":
             client = WikidataClient(connection, refresh=args.refresh)
-            print("\n".join(fetch_and_store_logos_of_match_teams(connection, client)))
+            print("\n".join(fetch_and_store_logos_of_match_teams_and_catalog(connection, client)))
+        elif args.command == "logos:overrides":
+            print(
+                "\n".join(
+                    write_wikipedia_logo_overrides(
+                        connection,
+                        WikidataClient(connection),
+                        load_catalog_entries(connection),
+                        args.bundle / "questions.jsonl",
+                        args.min_popularity,
+                        args.dry_run,
+                    )
+                )
+            )
         elif args.command == "ingest:matches":
             report = ingest_matches(connection)
             print("\n".join(report.lines()))
