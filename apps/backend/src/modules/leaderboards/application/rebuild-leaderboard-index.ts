@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ID_GENERATOR, type IdGenerator } from '@shared/kernel';
 import { LEADERBOARD_RANK_INDEX, type LeaderboardRankIndex } from './ports/leaderboard-rank-index';
 import { LEADERBOARD_REPOSITORY, type LeaderboardRepository } from './ports/leaderboard-repository';
+import { SyncLeaderboardIndex } from './sync-leaderboard-index';
 
 const STREAM_BATCH = 1000;
 
@@ -14,6 +15,7 @@ export class RebuildLeaderboardIndex {
     @Inject(LEADERBOARD_REPOSITORY) private readonly leaderboards: LeaderboardRepository,
     @Inject(LEADERBOARD_RANK_INDEX) private readonly rankIndex: LeaderboardRankIndex,
     @Inject(ID_GENERATOR) private readonly ids: IdGenerator,
+    private readonly syncIndex: SyncLeaderboardIndex,
   ) {}
 
   async rebuildPeriodFromPostgres(periodId: string): Promise<RebuildOutcome> {
@@ -24,7 +26,11 @@ export class RebuildLeaderboardIndex {
       for await (const batch of this.leaderboards.streamEntries(periodId, STREAM_BATCH)) {
         await this.rankIndex.writeRebuildBatch(periodId, runId, batch);
       }
-      await this.rankIndex.swapRebuild(periodId, runId);
+      // Players scored while the rows were streaming: the copy just swapped in may hold their old totals.
+      const changedMeanwhile = await this.rankIndex.swapRebuild(periodId, runId);
+      for (let start = 0; start < changedMeanwhile.length; start += STREAM_BATCH) {
+        await this.syncIndex.copyPlayersFromPostgres(periodId, changedMeanwhile.slice(start, start + STREAM_BATCH));
+      }
       return 'rebuilt';
     } catch (error) {
       await this.rankIndex.discardRebuild(periodId, runId);

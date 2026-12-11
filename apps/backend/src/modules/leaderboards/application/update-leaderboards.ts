@@ -1,11 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  LEADERBOARD_INDEX_REBUILD_QUEUE,
-  LEADERBOARD_RANK_INDEX,
-  type LeaderboardIndexRebuildQueue,
-  type LeaderboardRankIndex,
-} from './ports/leaderboard-rank-index';
+import { LEADERBOARD_INDEX_REBUILD_QUEUE, type LeaderboardIndexRebuildQueue } from './ports/leaderboard-rank-index';
 import { ReplaceLeaderboardTotals, type RecordedPoints } from './replace-leaderboard-totals';
+import { SyncLeaderboardIndex } from './sync-leaderboard-index';
 
 export type { RecordedPoints };
 
@@ -18,16 +14,16 @@ export type { RecordedPoints };
 export class UpdateLeaderboards {
   constructor(
     private readonly replaceTotals: ReplaceLeaderboardTotals,
-    @Inject(LEADERBOARD_RANK_INDEX) private readonly rankIndex: LeaderboardRankIndex,
+    private readonly syncIndex: SyncLeaderboardIndex,
     @Inject(LEADERBOARD_INDEX_REBUILD_QUEUE) private readonly rebuilds: LeaderboardIndexRebuildQueue,
   ) {}
 
   async updateLeaderboardsForRecordedPoints(recorded: RecordedPoints): Promise<void> {
     const changes = await this.replaceTotals.replaceTotalsForRecordedPoints(recorded);
-    for (const change of changes) {
-      if (change.upserts.length === 0 && change.removedUserIds.length === 0) continue;
-      const synced = await this.rankIndex.syncPeriod(change);
-      if (!synced) await this.rebuilds.enqueue(change.periodId);
+    for (const { periodId, userIds } of changes) {
+      if (userIds.length === 0) continue;
+      const synced = await this.syncIndex.copyPlayersFromPostgres(periodId, userIds);
+      if (!synced) await this.rebuilds.enqueue(periodId);
     }
   }
 }

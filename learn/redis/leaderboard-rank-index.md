@@ -13,6 +13,8 @@
 
 **Watch out:**
 - `ZINCRBY` is not idempotent. A redelivered scoring job would double the points.
+- Commit order is not Redis order. Two matches end together, job A commits 15, job B commits 35, then A reaches Redis last: the board shows 15. [SyncLeaderboardIndex](../../apps/backend/src/modules/leaderboards/application/sync-leaderboard-index.ts) takes a lock per period and reads the row again, so the last writer always has the newest total.
+- A fallback must not touch what is broken. BullMQ's `add` waits for Redis, so asking for a rebuild while Redis is down would hang the request.
 - Two `RENAME`s in a script, not one after the other from the app, so a reader never sees the new set with the old member hash.
 
 **Check yourself:** why encode the tie-break in the member instead of packing it into the score?

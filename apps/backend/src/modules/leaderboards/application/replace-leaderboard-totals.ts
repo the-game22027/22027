@@ -4,7 +4,6 @@ import { PointsQuery } from '@modules/points';
 import { CLOCK, type Clock } from '@shared/kernel';
 import { findBoardOfLedgerCategory, findLedgerCategoryOfBoard, findTiebreakersOfRow } from '../domain/boards';
 import { type LeaderboardCalendar, listPeriodsBetween, PERIOD_KINDS } from '../domain/period-calendar';
-import type { PeriodRankUpdate } from './ports/leaderboard-rank-index';
 import {
   LEADERBOARD_CALENDAR,
   LEADERBOARD_REPOSITORY,
@@ -19,10 +18,13 @@ export interface RecordedPoints {
   occurredAtMax: Date;
 }
 
-/**
- * The Postgres half of a projection (03 §5.6, §5.8). A separate class so `@Transactional()` runs:
- * calling it on `this` from the same class would skip the decorator and commit too late.
- */
+/** The players whose total was written or removed in one period. */
+export interface ChangedPeriod {
+  periodId: string;
+  userIds: string[];
+}
+
+/** The Postgres half of a projection, one transaction (03 §5.6, §5.8). The Redis copy follows its commit. */
 @Injectable()
 export class ReplaceLeaderboardTotals {
   constructor(
@@ -38,9 +40,9 @@ export class ReplaceLeaderboardTotals {
     categories,
     occurredAtMin,
     occurredAtMax,
-  }: RecordedPoints): Promise<PeriodRankUpdate[]> {
+  }: RecordedPoints): Promise<ChangedPeriod[]> {
     const players = [...new Set(userIds)].sort();
-    const changes: PeriodRankUpdate[] = [];
+    const changes: ChangedPeriod[] = [];
     for (const board of new Set(categories.map(findBoardOfLedgerCategory))) {
       if (!board) continue;
       await this.leaderboards.waitForOtherUpdatesOfPlayers(board, players);
@@ -65,16 +67,7 @@ export class ReplaceLeaderboardTotals {
             ...totals.filter((row) => row.points === 0).map((row) => row.userId),
           ];
           await this.leaderboards.replacePlayerTotals(periodId, writing, removing, this.clock.now());
-          changes.push({
-            periodId,
-            upserts: writing.map(({ userId, points, tiebreak1, tiebreak2 }) => ({
-              userId,
-              points,
-              tiebreak1,
-              tiebreak2,
-            })),
-            removedUserIds: removing,
-          });
+          changes.push({ periodId, userIds: players });
         }
       }
     }

@@ -11,6 +11,8 @@ import { assignStandardCompetitionRanks, decodeRankMember, encodeRankMember } fr
 
 const NEIGHBOURS_EACH_SIDE = 2;
 const REBUILD_LOCK_SECONDS = 600;
+/** Longer than the lock, so the list outlives any rebuild that still needs it. */
+const CHANGED_PLAYERS_SECONDS = 2 * REBUILD_LOCK_SECONDS;
 /** One script per period stays small enough not to stall Redis when a match scores tens of thousands. */
 const SYNC_CHUNK = 2000;
 
@@ -20,13 +22,20 @@ const readyKey = (periodId: string): string => `lb:ready:${periodId}`;
 const zsetTmpKey = (periodId: string, runId: string): string => `lb:zset:${periodId}:tmp:${runId}`;
 const memberTmpKey = (periodId: string, runId: string): string => `lb:member:${periodId}:tmp:${runId}`;
 const rebuildLockKey = (periodId: string): string => `lb:rebuild:${periodId}`;
+/** Players written while a rebuild runs. */
+const changedKey = (periodId: string): string => `lb:changed:${periodId}`;
 
 /**
  * Replaces one period's players with absolute scores. Skips the whole chunk when the index is not
- * ready, so a partial key is never what readers treat as the board (03 §5.8).
+ * ready, so a partial key is never what readers treat as the board (03 §5.8). A running rebuild may
+ * have read these players already, so they are noted for it first.
  * ARGV triples: userId, member (empty to remove), score.
  */
 const SYNC_PERIOD = `
+if redis.call('EXISTS', KEYS[4]) == 1 then
+  for j = 1, #ARGV, 3 do redis.call('SADD', KEYS[5], ARGV[j]) end
+  redis.call('EXPIRE', KEYS[5], ${CHANGED_PLAYERS_SECONDS})
+end
 if redis.call('EXISTS', KEYS[3]) == 0 then return 0 end
 local i = 1
 while i <= #ARGV do
@@ -46,12 +55,15 @@ while i <= #ARGV do
 end
 return 1`;
 
-/** Swaps both temporary keys in one script, then marks the period ready. Missing temps mean an empty board. */
+/** Swaps both temporary keys, marks the period ready, releases the lock and returns the players to sync again. Missing temps mean an empty board. */
 const SWAP_REBUILD = `
+if redis.call('GET', KEYS[6]) ~= ARGV[1] then return false end
 if redis.call('EXISTS', KEYS[1]) == 1 then redis.call('RENAME', KEYS[1], KEYS[3]) else redis.call('DEL', KEYS[3]) end
 if redis.call('EXISTS', KEYS[2]) == 1 then redis.call('RENAME', KEYS[2], KEYS[4]) else redis.call('DEL', KEYS[4]) end
 redis.call('SET', KEYS[5], '1')
-return 1`;
+local changed = redis.call('SMEMBERS', KEYS[7])
+redis.call('DEL', KEYS[6], KEYS[7])
+return changed`;
 
 const RELEASE_LOCK = `
 if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end
@@ -98,7 +110,14 @@ export class RedisLeaderboardRankIndex implements LeaderboardRankIndex {
     }
     for (const userId of update.removedUserIds) args.push(userId, '', '0');
     if (args.length === 0) return true;
-    const keys = [zsetKey(update.periodId), memberKey(update.periodId), readyKey(update.periodId)];
+    const keys = [
+      zsetKey(update.periodId),
+      memberKey(update.periodId),
+      readyKey(update.periodId),
+      rebuildLockKey(update.periodId),
+      changedKey(update.periodId),
+    ];
+    let isReady = true;
     for (let start = 0; start < args.length; start += SYNC_CHUNK * 3) {
       const wrote = await this.redis.eval(
         SYNC_PERIOD,
@@ -106,9 +125,10 @@ export class RedisLeaderboardRankIndex implements LeaderboardRankIndex {
         ...keys,
         ...args.slice(start, start + SYNC_CHUNK * 3),
       );
-      if (Number(wrote) !== 1) return false;
+      // Keep going when the index is not ready: a running rebuild still has to hear of every player.
+      if (Number(wrote) !== 1) isReady = false;
     }
-    return true;
+    return isReady;
   }
 
   async readPage(periodId: string, after: RowPosition | null, rowCount: number): Promise<RankedRow[] | 'cursor-moved'> {
@@ -188,16 +208,21 @@ export class RedisLeaderboardRankIndex implements LeaderboardRankIndex {
     if (failed?.[0]) throw failed[0];
   }
 
-  async swapRebuild(periodId: string, runId: string): Promise<void> {
-    await this.redis.eval(
+  async swapRebuild(periodId: string, runId: string): Promise<string[]> {
+    const changed = await this.redis.eval(
       SWAP_REBUILD,
-      5,
+      7,
       zsetTmpKey(periodId, runId),
       memberTmpKey(periodId, runId),
       zsetKey(periodId),
       memberKey(periodId),
       readyKey(periodId),
+      rebuildLockKey(periodId),
+      changedKey(periodId),
+      runId,
     );
+    if (!Array.isArray(changed)) throw new Error(`The rebuild of period ${periodId} lost its lock`);
+    return changed.map(String);
   }
 
   async discardRebuild(periodId: string, runId: string): Promise<void> {

@@ -131,7 +131,8 @@ export class LeaderboardQuery {
   /**
    * Redis when the period's index is ready. A missing index falls back to Postgres and asks for a
    * rebuild. A cursor whose row moved also falls back, for that request only (03 §5.8).
-   * Redis being down falls back too: losing it loses speed, not the board.
+   * Redis being down falls back too: losing it loses speed, not the board. No rebuild is asked for then:
+   * BullMQ lives in the same Redis and would keep the request waiting; the hourly check repairs the index.
    */
   private async rowsAfter(periodId: string, after: RowPosition | null, rowCount: number): Promise<RankedRow[]> {
     try {
@@ -139,11 +140,10 @@ export class LeaderboardQuery {
         const indexed = await this.rankIndex.readPage(periodId, after, rowCount);
         if (indexed !== 'cursor-moved') return indexed;
       } else {
-        await this.askForRebuild(periodId);
+        void this.askForRebuild(periodId);
       }
     } catch (error) {
       this.logger.warn(`Leaderboard index read failed, using Postgres: ${errorText(error)}`);
-      await this.askForRebuild(periodId);
     }
     return this.leaderboards.listRowsAfter(periodId, after, rowCount);
   }
@@ -155,17 +155,17 @@ export class LeaderboardQuery {
   ): Promise<{ rank: number; points: number; around: RankedRow[] } | null | undefined> {
     try {
       if (!(await this.rankIndex.isReady(periodId))) {
-        await this.askForRebuild(periodId);
+        void this.askForRebuild(periodId);
         return undefined;
       }
       return await this.rankIndex.readAround(periodId, userId);
     } catch (error) {
       this.logger.warn(`Leaderboard index read failed, using Postgres: ${errorText(error)}`);
-      await this.askForRebuild(periodId);
       return undefined;
     }
   }
 
+  /** Never awaited and never rejects: a request does not wait for the queue. */
   private async askForRebuild(periodId: string): Promise<void> {
     try {
       await this.rebuilds.enqueue(periodId);

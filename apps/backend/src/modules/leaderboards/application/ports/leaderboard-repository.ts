@@ -39,6 +39,10 @@ export interface LeaderboardRepository {
   waitForOtherUpdatesOfPlayers(board: Board, userIds: readonly string[]): Promise<void>;
   /** Writes each player's total as computed from the ledger; players with no points lose their row. */
   replacePlayerTotals(periodId: string, totals: PlayerTotal[], playersWithoutPoints: string[], at: Date): Promise<void>;
+  /** Holds until the transaction ends, so the index of one period has one writer at a time (03 §5.8). */
+  waitForOtherIndexSyncsOfPeriod(periodId: string): Promise<void>;
+  /** The committed rows of these players; a player with no row is left out. */
+  listEntriesOfPlayers(periodId: string, userIds: readonly string[]): Promise<StoredEntry[]>;
   countEntries(periodId: string): Promise<number>;
   /** Keyset by user id, for a rebuild that does not care about board order. */
   streamEntries(periodId: string, batchSize: number): AsyncIterable<StoredEntry[]>;

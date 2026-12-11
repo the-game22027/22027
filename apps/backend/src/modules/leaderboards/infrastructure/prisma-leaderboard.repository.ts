@@ -29,6 +29,13 @@ const toRankedRow = (row: RankedRowRecord): RankedRow => ({
   rank: row.rank,
 });
 
+const toStoredEntry = (row: Omit<RankedRowRecord, 'rank'>): StoredEntry => ({
+  userId: row.user_id,
+  points: Number(row.points),
+  tiebreak1: Number(row.tiebreak_1),
+  tiebreak2: Number(row.tiebreak_2),
+});
+
 // Standard competition ranking on points only (03 §5.6): 1 + how many rows have more points.
 const RANKED_COLUMNS = Prisma.sql`
   e.user_id::text AS user_id, e.points, e.tiebreak_1, e.tiebreak_2,
@@ -139,6 +146,19 @@ export class PrismaLeaderboardRepository implements LeaderboardRepository {
     }
   }
 
+  async waitForOtherIndexSyncsOfPeriod(periodId: string): Promise<void> {
+    await this.txHost.tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`leaderboards:index:${periodId}`}))`;
+  }
+
+  async listEntriesOfPlayers(periodId: string, userIds: readonly string[]): Promise<StoredEntry[]> {
+    if (userIds.length === 0) return [];
+    const rows = await this.txHost.tx.$queryRaw<Omit<RankedRowRecord, 'rank'>[]>`
+      SELECT e.user_id::text AS user_id, e.points, e.tiebreak_1, e.tiebreak_2
+      FROM leaderboard_entries e
+      WHERE e.period_id = ${periodId}::uuid AND e.user_id = ANY(${[...userIds]}::uuid[])`;
+    return rows.map(toStoredEntry);
+  }
+
   async countEntries(periodId: string): Promise<number> {
     return this.txHost.tx.leaderboardEntry.count({ where: { periodId } });
   }
@@ -147,19 +167,14 @@ export class PrismaLeaderboardRepository implements LeaderboardRepository {
     let afterUserId: string | null = null;
     for (;;) {
       const afterUser: Prisma.Sql = afterUserId ? Prisma.sql`AND e.user_id > ${afterUserId}::uuid` : Prisma.empty;
-      const rows = await this.txHost.tx.$queryRaw<RankedRowRecord[]>`
-        SELECT e.user_id::text AS user_id, e.points, e.tiebreak_1, e.tiebreak_2, 0::int AS rank
+      const rows = await this.txHost.tx.$queryRaw<Omit<RankedRowRecord, 'rank'>[]>`
+        SELECT e.user_id::text AS user_id, e.points, e.tiebreak_1, e.tiebreak_2
         FROM leaderboard_entries e
         WHERE e.period_id = ${periodId}::uuid ${afterUser}
         ORDER BY e.user_id
         LIMIT ${batchSize}`;
       if (rows.length === 0) return;
-      yield rows.map((row) => ({
-        userId: row.user_id,
-        points: Number(row.points),
-        tiebreak1: Number(row.tiebreak_1),
-        tiebreak2: Number(row.tiebreak_2),
-      }));
+      yield rows.map(toStoredEntry);
       afterUserId = rows[rows.length - 1]?.user_id ?? null;
       if (rows.length < batchSize || !afterUserId) return;
     }

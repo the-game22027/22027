@@ -10,7 +10,7 @@ export interface RankIndexEntry {
   tiebreak2: number;
 }
 
-/** What one committed projection changed in a single period. */
+/** The rows of one period to write, as Postgres holds them now. */
 export interface PeriodRankUpdate {
   periodId: string;
   upserts: RankIndexEntry[];
@@ -24,7 +24,10 @@ export interface PeriodRankUpdate {
  */
 export interface LeaderboardRankIndex {
   isReady(periodId: string): Promise<boolean>;
-  /** Writes absolute scores. Returns false when the period is not ready, and writes nothing then. */
+  /**
+   * Writes absolute scores. Returns false when the period is not ready, and writes nothing then.
+   * While a rebuild runs, it also notes the players for `swapRebuild`.
+   */
   syncPeriod(update: PeriodRankUpdate): Promise<boolean>;
   readPage(periodId: string, after: RowPosition | null, rowCount: number): Promise<RankedRow[] | 'cursor-moved'>;
   /** The player and up to two neighbours on each side, or null when the player has no row. */
@@ -34,8 +37,12 @@ export interface LeaderboardRankIndex {
   tryLockRebuild(periodId: string, runId: string): Promise<boolean>;
   releaseRebuildLock(periodId: string, runId: string): Promise<void>;
   writeRebuildBatch(periodId: string, runId: string, rows: RankIndexEntry[]): Promise<void>;
-  /** `RENAME`s the temporary keys over the live ones and marks the period ready. One script. */
-  swapRebuild(periodId: string, runId: string): Promise<void>;
+  /**
+   * `RENAME`s the temporary keys over the live ones, marks the period ready and releases the lock. One script.
+   * Returns the players written while the rebuild ran: its copy may hold their old totals, so sync them again.
+   * Throws when the lock was lost, because another rebuild may own the live keys by then.
+   */
+  swapRebuild(periodId: string, runId: string): Promise<string[]>;
   discardRebuild(periodId: string, runId: string): Promise<void>;
 }
 
