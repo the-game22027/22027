@@ -23,7 +23,11 @@ def _format(value):
 
 
 def cubics_for_quadratics(path_data):
-    """The same path with every Q and q as an absolute C; other commands are kept as written."""
+    """The same path with every Q, q, T and t as an absolute C; other commands are kept as written.
+
+    A T (smooth quadratic) takes as control point the previous quadratic's control point reflected
+    through the current point, or the current point itself when the previous command was no Q or T.
+    """
     if not re.search(r"[QqTt]", path_data):
         return path_data
     tokens = re.findall(r"[MmLlHhVvCcSsQqTtAaZz]|" + _NUMBER.pattern, path_data)
@@ -31,6 +35,7 @@ def cubics_for_quadratics(path_data):
     x = y = start_x = start_y = 0.0
     index = 0
     command = None
+    last_quadratic_control = None
     while index < len(tokens):
         if tokens[index].isalpha():
             command = tokens[index]
@@ -44,17 +49,23 @@ def cubics_for_quadratics(path_data):
         index += count
         relative = command.islower()
         kind = command.upper()
-        if kind in "T":
-            raise ValueError("smooth quadratic (T) is not supported: write the curve with Q")
-        if kind == "Q":
-            qx, qy, ex, ey = args
+        if kind in "QT":
+            if kind == "Q":
+                qx, qy, ex, ey = args
+                if relative:
+                    qx, qy = qx + x, qy + y
+            else:
+                ex, ey = args
+                qx, qy = (2 * x - last_quadratic_control[0], 2 * y - last_quadratic_control[1]) if last_quadratic_control else (x, y)
             if relative:
-                qx, qy, ex, ey = qx + x, qy + y, ex + x, ey + y
+                ex, ey = ex + x, ey + y
             c1 = (x + 2 / 3 * (qx - x), y + 2 / 3 * (qy - y))
             c2 = (ex + 2 / 3 * (qx - ex) + NUDGE, ey + 2 / 3 * (qy - ey) + NUDGE)
             out.append("C" + " ".join(_format(v) for v in (*c1, *c2, ex, ey)))
             x, y = ex, ey
+            last_quadratic_control = (qx, qy)
             continue
+        last_quadratic_control = None
         text = command + " ".join(_format(v) for v in args)
         out.append(text)
         if kind == "M":
