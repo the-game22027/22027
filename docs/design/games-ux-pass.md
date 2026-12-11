@@ -190,3 +190,72 @@ Redraw on the canvas copy (`design/preview/project/`) and publish: `BattleBar`, 
 - Rank, form and head-to-head on «لقينالك خصم!» need a backend endpoint (the same gap as `FriendProfile`).
 - Sounds (`sound-and-haptics.md` has two open product questions); this pass adds haptics only.
 - The commentator during play, not only between rounds, if the product owner likes it.
+
+---
+
+# Pass 2: Grid (جريد), and how every game closes
+
+Product owner, 2026-12-12, from a phone screenshot of Grid. Branch `feat/m2-games-ux-grid`. Same rules as pass 1: the server decides, copy in the ARB files, tokens and core components only, files of 200 lines at most, goldens in Arabic and English. The canvas sync of §8 grows by the artboards named below.
+
+## 10. Every battle
+
+### 10.1 Points fly onto the score (replaces the result sheets)
+
+When `round:result` arrives with points for a player (`points[participantId] > 0`), a big «+14» pops in the middle of the screen in that player's colour (scale 0.6 → 1.1 → 1, 350 ms), holds 500 ms, then flies along a curve onto that player's score in the top bar (450 ms, shrinking) and fades. On landing, the bar's score counts up (pass 1, §1.2) with its pulse. The rival's points fly the same way, to the rival's side, 250 ms after mine.
+
+- The number is the server's: `round:result.points` (or the score difference the event carries). The app adds nothing.
+- Until a flight lands, the bar keeps showing the score before the round (`BattleScoreHoldback`, an inherited scope the bar reads), so the count starts when the number arrives.
+- Reduced motion: no flight; the bar shows the new score at once.
+- Shared: `engine/presentation/widgets/feedback/points_flight*.dart`, mounted once by the battle host, so every game gets it. Games stop drawing their own `+N` in result sheets.
+
+### 10.2 The last round is never skipped
+
+Today `battle:completed` replaces the game at once, so the last round's result is never seen. The host now keeps the game screen for the last round when the battle completes: the game shows its round result (its own closing state), the points fly, and a strip like «نكمل» says «صفارة النهاية» with «النتيجة» (the final whistle screen). It opens by itself after 4 seconds. One reusable host piece (`BattleFinalRoundCurtain`), with each game's own result state inside it: no game needs its own code for this.
+
+### 10.3 The final whistle (`BattleEnd`) with spirit
+
+- Staggered entrance: kicker, then the title pops (scale + fade), then the scoreboard slides up, then the buttons.
+- Won: a burst of confetti in the two team colours from the top, a trophy glow behind the title, `yes` haptic. Lost: the title drops in with a small shake, muted world, `thud`. Draw: a calm pulse.
+- The scores count up from 0 to the final score.
+- Reduced motion: everything at rest at once.
+
+### 10.4 Segment intro and room setup show the game's animation
+
+- `SegmentIntroView`: the game's animated scene (`GameArt`) large above its name.
+- Room setup: «الألعاب بالترتيب» rows show the game's `GameArt` thumbnail instead of the number circle (the order stays the row order), and «زوّد لعبة» cards show the thumbnail instead of the icon.
+
+### 10.5 The top bar and the hold strip
+
+- The scoreboard capsule is frosted glass: our `GlassEdge` gains a frosted mode (backdrop blur, translucent fill, the same lit corners).
+- No world draws a dotted strip at the top any more (Grid's chalk line, Auction's ticker band).
+- Commentator lines are short (about 20 characters), so the strip never cuts them with «…». A test lays out every line, Arabic and English, in the strip at 360 px and fails on an ellipsis.
+
+## 11. Grid
+
+### 11.1 Screens
+
+- **No result sheet.** At the round's end the board stays: the winning line draws itself across its three cells (350 ms), a stamp «كسبت الجولة!» / «{rival} كسب» / «تعادل» pops over the board and settles, empty cells fade in their sample answers, and the points fly (§10.1). Reporting a cell becomes a small flag button above the board.
+- **A world with life.** The chalk tactics board is replaced by a night stadium seen from above: two big soft lights in the two players' colours that drift slowly, the light of the player on turn brighter, faint chalk X and O marks floating, no grid of squares. Full presence, not faint.
+- **Moments, as in Buzz:** my claim: the cell flips into my colour with the name popping in, a ✓ badge and `yes`; the rival's claim: the cell flips into theirs with `thud`; a wrong answer: the cell shakes with a ✕ badge and `no`; my turn starts: the selected cell pulses and the turn pill slides in. Reduced motion: no flips, pulses or shakes.
+- **Criterion headers** show the crest (club), the flag (country) or a trophy (a competition or award) from `EntityRef.logoUrl`, with the name under it; the initials circle stays only as a fallback.
+- **Wording:** the answer bar prompt reads as a sentence per pair of kinds: «من إيطاليا ولعب في برشلونة», «لعب في برشلونة وريال مدريد», «لعب في برشلونة وكسب كأس العالم». Timeouts name the player in the second person: «خلص وقتك», «عدّيت الدور».
+
+### 11.2 More kinds of cells (data)
+
+Today every board is 3 clubs × 3 nationalities. Boards now mix columns (rows stay clubs):
+
+| Column | A player fits when | Data |
+|---|---|---|
+| `NATIONALITY` | as today | citizenship |
+| `CLUB` | he also played for this club (never one of the row clubs) | spells |
+| `COMPETITION_WON` World Cup | he was in a World Cup winning squad | Fjelstul squads |
+| `COMPETITION_WON` Ballon d'Or | he won the Ballon d'Or | `kb_overrides/ballon_dor.csv` |
+
+- No contract change: the kinds already exist in `round:start` (`GridCriterion`). The Ballon d'Or is an award, carried as `COMPETITION_WON` with its catalog entity (kind `COMPETITION`); the app says «كسب {name}» for both.
+- Every cell keeps `minAnswers` valid players, and the difficulty still comes from the emptiest cell. A board has at most one honour column, so a cell never needs a Ballon d'Or winner who also won the World Cup.
+- New bundle `dev-0028`; `08` §3.2 and `07` §5.8 are updated.
+
+### 11.3 Not in this pass
+
+- Nationality as an adjective («إيطالي»): the catalog has country names, not demonyms, and Arabic demonyms are not a rule. It needs a reviewed demonym list in the catalog (a data and contract change). The sentence «من إيطاليا» says the same thing meanwhile.
+- Per-cell points during the round: the server adds them at the round's end (`points.perCell`), so they fly with the round's points.
