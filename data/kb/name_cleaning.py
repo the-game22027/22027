@@ -200,6 +200,14 @@ def suspicious_label_reasons(label: str, kind: str, locale: str, english_label: 
     return reasons
 
 
+def has_brackets_left_in_person_alias(alias: str, kind: str) -> bool:
+    """A person's alias with brackets after trailing disambiguation is stripped is a note, not a name.
+
+    Example: "ماركينيوس (لاعب كرة قدم مواليد 1994) من اصل مغربي". Aliases are optional, so refusing one is safe.
+    """
+    return kind in PERSON_KINDS and ("(" in alias or ")" in alias)
+
+
 def clean_one_name(name: str, kind: str, locale: str) -> tuple[str | None, str, str]:
     """`(clean name or None when refused, action, reason)` for rules 2-4; action is "" when nothing changed."""
     cleaned, action, reason = name.strip(), "", ""
@@ -253,6 +261,12 @@ def clean_entity_names(rows: Iterable[NameRow], overrides: Iterable[NameOverride
             and is_alias_of_another_kind(cleaned, row.kind, team_and_place_forms)
         ):
             cleaned, action, reason = None, "REFUSED", "name of another kind of entity, or award words"
+        if (
+            cleaned is not None
+            and (row.external_ref, row.locale, row.name) not in reviewed_aliases
+            and has_brackets_left_in_person_alias(cleaned, row.kind)
+        ):
+            cleaned, action, reason = None, "REFUSED", "brackets left inside a person's alias"
         if action:
             note(row, cleaned, action, reason)
         if cleaned is not None and cleaned not in known_aliases:

@@ -142,3 +142,15 @@ def test_a_vandalized_arabic_label_is_listed_for_review():
         )
     )
     assert [(fix.action, fix.cleaned) for fix in names.fixes] == [("REVIEW", "جود بيلينغهام نرجس ح")]
+
+
+def test_a_person_alias_with_brackets_left_in_the_middle_is_refused():
+    names = clean_entity_names(
+        rows_of(
+            ("wikidata:Q39230", "PLAYER", "ar", "ماركينيوس", "LABEL"),
+            ("wikidata:Q39230", "PLAYER", "ar", "ماركينهوس", "ALIAS"),
+            ("wikidata:Q39230", "PLAYER", "ar", "ماركينيوس (لاعب كرة قدم مواليد 1994) من اصل مغربي", "ALIAS"),
+            ("wikidata:Q39230", "PLAYER", "en", "Marquinhos", "LABEL"),
+        )
+    )
+    assert names.aliases["wikidata:Q39230"] == {"en": [], "ar": ["ماركينهوس"]}
