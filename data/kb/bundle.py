@@ -25,6 +25,7 @@ from kb.generate import (
     senior_career_in_order,
     who_is_player_round,
 )
+from kb.grid_honours import grid_honour_catalog_entries, load_grid_honours
 from kb.grids import grid_rounds
 from kb.hexes import hex_rounds, letter_lists
 from kb.imposters import imposter_rounds
@@ -112,6 +113,7 @@ def build_bundle(
     who_count: int = 0,
     grid_count: int = 0,
     grid_min_answers: int = 3,
+    grid_mixed_share: float = 0.6,
     mines_count: int = 0,
     mines_min_answers: int = 20,
     mines_max_answers: int = 40,
@@ -164,6 +166,9 @@ def build_bundle(
     fame = load_fame_rules(fame_path)
     vetted = load_vetted_catalog(connection, WikidataClient(connection), fame)
     catalog = vetted.by_ref()
+    if grid_count:
+        # Grid columns may ask for an honour won; the catalog holds them for the answer checker (§11.2).
+        catalog.update({entry["externalRef"]: entry for entry in grid_honour_catalog_entries()})
     kb_version = _kb_version(connection)
     players = [
         player
@@ -237,6 +242,8 @@ def build_bundle(
             kb_version,
             count=grid_count,
             min_answers=grid_min_answers,
+            honours=load_grid_honours(connection) if grid_count else (),
+            mixed_share=grid_mixed_share,
         )
         + mines_rounds(
             players,

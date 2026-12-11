@@ -162,6 +162,7 @@ Question bank (from `apps/backend`; available in every environment, not only dev
 
 ```bash
 npm run cli -- questions:import ../../data/bundles/dev-0001   # validate + import a bundle; re-import is a no-op
+npm run cli -- questions:import ../../data/bundles/dev-0028   # dev-0027 plus mixed GRID boards: a share of boards swaps one nationality column for another club or for an honour won (World Cup, Ballon d'Or; 07 §5.8, games UX pass §11.2), and two COMPETITION catalog lines for them; then questions:publish dev-0028 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0027   # dev-0026 plus `logoUrl` (crest or flag) on club and country catalog lines, sent with every EntityRef (07 §5.4, §5.11); run prisma:deploy first (answer_entities.logo_url); then questions:publish dev-0027 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0026   # dev-0025 rebuilt after the H1 data fixes: UCL winners 2014-2025, footballers only, clean Arabic names and aliases, stub fame capped, World Cup players linked through redirects and kb_overrides/fjelstul_players.csv; run `kb ingest:matches` before rebuilding; then questions:publish dev-0026 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0025   # dev-0024 plus the ONE_TWO links from finals (won together, beat / lost to, scored for / against, 08 §15.4); run prisma:deploy first (nine new pass types); then questions:publish dev-0025 --include-drafts
@@ -222,6 +223,7 @@ FORGED (مضروبة) cards (from `data/`, 08 §26.6):
 .venv/bin/python -m kb forged:measure                            # read-only: complete match cards per competition and stage, and why the rest fail
 .venv/bin/python -m kb bundle --version dev-0020 --out bundles/dev-0020 --careers 60 --buzzers 20 --who 120 --grids 30 --mines 40 --auctions 120 --vaults 300 --hexes 60 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --radar-min-pool 60 --exclusives 120 --exclusive-min-answers 8 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40 --sieges 60 --forged-cards 0   # dev-0019 plus every FORGED card (08 §26.6; --forged-competitions, --forged-min-famous-share)
 # dev-0021: the same command with --version dev-0021 --out bundles/dev-0021, after `kb logos:fetch`: LINEUP rounds carry team, opponent and matchLine (07 §5.11)
+# dev-0028: the same command with --version dev-0028 --out bundles/dev-0028: GRID boards mix columns (--grid-mixed-share, default 0.6; candidates are the 30 most famous clubs)
 # dev-0027: the same command with --version dev-0027 --out bundles/dev-0027, after `kb logos:fetch` and `kb logos:overrides --from-wikipedia --bundle bundles/dev-0026`: dev-0026 plus `logoUrl` on club and country catalog lines, so every club that is an answer has a crest (07 §5.4, §5.11)
 # dev-0026: the same command with --version dev-0026 --out bundles/dev-0026, after `kb link --source fjelstul`, `--source fjelstul_squads` and `kb ingest:matches` (H1 data fixes)
 # dev-0025: the same command with --version dev-0025 --out bundles/dev-0025: links.jsonl gains the five link types from finals (08 §15.4)
