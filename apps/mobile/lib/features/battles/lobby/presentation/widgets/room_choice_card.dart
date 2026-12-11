@@ -46,7 +46,7 @@ class RoomChoiceCard extends StatelessWidget {
   });
 
   static const _minWidth = 168.0;
-  static const _markSize = 36.0;
+  static const markSize = 36.0;
 
   /// Draws the card's mark in the given colour (a game's logo, a topic's ball).
   final Widget Function(Color color) buildMark;
@@ -166,9 +166,9 @@ class _Circle extends StatelessWidget {
       containedInkWell: true,
       customBorder: const CircleBorder(),
       highlightShape: BoxShape.circle,
-      radius: RoomChoiceCard._markSize / 2,
+      radius: RoomChoiceCard.markSize / 2,
       child: SizedBox.square(
-        dimension: RoomChoiceCard._markSize,
+        dimension: RoomChoiceCard.markSize,
         child: Center(child: child),
       ),
     ),

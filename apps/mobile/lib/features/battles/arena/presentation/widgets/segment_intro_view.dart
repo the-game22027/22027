@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:the_game/core/design/components/pill.dart';
 import 'package:the_game/core/design/game_accents.dart';
+import 'package:the_game/core/design/games/art/game_art.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -51,6 +52,16 @@ class SegmentIntroView extends StatelessWidget {
                   ),
                   const SizedBox(height: MatchSpacing.medium),
                 ],
+                // The game's animated scene, large (games UX pass §10.4).
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(MatchRadius.card),
+                  child: SizedBox(
+                    height: 168,
+                    width: double.infinity,
+                    child: GameArt(gameType: battle.gameType),
+                  ),
+                ),
+                const SizedBox(height: MatchSpacing.large),
                 Text(
                   l10n.battleSegmentNumber(battle.currentSegmentNo),
                   style: context.matchText.label.copyWith(
