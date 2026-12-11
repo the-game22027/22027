@@ -109,6 +109,7 @@ Class | Method | HTTP request | Description
 [*MeApi*](doc/MeApi.md) | [**meControllerUploadAvatarV1**](doc/MeApi.md#mecontrolleruploadavatarv1) | **PUT** /v1/me/avatar | Uploads a new profile photo (ADR-0041): validated, EXIF-stripped, and cropped to 256×256 WebP.
 [*OpsApi*](doc/OpsApi.md) | [**healthControllerLive**](doc/OpsApi.md#healthcontrollerlive) | **GET** /health/live | 
 [*OpsApi*](doc/OpsApi.md) | [**healthControllerReady**](doc/OpsApi.md#healthcontrollerready) | **GET** /health/ready | 
+[*PredictionsApi*](doc/PredictionsApi.md) | [**myPredictionsControllerListV1**](doc/PredictionsApi.md#mypredictionscontrollerlistv1) | **GET** /v1/me/predictions | 
 [*PredictionsApi*](doc/PredictionsApi.md) | [**predictionWeekControllerGetWeekV1**](doc/PredictionsApi.md#predictionweekcontrollergetweekv1) | **GET** /v1/prediction-week | 
 [*PredictionsApi*](doc/PredictionsApi.md) | [**predictionsControllerGetOwnV1**](doc/PredictionsApi.md#predictionscontrollergetownv1) | **GET** /v1/matches/{matchId}/prediction | 
 [*PredictionsApi*](doc/PredictionsApi.md) | [**predictionsControllerSubmitV1**](doc/PredictionsApi.md#predictionscontrollersubmitv1) | **PUT** /v1/matches/{matchId}/prediction | 
@@ -180,6 +181,8 @@ Class | Method | HTTP request | Description
  - [MeDto](doc/MeDto.md)
  - [MeetingDto](doc/MeetingDto.md)
  - [MotmPlayerDto](doc/MotmPlayerDto.md)
+ - [MyPredictionItemDto](doc/MyPredictionItemDto.md)
+ - [MyPredictionPageDto](doc/MyPredictionPageDto.md)
  - [MyRankDto](doc/MyRankDto.md)
  - [PenaltiesDto](doc/PenaltiesDto.md)
  - [PlayStateBattleDto](doc/PlayStateBattleDto.md)
