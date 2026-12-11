@@ -302,9 +302,8 @@ export class RoomService implements OnApplicationBootstrap, BeforeApplicationShu
     if (refusal) return refuse(refusal);
     if (isMemberOfRoom(factsOf(room), userId)) return room;
     // A block with any member looks exactly like a wrong code (03 §3.4 step 3).
-    for (const member of room.members) {
-      if (await this.social.isBlocked(userId, member.userId)) return refuse('ROOM_NOT_FOUND');
-    }
+    const blockedPairs = await this.social.findBlockedPairs([userId, ...room.members.map((member) => member.userId)]);
+    if (blockedPairs.some((pair) => pair.includes(userId))) return refuse('ROOM_NOT_FOUND');
     await this.rooms.saveMemberJoined(roomId, userId, now);
     await this.invites.acceptPendingInvitesOfRoom(roomId, userId, now);
     await this.rooms.updateRoom(roomId, { activityAt: now, expiresAt: this.idleDeadlineFrom(now) });

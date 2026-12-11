@@ -148,6 +148,20 @@ export class PrismaSocialRepository implements SocialRepository {
     return rows.map(({ userLowId, userHighId }) => (userLowId === userId ? userHighId : userLowId));
   }
 
+  async findFriendIdsAmong(userId: string, candidateIds: readonly string[]): Promise<string[]> {
+    if (candidateIds.length === 0) return [];
+    const rows = await this.txHost.tx.friendship.findMany({
+      where: {
+        OR: [
+          { userLowId: userId, userHighId: { in: [...candidateIds] } },
+          { userHighId: userId, userLowId: { in: [...candidateIds] } },
+        ],
+      },
+      select: { userLowId: true, userHighId: true },
+    });
+    return rows.map(({ userLowId, userHighId }) => (userLowId === userId ? userHighId : userLowId));
+  }
+
   async listPendingRequests(
     userId: string,
     direction: 'incoming' | 'outgoing',
