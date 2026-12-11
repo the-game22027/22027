@@ -2262,6 +2262,22 @@
       }
     }
   },
+  "predictionsTierExactScore": "exact score",
+  "@predictionsTierExactScore": {
+    "description": "Reason after the points on a finished match card (MatchCard artboard, DEC-01)."
+  },
+  "predictionsTierWinnerAndGoalDifference": "right winner and margin",
+  "@predictionsTierWinnerAndGoalDifference": {
+    "description": "Reason after the points on a finished match card (MatchCard artboard, DEC-01)."
+  },
+  "predictionsTierWinnerOnly": "right winner",
+  "@predictionsTierWinnerOnly": {
+    "description": "Reason after the points on a finished match card (MatchCard artboard, DEC-01)."
+  },
+  "predictionsTierWrong": "missed",
+  "@predictionsTierWrong": {
+    "description": "Reason after the points on a finished match card (MatchCard artboard, DEC-01)."
+  },
   "predictionsYourPickLabel": "Your pick: {outcome}",
   "@predictionsYourPickLabel": {
     "description": "Predictions (Carbon's predictions block, screens-plan §4).",

@@ -40,12 +40,33 @@ String buildMatchCardFooter({
       final count? => l10n.matchesLiveFriendsPredictedFooter(pick, count),
       null => pick,
     },
-    PredictionPhase.finished => switch (own?.points) {
-      // Isolated so the score and the points never swap places in Arabic.
-      final points? =>
-        '\u2068$pick\u2069 · \u2068${l10n.predictionsPointsEarnedPill(points)}\u2069',
-      null => l10n.matchesFooterPointsPending(pick),
-    },
+    PredictionPhase.finished => _finishedFooter(pick, own, l10n),
   };
   return own?.isDouble ?? false ? '$line · ${l10n.predictionsDoubleTag}' : line;
 }
+
+String _finishedFooter(
+  String pick,
+  HubOwnPrediction? own,
+  AppLocalizations l10n,
+) {
+  final points = own?.points;
+  if (points == null) return l10n.matchesFooterPointsPending(pick);
+  final reason = predictionTierReason(l10n, own?.explanation);
+  final pointsLine = reason == null
+      ? l10n.predictionsPointsEarnedPill(points)
+      : '${l10n.predictionsPointsEarnedPill(points)} ($reason)';
+  // Isolated so the score and the points never swap places in Arabic.
+  return '\u2068$pick\u2069 · \u2068$pointsLine\u2069';
+}
+
+/// The server's tier (DEC-01) as the reason the artboard shows after the points; unknown gives none.
+String? predictionTierReason(AppLocalizations l10n, String? tier) =>
+    switch (tier) {
+      'EXACT_SCORE' => l10n.predictionsTierExactScore,
+      'WINNER_AND_GOAL_DIFFERENCE' =>
+        l10n.predictionsTierWinnerAndGoalDifference,
+      'WINNER_ONLY' => l10n.predictionsTierWinnerOnly,
+      'WRONG' => l10n.predictionsTierWrong,
+      _ => null,
+    };

@@ -99,6 +99,8 @@ HubOwnPrediction? convertHubOwnPrediction(PredictionDto dto) {
         homeGoals: home.toInt(),
         awayGoals: away.toInt(),
         isLocked: dto.locked,
+        points: dto.score?.points.toInt(),
+        explanation: dto.score?.tier.value,
         motmPlayerId: motmPlayerId,
         isDouble: dto.isDouble,
       );
