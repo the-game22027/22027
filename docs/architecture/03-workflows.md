@@ -150,6 +150,19 @@ Rules (decided): exact score 10, right winner and goal difference 4, right winne
 - **API:** the prediction returned by `GET /v1/matches/{id}/prediction` and the prediction week gains `score: { points, breakdown: { tier, scorePoints, motmPoints, isDouble }, ruleSetVersion } | null`.
 - **Not in P3.2:** voiding and carry-over (P3.3, DEC-24), `GET /v1/me/predictions` history (P3.3), rescoring after a rule set change, `MatchEndTimeCorrected` moving points to another period.
 
+### 1.8 What P3.3 builds: voiding and the prediction history (design 2026-12-11)
+
+Rules (DEC-24, decided; N = 7 days): keep predictions when the kickoff moves; carry them over when a postponed or abandoned match is rescheduled; void them when the match is cancelled, or when it is still `POSTPONED` or `ABANDONED` N days after its kickoff.
+
+- **What voiding does.** In one transaction per page of 1,000: the predictions become `VOID`, and the points facade `VoidPredictionPoints` supersedes every current ledger entry of those predictions (`PREDICTION_SCORE`, `PREDICTION_MOTM`) and writes `PointsRecorded` for the affected users, so the boards drop the points. A voided prediction keeps its picks and revisions (history), shows `status: "VOID"` and `score: null`. Voiding twice changes nothing.
+- **When.** `MatchCancelled` → the `predictions` queue voids the match at once (subscriber `predictions.void-cancelled-match`). An hourly worker job `predictions.void-stale-matches` finds matches with `status IN ('POSTPONED','ABANDONED') AND kickoff_at < now() - interval N days` that still have `ACTIVE` predictions and voids them (N from config `PREDICTION_VOID_AFTER_DAYS`, default 7; the database clock decides, ADR-0009). The match's `kickoff_at` is the kickoff it was postponed or abandoned from; a rescheduled match is `SCHEDULED` again and never matches.
+- **Carry-over needs no code.** A rescheduled match is `SCHEDULED` with a new `kickoff_at`, so the existing lock rule (03 §1.1) reopens editing until the new kickoff, and scoring runs on its `MatchFinished` as usual.
+- **A voided prediction can be submitted again** if the match becomes predictable later (rescheduled after the N days): the submit's conditional upsert sets `status = 'ACTIVE'` and adds a revision.
+- **The weekly double on a voided match** stays where it is and earns nothing; moving it after a void is not decided (`TODO(DEC-104)`).
+- **Scoring and voiding race:** both take the per-match advisory lock of 03 §1.7 (`predictions:score:{matchId}`), and scoring only reads `ACTIVE` predictions, so a match is never scored and voided at the same time, and a late `MatchFinished` for a voided match scores nothing.
+- **History API:** `GET /v1/me/predictions?status=upcoming|settled&limit=&cursor=` (API.md §6.4). `upcoming`: `ACTIVE` predictions of matches not finished yet, kickoff ascending. `settled`: predictions of finished matches and `VOID` ones, kickoff descending. Each item is the match summary plus the prediction (`PredictionDto` with `score`). Keyset cursor on `(kickoff_at, prediction id)`; one query per page with the lateral score join of 03 §1.7, reading at most `limit + 1` rows of one user (index `predictions(user_id, match_id)` from the unique key; add `matches(kickoff_at)` only if EXPLAIN asks for it).
+- **Not in P3.3:** notifications about a voided match, moving the double after a void.
+
 ## 2. MOTM workflow
 
 ### 2.1 Poll state machine
