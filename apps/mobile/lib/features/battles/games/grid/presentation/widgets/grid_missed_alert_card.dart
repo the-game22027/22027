@@ -29,17 +29,24 @@ class GridMissedAlertCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final who = miss.participantId == youId ? l10n.battleYou : rivalName;
+    final isMine = miss.participantId == youId;
     final answerName = miss.answer?.name;
-    final headline = miss.wasSkipped
-        ? l10n.gridMissSkippedHeadline(who)
-        : miss.hasTimedOut
-        ? l10n.gridMissTimeoutHeadline(who)
-        : answerName != null
-        ? (miss.participantId == youId
-              ? l10n.gridMyMissHeadline(answerName)
-              : l10n.gridMissHeadline(rivalName, answerName))
-        : l10n.gridMissSkippedHeadline(who);
+    // My own miss is told in the second person («خلص وقتك»), never «… على انت».
+    final headline = switch ((isMine, answerName)) {
+      _ when miss.hasTimedOut && !miss.wasSkipped =>
+        isMine
+            ? l10n.gridMyTimeoutHeadline
+            : l10n.gridMissTimeoutHeadline(rivalName),
+      (true, final answer?) when !miss.wasSkipped => l10n.gridMyMissHeadline(
+        answer,
+      ),
+      (false, final answer?) when !miss.wasSkipped => l10n.gridMissHeadline(
+        rivalName,
+        answer,
+      ),
+      (true, _) => l10n.gridMySkippedHeadline,
+      (false, _) => l10n.gridMissSkippedHeadline(rivalName),
+    };
 
     final cell = miss.cell;
     final hasCellNames =

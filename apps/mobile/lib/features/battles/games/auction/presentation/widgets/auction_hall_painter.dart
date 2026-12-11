@@ -24,7 +24,6 @@ class AuctionHallPainter extends CustomPainter {
     );
     glow(space.rect(-120, -180, 630, 480), look.topGlow);
     glow(space.rect(-60, 240, 510, 420), look.stageGlow);
-    _paintTicker(canvas, space, 108, 22, withBars: true);
     final grid = _stroke(space, 1, look.boardGrid);
     for (final x in const <double>[65, 130, 195, 260, 325]) {
       canvas.drawLine(space.point(x, 130), space.point(x, 760), grid);
@@ -41,7 +40,7 @@ class AuctionHallPainter extends CustomPainter {
       );
     }
     _paintPodium(canvas, space);
-    _paintTicker(canvas, space, 742, 18, withBars: false);
+    _paintTicker(canvas, space, 742, 18);
     final tint = look.tint;
     if (tint != null && tint.a > 0) {
       canvas.drawRect(Offset.zero & size, Paint()..color = tint);
@@ -67,27 +66,14 @@ class AuctionHallPainter extends CustomPainter {
     Canvas canvas,
     DesignSpace space,
     double top,
-    double height, {
-    required bool withBars,
-  }) {
+    double height,
+  ) {
     final band = space.rect(0, top, 390, height);
     canvas.drawRect(band, Paint()..color = look.tickerFill);
     final edge = _stroke(space, 1, look.tickerEdge);
     canvas
       ..drawLine(band.topLeft, band.topRight, edge)
       ..drawLine(band.bottomLeft, band.bottomRight, edge);
-    if (!withBars) return;
-    // Eight bars spread evenly across the band (`justify-content: space-around`).
-    for (var bar = 0; bar < 8; bar++) {
-      final centerX = 390 / 8 * (bar + 0.5);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          space.rect(centerX - 12, top + 9.5, 24, 3),
-          Radius.circular(space.length(2)),
-        ),
-        Paint()..color = look.tickerBar,
-      );
-    }
   }
 
   void _paintPodium(Canvas canvas, DesignSpace space) {

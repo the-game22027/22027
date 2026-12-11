@@ -99,11 +99,6 @@ class TacticsBoardPainter extends CustomPainter {
         chalk,
       );
 
-    final topLine = Path()
-      ..moveTo(space.x(20), space.y(40))
-      ..lineTo(space.x(370), space.y(40));
-    _paintDashed(canvas, topLine, chalk, space.length(2), space.length(10));
-
     final mePaint = Paint()..color = look.me;
     final rivalPaint = Paint()..color = look.rival;
     final tokenRadius = space.length(7);
