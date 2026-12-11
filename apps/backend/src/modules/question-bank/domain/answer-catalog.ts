@@ -11,6 +11,8 @@ export interface CatalogEntity {
   searchForms: string[];
   /** Single words of the names, with how many entities of the same kind have them (ADR-0021). */
   nameWords: NameWord[];
+  /** Crest or flag of a club, national team or country; absent for other kinds. */
+  logoUrl?: string;
 }
 
 export interface NameWord {

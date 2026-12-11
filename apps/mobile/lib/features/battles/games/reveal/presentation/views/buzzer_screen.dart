@@ -3,40 +3,114 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:the_game/core/design/worlds/studio_world.dart';
 import 'package:the_game/core/design/worlds/world_look.dart';
+import 'package:the_game/features/battles/engine/domain/models/battle_command_result.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
-import 'package:the_game/features/battles/engine/presentation/widgets/answer_bar.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_of_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/feedback_haptics.dart';
 import 'package:the_game/features/battles/games/reveal/domain/models/reveal_round.dart';
 import 'package:the_game/features/battles/games/reveal/presentation/actions/reveal_actions.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/view_models/buzzer_feedback.dart';
 import 'package:the_game/features/battles/games/reveal/presentation/view_models/buzzer_moment.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_answer_bar_slot.dart';
 import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_live_body.dart';
 import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_result_body.dart';
-import 'package:the_game/l10n/generated/app_localizations.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_round_memory.dart';
 
 /// البازر (artboards on the buzzer page): clues appear one by one, the first to buzz answers.
-/// Every state comes from the server's events; the app only sends the buzz and the answer.
-class BuzzerScreen extends ConsumerWidget {
+/// Every state comes from the server's events; the app only sends the buzz and the answer, and
+/// keeps one thing of its own: my press waiting for the server's word.
+class BuzzerScreen extends ConsumerStatefulWidget {
   const BuzzerScreen({required this.battle, super.key});
 
   final BattleState battle;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BuzzerScreen> createState() => _BuzzerScreenState();
+}
+
+class _BuzzerScreenState extends ConsumerState<BuzzerScreen> {
+  int? _pressRoundNo;
+  BuzzPressStatus _pressStatus = BuzzPressStatus.idle;
+
+  BuzzPressStatus _findPressStatusIn(RevealRound? round) =>
+      round != null && round.roundNo == _pressRoundNo
+      ? _pressStatus
+      : BuzzPressStatus.idle;
+
+  void _changePressStatus(RevealRound? round, BuzzPressStatus status) {
+    _pressRoundNo = round?.roundNo;
+    _pressStatus = status;
+  }
+
+  @override
+  void didUpdateWidget(BuzzerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final before = findBuzzerMoment(oldWidget.battle);
+    final after = findBuzzerMoment(widget.battle);
+    final round = findLiveRound(after);
+    final feedback = findBuzzerFeedback(
+      before: before,
+      after: after,
+      pressStatus: _findPressStatusIn(round),
+    );
+    switch (feedback) {
+      case BuzzerFeedback.myBuzz:
+        playSlamHaptic();
+        _changePressStatus(round, BuzzPressStatus.idle);
+      case BuzzerFeedback.rivalBuzz:
+        playThudHaptic();
+      case BuzzerFeedback.lostTheRace:
+        playNoHaptic();
+        _changePressStatus(round, BuzzPressStatus.lostTheRace);
+      case BuzzerFeedback.myWrong:
+        playNoHaptic();
+      case null:
+        break;
+    }
+    // The rival answered wrong: the buzzer is free for me again.
+    if (before is BuzzerRivalAnswering && after is BuzzerRevealing) {
+      _changePressStatus(round, BuzzPressStatus.idle);
+    }
+  }
+
+  Future<void> _buzz(RevealRound round) async {
+    if (_findPressStatusIn(round) != BuzzPressStatus.idle) return;
+    setState(() => _changePressStatus(round, BuzzPressStatus.waitingForServer));
+    final result = await ref.read(battleSessionProvider.notifier).reveal.buzz();
+    final isStillWaiting =
+        mounted &&
+        _findPressStatusIn(round) == BuzzPressStatus.waitingForServer;
+    // Accepted: keep waiting, `round:buzzed` names the holder.
+    if (!isStillWaiting || result is! BattleCommandRejected) return;
+    final hasLostTheRace = result.code == 'BUZZ_TAKEN';
+    if (hasLostTheRace) playNoHaptic();
+    setState(
+      () => _changePressStatus(
+        round,
+        hasLostTheRace ? BuzzPressStatus.lostTheRace : BuzzPressStatus.idle,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final battle = widget.battle;
     final moment = findBuzzerMoment(battle);
-    final studioMode = switch (moment) {
-      BuzzerAnswering() => StudioMode.buzz,
-      BuzzerLockedOut() => StudioMode.wrong,
-      BuzzerRevealing(:final rivalWrongAnswer?)
-          when rivalWrongAnswer.participantId != '' =>
-        StudioMode.wrong,
-      BuzzerRoundOver(didIWin: true) => StudioMode.win,
-      _ => StudioMode.play,
-    };
+    final round = findLiveRound(moment);
+    if (round != null) {
+      rememberAnswerKindOfRound(context, battle.battleId, round);
+    }
     return BattleScaffold(
       world: StudioWorld(
-        mode: studioMode,
+        mode: switch (moment) {
+          BuzzerAnswering() => StudioMode.buzz,
+          BuzzerLockedOut() ||
+          BuzzerRevealing(rivalWrongAnswer: _?) => StudioMode.wrong,
+          BuzzerRoundOver(didIWin: true) => StudioMode.win,
+          _ => StudioMode.play,
+        },
         presence: moment is BuzzerAnswering
             ? WorldPresence.faint
             : WorldPresence.full,
@@ -44,49 +118,16 @@ class BuzzerScreen extends ConsumerWidget {
       bar: BattleBarOfState(battle: battle),
       body: switch (moment) {
         BuzzerRoundOver() => BuzzerResultBody(battle: battle, moment: moment),
-        BuzzerWaiting() => const SizedBox.shrink(),
-        _ => BuzzerLiveBody(battle: battle, moment: moment),
+        _ when round != null => BuzzerLiveBody(
+          battle: battle,
+          moment: moment,
+          round: round,
+          pressStatus: _findPressStatusIn(round),
+          onBuzz: () => _buzz(round),
+        ),
+        _ => const SizedBox.shrink(),
       },
-      answerBar: moment is BuzzerAnswering
-          ? _BuzzerAnswerBar(round: moment.round, battle: battle)
-          : null,
-    );
-  }
-}
-
-class _BuzzerAnswerBar extends ConsumerWidget {
-  const _BuzzerAnswerBar({required this.round, required this.battle});
-
-  final RevealRound round;
-  final BattleState battle;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final expectsNumber = round.answerKind?.expectsNumber ?? false;
-    final windowMs = battle
-        .publicConfig[round.isFinalWindow ? 'finalWindowMs' : 'answerWindowMs'];
-    final actions = ref.read(battleSessionProvider.notifier).reveal;
-    return AnswerBar(
-      prompt: switch (round.answerKind?.code) {
-        'PLAYER' => l10n.battleBuzzerPromptPlayer,
-        'NUMBER' => l10n.battleBuzzerPromptNumber,
-        _ => l10n.battleBuzzerPromptAny,
-      },
-      placeholder: l10n.battleBuzzerAnswerPlaceholder,
-      sendLabel: l10n.battleBuzzerSend,
-      deadline: round.answerDeadlineAt,
-      totalTime: windowMs is num
-          ? Duration(milliseconds: windowMs.toInt())
-          : null,
-      onSubmitted: (text) {
-        final number = num.tryParse(text.trim());
-        if (expectsNumber && number != null) {
-          actions.answerWithNumber(number);
-        } else {
-          actions.answerWithText(text);
-        }
-      },
+      answerBar: BuzzerAnswerBarSlot(battle: battle, moment: moment),
     );
   }
 }

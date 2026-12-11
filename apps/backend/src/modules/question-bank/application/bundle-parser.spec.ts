@@ -145,6 +145,35 @@ describe('parseBundle with game content and a catalog', () => {
     expect(catalog.map((entity) => entity.nameWords)).toEqual([nameWords, []]);
   });
 
+  describe('logoUrl', () => {
+    const parseWithLogo = (kind: string, logoUrl?: unknown) =>
+      withCatalog([careerLine()], [catalogLine('wikidata:Q1', kind, logoUrl === undefined ? {} : { logoUrl })]);
+
+    it('reads an https logo on a club, and none on a line without it', () => {
+      const url = 'https://upload.wikimedia.org/crest.svg';
+      expect(parseBundle(parseWithLogo('CLUB', url)).catalog[0]?.logoUrl).toBe(url);
+      expect(parseBundle(parseWithLogo('CLUB')).catalog[0]?.logoUrl).toBeUndefined();
+    });
+
+    it('refuses an http logo', () => {
+      expect(problemsOf(parseWithLogo('CLUB', 'http://example.com/a.svg'))).toContain(
+        'logoUrl must be an https:// URL',
+      );
+    });
+
+    it('refuses a logo over 500 characters', () => {
+      expect(problemsOf(parseWithLogo('CLUB', `https://example.com/${'a'.repeat(490)}`))).toContain(
+        'logoUrl must be at most 500 characters',
+      );
+    });
+
+    it('refuses a logo on a player', () => {
+      expect(problemsOf(parseWithLogo('PLAYER', 'https://example.com/a.svg'))).toContain(
+        'logoUrl is only allowed on CLUB, NATIONAL_TEAM and COUNTRY entities',
+      );
+    });
+  });
+
   it('reports problems inside the game content with their path', () => {
     expect(problemsOf(files([careerLine({ player: 'not a ref' })]))).toContain('line 1: content.player');
   });

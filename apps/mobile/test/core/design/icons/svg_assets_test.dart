@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Rules for every SVG we ship (tool/svg/README.md), icons and worlds alike.
 void main() {
   final files = [
-    for (final folder in ['assets/icons', 'assets/worlds'])
+    for (final folder in ['assets/icons', 'assets/worlds', 'assets/leagues'])
       if (Directory(folder).existsSync())
         for (final file in Directory(folder).listSync())
           if (file is File && file.path.endsWith('.svg')) file,

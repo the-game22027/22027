@@ -27,8 +27,14 @@ MOBILE = HERE.parent.parent
 CANVAS = MOBILE.parent.parent / "design" / "preview" / "project"
 ICONS_OUT = MOBILE / "assets" / "icons"
 NAMES_FILE = HERE / "icon_names.json"
-# Lucide icons are copied by hand (tool/svg/README.md), never overwritten or removed by this script.
+# Icons copied by hand (tool/svg/README.md) are never overwritten or removed by this script.
 LUCIDE_MARKER = "<!-- lucide "
+# Hand-drawn icons that are not on the canvas (`<!-- drawn by us … -->`).
+DRAWN_MARKER = "<!-- drawn "
+
+
+def _kept_by_hand(markup: str) -> bool:
+    return LUCIDE_MARKER in markup or DRAWN_MARKER in markup
 
 SVG_BLOCK = re.compile(r"<svg\b[^>]*>.*?</svg>", re.S)
 PLACEHOLDER = re.compile(r"\{\{[^}]*\}\}")
@@ -204,7 +210,11 @@ def main():
 
     ICONS_OUT.mkdir(parents=True, exist_ok=True)
     existing = {p.stem: p for p in ICONS_OUT.glob("*.svg")}
-    stale = [n for n, p in existing.items() if n not in wanted and LUCIDE_MARKER not in p.read_text(encoding="utf8")]
+    stale = [
+        n
+        for n, p in existing.items()
+        if n not in wanted and not _kept_by_hand(p.read_text(encoding="utf8"))
+    ]
     changed = [n for n, text in wanted.items() if n not in existing or existing[n].read_text(encoding="utf8") != text]
 
     print(f"{'icon':28} artboards")

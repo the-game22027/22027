@@ -12,6 +12,7 @@ import psycopg
 
 from kb.name_cleaning import EntityNames, load_clean_entity_names
 from kb.normalize import matching_form_of_name
+from kb.team_logos import add_logo_urls, load_team_logo_lookup
 
 CATALOG_KINDS = ("PLAYER", "CLUB", "COUNTRY")
 # Shorter words never count alone as an answer (ADR-0021).
@@ -58,6 +59,8 @@ def load_catalog_entries(
         entry["search"] = search_forms_of_entry(entry)
         complete.append(entry)
     add_name_words(complete)
+    for warning in add_logo_urls(complete, load_team_logo_lookup(connection)):
+        print(warning)
     return complete
 
 

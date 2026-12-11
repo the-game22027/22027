@@ -19,6 +19,7 @@ class AnswerBar extends StatefulWidget {
     this.accent = NightMatchColors.accent,
     this.skipLabel,
     this.onSkip,
+    this.autofocus = false,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class AnswerBar extends StatefulWidget {
   final Color accent;
   final String? skipLabel;
   final VoidCallback? onSkip;
+
+  /// Opens the keyboard as soon as the bar shows: البازر's answer window is a few seconds.
+  final bool autofocus;
 
   @override
   State<AnswerBar> createState() => _AnswerBarState();
@@ -94,6 +98,7 @@ class _AnswerBarState extends State<AnswerBar> {
               child: TextField(
                 controller: _controller,
                 enabled: widget.isEnabled,
+                autofocus: widget.autofocus,
                 autocorrect: false,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _send(),

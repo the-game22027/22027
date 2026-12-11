@@ -86,3 +86,22 @@ BuzzerMoment findBuzzerMoment(BattleState battle) {
   }
   return const BuzzerWaiting();
 }
+
+/// The round being played in [moment], or null between rounds.
+RevealRound? findLiveRound(BuzzerMoment moment) => switch (moment) {
+  BuzzerRevealing(:final round) ||
+  BuzzerAnswering(:final round) ||
+  BuzzerRivalAnswering(:final round) ||
+  BuzzerLockedOut(:final round) => round,
+  BuzzerRoundOver() || BuzzerWaiting() => null,
+};
+
+/// Whether the reveal is running, stopped by a buzz, or going on after a wrong answer.
+enum BuzzerRevealFlow { running, paused, goingOn }
+
+BuzzerRevealFlow findRevealFlowOf(BuzzerMoment moment) => switch (moment) {
+  BuzzerRevealing(rivalWrongAnswer: _?) ||
+  BuzzerLockedOut() => BuzzerRevealFlow.goingOn,
+  BuzzerAnswering() || BuzzerRivalAnswering() => BuzzerRevealFlow.paused,
+  _ => BuzzerRevealFlow.running,
+};

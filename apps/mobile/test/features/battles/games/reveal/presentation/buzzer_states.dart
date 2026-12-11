@@ -7,15 +7,7 @@ import 'package:the_game/features/battles/engine/domain/reducers/battle_reducer.
 
 import '../../../support/battle_fixtures.dart';
 import '../../../support/battle_state_helpers.dart';
-
-const _clues = [
-  'مين اللاعب',
-  'اللي سجّل',
-  'هاتريك',
-  'في نهائي',
-  'كأس العالم',
-  'سنة 1966؟',
-];
+import 'buzzer_sample_clues.dart';
 
 BattleState _found() => createBattleStateFromFound(
   event('battle:found', 1, buzzerFoundData()) as BattleFound,
@@ -24,7 +16,7 @@ BattleState _found() => createBattleStateFromFound(
 /// One server event as the socket delivers it: its type and data.
 typedef RawEvent = (String type, int seq, Map<String, Object?> data);
 
-BattleState _stateOf(List<RawEvent> events) => applyAll(_found(), [
+BattleState stateOf(List<RawEvent> events) => applyAll(_found(), [
   for (final (type, seq, data) in events) event(type, seq, data),
 ]);
 
@@ -39,12 +31,17 @@ Map<String, Object?> buzzerFoundData() => {
     'betweenRoundsMs': 3000,
     'answerWindowMs': 8000,
     'finalWindowMs': 5000,
+    'revealIntervalMs': 1800,
   },
   'readyDeadlineAt': '2026-11-12T10:00:10.000Z',
 };
 
-/// Round 1 started with [shown] clues out.
-List<RawEvent> revealingEvents({int shown = 3}) => [
+/// Round 1 started with [shown] of [clues] out.
+List<RawEvent> revealingEvents({
+  int shown = 3,
+  List<String> clues = hurstClues,
+  String answerKind = 'PLAYER',
+}) => [
   (
     'battle:started',
     2,
@@ -59,50 +56,58 @@ List<RawEvent> revealingEvents({int shown = 3}) => [
     {
       'roundNo': 1,
       'gameType': 'BUZZER',
-      'answerKind': 'PLAYER',
-      'stepCount': 6,
+      'answerKind': answerKind,
+      'stepCount': clues.length,
     },
   ),
-  for (var index = 1; index <= shown; index++)
-    (
-      'round:clue',
-      3 + index,
-      {
-        'roundNo': 1,
-        'index': index,
-        'clue': _clues[index - 1],
-        'nextClueAt': '2026-11-12T10:00:30.000Z',
-        'pointsIfCorrect': 10 + 2 * (6 - index),
-      },
-    ),
+  for (var index = 1; index <= shown; index++) clueEvent(index, clues: clues),
 ];
+
+/// `round:clue` [index] (1-based) of round 1, worth 10 + 2 per step still hidden.
+RawEvent clueEvent(int index, {List<String> clues = hurstClues}) => (
+  'round:clue',
+  3 + index,
+  {
+    'roundNo': 1,
+    'index': index,
+    'clue': clues[index - 1],
+    'nextClueAt': '2026-11-12T10:00:30.000Z',
+    'pointsIfCorrect': 10 + 2 * (clues.length - index),
+  },
+);
+
+/// `round:buzzed` of round 1 for [participantId], after three clues.
+RawEvent buzzedEvent(String participantId) => (
+  'round:buzzed',
+  7,
+  {
+    'roundNo': 1,
+    'participantId': participantId,
+    'answerDeadlineAt': '2026-11-12T10:00:06.000Z',
+  },
+);
 
 List<RawEvent> buzzedEvents(String participantId) => [
   ...revealingEvents(),
-  (
-    'round:buzzed',
-    7,
-    {
-      'roundNo': 1,
-      'participantId': participantId,
-      'answerDeadlineAt': '2026-11-12T10:00:06.000Z',
-    },
-  ),
+  buzzedEvent(participantId),
 ];
+
+/// `round:wrong` of [participantId]: they said Pelé.
+RawEvent wrongEvent(String participantId) => (
+  'round:wrong',
+  8,
+  {
+    'roundNo': 1,
+    'participantId': participantId,
+    'timedOut': false,
+    'answer': {'entityId': 'e-pele', 'name': 'بيليه'},
+  },
+);
 
 /// [participantId] buzzed, said Pelé, and the reveal went on to a fourth clue.
 List<RawEvent> wrongEvents(String participantId) => [
   ...buzzedEvents(participantId),
-  (
-    'round:wrong',
-    8,
-    {
-      'roundNo': 1,
-      'participantId': participantId,
-      'timedOut': false,
-      'answer': {'entityId': 'e-pele', 'name': 'بيليه'},
-    },
-  ),
+  wrongEvent(participantId),
   (
     'round:resumed',
     9,
@@ -114,44 +119,16 @@ List<RawEvent> wrongEvents(String participantId) => [
     {
       'roundNo': 1,
       'index': 4,
-      'clue': _clues[3],
+      'clue': hurstClues[3],
       'nextClueAt': '2026-11-12T10:00:30.000Z',
       'pointsIfCorrect': 14,
     },
   ),
 ];
 
-/// Round 1 over: [winners] got it with the server's [points].
-BattleState roundOver({
-  List<String> winners = const ['p-human'],
-  Map<String, int> points = const {'p-human': 16},
-}) => _stateOf([
-  ...revealingEvents(),
-  (
-    'round:result',
-    7,
-    {
-      'roundNo': 1,
-      'questionId': 'q-1',
-      'winnerParticipantIds': winners,
-      'reveal': {
-        'steps': _clues,
-        'answer': {'entityId': 'e-hurst', 'name': 'جيف هيرست'},
-      },
-      'points': [
-        for (final entry in points.entries)
-          {'participantId': entry.key, 'points': entry.value},
-      ],
-      'scores': [
-        {'participantId': 'p-human', 'score': points['p-human'] ?? 0},
-        {'participantId': 'p-bot', 'score': points['p-bot'] ?? 0},
-      ],
-    },
-  ),
-]);
-
-BattleState revealingBuzzer() => _stateOf(revealingEvents());
+BattleState revealingBuzzer({int shown = 3, List<String> clues = hurstClues}) =>
+    stateOf(revealingEvents(shown: shown, clues: clues));
 BattleState buzzedBy(String participantId) =>
-    _stateOf(buzzedEvents(participantId));
+    stateOf(buzzedEvents(participantId));
 BattleState wrongBy(String participantId) =>
-    _stateOf(wrongEvents(participantId));
+    stateOf(wrongEvents(participantId));

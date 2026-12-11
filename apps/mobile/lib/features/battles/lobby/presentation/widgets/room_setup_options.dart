@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:the_game/core/design/components/match_buttons.dart';
-import 'package:the_game/core/design/components/segmented_tabs.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_draft.dart';
+import 'package:the_game/features/battles/lobby/presentation/widgets/match_level_tiles.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_length_picker.dart';
 import 'package:the_game/features/battles/lobby/presentation/widgets/room_setup_section.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
@@ -51,16 +51,7 @@ class RoomSetupOptions extends StatelessWidget {
         const SizedBox(height: MatchSpacing.medium),
         RoomSetupSection(
           title: l10n.roomSetupLevelTitle,
-          child: SegmentedTabs<RoomDifficultyLevel>(
-            options: [
-              (RoomDifficultyLevel.mixed, l10n.roomLevelMixed),
-              (RoomDifficultyLevel.easy, l10n.roomLevelEasy),
-              (RoomDifficultyLevel.medium, l10n.roomLevelMedium),
-              (RoomDifficultyLevel.hard, l10n.roomLevelHard),
-            ],
-            selected: draft.level,
-            onSelected: onPickLevel,
-          ),
+          child: MatchLevelTiles(selected: draft.level, onPick: onPickLevel),
         ),
         const SizedBox(height: MatchSpacing.medium),
         AccentButton(

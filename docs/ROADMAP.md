@@ -250,6 +250,7 @@ Each mobile phase starts once the backend phase it consumes is merged. The API c
 ### M3 — Quiz battles UI (after P6) — CORE
 - Socket client per `WEBSOCKET.md`: matchmaking screen with bot fallback, battle screen with server-synced countdown, round results, placements, bot label, reconnect and resync, `GET /me/play-state` resume.
 - **Exit:** two devices play a full battle; airplane mode for 5 seconds mid-round recovers via resync; a bot battle shows the bot badge.
+- **Games UX pass (product owner, 2026-12-11, branch `feat/m2-games-ux`, `docs/design/games-ux-pass.md`):** one game per pass. Pass 1: the screens every battle shares (the «نكمل» hold strip and its text bug, a mirrored top bar, the commentator, match found), البازر (smooth question flow, buzzer press, right and wrong feedback, club crests in answers), and the setup and lobby screens (competition logos, level icons, matchday lobby). The next pass takes the next game.
 
 ### M4 — Friends and private rooms (after P7 + P8)
 - User search, friend requests, blocks, friends' predictions; create room, share code, lobby, host start, rematch.

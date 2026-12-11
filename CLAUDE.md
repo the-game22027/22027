@@ -162,6 +162,7 @@ Question bank (from `apps/backend`; available in every environment, not only dev
 
 ```bash
 npm run cli -- questions:import ../../data/bundles/dev-0001   # validate + import a bundle; re-import is a no-op
+npm run cli -- questions:import ../../data/bundles/dev-0027   # dev-0026 plus `logoUrl` (crest or flag) on club and country catalog lines, sent with every EntityRef (07 §5.4, §5.11); run prisma:deploy first (answer_entities.logo_url); then questions:publish dev-0027 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0026   # dev-0025 rebuilt after the H1 data fixes: UCL winners 2014-2025, footballers only, clean Arabic names and aliases, stub fame capped, World Cup players linked through redirects and kb_overrides/fjelstul_players.csv; run `kb ingest:matches` before rebuilding; then questions:publish dev-0026 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0025   # dev-0024 plus the ONE_TWO links from finals (won together, beat / lost to, scored for / against, 08 §15.4); run prisma:deploy first (nine new pass types); then questions:publish dev-0025 --include-drafts
 npm run cli -- questions:import ../../data/bundles/dev-0024   # dev-0023 plus each FORGED bench player's line (`benchLines`): a starter is swapped only within his line (08 §26.3); then questions:publish dev-0024 --include-drafts
@@ -199,7 +200,8 @@ python3 -m venv .venv && .venv/bin/pip install 'psycopg[binary]>=3.2' pytest ruf
 .venv/bin/python -m kb sources:fetch                             # D.3a: download config/sources.toml files into raw_downloads/ and load raw.*; --source <id>, --refresh
 .venv/bin/python -m kb link                                      # D.3b: source ids → Wikidata entities (core.entity_xref); --source transfermarkt|fjelstul; run again after every ingest; unlinked ids → .out/link-review-<source>.csv
 .venv/bin/python -m kb ingest:matches                            # D.3c/d: claims → core.match (resolved results), core.goal and core.lineup_slot (Transfermarkt, then Fjelstul World Cup lineups), offline; rerun after ingest or link
-.venv/bin/python -m kb logos:fetch                               # 07 §5.11: the logo of every team of core.match (a club's P154, a national team's flag) into core.team_logo; kb_overrides/team_logos.csv fills a missing one by hand; --refresh
+.venv/bin/python -m kb logos:fetch                               # 07 §5.11: the logo of every team of core.match and of every catalog club and country (a club's P154, a national team's or country's flag) into core.team_logo; kb_overrides/team_logos.csv fills a missing one by hand; --refresh
+.venv/bin/python -m kb logos:overrides --from-wikipedia --bundle bundles/dev-0027 [--min-popularity 60] [--dry-run]   # clubs still without a logo that are answers in the bundle or popular: the logo from their English Wikipedia article (page image, else the infobox) appended to kb_overrides/team_logos.csv (non-free, development only, DEC-66); then rebuild the bundle
 .venv/bin/python -m kb names:missing --locale ar                  # entities without an Arabic name → .out/names-missing-ar.csv
 .venv/bin/python -m kb catalog --out .out/catalog                 # write catalog.jsonl
 .venv/bin/python -m kb bundle --version dev-0015 --out bundles/dev-0015 --careers 60 --buzzers 60 --who 60 --grids 30 --mines 40 --auctions 60 --vaults 60 --hexes 30 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40   # generated bundle (07 §5.8); --one-twos and --bridges write the link graph too (--bridge-size, --bridge-clubs, --bridge-min-answers); --threads (--thread-min-player-sitelinks, --threads-per-final); --imposters (--imposter-min-sitelinks); every line gets topic tags (`config/topics.toml`, --topic-board-share)
@@ -220,6 +222,7 @@ FORGED (مضروبة) cards (from `data/`, 08 §26.6):
 .venv/bin/python -m kb forged:measure                            # read-only: complete match cards per competition and stage, and why the rest fail
 .venv/bin/python -m kb bundle --version dev-0020 --out bundles/dev-0020 --careers 60 --buzzers 20 --who 120 --grids 30 --mines 40 --auctions 120 --vaults 300 --hexes 60 --lineups 60 --one-twos 60 --bridges 40 --threads 100 --imposters 40 --press-rounds 80 --radar-min-pool 60 --exclusives 120 --exclusive-min-answers 8 --links-min-player-sitelinks 60 --catalog-min-player-sitelinks 40 --sieges 60 --forged-cards 0   # dev-0019 plus every FORGED card (08 §26.6; --forged-competitions, --forged-min-famous-share)
 # dev-0021: the same command with --version dev-0021 --out bundles/dev-0021, after `kb logos:fetch`: LINEUP rounds carry team, opponent and matchLine (07 §5.11)
+# dev-0027: the same command with --version dev-0027 --out bundles/dev-0027, after `kb logos:fetch` and `kb logos:overrides --from-wikipedia --bundle bundles/dev-0026`: dev-0026 plus `logoUrl` on club and country catalog lines, so every club that is an answer has a crest (07 §5.4, §5.11)
 # dev-0026: the same command with --version dev-0026 --out bundles/dev-0026, after `kb link --source fjelstul`, `--source fjelstul_squads` and `kb ingest:matches` (H1 data fixes)
 # dev-0025: the same command with --version dev-0025 --out bundles/dev-0025: links.jsonl gains the five link types from finals (08 §15.4)
 # dev-0023: the same command with --version dev-0023 --out bundles/dev-0023 (after `kb logos:fetch`): FORGED cards carry `homeLogoUrl` and `awayLogoUrl`
@@ -255,6 +258,8 @@ The user may run two Claude Code sessions at once, each in its own **git worktre
 - Each session commits and pushes only its own branch, and merges only after the user says "merge".
 
 ### 7.2 Orchestrator and subagents
+
+**No Claude subagents (product owner, 2026-12-11), so the quota is not burned.** Never start a subagent that runs on Claude: not through the `Agent` tool, not the roles in `.claude/agents/` (`backend`, `data`, `mobile`, `reviewer`, `quick` and the `-heavy` ones), not any Claude provider in T3 Code. When the owner asks for subagents or parallel workers, the only allowed workers are the OpenCode ones in the quota-saving section below (`delegate_task`, `opencode/deepseek-v4.1-flash-free`, Colab when `scripts/check-opencode-workers.sh` says ONLINE). If no OpenCode worker is available, do the work in the main session and say so; never fall back to a Claude subagent. The role table below describes what each role would do and stays for reference. The review loop is done by the orchestrator itself reading the diff.
 
 The main session is the **orchestrator**. It knows this codebase, keeps the conversation with the user, and delegates to the subagents in `.claude/agents/`. Subagents cannot start other subagents: the hierarchy is one level deep.
 

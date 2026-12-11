@@ -6,7 +6,7 @@ import 'package:the_game/core/design/components/status_views.dart';
 import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/core/routing/app_routes.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/battle_end_view.dart';
-import 'package:the_game/features/battles/arena/presentation/widgets/battle_hold_bar.dart';
+import 'package:the_game/features/battles/arena/presentation/widgets/battle_hold_strip_overlay.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/first_mover_view.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/match_found_view.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/segment_intro_view.dart';
@@ -55,19 +55,7 @@ class BattleHostScreen extends ConsumerWidget {
     );
   }
 
-  /// Between rounds the «نكمل» bar sits over the game's result (`08` §2.5).
-  Widget _withHold(BattleState battle, Widget screen) => switch (battle.hold) {
-    final hold? => Stack(
-      children: [
-        screen,
-        PositionedDirectional(
-          start: 0,
-          end: 0,
-          bottom: 0,
-          child: BattleHoldBar(battle: battle, hold: hold),
-        ),
-      ],
-    ),
-    null => screen,
-  };
+  /// Between rounds the «نكمل» strip sits over the game's result (`08` §2.5).
+  Widget _withHold(BattleState battle, Widget screen) =>
+      BattleHoldOverlay(battle: battle, child: screen);
 }

@@ -1,115 +1,142 @@
 import 'package:flutter/material.dart';
 
-import 'package:the_game/core/design/components/pressable_box.dart';
-import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/l10n/generated/app_localizations.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/feedback_haptics.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/pulse_ring.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/reduced_motion.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/shake_on_signal.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_button_face.dart';
+import 'package:the_game/features/battles/games/reveal/presentation/widgets/buzzer_waiting_ring.dart';
 
-/// The big round buzzer and its line underneath. Grey and still when [onBuzz] is null.
-class BuzzerButton extends StatelessWidget {
-  const BuzzerButton({this.hint, this.onBuzz, super.key});
+/// The big round buzzer and its line underneath. A press squishes it, sends a ring out and plays
+/// the tap haptic; then a ring turns around it until the server answers, because only
+/// `round:buzzed` says whose buzz it is (`games-ux-pass.md` §2.2). Grey when [onBuzz] is null.
+/// When the rival got there first it shakes once, greys out and [alert] replaces [hint].
+class BuzzerButton extends StatefulWidget {
+  const BuzzerButton({
+    this.hint,
+    this.alert,
+    this.onBuzz,
+    this.isWaitingForServer = false,
+    this.hasLostTheRace = false,
+    super.key,
+  });
+
+  static const diameter = 168.0;
 
   final String? hint;
+
+  /// «{name} سبقك!», in the rival's colour, instead of [hint].
+  final String? alert;
   final VoidCallback? onBuzz;
+  final bool isWaitingForServer;
+  final bool hasLostTheRace;
+
+  @override
+  State<BuzzerButton> createState() => _BuzzerButtonState();
+}
+
+class _BuzzerButtonState extends State<BuzzerButton>
+    with SingleTickerProviderStateMixin {
+  /// The space between the button and the ring that turns while the server answers.
+  static const _ringGap = 10.0;
+
+  late final AnimationController _squish = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 90),
+    reverseDuration: const Duration(milliseconds: 140),
+  )..addStatusListener(_releaseWhenSquished);
+  late final Animation<double> _scale = Tween(
+    begin: 1.0,
+    end: 0.92,
+  ).animate(_squish);
+  int _pressCount = 0;
+
+  bool get _isLive => widget.onBuzz != null && !widget.hasLostTheRace;
+
+  void _releaseWhenSquished(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _squish.reverse();
+  }
+
+  void _press() {
+    final onBuzz = widget.onBuzz;
+    if (!_isLive || widget.isWaitingForServer || onBuzz == null) return;
+    playTapHaptic();
+    if (!isReducedMotionOn(context)) {
+      setState(() => _pressCount++);
+      _squish.forward(from: 0);
+    }
+    onBuzz();
+  }
+
+  @override
+  void dispose() {
+    _squish.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final isLive = onBuzz != null;
+    final alert = widget.alert;
+    final line = alert ?? widget.hint;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(
-          button: true,
-          enabled: isLive,
-          label: l10n.battleBuzzerButtonLabel,
-          excludeSemantics: true,
-          child: PressableBox(
-            onTap: onBuzz,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isLive ? NightMatchColors.accent : NightMatchColors.raised,
-              border: isLive
-                  ? null
-                  : Border.all(color: NightMatchColors.line, width: 2),
-              boxShadow: isLive
-                  ? [
-                      BoxShadow(
-                        color: NightMatchColors.accent.withValues(alpha: 0.14),
-                        spreadRadius: 10,
-                      ),
-                      BoxShadow(
-                        color: NightMatchColors.accent.withValues(alpha: 0.45),
-                        blurRadius: 40,
-                      ),
-                    ]
-                  : null,
-            ),
-            width: 168,
-            height: 168,
+        ShakeOnSignal(
+          signal: widget.hasLostTheRace ? true : null,
+          child: Stack(
             alignment: Alignment.center,
-            child: Text(
-              l10n.battleBuzzerButton,
-              style: context.matchText.headline.copyWith(
-                fontSize: 40,
-                color: isLive
-                    ? NightMatchColors.onAccent
-                    : NightMatchColors.disabled,
+            clipBehavior: Clip.none,
+            children: [
+              PulseRing(
+                trigger: _pressCount == 0 ? null : _pressCount,
+                color: NightMatchColors.accent,
+                spread: 44,
+                duration: const Duration(milliseconds: 450),
+                child: ScaleTransition(
+                  scale: _scale,
+                  child: BuzzerButtonFace(
+                    diameter: BuzzerButton.diameter,
+                    isLive: _isLive,
+                    onTap: _press,
+                  ),
+                ),
               ),
-            ),
+              // Positioned, so the ring around the button never changes the layout.
+              if (widget.isWaitingForServer)
+                const Positioned(
+                  left: -_ringGap,
+                  top: -_ringGap,
+                  right: -_ringGap,
+                  bottom: -_ringGap,
+                  child: BuzzerWaitingRing(
+                    key: ValueKey('buzzer-waiting-ring'),
+                    diameter: BuzzerButton.diameter + 2 * _ringGap,
+                  ),
+                ),
+            ],
           ),
         ),
         const SizedBox(height: 18),
-        if (hint != null)
+        if (line != null)
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 40),
             child: Text(
-              hint!,
+              line,
               textAlign: TextAlign.center,
-              style: context.matchText.caption.copyWith(
-                color: NightMatchColors.muted,
-                height: 1.6,
-              ),
+              style: alert != null
+                  ? context.matchText.label.copyWith(
+                      fontSize: 16,
+                      color: NightMatchColors.rival,
+                    )
+                  : context.matchText.caption.copyWith(
+                      color: NightMatchColors.muted,
+                      height: 1.6,
+                    ),
             ),
           ),
       ],
     );
   }
-}
-
-/// "لو جاوبت صح دلوقتي: 14": the server's value of a correct answer now.
-class BuzzerWorthPill extends StatelessWidget {
-  const BuzzerWorthPill({required this.points, super.key});
-
-  final int points;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 6),
-    decoration: BoxDecoration(
-      color: NightMatchColors.raised,
-      borderRadius: BorderRadius.circular(MatchRadius.pill),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          AppLocalizations.of(context).battleBuzzerWorthNow,
-          style: context.matchText.caption.copyWith(
-            fontSize: 14,
-            color: NightMatchColors.muted,
-          ),
-        ),
-        const SizedBox(width: MatchSpacing.small),
-        Text(
-          '$points',
-          style: context.matchText.digits.copyWith(
-            fontSize: 20,
-            color: NightMatchColors.accent,
-          ),
-        ),
-      ],
-    ),
-  );
 }
