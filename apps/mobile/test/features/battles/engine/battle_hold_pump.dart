@@ -17,9 +17,11 @@ Future<BattleSessionHarness> pumpBattleHold(
   required Widget Function(BattleState battle) screenOf,
   Map<String, Object?>? hold,
   FakeViewPadding padding = FakeViewPadding.zero,
+  List<Map<String, Object?>> players = const [humanPlayerJson, botPlayerJson],
+  Size size = const Size(390, 844),
 }) async {
   tester.view
-    ..physicalSize = const Size(780, 1688)
+    ..physicalSize = size * 2
     ..devicePixelRatio = 2
     ..padding = padding
     ..viewPadding = padding
@@ -51,14 +53,14 @@ Future<BattleSessionHarness> pumpBattleHold(
   await _receive(tester, harness, 'battle:found', 1, {
     'gameType': 'BUZZER',
     'mode': 'MATCHMAKING',
-    'players': [humanPlayerJson, botPlayerJson],
+    'players': players,
     'youParticipantId': 'p-human',
     'config': {'roundCount': 2},
     'readyDeadlineAt': '2026-11-12T10:00:10.000Z',
   });
   await _receive(tester, harness, 'battle:started', 2, {
     'startedAt': '2026-11-12T10:00:03.000Z',
-    'players': [humanPlayerJson, botPlayerJson],
+    'players': players,
   });
   await _receive(
     tester,

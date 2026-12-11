@@ -49,21 +49,17 @@ List<String> battleBanterLinesOf(
   };
 }
 
-/// One line for this moment, stable for (battleId, roundNo), and never
-/// [previousLine] when the group has another line.
+/// One line for this moment, the same on every rebuild of [roundNo]. The battle picks where its
+/// turn through the lines starts, and each round moves one on, so two rounds in a row never
+/// get the same line.
 String pickBattleBanterLine(
   AppLocalizations l10n,
   BattleBanterMoment moment, {
   required String battleId,
   required int roundNo,
-  String? previousLine,
 }) {
   final lines = battleBanterLinesOf(l10n, moment);
-  var index = _stableHash('$battleId:$roundNo') % lines.length;
-  if (lines.length > 1 && lines[index] == previousLine) {
-    index = (index + 1) % lines.length;
-  }
-  return lines[index];
+  return lines[(_stableHash(battleId) + roundNo) % lines.length];
 }
 
 /// FNV-1a 32-bit over the UTF-16 code units, so the pick never changes

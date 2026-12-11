@@ -95,6 +95,7 @@ class _ContinuePill extends StatelessWidget {
       button: true,
       enabled: onPressed != null,
       label: label,
+      onTap: onPressed,
       child: IgnorePointer(
         ignoring: onPressed == null,
         child: ExcludeSemantics(

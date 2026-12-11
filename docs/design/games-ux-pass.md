@@ -19,7 +19,7 @@ Everything below still follows CLAUDE.md: the server decides (§2.6), no text ou
 
 **New look: one simple strip instead of a sheet** (`BattleHoldStrip`):
 - A floating capsule, 64 high, 16 from the screen edges, above the bottom safe area, on `NightMatchColors.card` with a faint border. It slides up and fades in (200 ms) when the hold opens and goes away when the server starts the next round.
-- **Start:** the players as small overlapping avatars (28), each with a green tick badge once ready (grey ring before).
+- **Start:** the players as small overlapping avatars (28), each with a green tick badge once ready (grey ring before). More than 4 players: the first 3, then «+N».
 - **Middle:** one line: the commentator line (§1.3), or «الجولة {n} جاية» when there is none. Under it, after I tap: «مستنيين {name}…» (one left) or «مستنيين الباقيين…».
 - **End:** the «نكمل» accent pill (at least 44 high) with the seconds left in a thin ring around it; red in the last 10 seconds. After I tap, it turns into a muted «جاهز» with a tick, and the ring keeps counting.
 - Gone: the giant `00:58`, the wrapping chips and the footnote. The ring's semantics label says what the footnote said.
@@ -54,7 +54,7 @@ Short Egyptian lines that react to how the match is going, shown in the hold str
 
 - "One round's worth" is the median of the positive round points in this battle so far (its largest, before there are two); with none yet, any gap is small. Points scales differ by game, so a fixed number would be wrong.
 - Rooms with 3 or more players: `winning` if I am first alone, `losing` if I am last alone, otherwise `level`; no "big" lines.
-- The line is picked from its group by battle id and round number, so it does not change on rebuild, and never repeats the previous round's line.
+- The battle id picks where its turn through a group starts and each round moves one on, so a line does not change on rebuild and two rounds in a row never get the same one.
 - **Tone:** cheeky, never insulting, no swearing, gender-neutral («الخصم», not «الراجل»). The English lines say the same thing in English football talk, not word for word. Copy: `battleBanter*` in the ARB files, 24 lines in 7 groups.
 
 ### 1.4 «لقينالك خصم!» (match found)

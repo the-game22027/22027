@@ -74,27 +74,20 @@ void main() {
       expect(lines.length, greaterThan(1));
     });
 
-    test('previousLine is never returned when the group has another line', () {
-      const moments = BattleBanterMoment.values;
-      for (final l10n in [english, arabic]) {
-        for (final moment in moments) {
-          final lines = battleBanterLinesOf(l10n, moment);
-          for (var roundNo = 1; roundNo <= 12; roundNo++) {
-            final previous = pickBattleBanterLine(
-              l10n,
-              moment,
-              battleId: 'battle-$roundNo',
-              roundNo: roundNo,
-            );
-            final next = pickBattleBanterLine(
-              l10n,
-              moment,
-              battleId: 'battle-$roundNo',
-              roundNo: roundNo,
-              previousLine: previous,
-            );
-            expect(next, isNot(previous), reason: '$moment round $roundNo');
-            expect(lines, contains(next));
+    test('two rounds in a row never get the same line', () {
+      for (final moment in BattleBanterMoment.values) {
+        for (var battle = 1; battle <= 20; battle++) {
+          final lines = [
+            for (var roundNo = 2; roundNo <= 12; roundNo++)
+              pickBattleBanterLine(
+                arabic,
+                moment,
+                battleId: 'battle-$battle',
+                roundNo: roundNo,
+              ),
+          ];
+          for (var round = 1; round < lines.length; round++) {
+            expect(lines[round], isNot(lines[round - 1]), reason: '$moment');
           }
         }
       }
