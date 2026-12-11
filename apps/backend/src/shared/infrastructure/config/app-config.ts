@@ -154,6 +154,8 @@ const configSchema = z
     PREDICTION_OFFER_RULES_PATH: z.string().min(1).default('config/predictions/offered-matches.json'),
     // How long one instance reuses the big-team ids of the offer rules; 0 reads them on every request.
     PREDICTION_BIG_TEAM_CACHE_SECONDS: z.coerce.number().int().min(0).max(3600).default(60),
+    // Postponed or abandoned predictions are voided this many days after kickoff (DEC-24, 03 §1.8).
+    PREDICTION_VOID_AFTER_DAYS: z.coerce.number().int().min(1).max(3650).default(7),
 
     RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().min(1).default(20),
     RATE_LIMIT_USER_SEARCH_PER_MINUTE: z.coerce.number().int().min(1).default(30),
@@ -362,6 +364,8 @@ export class AppConfig {
     readonly maxGoals: number;
     readonly offerRulesPath: string;
     readonly bigTeamCacheMs: number;
+    /** Days after kickoff before a postponed or abandoned match's predictions are voided (DEC-24). */
+    readonly voidAfterDays: number;
   };
   /** Where room links point (03 §3.6, ADR-0029). */
   readonly roomLinks: { readonly baseUrl: string };
@@ -483,6 +487,7 @@ export class AppConfig {
       maxGoals: env.PREDICTION_MAX_GOALS,
       offerRulesPath: env.PREDICTION_OFFER_RULES_PATH,
       bigTeamCacheMs: env.PREDICTION_BIG_TEAM_CACHE_SECONDS * 1000,
+      voidAfterDays: env.PREDICTION_VOID_AFTER_DAYS,
     };
     this.roomLinks = { baseUrl: env.ROOM_LINK_BASE_URL };
     this.storage = {

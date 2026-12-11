@@ -5,6 +5,11 @@ import { Prisma } from '@generated/prisma/client';
 import type { ScoreTier } from '../domain/prediction-scoring';
 import type {
   OwnedPrediction,
+  PredictionHistoryMatch,
+  PredictionHistoryPosition,
+  PredictionHistoryRow,
+  PredictionHistoryStatus,
+  PredictionHistoryTeam,
   PredictionKey,
   PredictionRepository,
   PredictionRevisionWrite,
@@ -40,8 +45,11 @@ const toPrediction = ({
 }: PredictionRow): StoredPrediction => ({
   ...prediction,
   score: { home, away },
+  // A voided prediction keeps its score rows but shows none (03 §1.8).
   points:
-    scoredTier === null ? null : { tier: scoredTier, scorePoints: scorePoints ?? 0, motmPoints, points: points ?? 0 },
+    prediction.status === 'VOID' || scoredTier === null
+      ? null
+      : { tier: scoredTier, scorePoints: scorePoints ?? 0, motmPoints, points: points ?? 0 },
 });
 
 interface OwnedPredictionRow extends PredictionRow {
@@ -148,8 +156,10 @@ export class PrismaPredictionRepository implements PredictionRepository {
     await tx.$executeRaw`
       INSERT INTO prediction_revisions (id, prediction_id, revision, picks, submitted_at, request_id)
       VALUES (${revisionId}::uuid, ${predictionId}::uuid, ${revision}, ${picks}::jsonb, now(), ${requestId})`;
+    // A voided prediction submitted again becomes ACTIVE (03 §1.8). An open edit stays ACTIVE.
     await tx.$executeRaw`
-      UPDATE predictions SET revision = ${revision}, updated_at = now() WHERE id = ${predictionId}::uuid`;
+      UPDATE predictions SET revision = ${revision}, status = 'ACTIVE', updated_at = now()
+      WHERE id = ${predictionId}::uuid`;
   }
 
   async findOwn({ userId, matchId }: PredictionKey): Promise<StoredPrediction | null> {
@@ -231,4 +241,154 @@ export class PrismaPredictionRepository implements PredictionRepository {
       LIMIT ${limit}`;
     return rows.map(toOwnedPrediction);
   }
+
+  async listActivePredictionIdsOfMatch(
+    matchId: string,
+    afterPredictionId: string | null,
+    take: number,
+  ): Promise<string[]> {
+    const after = afterPredictionId ? Prisma.sql`AND p.id > ${afterPredictionId}::uuid` : Prisma.empty;
+    const rows = await this.txHost.tx.$queryRaw<{ id: string }[]>`
+      SELECT p.id::text AS id FROM predictions p
+      WHERE p.match_id = ${matchId}::uuid AND p.status = 'ACTIVE' ${after}
+      ORDER BY p.id
+      LIMIT ${take}`;
+    return rows.map((row) => row.id);
+  }
+
+  async markPredictionsVoid(predictionIds: readonly string[]): Promise<void> {
+    if (predictionIds.length === 0) return;
+    await this.txHost.tx.$executeRaw`
+      UPDATE predictions SET status = 'VOID', updated_at = now()
+      WHERE id = ANY(${[...predictionIds]}::uuid[]) AND status = 'ACTIVE'`;
+  }
+
+  async listMatchIdsReadyToVoid(voidAfterDays: number): Promise<string[]> {
+    const rows = await this.txHost.tx.$queryRaw<{ matchId: string }[]>`
+      SELECT m.id::text AS "matchId" FROM matches m
+      WHERE m.status IN ('POSTPONED', 'ABANDONED')
+        AND m.kickoff_at < ${voidDeadline(voidAfterDays)}
+        AND EXISTS (
+          SELECT 1 FROM predictions p WHERE p.match_id = m.id AND p.status = 'ACTIVE'
+        )`;
+    return rows.map((row) => row.matchId);
+  }
+
+  async isMatchReadyToVoid(matchId: string, voidAfterDays: number): Promise<boolean> {
+    const rows = await this.txHost.tx.$queryRaw<{ ready: number }[]>`
+      SELECT 1 AS ready FROM matches m
+      WHERE m.id = ${matchId}::uuid
+        AND m.status IN ('POSTPONED', 'ABANDONED')
+        AND m.kickoff_at < ${voidDeadline(voidAfterDays)}`;
+    return rows.length === 1;
+  }
+
+  async listOwnPredictionHistory(
+    userId: string,
+    status: PredictionHistoryStatus,
+    after: PredictionHistoryPosition | null,
+    take: number,
+  ): Promise<PredictionHistoryRow[]> {
+    const which =
+      status === 'upcoming'
+        ? Prisma.sql`p.status = 'ACTIVE' AND m.status <> 'FINISHED'`
+        : Prisma.sql`(m.status = 'FINISHED' OR p.status = 'VOID')`;
+    const later = after
+      ? Prisma.sql`AND (m.kickoff_at, p.id) > (${after.kickoffAt}, ${after.predictionId}::uuid)`
+      : Prisma.empty;
+    const earlier = after
+      ? Prisma.sql`AND (m.kickoff_at, p.id) < (${after.kickoffAt}, ${after.predictionId}::uuid)`
+      : Prisma.empty;
+    const order =
+      status === 'upcoming'
+        ? Prisma.sql`ORDER BY m.kickoff_at ASC, p.id ASC`
+        : Prisma.sql`ORDER BY m.kickoff_at DESC, p.id DESC`;
+    const rows = await this.txHost.tx.$queryRaw<PredictionHistorySqlRow[]>`
+      SELECT ${PREDICTION_COLUMNS},
+        m.kickoff_at AS "kickoffAt", m.status::text AS "matchStatus", m.round_label AS "roundLabel",
+        m.ended_at AS "endedAt", m.home_score AS "homeScore", m.away_score AS "awayScore",
+        m.decided_by::text AS "decidedBy", m.home_penalties AS "homePenalties", m.away_penalties AS "awayPenalties",
+        c.id::text AS "competitionId", c.code AS "competitionCode", c.names AS "competitionNames",
+        c.emblem_url AS "competitionEmblemUrl",
+        home.id::text AS "homeTeamId", home.names AS "homeNames", home.short_name AS "homeShortName",
+        home.crest_url AS "homeCrestUrl", home.type AS "homeType",
+        away.id::text AS "awayTeamId", away.names AS "awayNames", away.short_name AS "awayShortName",
+        away.crest_url AS "awayCrestUrl", away.type AS "awayType"
+      FROM predictions p
+      JOIN matches m ON m.id = p.match_id
+      JOIN competitions c ON c.id = m.competition_id
+      JOIN teams home ON home.id = m.home_team_id
+      JOIN teams away ON away.id = m.away_team_id
+      ${PICK_JOINS}
+      WHERE p.user_id = ${userId}::uuid AND ${which} ${status === 'upcoming' ? later : earlier}
+      ${order}
+      LIMIT ${take}`;
+    return rows.map(toHistoryRow);
+  }
 }
+
+/** `kickoff_at < now() - N days`, using the database clock (ADR-0009, 03 §1.8). */
+const voidDeadline = (days: number) => Prisma.sql`now() - (${days} * interval '1 day')`;
+
+interface LocalizedNames {
+  en: string;
+  ar?: string;
+}
+
+interface PredictionHistorySqlRow extends PredictionRow {
+  kickoffAt: Date;
+  matchStatus: PredictionHistoryMatch['status'];
+  roundLabel: string | null;
+  endedAt: Date | null;
+  homeScore: number | null;
+  awayScore: number | null;
+  decidedBy: string | null;
+  homePenalties: number | null;
+  awayPenalties: number | null;
+  competitionId: string;
+  competitionCode: string;
+  competitionNames: LocalizedNames;
+  competitionEmblemUrl: string | null;
+  homeTeamId: string;
+  homeNames: LocalizedNames;
+  homeShortName: string | null;
+  homeCrestUrl: string | null;
+  homeType: string;
+  awayTeamId: string;
+  awayNames: LocalizedNames;
+  awayShortName: string | null;
+  awayCrestUrl: string | null;
+  awayType: string;
+}
+
+const teamOf = (
+  id: string,
+  names: LocalizedNames,
+  shortName: string | null,
+  crestUrl: string | null,
+  type: string,
+): PredictionHistoryTeam => ({ id, names, shortName, crestUrl, type });
+
+const toHistoryRow = (row: PredictionHistorySqlRow): PredictionHistoryRow => ({
+  prediction: toPrediction(row),
+  match: {
+    id: row.matchId,
+    competition: {
+      id: row.competitionId,
+      code: row.competitionCode,
+      names: row.competitionNames,
+      emblemUrl: row.competitionEmblemUrl,
+    },
+    roundLabel: row.roundLabel,
+    homeTeam: teamOf(row.homeTeamId, row.homeNames, row.homeShortName, row.homeCrestUrl, row.homeType),
+    awayTeam: teamOf(row.awayTeamId, row.awayNames, row.awayShortName, row.awayCrestUrl, row.awayType),
+    kickoffAt: row.kickoffAt,
+    status: row.matchStatus,
+    endedAt: row.endedAt,
+    homeScore: row.homeScore,
+    awayScore: row.awayScore,
+    decidedBy: row.decidedBy,
+    homePenalties: row.homePenalties,
+    awayPenalties: row.awayPenalties,
+  },
+});
