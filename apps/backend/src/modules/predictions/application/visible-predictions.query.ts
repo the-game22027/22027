@@ -7,6 +7,7 @@ import {
   decodeCursor,
   encodeCursor,
   InvalidCursorError,
+  isUuid,
   type Page,
   type PageRequest,
 } from '@shared/kernel';
@@ -20,11 +21,12 @@ export interface FriendPredictionView {
 }
 
 const isUserPosition = (value: Record<string, unknown>): value is { userId: string } =>
-  typeof value['userId'] === 'string';
+  typeof value['userId'] === 'string' && isUuid(value['userId']);
 const isNewestFirstPosition = (value: Record<string, unknown>): value is { createdAt: string; id: string } =>
   typeof value['createdAt'] === 'string' &&
   !Number.isNaN(Date.parse(value['createdAt'])) &&
-  typeof value['id'] === 'string';
+  typeof value['id'] === 'string' &&
+  isUuid(value['id']);
 
 /**
  * Other players' predictions (03 §7.1). Every row passes `canViewPrediction`, the only place the rule lives

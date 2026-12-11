@@ -5,6 +5,7 @@ import {
   decodeCursor,
   encodeCursor,
   InvalidCursorError,
+  isUuid,
   type Page,
   type PageRequest,
 } from '@shared/kernel';
@@ -37,10 +38,13 @@ export interface UserProfileView extends PublicUser {
 }
 
 const isNewestFirstPosition = (value: Record<string, unknown>): value is { at: string; id: string } =>
-  typeof value['at'] === 'string' && !Number.isNaN(Date.parse(value['at'])) && typeof value['id'] === 'string';
+  typeof value['at'] === 'string' &&
+  !Number.isNaN(Date.parse(value['at'])) &&
+  typeof value['id'] === 'string' &&
+  isUuid(value['id']);
 
 const isSearchPosition = (value: Record<string, unknown>): value is { displayName: string; id: string } =>
-  typeof value['displayName'] === 'string' && typeof value['id'] === 'string';
+  typeof value['displayName'] === 'string' && typeof value['id'] === 'string' && isUuid(value['id']);
 
 /** The social lists and profiles the HTTP API shows (03 §7.1), with each player's public profile. */
 @Injectable()
