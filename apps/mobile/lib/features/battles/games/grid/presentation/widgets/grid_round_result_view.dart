@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:the_game/core/design/match_spacing.dart';
+import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_of_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_board_widget.dart';
-import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_night_world.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_result_headline.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_reveal_reader.dart';
 
@@ -38,13 +38,7 @@ class GridRoundResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     final board = this.board;
     return BattleScaffold(
-      world: GridNightWorld(
-        mode: revealed.didIWin
-            ? GridNightMode.won
-            : revealed.didRivalWin
-            ? GridNightMode.lost
-            : GridNightMode.drawn,
-      ),
+      world: const ColoredBox(color: NightMatchColors.pitchNight),
       bar: BattleBarOfState(battle: battle),
       body: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.fromSTEB(

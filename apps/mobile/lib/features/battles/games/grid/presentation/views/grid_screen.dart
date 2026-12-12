@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/battles_providers.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_server_event.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
@@ -15,7 +17,6 @@ import 'package:the_game/features/battles/games/grid/domain/events/grid_events.d
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
 import 'package:the_game/features/battles/games/grid/presentation/actions/grid_actions.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_live_round_view.dart';
-import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_night_world.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_reveal_reader.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_round_result_view.dart';
 
@@ -148,7 +149,7 @@ class _GridScreenState extends ConsumerState<GridScreen> {
     final board = _cachedRound ?? widget.lastBoardSnapshot;
     if (ended == null) {
       return BattleScaffold(
-        world: const GridNightWorld(),
+        world: const ColoredBox(color: NightMatchColors.pitchNight),
         bar: BattleBarOfState(battle: battle),
         body: const SizedBox.shrink(),
       );

@@ -12,7 +12,6 @@ import 'package:the_game/features/battles/games/grid/presentation/actions/grid_a
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_board_widget.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_prompt.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_missed_alert_card.dart';
-import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_night_world.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_turn_views.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -66,10 +65,7 @@ class GridLiveRoundView extends StatelessWidget {
         : l10n.gridMyTurnHint;
 
     return BattleScaffold(
-      // The light of the player on turn shines brighter (games UX pass §11.1).
-      world: GridNightWorld(
-        mode: isMyTurn ? GridNightMode.myTurn : GridNightMode.rivalTurn,
-      ),
+      world: const ColoredBox(color: NightMatchColors.pitchNight),
       bar: BattleBarOfState(battle: battle),
       body: Column(
         children: [

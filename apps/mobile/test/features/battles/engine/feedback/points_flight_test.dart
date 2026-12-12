@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:the_game/app/theme.dart';
+import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_of_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/feedback/points_flight_overlay.dart';
-import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_night_world.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 import '../../support/battle_fixtures.dart';
@@ -101,7 +102,9 @@ Future<BattleSessionHarness> _pumpBattle(
                 child: Scaffold(
                   body: Stack(
                     children: [
-                      const Positioned.fill(child: GridNightWorld()),
+                      const Positioned.fill(
+                        child: ColoredBox(color: NightMatchColors.pitchNight),
+                      ),
                       Column(children: [BattleBarOfState(battle: battle)]),
                     ],
                   ),
