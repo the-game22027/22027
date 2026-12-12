@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/pop_in.dart';
 
 /// Numbered list of vault questions (`VaultPlay.dc.html`), highlighting the active slot
 /// and showing `= <answer>` pills on leaked slots.
@@ -108,22 +109,25 @@ class _VaultQuestionItem extends StatelessWidget {
             ),
             if (leakedAnswer case final answer?) ...[
               const SizedBox(width: MatchSpacing.small),
-              Container(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: MatchSpacing.small,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: NightMatchColors.yellowCard,
-                  borderRadius: BorderRadius.circular(MatchRadius.pill),
-                ),
-                child: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    '= $answer',
-                    style: context.matchText.digits.copyWith(
-                      fontSize: 13,
-                      color: NightMatchColors.onAccent,
+              // Pops in when the server leaks it (games UX pass §12.1).
+              PopIn(
+                child: Container(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: MatchSpacing.small,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: NightMatchColors.yellowCard,
+                    borderRadius: BorderRadius.circular(MatchRadius.pill),
+                  ),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      '= $answer',
+                      style: context.matchText.digits.copyWith(
+                        fontSize: 13,
+                        color: NightMatchColors.onAccent,
+                      ),
                     ),
                   ),
                 ),

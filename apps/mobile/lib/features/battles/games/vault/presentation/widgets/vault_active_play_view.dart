@@ -8,10 +8,12 @@ import 'package:the_game/features/battles/engine/domain/models/battle_state.dart
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_of_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/pop_in.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/server_clock_ticker.dart';
 import 'package:the_game/features/battles/games/vault/domain/models/vault_round.dart';
 import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_code_plate.dart';
 import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_keypad.dart';
+import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_lock_switch.dart';
 import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_lockout_panel.dart';
 import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_questions_list.dart';
 import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_world.dart';
@@ -103,6 +105,7 @@ class VaultActivePlayView extends StatelessWidget {
                 latestLeakedPosition: round.leakedAnswers.isEmpty
                     ? null
                     : round.leakedAnswers.last.position,
+                wrongCodeSignal: round.yourLockedUntil,
                 onSelectSlot: onSelectSlot,
               ),
               const SizedBox(height: MatchSpacing.medium),
@@ -122,21 +125,25 @@ class VaultActivePlayView extends StatelessWidget {
                     style: context.matchText.caption,
                   ),
                   if (rival != null && rivalTries > 0)
-                    Pill(
-                      label: l10n.vaultRivalTries(
-                        rival.displayName,
-                        rivalTries,
+                    // Pops again with each of the rival's wrong tries.
+                    PopIn(
+                      key: ValueKey(rivalTries),
+                      child: Pill(
+                        label: l10n.vaultRivalTries(
+                          rival.displayName,
+                          rivalTries,
+                        ),
+                        color: NightMatchColors.rival,
+                        dotColor: NightMatchColors.rival,
                       ),
-                      color: NightMatchColors.rival,
-                      dotColor: NightMatchColors.rival,
                     ),
                 ],
               ),
               const SizedBox(height: MatchSpacing.medium),
-              if (isLocked)
-                VaultLockoutPanel(secondsLeft: lockedLeft)
-              else
-                VaultKeypad(
+              VaultLockSwitch(
+                isLocked: isLocked,
+                lockoutPanel: VaultLockoutPanel(secondsLeft: lockedLeft),
+                keypad: VaultKeypad(
                   slotCount: round.slotCount,
                   canSubmit: canSubmit,
                   isSubmitting: isSubmitting,
@@ -145,6 +152,7 @@ class VaultActivePlayView extends StatelessWidget {
                   onNextSlot: onNextSlot,
                   onSubmit: onSubmit,
                 ),
+              ),
             ],
           ),
         );

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/pop_in.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Red-card lockout panel covering the keypad while locked (`VaultLocked.dc.html`).
@@ -44,12 +45,19 @@ class VaultLockoutPanel extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
-          Text(
-            '$secondsLeft',
-            style: context.matchText.digits.copyWith(
-              fontSize: 44,
-              height: 1,
-              color: NightMatchColors.wrong,
+          // Each second lands with a small beat.
+          PopIn(
+            key: ValueKey(secondsLeft),
+            fromScale: 1.3,
+            overshootScale: 0.94,
+            duration: const Duration(milliseconds: 260),
+            child: Text(
+              '$secondsLeft',
+              style: context.matchText.digits.copyWith(
+                fontSize: 44,
+                height: 1,
+                color: NightMatchColors.wrong,
+              ),
             ),
           ),
           const SizedBox(height: 8),

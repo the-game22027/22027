@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 
-import 'package:the_game/core/design/components/solid_card.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/engine/domain/events/battle_flow_events.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/feedback_haptics.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/pop_in.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/route_memory.dart';
+import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_result_code.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
-/// Round-over view for الخزنة (`VaultOpened.dc.html`): outcome title, revealed code,
-/// every question with its server answer, and waiting notice for the next round.
-class VaultResultView extends StatelessWidget {
+/// Round-over view for الخزنة (`VaultOpened.dc.html`, games UX pass §12.1): the headline pops
+/// like a stamp, the code's digits pop in one after another, then every question with its
+/// answer. The points fly to the score on their own and the «نكمل» strip opens the next round,
+/// so neither is repeated here. Its haptic and entrance play once per result.
+class VaultResultView extends StatefulWidget {
   const VaultResultView({
     required this.battle,
     required this.result,
@@ -23,22 +28,42 @@ class VaultResultView extends StatelessWidget {
   final List<String> questions;
 
   @override
+  State<VaultResultView> createState() => _VaultResultViewState();
+}
+
+class _VaultResultViewState extends State<VaultResultView> {
+  bool _isFirstShow = false;
+
+  String? get _openedBy => widget.result.reveal['openedBy'] as String?;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final key =
+        'vault-result:${widget.battle.battleId}:${widget.result.roundNo}';
+    if (!claimFirstShowOfMoment(context, key)) return;
+    _isFirstShow = true;
+    final openedBy = _openedBy;
+    if (openedBy == widget.battle.youParticipantId) {
+      playYesHaptic();
+    } else if (openedBy != null) {
+      playNoHaptic();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final code = _readCode(result.reveal);
-    final openedBy = result.reveal['openedBy'] as String?;
-    final youWon = openedBy == battle.youParticipantId;
+    final code = _readCode(widget.result.reveal);
+    final openedBy = _openedBy;
     final winnerName = openedBy == null
         ? null
-        : battle.findPlayer(openedBy)?.displayName;
-    final yourPoints = result.pointsByParticipant[battle.youParticipantId] ?? 0;
-
-    final (headline, accent) = youWon
+        : widget.battle.findPlayer(openedBy)?.displayName;
+    final (headline, accent) = openedBy == widget.battle.youParticipantId
         ? (l10n.vaultOpenedByYouTitle, NightMatchColors.accent)
         : winnerName != null
         ? (l10n.vaultOpenedByRivalTitle(winnerName), NightMatchColors.rival)
         : (l10n.vaultNobodyOpenedTitle, NightMatchColors.muted);
-
     return ListView(
       padding: EdgeInsetsDirectional.fromSTEB(
         MatchSpacing.extraLarge,
@@ -47,138 +72,27 @@ class VaultResultView extends StatelessWidget {
         MatchSpacing.bottomSafeGap + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
-        Text(
-          headline,
-          textAlign: TextAlign.center,
-          style: context.matchText.headlineLarge.copyWith(
-            fontSize: 42,
-            color: accent,
+        PopIn(
+          isAnimated: _isFirstShow,
+          fromScale: 0.5,
+          overshootScale: 1.12,
+          duration: const Duration(milliseconds: 420),
+          child: Text(
+            headline,
+            textAlign: TextAlign.center,
+            style: context.matchText.headlineLarge.copyWith(
+              fontSize: 42,
+              color: accent,
+            ),
           ),
         ),
         const SizedBox(height: MatchSpacing.medium),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < code.length; i++) ...[
-              if (i > 0) const SizedBox(width: 10),
-              Flexible(
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minWidth: 56,
-                    minHeight: 68,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: NightMatchColors.raisedHigh,
-                    borderRadius: BorderRadius.circular(MatchRadius.medium),
-                    border: Border.all(color: accent, width: 1.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withValues(alpha: 0.3),
-                        blurRadius: 18,
-                      ),
-                    ],
-                  ),
-                  alignment: Alignment.center,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Text(
-                        '${code[i]}',
-                        style: context.matchText.digits.copyWith(
-                          fontSize: 36,
-                          color: accent,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-        if (yourPoints > 0) ...[
-          const SizedBox(height: MatchSpacing.small + 2),
-          Text(
-            l10n.vaultPointsEarnedSummary(yourPoints),
-            textAlign: TextAlign.center,
-            style: context.matchText.caption.copyWith(fontSize: 13),
-          ),
-        ],
+        VaultResultCode(code: code, accent: accent, isAnimated: _isFirstShow),
         const SizedBox(height: MatchSpacing.extraLarge),
-        SolidCard(
-          radius: MatchRadius.large,
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: MatchSpacing.medium + 2,
-            vertical: MatchSpacing.small,
-          ),
-          child: Column(
-            children: [
-              for (var i = 0; i < code.length; i++) ...[
-                if (i > 0)
-                  const Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: NightMatchColors.faintLine,
-                  ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(vertical: 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          i < questions.length
-                              ? questions[i]
-                              : l10n.vaultQuestionNumber(i + 1),
-                          style: context.matchText.body.copyWith(
-                            fontSize: 13,
-                            height: 1.5,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: MatchSpacing.medium),
-                      Container(
-                        constraints: const BoxConstraints(
-                          minWidth: 36,
-                          minHeight: 36,
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: NightMatchColors.raised,
-                          borderRadius: BorderRadius.circular(
-                            MatchRadius.small,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Text(
-                            '${code[i]}',
-                            style: context.matchText.digits.copyWith(
-                              fontSize: 20,
-                              color: NightMatchColors.accent,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: MatchSpacing.extraLarge),
-        Container(
-          height: MatchSizes.buttonHeight,
-          decoration: BoxDecoration(
-            color: NightMatchColors.raised,
-            borderRadius: BorderRadius.circular(MatchRadius.medium),
-            border: Border.all(color: NightMatchColors.line),
-          ),
-          alignment: Alignment.center,
-          child: Text(l10n.vaultNextVaultSoon, style: context.matchText.button),
+        VaultResultAnswers(
+          code: code,
+          questions: widget.questions,
+          isAnimated: _isFirstShow,
         ),
       ],
     );

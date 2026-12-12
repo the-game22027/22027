@@ -8,8 +8,11 @@ import 'package:the_game/features/battles/engine/domain/models/battle_state.dart
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_of_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/feedback_haptics.dart';
 import 'package:the_game/features/battles/games/vault/domain/models/vault_round.dart';
 import 'package:the_game/features/battles/games/vault/presentation/actions/vault_actions.dart';
+import 'package:the_game/features/battles/games/vault/presentation/view_models/vault_code_entry.dart';
+import 'package:the_game/features/battles/games/vault/presentation/view_models/vault_feedback.dart';
 import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_active_play_view.dart';
 import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_result_view.dart';
 import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_world.dart';
@@ -36,108 +39,65 @@ class VaultScreen extends ConsumerStatefulWidget {
 }
 
 class _VaultScreenState extends ConsumerState<VaultScreen> {
-  int? _roundNo;
-  List<String> _slots = const [];
-  int _activeSlot = 0;
+  final _entry = VaultCodeEntry();
   List<String> _lastQuestions = const [];
   bool _isSubmitting = false;
 
   @override
   void initState() {
     super.initState();
-    _syncRound(widget.battle.currentRound, useInitial: true);
+    if (widget.battle.currentRound case final VaultRound round) {
+      _entry.followRound(round, seed: widget.initialValues);
+      _lastQuestions = round.questions;
+    }
     if (widget.initialQuestions case final qs?) _lastQuestions = qs;
   }
 
   @override
   void didUpdateWidget(VaultScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _syncRound(widget.battle.currentRound);
-  }
-
-  void _syncRound(Object? rawRound, {bool useInitial = false}) {
-    if (rawRound is! VaultRound) return;
-    _lastQuestions = rawRound.questions;
-    final leaked = {
-      for (final l in rawRound.leakedAnswers) l.position: l.answer,
-    };
-    if (_roundNo != rawRound.roundNo || _slots.length != rawRound.slotCount) {
-      _roundNo = rawRound.roundNo;
-      final seed = useInitial ? widget.initialValues : null;
-      _slots = List<String>.generate(rawRound.slotCount, (i) {
-        if (leaked.containsKey(i)) return '${leaked[i]}';
-        return seed != null && i < seed.length ? seed[i] : '';
-      });
-      _activeSlot = _firstEditableSlot(leaked.keys.toSet());
-      return;
-    }
-    for (final e in leaked.entries) {
-      if (e.key < _slots.length) _slots[e.key] = '${e.value}';
-    }
-    if (leaked.containsKey(_activeSlot)) {
-      _activeSlot = _firstEditableSlot(leaked.keys.toSet());
+    if (widget.battle.currentRound case final VaultRound after) {
+      final before = oldWidget.battle.currentRound;
+      _playFeedback(
+        findVaultFeedback(
+          before: before is VaultRound ? before : null,
+          after: after,
+          me: widget.battle.youParticipantId,
+        ),
+      );
+      _entry.followRound(after);
+      _lastQuestions = after.questions;
     }
   }
 
-  int _firstEditableSlot(Set<int> leaked) {
-    for (var i = 0; i < _slots.length; i++) {
-      if (!leaked.contains(i) && _slots[i].isEmpty) return i;
-    }
-    for (var i = 0; i < _slots.length; i++) {
-      if (!leaked.contains(i)) return i;
-    }
-    return 0;
-  }
-
-  void _pressDigit(String digit, Set<int> leaked) {
-    if (_slots.isEmpty || leaked.contains(_activeSlot)) return;
-    if (_slots[_activeSlot].length >= 4) return;
-    setState(() => _slots[_activeSlot] = '${_slots[_activeSlot]}$digit');
-  }
-
-  void _backspace(Set<int> leaked) {
-    if (_slots.isEmpty) return;
-    setState(() {
-      for (var i = _activeSlot; i >= 0; i--) {
-        if (!leaked.contains(i) && _slots[i].isNotEmpty) {
-          _activeSlot = i;
-          _slots[i] = _slots[i].substring(0, _slots[i].length - 1);
-          return;
-        }
-      }
-    });
-  }
-
-  void _nextSlot(Set<int> leaked) {
-    if (_slots.isEmpty) return;
-    for (var offset = 1; offset <= _slots.length; offset++) {
-      final candidate = (_activeSlot + offset) % _slots.length;
-      if (!leaked.contains(candidate)) {
-        setState(() => _activeSlot = candidate);
-        return;
+  /// The haptics of the server's events (games UX pass §12.1); the rival's try is only seen.
+  void _playFeedback(List<VaultFeedback> moments) {
+    for (final moment in moments) {
+      switch (moment) {
+        case VaultFeedback.leak:
+          playTickHaptic();
+        case VaultFeedback.myWrongCode:
+          playNoHaptic();
+        case VaultFeedback.rivalWrongTry:
+          break;
       }
     }
   }
 
   Future<void> _submit(Set<int> leaked) async {
-    final answers = [for (final s in _slots) int.tryParse(s)];
-    if (answers.any((n) => n == null)) return;
+    final code = _entry.readCode();
+    if (code == null) return;
     setState(() => _isSubmitting = true);
     try {
       final result = await ref
           .read(battleSessionProvider.notifier)
           .vault
-          .tryAnswers(answers.cast<int>());
+          .tryAnswers(code);
       if (!mounted) return;
       if (result case BattleCommandAccepted(
         :final ack,
       ) when ack['data'] is Map) {
-        setState(() {
-          for (var i = 0; i < _slots.length; i++) {
-            if (!leaked.contains(i)) _slots[i] = '';
-          }
-          _activeSlot = _firstEditableSlot(leaked);
-        });
+        setState(() => _entry.clearTypedSlots(leaked));
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -177,13 +137,13 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     return VaultActivePlayView(
       battle: widget.battle,
       round: round,
-      slots: _slots,
-      activeSlot: _activeSlot,
+      slots: _entry.slots,
+      activeSlot: _entry.activeSlot,
       isSubmitting: _isSubmitting,
-      onSelectSlot: (i) => setState(() => _activeSlot = i),
-      onDigit: (d) => _pressDigit(d, leakedSet),
-      onBackspace: () => _backspace(leakedSet),
-      onNextSlot: () => _nextSlot(leakedSet),
+      onSelectSlot: (i) => setState(() => _entry.activeSlot = i),
+      onDigit: (d) => setState(() => _entry.typeDigit(d, leakedSet)),
+      onBackspace: () => setState(() => _entry.deleteLastDigit(leakedSet)),
+      onNextSlot: () => setState(() => _entry.moveToNextSlot(leakedSet)),
       onSubmit: () => _submit(leakedSet),
     );
   }
