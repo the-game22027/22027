@@ -10,43 +10,43 @@ enum GridNightMode { myTurn, rivalTurn, won, lost, drawn }
 /// How strongly each player's mark shows in one moment; the world blends from one to the next.
 @immutable
 class GridNightLook implements WorldLook<GridNightLook> {
-  const GridNightLook({required this.myMark, required this.rivalMark});
+  const GridNightLook({required this.myWash, required this.rivalWash});
 
   factory GridNightLook.forMode(GridNightMode mode) => switch (mode) {
-    GridNightMode.myTurn => const GridNightLook(myMark: 0.16, rivalMark: 0.05),
+    GridNightMode.myTurn => const GridNightLook(myWash: 0.07, rivalWash: 0.0),
     GridNightMode.rivalTurn => const GridNightLook(
-      myMark: 0.05,
-      rivalMark: 0.16,
+      myWash: 0.0,
+      rivalWash: 0.07,
     ),
-    GridNightMode.won => const GridNightLook(myMark: 0.24, rivalMark: 0.03),
-    GridNightMode.lost => const GridNightLook(myMark: 0.03, rivalMark: 0.22),
-    GridNightMode.drawn => const GridNightLook(myMark: 0.1, rivalMark: 0.1),
+    GridNightMode.won => const GridNightLook(myWash: 0.11, rivalWash: 0.0),
+    GridNightMode.lost => const GridNightLook(myWash: 0.0, rivalWash: 0.09),
+    GridNightMode.drawn => const GridNightLook(myWash: 0.0, rivalWash: 0.0),
   };
 
-  /// The opacity of my X (accent) and of the rival's O (their colour).
-  final double myMark;
-  final double rivalMark;
+  /// How strong the wash of my colour (accent) and of the rival's is, rising from the bottom.
+  final double myWash;
+  final double rivalWash;
 
   @override
   GridNightLook blendTowards(GridNightLook target, double progress) =>
       GridNightLook(
-        myMark: blendNumber(myMark, target.myMark, progress),
-        rivalMark: blendNumber(rivalMark, target.rivalMark, progress),
+        myWash: blendNumber(myWash, target.myWash, progress),
+        rivalWash: blendNumber(rivalWash, target.rivalWash, progress),
       );
 
   @override
   bool operator ==(Object other) =>
       other is GridNightLook &&
-      other.myMark == myMark &&
-      other.rivalMark == rivalMark;
+      other.myWash == myWash &&
+      other.rivalWash == rivalWash;
 
   @override
-  int get hashCode => Object.hash(myMark, rivalMark);
+  int get hashCode => Object.hash(myWash, rivalWash);
 }
 
-/// The world behind Grid (games UX pass §11.1): a match poster, one giant X in my colour off the
-/// top corner and one giant O in the rival's colour off the bottom corner, the mark of the player
-/// on turn (or of the winner) brighter. The middle stays plain, so nothing crosses the board. A
+/// The world behind Grid (games UX pass §11.1): a dark pitch, calm on the eyes, with faint mowing
+/// stripes that fade out before the board and a soft wash of colour from the bottom edge for the
+/// player on turn, then for the winner. The middle stays plain, so nothing crosses the board. A
 /// new [mode] blends in over 450 ms; reduced motion changes it at once.
 class GridNightWorld extends StatelessWidget {
   const GridNightWorld({super.key, this.mode = GridNightMode.myTurn});
@@ -65,10 +65,7 @@ class GridNightWorld extends StatelessWidget {
         duration: duration,
         curve: Curves.easeOutCubic,
         builder: (context, look, _) => CustomPaint(
-          painter: GridNightPainter(
-            look: look,
-            isRightToLeft: Directionality.of(context) == TextDirection.rtl,
-          ),
+          painter: GridNightPainter(look: look),
           size: Size.infinite,
         ),
       ),

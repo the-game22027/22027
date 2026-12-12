@@ -1,75 +1,54 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/design/worlds/design_space.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_night_world.dart';
 
-/// Paints [GridNightWorld] like a match poster: one giant X in my colour cut by the top corner,
-/// one giant O in the rival's colour cut by the bottom corner, thick flat strokes, nothing in
-/// the middle where the board sits. Still: nothing drifts or glows.
+/// Paints [GridNightWorld]: a dark pitch, calm on the eyes. Faint mowing stripes rise from the
+/// bottom and fade out before the board; a soft wash of colour comes up from the bottom edge, in
+/// the colour of the player on turn (or of the winner). No shapes, no motion, nothing behind the
+/// cells.
 class GridNightPainter extends CustomPainter {
-  const GridNightPainter({required this.look, this.isRightToLeft = false});
+  const GridNightPainter({required this.look});
 
   final GridNightLook look;
 
-  /// Mirrors the poster, so my X stays on my side of the scoreboard (the start side).
-  final bool isRightToLeft;
+  /// Mowing stripes, each this tall in the 390 × 844 artboard.
+  static const _stripe = 64.0;
 
   @override
   void paint(Canvas canvas, Size size) {
     final space = DesignSpace(size);
-    Offset onMySide(double x, double y) =>
-        space.point(isRightToLeft ? 390 - x : x, y);
-    // A little light from above, so the night has a top and a bottom.
+    final whole = Offset.zero & size;
+    final stripes = Paint();
+    for (var top = 844 - _stripe; top > 300; top -= 2 * _stripe) {
+      // Strongest at the bottom, gone by the board.
+      final fade = ((top - 300) / 544).clamp(0.0, 1.0);
+      stripes.color = NightMatchColors.chalk.withValues(alpha: 0.025 * fade);
+      canvas.drawRect(space.rect(0, top, 390, _stripe), stripes);
+    }
+    _paintWash(canvas, whole, NightMatchColors.accent, look.myWash);
+    _paintWash(canvas, whole, NightMatchColors.rival, look.rivalWash);
+  }
+
+  /// Colour rising from the bottom edge, gone halfway up the screen.
+  void _paintWash(Canvas canvas, Rect whole, Color color, double strength) {
+    if (strength <= 0) return;
     canvas.drawRect(
-      Offset.zero & size,
+      whole,
       Paint()
         ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
           colors: [
-            NightMatchColors.raised.withValues(alpha: 0.55),
-            NightMatchColors.pitchNight.withValues(alpha: 0),
+            color.withValues(alpha: strength),
+            color.withValues(alpha: 0),
           ],
-          stops: const [0, 0.45],
-        ).createShader(Offset.zero & size),
-    );
-    final stroke = space.length(30);
-    // My X, under the scoreboard and off the top start corner (the frosted glass shows it).
-    final cross = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.butt
-      ..color = NightMatchColors.accent.withValues(alpha: look.myMark);
-    final xCentre = onMySide(30, 70);
-    final arm = space.length(150);
-    canvas
-      ..drawLine(
-        xCentre.translate(-arm, -arm),
-        xCentre.translate(arm, arm),
-        cross,
-      )
-      ..drawLine(
-        xCentre.translate(arm, -arm),
-        xCentre.translate(-arm, arm),
-        cross,
-      );
-    // The rival's O, below the board and off the bottom end corner.
-    canvas.drawArc(
-      Rect.fromCircle(center: onMySide(372, 812), radius: space.length(150)),
-      0,
-      2 * math.pi,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..color = NightMatchColors.rival.withValues(alpha: look.rivalMark),
+          stops: const [0, 0.5],
+        ).createShader(whole),
     );
   }
 
   @override
-  bool shouldRepaint(GridNightPainter oldDelegate) =>
-      oldDelegate.look != look || oldDelegate.isRightToLeft != isRightToLeft;
+  bool shouldRepaint(GridNightPainter oldDelegate) => oldDelegate.look != look;
 }
