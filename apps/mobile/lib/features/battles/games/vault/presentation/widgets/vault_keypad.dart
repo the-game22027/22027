@@ -4,6 +4,8 @@ import 'package:the_game/core/design/components/match_buttons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/feedback_haptics.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/reduced_motion.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// LTR 3×4 numeric keypad and open-vault action button (`VaultPlay.dc.html`).
@@ -124,7 +126,9 @@ class VaultKeypad extends StatelessWidget {
   );
 }
 
-class _KeyButton extends StatelessWidget {
+/// One key. It squishes while pressed and ticks when it types (games UX pass §12.1): the keypad
+/// is Vault's only input, so every press answers the finger.
+class _KeyButton extends StatefulWidget {
   const _KeyButton({
     required this.buttonKey,
     required this.label,
@@ -140,27 +144,48 @@ class _KeyButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
+  State<_KeyButton> createState() => _KeyButtonState();
+}
+
+class _KeyButtonState extends State<_KeyButton> {
+  bool _isPressed = false;
+
+  void _press() {
+    playTickHaptic();
+    widget.onPressed();
+  }
+
+  @override
   Widget build(BuildContext context) => Semantics(
-    label: semanticsLabel,
+    label: widget.semanticsLabel,
     button: true,
-    child: Material(
-      color: NightMatchColors.raised,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(MatchRadius.small + 2),
-        side: const BorderSide(color: NightMatchColors.faintLine),
-      ),
-      child: InkWell(
-        key: buttonKey,
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(MatchRadius.small + 2),
-        child: SizedBox(
-          height: 44,
-          child: Center(
-            child: Text(
-              label,
-              style: isDigit
-                  ? context.matchText.digits.copyWith(fontSize: 22)
-                  : context.matchText.label,
+    child: AnimatedScale(
+      scale: _isPressed ? 0.92 : 1,
+      duration: findMotionDuration(context, const Duration(milliseconds: 90)),
+      curve: Curves.easeOut,
+      child: Material(
+        color: _isPressed
+            ? NightMatchColors.raisedHigh
+            : NightMatchColors.raised,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(MatchRadius.small + 2),
+          side: const BorderSide(color: NightMatchColors.faintLine),
+        ),
+        child: InkWell(
+          key: widget.buttonKey,
+          onTap: _press,
+          onHighlightChanged: (isPressed) =>
+              setState(() => _isPressed = isPressed),
+          borderRadius: BorderRadius.circular(MatchRadius.small + 2),
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: Text(
+                widget.label,
+                style: widget.isDigit
+                    ? context.matchText.digits.copyWith(fontSize: 22)
+                    : context.matchText.label,
+              ),
             ),
           ),
         ),

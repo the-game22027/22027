@@ -104,7 +104,8 @@ Future<void> _pumpGolden(
     ),
   );
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
+  // Long enough for the result's entrance (headline, digits, then rows) to settle.
+  await tester.pump(const Duration(milliseconds: 2500));
 
   await expectLater(find.byType(VaultScreen), matchesGoldenFile(golden));
 }

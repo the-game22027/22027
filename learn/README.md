@@ -269,3 +269,4 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/keep-the-tree-shape-so-state-survives](mobile/keep-the-tree-shape-so-state-survives.md) | M2 games UX 2 | Same wrapper, same position: a game screen keeps its state when a strip opens or the battle ends |
 | [mobile/hold-a-value-back-while-it-flies](mobile/hold-a-value-back-while-it-flies.md) | M2 games UX 2 | The bar shows the server's score minus the points still flying, so it counts up when they land |
 | [data/rank-candidates-by-fame-not-size](data/rank-candidates-by-fame-not-size.md) | M2 games UX 2 | Grid candidates by their players' summed popularity; one share per kind of column |
+| [mobile/moments-from-the-difference-of-two-states](mobile/moments-from-the-difference-of-two-states.md) | M2 games UX 3 | Haptics and pops fire once per server change, from `didUpdateWidget` and keys, never from `build` |

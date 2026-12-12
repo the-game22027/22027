@@ -3286,7 +3286,6 @@
   },
   "vaultNextSlotAria": "Next slot",
   "vaultNextSlotLabel": "Next",
-  "vaultNextVaultSoon": "Next vault coming up…",
   "vaultNobodyOpenedTitle": "Nobody opened the vault",
   "vaultOpenButton": "Open the vault",
   "vaultOpenedByRivalTitle": "{name} opened the vault",
@@ -3298,14 +3297,6 @@
     }
   },
   "vaultOpenedByYouTitle": "You opened the vault!",
-  "vaultPointsEarnedSummary": "+{points} pts",
-  "@vaultPointsEarnedSummary": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
   "vaultQuestionNumber": "Question {number}",
   "@vaultQuestionNumber": {
     "placeholders": {

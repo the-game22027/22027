@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/features/battles/games/vault/presentation/widgets/vault_slot_motion.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Single numeric slot tile inside `VaultCodePlate`.
@@ -70,16 +71,24 @@ class VaultSlotBox extends StatelessWidget {
                   child: Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Directionality(
+                      // The number rolls in; the slot I type in shows a blinking cursor.
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         textDirection: TextDirection.ltr,
-                        child: Text(
-                          value,
-                          style: context.matchText.digits.copyWith(
-                            fontSize: 38,
-                            height: 1,
-                            color: digitColor,
+                        children: [
+                          VaultRollingNumber(
+                            value: value,
+                            style: context.matchText.digits.copyWith(
+                              fontSize: 38,
+                              height: 1,
+                              color: digitColor,
+                            ),
                           ),
-                        ),
+                          if (isActive) ...[
+                            const SizedBox(width: 2),
+                            const VaultBlinkingCursor(height: 32),
+                          ],
+                        ],
                       ),
                     ),
                   ),
