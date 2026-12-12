@@ -9,11 +9,11 @@ import 'package:the_game/features/battles/games/grid/domain/models/grid_round.da
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_moments.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_tile.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_criterion_header.dart';
-import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_winning_line.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Shared 3×3 football tic-tac-toe board (`GridBoard.dc.html`), with the moments of games UX
-/// pass §11.1 on its cells and the winning line drawn over them.
+/// pass §11.1 on its cells. At the round's end the winning cells pop one after another and the
+/// others fade back: nothing is drawn over the names.
 class GridBoardWidget extends StatelessWidget {
   const GridBoardWidget({
     required this.rows,
@@ -54,7 +54,6 @@ class GridBoardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isRightToLeft = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       label: l10n.gridBoardSemanticsLabel,
       child: Center(
@@ -68,43 +67,7 @@ class GridBoardWidget extends StatelessWidget {
               86.0,
               (boardWidth - _headerSize - _gap * cols.length) / cols.length,
             );
-            Offset centreOf(GridCell cell) {
-              final along =
-                  _headerSize +
-                  _gap +
-                  cell.col * (cellSize + _gap) +
-                  cellSize / 2;
-              return Offset(
-                isRightToLeft ? boardWidth - along : along,
-                _headerSize +
-                    _gap +
-                    cell.row * (cellSize + _gap) +
-                    cellSize / 2,
-              );
-            }
-
-            final winner = winningLine.isEmpty
-                ? null
-                : cellOwners[winningLine.first];
-            return SizedBox(
-              width: boardWidth,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  _buildGrid(cellSize),
-                  if (winningLine.length >= 2 && winner != null)
-                    Positioned.fill(
-                      child: GridWinningLine(
-                        from: centreOf(winningLine.first),
-                        to: centreOf(winningLine.last),
-                        color: winner == youId
-                            ? NightMatchColors.accent
-                            : NightMatchColors.rival,
-                      ),
-                    ),
-                ],
-              ),
-            );
+            return SizedBox(width: boardWidth, child: _buildGrid(cellSize));
           },
         ),
       ),
@@ -175,6 +138,8 @@ class GridBoardWidget extends StatelessWidget {
           : null,
       missSignal: isMissed ? lastMiss : null,
       sampleOrder: sample == null ? null : samples.indexOf(cell),
+      winOrder: winningLine.contains(cell) ? winningLine.indexOf(cell) : null,
+      isFadedBack: winningLine.isNotEmpty && !winningLine.contains(cell),
       child: GridCellTile(
         cell: cell,
         owner: owner,

@@ -234,7 +234,7 @@ Today `battle:completed` replaces the game at once, so the last round's result i
 
 ### 11.1 Screens
 
-- **No result sheet.** At the round's end the board stays: the winning line draws itself across its three cells (350 ms), a stamp «كسبت الجولة!» / «{rival} كسب» / «تعادل» pops over the board and settles, empty cells fade in their sample answers, and the points fly (§10.1). Reporting a cell becomes a small flag button above the board.
+- **No result sheet.** At the round's end the board stays: its three winning cells pop one after another in their owner's glow and the other cells fade back (product owner, 2026-12-12: a white line over the names broke the theme), a stamp «كسبت الجولة!» / «{rival} كسب» / «تعادل» pops over the board and settles, empty cells fade in their sample answers, and the points fly (§10.1). Reporting a cell becomes a small flag button above the board.
 - **No world behind Grid** (product owner, 2026-12-12, after three tries: drifting lights crossed the board, a poster X and O was tiring, a wash of colour was still noise). The board sits on the plain night colour; the cells, the moments and the points carry the game.
 - **Moments, as in Buzz:** my claim: the cell flips into my colour with the name popping in, a ✓ badge and `yes`; the rival's claim: the cell flips into theirs with `thud`; a wrong answer: the cell shakes with a ✕ badge and `no`; my turn starts: the selected cell pulses and the turn pill slides in. Reduced motion: no flips, pulses or shakes.
 - **Criterion headers** show the crest (club), the flag (country) or a trophy (a competition or award) from `EntityRef.logoUrl`, with the name under it; the initials circle stays only as a fallback.

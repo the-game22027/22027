@@ -6,6 +6,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/feedback/reduced_motion.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/feedback/shake_on_signal.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/feedback/verdict_badge.dart';
+import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_animations.dart';
 
 /// What happens around one cell as the round goes on (games UX pass §11.1), in the style of
 /// البازر: the selected cell breathes, the cell just claimed wears a ✓ in its owner's colour, a
@@ -18,6 +19,8 @@ class GridCellMoments extends StatelessWidget {
     this.claimColor,
     this.missSignal,
     this.sampleOrder,
+    this.winOrder,
+    this.isFadedBack = false,
     super.key,
   });
 
@@ -33,6 +36,12 @@ class GridCellMoments extends StatelessWidget {
   /// Where this cell's sample answer comes in the result's fade, or null.
   final int? sampleOrder;
 
+  /// Where this cell comes in the winning line (0 to 2), or null: it pops after the ones before.
+  final int? winOrder;
+
+  /// A cell outside the winning line, faded back so the line reads at a glance.
+  final bool isFadedBack;
+
   @override
   Widget build(BuildContext context) {
     var tile = child;
@@ -40,6 +49,10 @@ class GridCellMoments extends StatelessWidget {
       tile = _FadeInInTurn(order: order, child: tile);
     }
     tile = ShakeOnSignal(signal: missSignal, child: tile);
+    if (winOrder case final order?) {
+      tile = GridWinPop(order: order, child: tile);
+    }
+    if (isFadedBack) tile = GridFadeBack(child: tile);
     if (isSelected) tile = _BreathingGlow(child: tile);
     final claimColor = this.claimColor;
     return Stack(
@@ -146,29 +159,4 @@ class _FadeInInTurn extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// A claim pops the cell into its owner's colour (games UX pass §11.1). Only the owner changing
-/// animates, never a selection or a miss; both faces fill the cell while they cross.
-class GridClaimPop extends StatelessWidget {
-  const GridClaimPop({required this.owner, required this.child, super.key});
-
-  final String? owner;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: findMotionDuration(context, const Duration(milliseconds: 380)),
-    switchInCurve: Curves.easeOutBack,
-    layoutBuilder: (current, previous) =>
-        Stack(fit: StackFit.expand, children: [...previous, ?current]),
-    transitionBuilder: (child, animation) => FadeTransition(
-      opacity: animation,
-      child: ScaleTransition(
-        scale: Tween(begin: 0.55, end: 1.0).animate(animation),
-        child: child,
-      ),
-    ),
-    child: KeyedSubtree(key: ValueKey(owner), child: child),
-  );
 }

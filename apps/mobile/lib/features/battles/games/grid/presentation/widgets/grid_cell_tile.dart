@@ -4,7 +4,7 @@ import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/core/models/entity_ref.dart';
 import 'package:the_game/features/battles/games/grid/domain/events/grid_events.dart';
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
-import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_moments.dart';
+import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_animations.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_painters.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 

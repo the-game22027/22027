@@ -10,8 +10,8 @@ import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_b
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_result_headline.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_reveal_reader.dart';
 
-/// A Grid round's end (games UX pass §11.1): the board stays, its winning line drawn and its empty
-/// cells showing sample answers, under a headline; the world lights the winner's side. No sheet.
+/// A Grid round's end (games UX pass §11.1): the board stays, its winning cells popping and the
+/// rest fading back, its empty cells showing sample answers, under a headline. No sheet.
 class GridRoundResultView extends StatelessWidget {
   const GridRoundResultView({
     required this.battle,
