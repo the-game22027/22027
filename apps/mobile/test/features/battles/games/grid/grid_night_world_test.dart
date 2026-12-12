@@ -14,8 +14,8 @@ GridNightLook findShownGridNightLook(WidgetTester tester) {
   return (paint.painter! as GridNightPainter).look;
 }
 
-/// The Grid world (games UX pass §11.1): two lights in the players' colours and chalk marks,
-/// the light of the player on turn brighter, blending from one moment to the next.
+/// The Grid world (games UX pass §11.1): the two players' marks,
+/// the mark of the player on turn brighter, blending from one moment to the next.
 /// On a 390 × 844 phone at 2× pixels. Not `pumpAndSettle`: the world loops for as long as it shows.
 Future<void> _pumpOnPhone(WidgetTester tester, Widget world) async {
   tester.view
@@ -41,7 +41,7 @@ void main() {
     });
   }
 
-  testWidgets('the light moves to the player on turn, smoothly', (
+  testWidgets('the brighter mark moves to the player on turn, smoothly', (
     tester,
   ) async {
     await _pumpOnPhone(tester, const GridNightWorld());
@@ -57,8 +57,8 @@ void main() {
 
     final mine = GridNightLook.forMode(GridNightMode.myTurn);
     final theirs = GridNightLook.forMode(GridNightMode.rivalTurn);
-    expect(midway.rivalLight, greaterThan(mine.rivalLight));
-    expect(midway.rivalLight, lessThan(theirs.rivalLight));
+    expect(midway.rivalMark, greaterThan(mine.rivalMark));
+    expect(midway.rivalMark, lessThan(theirs.rivalMark));
     expect(findShownGridNightLook(tester), theirs);
   });
 
