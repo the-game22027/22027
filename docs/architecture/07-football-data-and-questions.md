@@ -358,7 +358,7 @@ Test vectors (both implementations must pass them):
 | `LINEUP`, `THREAD` | the match (the final) | its competition; `national-teams` for a national-team match |
 | `VAULT` | its questions' matches | every competition its questions use; `national-teams` when one is a national-team match |
 | `ONE_TWO` | the seed player | the seed's club leagues (the rally can leave them: a rally is free by design, 08 §15) |
-| `GRID`, `HEX` | the row and column labels | a league when at least `--topic-board-share` (default 0.5) of the club labels are in it; `national-teams` when at least that share are nations |
+| `GRID`, `HEX` | the row and column labels (a Grid honour column names none) | a league when at least `--topic-board-share` (default 0.5) of the club labels are in it; `national-teams` when at least that share are nations |
 | `MINES`, `AUCTION` | the category (a club, a nation, a competition) | the category club's league, the competition, or `national-teams` |
 | `BRIDGE` | the 16 clubs of the board | a league when at least `--topic-board-share` of the clubs are in it |
 | `HIGH_PRESS` | the base card | the club's league for a club card, the league for a league card, the competition for an honour card |
@@ -643,13 +643,13 @@ Extra clues (`kb/who_clues.py`; rank order between and after the career clues; a
 
 The same career rules as `CAREER` apply (dated spells, at most one open spell). Clue counts per round are content; how many a game reveals is the round itself. The giveaway check drops a round whose clues contain the player's name.
 
-**`GRID` rounds (P6.4):** rows are 3 clubs, columns 3 nationalities (criteria `CLUB` and `NATIONALITY`).
-- **Valid players of a cell:** every catalog player with any spell at the club (dated or not) and that citizenship. Answers list them most popular first, so a bot's "correct" pick is the famous one.
-- **Candidates:** the most popular clubs and countries (by how many players they have in the knowledge base). Every combination is tried, and a board is kept only if each cell has at least `--grid-min-answers` players (default 3).
-- **Variety:** a club or a country appears in at most a few boards of one bundle.
+**`GRID` rounds (P6.4, mixed columns since `dev-0028`, games UX pass §11.2):** rows are 3 clubs. Columns are 3 nationalities on a classic board; a share of boards (`--grid-mixed-share`, default 0.6) swaps one of them for another club or for an honour won (`COMPETITION_WON`: the World Cup or the Ballon d'Or). A board has at most one column that is not a nationality, and a row club is never a column.
+- **Valid players of a cell:** every catalog player with any spell at the row club (dated or not) who also has the column's citizenship, a spell at the column club, or the honour. World Cup winners come from the Fjelstul squads and the winning sides of finals with lineups; Ballon d'Or winners from `kb_overrides/ballon_dor.csv`. Answers list them most popular first, so a bot's "correct" pick is the famous one.
+- **Honours in the catalog:** the catalog has no competitions from Wikidata, so `kb/grid_honours.py` writes the two lines (kind `COMPETITION`, names and aliases in both languages).
+- **Candidates:** the 30 most famous clubs and 12 most famous countries, fame being the summed popularity of their players (until `dev-0027`: the longest player lists, which brought Genoa and Espanyol before Chelsea and Bayern). Every combination is tried, and a board is kept only if each cell has at least `--grid-min-answers` players (default 3).
+- **Variety:** a club or a country appears in at most a few boards of one bundle. Each honour gets its own share of the mixed boards, so the World Cup's many winners never crowd out the Ballon d'Or; a kind that comes up short leaves its place to any other.
 - **Difficulty:** from the emptiest cell: many answers is easy, few is hard.
-- **Key:** `grid:<club qids>:<country qids>` in board order.
-- **Later:** club × club boards ("played for both"), and `COMPETITION_WON` once trophies are ingested.
+- **Key:** `grid:<row qids>:<column qids>` in board order.
 
 **`AUCTION` lots (N2):** 3 lists per round (a club's scorers or assist providers in one competition season, 6 to 30 names, every name in the catalog); `--auctions N`, rules in `08` §11.4.
 

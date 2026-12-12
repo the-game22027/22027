@@ -10,6 +10,7 @@ import 'package:the_game/features/battles/engine/domain/models/battle_state.dart
 import 'package:the_game/features/battles/engine/presentation/view_models/battle_session_view_model.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/points_flight_scope.dart';
 import 'package:the_game/features/battles/games/shared/presentation/widgets/game_guide.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
@@ -29,7 +30,15 @@ class BattleBarOfState extends ConsumerWidget {
     BattleBarSide sideOf(BattlePlayer? player) => BattleBarSide(
       initials: findInitialsOfName(player?.displayName ?? ''),
       name: player?.displayName ?? '',
-      score: player == null ? 0 : battle.scores[player.participantId] ?? 0,
+      // Points still flying to the bar are not counted yet (games UX pass §10.1).
+      score: player == null
+          ? 0
+          : PointsFlightScope.findShownScore(
+              context,
+              player.participantId,
+              battle.scores[player.participantId] ?? 0,
+            ),
+      participantId: player?.participantId,
       isBot: player?.kind == BattlePlayerKind.bot,
       avatarUrl: player?.avatarUrl,
     );
@@ -77,5 +86,6 @@ extension on BattleBarSide {
     score: score,
     isBot: isBot,
     avatarUrl: avatarUrl,
+    participantId: participantId,
   );
 }

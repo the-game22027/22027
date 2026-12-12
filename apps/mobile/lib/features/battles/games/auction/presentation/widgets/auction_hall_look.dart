@@ -11,7 +11,6 @@ class AuctionHallLook implements WorldLook<AuctionHallLook> {
     required this.stageGlow,
     required this.tickerEdge,
     required this.tickerFill,
-    required this.tickerBar,
     required this.boardGrid,
     required this.podium,
     this.tint,
@@ -21,7 +20,6 @@ class AuctionHallLook implements WorldLook<AuctionHallLook> {
   final Color stageGlow;
   final Color tickerEdge;
   final Color tickerFill;
-  final Color tickerBar;
   final Color boardGrid;
   final Color podium;
 
@@ -36,7 +34,6 @@ class AuctionHallLook implements WorldLook<AuctionHallLook> {
       stageGlow: blend(stageGlow, target.stageGlow),
       tickerEdge: blend(tickerEdge, target.tickerEdge),
       tickerFill: blend(tickerFill, target.tickerFill),
-      tickerBar: blend(tickerBar, target.tickerBar),
       boardGrid: blend(boardGrid, target.boardGrid),
       podium: blend(podium, target.podium),
       tint: blend(tint ?? _noTint, target.tint ?? _noTint),
@@ -50,7 +47,6 @@ class AuctionHallLook implements WorldLook<AuctionHallLook> {
       other.stageGlow == stageGlow &&
       other.tickerEdge == tickerEdge &&
       other.tickerFill == tickerFill &&
-      other.tickerBar == tickerBar &&
       other.boardGrid == boardGrid &&
       other.podium == podium &&
       other.tint == tint;
@@ -61,7 +57,6 @@ class AuctionHallLook implements WorldLook<AuctionHallLook> {
     stageGlow,
     tickerEdge,
     tickerFill,
-    tickerBar,
     boardGrid,
     podium,
     tint,

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-
+import 'package:the_game/core/design/games/art/game_art.dart';
 import 'package:the_game/core/design/icons/app_icon.dart';
 import 'package:the_game/core/design/icons/app_icons.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
+import 'package:the_game/core/models/game_type.dart';
 import 'package:the_game/features/battles/games/shared/presentation/widgets/game_guide.dart';
 import 'package:the_game/features/battles/lobby/domain/models/battle_room.dart';
 import 'package:the_game/features/battles/lobby/domain/models/room_limits.dart';
@@ -44,7 +45,7 @@ class RoomSegmentList extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 4, 10),
                 child: Row(
                   children: [
-                    _NumberBadge(number: index + 1),
+                    _GameThumbnail(gameType: segment.gameType),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -88,26 +89,21 @@ class RoomSegmentList extends StatelessWidget {
   }
 }
 
-class _NumberBadge extends StatelessWidget {
-  const _NumberBadge({required this.number});
+/// The game's animated scene, small, where the row's number was (games UX pass §10.4): the
+/// rows' order is the playing order.
+class _GameThumbnail extends StatelessWidget {
+  const _GameThumbnail({required this.gameType});
 
-  final int number;
+  final GameType gameType;
+
+  static const size = 44.0;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 26,
-    height: 26,
-    alignment: Alignment.center,
-    decoration: const BoxDecoration(
-      color: NightMatchColors.raised,
-      shape: BoxShape.circle,
-    ),
-    child: Text(
-      '$number',
-      style: context.matchText.digits.copyWith(
-        fontSize: 13,
-        color: NightMatchColors.accent,
-      ),
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(MatchRadius.small),
+    child: SizedBox.square(
+      dimension: size,
+      child: RepaintBoundary(child: GameArt(gameType: gameType)),
     ),
   );
 }

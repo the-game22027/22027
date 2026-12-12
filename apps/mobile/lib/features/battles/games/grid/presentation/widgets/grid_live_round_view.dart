@@ -1,19 +1,18 @@
 import 'package:flutter/widgets.dart';
-
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
-import 'package:the_game/core/design/worlds/world_look.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/answer_bar.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_of_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_scaffold.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/reduced_motion.dart';
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
 import 'package:the_game/features/battles/games/grid/presentation/actions/grid_actions.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_board_widget.dart';
+import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_prompt.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_missed_alert_card.dart';
 import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_turn_views.dart';
-import 'package:the_game/features/battles/games/grid/presentation/widgets/tactics_board_world.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Live turn view for `GRID` (`GridMyTurn.dc.html` & `GridRivalMissed.dc.html`).
@@ -26,6 +25,7 @@ class GridLiveRoundView extends StatelessWidget {
     required this.claimedNames,
     required this.activeCell,
     required this.actions,
+    this.justClaimedCell,
     required this.onSelectCell,
     super.key,
   });
@@ -36,6 +36,9 @@ class GridLiveRoundView extends StatelessWidget {
   final String rivalName;
   final Map<GridCell, String> claimedNames;
   final GridCell? activeCell;
+
+  /// The cell the last `grid:claimed` took: it wears a ✓.
+  final GridCell? justClaimedCell;
   final GridActions actions;
   final ValueChanged<GridCell> onSelectCell;
 
@@ -54,17 +57,15 @@ class GridLiveRoundView extends StatelessWidget {
         cell != null &&
             cell.row < round.rows.length &&
             cell.col < round.cols.length
-        ? l10n.gridPromptPair(
-            round.rows[cell.row].entity.name,
-            round.cols[cell.col].entity.name,
+        ? describeGridCellPrompt(
+            l10n,
+            round.rows[cell.row],
+            round.cols[cell.col],
           )
         : l10n.gridMyTurnHint;
 
     return BattleScaffold(
-      world: const TacticsBoardWorld(
-        mode: TacticsBoardMode.play,
-        presence: WorldPresence.faint,
-      ),
+      world: const ColoredBox(color: NightMatchColors.pitchNight),
       bar: BattleBarOfState(battle: battle),
       body: Column(
         children: [
@@ -79,10 +80,28 @@ class GridLiveRoundView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  GridTurnHeader(
-                    isMyTurn: isMyTurn,
-                    rivalName: rivalName,
-                    deadline: round.turnDeadlineAt,
+                  // A new turn's pill slides in over the old one.
+                  AnimatedSwitcher(
+                    duration: findMotionDuration(
+                      context,
+                      const Duration(milliseconds: 260),
+                    ),
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween(
+                          begin: const Offset(0, -0.4),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: GridTurnHeader(
+                      key: ValueKey(isMyTurn),
+                      isMyTurn: isMyTurn,
+                      rivalName: rivalName,
+                      deadline: round.turnDeadlineAt,
+                    ),
                   ),
                   const SizedBox(height: MatchSpacing.large),
                   GridBoardWidget(
@@ -93,6 +112,7 @@ class GridLiveRoundView extends StatelessWidget {
                     youId: youId,
                     rivalName: rivalName,
                     selectedCell: cell,
+                    justClaimedCell: justClaimedCell,
                     lastMiss: visibleMiss,
                     onSelectCell: isMyTurn ? onSelectCell : null,
                   ),

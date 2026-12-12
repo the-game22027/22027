@@ -145,6 +145,9 @@ def tag_line_topics(line: dict, topics: list[Topic], facts: TopicFacts, board_sh
 def _piece_of_criterion(criterion: dict) -> TopicPiece:
     if criterion["kind"] == "CLUB":
         return TopicPiece(clubs=(criterion["entity"],))
+    if criterion["kind"] == "COMPETITION_WON":
+        # An honour (World Cup, Ballon d'Or) names no club, league or nation of the board.
+        return TopicPiece()
     return TopicPiece(nations=(criterion["entity"],))
 
 

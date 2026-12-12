@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/arena/presentation/widgets/battle_end_side.dart';
 import 'package:the_game/features/battles/engine/domain/models/battle_state.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_players.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/count_up_number.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// The final whistle's scoreboard: you and your rival face to face with your photos, the score in
@@ -69,8 +69,9 @@ class BattleEndScoreboard extends StatelessWidget {
                   isWinner: mine > theirs,
                 ),
               ),
-              Text(
-                '$mine',
+              CountUpNumber(
+                value: mine,
+                duration: const Duration(milliseconds: 900),
                 style: digits.copyWith(
                   color: scoreColor(mine, theirs, NightMatchColors.accent),
                 ),
@@ -87,8 +88,9 @@ class BattleEndScoreboard extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                '$theirs',
+              CountUpNumber(
+                value: theirs,
+                duration: const Duration(milliseconds: 900),
                 style: digits.copyWith(
                   color: scoreColor(theirs, mine, NightMatchColors.rival),
                 ),

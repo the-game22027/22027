@@ -7,6 +7,7 @@ import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
 import 'package:the_game/features/battles/games/grid/domain/events/grid_events.dart';
 import 'package:the_game/features/battles/games/grid/domain/models/grid_round.dart';
+import 'package:the_game/features/battles/games/grid/presentation/widgets/grid_cell_prompt.dart';
 import 'package:the_game/l10n/generated/app_localizations.dart';
 
 /// Red-card alert box when the previous turn missed (`GridRivalMissed.dc.html`).
@@ -29,17 +30,24 @@ class GridMissedAlertCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final who = miss.participantId == youId ? l10n.battleYou : rivalName;
+    final isMine = miss.participantId == youId;
     final answerName = miss.answer?.name;
-    final headline = miss.wasSkipped
-        ? l10n.gridMissSkippedHeadline(who)
-        : miss.hasTimedOut
-        ? l10n.gridMissTimeoutHeadline(who)
-        : answerName != null
-        ? (miss.participantId == youId
-              ? l10n.gridMyMissHeadline(answerName)
-              : l10n.gridMissHeadline(rivalName, answerName))
-        : l10n.gridMissSkippedHeadline(who);
+    // My own miss is told in the second person («خلص وقتك»), never «… على انت».
+    final headline = switch ((isMine, answerName)) {
+      _ when miss.hasTimedOut && !miss.wasSkipped =>
+        isMine
+            ? l10n.gridMyTimeoutHeadline
+            : l10n.gridMissTimeoutHeadline(rivalName),
+      (true, final answer?) when !miss.wasSkipped => l10n.gridMyMissHeadline(
+        answer,
+      ),
+      (false, final answer?) when !miss.wasSkipped => l10n.gridMissHeadline(
+        rivalName,
+        answer,
+      ),
+      (true, _) => l10n.gridMySkippedHeadline,
+      (false, _) => l10n.gridMissSkippedHeadline(rivalName),
+    };
 
     final cell = miss.cell;
     final hasCellNames =
@@ -49,10 +57,9 @@ class GridMissedAlertCard extends StatelessWidget {
         cell.col >= 0 &&
         cell.col < cols.length;
     final detail = answerName != null && hasCellNames
-        ? l10n.gridMissEmptyCellBody(
+        ? l10n.gridMissNotThisCell(
             answerName,
-            rows[cell.row].entity.name,
-            cols[cell.col].entity.name,
+            describeGridCellPrompt(l10n, rows[cell.row], cols[cell.col]),
           )
         : null;
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:the_game/core/design/components/glass_edge.dart';
 import 'package:the_game/core/design/match_spacing.dart';
 import 'package:the_game/core/design/match_typography.dart';
 import 'package:the_game/core/design/night_match_colors.dart';
@@ -6,6 +7,7 @@ import 'package:the_game/core/design/worlds/world_scaffold.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_centre.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_score.dart';
 import 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_side.dart';
+import 'package:the_game/features/battles/engine/presentation/widgets/feedback/points_flight_scope.dart';
 
 export 'package:the_game/features/battles/engine/presentation/widgets/battle_bar_side.dart'
     show BattleBarSide;
@@ -90,37 +92,52 @@ class BattleBar extends StatelessWidget {
           ],
         ),
         const SizedBox(height: MatchSpacing.small),
-        Container(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: MatchSpacing.medium,
-            vertical: MatchSpacing.small,
-          ),
-          decoration: BoxDecoration(
-            color: NightMatchColors.card,
-            borderRadius: BorderRadius.circular(MatchRadius.large),
-            border: Border.all(color: NightMatchColors.faintLine),
-            boxShadow: [
-              BoxShadow(
-                color: NightMatchColors.pitchNight.withValues(alpha: 0.36),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              BattleBarSideView(side: me, color: NightMatchColors.accent),
-              BattleBarScore(score: me.score, color: NightMatchColors.accent),
-              Expanded(
-                child: BattleBarCentre(count: segmentCount, number: segmentNo),
-              ),
-              BattleBarScore(score: rival.score, color: NightMatchColors.rival),
-              BattleBarSideView(side: rival, color: NightMatchColors.rival),
-            ],
+        // Frosted glass: the game's world shows through it, blurred (games UX pass §10.5).
+        GlassEdge.frosted(
+          borderRadius: BorderRadius.circular(MatchRadius.large),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: MatchSpacing.medium,
+              vertical: MatchSpacing.small,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                BattleBarSideView(side: me, color: NightMatchColors.accent),
+                _anchored(
+                  me,
+                  BattleBarScore(
+                    score: me.score,
+                    color: NightMatchColors.accent,
+                  ),
+                ),
+                Expanded(
+                  child: BattleBarCentre(
+                    count: segmentCount,
+                    number: segmentNo,
+                  ),
+                ),
+                _anchored(
+                  rival,
+                  BattleBarScore(
+                    score: rival.score,
+                    color: NightMatchColors.rival,
+                  ),
+                ),
+                BattleBarSideView(side: rival, color: NightMatchColors.rival),
+              ],
+            ),
           ),
         ),
       ],
     ),
   );
+}
+
+/// The score of [side] as the place its points fly to (games UX pass §10.1).
+Widget _anchored(BattleBarSide side, Widget score) {
+  final participantId = side.participantId;
+  return participantId == null
+      ? score
+      : PointsFlightAnchor(participantId: participantId, child: score);
 }

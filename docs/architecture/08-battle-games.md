@@ -132,7 +132,7 @@ stateDiagram-v2
 
 Approved on condition that the data supports it. The 2026-11-10 check passed (`07` §4.1).
 
-1. **Board:** 3 row criteria and 3 column criteria. A criterion is `{ kind: CLUB | NATIONALITY | COMPETITION_WON, entityId }`. Every cell has at least `minAnswersPerCell` valid players, guaranteed by the pipeline. The whole board is sent in `round:start`.
+1. **Board:** 3 row criteria and 3 column criteria. A criterion is `{ kind: CLUB | NATIONALITY | COMPETITION_WON, entityId }`. Rows are clubs; columns are nationalities, with at most one club ("played for both") or honour won (the World Cup, the Ballon d'Or, both carried as `COMPETITION_WON` with a catalog entity of kind `COMPETITION`) among them (`07` §5.8, games UX pass §11.2). Every cell has at least `minAnswersPerCell` valid players, guaranteed by the pipeline. The whole board is sent in `round:start`.
 2. **Turns:** players alternate. Round 1 starts with the rock-paper-scissors winner (§9.1, ADR-0023); later rounds follow `firstMoverAfterRound1` (default `ALTERNATE`). The player on turn has `turnMs` to send `grid:claim { cell, answer: { text } }`.
    - Valid when: it is their turn and the cell is free. The text is judged against the cell's valid players (§5.3); naming a player already used on this board is rejected (`PLAYER_ALREADY_USED`).
    - **Correct** (the player fits both criteria): the cell is theirs. `grid:claimed`.

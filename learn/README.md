@@ -266,3 +266,6 @@ About 35 minutes in total. Cards marked *later* explain tools we have not needed
 | [mobile/debounce-saves-and-ignore-stale-responses](mobile/debounce-saves-and-ignore-stale-responses.md) | H1 | One save after the taps stop, request numbers so an old answer never overwrites a newer pick, a top notice on failure |
 | [redis/leaderboard-rank-index](redis/leaderboard-rank-index.md) | H2 | Ranks from a rebuildable sorted set; Postgres stays the truth |
 | [backend/voiding-with-supersession](backend/voiding-with-supersession.md) | P3.3 | Take prediction points back by superseding the ledger rows |
+| [mobile/keep-the-tree-shape-so-state-survives](mobile/keep-the-tree-shape-so-state-survives.md) | M2 games UX 2 | Same wrapper, same position: a game screen keeps its state when a strip opens or the battle ends |
+| [mobile/hold-a-value-back-while-it-flies](mobile/hold-a-value-back-while-it-flies.md) | M2 games UX 2 | The bar shows the server's score minus the points still flying, so it counts up when they land |
+| [data/rank-candidates-by-fame-not-size](data/rank-candidates-by-fame-not-size.md) | M2 games UX 2 | Grid candidates by their players' summed popularity; one share per kind of column |
