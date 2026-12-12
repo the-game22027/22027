@@ -259,3 +259,30 @@ Today every board is 3 clubs × 3 nationalities. Boards now mix columns (rows st
 
 - Nationality as an adjective («إيطالي»): the catalog has country names, not demonyms, and Arabic demonyms are not a rule. It needs a reviewed demonym list in the catalog (a data and contract change). The sentence «من إيطاليا» says the same thing meanwhile.
 - Per-cell points during the round: the server adds them at the round's end (`points.perCell`), so they fly with the round's points.
+
+---
+
+# Pass 3: الخزنة (Vault)
+
+Product owner, 2026-12-12: the same treatment as Buzz and Grid, keeping Vault's world as it is. Branch `feat/m2-games-ux-vault`. The shared pieces of pass 2 (points flying onto the score, the last round never skipped, the final whistle) already serve Vault.
+
+## 12. Vault
+
+### 12.1 Moments (every one on a server event; haptics from `sound-and-haptics.md`)
+
+| Moment | Server event | What moves | Haptic |
+|---|---|---|---|
+| A key pressed | none (local typing) | the key squishes (0.92), the digit rolls up into the slot | tick |
+| The slot I am typing in | none | a cursor blinks after the digits | none |
+| A digit leaks | `vault:leak` | the slot turns yellow with the digit rolling in, its question's «= n» pops in, the toast pops in and fades after 3 s | tick |
+| My code is wrong | ack of `vault:try` with `lockedUntil` | the code plate shakes and flashes red, the lockout panel pops in, its seconds pulse | no |
+| The lockout ends | `lockedUntil` passes on the server clock | the keypad comes back | tap |
+| The rival misses | `vault:tried` | their «جرّب n مرات» pill pops | none |
+| The vault opens | `round:result` | the headline pops like a stamp, the code's digits roll in one after another, the questions fade in in turn; the points fly (§10.1) | yes if I opened it, no if the rival did |
+
+Reduced motion keeps every state and drops the motion.
+
+### 12.2 Anti-slop
+
+- The result has no «+1 نقطة» line (the points fly) and no fake disabled «الخزنة الجاية بتفتح…» button (the «نكمل» strip opens the next round).
+- The keypad is the only input, so it must feel like one: each key answers the finger.
